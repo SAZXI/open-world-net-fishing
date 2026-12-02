@@ -87,6 +87,11 @@ local NET_TIERS: { [string]: TierRule } = {
 		CostMult = 16.0,
 		NextId = nil,
 	}),
+	StormNet = table.freeze({
+		MaxLevel = 6,
+		CostMult = 22.0,
+		NextId = nil,
+	}),
 	GoldenNet = table.freeze({
 		MaxLevel = 7,
 		CostMult = 32.0,

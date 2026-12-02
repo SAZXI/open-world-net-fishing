@@ -30,6 +30,7 @@ local VISUALS_FOLDER_NAME = "NetCastingVisuals"
 
 local VALID_GREEN = Color3.fromRGB(95, 235, 155)
 local SNAPPED_MINT = Color3.fromRGB(135, 255, 195)
+local SNAPPED_TROPHY_GOLD = Color3.fromRGB(255, 224, 96)
 local INVALID_RED = Color3.fromRGB(235, 85, 85)
 
 local NetAimPreview = {}
@@ -242,10 +243,10 @@ local function isCursorOverButton(viewportPos: Vector2): boolean
 	return false
 end
 
-local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean)
+local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 	local originPos, fallbackDir = getAuthoritativeClientOrigin()
 	if not originPos or not fallbackDir then
-		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }, nil, false
+		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }, nil, false, false
 	end
 
 	local netSpec = getEquippedNet()
@@ -267,7 +268,7 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean)
 	end
 
 	if not aimPoint then
-		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }, nil, false
+		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }, nil, false, false
 	end
 
 	local offsetXZ = Vector3.new(aimPoint.X - originPos.X, 0, aimPoint.Z - originPos.Z)
@@ -285,12 +286,13 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean)
 	local clampedXZ = originPos + offsetXZ
 	local downHit = workspace:Raycast(Vector3.new(clampedXZ.X, originPos.Y + 12, clampedXZ.Z), Vector3.new(0, -100, 0), rayParams)
 	if not downHit then
-		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil }, nil, false
+		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil }, nil, false, false
 	end
 
 	if isWaterHit(downHit) then
 		local finalPos = downHit.Position
 		local snappedShadowId: string? = nil
+		local snappedIsTrophy = false
 		local bestShadowDist = CastingConstants.AIM_SHADOW_SNAP_RADIUS
 
 		for _, shadow in ipairs(CollectionService:GetTagged(CastingConstants.FISH_SHADOW_TAG)) do
@@ -316,6 +318,7 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean)
 							finalPos = shadowWater.Position
 							local idAttr = shadow:GetAttribute("ShadowId")
 							snappedShadowId = if typeof(idAttr) == "string" and idAttr ~= "" then idAttr else shadow.Name
+							snappedIsTrophy = shadow:GetAttribute("IsTrophy") == true
 						end
 					end
 				end
@@ -330,7 +333,7 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean)
 			targetPos = finalPos,
 			aimDirection = finalAimDir,
 			suggestedShadowId = snappedShadowId,
-		}, finalPos, snappedShadowId ~= nil
+		}, finalPos, snappedShadowId ~= nil, snappedIsTrophy
 	end
 
 	-- Invalid surface (land/dock)
@@ -339,7 +342,7 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean)
 		targetPos = downHit.Position,
 		aimDirection = aimDir,
 		suggestedShadowId = nil,
-	}, downHit.Position, false
+	}, downHit.Position, false, false
 end
 
 function NetAimPreview.SetState(state: string, autoEnabled: boolean)
@@ -393,7 +396,7 @@ function NetAimPreview.Init()
 		end
 
 		local ray = camera:ViewportPointToRay(mouseLoc.X, mouseLoc.Y)
-		local target, surfacePos, isSnapped = evaluateRay(ray)
+		local target, surfacePos, isSnapped, isTrophySnap = evaluateRay(ray)
 		lastTarget = target
 
 		if not surfacePos then
@@ -404,7 +407,7 @@ function NetAimPreview.Init()
 		local netSpec = getEquippedNet()
 		local radius = netSpec.RingDiameter * 0.5
 		if target.isValid then
-			local color = if isSnapped then SNAPPED_MINT else VALID_GREEN
+			local color = if isTrophySnap then SNAPPED_TROPHY_GOLD elseif isSnapped then SNAPPED_MINT else VALID_GREEN
 			updatePreviewVisual(surfacePos, radius, color, 0.35, 0.88, dt)
 		else
 			updatePreviewVisual(surfacePos, radius, INVALID_RED, 0.55, 0.92, dt)

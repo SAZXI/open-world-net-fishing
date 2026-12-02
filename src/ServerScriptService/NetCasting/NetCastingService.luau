@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
+local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
 local PlayerInventoryService = require(
@@ -22,6 +23,9 @@ local PlayerInventoryService = require(
 )
 local WorldEnvironmentService = require(
 	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEnvironmentService")
+)
+local StoryService = require(
+	ServerScriptService:WaitForChild("Story"):WaitForChild("StoryService")
 )
 
 export type RemotesTable = {
@@ -408,8 +412,18 @@ end
 local function pickCatchableShadowInRadius(
 	centerPos: Vector3,
 	radius: number,
-	effectiveCapRank: number
+	effectiveCapRank: number,
+	lockedShadowId: string?
 ): FishSpawnerService.ShadowRecord?
+	if lockedShadowId then
+		local lockedShadow, lockedPos = FishSpawnerService.GetShadowById(lockedShadowId)
+		if lockedShadow and lockedShadow.isTrophy == true and lockedShadow.rarityRank <= effectiveCapRank and lockedPos then
+			if horizontalDistance(centerPos, lockedPos) <= radius + FishConfig.TrophySettings.LOCK_CATCH_GRACE_STUDS then
+				return lockedShadow
+			end
+		end
+	end
+
 	local inRadius = FishSpawnerService.GetShadowsInRadius(centerPos, radius)
 	for _, shadow in ipairs(inRadius) do
 		if shadow.rarityRank <= effectiveCapRank then
@@ -441,7 +455,8 @@ end
 local function computeSpecialNetPerks(
 	netData: NetConfig.NetSpec,
 	timePhase: string,
-	tide: string
+	tide: string,
+	weather: string?
 ): (number, number, number, number, { [string]: number })
 	local perk = netData.SpecialPerk
 	if not netData.IsSpecial or typeof(perk) ~= "string" then
@@ -479,6 +494,16 @@ local function computeSpecialNetPerks(
 		capacityBonus = 2
 		openWaterMult = 1.0
 		mutMults.Storm = 2.0
+	elseif perk == "Storm" then
+		mutMults.Storm = 4.0
+		if weather == "Squall" then
+			intervalMult = 0.78
+			bonusLuck = 0.30
+			openWaterMult = 1.0
+		elseif weather == "LightRain" then
+			intervalMult = 0.88
+			bonusLuck = 0.14
+		end
 	elseif perk == "Golden" then
 		bonusLuck = 0.20
 		mutMults.Gold = 3.5
@@ -486,6 +511,23 @@ local function computeSpecialNetPerks(
 	end
 
 	return capacityBonus, bonusLuck, intervalMult, openWaterMult, mutMults
+end
+
+local function recordCatchForPity(
+	player: Player,
+	catchZoneId: string,
+	effectiveRarityCapRank: number,
+	catchEntry: FishSpawnerService.CatchEntry
+)
+	local targetRank = FishSpawnerService.GetZoneTargetRarityRank(catchZoneId, effectiveRarityCapRank)
+	local caughtSpec = FishConfig.Get(catchEntry.fishId)
+	local caughtRank = if caughtSpec then caughtSpec.RarityRank else 1
+	PlayerInventoryService.RecordCatchPityOutcome(
+		player,
+		targetRank > 1,
+		caughtRank >= targetRank,
+		#catchEntry.mutations > 0
+	)
 end
 
 local function computeBoatPassivePerks(boatId: string?, timePhase: string?): (number, number, number, { [string]: number }?)
@@ -701,7 +743,7 @@ local function runCastCycle(
 
 		local worldBonusLuck, worldMutMults, timePhase, tide, weather = WorldEnvironmentService.GetFishingContext()
 		local _, perkBonusLuck, perkIntervalMult, openWaterMult, perkMutMults =
-			computeSpecialNetPerks(netData, timePhase, tide)
+			computeSpecialNetPerks(netData, timePhase, tide, weather)
 		local _, boatPerkLuck, boatPerkIntervalMult, boatPerkMutMults =
 			computeBoatPassivePerks(seatBoatId, timePhase)
 		local baitIntervalMult = if activeBait and activeBait.IntervalMultiplier then activeBait.IntervalMultiplier else 1.0
@@ -709,10 +751,21 @@ local function runCastCycle(
 		local baitMutMults = if activeBait then activeBait.MutationWeightMults else nil
 		local baitResistingMult = if activeBait then activeBait.ResistingWeightMult else nil
 
-		local activeShadow = pickCatchableShadowInRadius(initialTargetPos, effectiveRadius, effectiveRarityCapRank)
+		local _, hotspotSpec = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
+		local hotspotIntervalMult = if hotspotSpec then hotspotSpec.IntervalMultiplier else 1.0
+		local hotspotBonusLuck = if hotspotSpec then hotspotSpec.BonusLuck else 0
+		local hotspotMutChanceMult = if hotspotSpec then hotspotSpec.MutationChanceMult else 1.0
+		local hotspotMutMults = if hotspotSpec then hotspotSpec.MutationWeightMults else nil
+
+		local activeShadow = pickCatchableShadowInRadius(
+			initialTargetPos,
+			effectiveRadius,
+			effectiveRarityCapRank,
+			session.targetShadowId
+		)
 		local scaledBaseInterval = math.max(
 			0.65,
-			netData.CatchInterval * netIntervalMult * cabinIntervalMult * perkIntervalMult * boatPerkIntervalMult * baitIntervalMult * enchantEffects.intervalMult * challengeReward.IntervalMultiplier
+			netData.CatchInterval * netIntervalMult * cabinIntervalMult * perkIntervalMult * boatPerkIntervalMult * baitIntervalMult * enchantEffects.intervalMult * challengeReward.IntervalMultiplier * hotspotIntervalMult
 		)
 		local catchInterval = if activeShadow
 			then scaledBaseInterval
@@ -722,7 +775,12 @@ local function runCastCycle(
 			tickElapsed -= catchInterval
 
 			if not session.forcePityNext then
-				local shadowNow = pickCatchableShadowInRadius(initialTargetPos, effectiveRadius, effectiveRarityCapRank)
+				local shadowNow = pickCatchableShadowInRadius(
+					initialTargetPos,
+					effectiveRadius,
+					effectiveRarityCapRank,
+					session.targetShadowId
+				)
 				local isGoodOrPerfect = session.challengeGrade == CastingConstants.CHALLENGE_GRADES.Perfect
 					or session.challengeGrade == CastingConstants.CHALLENGE_GRADES.Good
 				local resistingBonusLuck = if session.challengeIsResisting and isGoodOrPerfect
@@ -739,12 +797,18 @@ local function runCastCycle(
 					+ boatPerkLuck
 					+ baitLuckBonus
 					+ enchantDeepLuck
+					+ hotspotBonusLuck
 					+ challengeReward.BonusLuck
 					+ resistingBonusLuck
 				local combinedMutMults = mergeMutationMults(
-					mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
-					baitMutMults
+					mergeMutationMults(
+						mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
+						baitMutMults
+					),
+					hotspotMutMults
 				)
+				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * hotspotMutChanceMult
+				local pityState = PlayerInventoryService.GetPityState(player)
 				local catchEntry = if shadowNow
 					then FishSpawnerService.RollCatchFromShadow(
 						shadowNow,
@@ -756,7 +820,8 @@ local function runCastCycle(
 						weather,
 						isPerfectChallenge,
 						baitResistingMult,
-						enchantEffects.mutationChanceMult
+						effectiveMutChanceMult,
+						pityState
 					)
 					else FishSpawnerService.RollOpenWaterCatch(
 						initialZoneId,
@@ -768,10 +833,17 @@ local function runCastCycle(
 						weather,
 						isPerfectChallenge,
 						baitResistingMult,
-						enchantEffects.mutationChanceMult
+						effectiveMutChanceMult,
+						pityState
 					)
 
 				if catchEntry then
+					recordCatchForPity(
+						player,
+						if shadowNow then shadowNow.zoneId else initialZoneId,
+						effectiveRarityCapRank,
+						catchEntry
+					)
 					table.insert(session.pendingCatches, catchEntry)
 
 					if shadowNow then
@@ -824,15 +896,23 @@ local function runCastCycle(
 	local bonusCatchesAdded = 0
 	if castMode == CastingConstants.MODES.Challenge and totalBonusRolls > 0 and not session.forcePityNext then
 		local worldBonusLuck, worldMutMults, timePhase, tide, weather = WorldEnvironmentService.GetFishingContext()
-		local _, perkBonusLuck, _, _, perkMutMults = computeSpecialNetPerks(netData, timePhase, tide)
+		local _, perkBonusLuck, _, _, perkMutMults = computeSpecialNetPerks(netData, timePhase, tide, weather)
 		local _, boatPerkLuck, _, boatPerkMutMults = computeBoatPassivePerks(seatBoatId, timePhase)
+		local _, hotspotSpecFinal = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
+		local hotspotBonusLuckFinal = if hotspotSpecFinal then hotspotSpecFinal.BonusLuck else 0
+		local hotspotMutChanceMultFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationChanceMult else 1.0
+		local hotspotMutMultsFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationWeightMults else nil
 		local baitLuckBonusFinal = if activeBait and activeBait.BonusLuck then activeBait.BonusLuck else 0
 		local baitMutMultsFinal = if activeBait then activeBait.MutationWeightMults else nil
 		local baitResistingMultFinal = if activeBait then activeBait.ResistingWeightMult else nil
 		local combinedMutMults = mergeMutationMults(
-			mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
-			baitMutMultsFinal
+			mergeMutationMults(
+				mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
+				baitMutMultsFinal
+			),
+			hotspotMutMultsFinal
 		)
+		local effectiveMutChanceFinal = enchantEffects.mutationChanceMult * hotspotMutChanceMultFinal
 		local resistingBonusLuckFinal = if session.challengeIsResisting and isGoodOrPerfectFinal
 			then CastingConstants.CHALLENGE_RESISTING_BONUS_LUCK
 			else 0
@@ -846,9 +926,11 @@ local function runCastCycle(
 			+ boatPerkLuck
 			+ baitLuckBonusFinal
 			+ enchantDeepLuck
+			+ hotspotBonusLuckFinal
 			+ finalReward.BonusLuck
 			+ resistingBonusLuckFinal
 		for _ = 1, totalBonusRolls do
+			local pityState = PlayerInventoryService.GetPityState(player)
 			local bonusEntry = FishSpawnerService.RollBonusChallengeCatch(
 				initialZoneId,
 				netData,
@@ -860,9 +942,11 @@ local function runCastCycle(
 				weather,
 				isPerfectFinal,
 				baitResistingMultFinal,
-				enchantEffects.mutationChanceMult
+				effectiveMutChanceFinal,
+				pityState
 			)
 			if bonusEntry then
+				recordCatchForPity(player, initialZoneId, effectiveRarityCapRank, bonusEntry)
 				table.insert(session.pendingCatches, bonusEntry)
 				bonusCatchesAdded += 1
 			end
@@ -927,6 +1011,9 @@ local function runCastCycle(
 	if activeBait and (#added > 0 or autoSoldCount > 0) then
 		PlayerInventoryService.ConsumeEquippedBaitCharge(player)
 	end
+
+	local _, _, storyTimePhase, _, storyWeather = WorldEnvironmentService.GetFishingContext()
+	StoryService.NotifyHaulCompleted(player, initialZoneId, committedRaw, castMode, storyWeather, storyTimePhase)
 
 	local haulCatches = table.create(#added)
 	for i, fish in ipairs(added) do
@@ -1211,6 +1298,8 @@ local function setupPlayer(player: Player)
 					player:SetAttribute("EquippedNet", "TideNet")
 				elseif trimmed == "/net magnet" then
 					player:SetAttribute("EquippedNet", "MagnetNet")
+				elseif trimmed == "/net storm" then
+					player:SetAttribute("EquippedNet", "StormNet")
 				elseif trimmed == "/net golden" then
 					player:SetAttribute("EquippedNet", "GoldenNet")
 				elseif trimmed == "/pity" then

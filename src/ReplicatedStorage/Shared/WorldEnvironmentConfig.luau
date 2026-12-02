@@ -6,7 +6,7 @@
 
 export type TimePhaseId = "Dawn" | "Day" | "Dusk" | "Night"
 export type TideId = "Low" | "Mid" | "High"
-export type WeatherId = "Clear" | "Breezy" | "LightRain" | "Misty"
+export type WeatherId = "Clear" | "Breezy" | "LightRain" | "Misty" | "Squall"
 
 export type WorldStatePayload = {
 	serverTime: number,
@@ -74,6 +74,10 @@ WorldEnvironmentConfig.DAY_LENGTH_SECONDS = 900
 WorldEnvironmentConfig.TIDE_CYCLE_SECONDS = 450
 WorldEnvironmentConfig.WEATHER_MIN_SECONDS = 240
 WorldEnvironmentConfig.WEATHER_MAX_SECONDS = 420
+WorldEnvironmentConfig.SQUALL_MIN_SECONDS = 180
+WorldEnvironmentConfig.SQUALL_MAX_SECONDS = 270
+WorldEnvironmentConfig.OUTER_STORM_START_Z = -560
+WorldEnvironmentConfig.OUTER_STORM_FULL_Z = -650
 WorldEnvironmentConfig.REQUEST_DEBOUNCE_SECONDS = 2.0
 WorldEnvironmentConfig.DEFAULT_START_CLOCK_TIME = 14.5
 WorldEnvironmentConfig.DEFAULT_START_TIDE_PHASE = 0.58
@@ -171,7 +175,7 @@ WorldEnvironmentConfig.WEATHERS = table.freeze({
 	Clear = table.freeze({
 		Id = "Clear" :: WeatherId,
 		DisplayName = "Clear",
-		Weight = 45,
+		Weight = 40,
 		BrightnessMult = 1.0,
 		DensityAdd = 0.0,
 		HazeAdd = 0.0,
@@ -182,7 +186,7 @@ WorldEnvironmentConfig.WEATHERS = table.freeze({
 	Breezy = table.freeze({
 		Id = "Breezy" :: WeatherId,
 		DisplayName = "Breezy",
-		Weight = 25,
+		Weight = 23,
 		BrightnessMult = 0.98,
 		DensityAdd = 0.01,
 		HazeAdd = 0.1,
@@ -193,7 +197,7 @@ WorldEnvironmentConfig.WEATHERS = table.freeze({
 	LightRain = table.freeze({
 		Id = "LightRain" :: WeatherId,
 		DisplayName = "Light Rain",
-		Weight = 18,
+		Weight = 16,
 		BrightnessMult = 0.78,
 		DensityAdd = 0.09,
 		HazeAdd = 1.1,
@@ -204,13 +208,24 @@ WorldEnvironmentConfig.WEATHERS = table.freeze({
 	Misty = table.freeze({
 		Id = "Misty" :: WeatherId,
 		DisplayName = "Misty",
-		Weight = 12,
+		Weight = 11,
 		BrightnessMult = 0.88,
 		DensityAdd = 0.14,
 		HazeAdd = 2.0,
 		AtmosphereTint = Color3.fromRGB(204, 212, 222),
 		BonusLuck = 0.05,
 		MutationWeightMults = table.freeze({ Gold = 1.35 }),
+	}),
+	Squall = table.freeze({
+		Id = "Squall" :: WeatherId,
+		DisplayName = "Squall",
+		Weight = 10,
+		BrightnessMult = 0.56,
+		DensityAdd = 0.18,
+		HazeAdd = 2.4,
+		AtmosphereTint = Color3.fromRGB(92, 112, 142),
+		BonusLuck = 0.14,
+		MutationWeightMults = table.freeze({ Storm = 3.50, Bubble = 1.35 }),
 	}),
 }) :: { [WeatherId]: WeatherSpec }
 
@@ -219,7 +234,16 @@ WorldEnvironmentConfig.WEATHER_LIST = table.freeze({
 	WorldEnvironmentConfig.WEATHERS.Breezy,
 	WorldEnvironmentConfig.WEATHERS.LightRain,
 	WorldEnvironmentConfig.WEATHERS.Misty,
+	WorldEnvironmentConfig.WEATHERS.Squall,
 })
+
+function WorldEnvironmentConfig.GetOuterStormFactor(z: number): number
+	local span = WorldEnvironmentConfig.OUTER_STORM_START_Z - WorldEnvironmentConfig.OUTER_STORM_FULL_Z
+	if span <= 0 then
+		return if z <= WorldEnvironmentConfig.OUTER_STORM_FULL_Z then 1 else 0
+	end
+	return math.clamp((WorldEnvironmentConfig.OUTER_STORM_START_Z - z) / span, 0, 1)
+end
 
 function WorldEnvironmentConfig.GetTimePhase(clockTime: number): TimePhaseId
 	local h = clockTime % 24

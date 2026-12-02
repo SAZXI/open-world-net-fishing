@@ -13,6 +13,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BaitConfig = require(Shared:WaitForChild("BaitConfig"))
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
+local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
 local DailyTasksConfig = require(Shared:WaitForChild("DailyTasksConfig"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
@@ -20,6 +21,7 @@ local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local NpcQuestsConfig = require(Shared:WaitForChild("NpcQuestsConfig"))
+local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
@@ -116,6 +118,26 @@ export type CareerRecordsState = {
 	bestValueLabel: string?,
 }
 
+export type PityState = {
+	rarityDryStreak: number,
+	mutationDryStreak: number,
+}
+
+export type StoryPersistenceState = {
+	unlockedIds: { string },
+	completedIds: { string },
+}
+
+export type StoryEvalSnapshot = {
+	fishBookEntries: { [string]: boolean },
+	discoveredCount: number,
+	ownedNets: { [string]: boolean },
+	hasAnyBoat: boolean,
+	hasShowcaseFish: boolean,
+	licenseLevel: number,
+	totalHauls: number,
+}
+
 type PlayerProfile = {
 	player: Player,
 	coins: number,
@@ -142,6 +164,8 @@ type PlayerProfile = {
 	baitCharges: { [string]: number },
 	equippedBaitId: string?,
 	records: CareerRecordsState,
+	pity: PityState,
+	story: StoryPersistenceState,
 	loaded: boolean,
 	loadFailed: boolean,
 	dirty: boolean,
@@ -158,8 +182,15 @@ local PlayerInventoryService = {}
 local profiles: { [Player]: PlayerProfile } = {}
 local stateChangedRemote: RemoteEvent? = nil
 local licenseLevelUpRemote: RemoteEvent? = nil
+local storyEventSink: ((Player, string) -> ())? = nil
 local accrualThread: thread? = nil
 local enchantRng = Random.new()
+
+local function notifyStoryEvent(player: Player, reason: string)
+	if storyEventSink then
+		task.spawn(storyEventSink, player, reason)
+	end
+end
 
 local function cloneFish(fish: FishInstance): FishInstance
 	return {
@@ -1142,6 +1173,14 @@ local function buildSaveSnapshot(profile: PlayerProfile): { [string]: any }
 		baitCharges = serializeBaitCharges(profile.baitCharges),
 		equippedBaitId = profile.equippedBaitId,
 		records = serializeRecords(profile.records),
+		pity = {
+			rarityDryStreak = profile.pity.rarityDryStreak,
+			mutationDryStreak = profile.pity.mutationDryStreak,
+		},
+		story = {
+			unlockedIds = table.clone(profile.story.unlockedIds),
+			completedIds = table.clone(profile.story.completedIds),
+		},
 		savedAt = nowUnix,
 	}
 end
@@ -1713,6 +1752,92 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 	end
 	profile.records = cleanRecords
 
+	local cleanPity: PityState = {
+		rarityDryStreak = 0,
+		mutationDryStreak = 0,
+	}
+	if typeof(rawData.pity) == "table" then
+		local rDry = rawData.pity.rarityDryStreak
+		if isFiniteNonNegative(rDry) then
+			local clamped = math.clamp(math.floor(rDry), 0, CastingConstants.PITY_MAX_STORED_STREAK)
+			cleanPity.rarityDryStreak = clamped
+			if clamped ~= rDry then
+				migrated = true
+			end
+		elseif rDry ~= nil then
+			migrated = true
+		end
+
+		local mDry = rawData.pity.mutationDryStreak
+		if isFiniteNonNegative(mDry) then
+			local clamped = math.clamp(math.floor(mDry), 0, CastingConstants.PITY_MAX_STORED_STREAK)
+			cleanPity.mutationDryStreak = clamped
+			if clamped ~= mDry then
+				migrated = true
+			end
+		elseif mDry ~= nil then
+			migrated = true
+		end
+	elseif rawData.pity ~= nil then
+		migrated = true
+	end
+	profile.pity = cleanPity
+
+	local unlockedSet: { [string]: boolean } = {}
+	local completedSet: { [string]: boolean } = {}
+	if typeof(rawData.story) == "table" then
+		if typeof(rawData.story.unlockedIds) == "table" then
+			for _, id in ipairs(rawData.story.unlockedIds) do
+				if typeof(id) == "string" and StoryEpisodesConfig.ById[id] then
+					if unlockedSet[id] then
+						migrated = true
+					end
+					unlockedSet[id] = true
+				elseif id ~= nil then
+					migrated = true
+				end
+			end
+		elseif rawData.story.unlockedIds ~= nil then
+			migrated = true
+		end
+
+		if typeof(rawData.story.completedIds) == "table" then
+			for _, id in ipairs(rawData.story.completedIds) do
+				if typeof(id) == "string" and StoryEpisodesConfig.ById[id] then
+					if completedSet[id] then
+						migrated = true
+					end
+					completedSet[id] = true
+					if not unlockedSet[id] then
+						unlockedSet[id] = true
+						migrated = true
+					end
+				elseif id ~= nil then
+					migrated = true
+				end
+			end
+		elseif rawData.story.completedIds ~= nil then
+			migrated = true
+		end
+	elseif rawData.story ~= nil then
+		migrated = true
+	end
+
+	local cleanUnlocked: { string } = {}
+	local cleanCompleted: { string } = {}
+	for _, epId in ipairs(StoryEpisodesConfig.Order) do
+		if unlockedSet[epId] then
+			table.insert(cleanUnlocked, epId)
+		end
+		if completedSet[epId] then
+			table.insert(cleanCompleted, epId)
+		end
+	end
+	profile.story = {
+		unlockedIds = cleanUnlocked,
+		completedIds = cleanCompleted,
+	}
+
 	profile.loaded = true
 	profile.dirty = migrated
 end
@@ -1782,6 +1907,14 @@ local function createProfile(player: Player): PlayerProfile
 		baitCharges = {},
 		equippedBaitId = nil,
 		records = createDefaultRecords(),
+		pity = {
+			rarityDryStreak = 0,
+			mutationDryStreak = 0,
+		},
+		story = {
+			unlockedIds = {},
+			completedIds = {},
+		},
 		loaded = false,
 		loadFailed = false,
 		dirty = false,
@@ -1805,6 +1938,7 @@ local function setupPlayer(player: Player)
 			profile.loadFailed = true
 			profile.loaded = true
 			emitEconomyState(profile, true, true, true, true, true, true, true, true, true, true, true, true, true, true)
+			notifyStoryEvent(player, "ProfileLoaded")
 			return
 		end
 
@@ -1815,6 +1949,7 @@ local function setupPlayer(player: Player)
 		end
 
 		emitEconomyState(profile, true, true, true, true, true, true, true, true, true, true, true, true, true, true)
+		notifyStoryEvent(player, "ProfileLoaded")
 	end)
 end
 
@@ -2000,6 +2135,9 @@ function PlayerInventoryService.GrantLicenseXp(player: Player, amount: number): 
 	if changed then
 		profile.dirty = true
 		emitEconomyState(profile, false, false, false, false, false, true)
+		if leveledUp then
+			notifyStoryEvent(player, "LicenseLevelUp")
+		end
 	end
 	return changed, leveledUp
 end
@@ -2327,6 +2465,7 @@ function PlayerInventoryService.SetShowcaseSlot(
 
 	profile.dirty = true
 	emitEconomyState(profile, true, true)
+	notifyStoryEvent(player, "ShowcasePlaced")
 	return true, claimed, nil
 end
 
@@ -2377,6 +2516,7 @@ function PlayerInventoryService.BuyNet(player: Player, netId: string): (boolean,
 
 	profile.dirty = true
 	emitEconomyState(profile, false, false, true)
+	notifyStoryEvent(player, "NetOwned")
 	return true, nil, netSpec.Price
 end
 
@@ -2441,6 +2581,7 @@ function PlayerInventoryService.BuyBoat(player: Player, boatId: string): (boolea
 
 	profile.dirty = true
 	emitEconomyState(profile, false, false, false, true)
+	notifyStoryEvent(player, "BoatOwned")
 	return true, nil, boatSpec.Price
 end
 
@@ -3668,6 +3809,8 @@ local function setupStudioDebugHook()
 				baitCharges = {},
 				equippedBaitId = nil,
 				records = createDefaultRecords(),
+				pity = { rarityDryStreak = 0, mutationDryStreak = 0 },
+				story = { unlockedIds = {}, completedIds = {} },
 				loaded = false,
 				loadFailed = false,
 				dirty = false,
@@ -3708,6 +3851,181 @@ local function setupStudioDebugHook()
 
 		return nil
 	end
+end
+
+function PlayerInventoryService.GetPityState(player: Player): PityState
+	local profile = profiles[player]
+	if not profile then
+		return { rarityDryStreak = 0, mutationDryStreak = 0 }
+	end
+	return {
+		rarityDryStreak = profile.pity.rarityDryStreak,
+		mutationDryStreak = profile.pity.mutationDryStreak,
+	}
+end
+
+function PlayerInventoryService.RecordCatchPityOutcome(
+	player: Player,
+	evaluateRarity: boolean,
+	hitHighRarity: boolean,
+	hitMutation: boolean
+)
+	local profile = profiles[player]
+	if not profile then
+		return
+	end
+
+	local maxStreak = CastingConstants.PITY_MAX_STORED_STREAK
+	if evaluateRarity then
+		profile.pity.rarityDryStreak = if hitHighRarity
+			then 0
+			else math.min(maxStreak, profile.pity.rarityDryStreak + 1)
+	end
+	profile.pity.mutationDryStreak = if hitMutation
+		then 0
+		else math.min(maxStreak, profile.pity.mutationDryStreak + 1)
+	profile.dirty = true
+end
+
+function PlayerInventoryService.SetStoryEventSink(sink: ((Player, string) -> ())?)
+	storyEventSink = sink
+end
+
+function PlayerInventoryService.GetStoryState(player: Player): StoryPersistenceState?
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return nil
+	end
+	return {
+		unlockedIds = table.clone(profile.story.unlockedIds),
+		completedIds = table.clone(profile.story.completedIds),
+	}
+end
+
+function PlayerInventoryService.UnlockStoryEpisode(player: Player, episodeId: string): boolean
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return false
+	end
+	if not StoryEpisodesConfig.Get(episodeId) then
+		return false
+	end
+	for _, existingId in ipairs(profile.story.unlockedIds) do
+		if existingId == episodeId then
+			return false
+		end
+	end
+
+	local set: { [string]: boolean } = { [episodeId] = true }
+	for _, id in ipairs(profile.story.unlockedIds) do
+		set[id] = true
+	end
+	local ordered: { string } = {}
+	for _, id in ipairs(StoryEpisodesConfig.Order) do
+		if set[id] then
+			table.insert(ordered, id)
+		end
+	end
+	profile.story.unlockedIds = ordered
+	profile.dirty = true
+	return true
+end
+
+function PlayerInventoryService.MarkStoryEpisodeCompleted(player: Player, episodeId: string): boolean
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return false
+	end
+	if not StoryEpisodesConfig.Get(episodeId) then
+		return false
+	end
+
+	local isUnlocked = false
+	for _, id in ipairs(profile.story.unlockedIds) do
+		if id == episodeId then
+			isUnlocked = true
+			break
+		end
+	end
+	if not isUnlocked then
+		return false
+	end
+
+	for _, id in ipairs(profile.story.completedIds) do
+		if id == episodeId then
+			return false
+		end
+	end
+
+	local set: { [string]: boolean } = { [episodeId] = true }
+	for _, id in ipairs(profile.story.completedIds) do
+		set[id] = true
+	end
+	local ordered: { string } = {}
+	for _, id in ipairs(StoryEpisodesConfig.Order) do
+		if set[id] then
+			table.insert(ordered, id)
+		end
+	end
+	profile.story.completedIds = ordered
+	profile.dirty = true
+	return true
+end
+
+function PlayerInventoryService.ResetStoryState(player: Player): boolean
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return false
+	end
+	profile.story = {
+		unlockedIds = {},
+		completedIds = {},
+	}
+	profile.dirty = true
+	return true
+end
+
+function PlayerInventoryService.GetStoryEvalSnapshot(player: Player): StoryEvalSnapshot?
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return nil
+	end
+
+	local fishBookEntries: { [string]: boolean } = {}
+	local discoveredCount = 0
+	for fishId, entry in pairs(profile.fishBook.entries) do
+		if entry and entry.count >= 1 then
+			fishBookEntries[fishId] = true
+			discoveredCount += 1
+		end
+	end
+
+	local hasAnyBoat = false
+	for _, owned in pairs(profile.ownedBoats) do
+		if owned then
+			hasAnyBoat = true
+			break
+		end
+	end
+
+	local hasShowcaseFish = false
+	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
+		local slot = profile.showcase[idx]
+		if slot and slot.fish ~= nil then
+			hasShowcaseFish = true
+			break
+		end
+	end
+
+	return {
+		fishBookEntries = fishBookEntries,
+		discoveredCount = discoveredCount,
+		ownedNets = table.clone(profile.ownedNets),
+		hasAnyBoat = hasAnyBoat,
+		hasShowcaseFish = hasShowcaseFish,
+		licenseLevel = profile.license.level,
+		totalHauls = profile.records.totalHauls,
+	}
 end
 
 function PlayerInventoryService.Init(economyStateChangedRemote: RemoteEvent, levelUpRemote: RemoteEvent?)

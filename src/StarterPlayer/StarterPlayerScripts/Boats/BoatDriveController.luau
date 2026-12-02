@@ -11,6 +11,11 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
+local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+
+local WorldEnvironmentController = require(
+	script.Parent.Parent:WaitForChild("World"):WaitForChild("WorldEnvironmentController")
+)
 
 export type AutopilotReason =
 	"Started"
@@ -31,6 +36,16 @@ local HARBOR_BLOCK_MAX_X = 96
 local HARBOR_BLOCK_MIN_Z = -635
 local HARBOR_BLOCK_MAX_Z = -442
 
+local UPRIGHT_STABILIZER_CF = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis)
+local BOAT_SWAY_SCALE: { [string]: number } = {
+	Rowboat = 1.00,
+	Dinghy = 0.88,
+	Sailboat = 0.74,
+	FishingSkiff = 0.62,
+	Trawler = 0.48,
+	LanternGalleon = 0.36,
+}
+
 local BoatDriveController = {}
 
 local localPlayer = Players.LocalPlayer
@@ -39,6 +54,7 @@ local activeSeat: VehicleSeat? = nil
 local activeHull: BasePart? = nil
 local activeLinearVel: LinearVelocity? = nil
 local activeAngularVel: AngularVelocity? = nil
+local activeStabilizer: AlignOrientation? = nil
 local activeWaypointId: string? = nil
 local routeLegs: { Vector3 } = {}
 local routeLegIndex = 1
@@ -173,10 +189,14 @@ local function stopDriving()
 	if activeAngularVel and activeAngularVel.Parent then
 		activeAngularVel.AngularVelocity = Vector3.zero
 	end
+	if activeStabilizer and activeStabilizer.Parent then
+		activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
+	end
 	activeSeat = nil
 	activeHull = nil
 	activeLinearVel = nil
 	activeAngularVel = nil
+	activeStabilizer = nil
 	clearAutopilot("SeatExited")
 	if wasDriving then
 		notifyStateChanged("DrivingChanged")
@@ -258,6 +278,7 @@ local function onSeatChanged(humanoid: Humanoid)
 
 	local linearVel = hull:FindFirstChild("BoatLinearVelocity")
 	local angularVel = hull:FindFirstChild("BoatAngularVelocity")
+	local stabilizer = hull:FindFirstChild("AntiFlipStabilizer")
 	if not linearVel or not linearVel:IsA("LinearVelocity") or not angularVel or not angularVel:IsA("AngularVelocity") then
 		return
 	end
@@ -272,6 +293,7 @@ local function onSeatChanged(humanoid: Humanoid)
 	activeHull = hull
 	activeLinearVel = linearVel
 	activeAngularVel = angularVel
+	activeStabilizer = if stabilizer and stabilizer:IsA("AlignOrientation") then stabilizer else nil
 	notifyStateChanged("DrivingChanged")
 
 	local currentPlaneVel = linearVel.PlaneVelocity
@@ -313,6 +335,7 @@ local function onSeatChanged(humanoid: Humanoid)
 		local targetSpeed = 0
 		local targetYawVel = -steer * effectiveTurnRate
 		local isBraking = false
+		local isApproachingAutopilot = false
 
 		if activeWaypointId ~= nil and #routeLegs > 0 then
 			local legPos = routeLegs[routeLegIndex]
@@ -335,6 +358,9 @@ local function onSeatChanged(humanoid: Humanoid)
 				currentYawVel = 0
 				activeLinearVel.PlaneVelocity = Vector2.zero
 				activeAngularVel.AngularVelocity = Vector3.zero
+				if activeStabilizer and activeStabilizer.Parent then
+					activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
+				end
 				hull.AssemblyLinearVelocity = Vector3.new(0, hull.AssemblyLinearVelocity.Y, 0)
 				hull.AssemblyAngularVelocity = Vector3.zero
 				clearAutopilot("Arrived")
@@ -352,6 +378,7 @@ local function onSeatChanged(humanoid: Humanoid)
 			local turnScale = math.clamp(math.cos(math.min(math.abs(angleError), math.pi * 0.5)), 0.18, 1.0)
 			local cruiseSpeed = effectiveTopSpeed
 			if isFinalLeg and legDist < BoatConfig.AUTOPILOT_SLOWDOWN_RADIUS then
+				isApproachingAutopilot = true
 				local span = BoatConfig.AUTOPILOT_SLOWDOWN_RADIUS - BoatConfig.AUTOPILOT_ARRIVAL_RADIUS
 				local t = if span > 0
 					then math.clamp((legDist - BoatConfig.AUTOPILOT_ARRIVAL_RADIUS) / span, 0, 1)
@@ -368,7 +395,38 @@ local function onSeatChanged(humanoid: Humanoid)
 			end
 		end
 
-		local targetPlaneVel = flatForward * targetSpeed
+		local worldWeather = WorldEnvironmentController.GetState().weather
+		local outerStorm = if worldWeather == "Squall"
+			then WorldEnvironmentConfig.GetOuterStormFactor(hull.Position.Z)
+			else 0
+		local engineAttr = currentModel:GetAttribute("EngineUpgradeLevel")
+		local engineLv = if typeof(engineAttr) == "number" and engineAttr >= 0 then engineAttr else 0
+		local swayScale = outerStorm * (BOAT_SWAY_SCALE[spec.Id] or 0.75) * math.max(0.55, 1 - 0.05 * engineLv)
+		local waveTime = os.clock()
+
+		if activeStabilizer and activeStabilizer.Parent then
+			if swayScale > 0.01 then
+				local tiltX = math.sin(waveTime * 1.45) * math.rad(5.5) * swayScale
+				local tiltZ = math.cos(waveTime * 1.15 + 0.7) * math.rad(3.0) * swayScale
+				local targetUp = Vector3.new(math.sin(tiltX), math.cos(tiltX) * math.cos(tiltZ), math.sin(tiltZ)).Unit
+				local orthoZ = Vector3.zAxis - targetUp * Vector3.zAxis:Dot(targetUp)
+				if orthoZ.Magnitude > 1e-4 then
+					activeStabilizer.CFrame = CFrame.fromMatrix(Vector3.zero, targetUp, orthoZ.Unit)
+				else
+					activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
+				end
+			else
+				activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
+			end
+		end
+
+		local speedRamp = if isApproachingAutopilot
+			then 0
+			else math.clamp((math.abs(targetSpeed) - 8) / 6, 0, 1)
+		local lateralPerp = Vector2.new(-flatForward.Y, flatForward.X)
+		local waveDrift = lateralPerp * (math.sin(waveTime * 1.3 + 0.4) * 1.4 * swayScale * speedRamp)
+
+		local targetPlaneVel = flatForward * targetSpeed + waveDrift
 		local velRate = if isBraking then 8.5 else 5.5
 		local velAlpha = 1 - math.exp(-velRate * dt)
 		currentPlaneVel = currentPlaneVel:Lerp(targetPlaneVel, velAlpha)

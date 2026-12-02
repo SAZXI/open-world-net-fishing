@@ -49,9 +49,11 @@ local boatAttrConnections: { [Player]: { RBXScriptConnection } } = {}
 
 local function applyBoatUpgradeAttributes(boatModel: Model, player: Player, spec: BoatConfig.BoatSpec)
 	local speedMult, turnMult = PlayerInventoryService.GetBoatDriveMultipliers(player, spec.Id)
+	local engineLv = PlayerInventoryService.GetBoatUpgradeLevel(player, spec.Id, "Engine")
 	boatModel:SetAttribute("EffectiveTopSpeed", math.floor(spec.TopSpeed * speedMult * 1000 + 0.5) / 1000)
 	boatModel:SetAttribute("EffectiveReverseSpeed", math.floor(spec.ReverseSpeed * speedMult * 1000 + 0.5) / 1000)
 	boatModel:SetAttribute("EffectiveTurnRate", math.floor(spec.TurnRate * turnMult * 1000 + 0.5) / 1000)
+	boatModel:SetAttribute("EngineUpgradeLevel", engineLv)
 end
 
 local function ensureActiveBoatsFolder(): Folder

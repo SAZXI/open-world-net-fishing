@@ -39,6 +39,8 @@ FishShadowVisualController.Init({
 	ShadowSpawned = fishShadowsFolder:WaitForChild(FishConfig.REMOTE_NAMES.ShadowSpawned) :: RemoteEvent,
 	ShadowUpdated = fishShadowsFolder:WaitForChild(FishConfig.REMOTE_NAMES.ShadowUpdated) :: RemoteEvent,
 	ShadowDespawned = fishShadowsFolder:WaitForChild(FishConfig.REMOTE_NAMES.ShadowDespawned) :: RemoteEvent,
+	HotspotSpawned = fishShadowsFolder:WaitForChild(FishConfig.REMOTE_NAMES.HotspotSpawned) :: RemoteEvent,
+	HotspotDespawned = fishShadowsFolder:WaitForChild(FishConfig.REMOTE_NAMES.HotspotDespawned) :: RemoteEvent,
 })
 
 NetAimPreview.Init()

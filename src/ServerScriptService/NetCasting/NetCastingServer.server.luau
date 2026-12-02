@@ -13,6 +13,7 @@ local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
 
 local EconomyFolder = ServerScriptService:WaitForChild("Economy")
@@ -25,6 +26,9 @@ local BoatService = require(BoatsFolder:WaitForChild("BoatService"))
 
 local WorldFolder = ServerScriptService:WaitForChild("World")
 local WorldEnvironmentService = require(WorldFolder:WaitForChild("WorldEnvironmentService"))
+
+local StoryFolder = ServerScriptService:WaitForChild("Story")
+local StoryService = require(StoryFolder:WaitForChild("StoryService"))
 
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
 local NetCastingService = require(script.Parent:WaitForChild("NetCastingService"))
@@ -57,6 +61,7 @@ local fishShadowsFolder = ensureFolder(remotesRoot, FishConfig.REMOTES_FOLDER)
 local economyFolder = ensureFolder(remotesRoot, EconomyConstants.REMOTES_FOLDER)
 local boatsFolder = ensureFolder(remotesRoot, BoatConfig.REMOTES_FOLDER)
 local worldRemotesFolder = ensureFolder(remotesRoot, WorldEnvironmentConfig.REMOTES_FOLDER)
+local storyRemotesFolder = ensureFolder(remotesRoot, StoryEpisodesConfig.REMOTES_FOLDER)
 
 local economyRemotes: EconomyService.EconomyRemotes = {
 	RequestEconomySync = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.RequestEconomySync),
@@ -110,6 +115,8 @@ local fishShadowRemotes: FishSpawnerService.FishShadowRemotes = {
 	ShadowSpawned = ensureRemoteEvent(fishShadowsFolder, FishConfig.REMOTE_NAMES.ShadowSpawned),
 	ShadowUpdated = ensureRemoteEvent(fishShadowsFolder, FishConfig.REMOTE_NAMES.ShadowUpdated),
 	ShadowDespawned = ensureRemoteEvent(fishShadowsFolder, FishConfig.REMOTE_NAMES.ShadowDespawned),
+	HotspotSpawned = ensureRemoteEvent(fishShadowsFolder, FishConfig.REMOTE_NAMES.HotspotSpawned),
+	HotspotDespawned = ensureRemoteEvent(fishShadowsFolder, FishConfig.REMOTE_NAMES.HotspotDespawned),
 }
 
 local netCastingRemotes: NetCastingService.RemotesTable = {
@@ -127,8 +134,16 @@ local worldRemotes: WorldEnvironmentService.WorldRemotes = {
 	WorldStateChanged = ensureRemoteEvent(worldRemotesFolder, WorldEnvironmentConfig.REMOTE_NAMES.WorldStateChanged),
 }
 
+local storyRemotes: StoryService.StoryRemotes = {
+	RequestStorySync = ensureRemoteEvent(storyRemotesFolder, StoryEpisodesConfig.REMOTE_NAMES.RequestStorySync),
+	StoryStateChanged = ensureRemoteEvent(storyRemotesFolder, StoryEpisodesConfig.REMOTE_NAMES.StoryStateChanged),
+	CompleteStoryEpisode = ensureRemoteEvent(storyRemotesFolder, StoryEpisodesConfig.REMOTE_NAMES.CompleteStoryEpisode),
+	ReplayStoryEpisode = ensureRemoteEvent(storyRemotesFolder, StoryEpisodesConfig.REMOTE_NAMES.ReplayStoryEpisode),
+}
+
 PlayerInventoryService.Init(economyRemotes.EconomyStateChanged, economyRemotes.LicenseLevelUp)
 EconomyService.Init(economyRemotes)
+StoryService.Init(storyRemotes)
 MonetizationService.Init(economyRemotes.CosmeticActionResult)
 BoatService.Init(boatRemotes, {
 	onBeforeFastTravel = function(player: Player)

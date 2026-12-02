@@ -2,7 +2,7 @@
 title: Tides, Day-Night, and Weather
 status: draft
 area: systems
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Tides, Day-Night, and Weather
@@ -37,19 +37,20 @@ See [[Concept_Summary]], [[Roadmap]], [[Fish Spawner System]], [[Sunny Island]],
 
 ---
 
-## 4. Simple Cozy Weather (`Clear`, `Breezy`, `LightRain`, `Misty`)
-The server rolls a new weather duration (`240–420s`) and weighted weather state (`Clear 45%`, `Breezy 25%`, `LightRain 18%`, `Misty 12%`) automatically:
+## 4. Weather (`Clear`, `Breezy`, `LightRain`, `Misty`, `Squall`)
+The server rolls a weighted weather state (`Clear 40%`, `Breezy 23%`, `LightRain 16%`, `Misty 11%`, `Squall 10%`) automatically (`240–420s` normal duration; `180–270s` for `Squall`):
 
 | Weather | Roll Weight | Client Visuals | Server Fishing Modifiers |
 |---|---|---|---|
-| `Clear` | `45%` | Crisp sky & standard `Atmosphere` (`Density = 0.30`) | Neutral baseline |
-| `Breezy` | `25%` | Subtle drifting wind-leaf/sea-spray particle wisps | `+0.04x` catch luck |
-| `LightRain` | `18%` | Soft camera-tracked client rain `ParticleEmitter`, overcast `Atmosphere` | `+0.06x` catch luck, `+50%` `Bubble` mutation weight |
-| `Misty` | `12%` | Warm hazy `Atmosphere` (`Density = 0.44`, `Haze = 2.0`), soft ambient glow | `+0.05x` catch luck, `+35%` `Gold` mutation weight |
+| `Clear` | `40%` | Crisp sky & standard `Atmosphere` (`Density = 0.30`) | Neutral baseline |
+| `Breezy` | `23%` | Subtle drifting wind-leaf/sea-spray particle wisps | `+0.04x` catch luck |
+| `LightRain` | `16%` | Soft camera-tracked client rain `ParticleEmitter`, overcast `Atmosphere` | `+0.06x` catch luck, `+50%` `Bubble` mutation weight |
+| `Misty` | `11%` | Warm hazy `Atmosphere` (`Density = 0.44`, `Haze = 2.0`), soft ambient glow | `+0.05x` catch luck, `+35%` `Gold` mutation weight |
+| `Squall` | `10%` | Sheltered cozy rain (`Rate = 110`, warm lanterns `1.25x`) in Sunny/Harbor (`Z >= -560`); heavy slanted storm rain (`Rate = 280`), dark haze (`BrightnessMult = 0.56`), periodic lightning (`7–14s`), & subtle non-flipping boat wave sway (`±5.5°` roll / `±3.0°` pitch, `0` drift while stopped/autopilot settling) in outer waters (`Z <= -650`) | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
 
 ### Studio Debug Commands (`RunService:IsStudio()`)
 - `/time dawn|day|dusk|night` — Jump server clock anchor to the selected phase.
-- `/weather clear|breezy|rain|misty` — Force server weather state.
+- `/weather clear|breezy|rain|misty|squall|storm` — Force server weather state.
 - `/tide low|mid|high` — Force server tide phase.
 
 ---

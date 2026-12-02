@@ -21,6 +21,8 @@ export type FishShadowRemotes = {
 	ShadowSpawned: RemoteEvent,
 	ShadowUpdated: RemoteEvent,
 	ShadowDespawned: RemoteEvent,
+	HotspotSpawned: RemoteEvent,
+	HotspotDespawned: RemoteEvent,
 }
 
 type ClientShadowEntry = {
@@ -29,6 +31,7 @@ type ClientShadowEntry = {
 	rarity: string,
 	sizeClass: string,
 	sizeSpec: FishConfig.ShadowSizeSpec,
+	isTrophy: boolean,
 	stock: number,
 	startPos: Vector3,
 	endPos: Vector3,
@@ -46,13 +49,35 @@ type ClientShadowEntry = {
 	despawnStartedAt: number,
 	despawnStartAlpha: number,
 	dartUntil: number,
+	nextWakeRippleAt: number,
+}
+
+type ClientHotspotEntry = {
+	hotspotId: string,
+	hotspotType: string,
+	centerPos: Vector3,
+	radius: number,
+	color: Color3,
+	model: Model,
+	outerSegments: { Part },
+	innerSegments: { Part },
+	particles: ParticleEmitter,
+	spawnedAt: number,
+	fadeAlpha: number,
+	despawning: boolean,
+	despawnStartedAt: number,
+	despawnStartAlpha: number,
 }
 
 local FOLDER_NAME = "FishShadows"
 local TARGET_TRANSPARENCY = 0.45
 local SHIMMER_TRANSPARENCY = 0.78
+local TROPHY_SHIMMER_COLOR = Color3.fromRGB(255, 240, 150)
 local FADE_IN_DURATION = 1.5
 local FADE_OUT_DURATION = 1.5
+local HOTSPOT_FADE_DURATION = 2.0
+local HOTSPOT_OUTER_SEGMENTS = 24
+local HOTSPOT_INNER_SEGMENTS = 18
 
 local RARITY_BODY_COLORS: { [string]: Color3 } = {
 	Common = Color3.fromRGB(14, 28, 40),
@@ -75,6 +100,7 @@ local RARITY_SHIMMER_COLORS: { [string]: Color3 } = {
 
 local FishShadowVisualController = {}
 local activeShadows: { [string]: ClientShadowEntry } = {}
+local activeHotspots: { [string]: ClientHotspotEntry } = {}
 local shadowsFolder: Folder
 
 local function easeInOutSine(t: number): number
@@ -107,7 +133,7 @@ local function ensureShadowsFolder(): Folder
 	return folder
 end
 
-local function spawnCatchRipple(centerPos: Vector3)
+local function spawnCatchRipple(centerPos: Vector3, colorOverride: Color3?)
 	local folder = ensureShadowsFolder()
 	local ring = Instance.new("Part")
 	ring.Name = "ShadowCatchRipple"
@@ -115,9 +141,10 @@ local function spawnCatchRipple(centerPos: Vector3)
 	ring.Anchored = true
 	ring.CanCollide = false
 	ring.CanQuery = false
+	ring.CanTouch = false
 	ring.CastShadow = false
 	ring.Material = Enum.Material.Neon
-	ring.Color = Color3.fromRGB(205, 240, 255)
+	ring.Color = colorOverride or Color3.fromRGB(205, 240, 255)
 	ring.Transparency = 0.45
 	ring.Size = Vector3.new(0.08, 1.8, 1.8)
 	ring.CFrame = CFrame.new(centerPos + Vector3.new(0, 0.38, 0)) * CFrame.Angles(0, 0, math.rad(90))
@@ -142,13 +169,155 @@ local function spawnCatchRipple(centerPos: Vector3)
 	end)
 end
 
-local function applyFade(entry: ClientShadowEntry)
+local function makeRingSegment(parent: Instance, name: string, color: Color3): Part
+	local seg = Instance.new("Part")
+	seg.Name = name
+	seg.Shape = Enum.PartType.Block
+	seg.Anchored = true
+	seg.CanCollide = false
+	seg.CanQuery = false
+	seg.CanTouch = false
+	seg.CastShadow = false
+	seg.Material = Enum.Material.Neon
+	seg.Color = color
+	seg.Transparency = 1
+	seg.Parent = parent
+	return seg
+end
+
+local function layoutRingSegments(segments: { Part }, centerPos: Vector3, radius: number, thickness: number, yawOffset: number)
+	local count = #segments
+	if count == 0 then
+		return
+	end
+	local segLen = 2 * radius * math.sin(math.pi / count) * 1.06
+	local y = centerPos.Y + 0.08
+	for i, seg in ipairs(segments) do
+		local angle = yawOffset + ((i - 1) / count) * math.pi * 2
+		local pos = Vector3.new(centerPos.X + math.cos(angle) * radius, y, centerPos.Z + math.sin(angle) * radius)
+		local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
+		seg.Size = Vector3.new(segLen, 0.07, thickness)
+		seg.CFrame = CFrame.lookAt(pos, pos + tangent) * CFrame.Angles(0, math.rad(90), 0)
+	end
+end
+
+local function destroyHotspotModel(hotspotId: string)
+	local entry = activeHotspots[hotspotId]
+	if not entry then
+		return
+	end
+	activeHotspots[hotspotId] = nil
+	if entry.model.Parent then
+		entry.model:Destroy()
+	end
+end
+
+local function createOrUpdateHotspot(data: { [string]: any })
+	if typeof(data) ~= "table" or typeof(data.hotspotId) ~= "string" or typeof(data.centerPos) ~= "Vector3" then
+		return
+	end
+
+	local existing = activeHotspots[data.hotspotId]
+	if existing and not existing.despawning then
+		return
+	end
+	if existing then
+		destroyHotspotModel(data.hotspotId)
+	end
+
+	local hotspotType = if typeof(data.hotspotType) == "string" then data.hotspotType else "FeedingFrenzy"
+	local typeSpec = FishConfig.HotspotTypes[hotspotType :: FishConfig.HotspotTypeId]
+	local color = if typeSpec then typeSpec.RingColor else Color3.fromRGB(255, 206, 78)
+	local radius = if typeof(data.radius) == "number" and data.radius > 0 then data.radius else 14
+	local centerPos = data.centerPos
+
+	local folder = ensureShadowsFolder()
+	local model = Instance.new("Model")
+	model.Name = data.hotspotId
+
+	local outerSegments = table.create(HOTSPOT_OUTER_SEGMENTS)
+	for i = 1, HOTSPOT_OUTER_SEGMENTS do
+		outerSegments[i] = makeRingSegment(model, "OuterSeg_" .. tostring(i), color)
+	end
+	layoutRingSegments(outerSegments, centerPos, radius, 0.24, 0)
+
+	local innerSegments = table.create(HOTSPOT_INNER_SEGMENTS)
+	for i = 1, HOTSPOT_INNER_SEGMENTS do
+		innerSegments[i] = makeRingSegment(model, "InnerSeg_" .. tostring(i), color)
+	end
+	layoutRingSegments(innerSegments, centerPos, radius * 0.62, 0.16, 0)
+
+	local emitterPart = Instance.new("Part")
+	emitterPart.Name = "HotspotEmitter"
+	emitterPart.Anchored = true
+	emitterPart.CanCollide = false
+	emitterPart.CanQuery = false
+	emitterPart.CanTouch = false
+	emitterPart.CastShadow = false
+	emitterPart.Transparency = 1
+	emitterPart.Size = Vector3.new(radius * 0.9, 0.2, radius * 0.9)
+	emitterPart.Position = centerPos + Vector3.new(0, 0.12, 0)
+	emitterPart.Parent = model
+
+	local particles = Instance.new("ParticleEmitter")
+	particles.Name = "HotspotSparkles"
+	particles.Rate = 10
+	particles.Lifetime = NumberRange.new(0.8, 1.4)
+	particles.Speed = NumberRange.new(1.5, 3.0)
+	particles.SpreadAngle = Vector2.new(35, 35)
+	particles.Color = ColorSequence.new(color)
+	particles.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.22),
+		NumberSequenceKeypoint.new(1, 0.04),
+	})
+	particles.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	particles.LightEmission = 0.7
+	particles.Parent = emitterPart
+
+	model.Parent = folder
+
+	activeHotspots[data.hotspotId] = {
+		hotspotId = data.hotspotId,
+		hotspotType = hotspotType,
+		centerPos = centerPos,
+		radius = radius,
+		color = color,
+		model = model,
+		outerSegments = outerSegments,
+		innerSegments = innerSegments,
+		particles = particles,
+		spawnedAt = os.clock(),
+		fadeAlpha = 0,
+		despawning = false,
+		despawnStartedAt = 0,
+		despawnStartAlpha = 1,
+	}
+end
+
+local function beginHotspotDespawn(hotspotId: string)
+	local entry = activeHotspots[hotspotId]
+	if not entry or entry.despawning then
+		return
+	end
+	entry.despawning = true
+	entry.despawnStartedAt = os.clock()
+	entry.despawnStartAlpha = entry.fadeAlpha
+	entry.particles.Enabled = false
+end
+
+local function applyFade(entry: ClientShadowEntry, pulseT: number?)
 	local alpha = math.clamp(entry.fadeAlpha, 0, 1)
 	local trans = 1 - (1 - TARGET_TRANSPARENCY) * alpha
 	entry.bodyPart.Transparency = trans
 	entry.tailPart.Transparency = trans
 	if entry.shimmerPart then
-		entry.shimmerPart.Transparency = 1 - (1 - SHIMMER_TRANSPARENCY) * alpha
+		local shimmerBase = if entry.isTrophy and pulseT
+			then 0.42 + 0.24 * (0.5 + 0.5 * math.sin(pulseT * 3.8))
+			else SHIMMER_TRANSPARENCY
+		entry.shimmerPart.Transparency = 1 - (1 - shimmerBase) * alpha
 	end
 end
 
@@ -199,10 +368,20 @@ local function createOrUpdateShadow(data: { [string]: any })
 	end
 
 	local rarity = if typeof(data.rarity) == "string" then data.rarity else "Common"
-	local sizeClass = if typeof(data.sizeClass) == "string" and FishConfig.ShadowSizes[data.sizeClass]
-		then data.sizeClass
+	local isTrophy = data.isTrophy == true
+	local sizeClass = if isTrophy
+		then "L"
+		elseif typeof(data.sizeClass) == "string" and FishConfig.ShadowSizes[data.sizeClass] then data.sizeClass
 		else "S"
-	local sizeSpec = FishConfig.ShadowSizes[sizeClass]
+	local baseSizeSpec = FishConfig.ShadowSizes[sizeClass]
+	local scale = if isTrophy then FishConfig.TrophySettings.VISUAL_SCALE else 1.0
+	local sizeSpec: FishConfig.ShadowSizeSpec = {
+		BodyLength = baseSizeSpec.BodyLength * scale,
+		BodyWidth = baseSizeSpec.BodyWidth * scale,
+		BodyThickness = baseSizeSpec.BodyThickness * scale,
+		TailLength = baseSizeSpec.TailLength * scale,
+		TailWidth = baseSizeSpec.TailWidth * scale,
+	}
 	local zoneId = if typeof(data.zoneId) == "string" then data.zoneId else CastingConstants.DEFAULT_ZONE_ID
 	local stock = if typeof(data.stock) == "number" then data.stock else 3
 
@@ -218,6 +397,7 @@ local function createOrUpdateShadow(data: { [string]: any })
 	bodyPart.Anchored = true
 	bodyPart.CanCollide = false
 	bodyPart.CanQuery = false
+	bodyPart.CanTouch = false
 	bodyPart.CastShadow = false
 	bodyPart.Material = Enum.Material.SmoothPlastic
 	bodyPart.Color = baseColor
@@ -232,6 +412,7 @@ local function createOrUpdateShadow(data: { [string]: any })
 	tailPart.Anchored = true
 	tailPart.CanCollide = false
 	tailPart.CanQuery = false
+	tailPart.CanTouch = false
 	tailPart.CastShadow = false
 	tailPart.Material = Enum.Material.SmoothPlastic
 	tailPart.Color = baseColor
@@ -241,7 +422,7 @@ local function createOrUpdateShadow(data: { [string]: any })
 	tailPart.Parent = model
 
 	local shimmerPart: Part? = nil
-	local shimmerColor = RARITY_SHIMMER_COLORS[rarity]
+	local shimmerColor = if isTrophy then TROPHY_SHIMMER_COLOR else RARITY_SHIMMER_COLORS[rarity]
 	if shimmerColor then
 		local shimmer = Instance.new("Part")
 		shimmer.Name = "Shimmer"
@@ -249,11 +430,13 @@ local function createOrUpdateShadow(data: { [string]: any })
 		shimmer.Anchored = true
 		shimmer.CanCollide = false
 		shimmer.CanQuery = false
+		shimmer.CanTouch = false
 		shimmer.CastShadow = false
 		shimmer.Material = Enum.Material.Neon
 		shimmer.Color = shimmerColor
 		shimmer.Transparency = 1
-		shimmer.Size = Vector3.new(sizeSpec.BodyWidth * 1.2, sizeSpec.BodyThickness * 0.55, sizeSpec.BodyLength * 1.12)
+		local shimmerScale = if isTrophy then 1.32 else 1.2
+		shimmer.Size = Vector3.new(sizeSpec.BodyWidth * shimmerScale, sizeSpec.BodyThickness * 0.6, sizeSpec.BodyLength * 1.15)
 		shimmer.Position = data.startPos
 		shimmer.Parent = model
 		shimmerPart = shimmer
@@ -264,6 +447,7 @@ local function createOrUpdateShadow(data: { [string]: any })
 	model:SetAttribute("Rarity", rarity)
 	model:SetAttribute("ZoneId", zoneId)
 	model:SetAttribute("Stock", stock)
+	model:SetAttribute("IsTrophy", isTrophy)
 	model.Parent = folder
 	CollectionService:AddTag(model, CastingConstants.FISH_SHADOW_TAG)
 
@@ -278,6 +462,7 @@ local function createOrUpdateShadow(data: { [string]: any })
 		rarity = rarity,
 		sizeClass = sizeClass,
 		sizeSpec = sizeSpec,
+		isTrophy = isTrophy,
 		stock = stock,
 		startPos = data.startPos,
 		endPos = data.endPos,
@@ -295,6 +480,7 @@ local function createOrUpdateShadow(data: { [string]: any })
 		despawnStartedAt = 0,
 		despawnStartAlpha = 1,
 		dartUntil = 0,
+		nextWakeRippleAt = os.clock() + 0.9,
 	}
 
 	activeShadows[data.shadowId] = entry
@@ -332,7 +518,8 @@ local function onRenderStepped(dt: number)
 				local fadeInProgress = math.clamp((clockNow - entry.spawnedAt) / FADE_IN_DURATION, 0, 1)
 				entry.fadeAlpha = easeOutQuad(fadeInProgress)
 			end
-			applyFade(entry)
+			local t = clockNow + entry.phaseSeed
+			applyFade(entry, t)
 
 			-- Waypoint interpolation
 			local isMoving = entry.moveDuration > 0 and serverNow < entry.moveStartTime + entry.moveDuration
@@ -344,7 +531,6 @@ local function onRenderStepped(dt: number)
 				basePos = entry.startPos
 			end
 
-			local t = clockNow + entry.phaseSeed
 			if isMoving then
 				local dir = entry.endPos - entry.startPos
 				local flatDir = Vector3.new(dir.X, 0, dir.Z)
@@ -365,6 +551,11 @@ local function onRenderStepped(dt: number)
 				entry.shimmerPart.CFrame = headingCF * CFrame.new(0, -0.02, 0)
 			end
 
+			if entry.isTrophy and isMoving and not entry.despawning and clockNow >= entry.nextWakeRippleAt then
+				entry.nextWakeRippleAt = clockNow + 0.9
+				spawnCatchRipple(basePos, TROPHY_SHIMMER_COLOR)
+			end
+
 			local isDarting = clockNow < entry.dartUntil
 			local tailSpeed = if isDarting then 14 elseif isMoving then 4.5 else 1.8
 			local tailAmp = if isDarting then math.rad(22) elseif isMoving then math.rad(14) else math.rad(5)
@@ -380,6 +571,47 @@ local function onRenderStepped(dt: number)
 
 	for _, shadowId in ipairs(toDestroy) do
 		destroyShadowModel(shadowId)
+	end
+
+	-- Update Dynamic Fishing Hotspot surface rings
+	local hotspotsToDestroy: { string } = {}
+	for hotspotId, entry in pairs(activeHotspots) do
+		if not entry.model.Parent then
+			table.insert(hotspotsToDestroy, hotspotId)
+		else
+			if entry.despawning then
+				local fadeOutProgress = math.clamp((clockNow - entry.despawnStartedAt) / HOTSPOT_FADE_DURATION, 0, 1)
+				entry.fadeAlpha = entry.despawnStartAlpha * (1 - easeOutQuad(fadeOutProgress))
+				if fadeOutProgress >= 1 then
+					table.insert(hotspotsToDestroy, hotspotId)
+					continue
+				end
+			else
+				local fadeInProgress = math.clamp((clockNow - entry.spawnedAt) / HOTSPOT_FADE_DURATION, 0, 1)
+				entry.fadeAlpha = easeOutQuad(fadeInProgress)
+			end
+
+			local pulse = 0.5 + 0.5 * math.sin(clockNow * 2.2)
+			local outerTrans = 1 - (1 - (0.36 - 0.10 * pulse)) * entry.fadeAlpha
+			local innerTrans = 1 - (1 - (0.50 - 0.16 * pulse)) * entry.fadeAlpha
+			for _, seg in ipairs(entry.outerSegments) do
+				seg.Transparency = outerTrans
+			end
+			layoutRingSegments(
+				entry.innerSegments,
+				entry.centerPos,
+				entry.radius * (0.56 + 0.12 * pulse),
+				0.16,
+				clockNow * 0.18
+			)
+			for _, seg in ipairs(entry.innerSegments) do
+				seg.Transparency = innerTrans
+			end
+		end
+	end
+
+	for _, hotspotId in ipairs(hotspotsToDestroy) do
+		destroyHotspotModel(hotspotId)
 	end
 end
 
@@ -402,10 +634,36 @@ function FishShadowVisualController.Init(remotes: FishShadowRemotes)
 				beginDespawn(id)
 			end
 		end
+
+		if typeof(payload.hotspots) == "table" then
+			local seenHotspots: { [string]: boolean } = {}
+			for _, hEntry in ipairs(payload.hotspots) do
+				if typeof(hEntry) == "table" and typeof(hEntry.hotspotId) == "string" then
+					seenHotspots[hEntry.hotspotId] = true
+					createOrUpdateHotspot(hEntry)
+				end
+			end
+			for id in pairs(activeHotspots) do
+				if not seenHotspots[id] then
+					beginHotspotDespawn(id)
+				end
+			end
+		end
 	end)
 
 	remotes.ShadowSpawned.OnClientEvent:Connect(function(payload: any)
 		createOrUpdateShadow(payload)
+	end)
+
+	remotes.HotspotSpawned.OnClientEvent:Connect(function(payload: any)
+		createOrUpdateHotspot(payload)
+	end)
+
+	remotes.HotspotDespawned.OnClientEvent:Connect(function(payload: any)
+		if typeof(payload) ~= "table" or typeof(payload.hotspotId) ~= "string" then
+			return
+		end
+		beginHotspotDespawn(payload.hotspotId)
 	end)
 
 	remotes.ShadowUpdated.OnClientEvent:Connect(function(payload: any)

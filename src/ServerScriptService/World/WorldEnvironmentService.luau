@@ -49,6 +49,8 @@ local WEATHER_ALIASES: { [string]: WorldEnvironmentConfig.WeatherId } = {
 	rain = "LightRain",
 	lightrain = "LightRain",
 	misty = "Misty",
+	squall = "Squall",
+	storm = "Squall",
 }
 
 local TIDE_ALIASES: { [string]: WorldEnvironmentConfig.TideId } = {
@@ -89,13 +91,22 @@ local function pickWeightedWeather(): WorldEnvironmentConfig.WeatherId
 	return WorldEnvironmentConfig.WEATHER_LIST[#WorldEnvironmentConfig.WEATHER_LIST].Id
 end
 
-local function rollNextWeather(now: number)
-	currentWeather = pickWeightedWeather()
-	local duration = rng:NextInteger(
+local function pickWeatherDurationSeconds(weatherId: WorldEnvironmentConfig.WeatherId): number
+	if weatherId == "Squall" then
+		return rng:NextInteger(
+			WorldEnvironmentConfig.SQUALL_MIN_SECONDS,
+			WorldEnvironmentConfig.SQUALL_MAX_SECONDS
+		)
+	end
+	return rng:NextInteger(
 		WorldEnvironmentConfig.WEATHER_MIN_SECONDS,
 		WorldEnvironmentConfig.WEATHER_MAX_SECONDS
 	)
-	weatherEndsAt = now + duration
+end
+
+local function rollNextWeather(now: number)
+	currentWeather = pickWeightedWeather()
+	weatherEndsAt = now + pickWeatherDurationSeconds(currentWeather)
 end
 
 local function buildSnapshotAt(now: number): WorldEnvironmentConfig.WorldStatePayload
@@ -183,10 +194,7 @@ function WorldEnvironmentService.SetWeather(weatherInput: string): boolean
 
 	local now = workspace:GetServerTimeNow()
 	currentWeather = weatherId
-	weatherEndsAt = now + rng:NextInteger(
-		WorldEnvironmentConfig.WEATHER_MIN_SECONDS,
-		WorldEnvironmentConfig.WEATHER_MAX_SECONDS
-	)
+	weatherEndsAt = now + pickWeatherDurationSeconds(weatherId)
 	broadcastWorldState(now)
 	return true
 end

@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
+local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 
@@ -21,6 +22,8 @@ export type FishShadowRemotes = {
 	ShadowSpawned: RemoteEvent,
 	ShadowUpdated: RemoteEvent,
 	ShadowDespawned: RemoteEvent,
+	HotspotSpawned: RemoteEvent,
+	HotspotDespawned: RemoteEvent,
 }
 
 export type ShadowRecord = {
@@ -31,6 +34,8 @@ export type ShadowRecord = {
 	rarityRank: number,
 	sizeClass: "S" | "M" | "L",
 	isResisting: boolean,
+	isTrophy: boolean?,
+	hotspotId: string?,
 	stock: number,
 	maxStock: number,
 	startPos: Vector3,
@@ -43,12 +48,28 @@ export type ShadowRecord = {
 	surfaceY: number,
 }
 
+export type HotspotRecord = {
+	hotspotId: string,
+	zoneId: string,
+	zonePart: BasePart,
+	hotspotType: FishConfig.HotspotTypeId,
+	centerPos: Vector3,
+	radius: number,
+	spawnedAt: number,
+	expiresAt: number,
+}
+
 export type CatchEntry = {
 	fishId: string,
 	rarity: string,
 	weight: number,
 	mutations: { string },
 	estimatedValue: number,
+}
+
+export type PityRollOptions = {
+	rarityDryStreak: number?,
+	mutationDryStreak: number?,
 }
 
 type ZoneRecord = {
@@ -71,8 +92,12 @@ local remotes: FishShadowRemotes
 local rng = Random.new()
 local zones: { [BasePart]: ZoneRecord } = {}
 local shadows: { [string]: ShadowRecord } = {}
+local hotspots: { [string]: HotspotRecord } = {}
 local lastSnapshotAt: { [Player]: number } = {}
+local playerChattedConns: { [Player]: RBXScriptConnection } = {}
 local spawnerThread: thread? = nil
+local nextHotspotSpawnAt = 0
+local nextTrophySpawnAt = 0
 
 local function horizontalDistance(a: Vector3, b: Vector3): number
 	local dx = a.X - b.X
@@ -103,12 +128,26 @@ local function serializeShadow(shadow: ShadowRecord)
 		zoneId = shadow.zoneId,
 		rarity = shadow.rarity,
 		sizeClass = shadow.sizeClass,
+		isTrophy = shadow.isTrophy == true,
+		hotspotId = shadow.hotspotId,
 		stock = shadow.stock,
 		maxStock = shadow.maxStock,
 		startPos = shadow.startPos,
 		endPos = shadow.endPos,
 		moveStartTime = shadow.moveStartTime,
 		moveDuration = shadow.moveDuration,
+	}
+end
+
+local function serializeHotspot(hotspot: HotspotRecord)
+	return {
+		hotspotId = hotspot.hotspotId,
+		zoneId = hotspot.zoneId,
+		hotspotType = hotspot.hotspotType,
+		centerPos = hotspot.centerPos,
+		radius = hotspot.radius,
+		spawnedAt = hotspot.spawnedAt,
+		expiresAt = hotspot.expiresAt,
 	}
 end
 
@@ -196,30 +235,156 @@ local function isCrowded(worldPos: Vector3, excludeShadowId: string?, serverTime
 	return false
 end
 
+local function isClearOfAnchors(worldPos: Vector3, minClearance: number): boolean
+	for _, tagged in ipairs(CollectionService:GetTagged(EconomyConstants.NET_SHOP_ANCHOR_TAG)) do
+		local anchorPos: Vector3? = nil
+		if tagged:IsA("BasePart") then
+			anchorPos = tagged.Position
+		elseif tagged:IsA("Model") then
+			anchorPos = tagged:GetPivot().Position
+		end
+		if anchorPos and horizontalDistance(worldPos, anchorPos) < minClearance then
+			return false
+		end
+	end
+	return true
+end
+
+local function probeHotspotWaterPoint(
+	worldXZ: Vector3,
+	refY: number,
+	radius: number,
+	rayParams: RaycastParams
+): (boolean, Vector3?)
+	local centerHit = workspace:Raycast(Vector3.new(worldXZ.X, refY + 12, worldXZ.Z), Vector3.new(0, -45, 0), rayParams)
+	if not centerHit or not isWaterHit(centerHit) then
+		return false, nil
+	end
+
+	local probeRadius = radius + 4
+	for i = 0, 7 do
+		local angle = (i / 8) * math.pi * 2
+		local px = worldXZ.X + math.cos(angle) * probeRadius
+		local pz = worldXZ.Z + math.sin(angle) * probeRadius
+		local hit = workspace:Raycast(Vector3.new(px, refY + 12, pz), Vector3.new(0, -45, 0), rayParams)
+		if not hit or not isWaterHit(hit) then
+			return false, nil
+		end
+	end
+
+	if not isClearOfAnchors(centerHit.Position, radius + 16) then
+		return false, nil
+	end
+
+	for _, other in pairs(hotspots) do
+		if horizontalDistance(centerHit.Position, other.centerPos) < FishConfig.HotspotSettings.MIN_HOTSPOT_SEPARATION then
+			return false, nil
+		end
+	end
+
+	return true, centerHit.Position
+end
+
 local function countShadowsInZone(zonePart: BasePart): number
 	local count = 0
 	for _, shadow in pairs(shadows) do
-		if shadow.zonePart == zonePart then
+		if shadow.zonePart == zonePart and shadow.hotspotId == nil and shadow.isTrophy ~= true then
 			count += 1
 		end
 	end
 	return count
 end
 
-local function pickSpawnRarityAndSize(zoneId: string): (string, number, "S" | "M" | "L", boolean)
+local function countActiveHotspots(): number
+	local count = 0
+	for _ in pairs(hotspots) do
+		count += 1
+	end
+	return count
+end
+
+local function countActiveTrophies(): number
+	local count = 0
+	for _, shadow in pairs(shadows) do
+		if shadow.isTrophy == true then
+			count += 1
+		end
+	end
+	return count
+end
+
+local function zoneHasActiveHotspot(zonePart: BasePart): boolean
+	for _, hotspot in pairs(hotspots) do
+		if hotspot.zonePart == zonePart then
+			return true
+		end
+	end
+	return false
+end
+
+local function zoneHasNearbyPlayer(zonePart: BasePart, radius: number): boolean
+	local pos = zonePart.Position
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local char = plr.Character
+		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		if hrp and hrp:IsA("BasePart") then
+			if horizontalDistance(hrp.Position, pos) <= radius then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function pickSpawnRarityAndSize(
+	zoneId: string,
+	minRarityRankBias: number?,
+	forceMaxRank: boolean?
+): (string, number, "S" | "M" | "L", boolean)
 	local zoneFish = FishConfig.GetZoneFish(zoneId)
 	if #zoneFish == 0 then
 		zoneFish = FishConfig.GetZoneFish(CastingConstants.DEFAULT_ZONE_ID)
 	end
+
+	if forceMaxRank then
+		local maxRank = 1
+		for _, spec in ipairs(zoneFish) do
+			if spec.RarityRank > maxRank then
+				maxRank = spec.RarityRank
+			end
+		end
+		local topSpecs: { FishConfig.FishSpec } = {}
+		for _, spec in ipairs(zoneFish) do
+			if spec.RarityRank == maxRank then
+				table.insert(topSpecs, spec)
+			end
+		end
+		local chosen = if #topSpecs > 0 then topSpecs[rng:NextInteger(1, #topSpecs)] else zoneFish[1]
+		return chosen.Rarity, chosen.RarityRank, "L", true
+	end
+
+	local pool = zoneFish
+	if minRarityRankBias and minRarityRankBias > 1 then
+		local filtered: { FishConfig.FishSpec } = {}
+		for _, spec in ipairs(zoneFish) do
+			if spec.RarityRank >= minRarityRankBias then
+				table.insert(filtered, spec)
+			end
+		end
+		if #filtered > 0 then
+			pool = filtered
+		end
+	end
+
 	local totalWeight = 0
-	for _, spec in ipairs(zoneFish) do
+	for _, spec in ipairs(pool) do
 		totalWeight += spec.SpawnWeight
 	end
 
 	local roll = rng:NextNumber(0, math.max(totalWeight, 1))
 	local running = 0
-	local chosen = zoneFish[1]
-	for _, spec in ipairs(zoneFish) do
+	local chosen = pool[1]
+	for _, spec in ipairs(pool) do
 		running += spec.SpawnWeight
 		if roll <= running then
 			chosen = spec
@@ -260,6 +425,8 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
 				isResisting = isResisting,
+				isTrophy = false,
+				hotspotId = nil,
 				stock = maxStock,
 				maxStock = maxStock,
 				startPos = submergedPos,
@@ -281,19 +448,315 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 	return false
 end
 
-local function pickNextWaypoint(shadow: ShadowRecord, now: number)
-	if not shadow.zonePart.Parent then
+local function spawnHotspotShadow(hotspot: HotspotRecord, spec: FishConfig.HotspotTypeSpec, now: number): boolean
+	local rayParams = buildWaterRaycastParams()
+	local topY = hotspot.zonePart.Position.Y + hotspot.zonePart.Size.Y * 0.5
+
+	for _ = 1, 10 do
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local dist = rng:NextNumber(1.5, hotspot.radius * 0.72)
+		local candidate = hotspot.centerPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
+		if valid and waterPos and not isCrowded(waterPos, nil, now) then
+			local rarity, rarityRank, sizeClass, isResisting = pickSpawnRarityAndSize(hotspot.zoneId, spec.MinRarityRankBias, false)
+			local baseStock = if rarity == "SuperRare" or rarity == "DoubleRare"
+				then rng:NextInteger(1, 2)
+				elseif rarity == "Rare" then rng:NextInteger(1, 3)
+				elseif rarity == "Fine" or rarity == "Unusual" then rng:NextInteger(2, 3)
+				elseif rarity == "Uncommon" then rng:NextInteger(2, 4)
+				else rng:NextInteger(3, 5)
+			local maxStock = math.min(FishConfig.HotspotSettings.EXTRA_STOCK_CAP, baseStock + spec.BonusStock)
+			local submergedPos = Vector3.new(waterPos.X, waterPos.Y - SUBMERGE_DEPTH, waterPos.Z)
+			local shadowId = "Shadow_" .. HttpService:GenerateGUID(false)
+
+			local record: ShadowRecord = {
+				shadowId = shadowId,
+				zoneId = hotspot.zoneId,
+				zonePart = hotspot.zonePart,
+				rarity = rarity,
+				rarityRank = rarityRank,
+				sizeClass = sizeClass,
+				isResisting = isResisting,
+				isTrophy = false,
+				hotspotId = hotspot.hotspotId,
+				stock = maxStock,
+				maxStock = maxStock,
+				startPos = submergedPos,
+				endPos = submergedPos,
+				moveStartTime = now,
+				moveDuration = 0,
+				pauseUntil = now + rng:NextNumber(1.0, 2.0),
+				despawnAt = hotspot.expiresAt,
+				soakLocks = 0,
+				surfaceY = waterPos.Y,
+			}
+
+			shadows[shadowId] = record
+			remotes.ShadowSpawned:FireAllClients(serializeShadow(record))
+			return true
+		end
+	end
+
+	return false
+end
+
+local function pickZoneCandidate(
+	forcedZoneId: string?,
+	excludeHotspotZones: boolean,
+	nearWeight: number
+): ZoneRecord?
+	local weighted: { { zone: ZoneRecord, weight: number } } = {}
+	local totalWeight = 0
+
+	for _, zone in pairs(zones) do
+		if zone.part.Parent then
+			local matchesForce = forcedZoneId == nil or string.lower(zone.zoneId) == string.lower(forcedZoneId)
+			local blockedByHotspot = excludeHotspotZones and zoneHasActiveHotspot(zone.part)
+			if matchesForce and not blockedByHotspot then
+				local w = if zoneHasNearbyPlayer(zone.part, FishConfig.HotspotSettings.PLAYER_NEAR_RADIUS)
+					then nearWeight
+					else FishConfig.HotspotSettings.BASE_ZONE_WEIGHT
+				table.insert(weighted, { zone = zone, weight = w })
+				totalWeight += w
+			end
+		end
+	end
+
+	if #weighted == 0 or totalWeight <= 0 then
+		return nil
+	end
+
+	local roll = rng:NextNumber(0, totalWeight)
+	local running = 0
+	for _, entry in ipairs(weighted) do
+		running += entry.weight
+		if roll <= running then
+			return entry.zone
+		end
+	end
+	return weighted[#weighted].zone
+end
+
+local function pickHotspotType(forcedType: FishConfig.HotspotTypeId?): FishConfig.HotspotTypeSpec
+	if forcedType and FishConfig.HotspotTypes[forcedType] then
+		return FishConfig.HotspotTypes[forcedType]
+	end
+	local list = {
+		FishConfig.HotspotTypes.FeedingFrenzy,
+		FishConfig.HotspotTypes.ShimmeringSchool,
+	}
+	local totalWeight = 0
+	for _, spec in ipairs(list) do
+		totalWeight += spec.Weight
+	end
+	local roll = rng:NextNumber(0, totalWeight)
+	local running = 0
+	for _, spec in ipairs(list) do
+		running += spec.Weight
+		if roll <= running then
+			return spec
+		end
+	end
+	return list[1]
+end
+
+local function spawnHotspot(
+	now: number,
+	forcedZoneId: string?,
+	forcedType: FishConfig.HotspotTypeId?
+): HotspotRecord?
+	if countActiveHotspots() >= FishConfig.HotspotSettings.MAX_ACTIVE then
+		return nil
+	end
+
+	local zone = pickZoneCandidate(forcedZoneId, true, FishConfig.HotspotSettings.PLAYER_NEAR_WEIGHT)
+	if not zone then
+		return nil
+	end
+
+	local spec = pickHotspotType(forcedType)
+	local isStarter = zone.zoneId == "SunnyIsland" or zone.zoneId == "LanternHarbor"
+	local radius = if isStarter
+		then FishConfig.HotspotSettings.STARTER_RADIUS
+		else FishConfig.HotspotSettings.OUTER_RADIUS
+
+	local margin = radius + EDGE_MARGIN
+	local halfX = math.max(1, zone.part.Size.X * 0.5 - margin)
+	local halfZ = math.max(1, zone.part.Size.Z * 0.5 - margin)
+	local topY = zone.part.Position.Y + zone.part.Size.Y * 0.5
+	local rayParams = buildWaterRaycastParams()
+
+	for _ = 1, 20 do
+		local lx = rng:NextNumber(-halfX, halfX)
+		local lz = rng:NextNumber(-halfZ, halfZ)
+		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
+		local valid, waterPos = probeHotspotWaterPoint(candidate, topY, radius, rayParams)
+		if valid and waterPos then
+			local hotspotId = "Hotspot_" .. HttpService:GenerateGUID(false)
+			local record: HotspotRecord = {
+				hotspotId = hotspotId,
+				zoneId = zone.zoneId,
+				zonePart = zone.part,
+				hotspotType = spec.Id,
+				centerPos = Vector3.new(waterPos.X, waterPos.Y, waterPos.Z),
+				radius = radius,
+				spawnedAt = now,
+				expiresAt = now + FishConfig.HotspotSettings.DURATION_SECONDS,
+			}
+			hotspots[hotspotId] = record
+			remotes.HotspotSpawned:FireAllClients(serializeHotspot(record))
+
+			local extraCount = rng:NextInteger(spec.ExtraShadowsMin, spec.ExtraShadowsMax)
+			for _ = 1, extraCount do
+				spawnHotspotShadow(record, spec, now)
+			end
+			return record
+		end
+	end
+
+	return nil
+end
+
+local function spawnTrophyShadow(now: number, forcedZoneId: string?): ShadowRecord?
+	if countActiveTrophies() >= FishConfig.TrophySettings.MAX_ACTIVE then
+		return nil
+	end
+	local zone = pickZoneCandidate(forcedZoneId, false, 2)
+	if not zone then
+		return nil
+	end
+
+	local rayParams = buildWaterRaycastParams()
+	local margin = EDGE_MARGIN + 4
+	local halfX = math.max(1, zone.part.Size.X * 0.5 - margin)
+	local halfZ = math.max(1, zone.part.Size.Z * 0.5 - margin)
+	local topY = zone.part.Position.Y + zone.part.Size.Y * 0.5
+
+	for _ = 1, 16 do
+		local lx = rng:NextNumber(-halfX, halfX)
+		local lz = rng:NextNumber(-halfZ, halfZ)
+		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
+		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
+		if valid and waterPos and isClearOfAnchors(waterPos, 16) then
+			local rarity, rarityRank, sizeClass, isResisting = pickSpawnRarityAndSize(zone.zoneId, nil, true)
+			local submergedPos = Vector3.new(waterPos.X, waterPos.Y - SUBMERGE_DEPTH, waterPos.Z)
+			local shadowId = "Trophy_" .. HttpService:GenerateGUID(false)
+
+			local record: ShadowRecord = {
+				shadowId = shadowId,
+				zoneId = zone.zoneId,
+				zonePart = zone.part,
+				rarity = rarity,
+				rarityRank = rarityRank,
+				sizeClass = sizeClass,
+				isResisting = isResisting,
+				isTrophy = true,
+				hotspotId = nil,
+				stock = FishConfig.TrophySettings.STOCK,
+				maxStock = FishConfig.TrophySettings.STOCK,
+				startPos = submergedPos,
+				endPos = submergedPos,
+				moveStartTime = now,
+				moveDuration = 0,
+				pauseUntil = now + rng:NextNumber(FishConfig.TrophySettings.PAUSE_MIN, FishConfig.TrophySettings.PAUSE_MAX),
+				despawnAt = now + FishConfig.TrophySettings.LIFETIME_SECONDS,
+				soakLocks = 0,
+				surfaceY = waterPos.Y,
+			}
+
+			shadows[shadowId] = record
+			remotes.ShadowSpawned:FireAllClients(serializeShadow(record))
+			return record
+		end
+	end
+
+	return nil
+end
+
+local function pickTrophyWaypoint(shadow: ShadowRecord, now: number)
+	if not shadow.zonePart.Parent or shadow.soakLocks > 0 then
 		return
 	end
 
 	local rayParams = buildWaterRaycastParams()
 	local currentPos = evaluateShadowPos(shadow, now)
 	local topY = shadow.zonePart.Position.Y + shadow.zonePart.Size.Y * 0.5
+	local margin = EDGE_MARGIN + 4
+
+	for _ = 1, 16 do
+		local angle = rng:NextNumber(0, math.pi * 2)
+		local dist = rng:NextNumber(FishConfig.TrophySettings.LEG_MIN, FishConfig.TrophySettings.LEG_MAX)
+		local candidate = currentPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+
+		if isPointInsideZone(shadow.zonePart, candidate, margin) then
+			local pathClear = true
+			local finalWaterPos: Vector3? = nil
+			for _, t in ipairs({ 0.25, 0.5, 0.75, 1.0 }) do
+				local sample = currentPos:Lerp(candidate, t)
+				local valid, waterPos = probeWaterPoint(sample, topY, rayParams)
+				if not valid or not waterPos or not isClearOfAnchors(waterPos, 12) then
+					pathClear = false
+					break
+				end
+				if t == 1.0 then
+					finalWaterPos = waterPos
+				end
+			end
+
+			if pathClear and finalWaterPos then
+				local targetSubmerged = Vector3.new(finalWaterPos.X, finalWaterPos.Y - SUBMERGE_DEPTH, finalWaterPos.Z)
+				local travelDist = horizontalDistance(currentPos, targetSubmerged)
+				if travelDist >= FishConfig.TrophySettings.LEG_MIN * 0.8 then
+					local speed = rng:NextNumber(FishConfig.TrophySettings.SPEED_MIN, FishConfig.TrophySettings.SPEED_MAX)
+					local duration = travelDist / speed
+
+					shadow.startPos = currentPos
+					shadow.endPos = targetSubmerged
+					shadow.moveStartTime = now
+					shadow.moveDuration = duration
+					shadow.surfaceY = finalWaterPos.Y
+
+					remotes.ShadowUpdated:FireAllClients({
+						shadowId = shadow.shadowId,
+						startPos = shadow.startPos,
+						endPos = shadow.endPos,
+						moveStartTime = shadow.moveStartTime,
+						moveDuration = shadow.moveDuration,
+					})
+					return
+				end
+			end
+		end
+	end
+
+	shadow.pauseUntil = now + rng:NextNumber(FishConfig.TrophySettings.PAUSE_MIN, FishConfig.TrophySettings.PAUSE_MAX)
+end
+
+local function pickNextWaypoint(shadow: ShadowRecord, now: number)
+	if not shadow.zonePart.Parent then
+		return
+	end
+	if shadow.isTrophy == true then
+		pickTrophyWaypoint(shadow, now)
+		return
+	end
+
+	local rayParams = buildWaterRaycastParams()
+	local currentPos = evaluateShadowPos(shadow, now)
+	local topY = shadow.zonePart.Position.Y + shadow.zonePart.Size.Y * 0.5
+	local activeHotspot = if shadow.hotspotId then hotspots[shadow.hotspotId] else nil
 
 	for _ = 1, 10 do
-		local angle = rng:NextNumber(0, math.pi * 2)
-		local dist = rng:NextNumber(6, 13)
-		local candidate = currentPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		local candidate: Vector3
+		if activeHotspot then
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local dist = rng:NextNumber(1.5, activeHotspot.radius * 0.85)
+			candidate = activeHotspot.centerPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		else
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local dist = rng:NextNumber(6, 13)
+			candidate = currentPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		end
 
 		if isPointInsideZone(shadow.zonePart, candidate, EDGE_MARGIN) then
 			local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
@@ -334,10 +797,45 @@ local function despawnShadow(shadow: ShadowRecord, reason: string, now: number)
 		reason = reason,
 	})
 
-	local zone = zones[shadow.zonePart]
-	if zone then
-		zone.nextSpawnAt = math.max(zone.nextSpawnAt, now + rng:NextNumber(1.5, 3.0))
+	if shadow.isTrophy == true then
+		nextTrophySpawnAt = math.max(
+			nextTrophySpawnAt,
+			now + rng:NextNumber(FishConfig.TrophySettings.RESPAWN_MIN, FishConfig.TrophySettings.RESPAWN_MAX)
+		)
+	elseif shadow.hotspotId == nil then
+		local zone = zones[shadow.zonePart]
+		if zone then
+			zone.nextSpawnAt = math.max(zone.nextSpawnAt, now + rng:NextNumber(1.5, 3.0))
+		end
 	end
+end
+
+local function hasLockedHotspotShadow(hotspotId: string): boolean
+	for _, shadow in pairs(shadows) do
+		if shadow.hotspotId == hotspotId and shadow.soakLocks > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+local function despawnHotspot(hotspot: HotspotRecord, reason: string, now: number)
+	hotspots[hotspot.hotspotId] = nil
+
+	local attached: { ShadowRecord } = {}
+	for _, shadow in pairs(shadows) do
+		if shadow.hotspotId == hotspot.hotspotId then
+			table.insert(attached, shadow)
+		end
+	end
+	for _, shadow in ipairs(attached) do
+		despawnShadow(shadow, "Expired", now)
+	end
+
+	remotes.HotspotDespawned:FireAllClients({
+		hotspotId = hotspot.hotspotId,
+		reason = reason,
+	})
 end
 
 local function registerZone(inst: Instance)
@@ -363,6 +861,16 @@ local function unregisterZone(inst: Instance)
 	zones[inst] = nil
 
 	local now = workspace:GetServerTimeNow()
+	local hotspotsToRemove: { HotspotRecord } = {}
+	for _, hotspot in pairs(hotspots) do
+		if hotspot.zonePart == inst then
+			table.insert(hotspotsToRemove, hotspot)
+		end
+	end
+	for _, hotspot in ipairs(hotspotsToRemove) do
+		despawnHotspot(hotspot, "Expired", now)
+	end
+
 	local toRemove: { ShadowRecord } = {}
 	for _, shadow in pairs(shadows) do
 		if shadow.zonePart == inst then
@@ -379,7 +887,7 @@ local function runSpawnerLoop()
 		task.wait(SPAWNER_TICK_SECONDS)
 		local now = workspace:GetServerTimeNow()
 
-		-- 1. Staggered spawns (at most one per zone per staggered interval)
+		-- 1. Staggered standard spawns (at most one per zone per staggered interval)
 		for _, zone in pairs(zones) do
 			if zone.part.Parent and now >= zone.nextSpawnAt then
 				if countShadowsInZone(zone.part) < zone.maxShadows then
@@ -393,7 +901,46 @@ local function runSpawnerLoop()
 			end
 		end
 
-		-- 2. Calm roaming & natural expiration
+		-- 2. Dynamic Fishing Hotspots spawn & expiry (deferred if any hotspot shadow is soaked)
+		if now >= nextHotspotSpawnAt then
+			if countActiveHotspots() < FishConfig.HotspotSettings.MAX_ACTIVE then
+				local created = spawnHotspot(now)
+				if created then
+					nextHotspotSpawnAt = now + rng:NextNumber(
+						FishConfig.HotspotSettings.SPAWN_INTERVAL_MIN,
+						FishConfig.HotspotSettings.SPAWN_INTERVAL_MAX
+					)
+				else
+					nextHotspotSpawnAt = now + 5.0
+				end
+			else
+				nextHotspotSpawnAt = now + 10.0
+			end
+		end
+
+		local expiredHotspots: { HotspotRecord } = {}
+		for _, hotspot in pairs(hotspots) do
+			if not hotspot.zonePart.Parent then
+				table.insert(expiredHotspots, hotspot)
+			elseif now >= hotspot.expiresAt and not hasLockedHotspotShadow(hotspot.hotspotId) then
+				table.insert(expiredHotspots, hotspot)
+			end
+		end
+		for _, hotspot in ipairs(expiredHotspots) do
+			despawnHotspot(hotspot, "Expired", now)
+		end
+
+		-- 3. Roaming Trophy Shadow spawn
+		if now >= nextTrophySpawnAt then
+			if countActiveTrophies() < FishConfig.TrophySettings.MAX_ACTIVE then
+				local created = spawnTrophyShadow(now)
+				nextTrophySpawnAt = now + (if created then 15.0 else 6.0)
+			else
+				nextTrophySpawnAt = now + 10.0
+			end
+		end
+
+		-- 4. Calm roaming, Trophy sweeping paths, & natural expiration
 		local expired: { ShadowRecord } = {}
 		for _, shadow in pairs(shadows) do
 			if not shadow.zonePart.Parent then
@@ -404,9 +951,11 @@ local function runSpawnerLoop()
 				if now >= shadow.moveStartTime + shadow.moveDuration then
 					shadow.startPos = shadow.endPos
 					shadow.moveDuration = 0
-					shadow.pauseUntil = now + rng:NextNumber(2.0, 4.5)
+					shadow.pauseUntil = now + (if shadow.isTrophy
+						then rng:NextNumber(FishConfig.TrophySettings.PAUSE_MIN, FishConfig.TrophySettings.PAUSE_MAX)
+						else rng:NextNumber(2.0, 4.5))
 				end
-			elseif now >= shadow.pauseUntil then
+			elseif now >= shadow.pauseUntil and not (shadow.isTrophy and shadow.soakLocks > 0) then
 				pickNextWaypoint(shadow, now)
 			end
 		end
@@ -417,20 +966,76 @@ local function runSpawnerLoop()
 	end
 end
 
+local function computeZoneTargetRarityRank(zoneId: string, effectiveCapRank: number): number
+	local zonePool = FishConfig.GetZoneFish(zoneId, effectiveCapRank)
+	if #zonePool == 0 then
+		zonePool = FishConfig.GetZoneFish(CastingConstants.DEFAULT_ZONE_ID, effectiveCapRank)
+	end
+	local bestRank = 1
+	for _, spec in ipairs(zonePool) do
+		if spec.RarityRank > bestRank then
+			bestRank = spec.RarityRank
+		end
+	end
+	return bestRank
+end
+
+function FishSpawnerService.GetZoneTargetRarityRank(zoneId: string, effectiveCapRank: number): number
+	return computeZoneTargetRarityRank(zoneId, effectiveCapRank)
+end
+
 local function pickWeightedFish(
 	candidates: { FishConfig.FishSpec },
 	luck: number,
 	isShadow: boolean,
-	resistingWeightMult: number?
+	resistingWeightMult: number?,
+	targetRarityRank: number?,
+	rarityDryStreak: number?
 ): FishConfig.FishSpec
-	local totalWeight = 0
-	local weights = table.create(#candidates)
+	local activeCandidates = candidates
+	local effectiveLuck = luck
+	local targetWeightBoost = 1.0
 
-	for i, spec in ipairs(candidates) do
+	if targetRarityRank and targetRarityRank > 1 and typeof(rarityDryStreak) == "number" and rarityDryStreak > 0 then
+		if rarityDryStreak >= CastingConstants.PITY_RARITY_HARD_FLOOR then
+			local bestAvailableRank = 0
+			for _, spec in ipairs(candidates) do
+				if spec.RarityRank <= targetRarityRank and spec.RarityRank > bestAvailableRank then
+					bestAvailableRank = spec.RarityRank
+				end
+			end
+			if bestAvailableRank > 0 then
+				local filtered: { FishConfig.FishSpec } = {}
+				for _, spec in ipairs(candidates) do
+					if spec.RarityRank == bestAvailableRank then
+						table.insert(filtered, spec)
+					end
+				end
+				if #filtered > 0 then
+					activeCandidates = filtered
+				end
+			end
+		elseif rarityDryStreak > CastingConstants.PITY_RARITY_SOFT_START then
+			local extra = rarityDryStreak - CastingConstants.PITY_RARITY_SOFT_START
+			effectiveLuck += math.min(
+				CastingConstants.PITY_RARITY_LUCK_CAP,
+				extra * CastingConstants.PITY_RARITY_LUCK_PER_DRY
+			)
+			targetWeightBoost = 1 + extra * CastingConstants.PITY_RARITY_WEIGHT_PER_DRY
+		end
+	end
+
+	local totalWeight = 0
+	local weights = table.create(#activeCandidates)
+
+	for i, spec in ipairs(activeCandidates) do
 		local w = spec.SpawnWeight
 		if spec.Rarity ~= "Common" then
 			local boost = if isShadow then 1.35 else 0.75
-			w = w * luck * boost
+			w = w * effectiveLuck * boost
+		end
+		if targetWeightBoost > 1 and targetRarityRank and spec.RarityRank >= targetRarityRank then
+			w *= targetWeightBoost
 		end
 		if resistingWeightMult and resistingWeightMult > 1 and spec.IsResisting == true then
 			w *= resistingWeightMult
@@ -441,14 +1046,14 @@ local function pickWeightedFish(
 
 	local roll = rng:NextNumber(0, math.max(totalWeight, 1))
 	local running = 0
-	for i, spec in ipairs(candidates) do
+	for i, spec in ipairs(activeCandidates) do
 		running += weights[i]
 		if roll <= running then
 			return spec
 		end
 	end
 
-	return candidates[#candidates]
+	return activeCandidates[#activeCandidates]
 end
 
 local function pickWeightedMutation(
@@ -543,7 +1148,8 @@ local function rollMutations(
 	luck: number,
 	mutationWeightMults: { [string]: number }?,
 	isPerfectChallenge: boolean?,
-	mutationChanceMult: number?
+	mutationChanceMult: number?,
+	mutationDryStreak: number?
 ): ({ string }, number)
 	local mutations: { string } = {}
 	local totalMult = 1
@@ -552,6 +1158,14 @@ local function rollMutations(
 		else 1.0
 
 	local firstChance = math.clamp((0.14 * luck + (if isPerfectChallenge then 0.08 else 0)) * chanceScale, 0, 0.60)
+	if typeof(mutationDryStreak) == "number" then
+		if mutationDryStreak >= CastingConstants.PITY_MUTATION_HARD_FLOOR then
+			firstChance = 1.0
+		elseif mutationDryStreak > CastingConstants.PITY_MUTATION_SOFT_START then
+			local extra = mutationDryStreak - CastingConstants.PITY_MUTATION_SOFT_START
+			firstChance = math.clamp(firstChance + extra * CastingConstants.PITY_MUTATION_CHANCE_PER_DRY, 0, 0.95)
+		end
+	end
 	if rng:NextNumber() < firstChance then
 		local first = pickWeightedMutation(nil, mutationWeightMults)
 		if first then
@@ -574,8 +1188,10 @@ local function rollMutations(
 	return mutations, totalMult
 end
 
-local function rollWeight(spec: FishConfig.FishSpec): number
-	local t = math.pow(rng:NextNumber(), 1.35)
+local function rollWeight(spec: FishConfig.FishSpec, isTrophy: boolean?): number
+	local t = if isTrophy
+		then FishConfig.TrophySettings.WEIGHT_MIN_T + (1 - FishConfig.TrophySettings.WEIGHT_MIN_T) * rng:NextNumber()
+		else math.pow(rng:NextNumber(), 1.35)
 	local raw = spec.MinWeight + (spec.MaxWeight - spec.MinWeight) * t
 	return math.floor(raw * 100 + 0.5) / 100
 end
@@ -638,6 +1254,7 @@ function FishSpawnerService.FindBestAutoAimShadow(
 	local best: ShadowRecord? = nil
 	local bestPos: Vector3? = nil
 	local bestCatchable = false
+	local bestTrophy = false
 	local bestRank = -1
 	local bestScore = math.huge
 
@@ -652,15 +1269,19 @@ function FishSpawnerService.FindBestAutoAimShadow(
 
 			if dist <= maxDist then
 				local catchable = shadow.rarityRank <= effectiveCapRank
+				local isTrophy = shadow.isTrophy == true
 				local toShadow = flattenUnitXZ(pos - originPos)
 				local dot = if toShadow then aimDir:Dot(toShadow) else 0
-				local score = dist - dot * 4 - (if isSuggested then 2 else 0)
+				local hotspotPref = if shadow.hotspotId ~= nil then 3 else 0
+				local score = dist - dot * 4 - (if isSuggested then 2 else 0) - hotspotPref
 
 				local better = false
 				if best == nil then
 					better = true
 				elseif catchable ~= bestCatchable then
 					better = catchable
+				elseif catchable and isTrophy ~= bestTrophy then
+					better = isTrophy
 				elseif catchable and shadow.rarityRank ~= bestRank then
 					better = shadow.rarityRank > bestRank
 				elseif score < bestScore then
@@ -671,6 +1292,7 @@ function FishSpawnerService.FindBestAutoAimShadow(
 					best = shadow
 					bestPos = Vector3.new(pos.X, shadow.surfaceY, pos.Z)
 					bestCatchable = catchable
+					bestTrophy = isTrophy
 					bestRank = shadow.rarityRank
 					bestScore = score
 				end
@@ -695,6 +1317,9 @@ function FishSpawnerService.GetShadowsInRadius(centerPos: Vector3, radius: numbe
 	end
 
 	table.sort(result, function(a, b)
+		if a.isTrophy ~= b.isTrophy then
+			return a.isTrophy == true
+		end
 		if a.rarityRank ~= b.rarityRank then
 			return a.rarityRank > b.rarityRank
 		end
@@ -706,12 +1331,55 @@ function FishSpawnerService.GetShadowsInRadius(centerPos: Vector3, radius: numbe
 	return result
 end
 
+function FishSpawnerService.GetShadowById(shadowId: string): (ShadowRecord?, Vector3?)
+	local shadow = shadows[shadowId]
+	if not shadow or shadow.stock <= 0 then
+		return nil, nil
+	end
+	local pos = evaluateShadowPos(shadow, workspace:GetServerTimeNow())
+	return shadow, Vector3.new(pos.X, shadow.surfaceY, pos.Z)
+end
+
+function FishSpawnerService.GetActiveHotspotAtPos(
+	worldPos: Vector3,
+	extraRadius: number?
+): (HotspotRecord?, FishConfig.HotspotTypeSpec?)
+	local pad = if typeof(extraRadius) == "number" and extraRadius > 0 then extraRadius else 0
+	for _, hotspot in pairs(hotspots) do
+		if horizontalDistance(worldPos, hotspot.centerPos) <= hotspot.radius + pad then
+			local spec = FishConfig.HotspotTypes[hotspot.hotspotType]
+			return hotspot, spec
+		end
+	end
+	return nil, nil
+end
+
 function FishSpawnerService.SetSoakLock(shadowId: string, delta: number)
 	local shadow = shadows[shadowId]
 	if not shadow then
 		return
 	end
 	shadow.soakLocks = math.max(0, shadow.soakLocks + delta)
+
+	-- Hold a locked Trophy shadow calmly in place during throw/soak so it stays inside the net
+	if delta > 0 and shadow.isTrophy == true then
+		local now = workspace:GetServerTimeNow()
+		if shadow.moveDuration > 0 then
+			local currentPos = evaluateShadowPos(shadow, now)
+			shadow.startPos = currentPos
+			shadow.endPos = currentPos
+			shadow.moveStartTime = now
+			shadow.moveDuration = 0
+			remotes.ShadowUpdated:FireAllClients({
+				shadowId = shadow.shadowId,
+				startPos = shadow.startPos,
+				endPos = shadow.endPos,
+				moveStartTime = shadow.moveStartTime,
+				moveDuration = 0,
+			})
+		end
+		shadow.pauseUntil = math.max(shadow.pauseUntil, now + 2.0)
+	end
 end
 
 function FishSpawnerService.GetShadowSoakLocks(shadowId: string): number
@@ -760,26 +1428,63 @@ function FishSpawnerService.RollCatchFromShadow(
 	weather: string?,
 	isPerfectChallenge: boolean?,
 	resistingWeightMult: number?,
-	mutationChanceMult: number?
+	mutationChanceMult: number?,
+	pity: PityRollOptions?
 ): CatchEntry?
-	if rng:NextNumber() > CastingConstants.SHADOW_BITE_CHANCE then
+	local isTrophy = shadow.isTrophy == true
+	local biteChance = if isTrophy then FishConfig.TrophySettings.BITE_CHANCE else CastingConstants.SHADOW_BITE_CHANCE
+	if rng:NextNumber() > biteChance then
 		return nil
 	end
 
 	local effectiveCapRank = rarityCapRankOverride or netData.RarityCapRank
-	local candidates = FishConfig.GetZoneFishByRarity(shadow.zoneId, shadow.rarity)
-	if #candidates == 0 or shadow.rarityRank > effectiveCapRank then
-		candidates = FishConfig.GetZoneFish(shadow.zoneId, effectiveCapRank)
+	local targetRank = computeZoneTargetRarityRank(shadow.zoneId, effectiveCapRank)
+	local rarityDry = if pity then pity.rarityDryStreak else nil
+	local mutationDry = if pity then pity.mutationDryStreak else nil
+
+	local candidates: { FishConfig.FishSpec }
+	if shadow.rarityRank > effectiveCapRank then
+		-- Trophy or shadow exceeds equipped net rarity cap: fall back to highest catchable tier in zone
+		local cappedPool = FishConfig.GetZoneFish(shadow.zoneId, effectiveCapRank)
+		local highestRank = 0
+		for _, spec in ipairs(cappedPool) do
+			if spec.RarityRank > highestRank then
+				highestRank = spec.RarityRank
+			end
+		end
+		candidates = {}
+		if highestRank > 0 then
+			for _, spec in ipairs(cappedPool) do
+				if spec.RarityRank == highestRank then
+					table.insert(candidates, spec)
+				end
+			end
+		end
+		if #candidates == 0 then
+			candidates = cappedPool
+		end
+	else
+		candidates = FishConfig.GetZoneFishByRarity(shadow.zoneId, shadow.rarity)
+		if
+			#candidates == 0
+			or (typeof(rarityDry) == "number" and rarityDry >= CastingConstants.PITY_RARITY_HARD_FLOOR and targetRank > 1 and shadow.rarityRank < targetRank)
+		then
+			candidates = FishConfig.GetZoneFish(shadow.zoneId, effectiveCapRank)
+		end
 	end
 	if #candidates == 0 then
 		return nil
 	end
 
-	local effectiveLuck = netData.Luck + (if typeof(bonusLuck) == "number" and bonusLuck > 0 then bonusLuck else 0)
-	local chosen = pickWeightedFish(candidates, effectiveLuck, true, resistingWeightMult)
-	local weight = rollWeight(chosen)
+	local trophyLuck = if isTrophy then FishConfig.TrophySettings.BONUS_LUCK else 0
+	local effectiveLuck = netData.Luck + trophyLuck + (if typeof(bonusLuck) == "number" and bonusLuck > 0 then bonusLuck else 0)
+	local effectiveMutChanceMult = (if typeof(mutationChanceMult) == "number" and mutationChanceMult > 0 then mutationChanceMult else 1.0)
+		* (if isTrophy then FishConfig.TrophySettings.MUTATION_CHANCE_MULT else 1.0)
+
+	local chosen = pickWeightedFish(candidates, effectiveLuck, true, resistingWeightMult, targetRank, rarityDry)
+	local weight = rollWeight(chosen, isTrophy)
 	local contextualMults = buildContextualMutationMults(shadow.zoneId, mutationWeightMults, timePhase, weather)
-	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult)
+	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, effectiveMutChanceMult, mutationDry)
 	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult)
 
 	return {
@@ -801,7 +1506,8 @@ function FishSpawnerService.RollOpenWaterCatch(
 	weather: string?,
 	isPerfectChallenge: boolean?,
 	resistingWeightMult: number?,
-	mutationChanceMult: number?
+	mutationChanceMult: number?,
+	pity: PityRollOptions?
 ): CatchEntry?
 	if rng:NextNumber() > CastingConstants.OPEN_WATER_BITE_CHANCE then
 		return nil
@@ -813,11 +1519,15 @@ function FishSpawnerService.RollOpenWaterCatch(
 		return nil
 	end
 
+	local targetRank = computeZoneTargetRarityRank(zoneId, effectiveCapRank)
+	local rarityDry = if pity then pity.rarityDryStreak else nil
+	local mutationDry = if pity then pity.mutationDryStreak else nil
+
 	local effectiveLuck = netData.Luck + (if typeof(bonusLuck) == "number" and bonusLuck > 0 then bonusLuck else 0)
-	local chosen = pickWeightedFish(candidates, effectiveLuck, false, resistingWeightMult)
+	local chosen = pickWeightedFish(candidates, effectiveLuck, false, resistingWeightMult, targetRank, rarityDry)
 	local weight = rollWeight(chosen)
 	local contextualMults = buildContextualMutationMults(zoneId, mutationWeightMults, timePhase, weather)
-	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult)
+	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult, mutationDry)
 	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult)
 
 	return {
@@ -840,7 +1550,8 @@ function FishSpawnerService.RollBonusChallengeCatch(
 	weather: string?,
 	isPerfectChallenge: boolean?,
 	resistingWeightMult: number?,
-	mutationChanceMult: number?
+	mutationChanceMult: number?,
+	pity: PityRollOptions?
 ): CatchEntry?
 	local effectiveCapRank = rarityCapRankOverride or netData.RarityCapRank
 	local candidates = FishConfig.GetZoneFish(zoneId, effectiveCapRank)
@@ -851,11 +1562,15 @@ function FishSpawnerService.RollBonusChallengeCatch(
 		return nil
 	end
 
+	local targetRank = computeZoneTargetRarityRank(zoneId, effectiveCapRank)
+	local rarityDry = if pity then pity.rarityDryStreak else nil
+	local mutationDry = if pity then pity.mutationDryStreak else nil
+
 	local effectiveLuck = netData.Luck + (if typeof(bonusLuck) == "number" and bonusLuck > 0 then bonusLuck else 0)
-	local chosen = pickWeightedFish(candidates, effectiveLuck, isShadow == true, resistingWeightMult)
+	local chosen = pickWeightedFish(candidates, effectiveLuck, isShadow == true, resistingWeightMult, targetRank, rarityDry)
 	local weight = rollWeight(chosen)
 	local contextualMults = buildContextualMutationMults(zoneId, mutationWeightMults, timePhase, weather)
-	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult)
+	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult, mutationDry)
 	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult)
 
 	return {
@@ -885,8 +1600,94 @@ function FishSpawnerService.RollPityCatch(zoneId: string): CatchEntry
 	}
 end
 
+local function setupStudioDebugForPlayer(player: Player)
+	if not RunService:IsStudio() then
+		return
+	end
+	local oldConn = playerChattedConns[player]
+	if oldConn then
+		oldConn:Disconnect()
+		playerChattedConns[player] = nil
+	end
+
+	playerChattedConns[player] = player.Chatted:Connect(function(msg: string)
+		local trimmed = string.gsub(msg, "^%s*(.-)%s*$", "%1")
+		local lower = string.lower(trimmed)
+		local parts = string.split(lower, " ")
+		local cmd = parts[1]
+		local sub = parts[2]
+		local now = workspace:GetServerTimeNow()
+
+		if cmd == "/hotspot" then
+			if sub == "clear" then
+				local toClear: { HotspotRecord } = {}
+				for _, hotspot in pairs(hotspots) do
+					table.insert(toClear, hotspot)
+				end
+				for _, hotspot in ipairs(toClear) do
+					despawnHotspot(hotspot, "Expired", now)
+				end
+				nextHotspotSpawnAt = now + rng:NextNumber(
+					FishConfig.HotspotSettings.SPAWN_INTERVAL_MIN,
+					FishConfig.HotspotSettings.SPAWN_INTERVAL_MAX
+				)
+				return
+			elseif sub == "spawn" then
+				local arg3 = parts[3]
+				local arg4 = parts[4]
+				local forcedZone: string? = nil
+				local forcedType: FishConfig.HotspotTypeId? = nil
+
+				local function parseType(token: string?): FishConfig.HotspotTypeId?
+					if token == "frenzy" or token == "feedingfrenzy" then
+						return "FeedingFrenzy"
+					elseif token == "shimmer" or token == "shimmeringschool" then
+						return "ShimmeringSchool"
+					end
+					return nil
+				end
+
+				local t3 = parseType(arg3)
+				if t3 then
+					forcedType = t3
+				elseif arg3 and arg3 ~= "" then
+					forcedZone = arg3
+					forcedType = parseType(arg4)
+				end
+				spawnHotspot(now, forcedZone, forcedType)
+			end
+		elseif cmd == "/trophy" then
+			if sub == "clear" then
+				local toClear: { ShadowRecord } = {}
+				for _, shadow in pairs(shadows) do
+					if shadow.isTrophy == true then
+						table.insert(toClear, shadow)
+					end
+				end
+				for _, shadow in ipairs(toClear) do
+					despawnShadow(shadow, "Expired", now)
+				end
+				return
+			elseif sub == "spawn" then
+				local forcedZone = if parts[3] and parts[3] ~= "" then parts[3] else nil
+				spawnTrophyShadow(now, forcedZone)
+			end
+		end
+	end)
+end
+
 function FishSpawnerService.Init(fishShadowRemotes: FishShadowRemotes)
 	remotes = fishShadowRemotes
+
+	local initNow = workspace:GetServerTimeNow()
+	nextHotspotSpawnAt = initNow + rng:NextNumber(
+		FishConfig.HotspotSettings.INITIAL_SPAWN_MIN,
+		FishConfig.HotspotSettings.INITIAL_SPAWN_MAX
+	)
+	nextTrophySpawnAt = initNow + rng:NextNumber(
+		FishConfig.TrophySettings.INITIAL_SPAWN_MIN,
+		FishConfig.TrophySettings.INITIAL_SPAWN_MAX
+	)
 
 	for _, inst in ipairs(CollectionService:GetTagged(CastingConstants.WATER_TAG)) do
 		registerZone(inst)
@@ -902,19 +1703,35 @@ function FishSpawnerService.Init(fishShadowRemotes: FishShadowRemotes)
 		end
 		lastSnapshotAt[player] = now
 
-		local list = {}
+		local shadowList = {}
 		for _, shadow in pairs(shadows) do
-			table.insert(list, serializeShadow(shadow))
+			table.insert(shadowList, serializeShadow(shadow))
+		end
+
+		local hotspotList = {}
+		for _, hotspot in pairs(hotspots) do
+			table.insert(hotspotList, serializeHotspot(hotspot))
 		end
 
 		remotes.ShadowSnapshot:FireClient(player, {
 			serverTime = workspace:GetServerTimeNow(),
-			shadows = list,
+			shadows = shadowList,
+			hotspots = hotspotList,
 		})
 	end)
 
+	Players.PlayerAdded:Connect(setupStudioDebugForPlayer)
+	for _, player in ipairs(Players:GetPlayers()) do
+		setupStudioDebugForPlayer(player)
+	end
+
 	Players.PlayerRemoving:Connect(function(player: Player)
 		lastSnapshotAt[player] = nil
+		local conn = playerChattedConns[player]
+		if conn then
+			conn:Disconnect()
+			playerChattedConns[player] = nil
+		end
 	end)
 
 	if spawnerThread then

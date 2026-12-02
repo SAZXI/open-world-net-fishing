@@ -14,8 +14,10 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local StoryUiController = require(script.Parent.Parent:WaitForChild("Story"):WaitForChild("StoryUiController"))
 
 export type FishBookRemotes = {
 	ClaimFishBookReward: RemoteEvent,
@@ -79,9 +81,16 @@ local toastExpiry = 0
 local modalFrame: Frame
 local discoveredLabel: TextLabel
 local claimAllBtn: TextButton
+local fishTabBtn: TextButton
+local journalTabBtn: TextButton
+local journalTabDot: Frame
+local zoneFilterRow: Frame
+local tierFilterRow: Frame
 local milestonesRow: Frame
 local speciesGrid: ScrollingFrame
+local journalScroll: ScrollingFrame
 
+local activeTab: "Fish" | "Journal" = "Fish"
 local zoneFilter = "All"
 local rarityFilter = "All"
 local zoneFilterButtons: { [string]: TextButton } = {}
@@ -264,19 +273,211 @@ local function updateFilterButtonStyles()
 	end
 end
 
+local function updateTabStyles(storyState: StoryEpisodesConfig.StoryState)
+	if not fishTabBtn or not journalTabBtn then
+		return
+	end
+	local fishActive = activeTab == "Fish"
+	fishTabBtn.BackgroundColor3 = if fishActive then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
+	fishTabBtn.TextColor3 = if fishActive then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+
+	local journalActive = activeTab == "Journal"
+	journalTabBtn.BackgroundColor3 = if journalActive then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
+	journalTabBtn.TextColor3 = if journalActive then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+
+	local completedCount = #storyState.completedIds
+	local totalCount = #StoryEpisodesConfig.Order
+	local pendingCount = #storyState.pendingIds
+	if pendingCount > 0 then
+		journalTabBtn.Text = string.format("Journal (%d/%d) • %d New", completedCount, totalCount, pendingCount)
+	else
+		journalTabBtn.Text = string.format("Journal (%d/%d)", completedCount, totalCount)
+	end
+	if journalTabDot then
+		journalTabDot.Visible = pendingCount > 0
+	end
+end
+
+local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
+	if not journalScroll then
+		return
+	end
+	for _, child in ipairs(journalScroll:GetChildren()) do
+		if child:IsA("Frame") or child:IsA("TextLabel") then
+			child:Destroy()
+		end
+	end
+
+	local unlockedSet: { [string]: boolean } = {}
+	for _, id in ipairs(storyState.unlockedIds) do
+		unlockedSet[id] = true
+	end
+	local completedSet: { [string]: boolean } = {}
+	for _, id in ipairs(storyState.completedIds) do
+		completedSet[id] = true
+	end
+
+	local layoutOrder = 0
+	local lastChapter = 0
+	for _, epId in ipairs(StoryEpisodesConfig.Order) do
+		local ep = StoryEpisodesConfig.Get(epId)
+		if ep then
+			if ep.chapter ~= lastChapter then
+				lastChapter = ep.chapter
+				layoutOrder += 1
+				local chLabel = Instance.new("TextLabel")
+				chLabel.Name = string.format("ChapterHeader_%02d", ep.chapter)
+				chLabel.LayoutOrder = layoutOrder
+				chLabel.Size = UDim2.new(1, -6, 0, 22)
+				chLabel.BackgroundTransparency = 1
+				chLabel.Font = Enum.Font.GothamBold
+				chLabel.TextSize = 11
+				chLabel.TextXAlignment = Enum.TextXAlignment.Left
+				chLabel.TextColor3 = Color3.fromRGB(255, 212, 108)
+				chLabel.Text = string.format("CHAPTER %d — %s", ep.chapter, string.upper(ep.chapterTitle))
+				chLabel.Parent = journalScroll
+			end
+
+			local isUnlocked = unlockedSet[ep.id] == true
+			local isCompleted = completedSet[ep.id] == true
+			local isPending = isUnlocked and not isCompleted
+
+			layoutOrder += 1
+			local card = Instance.new("Frame")
+			card.Name = "EpisodeCard_" .. ep.id
+			card.LayoutOrder = layoutOrder
+			card.Size = UDim2.new(1, -6, 0, if isUnlocked then 54 else 62)
+			card.BackgroundColor3 = if isUnlocked then Color3.fromRGB(24, 32, 44) else Color3.fromRGB(18, 24, 34)
+			card.BackgroundTransparency = if isUnlocked then 0.08 else 0.28
+			card.Active = true
+			card.Parent = journalScroll
+			createCorner(card, UDim.new(0, 10))
+			createStroke(
+				card,
+				if isPending
+					then Color3.fromRGB(255, 208, 72)
+					elseif isCompleted then Color3.fromRGB(95, 225, 165)
+					else Color3.fromRGB(90, 115, 145),
+				if isPending or isCompleted then 0.32 else 0.78
+			)
+
+			local titleLbl = Instance.new("TextLabel")
+			titleLbl.Position = UDim2.fromOffset(12, 8)
+			titleLbl.Size = UDim2.new(1, -124, 0, 18)
+			titleLbl.BackgroundTransparency = 1
+			titleLbl.Font = Enum.Font.GothamBold
+			titleLbl.TextSize = 13
+			titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+			titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			titleLbl.TextColor3 = if isUnlocked then Color3.fromRGB(240, 246, 255) else Color3.fromRGB(130, 146, 168)
+			titleLbl.Text = if isUnlocked
+				then string.format("Ep. %02d — %s", ep.number, ep.title)
+				else string.format("Ep. %02d — Locked", ep.number)
+			titleLbl.Parent = card
+
+			local subLbl = Instance.new("TextLabel")
+			subLbl.Position = UDim2.fromOffset(12, 28)
+			subLbl.Size = UDim2.new(1, -124, 0, if isUnlocked then 18 else 26)
+			subLbl.BackgroundTransparency = 1
+			subLbl.Font = Enum.Font.Gotham
+			subLbl.TextSize = 11
+			subLbl.TextWrapped = true
+			subLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			subLbl.TextXAlignment = Enum.TextXAlignment.Left
+			subLbl.TextYAlignment = Enum.TextYAlignment.Top
+			subLbl.TextColor3 = if isPending
+				then Color3.fromRGB(255, 214, 118)
+				elseif isCompleted then Color3.fromRGB(145, 198, 178)
+				else Color3.fromRGB(115, 134, 158)
+			subLbl.Text = if isPending
+				then "Unwatched • " .. ep.triggerSummary
+				elseif isCompleted then "Watched • " .. ep.chapterTitle
+				else ep.triggerSummary
+			subLbl.Parent = card
+
+			if isPending then
+				local watchBtn = Instance.new("TextButton")
+				watchBtn.AnchorPoint = Vector2.new(1, 0.5)
+				watchBtn.Position = UDim2.new(1, -10, 0.5, 0)
+				watchBtn.Size = UDim2.fromOffset(88, 28)
+				watchBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
+				watchBtn.Font = Enum.Font.GothamBold
+				watchBtn.TextSize = 11
+				watchBtn.TextColor3 = Color3.new(1, 1, 1)
+				watchBtn.Text = "Watch"
+				watchBtn.Active = true
+				watchBtn.Parent = card
+				createCorner(watchBtn, UDim.new(0, 8))
+				watchBtn.MouseButton1Click:Connect(function()
+					if modalFrame then
+						modalFrame.Visible = false
+					end
+					StoryUiController.WatchEpisode(ep.id)
+				end)
+			elseif isCompleted then
+				local replayBtn = Instance.new("TextButton")
+				replayBtn.AnchorPoint = Vector2.new(1, 0.5)
+				replayBtn.Position = UDim2.new(1, -10, 0.5, 0)
+				replayBtn.Size = UDim2.fromOffset(88, 28)
+				replayBtn.BackgroundColor3 = Color3.fromRGB(40, 88, 128)
+				replayBtn.Font = Enum.Font.GothamBold
+				replayBtn.TextSize = 11
+				replayBtn.TextColor3 = Color3.fromRGB(230, 242, 255)
+				replayBtn.Text = "Replay"
+				replayBtn.Active = true
+				replayBtn.Parent = card
+				createCorner(replayBtn, UDim.new(0, 8))
+				replayBtn.MouseButton1Click:Connect(function()
+					if modalFrame then
+						modalFrame.Visible = false
+					end
+					StoryUiController.RequestReplay(ep.id)
+				end)
+			end
+		end
+	end
+end
+
 local function refreshAll()
 	local state = EconomyStateStore.GetState()
 	local fishBook = state.fishBook
 	local discovered, total, claimableCoins = computeSummary(fishBook)
+	local storyState = StoryUiController.GetState()
+	local pendingStoryCount = #storyState.pendingIds
 
 	if pillTextLabel then
 		pillTextLabel.Text = string.format("List • %d/%d", discovered, total)
 	end
 	if pillNotifyDot then
-		pillNotifyDot.Visible = claimableCoins > 0
+		pillNotifyDot.Visible = (claimableCoins > 0) or (pendingStoryCount > 0)
 	end
 
 	if not modalFrame or not modalFrame.Visible then
+		return
+	end
+
+	updateTabStyles(storyState)
+	local isFishTab = activeTab == "Fish"
+	if zoneFilterRow then
+		zoneFilterRow.Visible = isFishTab
+	end
+	if tierFilterRow then
+		tierFilterRow.Visible = isFishTab
+	end
+	if milestonesRow then
+		milestonesRow.Visible = isFishTab
+	end
+	if speciesGrid then
+		speciesGrid.Visible = isFishTab
+	end
+	if journalScroll then
+		journalScroll.Visible = not isFishTab
+	end
+
+	if not isFishTab then
+		discoveredLabel.Text = string.format("%d / %d Episodes", #storyState.completedIds, #StoryEpisodesConfig.Order)
+		claimAllBtn.Visible = false
+		renderJournal(storyState)
 		return
 	end
 
@@ -678,9 +879,10 @@ local function buildGui()
 	modalFrame.Name = "FishBookModal"
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
-	modalFrame.Size = UDim2.fromOffset(500, 534)
+	modalFrame.Size = UDim2.fromOffset(500, 564)
 	modalFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
 	modalFrame.BackgroundTransparency = 0.08
+	modalFrame.Active = true
 	modalFrame.Visible = false
 	modalFrame.Parent = screenGui
 	createCorner(modalFrame, UDim.new(0, 16))
@@ -738,10 +940,63 @@ local function buildGui()
 	createCorner(closeBtn, UDim.new(1, 0))
 	closeBtn.MouseButton1Click:Connect(closeModal)
 
+	-- Tab switcher row (Fish List | Journal)
+	local tabRow = Instance.new("Frame")
+	tabRow.Name = "TabRow"
+	tabRow.Position = UDim2.fromOffset(16, 44)
+	tabRow.Size = UDim2.new(1, -32, 0, 26)
+	tabRow.BackgroundTransparency = 1
+	tabRow.Parent = modalFrame
+
+	fishTabBtn = Instance.new("TextButton")
+	fishTabBtn.Name = "FishTabButton"
+	fishTabBtn.Position = UDim2.fromOffset(0, 0)
+	fishTabBtn.Size = UDim2.fromOffset(112, 26)
+	fishTabBtn.BackgroundColor3 = Color3.fromRGB(46, 114, 168)
+	fishTabBtn.Font = Enum.Font.GothamBold
+	fishTabBtn.TextSize = 11
+	fishTabBtn.TextColor3 = Color3.new(1, 1, 1)
+	fishTabBtn.Text = "Fish List"
+	fishTabBtn.Active = true
+	fishTabBtn.Parent = tabRow
+	createCorner(fishTabBtn, UDim.new(1, 0))
+	fishTabBtn.MouseButton1Click:Connect(function()
+		activeTab = "Fish"
+		refreshAll()
+	end)
+
+	journalTabBtn = Instance.new("TextButton")
+	journalTabBtn.Name = "JournalTabButton"
+	journalTabBtn.Position = UDim2.fromOffset(120, 0)
+	journalTabBtn.Size = UDim2.fromOffset(188, 26)
+	journalTabBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 50)
+	journalTabBtn.Font = Enum.Font.GothamBold
+	journalTabBtn.TextSize = 11
+	journalTabBtn.TextColor3 = Color3.fromRGB(178, 194, 214)
+	journalTabBtn.Text = string.format("Journal (0/%d)", #StoryEpisodesConfig.Order)
+	journalTabBtn.Active = true
+	journalTabBtn.Parent = tabRow
+	createCorner(journalTabBtn, UDim.new(1, 0))
+	journalTabBtn.MouseButton1Click:Connect(function()
+		activeTab = "Journal"
+		refreshAll()
+	end)
+
+	journalTabDot = Instance.new("Frame")
+	journalTabDot.Name = "JournalTabNotifyDot"
+	journalTabDot.AnchorPoint = Vector2.new(1, 0.5)
+	journalTabDot.Position = UDim2.new(1, -8, 0.5, 0)
+	journalTabDot.Size = UDim2.fromOffset(7, 7)
+	journalTabDot.BackgroundColor3 = Color3.fromRGB(255, 208, 72)
+	journalTabDot.BorderSizePixel = 0
+	journalTabDot.Visible = false
+	journalTabDot.Parent = journalTabBtn
+	createCorner(journalTabDot, UDim.new(1, 0))
+
 	-- Zone filter row
-	local zoneFilterRow = Instance.new("Frame")
+	zoneFilterRow = Instance.new("Frame")
 	zoneFilterRow.Name = "ZoneFilterRow"
-	zoneFilterRow.Position = UDim2.fromOffset(16, 46)
+	zoneFilterRow.Position = UDim2.fromOffset(16, 76)
 	zoneFilterRow.Size = UDim2.new(1, -32, 0, 24)
 	zoneFilterRow.BackgroundTransparency = 1
 	zoneFilterRow.Parent = modalFrame
@@ -781,9 +1036,9 @@ local function buildGui()
 	end)
 
 	-- Tier filter row
-	local tierFilterRow = Instance.new("Frame")
+	tierFilterRow = Instance.new("Frame")
 	tierFilterRow.Name = "TierFilterRow"
-	tierFilterRow.Position = UDim2.fromOffset(16, 74)
+	tierFilterRow.Position = UDim2.fromOffset(16, 104)
 	tierFilterRow.Size = UDim2.new(1, -32, 0, 24)
 	tierFilterRow.BackgroundTransparency = 1
 	tierFilterRow.Parent = modalFrame
@@ -829,7 +1084,7 @@ local function buildGui()
 	-- Milestones strip
 	milestonesRow = Instance.new("Frame")
 	milestonesRow.Name = "MilestonesRow"
-	milestonesRow.Position = UDim2.fromOffset(16, 106)
+	milestonesRow.Position = UDim2.fromOffset(16, 136)
 	milestonesRow.Size = UDim2.new(1, -32, 0, 94)
 	milestonesRow.BackgroundTransparency = 1
 	milestonesRow.Parent = modalFrame
@@ -843,8 +1098,8 @@ local function buildGui()
 	-- Species grid
 	speciesGrid = Instance.new("ScrollingFrame")
 	speciesGrid.Name = "SpeciesGrid"
-	speciesGrid.Position = UDim2.fromOffset(16, 208)
-	speciesGrid.Size = UDim2.new(1, -32, 1, -222)
+	speciesGrid.Position = UDim2.fromOffset(16, 238)
+	speciesGrid.Size = UDim2.new(1, -32, 1, -252)
 	speciesGrid.BackgroundTransparency = 1
 	speciesGrid.BorderSizePixel = 0
 	speciesGrid.ScrollBarThickness = 4
@@ -857,6 +1112,26 @@ local function buildGui()
 	gridLayout.CellPadding = UDim2.fromOffset(10, 10)
 	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	gridLayout.Parent = speciesGrid
+
+	-- Story Journal scroll (Ep. 1-24 replay & status)
+	journalScroll = Instance.new("ScrollingFrame")
+	journalScroll.Name = "JournalScroll"
+	journalScroll.Position = UDim2.fromOffset(16, 76)
+	journalScroll.Size = UDim2.new(1, -32, 1, -90)
+	journalScroll.BackgroundTransparency = 1
+	journalScroll.BorderSizePixel = 0
+	journalScroll.ScrollBarThickness = 4
+	journalScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	journalScroll.CanvasSize = UDim2.fromOffset(0, 0)
+	journalScroll.Active = true
+	journalScroll.Visible = false
+	journalScroll.Parent = modalFrame
+
+	local journalLayout = Instance.new("UIListLayout")
+	journalLayout.FillDirection = Enum.FillDirection.Vertical
+	journalLayout.Padding = UDim.new(0, 8)
+	journalLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	journalLayout.Parent = journalScroll
 end
 
 function FishBookUiController.OpenModal()
@@ -883,6 +1158,10 @@ function FishBookUiController.Init(bookRemotes: FishBookRemotes)
 			end
 			initializedSeenMilestones = true
 		end
+		refreshAll()
+	end)
+
+	StoryUiController.Subscribe(function()
 		refreshAll()
 	end)
 

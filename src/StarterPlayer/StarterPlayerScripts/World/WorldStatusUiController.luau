@@ -62,6 +62,9 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 		popoverHeaderLabel.Text = string.format("%s • %s", phaseSpec.DisplayName, clockStr)
 		popoverHeaderLabel.TextColor3 = phaseSpec.DotColor
 		popoverWeatherLabel.Text = string.format("Weather: %s", weatherSpec.DisplayName)
+		popoverWeatherLabel.TextColor3 = if activeState.weather == "Squall"
+			then Color3.fromRGB(152, 196, 255)
+			else Color3.fromRGB(220, 232, 246)
 		popoverTideLabel.Text = string.format("Tide: %s", tideSpec.DisplayName)
 		popoverModifiersLabel.Text = string.format(
 			"Modifiers: %s",

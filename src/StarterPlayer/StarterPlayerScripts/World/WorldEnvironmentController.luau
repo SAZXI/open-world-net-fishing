@@ -73,7 +73,11 @@ local connections: { RBXScriptConnection } = {}
 local atmosphere: Atmosphere? = nil
 local vfxPart: Part? = nil
 local rainEmitter: ParticleEmitter? = nil
+local stormRainEmitter: ParticleEmitter? = nil
 local breezeEmitter: ParticleEmitter? = nil
+local lightningRng = Random.new()
+local lightningFlashAlpha = 0
+local nextLightningAt = 0
 local initialized = false
 
 -- Lantern milestone relighting state (driven by FishBook claimedMilestones)
@@ -488,6 +492,24 @@ local function ensureWeatherVfx()
 	})
 	rain.Parent = part
 
+	local stormRain = Instance.new("ParticleEmitter")
+	stormRain.Name = "StormRainEmitter"
+	stormRain.Enabled = false
+	stormRain.Rate = 280
+	stormRain.Lifetime = NumberRange.new(0.55, 0.85)
+	stormRain.Speed = NumberRange.new(54, 68)
+	stormRain.EmissionDirection = Enum.NormalId.Bottom
+	stormRain.SpreadAngle = Vector2.new(10, 10)
+	stormRain.Acceleration = Vector3.new(18, -10, 8)
+	stormRain.Size = NumberSequence.new(0.09)
+	stormRain.Squash = NumberSequence.new(-3.2)
+	stormRain.Color = ColorSequence.new(Color3.fromRGB(175, 204, 240))
+	stormRain.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.30),
+		NumberSequenceKeypoint.new(1, 0.82),
+	})
+	stormRain.Parent = part
+
 	local breezeAttach = Instance.new("Attachment")
 	breezeAttach.Name = "BreezeAttachment"
 	breezeAttach.Position = Vector3.new(0, -18, 0)
@@ -513,6 +535,7 @@ local function ensureWeatherVfx()
 
 	vfxPart = part
 	rainEmitter = rain
+	stormRainEmitter = stormRain
 	breezeEmitter = breeze
 	attachVfxToCamera()
 end
@@ -599,36 +622,69 @@ local function onRenderStepped(dt: number)
 	local weatherSpec = WorldEnvironmentConfig.WEATHERS[currentState.weather] or WorldEnvironmentConfig.WEATHERS.Clear
 	local tideSpec = WorldEnvironmentConfig.TIDES[currentState.tide] or WorldEnvironmentConfig.TIDES.Mid
 
+	local refPos: Vector3? = nil
+	local char = localPlayer.Character
+	local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+	if hrp and hrp:IsA("BasePart") then
+		refPos = hrp.Position
+	elseif workspace.CurrentCamera then
+		refPos = workspace.CurrentCamera.CFrame.Position
+	end
+
+	local isSquall = currentState.weather == "Squall"
+	local outerStorm = if isSquall and refPos
+		then WorldEnvironmentConfig.GetOuterStormFactor(refPos.Z)
+		else 0
+
 	local alpha = math.clamp(1 - math.exp(-dt * 2.5), 0, 1)
 
-	local targetBrightness = phaseSpec.Brightness * weatherSpec.BrightnessMult
+	local effectiveBrightnessMult = weatherSpec.BrightnessMult
+	local effectiveDensityAdd = weatherSpec.DensityAdd
+	local effectiveHazeAdd = weatherSpec.HazeAdd
+	local effectiveAtmoTint = weatherSpec.AtmosphereTint
+	if isSquall then
+		local cozySpec = WorldEnvironmentConfig.WEATHERS.LightRain
+		effectiveBrightnessMult = cozySpec.BrightnessMult + (weatherSpec.BrightnessMult - cozySpec.BrightnessMult) * outerStorm
+		effectiveDensityAdd = cozySpec.DensityAdd + (weatherSpec.DensityAdd - cozySpec.DensityAdd) * outerStorm
+		effectiveHazeAdd = cozySpec.HazeAdd + (weatherSpec.HazeAdd - cozySpec.HazeAdd) * outerStorm
+		if cozySpec.AtmosphereTint and weatherSpec.AtmosphereTint then
+			effectiveAtmoTint = cozySpec.AtmosphereTint:Lerp(weatherSpec.AtmosphereTint, outerStorm)
+		end
+	end
+
+	if isSquall and outerStorm > 0.25 then
+		if nextLightningAt == 0 then
+			nextLightningAt = nowClock + lightningRng:NextNumber(4, 9)
+		elseif nowClock >= nextLightningAt then
+			lightningFlashAlpha = outerStorm
+			nextLightningAt = nowClock + lightningRng:NextNumber(7, 14)
+		end
+	else
+		nextLightningAt = 0
+	end
+	lightningFlashAlpha = math.max(0, lightningFlashAlpha - dt / 0.22)
+
+	local targetBrightness = phaseSpec.Brightness * effectiveBrightnessMult + lightningFlashAlpha * 1.8
 	local targetAmbient = phaseSpec.Ambient
 	local targetOutdoorAmbient = phaseSpec.OutdoorAmbient
 	local targetAtmoColor = phaseSpec.AtmosphereColor
-	if weatherSpec.AtmosphereTint then
-		targetAtmoColor = targetAtmoColor:Lerp(weatherSpec.AtmosphereTint, 0.55)
+	if effectiveAtmoTint then
+		targetAtmoColor = targetAtmoColor:Lerp(effectiveAtmoTint, 0.55)
+	end
+	if lightningFlashAlpha > 0 then
+		targetAtmoColor = targetAtmoColor:Lerp(Color3.fromRGB(210, 226, 255), math.clamp(lightningFlashAlpha * 0.45, 0, 0.45))
 	end
 
 	-- Milestone 1 (SunnyIsland): Dusk & Night ambient warmth on Sunny Island
-	if unlockedSunnyLantern and (livePhase == "Dusk" or livePhase == "Night") then
-		local refPos: Vector3? = nil
-		local char = localPlayer.Character
-		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
-		if hrp and hrp:IsA("BasePart") then
-			refPos = hrp.Position
-		elseif workspace.CurrentCamera then
-			refPos = workspace.CurrentCamera.CFrame.Position
-		end
-		if refPos then
-			local dx = refPos.X - SUNNY_WARMTH_CENTER_X
-			local dz = refPos.Z - SUNNY_WARMTH_CENTER_Z
-			local distXZ = math.sqrt(dx * dx + dz * dz)
-			local prox = math.clamp(1 - (distXZ / SUNNY_WARMTH_RADIUS), 0, 1)
-			if prox > 0 then
-				targetAmbient = targetAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
-				targetOutdoorAmbient = targetOutdoorAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
-				targetAtmoColor = targetAtmoColor:Lerp(SUNNY_ATMO_WARM_COLOR, 0.15 * prox)
-			end
+	if unlockedSunnyLantern and (livePhase == "Dusk" or livePhase == "Night") and refPos then
+		local dx = refPos.X - SUNNY_WARMTH_CENTER_X
+		local dz = refPos.Z - SUNNY_WARMTH_CENTER_Z
+		local distXZ = math.sqrt(dx * dx + dz * dz)
+		local prox = math.clamp(1 - (distXZ / SUNNY_WARMTH_RADIUS), 0, 1)
+		if prox > 0 then
+			targetAmbient = targetAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
+			targetOutdoorAmbient = targetOutdoorAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
+			targetAtmoColor = targetAtmoColor:Lerp(SUNNY_ATMO_WARM_COLOR, 0.15 * prox)
 		end
 	end
 
@@ -637,19 +693,21 @@ local function onRenderStepped(dt: number)
 	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(targetOutdoorAmbient, alpha)
 
 	local atmo = ensureAtmosphere()
-	local targetDensity = math.clamp(phaseSpec.AtmosphereDensity + weatherSpec.DensityAdd, 0, 1)
-	local targetHaze = math.clamp(phaseSpec.AtmosphereHaze + weatherSpec.HazeAdd, 0, 10)
+	local targetDensity = math.clamp(phaseSpec.AtmosphereDensity + effectiveDensityAdd, 0, 1)
+	local targetHaze = math.clamp(phaseSpec.AtmosphereHaze + effectiveHazeAdd, 0, 10)
 
 	atmo.Color = atmo.Color:Lerp(targetAtmoColor, alpha)
 	atmo.Density = atmo.Density + (targetDensity - atmo.Density) * alpha
 	atmo.Haze = atmo.Haze + (targetHaze - atmo.Haze) * alpha
+
+	local harborStormWarmth = if isSquall then (1 + 0.25 * (1 - outerStorm)) else 1.0
 
 	-- Smoothly scale dock & harbor lanterns (plus Lantern milestone boosts)
 	for light, entry in pairs(trackedLights) do
 		if not light.Parent then
 			trackedLights[light] = nil
 		else
-			local scale = if entry.isBeacon then phaseSpec.BeaconScale else phaseSpec.LanternScale
+			local scale = (if entry.isBeacon then phaseSpec.BeaconScale else phaseSpec.LanternScale) * harborStormWarmth
 			local targetRange = entry.baseRange
 			local targetColor = entry.baseColor
 
@@ -780,7 +838,16 @@ local function onRenderStepped(dt: number)
 		vfxPart.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0))
 	end
 	if rainEmitter then
-		rainEmitter.Enabled = (currentState.weather == "LightRain")
+		rainEmitter.Enabled = (currentState.weather == "LightRain") or (isSquall and outerStorm < 0.35)
+		if rainEmitter.Enabled then
+			rainEmitter.Rate = if isSquall then 110 else 95
+		end
+	end
+	if stormRainEmitter then
+		stormRainEmitter.Enabled = isSquall and outerStorm >= 0.35
+		if stormRainEmitter.Enabled then
+			stormRainEmitter.Rate = math.floor(140 + 140 * outerStorm)
+		end
 	end
 	if breezeEmitter then
 		breezeEmitter.Enabled = (currentState.weather == "Breezy")

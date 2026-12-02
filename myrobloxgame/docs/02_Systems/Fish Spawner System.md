@@ -2,21 +2,21 @@
 title: Fish Spawner System
 status: draft
 area: systems
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
 # Fish Spawner System
 
-## 1. Overview & MVP Scope
+## 1. Overview & Launch Scope
 Wild fish appear as animated underwater shadows that players locate and net from docks, shorelines, or boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish_Roster]], [[Rarity_Tiers]], and [[RemoteEvent Contracts]].
 
-- **MVP Goal:** Replace the temporary `MockFishPool` and static `DevTestWater` shadows with a server-authoritative zone spawner (`FishSpawnerService`), a shared read-only `FishConfig` module (`ReplicatedStorage/Shared/FishConfig`), and smooth client-rendered water shadows.
-- **Scope:** 20 starter Common and Uncommon fish species across `Sunny Island` (Sunny Cove) and `Lantern Harbor` (canonical list in [[Fish_Roster]]), paired with the 3 MVP mutations (`Gold`, `Bubble`, `Moss`).
+- **Server-Authoritative Spawner:** `FishSpawnerService` (`ServerScriptService/NetCasting/FishSpawnerService`) discovers `Water`-tagged zone bounds, spawns calm waypoint-roaming shadows, manages timed **Dynamic Fishing Hotspots** and **Roaming Trophy Shadows**, and rolls catches server-side using shared read-only `FishConfig`.
+- **Roster:** **65 launch species** across **7 active rarity tiers** (`Common` → `SuperRare`) and **6 water zones** (`SunnyIsland`, `LanternHarbor`, `Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), paired with the full **10-mutation pool** (up to 2 distinct mutations per catch).
 
 ---
 
 ## 2. Species Pool, Weight, Value & Mutation Rules
-- **Canonical Species & Pricing:** See [[Fish_Roster]] for the 10 Common (`Twine` net) and 10 Uncommon (`Rope` net) starter species across Sunny Cove and Lantern Harbor, and [[Rarity_Tiers]] for base tier pricing (`Common = 100`, `Uncommon = 250`, scaling ~`2.5x` per tier).
+- **Canonical Species & Pricing:** See [[Fish_Roster]] for all 65 species (`Minnow`–`Coelacanth`) and [[Rarity_Tiers]] for base tier pricing (`Common = 100` → `SuperRare = 24,000`).
 - **Sync Note:** `FishConfig` is synced to the 20-species launch starter roster (`Minnow`–`LanternFish`) with 2.5x tier pricing (`Common = 100` mean, `Uncommon = 250` mean) and `LegacyIdMigrations` for retired prototype fish IDs.
 - **Weight Roll:** Rolled inside `[MinWeight, MaxWeight]` with a mild lower-mid bias (`t^1.35`) so heavier trophy weights feel rewarding without inflating early economy.
 - **Estimated Value Formula:**
@@ -54,4 +54,27 @@ Wild fish appear as animated underwater shadows that players locate and net from
   - **Shadow Inside Radius:** Evaluates at the faster shadow `CatchInterval` with `SHADOW_BITE_CHANCE` (`0.85`), selects the highest catchable shadow (`rarityRank <= net.RarityCapRank`), rolls a species matching that shadow's rarity and zone along with `weight` and `mutations`, decrements shadow `stock` by `1` (`ShadowUpdated` / `ShadowDespawned`), and records `{ fishId, rarity, weight, mutations, estimatedValue }`.
   - **Empty Radius / Mid-Soak Departure:** If no catchable shadow is inside the net's radius (or a shadow swims out / depletes mid-soak), the net seamlessly falls back to open-water soaking (`CatchInterval * 1.25`, `0.65` bite chance, zone pool capped by `net.RarityCapRank`).
   - **Pity Floor:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Common zone fish (`usedPity = true`) with a rolled weight and no mutations.
-- **Client Aim Sync:** The client's shadow renderer tags locally interpolated shadow models with `"FishShadow"` and maintains `ShadowId`, `Rarity`, `ZoneId`, and `Stock` attributes so `NetAimPreview` snaps smoothly onto live swimming shadows with zero extra network calls.
+- **Client Aim Sync:** The client's shadow renderer tags locally interpolated shadow models with `"FishShadow"` and maintains `ShadowId`, `Rarity`, `ZoneId`, `Stock`, and `IsTrophy` attributes so `NetAimPreview` snaps smoothly onto live swimming shadows with zero extra network calls.
+
+---
+
+## 5. Dynamic Fishing Hotspots & Roaming Trophy Shadows (D2)
+
+### Dynamic Fishing Hotspots (`FeedingFrenzy` & `ShimmeringSchool`)
+- **Concurrency & Cadence:** Max **2** active hotspots server-wide (at most **1 per zone**). First hotspot spawns `15s–25s` after startup; subsequent spawns occur every `75s–110s` when below cap. Active lifetime is `90s` (`2.0s` client fade-in/out; expiry waits if any attached shadow has `soakLocks > 0`).
+- **Placement & Safety (`Y = 0`):** Zones with a player within `220` studs receive `3x` weight (`1x` otherwise). Radius is `14` studs (`SunnyIsland`/`LanternHarbor`) or `16` studs (outer zones). `probeHotspotWaterPoint` checks center + 8 perimeter rays at `radius + 4` studs for `Water`, keeps `radius + EDGE_MARGIN` inside zone bounds, maintains `>= radius + 16` studs clearance from `NetShopAnchor` supply rafts/docks, and separates hotspots by `>= 40` studs.
+- **Hotspot Types & Bonuses (Net radius within `hotspot.radius + netRadius * 0.5`):**
+  - **`FeedingFrenzy` (65% — Gold Ring):** `0.80x` catch interval (`-20%`), `+0.30` bonus luck, `1.20x` mutation chance, spawns `2–3` extra hotspot shadows with `+1` stock each (cap `6`).
+  - **`ShimmeringSchool` (35% — Cyan Ring):** `0.90x` catch interval (`-10%`), `+0.45` bonus luck, `1.50x` mutation chance (`2.0x` on `Gold`, `Bubble`, `Star`, `Rainbow`), spawns `2` extra shadows biased toward `RarityRank >= 2`.
+- **Clean Cleanup & Raycast Safety:** When an expired hotspot retires (`soakLocks == 0`), all remaining `hotspotId` shadows are despawned cleanly so standard zone shadow counts stay strictly `<= maxShadows`. All hotspot visual parts (`CanQuery = false`, `CanCollide = false`) live inside raycast-excluded `workspace.FishShadows`.
+
+### Roaming Trophy Shadows
+- **Concurrency & Cadence:** Max **1** active Roaming Trophy Shadow server-wide (`45s–65s` initial spawn, `120s–165s` respawn after despawn, `120s` lifetime deferred while soaked, `stock = 1`).
+- **Multi-Point Trajectory & Soak Hold:** Cruises in `22–42` stud legs at `2.6–3.4 studs/s` (`0.8s–1.4s` turns), probing `0.25`, `0.5`, `0.75`, and `1.0` along every leg for water and anchor clearance. Locking onto a Trophy with `SetSoakLock` holds it in place cleanly through the throw/soak cycle (`+4.5` stud catch grace).
+- **Rolls, Challenge & Visuals:** Spawns at the zone's highest rarity (falling back cleanly to the fisher's `effectiveRarityCapRank` if needed), sets `isResisting = true` (Challenge mode only—zero Easy/Auto penalty), grants `0.95` bite chance, `+0.60` bonus luck, `1.65x` mutation chance, and rolls weights in the top 35% (`t = 0.65 + 0.35 * rand`). Rendered at `1.45x` `"L"` scale with pulsing golden shimmer, `0.9s` wake ripples, and trophy-gold aim snaps in `NetAimPreview`.
+
+### Studio Debug Commands (`RunService:IsStudio()`)
+- `/hotspot spawn [zoneId] [frenzy|shimmer]` — Spawn a Dynamic Fishing Hotspot immediately.
+- `/hotspot clear` — Retire all active hotspots cleanly.
+- `/trophy spawn [zoneId]` — Spawn a Roaming Trophy Shadow immediately.
+- `/trophy clear` — Despawn any active Trophy shadow.

@@ -35,12 +35,30 @@ export type ShadowSizeSpec = {
 	TailWidth: number,
 }
 
+export type HotspotTypeId = "FeedingFrenzy" | "ShimmeringSchool"
+
+export type HotspotTypeSpec = {
+	Id: HotspotTypeId,
+	Weight: number,
+	IntervalMultiplier: number,
+	BonusLuck: number,
+	MutationChanceMult: number,
+	MutationWeightMults: { [string]: number }?,
+	ExtraShadowsMin: number,
+	ExtraShadowsMax: number,
+	BonusStock: number,
+	MinRarityRankBias: number?,
+	RingColor: Color3,
+}
+
 local REMOTE_NAMES = table.freeze({
 	RequestShadowSnapshot = "RequestShadowSnapshot",
 	ShadowSnapshot = "ShadowSnapshot",
 	ShadowSpawned = "ShadowSpawned",
 	ShadowUpdated = "ShadowUpdated",
 	ShadowDespawned = "ShadowDespawned",
+	HotspotSpawned = "HotspotSpawned",
+	HotspotDespawned = "HotspotDespawned",
 })
 
 local TierBaseValues: { [string]: number } = table.freeze({
@@ -1043,6 +1061,78 @@ local ShadowSizes: { [string]: ShadowSizeSpec } = table.freeze({
 	}),
 })
 
+local HotspotTypes: { [HotspotTypeId]: HotspotTypeSpec } = table.freeze({
+	FeedingFrenzy = table.freeze({
+		Id = "FeedingFrenzy",
+		Weight = 65,
+		IntervalMultiplier = 0.80,
+		BonusLuck = 0.30,
+		MutationChanceMult = 1.20,
+		MutationWeightMults = nil,
+		ExtraShadowsMin = 2,
+		ExtraShadowsMax = 3,
+		BonusStock = 1,
+		MinRarityRankBias = nil,
+		RingColor = Color3.fromRGB(255, 206, 78),
+	}),
+	ShimmeringSchool = table.freeze({
+		Id = "ShimmeringSchool",
+		Weight = 35,
+		IntervalMultiplier = 0.90,
+		BonusLuck = 0.45,
+		MutationChanceMult = 1.50,
+		MutationWeightMults = table.freeze({
+			Gold = 2.0,
+			Bubble = 2.0,
+			Star = 2.0,
+			Rainbow = 2.0,
+		}),
+		ExtraShadowsMin = 2,
+		ExtraShadowsMax = 2,
+		BonusStock = 0,
+		MinRarityRankBias = 2,
+		RingColor = Color3.fromRGB(92, 234, 255),
+	}),
+})
+
+local HotspotSettings = table.freeze({
+	MAX_ACTIVE = 2,
+	INITIAL_SPAWN_MIN = 15,
+	INITIAL_SPAWN_MAX = 25,
+	SPAWN_INTERVAL_MIN = 75,
+	SPAWN_INTERVAL_MAX = 110,
+	DURATION_SECONDS = 90,
+	STARTER_RADIUS = 14,
+	OUTER_RADIUS = 16,
+	MIN_HOTSPOT_SEPARATION = 40,
+	PLAYER_NEAR_RADIUS = 220,
+	PLAYER_NEAR_WEIGHT = 3,
+	BASE_ZONE_WEIGHT = 1,
+	EXTRA_STOCK_CAP = 6,
+})
+
+local TrophySettings = table.freeze({
+	MAX_ACTIVE = 1,
+	INITIAL_SPAWN_MIN = 45,
+	INITIAL_SPAWN_MAX = 65,
+	RESPAWN_MIN = 120,
+	RESPAWN_MAX = 165,
+	LIFETIME_SECONDS = 120,
+	STOCK = 1,
+	LEG_MIN = 22,
+	LEG_MAX = 42,
+	SPEED_MIN = 2.6,
+	SPEED_MAX = 3.4,
+	PAUSE_MIN = 0.8,
+	PAUSE_MAX = 1.4,
+	BITE_CHANCE = 0.95,
+	BONUS_LUCK = 0.60,
+	MUTATION_CHANCE_MULT = 1.65,
+	WEIGHT_MIN_T = 0.65,
+	VISUAL_SCALE = 1.45,
+	LOCK_CATCH_GRACE_STUDS = 4.5,
+})
+
 local FishConfig = {}
 
 FishConfig.REMOTES_FOLDER = "FishShadows"
@@ -1053,6 +1143,9 @@ FishConfig.Order = Order
 FishConfig.LegacyIdMigrations = LegacyIdMigrations
 FishConfig.Mutations = Mutations
 FishConfig.ShadowSizes = ShadowSizes
+FishConfig.HotspotTypes = HotspotTypes
+FishConfig.HotspotSettings = HotspotSettings
+FishConfig.TrophySettings = TrophySettings
 
 local function fishBelongsToZone(fishSpec: FishSpec, zoneId: string): boolean
 	for _, z in ipairs(fishSpec.Zones) do

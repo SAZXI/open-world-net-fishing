@@ -8,7 +8,7 @@ updated: 2026-12-02
 # Net Progression and Shop
 
 ## 1. Overview & Launch Scope
-Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **5 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet`), paced so the first net upgrade (`Rope Net`) takes roughly 3–5 minutes of casual fishing. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
+Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **6 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `StormNet`, `GoldenNet`), paced so the first net upgrade (`Rope Net`) takes roughly 3–5 minutes of casual fishing. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
 
 ---
 
@@ -30,7 +30,7 @@ Gives players a clear Coin sink and progression ladder across the **7 active mai
 
 ---
 
-## 2b. Special Side Nets (5 Active)
+## 2b. Special Side Nets (6 Active)
 Side nets (`IsSpecial = true`) are situational alternatives outside the main ladder. Each dynamically inherits the player's **highest owned main-ladder `RarityCapRank`** (`Twine`..`Silver`) so switching to a niche net never gates you out of rare catches.
 
 | NetId | Display Name | Shop Zone | Price (Coins) | Capacity | Reach | Interval | Haul | Luck | Niche Perk |
@@ -39,6 +39,7 @@ Side nets (`IsSpecial = true`) are situational alternatives outside the main lad
 | `NightNet` | Night Net | Deep Reef Raft | `95,000` | `13` | `50` | `1.65s` | `1.10s` | `1.42x` | `-20%` bite interval & `+0.20x` luck at Night/Dusk + `+2.8x` `Star`/`Shadow` odds |
 | `TideNet` | Tide Net | Lantern Harbor | `140,000` | `14` | `54` | `1.60s` | `1.05s` | `1.45x` | `+0.25x` luck at High Tide / `-18%` interval & `+2.2x` `Moss` at Low Tide + `+2.5x` `Coral`/`Bubble` |
 | `MagnetNet` | Magnet Net | Driftshore Raft | `320,000` | `18` *(+2)* | `58` | `1.50s` | `1.00s` | `1.55x` | `+2` haul capacity, full-speed open-water soaking & `+2.0x` `Storm` odds |
+| `StormNet` | Storm Net | Bluewide Raft | `480,000` | `20` | `62` | `1.45s` | `0.96s` | `1.68x` | `+4.0x` `Storm` odds; `-22%` bite interval, `+0.30x` luck & full-speed open water in `Squall` (`-12%` / `+0.14x` in `LightRain`) |
 | `GoldenNet` | Golden Net | Sunken Reach Raft | `850,000` | `22` | `64` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` bonus luck & `+3.5x` `Gold` / `+4.0x` `Rainbow` mutation odds |
 
 ---
@@ -60,7 +61,7 @@ Side nets (`IsSpecial = true`) are situational alternatives outside the main lad
 - **Zone-Gated Net Purchasing (`ShopZoneId`):** Each net in `NetConfig` defines `ShopZoneId` and `ShopZoneLabel` and can only be purchased at a `"NetShopAnchor"` matching its zone (`SellingNpcPad` = `SunnyIsland`, `HarborGearStallPad` = `LanternHarbor`, plus 4 greybox Floating Supply Rafts under `Workspace.OuterWaters`).
 - **4 Greybox Outer-Zone Floating Supply Rafts (`MaxBuyDistance = 36` studs):** Anchored at water level (`Y = 0`, off the autopilot/casting centerline) with boat-friendly `NetShopPrompt` (`MaxActivationDistance = 30`):
   - `DriftshoreSupplyRaft` (`ShopZoneId = "Driftshore"`) — `Iron`, `MagnetNet`
-  - `BluewideSupplyRaft` (`ShopZoneId = "Bluewide"`) — `Steel` *(ready for `StormNet` in M3)*
+  - `BluewideSupplyRaft` (`ShopZoneId = "Bluewide"`) — `Steel`, `StormNet`
   - `DeepReefSupplyRaft` (`ShopZoneId = "DeepReef"`) — `NightNet`
   - `SunkenReachSupplyRaft` (`ShopZoneId = "SunkenReach"`) — `Silver`, `GoldenNet`
 - **Fish Market & Harbor Gear Stall (`Sell` | `Nets` | `Upgrades`):** Players sell catches, buy zone-stocked nets, and manage per-net stat upgrades, Enchant Slots (`1`–`3`), Showcase Pools, and Coin-purchased Bait & Chum from the island stalls (`MaxBuyDistance = 16` studs). Outer-zone Supply Rafts open `MarketModal` directly to the single-tab `Nets` view (`hideSellTab = true`, `hideUpgradesTab = true`, `36`-stud auto-close radius).

@@ -2,7 +2,7 @@
 title: DataStore Persistence
 status: draft
 area: tech
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # DataStore Persistence
@@ -44,6 +44,8 @@ updated: 2026-12-01
 | `equippedBaitId` | `string?` | `nil` | Currently active equipped bait ID (auto-cleared when charges hit `0`). |
 | `netEnchants` | `{ [netId]: { unlockedSlots: number, slots: { [slotKey]: string } } }` | `{}` | Per-net unlocked enchant slot counts (`1..3`) and rolled enchant IDs (stored with JSON-safe string slot keys `"1"`–`"3"`); see [[Upgrades]]. |
 | `weeklyTasks` | `SavedWeeklyTasks` | Current UTC week's 3 tasks | Active 7-day UTC `weekKey`, 3 weekly task entries (`id`, `progress`, `claimed`), and `bonusClaimed`; see [[Daily Tasks]]. |
+| `pity` | `SavedPityState` | `{ rarityDryStreak = 0, mutationDryStreak = 0 }` | Server-only Fair-Odds Pity dry-streak counters (clamped `0..999`); drives soft luck/chance ramps & hard floors without extra remotes. |
+| `story` | `SavedStoryState` | `{ unlockedIds = {}, completedIds = {} }` | Unlocked and watched/completed Season 1 episode IDs (`"S1_E01"`..`"S1_E24"`); see [[Story System]]. |
 | `savedAt` | `number` | `os.time()` | Last successful save Unix timestamp. |
 
 ### Load Reconciliation & Offline Showcase Accrual
@@ -63,6 +65,8 @@ updated: 2026-12-01
 - Reconciles `baitCharges` & `equippedBaitId`: strips unknown bait IDs against `BaitConfig`, clamps finite charge counts to `[0, spec.MaxStack]`, and clears `equippedBaitId` if invalid or if `baitCharges[equippedBaitId] <= 0`.
 - Reconciles `netEnchants`: resolves net IDs via `NetConfig.ResolveId`, clamps `unlockedSlots` to `[0, EnchantsConfig.GetMaxSlotsForNet(netId)]`, validates slot indices against `1..unlockedSlots` and enchant IDs against `EnchantsConfig`, strips duplicate enchants on the same net, and stores slot keys as JSON-safe strings (`"1"`–`"3"`).
 - Reconciles `weeklyTasks`: generates 3 fresh License-gated tasks for `math.floor(os.time() / 604800)` whenever absent or stale, otherwise preserves valid saved entries for the active `weekKey` and clamps `progress` to `[0, target]`.
+- Reconciles `pity` safely for legacy profiles: defaults missing fields to `{ rarityDryStreak = 0, mutationDryStreak = 0 }`, clamping finite integers to `[0, 999]` (`dirty = true` if sanitized).
+- Reconciles `story` safely for legacy profiles: defaults `{ unlockedIds = {}, completedIds = {} }`, filters IDs against `StoryEpisodesConfig.ById`, preserves `StoryEpisodesConfig.Order`, deduplicates entries, and ensures every `completedId` also appears in `unlockedIds` (`dirty = true` when repaired). See [[Story System]].
 - Recomputes `coinsPerMinute` and `maxStoredCoins` server-side from `EconomyConstants`.
 - Grants capped offline showcase earnings on join: adds `math.floor(coinsPerMinute * (math.max(0, os.time() - lastSavedAt) / 60))` to `storedCoins`, clamped to `maxStoredCoins`.
 

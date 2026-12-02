@@ -13,6 +13,7 @@
 - [[Fish Spawner System]]
 - [[Fish_Roster]]
 - [[Fish Book]]
+- [[Story System]]
 - [[Fishing License]]
 - [[Daily Tasks]]
 - [[Island NPC Quests]]

@@ -19,7 +19,8 @@ Architecture and client/server networking contracts for the MVP. Per project rul
   - `ReplicatedStorage/Remotes/Economy/` — Inventory sync, Selling NPC, Showcase Slots, and Net Shop
   - `ReplicatedStorage/Remotes/Boats/` — Boat purchasing, equipping, and spawn/despawn
   - `ReplicatedStorage/Remotes/World/` — Day/Night clock, Tide, and Weather state sync
-  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WorldEnvironmentConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`)
+  - `ReplicatedStorage/Remotes/Story/` — Season 1 story episode sync, completion, and Journal replay
+  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WorldEnvironmentConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `StoryEpisodesConfig`)
 
 ---
 
@@ -89,25 +90,42 @@ Architecture and client/server networking contracts for the MVP. Per project rul
 
 | RemoteEvent | Direction | Purpose | Key Payload Fields |
 |---|---|---|---|
-| `RequestShadowSnapshot` | `Client → Server` | Request active shadow list once client listeners are ready. | *(empty / optional `{}`)* |
-| `ShadowSnapshot` | `Server → Client` *(owner)* | Hydrate all currently active shadows for a joining client. | `serverTime: number`, `shadows: ShadowSyncEntry[]` |
-| `ShadowSpawned` | `Server → AllClients` | Broadcast a newly spawned fish shadow and its initial swim path. | `ShadowSyncEntry` |
+| `RequestShadowSnapshot` | `Client → Server` | Request active shadow & hotspot state once client listeners are ready. | *(empty / optional `{}`)* |
+| `ShadowSnapshot` | `Server → Client` *(owner)* | Hydrate all currently active shadows and hotspots for a joining client. | `serverTime: number`, `shadows: ShadowSyncEntry[]`, `hotspots: HotspotSyncEntry[]` |
+| `ShadowSpawned` | `Server → AllClients` | Broadcast a newly spawned fish shadow (or Roaming Trophy) and its initial swim path. | `ShadowSyncEntry` |
 | `ShadowUpdated` | `Server → AllClients` | Replicate a new roam waypoint or stock change on catch. | `shadowId`, `startPos?`, `endPos?`, `moveStartTime?`, `moveDuration?`, `stock?`, `caughtEffect?` |
 | `ShadowDespawned` | `Server → AllClients` | Remove a depleted or expired shadow from clients. | `shadowId: string`, `reason: "Depleted" \| "Expired"` |
+| `HotspotSpawned` | `Server → AllClients` | Broadcast a newly spawned Dynamic Fishing Hotspot surface ring & particle emitter. | `HotspotSyncEntry` |
+| `HotspotDespawned` | `Server → AllClients` | Fade out and remove an expired Dynamic Fishing Hotspot. | `hotspotId: string`, `reason: "Expired"` |
 
 ### Payload Schemas
 
 #### `ShadowSyncEntry` (used in `ShadowSnapshot` and `ShadowSpawned`)
 - `shadowId`: `string`
-- `zoneId`: `string` (`"SunnyIsland" | "LanternHarbor"`)
-- `rarity`: `string` (`"Common" | "Uncommon"` in starter zones; see [[Rarity_Tiers]])
+- `zoneId`: `string` (`"SunnyIsland" | "LanternHarbor" | "Driftshore" | "Bluewide" | "DeepReef" | "SunkenReach"`)
+- `rarity`: `string` (`"Common"` through `"SuperRare"`; see [[Rarity_Tiers]])
 - `sizeClass`: `"S" | "M" | "L"`
-- `stock`: `number` (remaining catches before depletion)
+- `isTrophy` *(optional)*: `boolean` (`true` on Roaming Trophy Shadows)
+- `hotspotId` *(optional)*: `string` (present when spawned inside a Dynamic Fishing Hotspot)
+- `stock`: `number` (remaining catches before depletion; `1` for Trophy shadows)
 - `maxStock`: `number`
 - `startPos`: `Vector3` (water surface XZ + submerged offset)
 - `endPos`: `Vector3`
 - `moveStartTime`: `number` (`workspace:GetServerTimeNow()` timestamp)
 - `moveDuration`: `number` (seconds to travel from `startPos` to `endPos`)
+
+#### `HotspotSyncEntry` (used in `ShadowSnapshot.hotspots` and `HotspotSpawned`)
+- `hotspotId`: `string`
+- `zoneId`: `string`
+- `hotspotType`: `"FeedingFrenzy" | "ShimmeringSchool"`
+- `centerPos`: `Vector3` (anchored at `Water` surface `Y = 0`)
+- `radius`: `number` (`14` in starter zones, `16` in outer zones)
+- `spawnedAt`: `number` (`workspace:GetServerTimeNow()`)
+- `expiresAt`: `number` (`workspace:GetServerTimeNow()` timestamp)
+
+#### `HotspotDespawned` (`Server → AllClients`)
+- `hotspotId`: `string`
+- `reason`: `"Expired"`
 
 #### `RequestShadowSnapshot` (`Client → Server`)
 - No required fields; server enforces a `2.0s` per-player debounce and replies with `ShadowSnapshot`.
@@ -475,10 +493,32 @@ sequenceDiagram
 - `timePhase`: `"Dawn" | "Day" | "Dusk" | "Night"`
 - `tide`: `"Low" | "Mid" | "High"`
 - `tidePhase`: `number` (`0..1` cycle progress inside `TIDE_CYCLE_SECONDS = 450`)
-- `weather`: `"Clear" | "Breezy" | "LightRain" | "Misty"`
+- `weather`: `"Clear" | "Breezy" | "LightRain" | "Misty" | "Squall"`
 - `weatherEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp when current weather ends)
 
-- **Server Authority:** World clock, tide cycle, and weather transitions are strictly server-owned (`WorldEnvironmentService`). Clients interpolate `Lighting` and VFX locally from the synced anchor.
+- **Server Authority:** World clock, tide cycle, and weather transitions are strictly server-owned (`WorldEnvironmentService`). Clients interpolate `Lighting` and VFX locally from the synced anchor. (Fair-Odds Pity counters live strictly server-side in `PlayerProfile_v1.pity` with no extra remote fields.)
+
+---
+
+## 6.5 Story RemoteEvents (`ReplicatedStorage/Remotes/Story`)
+
+| RemoteEvent | Direction | Purpose | Key Payload Fields |
+|---|---|---|---|
+| `RequestStorySync` | `Client → Server` | Request initial Season 1 story state and run server catch-up sweep. | *(empty / optional `{}`)* |
+| `StoryStateChanged` | `Server → Client` *(owner)* | Push unlocked, completed, and pending Season 1 episode lists (plus banner/replay triggers). | `unlockedIds`, `completedIds`, `pendingIds`, `newlyUnlockedId?`, `replayEpisodeId?` |
+| `CompleteStoryEpisode` | `Client → Server` | Mark an unlocked episode watched or skipped. | `episodeId: string`, `skipped: boolean?` |
+| `ReplayStoryEpisode` | `Client → Server` | Request replay of an already-unlocked episode from the Journal. | `episodeId: string` |
+
+### Payload Schemas & Server Validation
+- **`RequestStorySync` (`Client → Server`):** Enforces a `2.0s` per-player debounce, runs `evaluateCatchUp` across persistent profile milestones & Fish Book entries, and replies to the caller with `StoryStateChanged`.
+- **`StoryStateChanged` (`Server → Client`, owner only):**
+  - `unlockedIds`: `string[]` (canonical ordered `"S1_E01"`..`"S1_E24"`)
+  - `completedIds`: `string[]` (episodes finished or skipped)
+  - `pendingIds`: `string[]` (`unlockedIds` minus `completedIds`, driving `FishBookPill`'s gold `NotifyDot` & Journal tab badge)
+  - `newlyUnlockedId` *(optional)*: `string` (earliest newly unlocked episode ID for `StoryUnlockBanner`)
+  - `replayEpisodeId` *(optional)*: `string` (triggers `StoryDialogueModal` in replay mode when set)
+- **`CompleteStoryEpisode` (`Client → Server`):** Enforces a `0.3s` per-player debounce, validates `typeof(payload) == "table"`, `typeof(payload.episodeId) == "string"` against `StoryEpisodesConfig.Get`, and optional `typeof(payload.skipped) == "boolean"`. Verifies the episode is already unlocked, records completion in `PlayerProfile_v1.story.completedIds`, runs a follow-up catch-up sweep (immediately unlocking `S1_E24` when `S1_E23` finishes), and fires `StoryStateChanged`.
+- **`ReplayStoryEpisode` (`Client → Server`):** Enforces a `0.5s` per-player debounce, validates `episodeId` against `StoryEpisodesConfig.Get`, verifies ownership in `unlockedIds`, and replies with `StoryStateChanged { ..., replayEpisodeId = episodeId }`.
 
 ---
 

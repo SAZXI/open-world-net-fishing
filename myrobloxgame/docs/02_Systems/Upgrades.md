@@ -2,7 +2,7 @@
 title: Upgrades
 status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Upgrades
@@ -30,7 +30,7 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
   - **Iron Net** (`Iron`): Max **Lv. 6** (`18.0x` base price) — upgrade cap nudges players toward **Steel Net**.
   - **Steel Net** (`Steel`): Max **Lv. 7** (`36.0x` base price) — upgrade cap nudges players toward **Silver Net**.
   - **Silver Net** (`Silver`): Max **Lv. 8** (`72.0x` base price).
-  - **Special Side Nets (`IsSpecial = true`):** **Lantern Net** (Max **Lv. 4**, `5.0x`), **Night Net** (Max **Lv. 5**, `8.0x`), **Tide Net** (Max **Lv. 5**, `10.0x`), **Magnet Net** (Max **Lv. 6**, `16.0x`), **Golden Net** (Max **Lv. 7**, `32.0x`).
+  - **Special Side Nets (`IsSpecial = true`):** **Lantern Net** (Max **Lv. 4**, `5.0x`), **Night Net** (Max **Lv. 5**, `8.0x`), **Tide Net** (Max **Lv. 5**, `10.0x`), **Magnet Net** (Max **Lv. 6**, `16.0x`), **Storm Net** (Max **Lv. 6**, `22.0x`), **Golden Net** (Max **Lv. 7**, `32.0x`).
 
 | Stat ID | Display Name | Effect / Level | Base Price (Twine Lv. 1) | Twine (Cap Lv. 2) | Rope (Cap Lv. 3) | Reed (Cap Lv. 4) |
 |---|---|---|---|---|---|---|
@@ -64,7 +64,7 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
 - **Where:** `Fishmonger` / `Pip` (`Upgrades` tab), applying per-net to the currently equipped net.
 - **Slot Caps by Net Tier:**
   - `Twine`, `Rope`: **1 slot** max
-  - `Reed`, `Bamboo`, & all 5 Special Side Nets (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet`): **2 slots** max
+  - `Reed`, `Bamboo`, & all 6 Special Side Nets (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `StormNet`, `GoldenNet`): **2 slots** max (`StormNet` roll cost `22,000 C`)
   - `Iron`, `Steel`, `Silver`: **3 slots** max
 - **Sequential Unlock & Roll Costs:**
   - Unlocking Slot 1 (`2,500 C`), Slot 2 (`18,000 C`), and Slot 3 (`85,000 C`).
@@ -114,9 +114,9 @@ Reserved for later tiers: Coral, Pearl, Starweave, Ancient.
 - **Enchant slots:** **Active (`EnchantsConfig`)** — 1 to 3 passive perks per net (`Twine`/`Rope`: 1, `Reed`/`Bamboo`/Special nets: 2, `Iron`/`Steel`/`Silver`: 3).
 - **Cosmetics:** net colors, floaters, cast trails *(Net Skins supported via [[Cosmetic Shop]])*.
 
-### Special Nets *(5 Active, Remaining Update 3+)*
-- **Active (`NetConfig`):** `LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet` (dynamic `RarityCapRank` matching best owned main-ladder net; upgradeable per-net in `UpgradesConfig`).
-- **Reserved (Update 3+):** Storm, Bubble, Chain, Ghost, Frost, Coral, Moss. Each is strong in its niche and matches your highest earned net rarity cap.
+### Special Nets *(6 Active, Remaining Update 3+)*
+- **Active (`NetConfig`):** `LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `StormNet`, `GoldenNet` (dynamic `RarityCapRank` matching best owned main-ladder net; upgradeable per-net in `UpgradesConfig`).
+- **Reserved (Update 3+):** Bubble, Chain, Ghost, Frost, Coral, Moss. Each is strong in its niche and matches your highest earned net rarity cap.
 
 ---
 
@@ -172,7 +172,7 @@ Reserved for later tiers: Coral, Pearl, Starweave, Ancient.
 ---
 
 ## Pacing Targets (tune in playtest)
-- All **7 main ladder nets**, **5 Special Side Nets**, **6 active boats**, and **per-net Enchant Slots (`1`–`3`)** are active in shared configs (`NetConfig`, `BoatConfig`, `UpgradesConfig`, `EnchantsConfig`).
+- All **7 main ladder nets**, **6 Special Side Nets**, **6 active boats**, and **per-net Enchant Slots (`1`–`3`)** are active in shared configs (`NetConfig`, `BoatConfig`, `UpgradesConfig`, `EnchantsConfig`).
 - First Twine Net upgrade in about 5 minutes of play (`500–700 C`), capped at Lv. 2 so buying Rope Net feels natural.
 - Second zone (`Lantern Harbor`) worth visiting by 30 to 45 minutes.
 - AFK earns about 40% of active play.
