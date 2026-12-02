@@ -41,6 +41,20 @@ export type RemotesTable = {
 	NetVisualSync: RemoteEvent,
 }
 
+export type CoopStatusPayload = {
+	crewAllies: number,
+	sameBoatAllies: number,
+	sharedAllies: number,
+	bonusLuckPct: number,
+	intervalReductionPct: number,
+	mutChanceBonusPct: number,
+}
+
+type MockCoopConfig = {
+	count: number,
+	mode: "auto" | "boat" | "near",
+}
+
 type ChallengeWindowPayload = {
 	startTime: number,
 	duration: number,
@@ -64,6 +78,7 @@ type PlayerSession = {
 	targetShadowId: string?,
 	pendingCatches: { FishSpawnerService.CatchEntry },
 	forcePityNext: boolean,
+	lastCoopKey: string,
 	challengeActive: boolean,
 	challengeResolved: boolean,
 	challengeGrade: string?,
@@ -88,6 +103,7 @@ local OPEN_WATER_RATIOS = {
 
 local NetCastingService = {}
 local sessions: { [Player]: PlayerSession } = {}
+local mockCoopByPlayer: { [Player]: MockCoopConfig } = {}
 local remotes: RemotesTable
 local challengeRng = Random.new()
 
@@ -136,6 +152,7 @@ local function emitState(
 		challengeWindow: ChallengeWindowPayload?,
 		challengeGrade: string?,
 		errorCode: string?,
+		coop: CoopStatusPayload?,
 	}?
 )
 	local payload: { [string]: any } = {
@@ -173,8 +190,135 @@ local function emitState(
 		if extra.errorCode ~= nil then
 			payload.errorCode = extra.errorCode
 		end
+		if extra.coop ~= nil then
+			payload.coop = extra.coop
+		end
 	end
 	remotes.CastStateChanged:FireClient(session.player, payload)
+end
+
+local function getSeatedBoatModel(player: Player): Model?
+	local char = player.Character
+	local humanoid = if char then char:FindFirstChildOfClass("Humanoid") else nil
+	local seatPart = if humanoid then humanoid.SeatPart else nil
+	local activeBoats = workspace:FindFirstChild("ActiveBoats")
+	if seatPart and seatPart.Parent and seatPart.Parent:IsA("Model") and activeBoats and seatPart.Parent.Parent == activeBoats then
+		return seatPart.Parent :: Model
+	end
+	return nil
+end
+
+local function getPlayerWorldPos(player: Player): Vector3?
+	local char = player.Character
+	if not char then
+		return nil
+	end
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.SeatPart and humanoid.SeatPart:IsA("BasePart") then
+		return humanoid.SeatPart.Position
+	end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if hrp and hrp:IsA("BasePart") then
+		return hrp.Position
+	end
+	return nil
+end
+
+local function computeCoopBonuses(
+	session: PlayerSession,
+	myOrigin: Vector3?,
+	myTargetPos: Vector3?,
+	myHotspotId: string?
+): (number, number, number, CoopStatusPayload, string)
+	local player = session.player
+	local myBoat = getSeatedBoatModel(player)
+	local originPos = myOrigin or getPlayerWorldPos(player)
+
+	local sameBoatAllies = 0
+	local nearbyAllies = 0
+	local sharedAllies = 0
+
+	for otherPlayer, otherSession in pairs(sessions) do
+		if otherPlayer ~= player and otherPlayer.Parent ~= nil then
+			-- Unique Crew Ally check (active fishing states only; never idle)
+			if otherSession.state ~= CastingConstants.STATES.Idle then
+				local otherBoat = getSeatedBoatModel(otherPlayer)
+				if myBoat ~= nil and otherBoat == myBoat then
+					sameBoatAllies += 1
+				elseif originPos ~= nil then
+					local otherPos = getPlayerWorldPos(otherPlayer)
+					if otherPos and horizontalDistance(originPos, otherPos) <= CastingConstants.COOP_PROXIMITY_RADIUS then
+						nearbyAllies += 1
+					end
+				end
+			end
+
+			-- Unique Shared Net check (both actively Soaking in same hotspot or <= 14 studs XZ)
+			if myTargetPos ~= nil and otherSession.state == CastingConstants.STATES.Soaking and otherSession.targetPos ~= nil then
+				local sharedHit = false
+				if myHotspotId ~= nil then
+					local otherHotspot = FishSpawnerService.GetActiveHotspotAtPos(otherSession.targetPos, 0)
+					if otherHotspot and otherHotspot.hotspotId == myHotspotId then
+						sharedHit = true
+					end
+				end
+				if not sharedHit and horizontalDistance(myTargetPos, otherSession.targetPos) <= CastingConstants.COOP_SHARED_NET_RADIUS then
+					sharedHit = true
+				end
+				if sharedHit then
+					sharedAllies += 1
+				end
+			end
+		end
+	end
+
+	-- Studio-only /coop mock solo test helper
+	if RunService:IsStudio() then
+		local mock = mockCoopByPlayer[player]
+		if mock and mock.count > 0 then
+			if mock.mode == "boat" or (mock.mode == "auto" and myBoat ~= nil) then
+				sameBoatAllies += mock.count
+			else
+				nearbyAllies += mock.count
+			end
+			if myTargetPos ~= nil then
+				sharedAllies += math.min(mock.count, 2)
+			end
+		end
+	end
+
+	local crewAllies = sameBoatAllies + nearbyAllies
+	local crewLuck = math.min(
+		CastingConstants.COOP_CREW_LUCK_CAP,
+		sameBoatAllies * CastingConstants.COOP_SAME_BOAT_LUCK + nearbyAllies * CastingConstants.COOP_NEARBY_LUCK
+	)
+	local intervalReduction = math.min(
+		CastingConstants.COOP_CREW_INTERVAL_REDUCTION_CAP,
+		sameBoatAllies * CastingConstants.COOP_SAME_BOAT_INTERVAL_REDUCTION + nearbyAllies * CastingConstants.COOP_NEARBY_INTERVAL_REDUCTION
+	)
+	local crewIntervalMult = 1 - intervalReduction
+
+	local sharedLuck = math.min(
+		CastingConstants.COOP_SHARED_LUCK_CAP,
+		sharedAllies * CastingConstants.COOP_SHARED_LUCK_PER_ALLY
+	)
+	local sharedMutBonus = math.min(
+		CastingConstants.COOP_SHARED_MUT_CHANCE_CAP,
+		sharedAllies * CastingConstants.COOP_SHARED_MUT_CHANCE_PER_ALLY
+	)
+	local totalCoopLuck = crewLuck + sharedLuck
+	local sharedMutChanceMult = 1 + sharedMutBonus
+
+	local payload: CoopStatusPayload = {
+		crewAllies = crewAllies,
+		sameBoatAllies = sameBoatAllies,
+		sharedAllies = sharedAllies,
+		bonusLuckPct = math.floor(totalCoopLuck * 100 + 0.5),
+		intervalReductionPct = math.floor(intervalReduction * 100 + 0.5),
+		mutChanceBonusPct = math.floor(sharedMutBonus * 100 + 0.5),
+	}
+	local coopKey = string.format("%d:%d:%d:%d", crewAllies, sameBoatAllies, sharedAllies, payload.bonusLuckPct)
+	return totalCoopLuck, crewIntervalMult, sharedMutChanceMult, payload, coopKey
 end
 
 local function broadcastVisual(
@@ -398,8 +542,11 @@ local function cancelSession(session: PlayerSession, reason: string?, disableAut
 	end
 
 	if session.player.Parent then
+		local _, _, _, coopPayload, coopKey = computeCoopBonuses(session, nil, nil, nil)
+		session.lastCoopKey = coopKey
 		emitState(session, {
 			errorCode = errorCode,
+			coop = coopPayload,
 		})
 	end
 
@@ -679,6 +826,14 @@ local function runCastCycle(
 	-- Phase 2: Soaking
 	local effectiveRadius = netData.RingDiameter * 0.5 + 1.5
 	session.state = CastingConstants.STATES.Soaking
+	local initialHotspot = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
+	local _, _, _, initialCoopPayload, initialCoopKey = computeCoopBonuses(
+		session,
+		initialOrigin,
+		initialTargetPos,
+		if initialHotspot then initialHotspot.hotspotId else nil
+	)
+	session.lastCoopKey = initialCoopKey
 	emitState(session, {
 		mode = castMode,
 		cycleId = cycleId,
@@ -686,6 +841,7 @@ local function runCastCycle(
 		duration = netData.MaxSoakTime,
 		caughtCount = 0,
 		capacity = effectiveCapacity,
+		coop = initialCoopPayload,
 	})
 	broadcastVisual(
 		player,
@@ -754,11 +910,29 @@ local function runCastCycle(
 		local baitMutMults = if activeBait then activeBait.MutationWeightMults else nil
 		local baitResistingMult = if activeBait then activeBait.ResistingWeightMult else nil
 
-		local _, hotspotSpec = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
+		local activeHotspot, hotspotSpec = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
 		local hotspotIntervalMult = if hotspotSpec then hotspotSpec.IntervalMultiplier else 1.0
 		local hotspotBonusLuck = if hotspotSpec then hotspotSpec.BonusLuck else 0
 		local hotspotMutChanceMult = if hotspotSpec then hotspotSpec.MutationChanceMult else 1.0
 		local hotspotMutMults = if hotspotSpec then hotspotSpec.MutationWeightMults else nil
+
+		local coopBonusLuck, coopIntervalMult, coopMutChanceMult, coopPayload, coopKey = computeCoopBonuses(
+			session,
+			originNow,
+			initialTargetPos,
+			if activeHotspot then activeHotspot.hotspotId else nil
+		)
+		if coopKey ~= session.lastCoopKey then
+			session.lastCoopKey = coopKey
+			emitState(session, {
+				mode = castMode,
+				cycleId = cycleId,
+				targetPos = initialTargetPos,
+				caughtCount = #session.pendingCatches,
+				capacity = effectiveCapacity,
+				coop = coopPayload,
+			})
+		end
 
 		local activeShadow = pickCatchableShadowInRadius(
 			initialTargetPos,
@@ -768,7 +942,7 @@ local function runCastCycle(
 		)
 		local scaledBaseInterval = math.max(
 			0.65,
-			netData.CatchInterval * netIntervalMult * cabinIntervalMult * perkIntervalMult * boatPerkIntervalMult * baitIntervalMult * enchantEffects.intervalMult * challengeReward.IntervalMultiplier * hotspotIntervalMult
+			netData.CatchInterval * netIntervalMult * cabinIntervalMult * perkIntervalMult * boatPerkIntervalMult * baitIntervalMult * enchantEffects.intervalMult * challengeReward.IntervalMultiplier * hotspotIntervalMult * coopIntervalMult
 		)
 		local catchInterval = if activeShadow
 			then scaledBaseInterval
@@ -796,6 +970,7 @@ local function runCastCycle(
 					+ PlayerInventoryService.GetRebirthLuckBonus(player)
 					+ worldBonusLuck
 					+ eventBonusLuck
+					+ coopBonusLuck
 					+ netLuckBonus
 					+ cabinLuckBonus
 					+ perkBonusLuck
@@ -815,7 +990,7 @@ local function runCastCycle(
 					),
 					eventMutMults
 				)
-				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * hotspotMutChanceMult * eventMutChanceMult
+				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * hotspotMutChanceMult * eventMutChanceMult * coopMutChanceMult
 				local pityState = PlayerInventoryService.GetPityState(player)
 				local catchEntry = if shadowNow
 					then FishSpawnerService.RollCatchFromShadow(
@@ -907,10 +1082,16 @@ local function runCastCycle(
 		local eventBonusLuckFinal, eventMutChanceMultFinal, eventMutMultsFinal = WorldEventService.GetFishingModifiers(initialZoneId)
 		local _, perkBonusLuck, _, _, perkMutMults = computeSpecialNetPerks(netData, timePhase, tide, weather)
 		local _, boatPerkLuck, _, boatPerkMutMults = computeBoatPassivePerks(seatBoatId, timePhase)
-		local _, hotspotSpecFinal = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
+		local activeHotspotFinal, hotspotSpecFinal = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
 		local hotspotBonusLuckFinal = if hotspotSpecFinal then hotspotSpecFinal.BonusLuck else 0
 		local hotspotMutChanceMultFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationChanceMult else 1.0
 		local hotspotMutMultsFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationWeightMults else nil
+		local coopBonusLuckFinal, _, coopMutChanceFinal = computeCoopBonuses(
+			session,
+			getPlayerWorldPos(player),
+			initialTargetPos,
+			if activeHotspotFinal then activeHotspotFinal.hotspotId else nil
+		)
 		local baitLuckBonusFinal = if activeBait and activeBait.BonusLuck then activeBait.BonusLuck else 0
 		local baitMutMultsFinal = if activeBait then activeBait.MutationWeightMults else nil
 		local baitResistingMultFinal = if activeBait then activeBait.ResistingWeightMult else nil
@@ -924,7 +1105,7 @@ local function runCastCycle(
 			),
 			eventMutMultsFinal
 		)
-		local effectiveMutChanceFinal = enchantEffects.mutationChanceMult * hotspotMutChanceMultFinal * eventMutChanceMultFinal
+		local effectiveMutChanceFinal = enchantEffects.mutationChanceMult * hotspotMutChanceMultFinal * eventMutChanceMultFinal * coopMutChanceFinal
 		local resistingBonusLuckFinal = if session.challengeIsResisting and isGoodOrPerfectFinal
 			then CastingConstants.CHALLENGE_RESISTING_BONUS_LUCK
 			else 0
@@ -933,6 +1114,7 @@ local function runCastCycle(
 			+ PlayerInventoryService.GetRebirthLuckBonus(player)
 			+ worldBonusLuck
 			+ eventBonusLuckFinal
+			+ coopBonusLuckFinal
 			+ netLuckBonus
 			+ cabinLuckBonus
 			+ perkBonusLuck
@@ -1077,7 +1259,9 @@ local function runCastCycle(
 	if session.autoCastEnabled then
 		tryStartCast(player, session, CastingConstants.MODES.Easy, nil, nil)
 	else
-		emitState(session)
+		local _, _, _, coopPayload, coopKey = computeCoopBonuses(session, nil, nil, nil)
+		session.lastCoopKey = coopKey
+		emitState(session, { coop = coopPayload })
 	end
 end
 
@@ -1224,6 +1408,7 @@ local function setupPlayer(player: Player)
 		targetShadowId = nil,
 		pendingCatches = {},
 		forcePityNext = false,
+		lastCoopKey = "",
 		challengeActive = false,
 		challengeResolved = false,
 		challengeGrade = nil,
@@ -1317,6 +1502,33 @@ local function setupPlayer(player: Player)
 					player:SetAttribute("EquippedNet", "GoldenNet")
 				elseif trimmed == "/pity" then
 					session.forcePityNext = true
+				elseif string.sub(trimmed, 1, 10) == "/coop mock" then
+					local parts = string.split(trimmed, " ")
+					local arg3 = parts[3]
+					local arg4 = parts[4]
+					local mode: "auto" | "boat" | "near" = "auto"
+					local countNum = tonumber(arg3)
+					if arg3 == "boat" then
+						mode = "boat"
+						countNum = tonumber(arg4) or 1
+					elseif arg3 == "near" then
+						mode = "near"
+						countNum = tonumber(arg4) or 1
+					end
+					local count = if countNum then math.clamp(math.floor(countNum), 0, 3) else 0
+					if count <= 0 then
+						mockCoopByPlayer[player] = nil
+					else
+						mockCoopByPlayer[player] = { count = count, mode = mode }
+					end
+					local _, _, _, coopPayload, coopKey = computeCoopBonuses(
+						session,
+						getPlayerWorldPos(player),
+						session.targetPos,
+						nil
+					)
+					session.lastCoopKey = coopKey
+					emitState(session, { coop = coopPayload })
 				end
 			end)
 		)
@@ -1326,6 +1538,7 @@ local function setupPlayer(player: Player)
 end
 
 local function cleanupPlayer(player: Player)
+	mockCoopByPlayer[player] = nil
 	local session = sessions[player]
 	if not session then
 		return

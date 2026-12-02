@@ -32,7 +32,7 @@ Architecture and client/server networking contracts for the MVP. Per project rul
 | `RequestCancelCast` | `Client → Server` | Cancel an active `Casting` or `Soaking` session. | `reason: "PlayerCancel" \| "Unequip"?` |
 | `SetAutoCast` | `Client → Server` | Toggle the AFK auto-recast loop on or off. | `enabled: boolean` |
 | `SubmitChallengeTiming` | `Client → Server` | Submit timing-bar release during a `Challenge` cast. | `cycleId: number` |
-| `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `errorCode?` |
+| `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
 | `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
 | `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?` |
 
@@ -65,6 +65,7 @@ Architecture and client/server networking contracts for the MVP. Per project rul
 - `isResisting` *(optional)*: `boolean` (`true` when targeting a resisting predator shadow in Challenge Mode)
 - `challengeWindow` *(optional)*: `{ startTime: number, duration: number, targetCenter: number, perfectHalfWidth: number, goodHalfWidth: number, isResisting?: boolean }`
 - `challengeGrade` *(optional)*: `"Perfect" | "Good" | "Miss"`
+- `coop` *(optional)*: `{ crewAllies: number, sameBoatAllies: number, sharedAllies: number, bonusLuckPct: number, intervalReductionPct: number, mutChanceBonusPct: number }` *(included when D3 co-op bonuses update or finish)*
 - `errorCode` *(optional)*: `"NO_WATER_IN_RANGE" | "BOAT_MOVING_TOO_FAST" | "BUSY" | "INVALID_NET" | "INVENTORY_FULL" | "TETHER_BROKEN"`
 
 #### `HaulCompleted` (`Server → Client`, owner only)

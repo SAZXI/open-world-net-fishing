@@ -8,7 +8,7 @@ updated: 2026-12-02
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
-> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), and **D2** (Dynamic Hotspots & Roaming Trophy Schools) are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) are parked while we finish pure gameplay mechanics (**M4-Lite Ocean Surge Event** *(In Progress)* → **D3** → **D5** → **Mechanics Polish & 2-Player QA**). See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), and **M4-Lite** (Glowtide Surge Mechanics) are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) are parked while we finish pure gameplay mechanics (**D3 Co-op Crew & Shared Nets** *(In Progress)* → **D5** → **Mechanics Polish & 2-Player QA**). See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
@@ -38,9 +38,9 @@ updated: 2026-12-02
 - [x] **M3 — Squall / Storm Weather, Outer-Sea Feel & `StormNet`**
   - **Why:** `WorldEnvironmentConfig.luau` currently stops at `LightRain` / `Misty`; Season 1 needs storms for Ep 7 (*Rain Day*), Ep 17 (*Braving the Storm* Marlin), Ep 18 (*Storm Eel*), and `Storm` mutation gating, plus a storm-tuned side net.
   - **Scope:** Add `Squall` weather state to `WorldEnvironmentConfig` & `WorldEnvironmentService` (lightning flash/thunder cues, stronger boat wave sway in outer zones while keeping `SunnyIsland` / `LanternHarbor` cozy/safe, boosted `Storm` mutation & luck), and ship **`StormNet`** in `NetConfig.luau` alongside it in Week 1.
-- [ ] **M4 — Ocean Surge Event & S1 Climax (Split: Surge Mechanics Active / Story Scenes *Parked · Story Pending*)**
+- [x] **M4 — Ocean Surge Event & S1 Climax (Split: M4-Lite Surge Mechanics *Done* / Story Scenes *Parked · Story Pending*)**
   - **Why:** [[Story_Bible]] §12 & Eps 22–24 center on a server-wide **Ocean Surge** (`Star` + `Rainbow` mutation surge) plus **The Hum** and the Ep 23–24 *Torn Net* climax.
-  - **Scope:** Ship **M4-Lite (Ocean Surge Mechanics Only)** in the pure-mechanics queue (`WorldEventService.luau` periodic + triggerable surge, water/sky cues, `Star`/`Rainbow` mutation surge & bonus luck—zero story/dialogue); park **S1 Climax Story Scenes (Eps 22–24)** until the script is finalized.
+  - **Scope:** **M4-Lite (`WorldEventService.luau`, `WorldEventConfig.luau`)** shipped with periodic/triggerable `GlowtideSurge`, composable bioluminescent water/sky tint, `Star`/`Rainbow` surge & bonus luck; **S1 Climax Story Scenes (Eps 22–24)** remain parked until script pass.
 - [x] **M5 — Fair-Odds Pity Timer**
   - **Why:** Promised in [[Concept_Summary]] & [[Roadmap]] and currently missing (`0` refs in `src/`); essential so players can reliably finish late-S1 catches (`Marlin`, `Coelacanth`, `SuperRare`) without RNG walls.
   - **Scope:** Server-tracked dry-streak counters in `NetCastingService` / `PlayerInventoryService` (gradual luck ramp toward higher-tier/mutated catches, reset on hit, persisted or session-safe).
@@ -59,7 +59,7 @@ updated: 2026-12-02
 - [x] **D2 — Dynamic Fish Hotspots & Roaming Trophy Schools *(Done)***
   - **Why:** Rewards active boat sailing & scouting beyond static zone farming; matches Update 2 roadmap cleanly.
   - **Scope:** Extend `FishSpawnerService.luau`, `FishShadowVisualController.luau`, and `NetCastingService.luau` with timed **`FeedingFrenzy`** and **`ShimmeringSchool`** hotspots (Neon water rings, extra stock, faster bites, boosted luck/mutation odds) and rare **Roaming Trophy Shadows** (`isTrophy`, long sweeping paths, boosted rarity/weight/mutation rolls, Challenge resisting timing).
-- [ ] **D3 — Co-op Crew Bonuses & Shared Net Casting *(Active Backlog)***
+- [ ] **D3 — Co-op Crew Bonuses & Shared Net Casting *(In Progress)***
   - **Why:** Boats already support 2–6 seats (`BoatConfig.luau`), and crew synergy/shared nets directly expand multiplayer gameplay.
   - **Scope:** Proximity/same-boat crew aura (`+haul speed` / `+luck` scaling with nearby casters) + lightweight **Shared Net** bonus when 2+ players cast into the same hotspot/school simultaneously.
 - [ ] **D4 — *Nori's Corner* Home Dock Keepsakes & Helper Pets *(Parked · Story Pending)***
@@ -81,9 +81,8 @@ updated: 2026-12-02
 ---
 
 ## 6. Pure-Mechanics Execution Queue
-- [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools)
-- [ ] **Step 2 *(In Progress)*:** **M4-Lite: Server-Wide Ocean Surge Event (Mechanics Only)** — periodic/triggerable ocean surge, water/sky cues, `Star`/`Rainbow` mutation surge & bonus luck (zero story/dialogue)
-- [ ] **Step 3:** **D3** — Co-op Crew Bonuses & Shared Net Casting
+- [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools) + **M4-Lite** (Server-Wide Glowtide Surge Mechanics)
+- [ ] **Step 3 *(In Progress)*:** **D3** — Co-op Crew Bonuses & Shared Net Casting
 - [ ] **Step 4:** **D5** — Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`)
 - [ ] **Step 5:** **Mechanics Polish Pass & 2-Player QA**
 - [ ] **Parked *(Until Script & Audio Pass)*:** **M2** (Nori Companion), **M6** (Sub-Zone Cast Triggers), **M4 S1 Climax Story Scenes**, **D4** (*Nori's Corner*/Pets), **D1** (Core Audio/SFX)

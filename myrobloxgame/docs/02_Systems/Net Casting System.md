@@ -77,6 +77,17 @@ stateDiagram-v2
 
 ---
 
+## 5b. Co-op Crew Aura & Shared Net Casting Synergy (D3)
+- **Co-op Crew Aura (`NetCastingService`):** Counts unique other players currently in an active fishing state (`Casting`, `Soaking`, `Hauling`, `Cooldown`; never idle/AFK):
+  - **Same Boat (`ActiveBoats` seat sharing):** **`+12%` luck** and **`-6%` catch interval** per active ally.
+  - **Nearby Dock/Water (`<= 36` studs XZ):** **`+8%` luck** and **`-4%` catch interval** per active ally.
+  - **Crew Caps:** **`+36%` bonus luck** (`+0.36`) and **`-18%` catch interval reduction** (`0.82x` floor multiplier, still honoring the `0.65s` global interval floor).
+- **Shared Net Casting Synergy:** Counts unique other players currently `Soaking` whose landed net either sits inside the **same active D2 Hotspot** or within **`14` studs XZ** of yours:
+  - Grants **`+12%` luck** (`+0.24` cap) and **`+15%` mutation chance** (`1.30x` cap) per shared soaking ally across shadow catches, open-water catches, and Challenge bonus rolls.
+- **Minimal HUD & Studio Debug Helper:** Reuses `CastStateChanged.coop` to show a non-blocking `CoopPill` inside the bottom HUD cluster only when `crewAllies > 0` or `sharedAllies > 0`. In Studio (`RunService:IsStudio()`), `/coop mock <0..3>` *(or `/coop mock boat <0..3>` / `/coop mock near <0..3>`)* simulates allies solo.
+
+---
+
 ## 6. Starter Net Tuning
 See [[Net Progression and Shop]] for the single-source-of-truth starter net stats (**Twine**, **Rope**, **Reed**), and [[Concept_Summary]] / [[Rarity_Tiers]] for the full 7-tier launch net ladder.
 

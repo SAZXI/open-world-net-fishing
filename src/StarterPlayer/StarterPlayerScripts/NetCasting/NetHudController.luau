@@ -34,6 +34,10 @@ local NetHudController = {}
 
 local localPlayer = Players.LocalPlayer
 local accentDot: Frame
+local coopPill: Frame
+local coopDot: Frame
+local coopStroke: UIStroke
+local coopLabel: TextLabel
 local netLabel: TextLabel
 local capacityLabel: TextLabel
 local progressTrack: Frame
@@ -306,6 +310,63 @@ local function buildGui(callbacks: HudCallbacks)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = cluster
 
+	-- Compact, non-blocking Co-op Crew / Shared Net Pill (hidden solo)
+	coopPill = Instance.new("Frame")
+	coopPill.Name = "CoopPill"
+	coopPill.LayoutOrder = 0
+	coopPill.Size = UDim2.fromOffset(0, 38)
+	coopPill.AutomaticSize = Enum.AutomaticSize.X
+	coopPill.BackgroundColor3 = Color3.fromRGB(18, 28, 38)
+	coopPill.BackgroundTransparency = 0.16
+	coopPill.Active = false
+	coopPill.Visible = false
+	coopPill.Parent = cluster
+
+	local coopCorner = Instance.new("UICorner")
+	coopCorner.CornerRadius = UDim.new(0, 14)
+	coopCorner.Parent = coopPill
+
+	coopStroke = Instance.new("UIStroke")
+	coopStroke.Color = Color3.fromRGB(98, 224, 198)
+	coopStroke.Transparency = 0.45
+	coopStroke.Thickness = 1
+	coopStroke.Parent = coopPill
+
+	local coopPad = Instance.new("UIPadding")
+	coopPad.PaddingLeft = UDim.new(0, 10)
+	coopPad.PaddingRight = UDim.new(0, 10)
+	coopPad.Parent = coopPill
+
+	local coopInner = Instance.new("UIListLayout")
+	coopInner.FillDirection = Enum.FillDirection.Horizontal
+	coopInner.VerticalAlignment = Enum.VerticalAlignment.Center
+	coopInner.Padding = UDim.new(0, 6)
+	coopInner.Parent = coopPill
+
+	coopDot = Instance.new("Frame")
+	coopDot.Name = "CoopDot"
+	coopDot.Size = UDim2.fromOffset(7, 7)
+	coopDot.BackgroundColor3 = Color3.fromRGB(98, 224, 198)
+	coopDot.BorderSizePixel = 0
+	coopDot.Active = false
+	coopDot.Parent = coopPill
+
+	local coopDotCorner = Instance.new("UICorner")
+	coopDotCorner.CornerRadius = UDim.new(1, 0)
+	coopDotCorner.Parent = coopDot
+
+	coopLabel = Instance.new("TextLabel")
+	coopLabel.Name = "CoopLabel"
+	coopLabel.Size = UDim2.fromOffset(0, 22)
+	coopLabel.AutomaticSize = Enum.AutomaticSize.X
+	coopLabel.BackgroundTransparency = 1
+	coopLabel.Font = Enum.Font.GothamBold
+	coopLabel.TextSize = 11
+	coopLabel.TextColor3 = Color3.fromRGB(205, 248, 238)
+	coopLabel.Text = ""
+	coopLabel.Active = false
+	coopLabel.Parent = coopPill
+
 	-- Compact Net Badge (clickable quick-switcher)
 	local netBadge = Instance.new("TextButton")
 	netBadge.Name = "NetBadge"
@@ -499,6 +560,36 @@ local function buildGui(callbacks: HudCallbacks)
 	refreshChallengeButton()
 end
 
+local function refreshCoopPill(coop: { [string]: any })
+	if not coopPill or not coopLabel or not coopDot or not coopStroke then
+		return
+	end
+	local crewAllies = if typeof(coop.crewAllies) == "number" then coop.crewAllies else 0
+	local sameBoatAllies = if typeof(coop.sameBoatAllies) == "number" then coop.sameBoatAllies else 0
+	local sharedAllies = if typeof(coop.sharedAllies) == "number" then coop.sharedAllies else 0
+	local bonusLuckPct = if typeof(coop.bonusLuckPct) == "number" then coop.bonusLuckPct else 0
+
+	if crewAllies <= 0 and sharedAllies <= 0 then
+		coopPill.Visible = false
+		return
+	end
+
+	coopPill.Visible = true
+	if sharedAllies > 0 then
+		coopDot.BackgroundColor3 = Color3.fromRGB(255, 212, 92)
+		coopStroke.Color = Color3.fromRGB(255, 212, 92)
+		coopLabel.Text = string.format("Shared • +%d%% Luck", bonusLuckPct)
+	elseif sameBoatAllies > 0 then
+		coopDot.BackgroundColor3 = Color3.fromRGB(98, 224, 198)
+		coopStroke.Color = Color3.fromRGB(98, 224, 198)
+		coopLabel.Text = string.format("Boat ×%d • +%d%% Luck", sameBoatAllies + 1, bonusLuckPct)
+	else
+		coopDot.BackgroundColor3 = Color3.fromRGB(115, 205, 240)
+		coopStroke.Color = Color3.fromRGB(115, 205, 240)
+		coopLabel.Text = string.format("Crew ×%d • +%d%% Luck", crewAllies + 1, bonusLuckPct)
+	end
+end
+
 function NetHudController.OnCastStateChanged(payload: { [string]: any })
 	local state = if typeof(payload.state) == "string" then payload.state else CastingConstants.STATES.Idle
 	local stateChanged = state ~= currentState
@@ -507,6 +598,9 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 	if typeof(payload.autoCastEnabled) == "boolean" then
 		currentAutoCast = payload.autoCastEnabled
 		refreshAutoButton()
+	end
+	if typeof(payload.coop) == "table" then
+		refreshCoopPill(payload.coop)
 	end
 
 	local netAttr = localPlayer:GetAttribute("EquippedNet")
