@@ -3,7 +3,7 @@
 ### Vision & Production
 - [[Story_Bible]] *(canonical story, Drift Isles & Glowtide lore, locked cast)*
 - [[Concept_Summary]]
-- [[Lore_and_Concept]] *(legacy Lantern Tides pitch superseded by Story Bible)*
+- [[Lore_and_Concept]] *(aligned Drift Isles & Nori's List lore, pillars, and world overview)*
 - [[Roadmap]]
 - [[Season 1 Mechanics Plan]] *(approved 1-month Season 1 mechanics plan)*
 - [[Sprint Board]]

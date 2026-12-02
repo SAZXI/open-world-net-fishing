@@ -1,147 +1,168 @@
 ---
 title: Lore and Concept
-status: draft
+status: active
 area: vision
-updated: 2026-11-30
+updated: 2026-12-03
 ---
 
-> [!NOTE] Superseded by [[Story_Bible]]
-> This early *Lantern Tides* pitch is retained for historical context. **[[Story_Bible]]** (Drift Isles, Glowtide, *Nori's List*, and locked NPC/cast names) is the canonical single source of truth.
+# Lore and Concept — Drift Isles (*Nori's List*)
 
-# Lantern Tides (early working pitch — superseded by [[Story_Bible]])
+**Working Title:** *Nori's List* (final title TBD; replaces the retired *Lantern Tides* pitch — canonical narrative & cast details live in [[Story_Bible]]).
 
-**Tagline:** Cast your net. Light the sea.
-
-Other name options: Netcast Cove, Tidewhisper, Drift & Net, Haul Horizon, Little Net Isles.
-
-See [[Concept_Summary]], [[Sunny Island]], [[Lantern Harbor]], [[Island NPC Quests]], [[Fishing License]], [[Fish Book]], [[Fish_Roster]], and [[Roadmap]].
+See [[Story_Bible]], [[Concept_Summary]], [[Sunny Island]], [[Lantern Harbor]], [[Story System]], [[World Events]], [[Fish Spawner System]], [[Fish Book]], [[Fish_Roster]], [[Net Casting System]], [[Boats and Travel]], [[Fishing License]], [[Island NPC Quests]], and [[Roadmap]].
 
 ## One-Paragraph Pitch
-An open-world fishing game where you fish with a **net**, not a rod. You start on a sunny, safe island, haul in simple fish with a relaxed AFK-friendly loop, and slowly sail out into wilder waters full of rarer fish, mutations, and sea monsters. The world is held together by old **Lanterns** that keep the sea calm. As you fish, the Lanterns relight and the sea grows warmer. Story is light background. Fishing is the game.
+Sail the **Drift Isles** as a young **Netcaster** ("Knots") fishing with a hand-woven **net** instead of a rod. You start cozy on **Sunny Island** after hauling up a drawn-on driftwood plank—**Nori's List**—and sail outward through calm coves, breezy coasts, open seas, squalls, deep reefs, and trenches toward the legendary **Glowtide**. Fishing is the core game; story ([[Story_Bible]]) is optional, skippable, and never blocks progression.
 
 ## Design Pillars
-1. **Relaxing first.** The start is cozy and safe. Nothing can fail you. Danger is optional until the player chooses to go farther.
-2. **Always one more catch.** Visible fish shadows, mutations, and a big fish book give a constant reason to cast again.
-3. **Fish your way.** Easy mode is tap-and-AFK. Challenge mode (aim and timing) pays more for skilled players. Neither is required.
-4. **Fair progress.** Gates (net tier, zones, license level) come only from play. The shop sells comfort and style, never skips.
-5. **Grows through updates.** Tiers, zones, fish, and mutations arrive in batches.
+1. **Relaxing first.** Starter waters (`SunnyIsland` and `LanternHarbor`) are safe with no forced failure; danger and Challenge resistance only happen when the player chooses to sail farther or opt in.
+2. **Always one more catch.** Visible underwater fish shadows, Dynamic Hotspots, Roaming Trophy schools, 65 species across 7 active rarity tiers, 10 mutations, and **Nori's List** (`Fish Book`) give a constant reason to cast again.
+3. **Fish your way.** Easy mode (auto-aim and auto-haul) supports relaxed AFK play, while optional Challenge mode (manual aim, timing ring, and Resisting Fish tug) boosts luck and bonus fish—solo or with Co-op Crew Aura and Shared Net Casting.
+4. **Fair progress.** Nets, boats, zones, Fishing License ranks (Lv. 1–50 & Rebirths), and Fair-Odds Pity come strictly from playing; Robux never gates progression or sells story revivals.
+5. **Grows through seasons.** Season 1 opens across the Drift Isles, while Seasons 2–6 expand into the Far Reaches, Old Netways, Deep Trench, Star Sea, and The Edge.
 
 ## Audience and Feel
-- Players who like cozy, collect-them-all games and AFK-friendly progress, plus players who chase skill and records.
-- Short check-ins or long relaxed sessions, solo or co-op.
-- Visuals: bright, stylized, soft shapes with warm lantern glow. Day is sunny and clear, night is cozy lantern light, storm zones get dark and dramatic.
-- Audio: calm acoustic music and water sounds early, deeper and moodier toward late zones.
+- Built for players who enjoy cozy collection games and AFK-friendly progress alongside players chasing Challenge records, trophy schools, and mutation hunting.
+- Supports short check-ins or long relaxed sessions, solo or in co-op boat crews.
+- Visual arc moves from sunlit coastal warmth (`SunnyIsland`, `LanternHarbor`, `Driftshore`) through crisp open-ocean days and moonlit beacons (`Bluewide`), into dramatic `Squall` storms, deep reefs (`DeepReef`), and bioluminescent trench waters (`SunkenReach`).
 
 ---
 
-# Lore
+# Lore of the Drift Isles
 
-## The Lanterns
-Long ago, the islands were linked by a ring of **Great Lanterns**, beacons that kept the sea calm and guided fishers home. Their light held the warmth of the sun and the stars, and fish that swam near them carried a little of it.
+## Culture and Netcasters
+- Across the Drift Isles, fishers are **Netcasters** who weave hand-made nets rather than rods because island fish travel in schools that slip away.
+- Every net carries **knots** tied by friends who helped mend it; Knots's starter `TwineNet` bears an unreadable knot tied by his grandmother.
+- Boats are the roads between islands, docks are the archipelago's gathering spots, and a Netcaster's standing follows the **Fishing License** ladder from **Deckhand** to **Open-Sea Hand** (Lv. 1–50).
 
-Then the sea grew restless and the Lanterns dimmed. No one is sure why. Fishers stopped sailing far, and the islands grew quiet. Two lights still burn: the small lantern on Sunny Island's main dock, and the Lighthouse at Lantern Harbor, glowing low.
+## Core Themes and Motifs
+- **Holding on versus letting go:** *"Nets let the small things through. They keep what matters."*
+- **Promises & Friendship:** The bond between **Knots** and **Nori** (both 18–19) is a close, strictly platonic friendship with zero romance—built on trust, banter, and shared wonder rather than drama.
+- **Nori's List:** A driftwood plank covered in fish sketches and notes, mirrored in-game as the **Fish Book**.
+- **The Ritual:** Two taps on the net float and *"Cast it, Knots!"* before the first cast of a trip.
+- **The Hum & The Glowtide:** A low, distant resonance heard near deep night waters when the **Glowtide**—a glowing migratory school rising from the trench—draws near.
 
-You arrive at Sunny Island with a simple net. Every fish you haul carries a little light back to shore. As your catches grow, the Lanterns warm up again, one place at a time, and the waters beyond become safe to explore.
+## History Before Arrival
+- **The First Weavers:** Early Netcasters who mapped the **Old Netways** beneath the sea and learned the tides and weather by heart.
+- **The Glowtide Cycle:** Periodic surges of bioluminescent schools rising from the deep trench when the sea settles; elders say the Glowtide carries lost things home, though the surges have been thinning.
+- **The Dredgers:** Industrial steel-net trawlers out of **Dredgeport**, led by **Captain Vane**, whose relentless over-netting drives the dimming of the Glowtide for a deeply personal reason (**Edda**, revealed in Season 2).
+- **The Long Squall (five years before the game):** A devastating storm shattered an outer stilt village. Unknown to each other until Season 1 Episode 14 (*Moonlit*), both **Knots** (rescued clinging to a net) and **Nori** (guided ashore by the Glow's light, living since aboard her patched dinghy *Patchwork*) survived the same storm.
 
-**This is flavor, not a quest chain.** Lanterns relight automatically from collection milestones. No required cutscenes or long dialogue.
+## Harbor Lights and Coastline Milestones
+As Netcasters explore and fill out **Nori's List**, the coastline's existing beacons warm up visually and textually—flavor celebrating collection milestones already built into the `Fish Book` without requiring cutscenes or quest gates:
 
-### Suggested lantern milestones (reuse existing Fish Book milestones)
-| Fish Book milestone | Lantern moment |
+| Fish Book Milestone | Coastline Moment |
 |---|---|
-| Sunny Island Explorer | The main dock lantern burns bright and the island glows warmer at dusk |
-| Lantern Harbor Explorer | The Harbor Lighthouse beacon flares and sweeps across the open sea |
-| Starter Master | The Lighthouse beam reaches the far horizon, hinting at the next zones |
+| `SunnyIsland` Explorer | The Sunny Island main dock lantern burns brighter at dusk over the home cove |
+| `LanternHarbor` Explorer | The Lantern Harbor Lighthouse beacon flares and sweeps cleanly across the strait |
+| Starter Master | The Lighthouse beam stretches toward the outer waters and deep-sea horizon |
 
-This needs no new system. It is a visual and text reward on top of milestones that already exist.
+## Why Fish Have Mutations (10)
+Fish carry ecological traces of where and when they swim (up to **two mutations** per catch, amplified by matching special nets, weather, time of day, and world events):
+- **Sun & Shallows:** `Gold` (sunlight), `Bubble` (clean shallows), `Moss` (river & coastal weed), `Coral` (reef life).
+- **Night, Cold & Coast:** `Frost` (chill currents), `Lantern` (harbor light), `Star` (clear night sky).
+- **Storm & Trench:** `Storm` (lightning & `Squall` seas), `Shadow` (deep abyssal water).
+- **Rainbow:** All coastal and deep lights braided together—the rarest sign of the Glowtide brushing the upper sea.
 
-## Why Fish Have Mutations
-Fish carry the light of the place they swim in. Mutations are traces of that light:
-- **Gold** from the sun, **Star** from the night sky, **Frost** from cold water.
-- **Lantern** from the Lanterns themselves.
-- **Storm** from lightning in storm seas, **Shadow** from deep, dark water.
-- **Coral** and **Moss** from reef and river growth, **Bubble** from clean shallows.
-- **Rainbow** is all the lights at once, the rarest sign that the sea is healing.
+## Weather, Tides, Squalls, and the Glowtide Surge
+- **Day, Night, and Tides:** Dusk and night deepen harbor lantern warmth and shift surface mood while subtle weather and tide modifiers nudge luck and mutation odds.
+- **Squall Weather:** Periodic dark ocean storms trigger `Squall` conditions, pairing with the `StormNet` and `Storm` mutation surges.
+- **Glowtide Surge (`GlowtideSurge`):** A server-wide oceanic surge (`[[World Events]]`) that cycles from warning to active glow across the sea—boosting luck, raising mutation rates (especially `Star`, `Rainbow`, and `Lantern`), accelerating hotspots, and honoring the Drift Isles' Glowtide lore in live gameplay.
 
-## The Lantern Galleon
-The legendary ship that once carried the first Lantern across the sea. It is the end-game trophy boat.
-
-## The Deep and the Kraken
-Far out, where the lights are darkest, something large sleeps beneath the waves. The Baby Kraken (a Mythic fish) hints at what lives there. The great Kraken is the late-game boss the whole server can face together.
-
-## Day, Night, and Weather in the Lore
-- Lanterns and the Lighthouse glow brighter at dusk and night, so night fishing feels like the Lanterns are listening.
-- Misty and rainy weather are the sea "breathing," with small luck and mutation nudges already in the world system.
+## The Lantern Galleon and Beyond Season 1
+- **The Lantern Galleon (`LanternGalleon`):** The legendary flagship and top progression vessel—built as an end-game collector and crew goal.
+- **The Dredgers & Vane (Seasons 2–3):** Rivalry in the Far Reaches turns personal as Knots and Nori confront Dredgeport's steel nets and learn why Vane cannot let go.
+- **The Keeper (Season 4):** Far down in the Deep Trench sleeps **The Keeper**, guardian of whatever the sea claims—an encounter about understanding, not defeating a monster.
 
 ---
 
-# World
+# World and Playable Zones
 
-## Built So Far (canon from the design docs)
-- **Sunny Island:** sandy beach, grass hill, main wooden dock with a starter lantern post, calm turquoise cove, west promenade with 3 showcase pools, east market stall, and the east boat marina.
-- **Lantern Harbor:** north across open water. Stone quay, wooden pier with the glowing Lantern Arch, a tall Lighthouse visible from Sunny Island, a second boat dock, and two reserved shop pads (Fish Buyer and Gear Stall).
-- **Rule:** early zones catch only Common and Uncommon fish.
+## Currently Playable Water Zones (6 Zones + 4 Floating Supply Rafts)
+While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world gameplay groups the Drift Isles into **6 live water zones** plus **4 outer-water Supply Rafts**:
 
-## Map Overview (future zone names are working names)
-| Zone | Type | Mood | Lantern |
+| Zone ID | Story Locales & Feel | Active Rarity Band | Key Anchors |
 |---|---|---|---|
-| **Sunny Island / Sunny Cove** | Starting island and water | Warm, safe, sunlit | Dock lantern, glowing |
-| **Lantern Harbor** | Hub island | Cozy evening glow | Harbor Lighthouse, burning low |
-| **Willowbend** | River | Slow, green, peaceful | Dim |
-| **Driftshore** | Coast | Breezy, open | Dim |
-| **Coral Gardens** | Reef | Colorful, lively | Dim |
-| **Kelpwood** | Kelp forest | Murky, a little spooky | Dim |
-| **Bluewide** | Open ocean | Big, bright, empty | Dim |
-| **Moonwake Bay** | Night waters | Quiet, glowing | Dim |
-| **Icebreak Strait** | Cold waters | Crisp, still | Dim |
-| **Stormwake Sea** | Storm seas | Dramatic, dangerous | Dark |
-| **Pearl Deep** | Deep reef | Mysterious | Dark |
-| **Sunken Reach** | Wrecks and trench | Eerie, deep | Dark |
+| `SunnyIsland` | **Sunny Island / Cove** — warm, safe sandy shallows | Common, Uncommon | Main dock, 3 showcase pools, east market stall (`SellingNpcPad`), east boat marina |
+| `LanternHarbor` | **Lantern Harbor** — cozy evening stone quay | Common, Uncommon | Lantern Arch pier, Lighthouse, second boat dock, `HarborFishBuyerPad`, `HarborGearStallPad` |
+| `Driftshore` | Open coast (*Willowbend*, *Coral Gardens*, *Kelpwood* beats) | Unusual, Fine | Coastal waters + `DriftshoreSupplyRaft` |
+| `Bluewide` | Open blue sea (*Moonwake Bay*, *Icebreak Strait* beats) | Rare | Open-sea waters + `BluewideSupplyRaft` (`StormNet` stocked here) |
+| `DeepReef` | Deep reef & storm seas (*Stormwake Sea*, *Pearl Deep* beats) | Double Rare | Reef waters + `DeepReefSupplyRaft` |
+| `SunkenReach` | Wrecks & trench edge where the Glowtide rises | Super Rare | Deep trench mouth + `SunkenReachSupplyRaft` |
 
 ## Tone Arc by Zone
-- **Cozy:** Sunny Island, Sunny Cove, Lantern Harbor, Willowbend, Driftshore
-- **Transition:** Coral Gardens, Kelpwood, Bluewide, Moonwake Bay, Icebreak Strait
-- **Adventure:** Stormwake Sea, Pearl Deep, Sunken Reach
+- **Cozy:** `SunnyIsland`, `LanternHarbor`, and `Driftshore` (`Willowbend` / coastal calm).
+- **Transition:** `Bluewide` (open horizon, night and chill water beats).
+- **Adventure:** `DeepReef` and `SunkenReach` (`Squall` storm waves, wrecks, Roaming Trophy schools, and `GlowtideSurge` trench boosts).
+
+## Future Realms (Seasons 2–6)
+- **Season 2 — The Far Reaches:** *Ember Shoals*, *Crystal Reach*, *Dredgeport*, and *Glowtide Gate* (Ultra Rare through Fabled tiers).
+- **Seasons 3–6 Horizon:** *Old Netways* (S3), *The Deep Trench* (S4), *The Star Sea* (S5), and *The Edge* (S6).
 
 ---
 
-# Characters (light, optional)
+# Characters *(Locked Canonical Names from [[Story_Bible]])*
 
-| Character | Where | Role |
+## Core Cast
+| Character | Anchor / Where | Role |
 |---|---|---|
-| **Barnaby** (`OldManBarnaby`) | Sunny Island beach, by the main dock | Old angler. Gives the Sunny quest chain (`Cove Chowder`, `Dockside Trophy`, `Glimmer in the Net`). |
-| **Mira** (`HarborKeeperMira`) | Lantern Harbor quay, by the pier | Harbor keeper who tends the Lighthouse and first tells the Glowtide legend. Gives the Harbor quest chain. |
-| **Fishmonger** (`SellingNpcPad` & `HarborFishBuyerPad`) | Sunny Island market stall & Harbor buyer stall | Buys fish (and hosts Sunny Island net shop/upgrades). |
-| **Pip** (`HarborGearStallPad`) | Lantern Harbor market row | Harbor bait & gear kid who sells nets, upgrades, enchants, bait, and Harbor outfitter cosmetics. |
+| **Knots** *(Player)* | Starts at `SunnyIsland` | Quiet, patient 18–19-year-old Netcaster afraid of deep water who grows into a steady sea captain |
+| **Nori** | *Patchwork* / Drift Isles | Spirited 18–19-year-old drifter and artist behind **Nori's List**, hunting the Glowtide she saw after the Long Squall |
+| **Barnaby** (`OldManBarnaby`) | `SunnyIsland` main dock | Wry old angler who gives early Sunny Island quests and teaches patience |
+| **Mira** (`HarborKeeperMira`) | `LanternHarbor` quay | Harbor keeper who tends the Lighthouse, gives Harbor quests, and first shares the Glowtide legend |
+| **Pip** (`HarborGearStallPad`) | `LanternHarbor` market row | Eager harbor kid running bait/gear stalls who grows alongside Knots across seasons |
+| **Fishmonger** (`SellingNpcPad`, `HarborFishBuyerPad`) | `SunnyIsland` & `LanternHarbor` | Buys hauls and anchors early dock trading |
 
-New zones bring one or two new characters each (see [[Story_Bible]] for the locked Drift Isles zone cast). Each has simple fishing quests.
+## Drift Isles Supporting Cast (Season 1 Zones)
+| Character | Story Locale | Role |
+|---|---|---|
+| **Hollis** | Willowbend | Ferry keeper who teaches patience |
+| **Wren** | Driftshore | Lookout with a calm voice when land disappears |
+| **Juno** | Coral Gardens | Bright reef diver who later joins the crew |
+| **Tam** | Kelpwood | Forager who knows the kelp paths |
+| **Ash** | Bluewide | Open-sea trader carrying island news |
+| **Luma** | Moonwake Bay | Stargazer who reads night skies |
+| **Brisk** | Icebreak Strait | Blunt, kind ice fisher |
+| **Captain Ro** | Stormwake Sea | Seasoned storm captain who becomes crew |
+| **Sable** | Pearl Deep | Quiet hermit who knows the wreck of Nori's family boat |
+
+## Seasons 2–4 Cast
+- **Captain Vane & Edda:** Leader of Dredgeport's steel fleet and the sister he lost in the Long Squall; Vane mirrors Knots's grief before later turning ally.
+- **The Keeper:** Vast guardian of the Deep Trench in Season 4.
 
 ## License Ranks as Story Voice
-The Fishing License ranks read like a working seafarer ladder (Lv. 1–50): **Deckhand**, **Netter**, **Skiffhand**, **Tidecaster**, **Seaweaver**, **Driftfarer**, **Current Runner**, **Squallhand**, **Wayfinder**, **Open-Sea Hand**. NPCs address the player by rank.
+Fishing License progression (Lv. 1–50) gives NPCs a natural seafarer ladder to address the player by rank: **Deckhand**, **Netter**, **Skiffhand**, **Tidecaster**, **Seaweaver**, **Driftfarer**, **Current Runner**, **Squallhand**, **Wayfinder**, and **Open-Sea Hand**.
 
 ---
 
-# Story Structure (see [[Story_Bible]])
-1. **Arrival (Sunny Island):** learn to cast, catch, sell to the Fishmonger, and buy a first net. Meet Barnaby and Nori.
-2. **The Harbor (Lantern Harbor):** meet Mira and Pip, hear the Glowtide legend, use the second dock.
-3. **Relighting the Coast:** Fish Book milestones warm the Lanterns.
-4. **Beyond the Light:** new zones, bigger boats, tougher fish, co-op events.
-5. **The Great Kraken and the Galleon:** late-game goals for collectors and teams.
+# Story-to-Mechanics Alignment
 
-After that, seasons and updates bring new zones, tiers, and fish, so there is always more to light.
+| Lore / Story Element | Implemented Game System (`src/` & Docs) |
+|---|---|
+| **Nori's List** | `Fish Book` (`FishBookUiController`) with species catalog, catch records, and replayable **Journal** tab |
+| **Season 1 Story (Eps 1–24)** | Optional `StoryService` + `StoryEpisodesConfig` (skippable scenes, persistent Journal replay, never blocks play) |
+| **Knots Tied in Nets** | 7 main nets (`TwineNet` → `SilverNet`) + 6 special side nets (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `StormNet`, `GoldenNet`), upgrades & enchants |
+| **Sailing & Crew** | 6 active drivable boats (`Rowboat` → `LanternGalleon`), Set-Course Auto-Sail, Fast-Travel docks, plus Co-op Crew Aura & Shared Net Casting |
+| **Living Ocean** | `FishSpawnerService` visible shadows, Dynamic Hotspots (`FeedingFrenzy`, `ShimmeringSchool`), Roaming Trophy schools, and Fair-Odds Pity |
+| **The Glowtide** | `WorldEventService` (`GlowtideSurge`) server-wide event + `Squall` weather cycles |
+
+> [!NOTE] Production Focus
+> While the Season 1 episode engine and Replay Journal are live in code, interactive Nori companion behaviors, dialogue cutscenes, and audio passes are parked until core multiplayer gameplay mechanics finish polishing.
 
 ---
 
-# Fish Book Flavor Examples
-- **Perch:** "A cheerful little fish that loves the warm shallows."
-- **Sun Carp:** "Its scales shine brighter on sunny days."
-- **Lantern Fish:** "Follows the harbor lights home at night."
-- **Moon Carp:** "Only seen when the moon is high and the water is still."
-- **Baby Kraken:** "Small now. Don't ask where its parent is."
+# Nori's List Flavor Examples *(Canonical Species)*
+- **Perch:** "A cheerful little fish that hugs the warm Sunny Cove pilings."
+- **Sunfish:** "Lazy as afternoon light—tilts sideways just to catch the sun."
+- **Lantern Fish:** "Follows the harbor beams home as soon as dusk hits the pier."
+- **Moon Carp:** "Only breaks the stillness when the moon sits high over open water."
+- **Marlin:** "Cuts clean across whitecaps; test your timing when a squall rolls in."
+- **Coelacanth:** "Ancient silver from the trench lip—if you see one near the Glow, don't blink."
 
 ---
 
 # Open Questions
-- Final game name and final zone names
-- NPC voice (text bubbles or short voiced lines)
-- Great Kraken co-op event details
-- Challenge mode feel
+- **Final game title:** TBD (working title *Nori's List*; additional candidates in `[[Concept_Summary]]`).
+- **Audio & voice pass timing:** Currently parked behind core gameplay mechanics polish (`[[Sprint Board]]`).
+- **Seasons 3–6 detailed beats:** Kept high-level in `[[Story_Bible]]` until launch and Season 1 polish wrap up.
+- **Dedicated sub-area geometry:** How future updates split `Driftshore`, `Bluewide`, and `DeepReef` story locales into bespoke islands.
