@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
 
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
 
@@ -18,13 +19,20 @@ local WorldStatusUiController = {}
 
 local localPlayer = Players.LocalPlayer
 
+local pillStroke: UIStroke
 local phaseDot: Frame
 local statusLabel: TextLabel
 local popoverFrame: Frame
 local popoverHeaderLabel: TextLabel
 local popoverWeatherLabel: TextLabel
 local popoverTideLabel: TextLabel
+local popoverEventLabel: TextLabel
 local popoverModifiersLabel: TextLabel
+local eventToastFrame: Frame
+local eventToastLabel: TextLabel
+local eventToastStroke: UIStroke
+local eventToastExpiry = 0
+local lastToastedPhase: WorldEventConfig.WorldEventPhase = "Idle"
 
 local initialized = false
 
@@ -44,17 +52,68 @@ local function createStroke(parent: Instance, color: Color3?, transparency: numb
 	return s
 end
 
+local function showEventToast(msg: string, accentColor: Color3)
+	if not eventToastFrame or not eventToastLabel or not eventToastStroke then
+		return
+	end
+	eventToastLabel.Text = msg
+	eventToastStroke.Color = accentColor
+	eventToastFrame.Visible = true
+	eventToastExpiry = os.clock() + 5.0
+end
+
+local function handleEventTransitionToast(eventState: WorldEventConfig.WorldEventStatePayload)
+	local nextPhase = eventState.phase
+	if nextPhase ~= lastToastedPhase then
+		lastToastedPhase = nextPhase
+		local spec = WorldEventConfig.GetSpec(eventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
+		if nextPhase == "Warning" then
+			local rem = math.max(0, eventState.phaseEndsAt - workspace:GetServerTimeNow())
+			showEventToast(
+				string.format("%s approaching in %s!", spec.DisplayName, WorldEventConfig.FormatCountdown(rem)),
+				spec.AccentColor
+			)
+		elseif nextPhase == "Active" then
+			showEventToast(
+				string.format("%s Active! +35%% Luck • Star & Rainbow Surge", spec.DisplayName),
+				spec.AccentColor
+			)
+		end
+	end
+end
+
 local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 	local activeState = state or WorldEnvironmentController.GetState()
+	local eventState = WorldEnvironmentController.GetEventState()
 	local phaseSpec = WorldEnvironmentConfig.TIME_PHASES[activeState.timePhase] or WorldEnvironmentConfig.TIME_PHASES.Day
 	local weatherSpec = WorldEnvironmentConfig.WEATHERS[activeState.weather] or WorldEnvironmentConfig.WEATHERS.Clear
 	local tideSpec = WorldEnvironmentConfig.TIDES[activeState.tide] or WorldEnvironmentConfig.TIDES.Mid
 
+	local isEventWarning = eventState.phase == "Warning"
+	local isEventActive = eventState.phase == "Active"
+	local eventSpec = if isEventWarning or isEventActive
+		then (WorldEventConfig.GetSpec(eventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge)
+		else nil
+	local remainingSeconds = if eventSpec
+		then math.max(0, eventState.phaseEndsAt - workspace:GetServerTimeNow())
+		else 0
+	local countdownStr = if eventSpec then WorldEventConfig.FormatCountdown(remainingSeconds) else ""
+
 	if phaseDot then
-		phaseDot.BackgroundColor3 = phaseSpec.DotColor
+		phaseDot.BackgroundColor3 = if eventSpec then eventSpec.AccentColor else phaseSpec.DotColor
+	end
+	if pillStroke then
+		pillStroke.Color = if eventSpec then eventSpec.AccentColor else Color3.fromRGB(130, 175, 210)
+		pillStroke.Transparency = if isEventActive then 0.28 elseif isEventWarning then 0.42 else 0.72
 	end
 	if statusLabel then
-		statusLabel.Text = string.format("%s • %s • %s", phaseSpec.DisplayName, weatherSpec.DisplayName, tideSpec.DisplayName)
+		if isEventActive then
+			statusLabel.Text = string.format("Glowtide %s • %s", countdownStr, phaseSpec.DisplayName)
+		elseif isEventWarning then
+			statusLabel.Text = string.format("Surge %s • %s", countdownStr, phaseSpec.DisplayName)
+		else
+			statusLabel.Text = string.format("%s • %s • %s", phaseSpec.DisplayName, weatherSpec.DisplayName, tideSpec.DisplayName)
+		end
 	end
 
 	if popoverFrame and popoverFrame.Visible then
@@ -66,10 +125,27 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 			then Color3.fromRGB(152, 196, 255)
 			else Color3.fromRGB(220, 232, 246)
 		popoverTideLabel.Text = string.format("Tide: %s", tideSpec.DisplayName)
-		popoverModifiersLabel.Text = string.format(
-			"Modifiers: %s",
-			WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather)
-		)
+
+		if popoverEventLabel then
+			if isEventActive and eventSpec then
+				popoverEventLabel.Text = string.format("Event: %s (%s)", eventSpec.DisplayName, countdownStr)
+				popoverEventLabel.TextColor3 = eventSpec.AccentColor
+			elseif isEventWarning and eventSpec then
+				popoverEventLabel.Text = string.format("Event: %s in %s", eventSpec.DisplayName, countdownStr)
+				popoverEventLabel.TextColor3 = eventSpec.AccentColor
+			else
+				popoverEventLabel.Text = "Event: Calm Waters"
+				popoverEventLabel.TextColor3 = Color3.fromRGB(165, 184, 206)
+			end
+		end
+
+		local modSummary = WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather)
+		if isEventActive then
+			modSummary = if modSummary == "Calm coastal baseline"
+				then "+35% Luck • +45% Mut • Star/Rainbow Surge"
+				else (modSummary .. " • +35% Luck • Star/Rainbow Surge")
+		end
+		popoverModifiersLabel.Text = string.format("Modifiers: %s", modSummary)
 	end
 end
 
@@ -113,7 +189,7 @@ local function buildGui()
 	pillBtn.AutoButtonColor = true
 	pillBtn.Parent = screenGui
 	createCorner(pillBtn, UDim.new(0, 12))
-	createStroke(pillBtn)
+	pillStroke = createStroke(pillBtn)
 
 	phaseDot = Instance.new("Frame")
 	phaseDot.Name = "PhaseDot"
@@ -143,7 +219,7 @@ local function buildGui()
 	popoverFrame = Instance.new("Frame")
 	popoverFrame.Name = "WorldStatusPopover"
 	popoverFrame.Position = UDim2.fromOffset(232, 58)
-	popoverFrame.Size = UDim2.fromOffset(244, 122)
+	popoverFrame.Size = UDim2.fromOffset(252, 156)
 	popoverFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
 	popoverFrame.BackgroundTransparency = 0.08
 	popoverFrame.Visible = false
@@ -187,10 +263,22 @@ local function buildGui()
 	popoverTideLabel.Text = "Tide: High Tide"
 	popoverTideLabel.Parent = popoverFrame
 
+	popoverEventLabel = Instance.new("TextLabel")
+	popoverEventLabel.Name = "EventLabel"
+	popoverEventLabel.Position = UDim2.fromOffset(14, 74)
+	popoverEventLabel.Size = UDim2.new(1, -28, 0, 18)
+	popoverEventLabel.BackgroundTransparency = 1
+	popoverEventLabel.Font = Enum.Font.GothamBold
+	popoverEventLabel.TextSize = 12
+	popoverEventLabel.TextXAlignment = Enum.TextXAlignment.Left
+	popoverEventLabel.TextColor3 = Color3.fromRGB(165, 184, 206)
+	popoverEventLabel.Text = "Event: Calm Waters"
+	popoverEventLabel.Parent = popoverFrame
+
 	popoverModifiersLabel = Instance.new("TextLabel")
 	popoverModifiersLabel.Name = "ModifiersLabel"
-	popoverModifiersLabel.Position = UDim2.fromOffset(14, 76)
-	popoverModifiersLabel.Size = UDim2.new(1, -28, 0, 36)
+	popoverModifiersLabel.Position = UDim2.fromOffset(14, 96)
+	popoverModifiersLabel.Size = UDim2.new(1, -28, 0, 50)
 	popoverModifiersLabel.BackgroundTransparency = 1
 	popoverModifiersLabel.Font = Enum.Font.GothamMedium
 	popoverModifiersLabel.TextSize = 11
@@ -200,6 +288,37 @@ local function buildGui()
 	popoverModifiersLabel.TextColor3 = Color3.fromRGB(168, 224, 186)
 	popoverModifiersLabel.Text = "Modifiers: +8% Luck"
 	popoverModifiersLabel.Parent = popoverFrame
+
+	-- Non-blocking top-center WorldEventToast clear of top HUD bars
+	eventToastFrame = Instance.new("Frame")
+	eventToastFrame.Name = "WorldEventToast"
+	eventToastFrame.AnchorPoint = Vector2.new(0.5, 0)
+	eventToastFrame.Position = UDim2.new(0.5, 0, 0, 62)
+	eventToastFrame.Size = UDim2.fromOffset(0, 34)
+	eventToastFrame.AutomaticSize = Enum.AutomaticSize.X
+	eventToastFrame.BackgroundColor3 = Color3.fromRGB(16, 26, 38)
+	eventToastFrame.BackgroundTransparency = 0.08
+	eventToastFrame.Active = false
+	eventToastFrame.Visible = false
+	eventToastFrame.Parent = screenGui
+	createCorner(eventToastFrame, UDim.new(1, 0))
+	eventToastStroke = createStroke(eventToastFrame, Color3.fromRGB(108, 238, 232), 0.3)
+
+	local toastPad = Instance.new("UIPadding")
+	toastPad.PaddingLeft = UDim.new(0, 16)
+	toastPad.PaddingRight = UDim.new(0, 16)
+	toastPad.Parent = eventToastFrame
+
+	eventToastLabel = Instance.new("TextLabel")
+	eventToastLabel.Size = UDim2.fromOffset(0, 34)
+	eventToastLabel.AutomaticSize = Enum.AutomaticSize.X
+	eventToastLabel.BackgroundTransparency = 1
+	eventToastLabel.Font = Enum.Font.GothamBold
+	eventToastLabel.TextSize = 13
+	eventToastLabel.TextColor3 = Color3.fromRGB(220, 250, 255)
+	eventToastLabel.Text = ""
+	eventToastLabel.Active = false
+	eventToastLabel.Parent = eventToastFrame
 end
 
 function WorldStatusUiController.Init()
@@ -215,6 +334,11 @@ function WorldStatusUiController.Init()
 		refreshUi(state)
 	end)
 
+	WorldEnvironmentController.SubscribeEvent(function(eventState)
+		handleEventTransitionToast(eventState)
+		refreshUi(nil)
+	end)
+
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
 		if gameProcessed then
 			return
@@ -227,7 +351,10 @@ function WorldStatusUiController.Init()
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			if popoverFrame and popoverFrame.Visible then
+			if eventToastFrame and eventToastFrame.Visible and os.clock() >= eventToastExpiry then
+				eventToastFrame.Visible = false
+			end
+			if (popoverFrame and popoverFrame.Visible) or WorldEnvironmentController.GetEventState().phase ~= "Idle" then
 				refreshUi(nil)
 			end
 		end

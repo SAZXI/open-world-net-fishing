@@ -24,6 +24,9 @@ local PlayerInventoryService = require(
 local WorldEnvironmentService = require(
 	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEnvironmentService")
 )
+local WorldEventService = require(
+	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEventService")
+)
 local StoryService = require(
 	ServerScriptService:WaitForChild("Story"):WaitForChild("StoryService")
 )
@@ -788,9 +791,11 @@ local function runCastCycle(
 					else 0
 				local isPerfectChallenge = castMode == CastingConstants.MODES.Challenge
 					and session.challengeGrade == CastingConstants.CHALLENGE_GRADES.Perfect
+				local eventBonusLuck, eventMutChanceMult, eventMutMults = WorldEventService.GetFishingModifiers(initialZoneId)
 				local bonusLuck = PlayerInventoryService.GetLicenseLuckBonus(player)
 					+ PlayerInventoryService.GetRebirthLuckBonus(player)
 					+ worldBonusLuck
+					+ eventBonusLuck
 					+ netLuckBonus
 					+ cabinLuckBonus
 					+ perkBonusLuck
@@ -802,12 +807,15 @@ local function runCastCycle(
 					+ resistingBonusLuck
 				local combinedMutMults = mergeMutationMults(
 					mergeMutationMults(
-						mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
-						baitMutMults
+						mergeMutationMults(
+							mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
+							baitMutMults
+						),
+						hotspotMutMults
 					),
-					hotspotMutMults
+					eventMutMults
 				)
-				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * hotspotMutChanceMult
+				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * hotspotMutChanceMult * eventMutChanceMult
 				local pityState = PlayerInventoryService.GetPityState(player)
 				local catchEntry = if shadowNow
 					then FishSpawnerService.RollCatchFromShadow(
@@ -896,6 +904,7 @@ local function runCastCycle(
 	local bonusCatchesAdded = 0
 	if castMode == CastingConstants.MODES.Challenge and totalBonusRolls > 0 and not session.forcePityNext then
 		local worldBonusLuck, worldMutMults, timePhase, tide, weather = WorldEnvironmentService.GetFishingContext()
+		local eventBonusLuckFinal, eventMutChanceMultFinal, eventMutMultsFinal = WorldEventService.GetFishingModifiers(initialZoneId)
 		local _, perkBonusLuck, _, _, perkMutMults = computeSpecialNetPerks(netData, timePhase, tide, weather)
 		local _, boatPerkLuck, _, boatPerkMutMults = computeBoatPassivePerks(seatBoatId, timePhase)
 		local _, hotspotSpecFinal = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
@@ -907,12 +916,15 @@ local function runCastCycle(
 		local baitResistingMultFinal = if activeBait then activeBait.ResistingWeightMult else nil
 		local combinedMutMults = mergeMutationMults(
 			mergeMutationMults(
-				mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
-				baitMutMultsFinal
+				mergeMutationMults(
+					mergeMutationMults(mergeMutationMults(worldMutMults, perkMutMults), boatPerkMutMults),
+					baitMutMultsFinal
+				),
+				hotspotMutMultsFinal
 			),
-			hotspotMutMultsFinal
+			eventMutMultsFinal
 		)
-		local effectiveMutChanceFinal = enchantEffects.mutationChanceMult * hotspotMutChanceMultFinal
+		local effectiveMutChanceFinal = enchantEffects.mutationChanceMult * hotspotMutChanceMultFinal * eventMutChanceMultFinal
 		local resistingBonusLuckFinal = if session.challengeIsResisting and isGoodOrPerfectFinal
 			then CastingConstants.CHALLENGE_RESISTING_BONUS_LUCK
 			else 0
@@ -920,6 +932,7 @@ local function runCastCycle(
 		local totalBonusLuck = PlayerInventoryService.GetLicenseLuckBonus(player)
 			+ PlayerInventoryService.GetRebirthLuckBonus(player)
 			+ worldBonusLuck
+			+ eventBonusLuckFinal
 			+ netLuckBonus
 			+ cabinLuckBonus
 			+ perkBonusLuck

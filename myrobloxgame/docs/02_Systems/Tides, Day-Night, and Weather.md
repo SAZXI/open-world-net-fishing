@@ -10,7 +10,7 @@ updated: 2026-12-02
 ## 1. Overview & Cozy Atmosphere Goals
 A gentle, server-authoritative world rhythm gives **Sunny Island** and **Lantern Harbor** changing light, calm tides, and cozy starter weather with subtle fishing nudges—never sudden hazards or punishment in early zones.
 
-See [[Concept_Summary]], [[Roadmap]], [[Fish Spawner System]], [[Sunny Island]], [[Lantern Harbor]], and [[RemoteEvent Contracts]].
+See [[Concept_Summary]], [[Roadmap]], [[Fish Spawner System]], [[World Events]], [[Sunny Island]], [[Lantern Harbor]], and [[RemoteEvent Contracts]].
 
 ---
 

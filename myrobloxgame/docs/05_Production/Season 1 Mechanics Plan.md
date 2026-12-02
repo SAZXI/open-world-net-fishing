@@ -8,7 +8,7 @@ updated: 2026-12-02
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
-> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), and **M1** (Story Episode Engine & Replay Journal) are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) are parked while we finish pure gameplay mechanics (**D2** → **Ocean Surge Event** → **D3** → **D5** → **Mechanics Polish & 2-Player QA**). See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), and **D2** (Dynamic Hotspots & Roaming Trophy Schools) are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) are parked while we finish pure gameplay mechanics (**M4-Lite Ocean Surge Event** *(In Progress)* → **D3** → **D5** → **Mechanics Polish & 2-Player QA**). See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
@@ -56,7 +56,7 @@ updated: 2026-12-02
 - [ ] **D1 — Core Audio / SFX & Ambient Soundscape *(Parked · Skipped for Now)***
   - **Why:** `src/` currently has `0` `Sound` instances; audio feedback drastically improves casting/hauling feel without 3D art changes.
   - **Scope:** `SoundController.luau` + `AudioConfig.luau` (centralized `SoundId` table tolerant of blank/placeholder `SoundId`s for cast splash, float-tap ritual, bite chime, Challenge tick/perfect ding, haul pop, coin clink, rain/thunder, and **The Hum**, with mute/volume toggle).
-- [ ] **D2 — Dynamic Fish Hotspots & Roaming Trophy Schools *(In Progress)***
+- [x] **D2 — Dynamic Fish Hotspots & Roaming Trophy Schools *(Done)***
   - **Why:** Rewards active boat sailing & scouting beyond static zone farming; matches Update 2 roadmap cleanly.
   - **Scope:** Extend `FishSpawnerService.luau`, `FishShadowVisualController.luau`, and `NetCastingService.luau` with timed **`FeedingFrenzy`** and **`ShimmeringSchool`** hotspots (Neon water rings, extra stock, faster bites, boosted luck/mutation odds) and rare **Roaming Trophy Shadows** (`isTrophy`, long sweeping paths, boosted rarity/weight/mutation rolls, Challenge resisting timing).
 - [ ] **D3 — Co-op Crew Bonuses & Shared Net Casting *(Active Backlog)***
@@ -81,9 +81,8 @@ updated: 2026-12-02
 ---
 
 ## 6. Pure-Mechanics Execution Queue
-- [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24)
-- [ ] **Step 1 *(In Progress)*:** **D2** — Dynamic Fish Hotspots & Roaming Trophy Schools
-- [ ] **Step 2:** **Server-Wide Ocean Event (Surge Mechanics Only)** — periodic/triggerable ocean surge, water/sky cues, `Star`/`Rainbow` mutation surge & bonus luck (zero story/dialogue)
+- [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools)
+- [ ] **Step 2 *(In Progress)*:** **M4-Lite: Server-Wide Ocean Surge Event (Mechanics Only)** — periodic/triggerable ocean surge, water/sky cues, `Star`/`Rainbow` mutation surge & bonus luck (zero story/dialogue)
 - [ ] **Step 3:** **D3** — Co-op Crew Bonuses & Shared Net Casting
 - [ ] **Step 4:** **D5** — Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`)
 - [ ] **Step 5:** **Mechanics Polish Pass & 2-Player QA**

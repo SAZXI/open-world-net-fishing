@@ -15,6 +15,7 @@ local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
 
 local EconomyFolder = ServerScriptService:WaitForChild("Economy")
 local PlayerInventoryService = require(EconomyFolder:WaitForChild("PlayerInventoryService"))
@@ -26,6 +27,7 @@ local BoatService = require(BoatsFolder:WaitForChild("BoatService"))
 
 local WorldFolder = ServerScriptService:WaitForChild("World")
 local WorldEnvironmentService = require(WorldFolder:WaitForChild("WorldEnvironmentService"))
+local WorldEventService = require(WorldFolder:WaitForChild("WorldEventService"))
 
 local StoryFolder = ServerScriptService:WaitForChild("Story")
 local StoryService = require(StoryFolder:WaitForChild("StoryService"))
@@ -134,6 +136,11 @@ local worldRemotes: WorldEnvironmentService.WorldRemotes = {
 	WorldStateChanged = ensureRemoteEvent(worldRemotesFolder, WorldEnvironmentConfig.REMOTE_NAMES.WorldStateChanged),
 }
 
+local worldEventRemotes: WorldEventService.WorldEventRemotes = {
+	RequestWorldEventSync = ensureRemoteEvent(worldRemotesFolder, WorldEventConfig.REMOTE_NAMES.RequestWorldEventSync),
+	WorldEventStateChanged = ensureRemoteEvent(worldRemotesFolder, WorldEventConfig.REMOTE_NAMES.WorldEventStateChanged),
+}
+
 local storyRemotes: StoryService.StoryRemotes = {
 	RequestStorySync = ensureRemoteEvent(storyRemotesFolder, StoryEpisodesConfig.REMOTE_NAMES.RequestStorySync),
 	StoryStateChanged = ensureRemoteEvent(storyRemotesFolder, StoryEpisodesConfig.REMOTE_NAMES.StoryStateChanged),
@@ -152,4 +159,9 @@ BoatService.Init(boatRemotes, {
 })
 WorldEnvironmentService.Init(worldRemotes)
 FishSpawnerService.Init(fishShadowRemotes)
+WorldEventService.Init(worldEventRemotes, {
+	onSurgeActivated = function()
+		FishSpawnerService.TriggerSurgeHotspotCheck()
+	end,
+})
 NetCastingService.Init(netCastingRemotes)

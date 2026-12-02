@@ -17,12 +17,14 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
 
 local EconomyStateStore = require(
 	script.Parent.Parent:WaitForChild("Economy"):WaitForChild("EconomyStateStore")
 )
 
 type ListenerFn = (WorldEnvironmentConfig.WorldStatePayload) -> ()
+type EventListenerFn = (WorldEventConfig.WorldEventStatePayload) -> ()
 
 type TrackedLight = {
 	light: PointLight,
@@ -63,8 +65,20 @@ local currentState: WorldEnvironmentConfig.WorldStatePayload = {
 	weatherEndsAt = workspace:GetServerTimeNow() + WorldEnvironmentConfig.WEATHER_MAX_SECONDS,
 }
 
+local currentEventState: WorldEventConfig.WorldEventStatePayload = {
+	serverTime = workspace:GetServerTimeNow(),
+	phase = "Idle",
+	eventId = nil,
+	displayName = nil,
+	phaseStartedAt = 0,
+	phaseEndsAt = 0,
+	nextEventAt = 0,
+}
+
 local listeners: { [number]: ListenerFn } = {}
 local nextListenerId = 0
+local eventListeners: { [number]: EventListenerFn } = {}
+local nextEventListenerId = 0
 
 local trackedLights: { [PointLight]: TrackedLight } = {}
 local trackedWaters: { [BasePart]: TrackedWater } = {}
@@ -75,6 +89,9 @@ local vfxPart: Part? = nil
 local rainEmitter: ParticleEmitter? = nil
 local stormRainEmitter: ParticleEmitter? = nil
 local breezeEmitter: ParticleEmitter? = nil
+local surgeVfxPart: Part? = nil
+local surgeMotesEmitter: ParticleEmitter? = nil
+local surgeBlend = 0
 local lightningRng = Random.new()
 local lightningFlashAlpha = 0
 local nextLightningAt = 0
@@ -105,6 +122,13 @@ end
 local function notifyListeners()
 	local snapshot = table.clone(currentState)
 	for _, fn in pairs(listeners) do
+		task.spawn(fn, snapshot)
+	end
+end
+
+local function notifyEventListeners()
+	local snapshot = table.clone(currentEventState)
+	for _, fn in pairs(eventListeners) do
 		task.spawn(fn, snapshot)
 	end
 end
@@ -451,13 +475,62 @@ local function ensureAtmosphere(): Atmosphere
 end
 
 local function attachVfxToCamera()
-	if not vfxPart then
+	local cam = workspace.CurrentCamera
+	if not cam then
 		return
 	end
-	local cam = workspace.CurrentCamera
-	if cam and vfxPart.Parent ~= cam then
+	if vfxPart and vfxPart.Parent ~= cam then
 		vfxPart.Parent = cam
 	end
+	if surgeVfxPart and surgeVfxPart.Parent ~= cam then
+		surgeVfxPart.Parent = cam
+	end
+end
+
+local function ensureSurgeVfx()
+	if surgeVfxPart and surgeVfxPart.Parent then
+		return
+	end
+
+	local part = Instance.new("Part")
+	part.Name = "GlowtideSurgeVFX"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Transparency = 1
+	part.Size = Vector3.new(90, 0.2, 90)
+
+	local motes = Instance.new("ParticleEmitter")
+	motes.Name = "GlowtideMotesEmitter"
+	motes.Enabled = false
+	motes.Rate = 22
+	motes.Lifetime = NumberRange.new(1.4, 2.2)
+	motes.Speed = NumberRange.new(1.2, 2.8)
+	motes.EmissionDirection = Enum.NormalId.Top
+	motes.SpreadAngle = Vector2.new(25, 25)
+	motes.Acceleration = Vector3.new(0, 0.5, 0)
+	motes.LightEmission = 0.85
+	motes.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.24),
+		NumberSequenceKeypoint.new(0.6, 0.34),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	motes.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(92, 238, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 232, 148)),
+	})
+	motes.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.8),
+		NumberSequenceKeypoint.new(0.45, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	motes.Parent = part
+
+	surgeVfxPart = part
+	surgeMotesEmitter = motes
+	attachVfxToCamera()
 end
 
 local function ensureWeatherVfx()
@@ -558,6 +631,47 @@ function WorldEnvironmentController.Subscribe(fn: ListenerFn): () -> ()
 	return function()
 		listeners[id] = nil
 	end
+end
+
+function WorldEnvironmentController.GetEventState(): WorldEventConfig.WorldEventStatePayload
+	return table.clone(currentEventState)
+end
+
+function WorldEnvironmentController.SubscribeEvent(fn: EventListenerFn): () -> ()
+	nextEventListenerId += 1
+	local id = nextEventListenerId
+	eventListeners[id] = fn
+	return function()
+		eventListeners[id] = nil
+	end
+end
+
+function WorldEnvironmentController.ApplyWorldEventState(payload: any)
+	if typeof(payload) ~= "table" then
+		return
+	end
+	if payload.phase ~= "Idle" and payload.phase ~= "Warning" and payload.phase ~= "Active" then
+		return
+	end
+	if not isFinite(payload.serverTime) then
+		return
+	end
+
+	local validEventId: WorldEventConfig.WorldEventId? = if typeof(payload.eventId) == "string"
+			and WorldEventConfig.GetSpec(payload.eventId) ~= nil
+		then payload.eventId :: WorldEventConfig.WorldEventId
+		else nil
+
+	currentEventState = {
+		serverTime = payload.serverTime,
+		phase = payload.phase,
+		eventId = validEventId,
+		displayName = if typeof(payload.displayName) == "string" then payload.displayName else nil,
+		phaseStartedAt = if isFinite(payload.phaseStartedAt) then payload.phaseStartedAt else payload.serverTime,
+		phaseEndsAt = if isFinite(payload.phaseEndsAt) then payload.phaseEndsAt else 0,
+		nextEventAt = if isFinite(payload.nextEventAt) then payload.nextEventAt else 0,
+	}
+	notifyEventListeners()
 end
 
 function WorldEnvironmentController.ApplyWorldState(payload: any)
@@ -686,6 +800,22 @@ local function onRenderStepped(dt: number)
 			targetOutdoorAmbient = targetOutdoorAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
 			targetAtmoColor = targetAtmoColor:Lerp(SUNNY_ATMO_WARM_COLOR, 0.15 * prox)
 		end
+	end
+
+	-- M4-Lite: Compose bioluminescent Glowtide Surge tint (~3s smooth blend) without breaking Day/Night/Squall
+	local targetSurgeBlend = if currentEventState.phase == "Active"
+		then 1.0
+		elseif currentEventState.phase == "Warning" then 0.35
+		else 0.0
+	local surgeAlpha = math.clamp(1 - math.exp(-dt * 1.1), 0, 1)
+	surgeBlend = surgeBlend + (targetSurgeBlend - surgeBlend) * surgeAlpha
+	local activeEventSpec = WorldEventConfig.GetSpec(currentEventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
+	if surgeBlend > 0.001 then
+		local nightLift = if livePhase == "Night" or livePhase == "Dusk" then 0.18 else 0.06
+		targetBrightness += nightLift * surgeBlend
+		targetAmbient = targetAmbient:Lerp(activeEventSpec.AmbientTint, 0.24 * surgeBlend)
+		targetOutdoorAmbient = targetOutdoorAmbient:Lerp(activeEventSpec.AmbientTint, 0.28 * surgeBlend)
+		targetAtmoColor = targetAtmoColor:Lerp(activeEventSpec.AtmosphereTint, 0.36 * surgeBlend)
 	end
 
 	Lighting.Brightness = Lighting.Brightness + (targetBrightness - Lighting.Brightness) * alpha
@@ -817,25 +947,47 @@ local function onRenderStepped(dt: number)
 		end
 	end
 
-	-- Subtle Tide visual cue on Water-tagged parts (never move Y = 0!)
+	-- Subtle Tide + composable Glowtide Surge visual cue on Water-tagged parts (never move Y = 0!)
 	local shimmer = 0.04 * math.sin(now * 0.9)
+	local surgeWave = 0.42 + 0.06 * math.sin(now * 1.8)
 	for part, entry in pairs(trackedWaters) do
 		if not part.Parent then
 			trackedWaters[part] = nil
 		else
 			local targetColor = entry.baseColor:Lerp(tideSpec.WaterTint, math.clamp(0.35 + shimmer, 0, 1))
+			if surgeBlend > 0.001 then
+				targetColor = targetColor:Lerp(activeEventSpec.WaterTint, math.clamp(surgeWave * surgeBlend, 0, 0.58))
+			end
 			local targetTrans = math.clamp(entry.baseTransparency + tideSpec.WaterTransparencyDelta, 0.12, 0.55)
 			part.Color = part.Color:Lerp(targetColor, alpha)
 			part.Transparency = part.Transparency + (targetTrans - part.Transparency) * alpha
 		end
 	end
 
-	-- Track camera with weather emitters
+	-- Track camera with weather & Glowtide surge surface emitters
 	ensureWeatherVfx()
+	ensureSurgeVfx()
 	local cam = workspace.CurrentCamera
-	if cam and vfxPart then
+	if cam then
 		attachVfxToCamera()
-		vfxPart.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0))
+		if vfxPart then
+			vfxPart.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0))
+		end
+		if surgeVfxPart then
+			local camPos = cam.CFrame.Position
+			surgeVfxPart.CFrame = CFrame.new(Vector3.new(camPos.X, 0.25, camPos.Z))
+		end
+	end
+	if surgeMotesEmitter then
+		if currentEventState.phase == "Active" then
+			surgeMotesEmitter.Enabled = true
+			surgeMotesEmitter.Rate = 22
+		elseif currentEventState.phase == "Warning" then
+			surgeMotesEmitter.Enabled = true
+			surgeMotesEmitter.Rate = 8
+		else
+			surgeMotesEmitter.Enabled = false
+		end
 	end
 	if rainEmitter then
 		rainEmitter.Enabled = (currentState.weather == "LightRain") or (isSquall and outerStorm < 0.35)
@@ -877,6 +1029,7 @@ function WorldEnvironmentController.Init()
 	table.insert(connections, workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(attachVfxToCamera))
 	ensureAtmosphere()
 	ensureWeatherVfx()
+	ensureSurgeVfx()
 
 	table.insert(connections, RunService.RenderStepped:Connect(onRenderStepped))
 end

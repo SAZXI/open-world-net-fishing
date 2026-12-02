@@ -19,6 +19,7 @@
 - [[Island NPC Quests]]
 - [[Cosmetic Shop]]
 - [[Tides, Day-Night, and Weather]]
+- [[World Events]]
 - [[Rarity_Tiers]]
 - [[Net Progression and Shop]]
 - [[Upgrades]]

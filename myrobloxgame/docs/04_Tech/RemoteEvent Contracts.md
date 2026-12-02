@@ -20,7 +20,7 @@ Architecture and client/server networking contracts for the MVP. Per project rul
   - `ReplicatedStorage/Remotes/Boats/` — Boat purchasing, equipping, and spawn/despawn
   - `ReplicatedStorage/Remotes/World/` — Day/Night clock, Tide, and Weather state sync
   - `ReplicatedStorage/Remotes/Story/` — Season 1 story episode sync, completion, and Journal replay
-  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WorldEnvironmentConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `StoryEpisodesConfig`)
+  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WorldEnvironmentConfig`, `WorldEventConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `StoryEpisodesConfig`)
 
 ---
 
@@ -474,12 +474,14 @@ sequenceDiagram
 
 ---
 
-## 6. World State RemoteEvents (`ReplicatedStorage/Remotes/World`)
+## 6. World State & Event RemoteEvents (`ReplicatedStorage/Remotes/World`)
 
 | RemoteEvent | Direction | Purpose | Key Payload Fields |
 |---|---|---|---|
 | `RequestWorldState` | `Client → Server` | Request initial or refreshed world clock, tide, and weather state. | *(empty / optional `{}`)* |
 | `WorldStateChanged` | `Server → Client` / `AllClients` | Sync canonical clock anchor, tide phase, and weather state. | `serverTime`, `clockTime`, `dayLengthSeconds`, `timePhase`, `tide`, `tidePhase`, `weather`, `weatherEndsAt` |
+| `RequestWorldEventSync` | `Client → Server` | Request initial or refreshed server-wide ocean surge event state. | *(empty / optional `{}`)* |
+| `WorldEventStateChanged` | `Server → Client` / `AllClients` | Sync `GlowtideSurge` phase, server-clock timestamps, and countdown anchor. | `serverTime`, `phase`, `eventId?`, `displayName?`, `phaseStartedAt`, `phaseEndsAt`, `nextEventAt` |
 
 ### Payload Schemas
 
@@ -496,7 +498,19 @@ sequenceDiagram
 - `weather`: `"Clear" | "Breezy" | "LightRain" | "Misty" | "Squall"`
 - `weatherEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp when current weather ends)
 
-- **Server Authority:** World clock, tide cycle, and weather transitions are strictly server-owned (`WorldEnvironmentService`). Clients interpolate `Lighting` and VFX locally from the synced anchor. (Fair-Odds Pity counters live strictly server-side in `PlayerProfile_v1.pity` with no extra remote fields.)
+#### `RequestWorldEventSync` (`Client → Server`)
+- No required fields; server enforces a `2.0s` per-player debounce and replies to the caller with `WorldEventStateChanged`.
+
+#### `WorldEventStateChanged` (`Server → Client` / `AllClients`)
+- `serverTime`: `number` (`workspace:GetServerTimeNow()` anchor timestamp)
+- `phase`: `"Idle" | "Warning" | "Active"`
+- `eventId` *(optional)*: `"GlowtideSurge"`
+- `displayName` *(optional)*: `string` (`"Glowtide Surge"`)
+- `phaseStartedAt`: `number` (`workspace:GetServerTimeNow()` timestamp)
+- `phaseEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp used by client `MM:SS` countdown; `0` when `"Idle"`)
+- `nextEventAt`: `number` (`workspace:GetServerTimeNow()` timestamp of next scheduled surge warning)
+
+- **Server Authority:** World clock, tide cycle, weather transitions (`WorldEnvironmentService`), and Ocean Surge events (`WorldEventService`) are strictly server-owned. Clients interpolate `Lighting` and VFX locally from synced anchors. (Fair-Odds Pity counters live strictly server-side in `PlayerProfile_v1.pity` with no extra remote fields.)
 
 ---
 

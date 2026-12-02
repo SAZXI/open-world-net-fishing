@@ -9,12 +9,17 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+
+local WorldEventService = require(
+	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEventService")
+)
 
 export type FishShadowRemotes = {
 	RequestShadowSnapshot: RemoteEvent,
@@ -541,23 +546,27 @@ local function pickHotspotType(forcedType: FishConfig.HotspotTypeId?): FishConfi
 	if forcedType and FishConfig.HotspotTypes[forcedType] then
 		return FishConfig.HotspotTypes[forcedType]
 	end
-	local list = {
-		FishConfig.HotspotTypes.FeedingFrenzy,
-		FishConfig.HotspotTypes.ShimmeringSchool,
+	local _, _, shimmerWeightMult = WorldEventService.GetHotspotSurgeModifiers()
+	local entries = {
+		{ spec = FishConfig.HotspotTypes.FeedingFrenzy, weight = FishConfig.HotspotTypes.FeedingFrenzy.Weight },
+		{
+			spec = FishConfig.HotspotTypes.ShimmeringSchool,
+			weight = FishConfig.HotspotTypes.ShimmeringSchool.Weight * shimmerWeightMult,
+		},
 	}
 	local totalWeight = 0
-	for _, spec in ipairs(list) do
-		totalWeight += spec.Weight
+	for _, entry in ipairs(entries) do
+		totalWeight += entry.weight
 	end
 	local roll = rng:NextNumber(0, totalWeight)
 	local running = 0
-	for _, spec in ipairs(list) do
-		running += spec.Weight
+	for _, entry in ipairs(entries) do
+		running += entry.weight
 		if roll <= running then
-			return spec
+			return entry.spec
 		end
 	end
-	return list[1]
+	return entries[1].spec
 end
 
 local function spawnHotspot(
@@ -565,7 +574,8 @@ local function spawnHotspot(
 	forcedZoneId: string?,
 	forcedType: FishConfig.HotspotTypeId?
 ): HotspotRecord?
-	if countActiveHotspots() >= FishConfig.HotspotSettings.MAX_ACTIVE then
+	local extraMax = WorldEventService.GetHotspotSurgeModifiers()
+	if countActiveHotspots() >= (FishConfig.HotspotSettings.MAX_ACTIVE + extraMax) then
 		return nil
 	end
 
@@ -903,13 +913,13 @@ local function runSpawnerLoop()
 
 		-- 2. Dynamic Fishing Hotspots spawn & expiry (deferred if any hotspot shadow is soaked)
 		if now >= nextHotspotSpawnAt then
-			if countActiveHotspots() < FishConfig.HotspotSettings.MAX_ACTIVE then
+			local extraMax, intervalMult = WorldEventService.GetHotspotSurgeModifiers()
+			if countActiveHotspots() < (FishConfig.HotspotSettings.MAX_ACTIVE + extraMax) then
 				local created = spawnHotspot(now)
 				if created then
-					nextHotspotSpawnAt = now + rng:NextNumber(
-						FishConfig.HotspotSettings.SPAWN_INTERVAL_MIN,
-						FishConfig.HotspotSettings.SPAWN_INTERVAL_MAX
-					)
+					local delayMin = math.max(10, FishConfig.HotspotSettings.SPAWN_INTERVAL_MIN * intervalMult)
+					local delayMax = math.max(delayMin, FishConfig.HotspotSettings.SPAWN_INTERVAL_MAX * intervalMult)
+					nextHotspotSpawnAt = now + rng:NextNumber(delayMin, delayMax)
 				else
 					nextHotspotSpawnAt = now + 5.0
 				end
@@ -1352,6 +1362,10 @@ function FishSpawnerService.GetActiveHotspotAtPos(
 		end
 	end
 	return nil, nil
+end
+
+function FishSpawnerService.TriggerSurgeHotspotCheck()
+	nextHotspotSpawnAt = math.min(nextHotspotSpawnAt, workspace:GetServerTimeNow() + 2.0)
 end
 
 function FishSpawnerService.SetSoakLock(shadowId: string, delta: number)

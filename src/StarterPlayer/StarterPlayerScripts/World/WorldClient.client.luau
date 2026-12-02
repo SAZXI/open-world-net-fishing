@@ -1,21 +1,24 @@
 --!strict
 --[[
-	Client bootstrap for World Environment (Day/Night, Tides, Weather):
-	- Connects WorldStateChanged to WorldEnvironmentController.
+	Client bootstrap for World Environment (Day/Night, Tides, Weather) & Ocean Surge Events:
+	- Connects WorldStateChanged and WorldEventStateChanged to WorldEnvironmentController.
 	- Initializes WorldStatusUiController HUD.
-	- Requests initial world state snapshot from server.
+	- Requests initial snapshots from server.
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
 
 local RemotesRoot = ReplicatedStorage:WaitForChild(WorldEnvironmentConfig.REMOTES_ROOT)
 local WorldRemotes = RemotesRoot:WaitForChild(WorldEnvironmentConfig.REMOTES_FOLDER)
 
 local RequestWorldState = WorldRemotes:WaitForChild(WorldEnvironmentConfig.REMOTE_NAMES.RequestWorldState) :: RemoteEvent
 local WorldStateChanged = WorldRemotes:WaitForChild(WorldEnvironmentConfig.REMOTE_NAMES.WorldStateChanged) :: RemoteEvent
+local RequestWorldEventSync = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE_NAMES.RequestWorldEventSync) :: RemoteEvent
+local WorldEventStateChanged = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE_NAMES.WorldEventStateChanged) :: RemoteEvent
 
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
 local WorldStatusUiController = require(script.Parent:WaitForChild("WorldStatusUiController"))
@@ -27,4 +30,9 @@ WorldStateChanged.OnClientEvent:Connect(function(payload: any)
 	WorldEnvironmentController.ApplyWorldState(payload)
 end)
 
+WorldEventStateChanged.OnClientEvent:Connect(function(payload: any)
+	WorldEnvironmentController.ApplyWorldEventState(payload)
+end)
+
 RequestWorldState:FireServer()
+RequestWorldEventSync:FireServer()
