@@ -17,14 +17,14 @@ Players unlock, spawn, and sail boats from either registered dock — Sunny Isla
 
 ## 2. Shared `BoatConfig` (`ReplicatedStorage/Shared/BoatConfig`)
 
-| BoatId | Display Name | Price (Coins) | Top Speed (studs/s) | Reverse Speed | Turn Rate (rad/s) | Seat Count | Visual Style |
-|---|---|---|---|---|---|---|---|
-| `Rowboat` | Rowboat | `3,000` | `22` | `10` | `1.8` | `2` *(1 Driver + 1 Passenger)* | Warm oak hull, cross-benches, side oar accents |
-| `Dinghy` | Dinghy | `14,000` | `34` | `14` | `2.3` | `3` *(1 Driver + 2 Passengers)* | Cream & navy hull, bow windshield, compact outboard motor |
-| `Sailboat` | Coastal Sailboat | `55,000` | `44` | `16` | `2.5` | `4` *(1 Driver + 3 Passengers)* | Crisp white hull, coastal teal trim, mast & sunlit sail |
-| `FishingSkiff` | Fishing Skiff | `185,000` | `54` | `20` | `2.7` | `4` *(1 Driver + 3 Passengers)* | Deep seafoam hull, wide teak deck, helm console & twin outboards |
-| `Trawler` | Trawler | `580,000` | `60` | `22` | `2.6` | `5` *(1 Driver + 4 Passengers)* | Rust-red hull, slate trim, pilothouse cabin & twin aft gantries |
-| `LanternGalleon` | Galleon | `1,950,000` | `72` | `26` | `2.8` | `6` *(1 Driver + 5 Passengers)* | Mahogany & gold galleon with twin sails & glowing twin bow lanterns |
+| BoatId           | Display Name     | Price (Coins) | Top Speed (studs/s) | Reverse Speed | Turn Rate (rad/s) | Seat Count                      | Visual Style                                                        |
+| ---------------- | ---------------- | ------------- | ------------------- | ------------- | ----------------- | ------------------------------- | ------------------------------------------------------------------- |
+| `Rowboat`        | Rowboat          | `3,000`       | `22`                | `10`          | `1.8`             | `2` *(1 Driver + 1 Passenger)*  | Warm oak hull, cross-benches, side oar accents                      |
+| `Dinghy`         | Dinghy           | `14,000`      | `34`                | `14`          | `2.3`             | `3` *(1 Driver + 2 Passengers)* | Cream & navy hull, bow windshield, compact outboard motor           |
+| `Sailboat`       | Coastal Sailboat | `55,000`      | `44`                | `16`          | `2.5`             | `4` *(1 Driver + 3 Passengers)* | Crisp white hull, coastal teal trim, mast & sunlit sail             |
+| `FishingSkiff`   | Fishing Skiff    | `185,000`     | `54`                | `20`          | `2.7`             | `4` *(1 Driver + 3 Passengers)* | Deep seafoam hull, wide teak deck, helm console & twin outboards    |
+| `Trawler`        | Trawler          | `580,000`     | `60`                | `22`          | `2.6`             | `5` *(1 Driver + 4 Passengers)* | Rust-red hull, slate trim, pilothouse cabin & twin aft gantries     |
+| `LanternGalleon` | Galleon          | `1,950,000`   | `72`                | `26`          | `2.8`             | `6` *(1 Driver + 5 Passengers)* | Mahogany & gold galleon with twin sails & glowing twin bow lanterns |
 
 Each entry also defines read-only `FloatHeight` (target hull center Y above `Y = 0` water), `HullLength`, `HullWidth`, `Description`, and optional `PassivePerk` for the Boat Dock UI.
 

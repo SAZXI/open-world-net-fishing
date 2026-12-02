@@ -25,33 +25,33 @@ Numbering follows the design list. Slots 3 to 7 are intentionally empty.
 Value scales about **2.5x per tier** (tuned for 7 active tiers; revisit when more tiers open).
 
 ## Reserved for Updates
-| # | Tier |
-|---|---|
-| 13 | Ultra Rare (UR) |
-| 14 | Heroic |
-| 15 | Masterwork |
-| 16 | Fabled |
-| 17 | Epic |
-| 18 | Exotic |
-| 19 | Secret Rare (SEC) |
-| 20 | Ancient |
-| 21 | Relic / Artifact |
-| 22 | Heirloom |
-| 23 | Legendary (LR) |
-| 24 | Mythic / Mythical |
-| 25 | Ascended |
-| 26 | Exalted |
-| 27 | Divine / Godly (GR) |
-| 28 | Sacred / Seraphic |
-| 29 | Celestial |
-| 30 | Astral |
-| 31 | Ethereal |
-| 32 | Cosmic / Galactic |
-| 33 | Immortal / Eternal |
-| 34 | Transcendent |
-| 35 | Omega / Supreme |
-| 36 | Abyssal / Void / Oblivion |
-| 37 | Glitch / Paradox / Unobtainable |
+| #   | Tier                            |
+| --- | ------------------------------- |
+| 13  | Ultra Rare (UR)                 |
+| 14  | Heroic                          |
+| 15  | Masterwork                      |
+| 16  | Fabled                          |
+| 17  | Epic                            |
+| 18  | Exotic                          |
+| 19  | Secret Rare (SEC)               |
+| 20  | Ancient                         |
+| 21  | Relic / Artifact                |
+| 22  | Heirloom                        |
+| 23  | Legendary (LR)                  |
+| 24  | Mythic / Mythical               |
+| 25  | Ascended                        |
+| 26  | Exalted                         |
+| 27  | Divine / Godly (GR)             |
+| 28  | Sacred / Seraphic               |
+| 29  | Celestial                       |
+| 30  | Astral                          |
+| 31  | Ethereal                        |
+| 32  | Cosmic / Galactic               |
+| 33  | Immortal / Eternal              |
+| 34  | Transcendent                    |
+| 35  | Omega / Supreme                 |
+| 36  | Abyssal / Void / Oblivion       |
+| 37  | Glitch / Paradox / Unobtainable |
 
 ## Rules
 - Each net has a **rarity cap**: the highest tier it can catch. Higher nets shift odds toward rare fish but still catch lower ones.

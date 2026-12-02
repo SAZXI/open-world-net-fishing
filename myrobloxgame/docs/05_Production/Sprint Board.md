@@ -16,6 +16,7 @@ kanban-plugin: board
 - [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Things to know]])
 - [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Sunny Island]], [[Lantern Harbor]])
 
+
 ## Post-Launch (Update 1+)
 
 - [ ] Update 1: Willowbend (River), Driftshore (Coast), Coral Gardens (Reef) & Kelpwood (Kelp) zones + Unusual/Fine/Rare fish & Bamboo/Iron nets + Boats #3–#8 ([[Lore_and_Concept]], [[Fish_Roster]], [[Upgrades]], [[Roadmap]])
@@ -36,31 +37,19 @@ kanban-plugin: board
 - [x] [Mechanics · M4-Lite] Server-Wide Ocean Event (Surge mechanics only: periodic/triggerable ocean surge, water/sky cues, Star/Rainbow mutation surge & bonus luck, zero story/dialogue) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [x] [Mechanics · D2] Dynamic Fish Hotspots & Roaming Trophy Schools (`FishSpawnerService`, `FishShadowVisualController`, `NetCastingService`) ([[Season 1 Mechanics Plan]], [[Fish Spawner System]], [[RemoteEvent Contracts]])
 - [x] [Week 2 · M1] Story Episode Engine & Replay Journal (S1 Eps 1–24, `StoryService`, `PlayerProfile_v1.story`) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
-
 - [x] [Week 1 · M3] Squall / Storm weather + StormNet side net ([[Season 1 Mechanics Plan]], [[Tides, Day-Night, and Weather]], [[Net Progression and Shop]])
 - [x] [Week 1 · M5] Fair-Odds Pity Timer in NetCastingService / PlayerInventoryService ([[Season 1 Mechanics Plan]], [[Net Casting System]], [[DataStore Persistence]])
 - [x] [Week 1 · Option A] Island & Outer-Zone Net Unlocks (`ShopZoneId`, `NetShopAnchor` validation, & 4 Greybox Floating Supply Rafts) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]], [[RemoteEvent Contracts]])
-
 - [x] Sync `Story_Bible.md`, Obsidian vault lore (`Nori's List` / `Drift Isles` / `Glowtide`), and canonical NPC names (`Barnaby`, `Mira`, `Pip`, `Fishmonger`) ([[Story_Bible]], [[Fish Book]], [[Island NPC Quests]], [[Sprint Board]])
-
 - [x] Update: Boat Names, License Lv. 1–50 & Ranks, and Rebirth System ([[Fishing License]], [[Island NPC Quests]], [[Boats and Travel]], [[Upgrades]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
-
 - [x] Core Blockout & Core Mechanics Polish (Pass 1) ([[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]], [[Island NPC Quests]])
-
 - [x] Core System: Full 10-Mutation Pool & Special Side Nets ([[Fish_Roster]], [[Net Progression and Shop]], [[Upgrades]], [[DataStore Persistence]])
-
 - [x] Core System: Complete 65-Species Launch Roster & Rarity/Zone Pools ([[Fish_Roster]], [[Fish Book]], [[Rarity_Tiers]])
-
 - [x] Core System: Net Enchant Slots (1–3) & Auto-Sell Weave ([[Upgrades]], [[Net Progression and Shop]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
-
 - [x] Core System: Coin-Purchased Bait & Chum + Weekly Tasks ([[Economy and Showcase System]], [[Daily Tasks]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
-
 - [x] Core System: Challenge Resisting Fish, Dual-Mutation Rolls & Career Records ([[Net Casting System]], [[Fish_Roster]], [[Fishing License]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
-
 - [x] Core System: Mid/Endgame Quests, Expanded Daily Tasks & Signature Boat Perks ([[Daily Tasks]], [[Island NPC Quests]], [[Boats and Travel]], [[Upgrades]])
-
 - [x] Core System: Set-Course Auto-Sail & Fast-Travel Docks ([[Boats and Travel]], [[Upgrades]], [[RemoteEvent Contracts]])
-
 - [x] Core Endgame Progression: Steel & Silver Nets, Endgame Boats, and Double Rare / Super Rare Species ([[Net Progression and Shop]], [[Boats and Travel]], [[Upgrades]], [[Fish_Roster]])
 - [x] Core Mid-Game Progression: Bamboo & Iron Nets, Sailboat & Fishing Skiff, and Unusual/Fine/Rare Fish Zones ([[Net Progression and Shop]], [[Boats and Travel]], [[Upgrades]], [[Fish_Roster]])
 - [x] Challenge mode (aim & timing bar) ([[Net Casting System]], [[RemoteEvent Contracts]], [[Concept_Summary]])
@@ -68,7 +57,6 @@ kanban-plugin: board
 - [x] Decide & implement per-boat / per-net upgrade UI placement (kept shared Upgrades tabs) ([[Things to change]], [[Upgrades]])
 - [x] Add Fish Book species flavor descriptions & License-rank NPC greetings ([[Lore_and_Concept]], [[Fish Book]], [[Fishing License]])
 - [x] Add Fish Book milestone Lantern relighting VFX & flavor text ([[Lore_and_Concept]], [[Fish Book]])
-
 - [x] Add Lantern Tides Lore & Concept doc and sync Concept Summary ([[Lore_and_Concept]], [[Concept_Summary]])
 - [x] Refactor upgrades to per-net, per-boat & showcase pool tiers per Upgrades.md ([[Upgrades]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
 - [x] Add upgradeable Fishing Stats & Boat Upgrades ([[Stat and Boat Upgrades]], [[Things to change]], [[Boats and Travel]], [[Net Progression and Shop]])
@@ -83,13 +71,13 @@ kanban-plugin: board
 - [x] Sync FishConfig & spawner to 20 starter species & 2.5x tier pricing ([[Fish_Roster]], [[Rarity_Tiers]])
 - [x] Blockout Lantern Harbor hub & multi-dock boat spawning ([[Lantern Harbor]], [[Boats and Travel]])
 - [x] Build Easy (AFK) net casting & auto-haul
+- [x] Add 2 MVP boats (Rowboat, Dinghy)
 - [x] Build fish shadow spawner (initial 9-species prototype)
 - [x] Add 3 MVP mutations (Gold, Bubble, Moss)
 - [x] Blockout Sunny Island dock & water
 - [x] Build selling NPC & 3 showcase slots
 - [x] Add 3 starter nets prototype (Twine, Rope, Bamboo)
 - [x] Set up DataStore saving
-- [x] Add 2 MVP boats (Rowboat, Dinghy)
 
 
 

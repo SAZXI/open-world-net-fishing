@@ -282,15 +282,15 @@ Zones: Ember Shoals (1 to 4), Crystal Reach (5 to 8), Dredgeport (9 to 12), Glow
 - Characters (Knots and Nori) are around **18–19** (late teens / young adults); tone stays warm, heartfelt, and accessible with nothing graphic, and their friendship remains strictly platonic.
 
 ## 14. Release Map
-| Release | Episodes | What opens |
-|---|---|---|
-| Launch | S1 Eps 1 to 5 | Sunny Island, Lantern Harbor |
-| Update 1 | S1 Eps 6 to 12 | Willowbend, Driftshore, Coral Gardens, Kelpwood |
-| Update 2 | *Postcards* (co-op side stories) | Pip and crew stories for shared nets and crew roles |
-| Update 3, part A | S1 Eps 13 to 16 | Bluewide, Moonwake Bay, Icebreak Strait |
-| Update 3, part B | S1 Eps 17 to 21 | Stormwake Sea, Pearl Deep, Lantern Harbor homecoming |
-| Update 3, part C | S1 Eps 22 to 24 | Sunken Reach and the Glowtide |
-| Season 2 and beyond | See sections 9 and 10 | As the reserved tiers open |
+| Release             | Episodes                         | What opens                                           |
+| ------------------- | -------------------------------- | ---------------------------------------------------- |
+| Launch              | S1 Eps 1 to 5                    | Sunny Island, Lantern Harbor                         |
+| Update 1            | S1 Eps 6 to 12                   | Willowbend, Driftshore, Coral Gardens, Kelpwood      |
+| Update 2            | *Postcards* (co-op side stories) | Pip and crew stories for shared nets and crew roles  |
+| Update 3, part A    | S1 Eps 13 to 16                  | Bluewide, Moonwake Bay, Icebreak Strait              |
+| Update 3, part B    | S1 Eps 17 to 21                  | Stormwake Sea, Pearl Deep, Lantern Harbor homecoming |
+| Update 3, part C    | S1 Eps 22 to 24                  | Sunken Reach and the Glowtide                        |
+| Season 2 and beyond | See sections 9 and 10            | As the reserved tiers open                           |
 
 ## 15. Open Questions
 - **Final game title:** TBD (working title *Nori's List*; other name ideas live in [[Concept_Summary]]).

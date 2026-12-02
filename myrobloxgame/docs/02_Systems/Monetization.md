@@ -10,15 +10,15 @@ updated: 2026-11-29
 Direction: **earn steadily** through repeat, small purchases and recurring seasons, while keeping progress fair. Sell comfort, style, and small speed-ups, never skips.
 
 ## Store Categories
-| Category | Examples | Balance |
-|---|---|---|
-| Cosmetics (main seller) | Boat paint, sails, net skins, cast trails, dock decor, pet skins, titles | No progress effect |
-| Comfort passes (one-time) | Auto-sell, extra bag space, extra showcase slot, extra home-dock plot | Saves effort, doesn't skip tiers |
-| Consumables | Luck potions, bait packs, repair kits | Small, capped, also earnable free |
-| Time-limited boosts | 30-minute cash boost | Cheap, capped stacking |
-| Season pass | Free track plus premium cosmetics and bait, every 6 to 8 weeks | Rewards play |
-| Supporter and VIP | Title, pet skin, chat color, private-server perk | Social only |
-| Bundles | Starter pack with cosmetics, bait, small cash gift | Value without a power jump |
+| Category                  | Examples                                                                 | Balance                           |
+| ------------------------- | ------------------------------------------------------------------------ | --------------------------------- |
+| Cosmetics (main seller)   | Boat paint, sails, net skins, cast trails, dock decor, pet skins, titles | No progress effect                |
+| Comfort passes (one-time) | Auto-sell, extra bag space, extra showcase slot, extra home-dock plot    | Saves effort, doesn't skip tiers  |
+| Consumables               | Luck potions, bait packs, repair kits                                    | Small, capped, also earnable free |
+| Time-limited boosts       | 30-minute cash boost                                                     | Cheap, capped stacking            |
+| Season pass               | Free track plus premium cosmetics and bait, every 6 to 8 weeks           | Rewards play                      |
+| Supporter and VIP         | Title, pet skin, chat color, private-server perk                         | Social only                       |
+| Bundles                   | Starter pack with cosmetics, bait, small cash gift                       | Value without a power jump        |
 
 ## Recurring Income
 - Season pass every 6 to 8 weeks with exclusives

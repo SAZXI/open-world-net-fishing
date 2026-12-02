@@ -40,17 +40,17 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | Butterfish | Both | Smooth, gleaming scales that catch the soft glow of dock lanterns. |
 
 ## Unusual (9), net: Reed
-| Fish | Zone type | Active Zone & Flavor |
-|---|---|---|
-| Tilapia | River | **Driftshore** — Warm-water coastal cousin cruising the sheltered inlets of Driftshore. |
-| Crappie | River | **Driftshore** — Dappled little schooler hovering quietly beneath drifting foam lines. |
-| Whitefish | River | **Driftshore** — Clean, silver-flanked swimmer favoring the crisp outer Driftshore currents. |
-| Grayling | River | **Driftshore** — Carries a sailboat dorsal fin that glints sapphire when breaking the surface. |
-| Pickerel | River | **Driftshore** — Patient ambush swimmer tucked along the sunlit sandbar drop-offs. |
-| Shad | Coast | **Driftshore** — Silver coastal runners that ride the breezy Driftshore swells. |
-| Flounder | Coast | **Driftshore** — Rests flat along sunlit sandbars until a net drifts overhead. |
-| Cod | Coast | **Driftshore** — A hearty cold-current traveler prized by harbor kitchens. |
-| Sole | Coast | **Driftshore** — Glides silently across the outer shelf with ribbon-smooth fins. |
+| Fish      | Zone type | Active Zone & Flavor                                                                           |
+| --------- | --------- | ---------------------------------------------------------------------------------------------- |
+| Tilapia   | River     | **Driftshore** — Warm-water coastal cousin cruising the sheltered inlets of Driftshore.        |
+| Crappie   | River     | **Driftshore** — Dappled little schooler hovering quietly beneath drifting foam lines.         |
+| Whitefish | River     | **Driftshore** — Clean, silver-flanked swimmer favoring the crisp outer Driftshore currents.   |
+| Grayling  | River     | **Driftshore** — Carries a sailboat dorsal fin that glints sapphire when breaking the surface. |
+| Pickerel  | River     | **Driftshore** — Patient ambush swimmer tucked along the sunlit sandbar drop-offs.             |
+| Shad      | Coast     | **Driftshore** — Silver coastal runners that ride the breezy Driftshore swells.                |
+| Flounder  | Coast     | **Driftshore** — Rests flat along sunlit sandbars until a net drifts overhead.                 |
+| Cod       | Coast     | **Driftshore** — A hearty cold-current traveler prized by harbor kitchens.                     |
+| Sole      | Coast     | **Driftshore** — Glides silently across the outer shelf with ribbon-smooth fins.               |
 
 ## Fine (9), net: Bamboo
 | Fish | Zone type | Active Zone & Flavor |
