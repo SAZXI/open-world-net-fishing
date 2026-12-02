@@ -2,7 +2,7 @@
 --[[
 	Client UI & Overhead Indicators for Island NPC Quests:
 	- Reactive overhead BillboardGui ("QuestIndicator") above Quest NPCs (! available, ? in progress / ready).
-	- Dark-frosted QuestDialogModal (380x270) opened via QuestNpcPrompt, auto-closing on Escape or > 16 studs.
+	- Dark-frosted QuestDialogModal (380x324) opened via QuestNpcPrompt, auto-closing on Escape or > 16 studs.
 ]]
 
 local CollectionService = game:GetService("CollectionService")
@@ -31,6 +31,13 @@ type IndicatorEntry = {
 	label: TextLabel,
 }
 
+type PendingTurnInSummary = {
+	npcId: string,
+	quest: NpcQuestsConfig.QuestSpec,
+	coinsEarned: number,
+	xpEarned: number,
+}
+
 local NpcQuestUiController = {}
 
 local localPlayer = Players.LocalPlayer
@@ -57,10 +64,15 @@ local toastExpiry = 0
 
 local activeNpcId: string? = nil
 local activeAnchorPos: Vector3? = nil
-local currentButtonAction: ("Accept" | "TurnIn")? = nil
+local currentButtonAction: ("Accept" | "TurnIn" | "ContinueTurnIn")? = nil
 local currentQuestId: string? = nil
+local pendingTurnInSummary: PendingTurnInSummary? = nil
 local indicators: { [Instance]: IndicatorEntry } = {}
 local initialized = false
+
+-- Non-blocking hook for future voice line audio playback (never gates UI or quest flow).
+local function tryPlayVoiceLine(_voiceLineId: string?)
+end
 
 local function formatNumber(n: number): string
 	local s = tostring(math.floor(n + 0.5))
@@ -172,11 +184,32 @@ local function refreshModal()
 		state.quests.completedQuestIds
 	)
 
+	if pendingTurnInSummary ~= nil and pendingTurnInSummary.npcId == npc.Id then
+		local turnInQuest = pendingTurnInSummary.quest
+		currentButtonAction = "ContinueTurnIn"
+		currentQuestId = nil
+		questTitleLabel.Text = string.format("Completed: %s", turnInQuest.Title)
+		questTitleLabel.TextColor3 = Color3.fromRGB(142, 232, 180)
+		dialogueLabel.Size = UDim2.new(1, -36, 0, 108)
+		dialogueLabel.Text = turnInQuest.TurnInDialogue
+		progressCard.Visible = false
+		rewardCoinsChip.Visible = true
+		rewardXpChip.Visible = true
+		rewardCoinsChip.Text = string.format("+%s C", formatNumber(pendingTurnInSummary.coinsEarned))
+		rewardXpChip.Text = string.format("+%d XP", pendingTurnInSummary.xpEarned)
+		actionButton.Text = if status == "CompletedAll" then "Continue" else "Next Quest"
+		actionButton.BackgroundColor3 = Color3.fromRGB(52, 132, 214)
+		actionButton.TextColor3 = Color3.fromRGB(246, 250, 255)
+		actionButton.AutoButtonColor = true
+		return
+	end
+
 	if status == "CompletedAll" or not quest then
 		currentButtonAction = nil
 		currentQuestId = nil
 		questTitleLabel.Text = "All Quests Complete!"
 		questTitleLabel.TextColor3 = Color3.fromRGB(142, 232, 180)
+		dialogueLabel.Size = UDim2.new(1, -36, 0, 108)
 		dialogueLabel.Text = npc.CompletedDialogue
 		progressCard.Visible = false
 		rewardCoinsChip.Visible = false
@@ -192,6 +225,7 @@ local function refreshModal()
 	currentQuestId = quest.Id
 	questTitleLabel.Text = string.format("%s  (%d/%d)", quest.Title, questIdx, #npc.QuestIds)
 	questTitleLabel.TextColor3 = Color3.fromRGB(255, 220, 134)
+	dialogueLabel.Size = UDim2.new(1, -36, 0, 48)
 	dialogueLabel.Text = quest.Dialogue
 
 	progressCard.Visible = true
@@ -244,6 +278,7 @@ local function closeModal()
 	activeAnchorPos = nil
 	currentButtonAction = nil
 	currentQuestId = nil
+	pendingTurnInSummary = nil
 end
 
 local pendingAttach: { [Instance]: boolean } = {}
@@ -359,7 +394,7 @@ local function buildGui()
 	modalFrame.Name = "QuestDialogModal"
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
-	modalFrame.Size = UDim2.fromOffset(380, 316)
+	modalFrame.Size = UDim2.fromOffset(380, 324)
 	modalFrame.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
 	modalFrame.BackgroundTransparency = 0.08
 	modalFrame.Visible = false
@@ -448,13 +483,13 @@ local function buildGui()
 	questTitleLabel.TextSize = 14
 	questTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 	questTitleLabel.TextColor3 = Color3.fromRGB(255, 220, 134)
-	questTitleLabel.Text = "Cove Chowder"
+	questTitleLabel.Text = "First Haul on the Cove"
 	questTitleLabel.Parent = modalFrame
 
 	dialogueLabel = Instance.new("TextLabel")
 	dialogueLabel.Name = "DialogueLabel"
 	dialogueLabel.Position = UDim2.fromOffset(18, 130)
-	dialogueLabel.Size = UDim2.new(1, -36, 0, 42)
+	dialogueLabel.Size = UDim2.new(1, -36, 0, 48)
 	dialogueLabel.BackgroundTransparency = 1
 	dialogueLabel.Font = Enum.Font.Gotham
 	dialogueLabel.TextSize = 12
@@ -467,7 +502,7 @@ local function buildGui()
 
 	progressCard = Instance.new("Frame")
 	progressCard.Name = "ProgressCard"
-	progressCard.Position = UDim2.fromOffset(18, 178)
+	progressCard.Position = UDim2.fromOffset(18, 184)
 	progressCard.Size = UDim2.new(1, -36, 0, 62)
 	progressCard.BackgroundColor3 = Color3.fromRGB(24, 32, 46)
 	progressCard.Parent = modalFrame
@@ -555,6 +590,27 @@ local function buildGui()
 	createCorner(actionButton, UDim.new(0, 10))
 
 	actionButton.MouseButton1Click:Connect(function()
+		if currentButtonAction == "ContinueTurnIn" then
+			pendingTurnInSummary = nil
+			refreshModal()
+			if modalFrame.Visible and activeNpcId then
+				local state = EconomyStateStore.GetState()
+				local npc = NpcQuestsConfig.GetNpc(activeNpcId)
+				if npc then
+					local status, nextQuest = NpcQuestsConfig.GetNpcQuestState(
+						npc.Id,
+						state.quests.activeQuestIds,
+						state.quests.completedQuestIds
+					)
+					if status == "CompletedAll" or not nextQuest then
+						tryPlayVoiceLine(npc.CompletedVoiceLineId)
+					else
+						tryPlayVoiceLine(nextQuest.PromptVoiceLineId)
+					end
+				end
+			end
+			return
+		end
 		if not currentQuestId or not currentButtonAction then
 			if actionButton.Text == "Done" then
 				closeModal()
@@ -592,13 +648,27 @@ local function buildGui()
 end
 
 function NpcQuestUiController.OpenNpcDialog(npcId: string, anchorPos: Vector3)
-	if not NpcQuestsConfig.GetNpc(npcId) then
+	local npc = NpcQuestsConfig.GetNpc(npcId)
+	if not npc then
 		return
 	end
 	activeNpcId = npcId
 	activeAnchorPos = anchorPos
+	pendingTurnInSummary = nil
 	modalFrame.Visible = true
 	refreshModal()
+
+	local state = EconomyStateStore.GetState()
+	local status, quest = NpcQuestsConfig.GetNpcQuestState(
+		npc.Id,
+		state.quests.activeQuestIds,
+		state.quests.completedQuestIds
+	)
+	if status == "CompletedAll" or not quest then
+		tryPlayVoiceLine(npc.CompletedVoiceLineId)
+	else
+		tryPlayVoiceLine(quest.PromptVoiceLineId)
+	end
 end
 
 function NpcQuestUiController.Init(questRemotes: NpcQuestUiRemotes)
@@ -626,12 +696,23 @@ function NpcQuestUiController.Init(questRemotes: NpcQuestUiRemotes)
 			if res.action == "Accept" then
 				showToast(string.format("Quest Accepted: %s", qTitle), false)
 			elseif res.action == "TurnIn" then
+				local coinsEarned = res.coinsEarned or 0
+				local xpEarned = res.xpEarned or 0
+				if qSpec and modalFrame and modalFrame.Visible and activeNpcId == qSpec.NpcId then
+					pendingTurnInSummary = {
+						npcId = qSpec.NpcId,
+						quest = qSpec,
+						coinsEarned = coinsEarned,
+						xpEarned = xpEarned,
+					}
+					tryPlayVoiceLine(qSpec.TurnInVoiceLineId)
+				end
 				showToast(
 					string.format(
 						"Completed %s! +%s C • +%d XP",
 						qTitle,
-						formatNumber(res.coinsEarned or 0),
-						res.xpEarned or 0
+						formatNumber(coinsEarned),
+						xpEarned
 					),
 					false
 				)

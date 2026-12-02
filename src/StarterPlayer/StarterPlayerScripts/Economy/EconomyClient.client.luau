@@ -149,7 +149,7 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 
 	if prompt.Name == "SellFishPrompt" then
 		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Fishmonger"
-		if prompt:GetAttribute("IsHarborBuyer") == true or prompt.ObjectText == "Harbor Fish Buyer" then
+		if prompt:GetAttribute("IsHarborBuyer") == true then
 			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, true)
 		else
 			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, false)

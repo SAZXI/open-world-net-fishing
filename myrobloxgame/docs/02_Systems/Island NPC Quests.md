@@ -2,7 +2,7 @@
 title: Island NPC Quests
 status: draft
 area: systems
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # Island NPC Quests
@@ -25,26 +25,26 @@ Both NPCs also greet the player by their current [[Fishing License]] rank (`Deck
 
 | Order | Quest ID | Title | Requirement | Rewards |
 |---|---|---|---|---|
-| 1 | `Sunny_Perch3` | Cove Chowder | Bring **3 Perch** (`Perch`, any) | **+650 Coins**, **+45 License XP** |
-| 2 | `Sunny_Bass2` | Dockside Trophy | Bring **2 Bass** (`Bass`, any — encourages Rope Net) | **+1,500 Coins**, **+75 License XP** |
-| 3 | `Sunny_Mutated1` | Glimmer in the Net | Bring **1 Mutated Fish** (any species, any mutation) | **+2,000 Coins**, **+100 License XP** |
-| 4 | `Sunny_DriftshoreUnusual3` | Driftshore Currents | Bring **3 Unusual Driftshore Fish** (`ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+7,500 Coins**, **+160 License XP** |
-| 5 | `Sunny_BluewideTuna2` | Open-Sea Sprinter | Bring **2 Tuna** (`Tuna`, `ZoneId = "Bluewide"`, `Rarity = "Rare"`) | **+28,000 Coins**, **+260 License XP** |
-| 6 | `Sunny_DeepReefDoubleRare2` | Giants of the Reef | Bring **2 Double Rare Deep Reef Fish** (`ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+85,000 Coins**, **+420 License XP** |
-| 7 | `Sunny_SunkenSuperRare1` | Legend of the Trench | Bring **1 Super Rare Sunken Reach Fish** (`ZoneId = "SunkenReach"`, `Rarity = "SuperRare"`) | **+220,000 Coins**, **+700 License XP** |
+| 1 | `Sunny_Perch3` | First Haul on the Cove | Bring **3 Perch** (`Perch`, any) | **+650 Coins**, **+45 License XP** |
+| 2 | `Sunny_Bass2` | Past the Pier Shadows | Bring **2 Bass** (`Bass`, any — encourages Rope Net) | **+1,500 Coins**, **+75 License XP** |
+| 3 | `Sunny_Mutated1` | A Trace of the Glow | Bring **1 Mutated Fish** (any species, any mutation) | **+2,000 Coins**, **+100 License XP** |
+| 4 | `Sunny_DriftshoreUnusual3` | Where the Land Fades | Bring **3 Unusual Driftshore Fish** (`ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+7,500 Coins**, **+160 License XP** |
+| 5 | `Sunny_BluewideTuna2` | Running the Big Blue | Bring **2 Tuna** (`Tuna`, `ZoneId = "Bluewide"`, `Rarity = "Rare"`) | **+28,000 Coins**, **+260 License XP** |
+| 6 | `Sunny_DeepReefDoubleRare2` | Weight of the Deep Reef | Bring **2 Double Rare Deep Reef Fish** (`ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+85,000 Coins**, **+420 License XP** |
+| 7 | `Sunny_SunkenSuperRare1` | What the Trench Keeps | Bring **1 Super Rare Sunken Reach Fish** (`ZoneId = "SunkenReach"`, `Rarity = "SuperRare"`) | **+220,000 Coins**, **+700 License XP** |
 
 ### NPC 2 — `HarborKeeperMira` ("Mira", Lantern Harbor Keeper)
 - **Location:** `Workspace.LanternHarbor.QuestNpcs.HarborKeeperMira` on `HarborStoneQuay` near the head of `HarborPier` (`~(-12, 4.0, -512)`).
 
 | Order | Quest ID | Title | Requirement | Rewards |
 |---|---|---|---|---|
-| 1 | `Harbor_Anchovy3` | Harbor Snack Run | Bring **3 Anchovies** (`Anchovy`, any) | **+850 Coins**, **+55 License XP** |
-| 2 | `Harbor_LanternFish1` | Beacon's Namesake | Bring **1 Lantern Fish** (`LanternFish`, any) | **+1,800 Coins**, **+90 License XP** |
-| 3 | `Harbor_MutatedHarbor1` | Lanternlight Curio | Bring **1 Mutated Lantern Harbor Fish** (`ZoneId = "LanternHarbor"`, any mutation) | **+3,000 Coins**, **+130 License XP** |
-| 4 | `Harbor_DriftshoreCod3` | Coastal Galley Supply | Bring **3 Cod** (`Cod`, `ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+8,500 Coins**, **+175 License XP** |
-| 5 | `Harbor_BluewideFineRare3` | Charts of Bluewide | Bring **3 Fine Bluewide Fish** (`ZoneId = "Bluewide"`, `Rarity = "Fine"`) | **+18,000 Coins**, **+230 License XP** |
-| 6 | `Harbor_DeepReefMarlin1` | Spear of the Deep | Bring **1 Marlin** (`Marlin`, `ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+72,000 Coins**, **+380 License XP** |
-| 7 | `Harbor_SunkenMutated1` | Lantern of the Abyss | Bring **1 Mutated Sunken Reach Fish** (`ZoneId = "SunkenReach"`, any mutation) | **+260,000 Coins**, **+800 License XP** |
+| 1 | `Harbor_Anchovy3` | Quay Side Welcome | Bring **3 Anchovies** (`Anchovy`, any) | **+850 Coins**, **+55 License XP** |
+| 2 | `Harbor_LanternFish1` | The Harbor Lights | Bring **1 Lantern Fish** (`LanternFish`, any) | **+1,800 Coins**, **+90 License XP** |
+| 3 | `Harbor_MutatedHarbor1` | Echo of the Beacon | Bring **1 Mutated Lantern Harbor Fish** (`ZoneId = "LanternHarbor"`, any mutation) | **+3,000 Coins**, **+130 License XP** |
+| 4 | `Harbor_DriftshoreCod3` | Supplies for the Outer Run | Bring **3 Cod** (`Cod`, `ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+8,500 Coins**, **+175 License XP** |
+| 5 | `Harbor_BluewideFineRare3` | Charting the Outer Lanes | Bring **3 Fine Bluewide Fish** (`ZoneId = "Bluewide"`, `Rarity = "Fine"`) | **+18,000 Coins**, **+230 License XP** |
+| 6 | `Harbor_DeepReefMarlin1` | Through Storm and Reef | Bring **1 Marlin** (`Marlin`, `ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+72,000 Coins**, **+380 License XP** |
+| 7 | `Harbor_SunkenMutated1` | The Hum in the Deep | Bring **1 Mutated Sunken Reach Fish** (`ZoneId = "SunkenReach"`, any mutation) | **+260,000 Coins**, **+800 License XP** |
 
 ---
 
@@ -70,8 +70,9 @@ Both NPCs also greet the player by their current [[Fishing License]] rank (`Deck
 
 ## 5. Minimal In-World UI & Overhead Indicators
 Zero extra top-bar HUD pills are added—quests live cleanly inside the world:
-- **Interaction:** A `ProximityPrompt` (`ActionText = "Talk"`) on each Quest NPC opens a compact dark-frosted `QuestDialogModal` (`380 × 316`, matching `FishBookModal` / `DailyTasksModal` styling).
-- **Modal Contents:** NPC name & island subtitle, a rank-colored greeting banner (`RankGreetingCard`) addressing the player by their current Fishing License rank (`Novice Angler` → `Harbor Captain`), cozy 1–2 line quest prompt with chain step indicator (`(1/7)`–`(7/7)`), live bag progress (e.g., `Perch in Bag: 2 / 3`), brief prized-catch protection note (`Unmutated & lowest-value matches used first`, or `Requires any mutated match` across all 10 mutations), Coin + XP reward chips, and a single `Accept Quest` or `Turn In` CTA (`X` or `Esc` to close).
+- **Interaction:** A `ProximityPrompt` (`ActionText = "Talk"`) on each Quest NPC opens a compact dark-frosted `QuestDialogModal` (`380 × 324`, matching `FishBookModal` / `DailyTasksModal` styling).
+- **Modal Contents:** NPC name & island subtitle, a rank-colored greeting banner (`RankGreetingCard`) addressing the player by their current Fishing License rank (`Deckhand` → `Open-Sea Hand`), Story Bible-aligned 1–2 line quest prompt with chain step indicator (`(1/7)`–`(7/7)`), live bag progress (e.g., `Perch in Bag: 2 / 3`), brief prized-catch protection note (`Unmutated & lowest-value matches used first`, or `Requires any mutated match` across all 10 mutations), Coin + XP reward chips, and a single `Accept Quest` or `Turn In` CTA (`X` or `Esc` to close).
+- **Readable Turn-In Reply Step:** Turning in a quest holds the NPC's `TurnInDialogue` reaction and earned Coin/XP chips in the modal with a `Next Quest` (or `Continue` after quest `7/7`) button so the reply stays readable instead of being immediately overwritten by the next quest in the chain. Optional non-blocking `VoiceLineId` metadata (`PromptVoiceLineId`, `TurnInVoiceLineId`, `CompletedVoiceLineId`, `RankGreetingVoiceLineIds`) lets future audio lines hook in cleanly.
 - **Overhead Indicators (`BillboardGui` `QuestIndicator`):**
   - Gold **`!`** — Next quest available to accept
   - Silver **`?`** — Active quest in progress (`bagCount < requiredCount`)
@@ -81,7 +82,7 @@ Zero extra top-bar HUD pills are added—quests live cleanly inside the world:
 ---
 
 ## 6. Implementation Summary
-1. `ReplicatedStorage/Shared/NpcQuestsConfig`: Frozen NPC specs (including `RankGreetings` across all 5 License ranks + `GetNpcRankGreeting`), 14-quest chain definitions (with optional `Rarity`, `ZoneId`, `SpeciesId`, and `RequireMutated` filters), bag-matching counter helper, and lowest-value selection comparator.
+1. `ReplicatedStorage/Shared/NpcQuestsConfig`: Frozen NPC specs (including `RankGreetings` across all 10 License ranks, `GetNpcRankGreeting`, `GetNpcRankGreetingVoiceLineId`, and optional `CompletedVoiceLineId` / `RankGreetingVoiceLineIds`), 14-quest chain definitions (including `TurnInDialogue`, `PromptVoiceLineId`, `TurnInVoiceLineId`, and optional `Rarity`, `ZoneId`, `SpeciesId`, `RequireMutated` filters), bag-matching counter helper, and lowest-value selection comparator.
 2. `PlayerInventoryService` + `EconomyService` + `DataStorePersistenceService`: Additive `quests` persistence/reconciliation, `AcceptNpcQuest` / `TurnInNpcQuest` handlers (`0.3s` debounce, `<= 16` stud NPC proximity), `EconomyStateChanged.quests`, and `NpcQuestActionResult`.
 3. Studio NPC Placement (`Workspace.SunnyIsland.QuestNpcs.OldManBarnaby` & `Workspace.LanternHarbor.QuestNpcs.HarborKeeperMira`): Friendly anchored blockout NPCs with `QuestNpcId` attributes, `"QuestNpc"` tags, and `QuestNpcPrompt` `ProximityPrompt`s.
 4. `StarterPlayerScripts/Economy/NpcQuestUiController` + `EconomyStateStore` + `EconomyClient.client`: Prompt listener, `QuestDialogModal` with rank-colored greeting banner, 14-quest progress display, and reactive `!` / `?` overhead indicators.
