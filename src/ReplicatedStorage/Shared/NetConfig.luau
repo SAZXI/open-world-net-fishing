@@ -1,0 +1,327 @@
+--!strict
+--[[
+	Shared read-only configuration for MVP nets (Twine, Rope, Reed)
+	and legacy net ID migrations.
+]]
+
+export type NetSpec = {
+	Id: string,
+	DisplayName: string,
+	Price: number,
+	Description: string,
+	RarityCap: string,
+	RarityCapRank: number,
+	Capacity: number,
+	Reach: number,
+	MaxSoakTime: number,
+	CatchInterval: number,
+	HaulDuration: number,
+	Luck: number,
+	Color: Color3,
+	RingDiameter: number,
+	IsSpecial: boolean?,
+	SpecialPerk: string?,
+}
+
+local Nets: { [string]: NetSpec } = {
+	Twine = table.freeze({
+		Id = "Twine",
+		DisplayName = "Twine Net",
+		Price = 0,
+		Description = "Light starter net for calm shallows.",
+		RarityCap = "Common",
+		RarityCapRank = 1,
+		Capacity = 5,
+		Reach = 28,
+		MaxSoakTime = 10,
+		CatchInterval = 2.2,
+		HaulDuration = 1.6,
+		Luck = 1.0,
+		Color = Color3.fromRGB(235, 198, 128),
+		RingDiameter = 6.5,
+	}),
+	Rope = table.freeze({
+		Id = "Rope",
+		DisplayName = "Rope Net",
+		Price = 4800,
+		Description = "Wider mesh that lands Uncommon catches.",
+		RarityCap = "Uncommon",
+		RarityCapRank = 2,
+		Capacity = 8,
+		Reach = 36,
+		MaxSoakTime = 12,
+		CatchInterval = 2.0,
+		HaulDuration = 1.4,
+		Luck = 1.15,
+		Color = Color3.fromRGB(95, 215, 255),
+		RingDiameter = 7.5,
+	}),
+	Reed = table.freeze({
+		Id = "Reed",
+		DisplayName = "Reed Net",
+		Price = 22000,
+		Description = "Long-reach woven reed net with boosted luck.",
+		RarityCap = "Unusual",
+		RarityCapRank = 3,
+		Capacity = 11,
+		Reach = 44,
+		MaxSoakTime = 14,
+		CatchInterval = 1.8,
+		HaulDuration = 1.2,
+		Luck = 1.3,
+		Color = Color3.fromRGB(115, 235, 155),
+		RingDiameter = 8.5,
+	}),
+	Bamboo = table.freeze({
+		Id = "Bamboo",
+		DisplayName = "Bamboo Net",
+		Price = 75000,
+		Description = "Supple split-bamboo weave that lands Fine catches.",
+		RarityCap = "Fine",
+		RarityCapRank = 4,
+		Capacity = 14,
+		Reach = 52,
+		MaxSoakTime = 16,
+		CatchInterval = 1.65,
+		HaulDuration = 1.1,
+		Luck = 1.48,
+		Color = Color3.fromRGB(168, 224, 96),
+		RingDiameter = 9.5,
+	}),
+	Iron = table.freeze({
+		Id = "Iron",
+		DisplayName = "Iron Net",
+		Price = 240000,
+		Description = "Weighted iron-ring net built for Rare open-sea hauls.",
+		RarityCap = "Rare",
+		RarityCapRank = 5,
+		Capacity = 18,
+		Reach = 60,
+		MaxSoakTime = 18,
+		CatchInterval = 1.5,
+		HaulDuration = 1.0,
+		Luck = 1.68,
+		Color = Color3.fromRGB(186, 206, 232),
+		RingDiameter = 10.5,
+	}),
+	Steel = table.freeze({
+		Id = "Steel",
+		DisplayName = "Steel Net",
+		Price = 720000,
+		Description = "Reinforced steel mesh built for Double Rare reef giants.",
+		RarityCap = "DoubleRare",
+		RarityCapRank = 6,
+		Capacity = 23,
+		Reach = 68,
+		MaxSoakTime = 20,
+		CatchInterval = 1.38,
+		HaulDuration = 0.92,
+		Luck = 1.9,
+		Color = Color3.fromRGB(130, 178, 224),
+		RingDiameter = 11.5,
+	}),
+	Silver = table.freeze({
+		Id = "Silver",
+		DisplayName = "Silver Net",
+		Price = 2200000,
+		Description = "Luminous silver-spun net forged for Super Rare abyssal catches.",
+		RarityCap = "SuperRare",
+		RarityCapRank = 7,
+		Capacity = 30,
+		Reach = 78,
+		MaxSoakTime = 22,
+		CatchInterval = 1.25,
+		HaulDuration = 0.85,
+		Luck = 2.2,
+		Color = Color3.fromRGB(236, 242, 255),
+		RingDiameter = 12.5,
+	}),
+	LanternNet = table.freeze({
+		Id = "LanternNet",
+		DisplayName = "Lantern Net",
+		Price = 38000,
+		Description = "Warm lantern weave: +3.0x Lantern mutation & +0.25x Night/Dusk luck.",
+		RarityCap = "Best Net",
+		RarityCapRank = 1,
+		Capacity = 10,
+		Reach = 46,
+		MaxSoakTime = 14,
+		CatchInterval = 1.75,
+		HaulDuration = 1.15,
+		Luck = 1.32,
+		Color = Color3.fromRGB(255, 202, 98),
+		RingDiameter = 8.5,
+		IsSpecial = true,
+		SpecialPerk = "Lantern",
+	}),
+	NightNet = table.freeze({
+		Id = "NightNet",
+		DisplayName = "Night Net",
+		Price = 95000,
+		Description = "Moonlit mesh: faster Night/Dusk bites (-20%) & +2.8x Star/Shadow odds.",
+		RarityCap = "Best Net",
+		RarityCapRank = 1,
+		Capacity = 13,
+		Reach = 50,
+		MaxSoakTime = 15,
+		CatchInterval = 1.65,
+		HaulDuration = 1.1,
+		Luck = 1.42,
+		Color = Color3.fromRGB(118, 128, 224),
+		RingDiameter = 9.0,
+		IsSpecial = true,
+		SpecialPerk = "Night",
+	}),
+	TideNet = table.freeze({
+		Id = "TideNet",
+		DisplayName = "Tide Net",
+		Price = 140000,
+		Description = "Current-tuned weave: High/Low tide bonuses & +2.5x Coral/Bubble odds.",
+		RarityCap = "Best Net",
+		RarityCapRank = 1,
+		Capacity = 14,
+		Reach = 54,
+		MaxSoakTime = 16,
+		CatchInterval = 1.6,
+		HaulDuration = 1.05,
+		Luck = 1.45,
+		Color = Color3.fromRGB(72, 198, 226),
+		RingDiameter = 9.5,
+		IsSpecial = true,
+		SpecialPerk = "Tide",
+	}),
+	MagnetNet = table.freeze({
+		Id = "MagnetNet",
+		DisplayName = "Magnet Net",
+		Price = 320000,
+		Description = "Magnetic rim: +2 haul capacity, full-speed open water & +2.0x Storm.",
+		RarityCap = "Best Net",
+		RarityCapRank = 1,
+		Capacity = 18,
+		Reach = 58,
+		MaxSoakTime = 17,
+		CatchInterval = 1.5,
+		HaulDuration = 1.0,
+		Luck = 1.55,
+		Color = Color3.fromRGB(224, 96, 118),
+		RingDiameter = 10.5,
+		IsSpecial = true,
+		SpecialPerk = "Magnet",
+	}),
+	GoldenNet = table.freeze({
+		Id = "GoldenNet",
+		DisplayName = "Golden Net",
+		Price = 850000,
+		Description = "Gilded mesh: +3.5x Gold, +4.0x Rainbow mutation odds & +0.20x luck.",
+		RarityCap = "Best Net",
+		RarityCapRank = 1,
+		Capacity = 22,
+		Reach = 64,
+		MaxSoakTime = 18,
+		CatchInterval = 1.4,
+		HaulDuration = 0.95,
+		Luck = 1.85,
+		Color = Color3.fromRGB(255, 218, 78),
+		RingDiameter = 11.0,
+		IsSpecial = true,
+		SpecialPerk = "Golden",
+	}),
+}
+
+local LegacyIdMigrations: { [string]: string } = table.freeze({})
+
+local NetConfig = {}
+
+NetConfig.RARITY_RANKS = table.freeze({
+	Common = 1,
+	Uncommon = 2,
+	Unusual = 3,
+	Fine = 4,
+	Rare = 5,
+	DoubleRare = 6,
+	SuperRare = 7,
+})
+
+NetConfig.Nets = table.freeze(Nets)
+NetConfig.Order = table.freeze({
+	"Twine",
+	"Rope",
+	"Reed",
+	"Bamboo",
+	"Iron",
+	"Steel",
+	"Silver",
+	"LanternNet",
+	"NightNet",
+	"TideNet",
+	"MagnetNet",
+	"GoldenNet",
+})
+NetConfig.LegacyIdMigrations = LegacyIdMigrations
+NetConfig.DefaultNetId = "Twine"
+
+function NetConfig.ResolveId(netId: string?): string?
+	if typeof(netId) ~= "string" then
+		return nil
+	end
+	if NetConfig.Nets[netId] then
+		return netId
+	end
+	local migratedId = NetConfig.LegacyIdMigrations[netId]
+	if migratedId and NetConfig.Nets[migratedId] then
+		return migratedId
+	end
+	return nil
+end
+
+function NetConfig.Get(netId: string?): NetSpec?
+	local resolvedId = NetConfig.ResolveId(netId)
+	if not resolvedId then
+		return nil
+	end
+	return NetConfig.Nets[resolvedId]
+end
+
+NetConfig.GetNet = NetConfig.Get
+
+function NetConfig.GetHighestMainNetRank(ownedNets: { [string]: boolean }?): (number, string)
+	local bestRank = 1
+	local bestLabel = "Common"
+	if typeof(ownedNets) ~= "table" then
+		return bestRank, bestLabel
+	end
+	for _, netId in ipairs(NetConfig.Order) do
+		if ownedNets[netId] then
+			local spec = NetConfig.Nets[netId]
+			if spec and not spec.IsSpecial and spec.RarityCapRank > bestRank then
+				bestRank = spec.RarityCapRank
+				bestLabel = spec.RarityCap
+			end
+		end
+	end
+	return bestRank, bestLabel
+end
+
+function NetConfig.GetEffectiveRarityCapRank(netId: string?, ownedNets: { [string]: boolean }?): number
+	local spec = NetConfig.Get(netId)
+	if not spec then
+		return 1
+	end
+	if spec.IsSpecial then
+		local bestRank = NetConfig.GetHighestMainNetRank(ownedNets)
+		return bestRank
+	end
+	return spec.RarityCapRank
+end
+
+function NetConfig.CanCatchRarity(netId: string?, fishRarity: string, ownedNets: { [string]: boolean }?): boolean
+	local netSpec = NetConfig.Get(netId)
+	local fishRank = NetConfig.RARITY_RANKS[fishRarity]
+	if not netSpec or not fishRank then
+		return false
+	end
+	local capRank = NetConfig.GetEffectiveRarityCapRank(netSpec.Id, ownedNets)
+	return fishRank <= capRank
+end
+
+return table.freeze(NetConfig)

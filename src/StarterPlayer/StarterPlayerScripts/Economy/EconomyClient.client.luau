@@ -1,0 +1,178 @@
+--!strict
+--[[
+	Client bootstrap for Economy, Showcase, and Net Shop.
+]]
+
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
+
+local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local ShowcaseVisualController = require(script.Parent:WaitForChild("ShowcaseVisualController"))
+local EconomyUiController = require(script.Parent:WaitForChild("EconomyUiController"))
+local FishBookUiController = require(script.Parent:WaitForChild("FishBookUiController"))
+local LicenseUiController = require(script.Parent:WaitForChild("LicenseUiController"))
+local DailyTasksUiController = require(script.Parent:WaitForChild("DailyTasksUiController"))
+local NpcQuestUiController = require(script.Parent:WaitForChild("NpcQuestUiController"))
+local CosmeticShopUiController = require(script.Parent:WaitForChild("CosmeticShopUiController"))
+
+local remotesRoot = ReplicatedStorage:WaitForChild(EconomyConstants.REMOTES_ROOT)
+local economyFolder = remotesRoot:WaitForChild(EconomyConstants.REMOTES_FOLDER)
+
+local RequestEconomySync = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RequestEconomySync) :: RemoteEvent
+local EconomyStateChanged = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EconomyStateChanged) :: RemoteEvent
+local SellFish = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SellFish) :: RemoteEvent
+local SellCompleted = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SellCompleted) :: RemoteEvent
+local SetShowcaseSlot = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SetShowcaseSlot) :: RemoteEvent
+local ClaimShowcaseCoins = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.ClaimShowcaseCoins) :: RemoteEvent
+local BuyNet = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyNet) :: RemoteEvent
+local EquipNet = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EquipNet) :: RemoteEvent
+local NetShopResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.NetShopResult) :: RemoteEvent
+local ClaimFishBookReward = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.ClaimFishBookReward) :: RemoteEvent
+local FishBookRewardResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.FishBookRewardResult) :: RemoteEvent
+local LicenseLevelUp = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.LicenseLevelUp) :: RemoteEvent
+local ClaimDailyTaskReward = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.ClaimDailyTaskReward) :: RemoteEvent
+local DailyTaskRewardResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.DailyTaskRewardResult) :: RemoteEvent
+local AcceptNpcQuest = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.AcceptNpcQuest) :: RemoteEvent
+local TurnInNpcQuest = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.TurnInNpcQuest) :: RemoteEvent
+local NpcQuestActionResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.NpcQuestActionResult) :: RemoteEvent
+local BuyCosmetic = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyCosmetic) :: RemoteEvent
+local EquipCosmetic = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EquipCosmetic) :: RemoteEvent
+local CosmeticActionResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.CosmeticActionResult) :: RemoteEvent
+local BuyNetUpgrade = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyNetUpgrade) :: RemoteEvent
+local BuyBoatUpgrade = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyBoatUpgrade) :: RemoteEvent
+local BuyShowcaseUpgrade = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyShowcaseUpgrade) :: RemoteEvent
+local UpgradeActionResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.UpgradeActionResult) :: RemoteEvent
+local BuyBait = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyBait) :: RemoteEvent
+local EquipBait = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EquipBait) :: RemoteEvent
+local BaitActionResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BaitActionResult) :: RemoteEvent
+local ClaimWeeklyTaskReward = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.ClaimWeeklyTaskReward) :: RemoteEvent
+local WeeklyTaskRewardResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.WeeklyTaskRewardResult) :: RemoteEvent
+local UnlockNetEnchantSlot = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.UnlockNetEnchantSlot) :: RemoteEvent
+local RollNetEnchant = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RollNetEnchant) :: RemoteEvent
+local EnchantActionResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EnchantActionResult) :: RemoteEvent
+local RequestRebirth = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RequestRebirth) :: RemoteEvent
+local RebirthResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RebirthResult) :: RemoteEvent
+
+EconomyStateStore.Init({
+	RequestEconomySync = RequestEconomySync,
+	EconomyStateChanged = EconomyStateChanged,
+	SellFish = SellFish,
+	SellCompleted = SellCompleted,
+	SetShowcaseSlot = SetShowcaseSlot,
+	ClaimShowcaseCoins = ClaimShowcaseCoins,
+	BuyNet = BuyNet,
+	EquipNet = EquipNet,
+	NetShopResult = NetShopResult,
+	ClaimFishBookReward = ClaimFishBookReward,
+	FishBookRewardResult = FishBookRewardResult,
+	LicenseLevelUp = LicenseLevelUp,
+	ClaimDailyTaskReward = ClaimDailyTaskReward,
+	DailyTaskRewardResult = DailyTaskRewardResult,
+	AcceptNpcQuest = AcceptNpcQuest,
+	TurnInNpcQuest = TurnInNpcQuest,
+	NpcQuestActionResult = NpcQuestActionResult,
+	BuyCosmetic = BuyCosmetic,
+	EquipCosmetic = EquipCosmetic,
+	CosmeticActionResult = CosmeticActionResult,
+	BuyNetUpgrade = BuyNetUpgrade,
+	BuyBoatUpgrade = BuyBoatUpgrade,
+	BuyShowcaseUpgrade = BuyShowcaseUpgrade,
+	UpgradeActionResult = UpgradeActionResult,
+	BuyBait = BuyBait,
+	EquipBait = EquipBait,
+	BaitActionResult = BaitActionResult,
+	ClaimWeeklyTaskReward = ClaimWeeklyTaskReward,
+	WeeklyTaskRewardResult = WeeklyTaskRewardResult,
+	UnlockNetEnchantSlot = UnlockNetEnchantSlot,
+	RollNetEnchant = RollNetEnchant,
+	EnchantActionResult = EnchantActionResult,
+	RebirthResult = RebirthResult,
+})
+
+ShowcaseVisualController.Init()
+
+EconomyUiController.Init({
+	SellFish = SellFish,
+	SetShowcaseSlot = SetShowcaseSlot,
+	ClaimShowcaseCoins = ClaimShowcaseCoins,
+	BuyNet = BuyNet,
+	EquipNet = EquipNet,
+	BuyNetUpgrade = BuyNetUpgrade,
+	BuyShowcaseUpgrade = BuyShowcaseUpgrade,
+	BuyBait = BuyBait,
+	EquipBait = EquipBait,
+	UnlockNetEnchantSlot = UnlockNetEnchantSlot,
+	RollNetEnchant = RollNetEnchant,
+})
+
+FishBookUiController.Init({
+	ClaimFishBookReward = ClaimFishBookReward,
+})
+
+LicenseUiController.Init({
+	RequestRebirth = RequestRebirth,
+})
+
+DailyTasksUiController.Init({
+	ClaimDailyTaskReward = ClaimDailyTaskReward,
+	ClaimWeeklyTaskReward = ClaimWeeklyTaskReward,
+})
+
+NpcQuestUiController.Init({
+	AcceptNpcQuest = AcceptNpcQuest,
+	TurnInNpcQuest = TurnInNpcQuest,
+})
+
+CosmeticShopUiController.Init({
+	BuyCosmetic = BuyCosmetic,
+	EquipCosmetic = EquipCosmetic,
+})
+
+ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
+	local parent = prompt.Parent
+	local anchorPos: Vector3? = nil
+	if parent then
+		if parent:IsA("BasePart") then
+			anchorPos = parent.Position
+		elseif parent:IsA("Attachment") then
+			anchorPos = parent.WorldPosition
+		elseif parent:IsA("Model") then
+			anchorPos = parent:GetPivot().Position
+		end
+	end
+	if not anchorPos then
+		return
+	end
+
+	if prompt.Name == "SellFishPrompt" then
+		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Fishmonger"
+		if prompt:GetAttribute("IsHarborBuyer") == true or prompt.ObjectText == "Harbor Fish Buyer" then
+			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, true)
+		else
+			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, false)
+		end
+	elseif prompt.Name == "GearStallPrompt" then
+		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Pip"
+		EconomyUiController.OpenMarketModal(anchorPos, "Nets", title, false, true)
+	elseif prompt.Name == "ShowcaseSlotPrompt" then
+		local slotIndex = prompt:GetAttribute("SlotIndex")
+		if typeof(slotIndex) == "number" then
+			EconomyUiController.OpenShowcaseSlot(slotIndex, anchorPos)
+		end
+	elseif prompt.Name == "QuestNpcPrompt" then
+		local npcIdAttr = prompt:GetAttribute("QuestNpcId")
+		local npcId = if typeof(npcIdAttr) == "string"
+			then npcIdAttr
+			elseif prompt.Parent and prompt.Parent.Parent and typeof(prompt.Parent.Parent:GetAttribute("QuestNpcId")) == "string" then prompt.Parent.Parent:GetAttribute("QuestNpcId") :: string
+			elseif prompt.Parent and prompt.Parent.Parent then prompt.Parent.Parent.Name
+			else nil
+		if typeof(npcId) == "string" and #npcId > 0 then
+			NpcQuestUiController.OpenNpcDialog(npcId, anchorPos)
+		end
+	elseif prompt.Name == "CosmeticShopPrompt" then
+		CosmeticShopUiController.OpenModal()
+	end
+end)

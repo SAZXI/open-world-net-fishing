@@ -1,0 +1,29 @@
+# Argon
+/sourcemap.json
+
+# Wally
+/Packages
+/ServerPackages
+/DevPackages
+
+# Roblox Artifacts
+/*.lock
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+
+# Obsidian
+.obsidian/
+.trash/
+.smart-env/
+
+# Blender
+*.blend1
+*.blend2
+
+# OS Misc
+.DS_Store
+Thumbs.db
+desktop.ini

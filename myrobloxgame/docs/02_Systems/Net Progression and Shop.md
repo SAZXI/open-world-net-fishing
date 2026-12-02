@@ -1,0 +1,72 @@
+---
+title: Net Progression and Shop
+status: active
+area: systems
+updated: 2026-12-01
+---
+
+# Net Progression and Shop
+
+## 1. Overview & Launch Scope
+Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **5 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet`), paced so the first net upgrade (`Rope Net`) takes roughly 3–5 minutes of casual fishing. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
+
+---
+
+## 2. Active Net Unlock Ladder & Stats (`NetConfig`)
+
+| NetId | Display Name | Price (Coins) | Rarity Cap | Capacity | Reach (studs) | Max Soak | Catch Interval | Haul Duration | Luck |
+|---|---|---|---|---|---|---|---|---|---|
+| `Twine` | Twine Net | `0` *(Starter)* | Common | `5` | `28` | `10s` | `2.2s` | `1.6s` | `1.00x` |
+| `Rope` | Rope Net | `4,800` | Uncommon | `8` | `36` | `12s` | `2.0s` | `1.4s` | `1.15x` |
+| `Reed` | Reed Net | `22,000` | Unusual | `11` | `44` | `14s` | `1.8s` | `1.2s` | `1.30x` |
+| `Bamboo` | Bamboo Net | `75,000` | Fine | `14` | `52` | `16s` | `1.65s` | `1.1s` | `1.48x` |
+| `Iron` | Iron Net | `240,000` | Rare | `18` | `60` | `18s` | `1.50s` | `1.0s` | `1.68x` |
+| `Steel` | Steel Net | `720,000` | Double Rare | `23` | `68` | `20s` | `1.38s` | `0.92s` | `1.90x` |
+| `Silver` | Silver Net | `2,200,000` | Super Rare | `30` | `78` | `22s` | `1.25s` | `0.85s` | `2.20x` |
+
+- `ReplicatedStorage/Shared/NetConfig` remains the single source of truth by adding read-only `Price` and short tier description fields alongside each net's stats.
+- All 7 launch ladder nets (`Twine` → `Silver`) are now active in `NetConfig`; later prestige tiers (`Coral`, `Pearl`, `Starweave`, `Ancient`) live in [[Upgrades]] and [[Rarity_Tiers]].
+- *Sync note:* `Steel` (#6, `DoubleRare` cap, capacity `23`) and `Silver` (#7, `SuperRare` cap, capacity `30`) join `Twine`, `Rope`, `Reed`, `Bamboo`, and `Iron` in `NetConfig.Order`.
+
+---
+
+## 2b. Special Side Nets (5 Active)
+Side nets (`IsSpecial = true`) are situational alternatives outside the main ladder. Each dynamically inherits the player's **highest owned main-ladder `RarityCapRank`** (`Twine`..`Silver`) so switching to a niche net never gates you out of rare catches.
+
+| NetId | Display Name | Price (Coins) | Capacity | Reach | Interval | Haul | Luck | Niche Perk |
+|---|---|---|---|---|---|---|---|---|
+| `LanternNet` | Lantern Net | `38,000` | `10` | `46` | `1.75s` | `1.15s` | `1.32x` | `+3.0x` `Lantern` mutation odds & `+0.25x` luck during Night/Dusk |
+| `NightNet` | Night Net | `95,000` | `13` | `50` | `1.65s` | `1.10s` | `1.42x` | `-20%` bite interval & `+0.20x` luck at Night/Dusk + `+2.8x` `Star`/`Shadow` odds |
+| `TideNet` | Tide Net | `140,000` | `14` | `54` | `1.60s` | `1.05s` | `1.45x` | `+0.25x` luck at High Tide / `-18%` interval & `+2.2x` `Moss` at Low Tide + `+2.5x` `Coral`/`Bubble` |
+| `MagnetNet` | Magnet Net | `320,000` | `18` *(+2)* | `58` | `1.50s` | `1.00s` | `1.55x` | `+2` haul capacity, full-speed open-water soaking & `+2.0x` `Storm` odds |
+| `GoldenNet` | Golden Net | `850,000` | `22` | `64` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` bonus luck & `+3.5x` `Gold` / `+4.0x` `Rainbow` mutation odds |
+
+---
+
+## 2c. Per-Net Enchant Slots (1–3)
+- Owned nets can unlock `1`–`3` passive **Enchant Slots** (see [[Upgrades]]): `1` slot for `Twine`/`Rope`, `2` slots for `Reed`/`Bamboo`/Special Side Nets, and `3` slots for `Iron`/`Steel`/`Silver`.
+- Enchant slots are unlocked and rolled from the **`Upgrades` tab** of the Fish Market / Harbor Gear Stall (`<= 16` studs). Each net tracks its own unlocked slots and rolled perks (`EnchantsConfig`).
+
+---
+
+## 3. Ownership Tracking & Equip Flow
+- **Profile State (`PlayerInventoryService`):** Tracks `ownedNets: { [string]: boolean }` (default `{ Twine = true }`) and `equippedNetId: string` (default `"Twine"`) alongside `coins`, `fish`, and `showcase`.
+- **Auto-Equip on Purchase:** Buying a net immediately sets `equippedNetId = netId` and updates `player:SetAttribute("EquippedNet", netId)`.
+- **Reactive Downstream Sync:** Updating `EquippedNet` triggers `NetCastingService`'s attribute listener to cancel any active cast/soak/haul session cleanly back to `Idle`, while `NetHudController` (net badge name, color, capacity) and `NetAimPreview` (reach & ring diameter) update automatically.
+
+---
+
+## 4. Shop Access & Interactions
+- **Fish Market & Harbor Gear Stall (`Sell` | `Nets` | `Upgrades`):** Players sell catches, buy/equip main & special nets, and manage per-net stat upgrades, Enchant Slots (`1`–`3`), Showcase Pools, and Coin-purchased Bait & Chum from the stall tabs (`<= 16` studs).
+- **Owned-Net Quick Switcher:** Clicking the bottom **`NetBadge`** HUD pill opens the owned-net drawer so players can swap between already-owned nets anywhere on the map (`Buy` remains gated to `<= 16` studs shop proximity).
+- **Per-Net Shop State:** Each net displays its tier, `Rarity Cap`, `Capacity`, `Reach`, `Luck`, and state action (`Equipped`, `Equip`, or `Buy • <Price> C`).
+
+---
+
+## 5. Server-Authoritative Validation Rules
+- **`BuyNet` (`Client → Server`):**
+  - Validates `0.3s` per-player debounce, alive player, proximity `<= 16` studs to `SellingNpcAnchor` (`TOO_FAR`), valid `NetConfig` entry (`INVALID_NET`), `not ownedNets[netId]` (`ALREADY_OWNED`), and `profile.coins >= netSpec.Price` (`INSUFFICIENT_COINS`).
+  - Deducts `netSpec.Price`, mirrors to `leaderstats.Coins`, unlocks and equips `netId`, updates `EquippedNet`, and fires `EconomyStateChanged` + `NetShopResult`.
+- **`EquipNet` (`Client → Server`):**
+  - Validates `0.3s` per-player debounce, alive player, valid `NetConfig` entry (`INVALID_NET`), and `ownedNets[netId] == true` (`NOT_OWNED`). Allowed anywhere on the map.
+  - Updates `equippedNetId` and `EquippedNet`, then fires `EconomyStateChanged` + `NetShopResult`.

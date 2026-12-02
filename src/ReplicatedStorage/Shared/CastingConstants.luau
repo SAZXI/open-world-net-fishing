@@ -1,0 +1,113 @@
+--!strict
+--[[
+	Shared read-only constants for the Net Casting system.
+]]
+
+local CastingConstants = {
+	REMOTES_ROOT = "Remotes",
+	REMOTES_FOLDER = "NetCasting",
+
+	REMOTE_NAMES = table.freeze({
+		RequestCast = "RequestCast",
+		RequestCancelCast = "RequestCancelCast",
+		SetAutoCast = "SetAutoCast",
+		SubmitChallengeTiming = "SubmitChallengeTiming",
+		CastStateChanged = "CastStateChanged",
+		HaulCompleted = "HaulCompleted",
+		NetVisualSync = "NetVisualSync",
+	}),
+
+	STATES = table.freeze({
+		Idle = "Idle",
+		Casting = "Casting",
+		Soaking = "Soaking",
+		Hauling = "Hauling",
+		Cooldown = "Cooldown",
+	}),
+
+	MODES = table.freeze({
+		Easy = "Easy",
+		Challenge = "Challenge",
+	}),
+
+	ERROR_CODES = table.freeze({
+		NO_WATER_IN_RANGE = "NO_WATER_IN_RANGE",
+		BOAT_MOVING_TOO_FAST = "BOAT_MOVING_TOO_FAST",
+		BUSY = "BUSY",
+		INVALID_NET = "INVALID_NET",
+		INVENTORY_FULL = "INVENTORY_FULL",
+		TETHER_BROKEN = "TETHER_BROKEN",
+	}),
+
+	VISUAL_ACTIONS = table.freeze({
+		Cast = "Cast",
+		Splash = "Splash",
+		Haul = "Haul",
+		Cancel = "Cancel",
+	}),
+
+	RARITY_RANKS = table.freeze({
+		Common = 1,
+		Uncommon = 2,
+		Unusual = 3,
+		Fine = 4,
+		Rare = 5,
+		DoubleRare = 6,
+		SuperRare = 7,
+	}),
+
+	CAST_DURATION = 0.5,
+	COOLDOWN_DURATION = 0.6,
+	DEBOUNCE_SECONDS = 0.3,
+	TETHER_MULTIPLIER = 1.5,
+	MAX_BOAT_SPEED = 6,
+	OPEN_WATER_REACH_RATIO = 0.65,
+	OPEN_WATER_INTERVAL_MULTIPLIER = 1.25,
+	REACH_LATENCY_TOLERANCE = 3,
+	AIM_SHADOW_SNAP_RADIUS = 6,
+	MIN_CAST_DISTANCE = 3,
+	MONITOR_STEP_SECONDS = 0.1,
+	SHADOW_BITE_CHANCE = 0.85,
+	OPEN_WATER_BITE_CHANCE = 0.65,
+
+	WATER_TAG = "Water",
+	FISH_SHADOW_TAG = "FishShadow",
+	DEFAULT_ZONE_ID = "SunnyIsland",
+
+	CHALLENGE_GRADES = table.freeze({
+		Perfect = "Perfect",
+		Good = "Good",
+		Miss = "Miss",
+	}),
+	CHALLENGE_TIMING_DURATION = 1.4,
+	CHALLENGE_CENTER_MIN = 0.48,
+	CHALLENGE_CENTER_MAX = 0.78,
+	CHALLENGE_PERFECT_HALF_WIDTH = 0.08,
+	CHALLENGE_GOOD_HALF_WIDTH = 0.19,
+	CHALLENGE_LATENCY_GRACE = 0.12,
+	CHALLENGE_RESISTING_WINDOW_SCALE = 0.80,
+	CHALLENGE_RESISTING_BONUS_ROLLS = 1,
+	CHALLENGE_RESISTING_BONUS_LUCK = 0.25,
+	CHALLENGE_REWARDS = table.freeze({
+		Perfect = table.freeze({
+			IntervalMultiplier = 0.55,
+			HaulDurationMultiplier = 0.75,
+			BonusLuck = 0.45,
+			BonusCatchRolls = 2,
+		}),
+		Good = table.freeze({
+			IntervalMultiplier = 0.75,
+			HaulDurationMultiplier = 0.88,
+			BonusLuck = 0.20,
+			BonusCatchRolls = 1,
+		}),
+		Miss = table.freeze({
+			IntervalMultiplier = 1.0,
+			HaulDurationMultiplier = 1.0,
+			BonusLuck = 0,
+			BonusCatchRolls = 0,
+		}),
+	}),
+}
+
+return table.freeze(CastingConstants)

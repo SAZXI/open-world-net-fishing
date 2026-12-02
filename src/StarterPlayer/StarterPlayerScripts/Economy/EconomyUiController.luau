@@ -1,0 +1,1883 @@
+--!strict
+--[[
+	Minimal Economy, Net Shop, & Showcase UI:
+	- Top-right CoinPill (coins + bag count).
+	- Floating EconomyToast for sale receipts, claims, and net shop feedback.
+	- Sleek MarketModal with Sell & Nets tabs (plus remote NetBadge quick-switcher).
+	- Sleek ShowcaseModal (Place / Claim / Swap / Remove).
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BaitConfig = require(Shared:WaitForChild("BaitConfig"))
+local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
+local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
+local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
+
+local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+
+export type EconomyUiRemotes = {
+	SellFish: RemoteEvent,
+	SetShowcaseSlot: RemoteEvent,
+	ClaimShowcaseCoins: RemoteEvent,
+	BuyNet: RemoteEvent,
+	EquipNet: RemoteEvent,
+	BuyNetUpgrade: RemoteEvent,
+	BuyShowcaseUpgrade: RemoteEvent,
+	BuyBait: RemoteEvent,
+	EquipBait: RemoteEvent,
+	UnlockNetEnchantSlot: RemoteEvent,
+	RollNetEnchant: RemoteEvent,
+}
+
+local MUTATION_BADGE_COLORS: { [string]: Color3 } = {
+	Gold = Color3.fromRGB(235, 185, 52),
+	Bubble = Color3.fromRGB(80, 200, 245),
+	Moss = Color3.fromRGB(88, 196, 110),
+	Frost = Color3.fromRGB(160, 224, 255),
+	Lantern = Color3.fromRGB(255, 190, 88),
+	Coral = Color3.fromRGB(255, 132, 148),
+	Storm = Color3.fromRGB(128, 166, 255),
+	Star = Color3.fromRGB(255, 240, 148),
+	Shadow = Color3.fromRGB(152, 118, 224),
+	Rainbow = Color3.fromRGB(255, 168, 236),
+}
+
+local SHOP_ERROR_MESSAGES: { [string]: string } = {
+	INSUFFICIENT_COINS = "Not enough Coins",
+	TOO_FAR = "Move closer to the shop",
+	ALREADY_OWNED = "Already owned",
+	NOT_OWNED = "Net not owned yet",
+	INVALID_NET = "Invalid net",
+	INVALID_UPGRADE = "Invalid upgrade",
+	TIER_CAPPED = "Tier cap reached — buy next net!",
+	MAX_LEVEL = "Upgrade already maxed",
+	NO_BOAT_OWNED = "Own a boat to unlock upgrades",
+	INVALID_BAIT = "Invalid bait item",
+	STACK_FULL = "Bait stack maxed (50)",
+	NO_CHARGES = "No charges left — buy more first",
+	MAX_SLOTS = "All enchant slots unlocked for this net",
+	INVALID_SLOT = "Invalid enchant slot",
+	SLOT_LOCKED = "Unlock this enchant slot first",
+}
+
+local EconomyUiController = {}
+
+local localPlayer = Players.LocalPlayer
+local remotes: EconomyUiRemotes
+
+local coinTextLabel: TextLabel
+local bagTextLabel: TextLabel
+local toastFrame: Frame
+local toastLabel: TextLabel
+local toastExpiry = 0
+
+local marketModal: Frame
+local marketTitleLabel: TextLabel
+local marketTabsFrame: Frame
+local sellTabButton: TextButton
+local netsTabButton: TextButton
+local upgradesTabButton: TextButton
+local sellTabContent: Frame
+local netsTabContent: Frame
+local upgradesTabContent: Frame
+local upgradesListFrame: ScrollingFrame
+local sellBagLabel: TextLabel
+local sellListFrame: ScrollingFrame
+local sellEmptyLabel: TextLabel
+local sellSelectedBtn: TextButton
+local sellAllBtn: TextButton
+local netsListFrame: ScrollingFrame
+local selectedUids: { [string]: boolean } = {}
+local marketAnchorPos: Vector3? = nil
+local activeMarketTab: "Sell" | "Nets" | "Upgrades" = "Sell"
+local marketTitleText = "Fishmonger"
+local marketSingleTab = false
+local marketHideSellTab = false
+local marketRemoteQuickSwitch = false
+
+local showcaseModal: Frame
+local showcaseTitleLabel: TextLabel
+local showcaseBody: Frame
+local activeShowcaseSlot: number? = nil
+local showcaseSlotPos: Vector3? = nil
+local showcasePickerMode = false
+
+local function formatNumber(n: number): string
+	local s = tostring(math.floor(n + 0.5))
+	while true do
+		local nextS, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+		s = nextS
+		if k == 0 then
+			break
+		end
+	end
+	return s
+end
+
+local function showToast(msg: string, bgColor: Color3)
+	if not toastFrame or not toastLabel then
+		return
+	end
+	toastLabel.Text = msg
+	toastFrame.BackgroundColor3 = bgColor
+	toastFrame.Visible = true
+	toastExpiry = os.clock() + 3.0
+end
+
+local function getFishDisplayName(fishId: string): string
+	local spec = FishConfig.Get(fishId)
+	return if spec then spec.DisplayName else fishId
+end
+
+local function createPillStroke(parent: Instance, color: Color3?, transparency: number?)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color or Color3.fromRGB(130, 175, 210)
+	stroke.Transparency = transparency or 0.72
+	stroke.Thickness = 1
+	stroke.Parent = parent
+	return stroke
+end
+
+local function createCorner(parent: Instance, radius: UDim)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = radius
+	c.Parent = parent
+	return c
+end
+
+local function clearChildrenOfClass(parent: Instance, className: string)
+	for _, child in ipairs(parent:GetChildren()) do
+		if child:IsA(className) then
+			child:Destroy()
+		end
+	end
+end
+
+local function refreshCoinPill(state: EconomyStateStore.EconomyClientState)
+	if coinTextLabel then
+		coinTextLabel.Text = formatNumber(state.coins)
+	end
+	if bagTextLabel then
+		bagTextLabel.Text = string.format("%d/%d", #state.fish, state.bagCapacity)
+	end
+end
+
+local function closeMarketModal()
+	if marketModal then
+		marketModal.Visible = false
+	end
+	marketAnchorPos = nil
+	marketSingleTab = false
+	marketRemoteQuickSwitch = false
+	table.clear(selectedUids)
+end
+
+local function closeShowcaseModal()
+	if showcaseModal then
+		showcaseModal.Visible = false
+	end
+	activeShowcaseSlot = nil
+	showcaseSlotPos = nil
+	showcasePickerMode = false
+end
+
+local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishInstance, rightInset: number)
+	local metaRow = Instance.new("Frame")
+	metaRow.Name = "MetaRow"
+	metaRow.Position = UDim2.fromOffset(12, 22)
+	metaRow.Size = UDim2.new(1, -rightInset, 0, 16)
+	metaRow.BackgroundTransparency = 1
+	metaRow.ClipsDescendants = true
+	metaRow.Parent = parent
+
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0, 5)
+	layout.Parent = metaRow
+
+	local weightLbl = Instance.new("TextLabel")
+	weightLbl.Name = "WeightLabel"
+	weightLbl.LayoutOrder = 1
+	weightLbl.Size = UDim2.fromOffset(0, 15)
+	weightLbl.AutomaticSize = Enum.AutomaticSize.X
+	weightLbl.BackgroundTransparency = 1
+	weightLbl.Font = Enum.Font.Gotham
+	weightLbl.TextSize = 10
+	weightLbl.TextXAlignment = Enum.TextXAlignment.Left
+	weightLbl.TextColor3 = Color3.fromRGB(162, 178, 198)
+	weightLbl.Text = string.format("%.2f kg • %s", fish.weight, fish.rarity)
+	weightLbl.Parent = metaRow
+
+	local seen: { [string]: boolean } = {}
+	local badgeCount = 0
+	for _, mutId in ipairs(fish.mutations) do
+		if typeof(mutId) == "string" and #mutId > 0 and not seen[mutId] then
+			seen[mutId] = true
+			badgeCount += 1
+			local color = MUTATION_BADGE_COLORS[mutId] or Color3.fromRGB(185, 200, 220)
+
+			local badge = Instance.new("Frame")
+			badge.Name = "MutationBadge_" .. tostring(badgeCount)
+			badge.LayoutOrder = 1 + badgeCount
+			badge.Size = UDim2.fromOffset(0, 14)
+			badge.AutomaticSize = Enum.AutomaticSize.X
+			badge.BackgroundColor3 = color:Lerp(Color3.fromRGB(18, 24, 34), 0.72)
+			badge.BorderSizePixel = 0
+			badge.Parent = metaRow
+			createCorner(badge, UDim.new(1, 0))
+			createPillStroke(badge, color, 0.35)
+
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 5)
+			pad.PaddingRight = UDim.new(0, 5)
+			pad.Parent = badge
+
+			local mutLbl = Instance.new("TextLabel")
+			mutLbl.Size = UDim2.fromOffset(0, 14)
+			mutLbl.AutomaticSize = Enum.AutomaticSize.X
+			mutLbl.BackgroundTransparency = 1
+			mutLbl.Font = Enum.Font.GothamBold
+			mutLbl.TextSize = 9
+			mutLbl.TextColor3 = color
+			mutLbl.Text = mutId
+			mutLbl.Parent = badge
+
+			if badgeCount >= 2 then
+				break
+			end
+		end
+	end
+end
+
+local function refreshSellTab()
+	local state = EconomyStateStore.GetState()
+	local totalVal = 0
+	local validSet: { [string]: boolean } = {}
+	for _, fish in ipairs(state.fish) do
+		totalVal += fish.value
+		validSet[fish.uid] = true
+	end
+	for uid in pairs(selectedUids) do
+		if not validSet[uid] then
+			selectedUids[uid] = nil
+		end
+	end
+
+	sellBagLabel.Text = string.format("%d/%d • %s C", #state.fish, state.bagCapacity, formatNumber(totalVal))
+
+	clearChildrenOfClass(sellListFrame, "TextButton")
+
+	local sorted = table.clone(state.fish)
+	table.sort(sorted, function(a, b)
+		if a.value ~= b.value then
+			return a.value > b.value
+		end
+		return a.weight > b.weight
+	end)
+
+	sellEmptyLabel.Visible = #sorted == 0
+
+	local selectedCount = 0
+	local selectedValue = 0
+
+	for i, fish in ipairs(sorted) do
+		local isSelected = selectedUids[fish.uid] == true
+		if isSelected then
+			selectedCount += 1
+			selectedValue += fish.value
+		end
+
+		local row = Instance.new("TextButton")
+		row.Name = "FishRow_" .. tostring(i)
+		row.LayoutOrder = i
+		row.Size = UDim2.new(1, -6, 0, 42)
+		row.BackgroundColor3 = if isSelected
+			then Color3.fromRGB(36, 78, 66)
+			else Color3.fromRGB(26, 34, 46)
+		row.BackgroundTransparency = 0.12
+		row.Text = ""
+		row.AutoButtonColor = true
+		row.Parent = sellListFrame
+		createCorner(row, UDim.new(0, 10))
+		createPillStroke(
+			row,
+			if isSelected then Color3.fromRGB(105, 235, 170) else Color3.fromRGB(120, 155, 190),
+			if isSelected then 0.25 else 0.78
+		)
+
+		local nameLbl = Instance.new("TextLabel")
+		nameLbl.Position = UDim2.fromOffset(12, 4)
+		nameLbl.Size = UDim2.new(1, -150, 0, 18)
+		nameLbl.BackgroundTransparency = 1
+		nameLbl.Font = Enum.Font.GothamBold
+		nameLbl.TextSize = 13
+		nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+		nameLbl.TextColor3 = if fish.rarity == "Uncommon"
+			then Color3.fromRGB(130, 224, 255)
+			else Color3.fromRGB(238, 244, 252)
+		nameLbl.Text = getFishDisplayName(fish.fishId)
+		nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
+		nameLbl.Parent = row
+
+		buildFishMetaRow(row, fish, 150)
+
+		local valLbl = Instance.new("TextLabel")
+		valLbl.AnchorPoint = Vector2.new(1, 0.5)
+		valLbl.Position = UDim2.new(1, -62, 0.5, 0)
+		valLbl.Size = UDim2.fromOffset(72, 22)
+		valLbl.BackgroundTransparency = 1
+		valLbl.Font = Enum.Font.GothamBold
+		valLbl.TextSize = 13
+		valLbl.TextXAlignment = Enum.TextXAlignment.Right
+		valLbl.TextColor3 = Color3.fromRGB(255, 220, 110)
+		valLbl.Text = formatNumber(fish.value) .. " C"
+		valLbl.Parent = row
+
+		local sellOneBtn = Instance.new("TextButton")
+		sellOneBtn.Name = "SellOneButton"
+		sellOneBtn.AnchorPoint = Vector2.new(1, 0.5)
+		sellOneBtn.Position = UDim2.new(1, -8, 0.5, 0)
+		sellOneBtn.Size = UDim2.fromOffset(48, 26)
+		sellOneBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
+		sellOneBtn.Font = Enum.Font.GothamBold
+		sellOneBtn.TextSize = 11
+		sellOneBtn.TextColor3 = Color3.new(1, 1, 1)
+		sellOneBtn.Text = "Sell"
+		sellOneBtn.Parent = row
+		createCorner(sellOneBtn, UDim.new(0, 7))
+		sellOneBtn.MouseButton1Click:Connect(function()
+			selectedUids[fish.uid] = nil
+			remotes.SellFish:FireServer({
+				mode = "Selected",
+				fishUids = { fish.uid },
+			})
+		end)
+
+		row.MouseButton1Click:Connect(function()
+			if selectedUids[fish.uid] then
+				selectedUids[fish.uid] = nil
+			else
+				selectedUids[fish.uid] = true
+			end
+			refreshSellTab()
+		end)
+	end
+
+	sellSelectedBtn.Text = string.format("Sell Selected (%d • %s)", selectedCount, formatNumber(selectedValue))
+	sellSelectedBtn.BackgroundColor3 = if selectedCount > 0
+		then Color3.fromRGB(40, 148, 102)
+		else Color3.fromRGB(45, 54, 68)
+	sellSelectedBtn.Active = selectedCount > 0
+
+	sellAllBtn.Text = string.format("Sell All (%s)", formatNumber(totalVal))
+	sellAllBtn.BackgroundColor3 = if #sorted > 0
+		then Color3.fromRGB(214, 154, 48)
+		else Color3.fromRGB(45, 54, 68)
+	sellAllBtn.Active = #sorted > 0
+end
+
+local function refreshNetsTab()
+	local state = EconomyStateStore.GetState()
+	clearChildrenOfClass(netsListFrame, "Frame")
+
+	for i, netId in ipairs(NetConfig.Order) do
+		local netSpec = NetConfig.Get(netId)
+		if netSpec then
+			local isOwned = state.ownedNets[netId] == true
+			local isEquipped = state.equippedNetId == netId
+			local canAfford = state.coins >= netSpec.Price
+
+			local card = Instance.new("Frame")
+			card.Name = "NetCard_" .. netId
+			card.LayoutOrder = i
+			card.Size = UDim2.new(1, -4, 0, 76)
+			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			card.BackgroundTransparency = 0.1
+			card.Parent = netsListFrame
+			createCorner(card, UDim.new(0, 12))
+			createPillStroke(
+				card,
+				if isEquipped then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(120, 155, 190),
+				if isEquipped then 0.3 else 0.78
+			)
+
+			local dot = Instance.new("Frame")
+			dot.Position = UDim2.fromOffset(14, 15)
+			dot.Size = UDim2.fromOffset(10, 10)
+			dot.BackgroundColor3 = netSpec.Color
+			dot.BorderSizePixel = 0
+			dot.Parent = card
+			createCorner(dot, UDim.new(1, 0))
+
+			local nameLbl = Instance.new("TextLabel")
+			nameLbl.Position = UDim2.fromOffset(30, 9)
+			nameLbl.Size = UDim2.fromOffset(195, 20)
+			nameLbl.BackgroundTransparency = 1
+			nameLbl.Font = Enum.Font.GothamBold
+			nameLbl.TextSize = 14
+			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+			nameLbl.TextColor3 = Color3.fromRGB(240, 245, 255)
+			local capLabel = netSpec.RarityCap
+			if netSpec.IsSpecial then
+				local _, bestCapLabel = NetConfig.GetHighestMainNetRank(state.ownedNets)
+				capLabel = string.format("Special (%s)", bestCapLabel)
+			end
+			nameLbl.Text = string.format("%s  •  %s", netSpec.DisplayName, capLabel)
+			nameLbl.Parent = card
+
+			local netMap = state.netUpgrades[netId]
+			local sizeLv = if isOwned and netMap then (netMap.Size or 0) else 0
+			local reachLv = if isOwned and netMap then (netMap.Reach or 0) else 0
+			local luckLv = if isOwned and netMap then (netMap.Luck or 0) else 0
+			local magnetBonus = if netSpec.IsSpecial and netSpec.SpecialPerk == "Magnet" then 2 else 0
+			local effCap = netSpec.Capacity + magnetBonus + UpgradesConfig.GetNetSizeBonus(sizeLv)
+			local effReach = netSpec.Reach + UpgradesConfig.GetNetReachBonus(reachLv)
+			local effLuck = netSpec.Luck + UpgradesConfig.GetNetLuckBonus(luckLv)
+
+			local statsLbl = Instance.new("TextLabel")
+			statsLbl.Position = UDim2.fromOffset(14, 32)
+			statsLbl.Size = UDim2.new(1, -142, 0, 16)
+			statsLbl.BackgroundTransparency = 1
+			statsLbl.Font = Enum.Font.GothamMedium
+			statsLbl.TextSize = 11
+			statsLbl.TextXAlignment = Enum.TextXAlignment.Left
+			statsLbl.TextColor3 = Color3.fromRGB(178, 198, 222)
+			statsLbl.Text = string.format("Cap %d  •  Reach %d  •  Luck %.2fx", effCap, effReach, effLuck)
+			statsLbl.Parent = card
+
+			local descLbl = Instance.new("TextLabel")
+			descLbl.Position = UDim2.fromOffset(14, 49)
+			descLbl.Size = UDim2.new(1, -142, 0, 15)
+			descLbl.BackgroundTransparency = 1
+			descLbl.Font = Enum.Font.Gotham
+			descLbl.TextSize = 11
+			descLbl.TextXAlignment = Enum.TextXAlignment.Left
+			descLbl.TextColor3 = Color3.fromRGB(142, 158, 178)
+			descLbl.Text = netSpec.Description
+			descLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			descLbl.Parent = card
+
+			local actionBtn = Instance.new("TextButton")
+			actionBtn.AnchorPoint = Vector2.new(1, 0.5)
+			actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
+			actionBtn.Size = UDim2.fromOffset(112, 34)
+			actionBtn.Font = Enum.Font.GothamBold
+			actionBtn.TextSize = 12
+			actionBtn.TextColor3 = Color3.new(1, 1, 1)
+			actionBtn.Parent = card
+			createCorner(actionBtn, UDim.new(0, 10))
+
+			if isEquipped then
+				actionBtn.Text = "Equipped"
+				actionBtn.BackgroundColor3 = Color3.fromRGB(36, 134, 92)
+				actionBtn.AutoButtonColor = false
+				actionBtn.Active = false
+			elseif isOwned then
+				actionBtn.Text = "Equip"
+				actionBtn.BackgroundColor3 = Color3.fromRGB(48, 114, 172)
+				actionBtn.MouseButton1Click:Connect(function()
+					remotes.EquipNet:FireServer({ netId = netId })
+				end)
+			elseif not marketRemoteQuickSwitch then
+				actionBtn.Text = string.format("Buy • %s C", formatNumber(netSpec.Price))
+				actionBtn.BackgroundColor3 = if canAfford
+					then Color3.fromRGB(214, 154, 48)
+					else Color3.fromRGB(52, 60, 74)
+				actionBtn.TextColor3 = if canAfford
+					then Color3.new(1, 1, 1)
+					else Color3.fromRGB(165, 175, 190)
+				actionBtn.MouseButton1Click:Connect(function()
+					remotes.BuyNet:FireServer({ netId = netId })
+				end)
+			else
+				actionBtn.Text = string.format("%s C (Market)", formatNumber(netSpec.Price))
+				actionBtn.TextSize = 11
+				actionBtn.BackgroundColor3 = Color3.fromRGB(42, 50, 62)
+				actionBtn.TextColor3 = Color3.fromRGB(150, 162, 180)
+				actionBtn.AutoButtonColor = false
+				actionBtn.Active = false
+			end
+		end
+	end
+end
+
+local function refreshUpgradesTab()
+	for _, child in ipairs(upgradesListFrame:GetChildren()) do
+		if child:IsA("Frame") or child:IsA("TextLabel") then
+			child:Destroy()
+		end
+	end
+
+	local state = EconomyStateStore.GetState()
+	local equippedNet = NetConfig.Get(state.equippedNetId) or NetConfig.Get(NetConfig.DefaultNetId)
+	local equippedNetId = if equippedNet then equippedNet.Id else NetConfig.DefaultNetId
+	local equippedNetName = if equippedNet then equippedNet.DisplayName else equippedNetId
+	local extraLevels = EconomyConstants.ComputeRebirthExtraUpgradeLevels(state.rebirths)
+	local tierCap = UpgradesConfig.GetNetTierCap(equippedNetId, extraLevels)
+	local nextNetId = UpgradesConfig.GetNextNetId(equippedNetId)
+	local nextNetSpec = if nextNetId then NetConfig.Get(nextNetId) else nil
+	local netMap = state.netUpgrades[equippedNetId]
+
+	-- Header banner showing equipped net & tier cap
+	local headerBanner = Instance.new("Frame")
+	headerBanner.Name = "EquippedNetBanner"
+	headerBanner.LayoutOrder = 0
+	headerBanner.Size = UDim2.new(1, -4, 0, 40)
+	headerBanner.BackgroundColor3 = Color3.fromRGB(22, 34, 48)
+	headerBanner.BackgroundTransparency = 0.08
+	headerBanner.Parent = upgradesListFrame
+	createCorner(headerBanner, UDim.new(0, 10))
+	createPillStroke(headerBanner, Color3.fromRGB(95, 175, 225), 0.55)
+
+	local bannerTitle = Instance.new("TextLabel")
+	bannerTitle.Position = UDim2.fromOffset(12, 4)
+	bannerTitle.Size = UDim2.new(1, -24, 0, 16)
+	bannerTitle.BackgroundTransparency = 1
+	bannerTitle.Font = Enum.Font.GothamBold
+	bannerTitle.TextSize = 12
+	bannerTitle.TextXAlignment = Enum.TextXAlignment.Left
+	bannerTitle.TextColor3 = Color3.fromRGB(238, 246, 255)
+	bannerTitle.Text = string.format("%s  •  Cap Lv. %d", equippedNetName, tierCap)
+	bannerTitle.Parent = headerBanner
+
+	local bannerSub = Instance.new("TextLabel")
+	bannerSub.Position = UDim2.fromOffset(12, 21)
+	bannerSub.Size = UDim2.new(1, -24, 0, 14)
+	bannerSub.BackgroundTransparency = 1
+	bannerSub.Font = Enum.Font.Gotham
+	bannerSub.TextSize = 10
+	bannerSub.TextXAlignment = Enum.TextXAlignment.Left
+	bannerSub.TextColor3 = Color3.fromRGB(165, 204, 232)
+	if equippedNet and equippedNet.IsSpecial then
+		bannerSub.Text = "Side Net • Matches best main net cap • Up to Lv. " .. tostring(tierCap)
+	elseif nextNetSpec then
+		bannerSub.Text = string.format(
+			"Next tier: %s (Cap Lv. %d) in Nets tab",
+			nextNetSpec.DisplayName,
+			UpgradesConfig.GetNetTierCap(nextNetSpec.Id, extraLevels)
+		)
+	else
+		bannerSub.Text = "Top starter net tier unlocked • Up to Lv. " .. tostring(tierCap)
+	end
+	bannerSub.Parent = headerBanner
+
+	for i, spec in ipairs(UpgradesConfig.GetOrderedNetStats()) do
+		local lv = UpgradesConfig.ClampNetStatLevel(
+			equippedNetId,
+			if netMap then netMap[spec.Id] else 0,
+			extraLevels
+		)
+		local nextPrice = UpgradesConfig.GetNextNetStatPrice(equippedNetId, spec.Id, lv, extraLevels)
+		local isCapped = nextPrice == nil or lv >= tierCap
+		local canAfford = not isCapped and nextPrice ~= nil and state.coins >= nextPrice
+
+		local card = Instance.new("Frame")
+		card.Name = "NetUpgradeCard_" .. spec.Id
+		card.LayoutOrder = i
+		card.Size = UDim2.new(1, -4, 0, 82)
+		card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+		card.BackgroundTransparency = 0.1
+		card.Parent = upgradesListFrame
+		createCorner(card, UDim.new(0, 12))
+		createPillStroke(
+			card,
+			if isCapped then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(120, 155, 190),
+			if isCapped then 0.35 else 0.78
+		)
+
+		local titleLbl = Instance.new("TextLabel")
+		titleLbl.Position = UDim2.fromOffset(14, 8)
+		titleLbl.Size = UDim2.fromOffset(230, 18)
+		titleLbl.BackgroundTransparency = 1
+		titleLbl.Font = Enum.Font.GothamBold
+		titleLbl.TextSize = 13
+		titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+		titleLbl.TextColor3 = Color3.fromRGB(240, 245, 255)
+		titleLbl.Text = string.format("%s  •  Lv. %d/%d", spec.DisplayName, lv, tierCap)
+		titleLbl.Parent = card
+
+		local bonusText = UpgradesConfig.FormatNetStatBonus(spec.Id, lv)
+		if not isCapped then
+			bonusText = string.format("%s  →  %s", bonusText, UpgradesConfig.FormatNetStatBonus(spec.Id, lv + 1))
+		elseif nextNetSpec then
+			bonusText = string.format("%s (Tier Cap • Unlock %s)", bonusText, nextNetSpec.DisplayName)
+		else
+			bonusText = bonusText .. " (Maxed)"
+		end
+
+		local statsLbl = Instance.new("TextLabel")
+		statsLbl.Position = UDim2.fromOffset(14, 29)
+		statsLbl.Size = UDim2.new(1, -150, 0, 15)
+		statsLbl.BackgroundTransparency = 1
+		statsLbl.Font = Enum.Font.GothamMedium
+		statsLbl.TextSize = 11
+		statsLbl.TextXAlignment = Enum.TextXAlignment.Left
+		statsLbl.TextColor3 = Color3.fromRGB(145, 218, 255)
+		statsLbl.Text = bonusText
+		statsLbl.TextTruncate = Enum.TextTruncate.AtEnd
+		statsLbl.Parent = card
+
+		local descLbl = Instance.new("TextLabel")
+		descLbl.Position = UDim2.fromOffset(14, 48)
+		descLbl.Size = UDim2.new(1, -150, 0, 15)
+		descLbl.BackgroundTransparency = 1
+		descLbl.Font = Enum.Font.Gotham
+		descLbl.TextSize = 11
+		descLbl.TextXAlignment = Enum.TextXAlignment.Left
+		descLbl.TextColor3 = Color3.fromRGB(142, 158, 178)
+		descLbl.Text = spec.Description
+		descLbl.TextTruncate = Enum.TextTruncate.AtEnd
+		descLbl.Parent = card
+
+		local actionBtn = Instance.new("TextButton")
+		actionBtn.Name = "BuyNetUpgrade_" .. spec.Id
+		actionBtn.AnchorPoint = Vector2.new(1, 0.5)
+		actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
+		actionBtn.Size = UDim2.fromOffset(124, 34)
+		actionBtn.Font = Enum.Font.GothamBold
+		actionBtn.TextSize = 11
+		actionBtn.TextColor3 = Color3.new(1, 1, 1)
+		actionBtn.Parent = card
+		createCorner(actionBtn, UDim.new(0, 10))
+
+		if isCapped then
+			actionBtn.Text = if nextNetSpec then string.format("Cap Lv. %d", tierCap) else "MAX"
+			actionBtn.BackgroundColor3 = Color3.fromRGB(36, 98, 72)
+			actionBtn.AutoButtonColor = false
+			actionBtn.Active = false
+		else
+			actionBtn.Text = string.format("Upgrade • %s C", formatNumber(nextPrice :: number))
+			actionBtn.BackgroundColor3 = if canAfford
+				then Color3.fromRGB(214, 154, 48)
+				else Color3.fromRGB(52, 60, 74)
+			actionBtn.TextColor3 = if canAfford
+				then Color3.new(1, 1, 1)
+				else Color3.fromRGB(165, 175, 190)
+			actionBtn.MouseButton1Click:Connect(function()
+				remotes.BuyNetUpgrade:FireServer({ netId = equippedNetId, statId = spec.Id })
+			end)
+		end
+	end
+
+	-- Per-Net Enchant Slots (1–3) section
+	local maxEnchantSlots = EnchantsConfig.GetMaxSlotsForNet(equippedNetId)
+	if maxEnchantSlots > 0 then
+		local enchantRec = state.netEnchants[equippedNetId]
+		local unlockedSlots = if enchantRec then math.clamp(enchantRec.unlockedSlots, 0, maxEnchantSlots) else 0
+		local rollCost = EnchantsConfig.GetRollCost(equippedNetId)
+
+		local enchHeader = Instance.new("TextLabel")
+		enchHeader.Name = "NetEnchantsSectionHeader"
+		enchHeader.LayoutOrder = 6
+		enchHeader.Size = UDim2.new(1, -4, 0, 20)
+		enchHeader.BackgroundTransparency = 1
+		enchHeader.Font = Enum.Font.GothamBold
+		enchHeader.TextSize = 12
+		enchHeader.TextXAlignment = Enum.TextXAlignment.Left
+		enchHeader.TextColor3 = Color3.fromRGB(168, 210, 255)
+		enchHeader.Text = string.format("%s Enchants  •  %d/%d Slots", equippedNetName, unlockedSlots, maxEnchantSlots)
+		enchHeader.Parent = upgradesListFrame
+
+		for slotIdx = 1, maxEnchantSlots do
+			local isUnlocked = slotIdx <= unlockedSlots
+			local isNextToUnlock = slotIdx == unlockedSlots + 1
+			local enchantId = if isUnlocked and enchantRec then enchantRec.slots[slotIdx] else nil
+			local enchantSpec = if enchantId then EnchantsConfig.Get(enchantId) else nil
+
+			local card = Instance.new("Frame")
+			card.Name = "NetEnchantSlotCard_" .. tostring(slotIdx)
+			card.LayoutOrder = 6 + slotIdx
+			card.Size = UDim2.new(1, -4, 0, 68)
+			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			card.BackgroundTransparency = 0.1
+			card.Parent = upgradesListFrame
+			createCorner(card, UDim.new(0, 12))
+			createPillStroke(
+				card,
+				if enchantSpec
+					then enchantSpec.AccentColor
+					elseif isUnlocked then Color3.fromRGB(120, 168, 218)
+					else Color3.fromRGB(76, 92, 114),
+				if enchantSpec then 0.35 elseif isUnlocked then 0.65 else 0.82
+			)
+
+			local titleLbl = Instance.new("TextLabel")
+			titleLbl.Position = UDim2.fromOffset(14, 8)
+			titleLbl.Size = UDim2.new(1, -158, 0, 18)
+			titleLbl.BackgroundTransparency = 1
+			titleLbl.Font = Enum.Font.GothamBold
+			titleLbl.TextSize = 12
+			titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+			titleLbl.TextColor3 = if enchantSpec
+				then enchantSpec.AccentColor
+				elseif isUnlocked then Color3.fromRGB(224, 236, 250)
+				else Color3.fromRGB(145, 160, 180)
+			titleLbl.Text = if enchantSpec
+				then string.format("Slot %d • %s", slotIdx, enchantSpec.DisplayName)
+				elseif isUnlocked then string.format("Slot %d • Empty", slotIdx)
+				else string.format("Slot %d • Locked", slotIdx)
+			titleLbl.Parent = card
+
+			local descLbl = Instance.new("TextLabel")
+			descLbl.Position = UDim2.fromOffset(14, 30)
+			descLbl.Size = UDim2.new(1, -158, 0, 28)
+			descLbl.BackgroundTransparency = 1
+			descLbl.Font = Enum.Font.Gotham
+			descLbl.TextSize = 10
+			descLbl.TextWrapped = true
+			descLbl.TextYAlignment = Enum.TextYAlignment.Top
+			descLbl.TextXAlignment = Enum.TextXAlignment.Left
+			descLbl.TextColor3 = Color3.fromRGB(154, 170, 192)
+			descLbl.Text = if enchantSpec
+				then enchantSpec.Description
+				elseif isUnlocked then "Roll a passive net perk (no duplicates on this net)"
+				elseif isNextToUnlock then "Unlock slot to roll a passive net perk"
+				else string.format("Unlock Slot %d first", slotIdx - 1)
+			descLbl.Parent = card
+
+			local actionBtn = Instance.new("TextButton")
+			actionBtn.AnchorPoint = Vector2.new(1, 0.5)
+			actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
+			actionBtn.Size = UDim2.fromOffset(132, 34)
+			actionBtn.Font = Enum.Font.GothamBold
+			actionBtn.TextSize = 11
+			actionBtn.TextColor3 = Color3.new(1, 1, 1)
+			actionBtn.Parent = card
+			createCorner(actionBtn, UDim.new(0, 10))
+
+			if isUnlocked then
+				local canAffordRoll = state.coins >= rollCost
+				actionBtn.Name = "RollNetEnchant_" .. tostring(slotIdx)
+				actionBtn.Text = string.format("%s • %s C", if enchantSpec then "Reroll" else "Roll", formatNumber(rollCost))
+				actionBtn.BackgroundColor3 = if canAffordRoll
+					then Color3.fromRGB(48, 114, 172)
+					else Color3.fromRGB(52, 60, 74)
+				actionBtn.TextColor3 = if canAffordRoll
+					then Color3.new(1, 1, 1)
+					else Color3.fromRGB(165, 175, 190)
+				actionBtn.MouseButton1Click:Connect(function()
+					remotes.RollNetEnchant:FireServer({ netId = equippedNetId, slotIndex = slotIdx })
+				end)
+			elseif isNextToUnlock then
+				local unlockCost = EnchantsConfig.GetSlotUnlockCost(slotIdx) or 2500
+				local canAffordUnlock = state.coins >= unlockCost
+				actionBtn.Name = "UnlockNetEnchantSlot_" .. tostring(slotIdx)
+				actionBtn.Text = string.format("Unlock • %s C", formatNumber(unlockCost))
+				actionBtn.BackgroundColor3 = if canAffordUnlock
+					then Color3.fromRGB(214, 154, 48)
+					else Color3.fromRGB(52, 60, 74)
+				actionBtn.TextColor3 = if canAffordUnlock
+					then Color3.new(1, 1, 1)
+					else Color3.fromRGB(165, 175, 190)
+				actionBtn.MouseButton1Click:Connect(function()
+					remotes.UnlockNetEnchantSlot:FireServer({ netId = equippedNetId })
+				end)
+			else
+				actionBtn.Name = "LockedNetEnchantSlot_" .. tostring(slotIdx)
+				actionBtn.Text = "Locked"
+				actionBtn.BackgroundColor3 = Color3.fromRGB(44, 54, 68)
+				actionBtn.TextColor3 = Color3.fromRGB(148, 162, 182)
+				actionBtn.AutoButtonColor = false
+				actionBtn.Active = false
+			end
+		end
+	end
+
+	-- Home Dock section + Showcase Pools upgrade
+	local dockHeader = Instance.new("TextLabel")
+	dockHeader.Name = "HomeDockSectionHeader"
+	dockHeader.LayoutOrder = 10
+	dockHeader.Size = UDim2.new(1, -4, 0, 20)
+	dockHeader.BackgroundTransparency = 1
+	dockHeader.Font = Enum.Font.GothamBold
+	dockHeader.TextSize = 12
+	dockHeader.TextXAlignment = Enum.TextXAlignment.Left
+	dockHeader.TextColor3 = Color3.fromRGB(250, 214, 128)
+	dockHeader.Text = "Home Dock"
+	dockHeader.Parent = upgradesListFrame
+
+	local scSpec = UpgradesConfig.SHOWCASE_UPGRADE
+	local scMaxLevel = UpgradesConfig.GetShowcaseMaxLevel(extraLevels)
+	local scLv = UpgradesConfig.ClampShowcaseLevel(state.showcaseUpgradeLevel, extraLevels)
+	local scPrice = UpgradesConfig.GetNextShowcasePrice(scLv, extraLevels)
+	local scMaxed = scPrice == nil
+	local scCanAfford = not scMaxed and scPrice ~= nil and state.coins >= scPrice
+
+	local scCard = Instance.new("Frame")
+	scCard.Name = "ShowcaseUpgradeCard_ShowcasePools"
+	scCard.LayoutOrder = 11
+	scCard.Size = UDim2.new(1, -4, 0, 82)
+	scCard.BackgroundColor3 = Color3.fromRGB(26, 33, 46)
+	scCard.BackgroundTransparency = 0.1
+	scCard.Parent = upgradesListFrame
+	createCorner(scCard, UDim.new(0, 12))
+	createPillStroke(
+		scCard,
+		if scMaxed then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(218, 178, 92),
+		if scMaxed then 0.35 else 0.72
+	)
+
+	local scTitle = Instance.new("TextLabel")
+	scTitle.Position = UDim2.fromOffset(14, 8)
+	scTitle.Size = UDim2.fromOffset(230, 18)
+	scTitle.BackgroundTransparency = 1
+	scTitle.Font = Enum.Font.GothamBold
+	scTitle.TextSize = 13
+	scTitle.TextXAlignment = Enum.TextXAlignment.Left
+	scTitle.TextColor3 = Color3.fromRGB(240, 245, 255)
+	scTitle.Text = string.format("%s  •  Lv. %d/%d", scSpec.DisplayName, scLv, scMaxLevel)
+	scTitle.Parent = scCard
+
+	local scBonusText = UpgradesConfig.FormatShowcaseBonus(scLv, extraLevels)
+	if not scMaxed then
+		scBonusText = string.format("%s  →  %s", scBonusText, UpgradesConfig.FormatShowcaseBonus(scLv + 1, extraLevels))
+	else
+		scBonusText = scBonusText .. " (Maxed)"
+	end
+
+	local scStats = Instance.new("TextLabel")
+	scStats.Position = UDim2.fromOffset(14, 29)
+	scStats.Size = UDim2.new(1, -150, 0, 15)
+	scStats.BackgroundTransparency = 1
+	scStats.Font = Enum.Font.GothamMedium
+	scStats.TextSize = 11
+	scStats.TextXAlignment = Enum.TextXAlignment.Left
+	scStats.TextColor3 = Color3.fromRGB(255, 224, 138)
+	scStats.Text = scBonusText
+	scStats.Parent = scCard
+
+	local scDesc = Instance.new("TextLabel")
+	scDesc.Position = UDim2.fromOffset(14, 48)
+	scDesc.Size = UDim2.new(1, -150, 0, 15)
+	scDesc.BackgroundTransparency = 1
+	scDesc.Font = Enum.Font.Gotham
+	scDesc.TextSize = 11
+	scDesc.TextXAlignment = Enum.TextXAlignment.Left
+	scDesc.TextColor3 = Color3.fromRGB(142, 158, 178)
+	scDesc.Text = scSpec.Description
+	scDesc.TextTruncate = Enum.TextTruncate.AtEnd
+	scDesc.Parent = scCard
+
+	local scBtn = Instance.new("TextButton")
+	scBtn.Name = "BuyShowcaseUpgrade_ShowcasePools"
+	scBtn.AnchorPoint = Vector2.new(1, 0.5)
+	scBtn.Position = UDim2.new(1, -12, 0.5, 0)
+	scBtn.Size = UDim2.fromOffset(124, 34)
+	scBtn.Font = Enum.Font.GothamBold
+	scBtn.TextSize = 11
+	scBtn.TextColor3 = Color3.new(1, 1, 1)
+	scBtn.Parent = scCard
+	createCorner(scBtn, UDim.new(0, 10))
+
+	if scMaxed then
+		scBtn.Text = "MAX"
+		scBtn.BackgroundColor3 = Color3.fromRGB(36, 98, 72)
+		scBtn.AutoButtonColor = false
+		scBtn.Active = false
+	else
+		scBtn.Text = string.format("Upgrade • %s C", formatNumber(scPrice :: number))
+		scBtn.BackgroundColor3 = if scCanAfford
+			then Color3.fromRGB(214, 154, 48)
+			else Color3.fromRGB(52, 60, 74)
+		scBtn.TextColor3 = if scCanAfford
+			then Color3.new(1, 1, 1)
+			else Color3.fromRGB(165, 175, 190)
+		scBtn.MouseButton1Click:Connect(function()
+			remotes.BuyShowcaseUpgrade:FireServer({})
+		end)
+	end
+
+	-- Bait & Chum section (Coin-purchased consumables)
+	local activeBaitSpec = if state.equippedBaitId then BaitConfig.Get(state.equippedBaitId) else nil
+	local activeBaitCharges = if activeBaitSpec then (state.baitCharges[activeBaitSpec.Id] or 0) else 0
+	local baitHeaderRow = Instance.new("Frame")
+	baitHeaderRow.Name = "BaitSectionHeader"
+	baitHeaderRow.LayoutOrder = 20
+	baitHeaderRow.Size = UDim2.new(1, -4, 0, 22)
+	baitHeaderRow.BackgroundTransparency = 1
+	baitHeaderRow.Parent = upgradesListFrame
+
+	local baitHeader = Instance.new("TextLabel")
+	baitHeader.Position = UDim2.fromOffset(0, 2)
+	baitHeader.Size = UDim2.fromOffset(140, 18)
+	baitHeader.BackgroundTransparency = 1
+	baitHeader.Font = Enum.Font.GothamBold
+	baitHeader.TextSize = 12
+	baitHeader.TextXAlignment = Enum.TextXAlignment.Left
+	baitHeader.TextColor3 = Color3.fromRGB(130, 224, 198)
+	baitHeader.Text = "Bait & Chum"
+	baitHeader.Parent = baitHeaderRow
+
+	local baitStatusLbl = Instance.new("TextLabel")
+	baitStatusLbl.AnchorPoint = Vector2.new(1, 0)
+	baitStatusLbl.Position = UDim2.new(1, 0, 0, 2)
+	baitStatusLbl.Size = UDim2.fromOffset(220, 18)
+	baitStatusLbl.BackgroundTransparency = 1
+	baitStatusLbl.Font = Enum.Font.GothamMedium
+	baitStatusLbl.TextSize = 11
+	baitStatusLbl.TextXAlignment = Enum.TextXAlignment.Right
+	baitStatusLbl.TextTruncate = Enum.TextTruncate.AtEnd
+	baitStatusLbl.TextColor3 = if activeBaitSpec
+		then Color3.fromRGB(145, 240, 188)
+		else Color3.fromRGB(152, 168, 190)
+	baitStatusLbl.Text = if activeBaitSpec
+		then string.format("Active: %s (%d left)", activeBaitSpec.DisplayName, activeBaitCharges)
+		else "Active: None"
+	baitStatusLbl.Parent = baitHeaderRow
+
+	for idx, baitId in ipairs(BaitConfig.Order) do
+		local bSpec = BaitConfig.Get(baitId)
+		if bSpec then
+			local charges = state.baitCharges[bSpec.Id] or 0
+			local isEquipped = state.equippedBaitId == bSpec.Id and charges > 0
+			local isStackFull = charges >= bSpec.MaxStack
+			local canAfford = state.coins >= bSpec.Price
+
+			local card = Instance.new("Frame")
+			card.Name = "BaitCard_" .. bSpec.Id
+			card.LayoutOrder = 20 + idx
+			card.Size = UDim2.new(1, -4, 0, 78)
+			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			card.BackgroundTransparency = 0.1
+			card.Parent = upgradesListFrame
+			createCorner(card, UDim.new(0, 12))
+			createPillStroke(
+				card,
+				if isEquipped then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(120, 155, 190),
+				if isEquipped then 0.3 else 0.78
+			)
+
+			local dot = Instance.new("Frame")
+			dot.Position = UDim2.fromOffset(12, 13)
+			dot.Size = UDim2.fromOffset(9, 9)
+			dot.BackgroundColor3 = bSpec.AccentColor
+			dot.BorderSizePixel = 0
+			dot.Parent = card
+			createCorner(dot, UDim.new(1, 0))
+
+			local titleLbl = Instance.new("TextLabel")
+			titleLbl.Position = UDim2.fromOffset(26, 8)
+			titleLbl.Size = UDim2.fromOffset(165, 18)
+			titleLbl.BackgroundTransparency = 1
+			titleLbl.Font = Enum.Font.GothamBold
+			titleLbl.TextSize = 13
+			titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+			titleLbl.TextColor3 = Color3.fromRGB(240, 246, 255)
+			titleLbl.Text = bSpec.DisplayName
+			titleLbl.Parent = card
+
+			local chargeLbl = Instance.new("TextLabel")
+			chargeLbl.Position = UDim2.fromOffset(14, 29)
+			chargeLbl.Size = UDim2.fromOffset(150, 14)
+			chargeLbl.BackgroundTransparency = 1
+			chargeLbl.Font = Enum.Font.GothamMedium
+			chargeLbl.TextSize = 11
+			chargeLbl.TextXAlignment = Enum.TextXAlignment.Left
+			chargeLbl.TextColor3 = if charges > 0 then Color3.fromRGB(145, 224, 190) else Color3.fromRGB(152, 168, 190)
+			chargeLbl.Text = string.format("Charges: %d/%d", charges, bSpec.MaxStack)
+			chargeLbl.Parent = card
+
+			local descLbl = Instance.new("TextLabel")
+			descLbl.Position = UDim2.fromOffset(14, 48)
+			descLbl.Size = UDim2.new(1, -182, 0, 16)
+			descLbl.BackgroundTransparency = 1
+			descLbl.Font = Enum.Font.Gotham
+			descLbl.TextSize = 10
+			descLbl.TextXAlignment = Enum.TextXAlignment.Left
+			descLbl.TextColor3 = Color3.fromRGB(150, 166, 186)
+			descLbl.Text = bSpec.Description
+			descLbl.TextTruncate = Enum.TextTruncate.AtEnd
+			descLbl.Parent = card
+
+			local buyBtn = Instance.new("TextButton")
+			buyBtn.Name = "BuyBait_" .. bSpec.Id
+			buyBtn.AnchorPoint = Vector2.new(1, 0)
+			buyBtn.Position = UDim2.new(1, -12, 0, 8)
+			buyBtn.Size = UDim2.fromOffset(148, 28)
+			buyBtn.Font = Enum.Font.GothamBold
+			buyBtn.TextSize = 11
+			buyBtn.TextColor3 = Color3.new(1, 1, 1)
+			buyBtn.Parent = card
+			createCorner(buyBtn, UDim.new(0, 8))
+
+			if isStackFull then
+				buyBtn.Text = "Stack Full (50)"
+				buyBtn.BackgroundColor3 = Color3.fromRGB(36, 98, 72)
+				buyBtn.AutoButtonColor = false
+				buyBtn.Active = false
+			else
+				buyBtn.Text = string.format("Buy +%d • %s C", bSpec.ChargesPerPurchase, formatNumber(bSpec.Price))
+				buyBtn.BackgroundColor3 = if canAfford
+					then Color3.fromRGB(214, 154, 48)
+					else Color3.fromRGB(52, 60, 74)
+				buyBtn.TextColor3 = if canAfford
+					then Color3.new(1, 1, 1)
+					else Color3.fromRGB(165, 175, 190)
+				buyBtn.MouseButton1Click:Connect(function()
+					remotes.BuyBait:FireServer({ baitId = bSpec.Id })
+				end)
+			end
+
+			local equipBtn = Instance.new("TextButton")
+			equipBtn.Name = "EquipBait_" .. bSpec.Id
+			equipBtn.AnchorPoint = Vector2.new(1, 1)
+			equipBtn.Position = UDim2.new(1, -12, 1, -8)
+			equipBtn.Size = UDim2.fromOffset(148, 26)
+			equipBtn.Font = Enum.Font.GothamBold
+			equipBtn.TextSize = 11
+			equipBtn.TextColor3 = Color3.new(1, 1, 1)
+			equipBtn.Parent = card
+			createCorner(equipBtn, UDim.new(0, 8))
+
+			if isEquipped then
+				equipBtn.Text = "Equipped (Unequip)"
+				equipBtn.BackgroundColor3 = Color3.fromRGB(36, 134, 92)
+				equipBtn.MouseButton1Click:Connect(function()
+					remotes.EquipBait:FireServer({ baitId = nil })
+				end)
+			elseif charges > 0 then
+				equipBtn.Text = "Equip"
+				equipBtn.BackgroundColor3 = Color3.fromRGB(48, 114, 172)
+				equipBtn.MouseButton1Click:Connect(function()
+					remotes.EquipBait:FireServer({ baitId = bSpec.Id })
+				end)
+			else
+				equipBtn.Text = "Need Charges"
+				equipBtn.BackgroundColor3 = Color3.fromRGB(44, 54, 68)
+				equipBtn.TextColor3 = Color3.fromRGB(148, 162, 182)
+				equipBtn.AutoButtonColor = false
+				equipBtn.Active = false
+			end
+		end
+	end
+end
+
+local function refreshMarketModal()
+	if not marketModal or not marketModal.Visible then
+		return
+	end
+
+	local showTabs = (not marketRemoteQuickSwitch) and (not marketSingleTab)
+	marketTabsFrame.Visible = showTabs
+	sellTabButton.Visible = showTabs and (not marketHideSellTab)
+	netsTabButton.Visible = showTabs
+	upgradesTabButton.Visible = showTabs
+	marketTitleLabel.Size = UDim2.fromOffset(if showTabs then 142 else 260, 24)
+	if marketRemoteQuickSwitch then
+		marketTitleLabel.Text = "My Nets"
+		activeMarketTab = "Nets"
+		sellTabContent.Visible = false
+		netsTabContent.Visible = true
+		upgradesTabContent.Visible = false
+		marketModal.Size = UDim2.fromOffset(436, 326)
+	else
+		if marketHideSellTab and activeMarketTab == "Sell" then
+			activeMarketTab = "Nets"
+		end
+		marketTitleLabel.Text = marketTitleText
+		sellTabContent.Visible = activeMarketTab == "Sell"
+		netsTabContent.Visible = activeMarketTab == "Nets"
+		upgradesTabContent.Visible = activeMarketTab == "Upgrades"
+		marketModal.Size = UDim2.fromOffset(436, if activeMarketTab == "Sell" then 396 else 348)
+
+		sellTabButton.BackgroundColor3 = if activeMarketTab == "Sell"
+			then Color3.fromRGB(46, 114, 168)
+			else Color3.fromRGB(32, 42, 56)
+		netsTabButton.BackgroundColor3 = if activeMarketTab == "Nets"
+			then Color3.fromRGB(46, 114, 168)
+			else Color3.fromRGB(32, 42, 56)
+		upgradesTabButton.BackgroundColor3 = if activeMarketTab == "Upgrades"
+			then Color3.fromRGB(46, 114, 168)
+			else Color3.fromRGB(32, 42, 56)
+	end
+
+	if activeMarketTab == "Sell" then
+		refreshSellTab()
+	elseif activeMarketTab == "Upgrades" then
+		refreshUpgradesTab()
+	else
+		refreshNetsTab()
+	end
+end
+
+local function refreshShowcaseModal()
+	if not showcaseModal or not showcaseModal.Visible or not activeShowcaseSlot then
+		return
+	end
+
+	local slotIdx = activeShowcaseSlot
+	local state = EconomyStateStore.GetState()
+	local slot = state.showcase[slotIdx]
+	if not slot then
+		return
+	end
+
+	clearChildrenOfClass(showcaseBody, "GuiObject")
+
+	local showPicker = showcasePickerMode or (slot.fish == nil)
+
+	if not showPicker and slot.fish then
+		local fish = slot.fish
+		showcaseTitleLabel.Text = string.format("Showcase Slot %d", slotIdx)
+
+		local infoCard = Instance.new("Frame")
+		infoCard.Size = UDim2.new(1, 0, 0, 82)
+		infoCard.BackgroundColor3 = Color3.fromRGB(26, 34, 46)
+		infoCard.BackgroundTransparency = 0.1
+		infoCard.Parent = showcaseBody
+		createCorner(infoCard, UDim.new(0, 12))
+		createPillStroke(infoCard)
+
+		local fishTitle = Instance.new("TextLabel")
+		fishTitle.Position = UDim2.fromOffset(14, 10)
+		fishTitle.Size = UDim2.new(1, -28, 0, 22)
+		fishTitle.BackgroundTransparency = 1
+		fishTitle.Font = Enum.Font.GothamBold
+		fishTitle.TextSize = 15
+		fishTitle.TextXAlignment = Enum.TextXAlignment.Left
+		fishTitle.TextColor3 = if fish.rarity == "Uncommon"
+			then Color3.fromRGB(130, 224, 255)
+			else Color3.fromRGB(240, 245, 255)
+		fishTitle.Text = getFishDisplayName(fish.fishId)
+		fishTitle.Parent = infoCard
+
+		local metaParts = {
+			string.format("%.2f kg", fish.weight),
+			string.format("+%d Coins/min", slot.coinsPerMinute),
+		}
+		if #fish.mutations > 0 then
+			table.insert(metaParts, table.concat(fish.mutations, " + "))
+		end
+
+		local fishMeta = Instance.new("TextLabel")
+		fishMeta.Position = UDim2.fromOffset(14, 34)
+		fishMeta.Size = UDim2.new(1, -28, 0, 18)
+		fishMeta.BackgroundTransparency = 1
+		fishMeta.Font = Enum.Font.GothamMedium
+		fishMeta.TextSize = 12
+		fishMeta.TextXAlignment = Enum.TextXAlignment.Left
+		fishMeta.TextColor3 = Color3.fromRGB(180, 196, 218)
+		fishMeta.Text = table.concat(metaParts, " • ")
+		fishMeta.Parent = infoCard
+
+		local storedLbl = Instance.new("TextLabel")
+		storedLbl.Position = UDim2.fromOffset(14, 54)
+		storedLbl.Size = UDim2.new(1, -28, 0, 18)
+		storedLbl.BackgroundTransparency = 1
+		storedLbl.Font = Enum.Font.GothamBold
+		storedLbl.TextSize = 12
+		storedLbl.TextXAlignment = Enum.TextXAlignment.Left
+		storedLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
+		storedLbl.Text = string.format("Stored: %d / %d Coins", slot.storedCoins, slot.maxStoredCoins)
+		storedLbl.Parent = infoCard
+
+		local btnRow = Instance.new("Frame")
+		btnRow.Position = UDim2.fromOffset(0, 96)
+		btnRow.Size = UDim2.new(1, 0, 0, 38)
+		btnRow.BackgroundTransparency = 1
+		btnRow.Parent = showcaseBody
+
+		local rowLayout = Instance.new("UIListLayout")
+		rowLayout.FillDirection = Enum.FillDirection.Horizontal
+		rowLayout.Padding = UDim.new(0, 8)
+		rowLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		rowLayout.Parent = btnRow
+
+		local claimBtn = Instance.new("TextButton")
+		claimBtn.Size = UDim2.fromOffset(124, 38)
+		claimBtn.BackgroundColor3 = if slot.storedCoins > 0
+			then Color3.fromRGB(38, 168, 114)
+			else Color3.fromRGB(45, 54, 68)
+		claimBtn.Font = Enum.Font.GothamBold
+		claimBtn.TextSize = 13
+		claimBtn.TextColor3 = Color3.new(1, 1, 1)
+		claimBtn.Text = string.format("Claim +%d", slot.storedCoins)
+		claimBtn.Active = slot.storedCoins > 0
+		claimBtn.Parent = btnRow
+		createCorner(claimBtn, UDim.new(0, 10))
+
+		claimBtn.MouseButton1Click:Connect(function()
+			if slot.storedCoins > 0 then
+				remotes.ClaimShowcaseCoins:FireServer({ slotIndex = slotIdx })
+				showToast(string.format("+%d Coins claimed", slot.storedCoins), Color3.fromRGB(32, 92, 68))
+			end
+		end)
+
+		local swapBtn = Instance.new("TextButton")
+		swapBtn.Size = UDim2.fromOffset(96, 38)
+		swapBtn.BackgroundColor3 = Color3.fromRGB(54, 98, 152)
+		swapBtn.Font = Enum.Font.GothamBold
+		swapBtn.TextSize = 13
+		swapBtn.TextColor3 = Color3.new(1, 1, 1)
+		swapBtn.Text = "Swap Fish"
+		swapBtn.Parent = btnRow
+		createCorner(swapBtn, UDim.new(0, 10))
+
+		swapBtn.MouseButton1Click:Connect(function()
+			showcasePickerMode = true
+			refreshShowcaseModal()
+		end)
+
+		local removeBtn = Instance.new("TextButton")
+		removeBtn.Size = UDim2.fromOffset(88, 38)
+		removeBtn.BackgroundColor3 = Color3.fromRGB(156, 62, 66)
+		removeBtn.Font = Enum.Font.GothamBold
+		removeBtn.TextSize = 13
+		removeBtn.TextColor3 = Color3.new(1, 1, 1)
+		removeBtn.Text = "Remove"
+		removeBtn.Parent = btnRow
+		createCorner(removeBtn, UDim.new(0, 10))
+
+		removeBtn.MouseButton1Click:Connect(function()
+			remotes.SetShowcaseSlot:FireServer({ slotIndex = slotIdx, fishUid = nil })
+			closeShowcaseModal()
+		end)
+
+		showcaseModal.Size = UDim2.fromOffset(356, 200)
+	else
+		showcaseTitleLabel.Text = string.format("Slot %d • Pick a Fish", slotIdx)
+		showcaseModal.Size = UDim2.fromOffset(356, 330)
+
+		local list = Instance.new("ScrollingFrame")
+		list.Size = UDim2.new(1, 0, 1, 0)
+		list.BackgroundTransparency = 1
+		list.BorderSizePixel = 0
+		list.ScrollBarThickness = 4
+		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		list.CanvasSize = UDim2.fromOffset(0, 0)
+		list.Parent = showcaseBody
+
+		local listLayout = Instance.new("UIListLayout")
+		listLayout.Padding = UDim.new(0, 6)
+		listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		listLayout.Parent = list
+
+		local sorted = table.clone(state.fish)
+		table.sort(sorted, function(a, b)
+			if a.value ~= b.value then
+				return a.value > b.value
+			end
+			return a.weight > b.weight
+		end)
+
+		if #sorted == 0 then
+			local empty = Instance.new("TextLabel")
+			empty.Size = UDim2.new(1, 0, 0, 60)
+			empty.BackgroundTransparency = 1
+			empty.Font = Enum.Font.GothamMedium
+			empty.TextSize = 13
+			empty.TextColor3 = Color3.fromRGB(165, 180, 200)
+			empty.Text = "Catch some fish first to place here!"
+			empty.Parent = list
+		else
+			local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
+			for i, fish in ipairs(sorted) do
+				local baseRate = EconomyConstants.ComputeCoinsPerMinute(fish.value)
+				local rate = math.max(10, math.floor(baseRate * yieldMult + 0.5))
+				local row = Instance.new("TextButton")
+				row.LayoutOrder = i
+				row.Size = UDim2.new(1, -6, 0, 42)
+				row.BackgroundColor3 = Color3.fromRGB(26, 34, 46)
+				row.BackgroundTransparency = 0.12
+				row.Text = ""
+				row.AutoButtonColor = true
+				row.Parent = list
+				createCorner(row, UDim.new(0, 10))
+				createPillStroke(row)
+
+				local nameLbl = Instance.new("TextLabel")
+				nameLbl.Position = UDim2.fromOffset(12, 4)
+				nameLbl.Size = UDim2.new(1, -110, 0, 18)
+				nameLbl.BackgroundTransparency = 1
+				nameLbl.Font = Enum.Font.GothamBold
+				nameLbl.TextSize = 13
+				nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+				nameLbl.TextColor3 = if fish.rarity == "Uncommon"
+					then Color3.fromRGB(130, 224, 255)
+					else Color3.fromRGB(238, 244, 252)
+				nameLbl.Text = getFishDisplayName(fish.fishId)
+				nameLbl.Parent = row
+
+				buildFishMetaRow(row, fish, 110)
+
+				local rateLbl = Instance.new("TextLabel")
+				rateLbl.AnchorPoint = Vector2.new(1, 0.5)
+				rateLbl.Position = UDim2.new(1, -12, 0.5, 0)
+				rateLbl.Size = UDim2.fromOffset(88, 22)
+				rateLbl.BackgroundTransparency = 1
+				rateLbl.Font = Enum.Font.GothamBold
+				rateLbl.TextSize = 12
+				rateLbl.TextXAlignment = Enum.TextXAlignment.Right
+				rateLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
+				rateLbl.Text = string.format("+%d/min", rate)
+				rateLbl.Parent = row
+
+				row.MouseButton1Click:Connect(function()
+					remotes.SetShowcaseSlot:FireServer({ slotIndex = slotIdx, fishUid = fish.uid })
+					closeShowcaseModal()
+				end)
+			end
+		end
+	end
+end
+
+local function buildGui()
+	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	local existing = playerGui:FindFirstChild("EconomyHUD")
+	if existing then
+		existing:Destroy()
+	end
+
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "EconomyHUD"
+	screenGui.ResetOnSpawn = false
+	screenGui.IgnoreGuiInset = false
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screenGui.Parent = playerGui
+
+	-- Top-Right Coin & Bag Pill
+	local coinPill = Instance.new("Frame")
+	coinPill.Name = "CoinPill"
+	coinPill.AnchorPoint = Vector2.new(1, 0)
+	coinPill.Position = UDim2.new(1, -18, 0, 16)
+	coinPill.Size = UDim2.fromOffset(172, 36)
+	coinPill.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
+	coinPill.BackgroundTransparency = 0.18
+	coinPill.Parent = screenGui
+	createCorner(coinPill, UDim.new(1, 0))
+	createPillStroke(coinPill)
+
+	local goldDot = Instance.new("Frame")
+	goldDot.AnchorPoint = Vector2.new(0, 0.5)
+	goldDot.Position = UDim2.new(0, 12, 0.5, 0)
+	goldDot.Size = UDim2.fromOffset(10, 10)
+	goldDot.BackgroundColor3 = Color3.fromRGB(255, 208, 72)
+	goldDot.BorderSizePixel = 0
+	goldDot.Parent = coinPill
+	createCorner(goldDot, UDim.new(1, 0))
+
+	coinTextLabel = Instance.new("TextLabel")
+	coinTextLabel.AnchorPoint = Vector2.new(0, 0.5)
+	coinTextLabel.Position = UDim2.new(0, 28, 0.5, 0)
+	coinTextLabel.Size = UDim2.fromOffset(74, 22)
+	coinTextLabel.BackgroundTransparency = 1
+	coinTextLabel.Font = Enum.Font.GothamBold
+	coinTextLabel.TextSize = 14
+	coinTextLabel.TextXAlignment = Enum.TextXAlignment.Left
+	coinTextLabel.TextColor3 = Color3.fromRGB(255, 232, 150)
+	coinTextLabel.Text = "0"
+	coinTextLabel.Parent = coinPill
+
+	local divider = Instance.new("Frame")
+	divider.AnchorPoint = Vector2.new(0, 0.5)
+	divider.Position = UDim2.new(0, 105, 0.5, 0)
+	divider.Size = UDim2.fromOffset(1, 18)
+	divider.BackgroundColor3 = Color3.fromRGB(130, 160, 195)
+	divider.BackgroundTransparency = 0.65
+	divider.BorderSizePixel = 0
+	divider.Parent = coinPill
+
+	bagTextLabel = Instance.new("TextLabel")
+	bagTextLabel.AnchorPoint = Vector2.new(1, 0.5)
+	bagTextLabel.Position = UDim2.new(1, -12, 0.5, 0)
+	bagTextLabel.Size = UDim2.fromOffset(56, 22)
+	bagTextLabel.BackgroundTransparency = 1
+	bagTextLabel.Font = Enum.Font.GothamMedium
+	bagTextLabel.TextSize = 12
+	bagTextLabel.TextXAlignment = Enum.TextXAlignment.Right
+	bagTextLabel.TextColor3 = Color3.fromRGB(205, 220, 240)
+	bagTextLabel.Text = "0/100"
+	bagTextLabel.Parent = coinPill
+
+	-- Top-Center Toast
+	toastFrame = Instance.new("Frame")
+	toastFrame.Name = "EconomyToast"
+	toastFrame.AnchorPoint = Vector2.new(0.5, 0)
+	toastFrame.Position = UDim2.new(0.5, 0, 0, 16)
+	toastFrame.Size = UDim2.fromOffset(0, 32)
+	toastFrame.AutomaticSize = Enum.AutomaticSize.X
+	toastFrame.BackgroundColor3 = Color3.fromRGB(32, 92, 68)
+	toastFrame.BackgroundTransparency = 0.1
+	toastFrame.Visible = false
+	toastFrame.Parent = screenGui
+	createCorner(toastFrame, UDim.new(1, 0))
+	createPillStroke(toastFrame, Color3.new(1, 1, 1), 0.78)
+
+	local tPad = Instance.new("UIPadding")
+	tPad.PaddingLeft = UDim.new(0, 16)
+	tPad.PaddingRight = UDim.new(0, 16)
+	tPad.Parent = toastFrame
+
+	toastLabel = Instance.new("TextLabel")
+	toastLabel.Size = UDim2.fromOffset(0, 32)
+	toastLabel.AutomaticSize = Enum.AutomaticSize.X
+	toastLabel.BackgroundTransparency = 1
+	toastLabel.Font = Enum.Font.GothamBold
+	toastLabel.TextSize = 13
+	toastLabel.TextColor3 = Color3.fromRGB(245, 250, 255)
+	toastLabel.Text = ""
+	toastLabel.Parent = toastFrame
+
+	-- Tabbed Fish Market / Nets Modal
+	marketModal = Instance.new("Frame")
+	marketModal.Name = "MarketModal"
+	marketModal.AnchorPoint = Vector2.new(0.5, 0.5)
+	marketModal.Position = UDim2.fromScale(0.5, 0.5)
+	marketModal.Size = UDim2.fromOffset(436, 396)
+	marketModal.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
+	marketModal.BackgroundTransparency = 0.08
+	marketModal.Visible = false
+	marketModal.Parent = screenGui
+	createCorner(marketModal, UDim.new(0, 16))
+	createPillStroke(marketModal)
+
+	marketTitleLabel = Instance.new("TextLabel")
+	marketTitleLabel.Position = UDim2.fromOffset(18, 14)
+	marketTitleLabel.Size = UDim2.fromOffset(142, 24)
+	marketTitleLabel.BackgroundTransparency = 1
+	marketTitleLabel.Font = Enum.Font.GothamBold
+	marketTitleLabel.TextSize = 15
+	marketTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	marketTitleLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	marketTitleLabel.TextColor3 = Color3.fromRGB(242, 247, 255)
+	marketTitleLabel.Text = "Fishmonger"
+	marketTitleLabel.Parent = marketModal
+
+	marketTabsFrame = Instance.new("Frame")
+	marketTabsFrame.AnchorPoint = Vector2.new(0.5, 0)
+	marketTabsFrame.Position = UDim2.new(0.5, 28, 0, 12)
+	marketTabsFrame.Size = UDim2.fromOffset(196, 28)
+	marketTabsFrame.BackgroundTransparency = 1
+	marketTabsFrame.Parent = marketModal
+
+	local tabsLayout = Instance.new("UIListLayout")
+	tabsLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabsLayout.Padding = UDim.new(0, 5)
+	tabsLayout.Parent = marketTabsFrame
+
+	sellTabButton = Instance.new("TextButton")
+	sellTabButton.Name = "SellTab"
+	sellTabButton.LayoutOrder = 1
+	sellTabButton.Size = UDim2.fromOffset(54, 28)
+	sellTabButton.BackgroundColor3 = Color3.fromRGB(46, 114, 168)
+	sellTabButton.Font = Enum.Font.GothamBold
+	sellTabButton.TextSize = 12
+	sellTabButton.TextColor3 = Color3.new(1, 1, 1)
+	sellTabButton.Text = "Sell"
+	sellTabButton.Parent = marketTabsFrame
+	createCorner(sellTabButton, UDim.new(1, 0))
+
+	netsTabButton = Instance.new("TextButton")
+	netsTabButton.Name = "NetsTab"
+	netsTabButton.LayoutOrder = 2
+	netsTabButton.Size = UDim2.fromOffset(56, 28)
+	netsTabButton.BackgroundColor3 = Color3.fromRGB(32, 42, 56)
+	netsTabButton.Font = Enum.Font.GothamBold
+	netsTabButton.TextSize = 12
+	netsTabButton.TextColor3 = Color3.new(1, 1, 1)
+	netsTabButton.Text = "Nets"
+	netsTabButton.Parent = marketTabsFrame
+	createCorner(netsTabButton, UDim.new(1, 0))
+
+	upgradesTabButton = Instance.new("TextButton")
+	upgradesTabButton.Name = "UpgradesTab"
+	upgradesTabButton.LayoutOrder = 3
+	upgradesTabButton.Size = UDim2.fromOffset(76, 28)
+	upgradesTabButton.BackgroundColor3 = Color3.fromRGB(32, 42, 56)
+	upgradesTabButton.Font = Enum.Font.GothamBold
+	upgradesTabButton.TextSize = 12
+	upgradesTabButton.TextColor3 = Color3.new(1, 1, 1)
+	upgradesTabButton.Text = "Upgrades"
+	upgradesTabButton.Parent = marketTabsFrame
+	createCorner(upgradesTabButton, UDim.new(1, 0))
+
+	sellTabButton.MouseButton1Click:Connect(function()
+		activeMarketTab = "Sell"
+		refreshMarketModal()
+	end)
+	netsTabButton.MouseButton1Click:Connect(function()
+		activeMarketTab = "Nets"
+		refreshMarketModal()
+	end)
+	upgradesTabButton.MouseButton1Click:Connect(function()
+		activeMarketTab = "Upgrades"
+		refreshMarketModal()
+	end)
+
+	local closeMarketBtn = Instance.new("TextButton")
+	closeMarketBtn.AnchorPoint = Vector2.new(1, 0)
+	closeMarketBtn.Position = UDim2.new(1, -14, 0, 12)
+	closeMarketBtn.Size = UDim2.fromOffset(28, 28)
+	closeMarketBtn.BackgroundColor3 = Color3.fromRGB(38, 48, 62)
+	closeMarketBtn.Font = Enum.Font.GothamBold
+	closeMarketBtn.TextSize = 14
+	closeMarketBtn.TextColor3 = Color3.fromRGB(220, 230, 242)
+	closeMarketBtn.Text = "×"
+	closeMarketBtn.Parent = marketModal
+	createCorner(closeMarketBtn, UDim.new(1, 0))
+	closeMarketBtn.MouseButton1Click:Connect(closeMarketModal)
+
+	-- Sell Tab Content
+	sellTabContent = Instance.new("Frame")
+	sellTabContent.Position = UDim2.fromOffset(0, 48)
+	sellTabContent.Size = UDim2.new(1, 0, 1, -48)
+	sellTabContent.BackgroundTransparency = 1
+	sellTabContent.Parent = marketModal
+
+	sellBagLabel = Instance.new("TextLabel")
+	sellBagLabel.Position = UDim2.fromOffset(18, 0)
+	sellBagLabel.Size = UDim2.new(1, -36, 0, 18)
+	sellBagLabel.BackgroundTransparency = 1
+	sellBagLabel.Font = Enum.Font.GothamMedium
+	sellBagLabel.TextSize = 12
+	sellBagLabel.TextXAlignment = Enum.TextXAlignment.Left
+	sellBagLabel.TextColor3 = Color3.fromRGB(255, 220, 110)
+	sellBagLabel.Text = "0/100 • 0 C"
+	sellBagLabel.Parent = sellTabContent
+
+	sellListFrame = Instance.new("ScrollingFrame")
+	sellListFrame.Position = UDim2.fromOffset(16, 24)
+	sellListFrame.Size = UDim2.new(1, -32, 1, -88)
+	sellListFrame.BackgroundTransparency = 1
+	sellListFrame.BorderSizePixel = 0
+	sellListFrame.ScrollBarThickness = 4
+	sellListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sellListFrame.CanvasSize = UDim2.fromOffset(0, 0)
+	sellListFrame.Parent = sellTabContent
+
+	local sellListLayout = Instance.new("UIListLayout")
+	sellListLayout.Padding = UDim.new(0, 6)
+	sellListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	sellListLayout.Parent = sellListFrame
+
+	sellEmptyLabel = Instance.new("TextLabel")
+	sellEmptyLabel.Size = UDim2.new(1, 0, 0, 80)
+	sellEmptyLabel.BackgroundTransparency = 1
+	sellEmptyLabel.Font = Enum.Font.GothamMedium
+	sellEmptyLabel.TextSize = 13
+	sellEmptyLabel.TextColor3 = Color3.fromRGB(160, 175, 195)
+	sellEmptyLabel.Text = "Your fish bag is empty."
+	sellEmptyLabel.Visible = false
+	sellEmptyLabel.Parent = sellListFrame
+
+	sellSelectedBtn = Instance.new("TextButton")
+	sellSelectedBtn.AnchorPoint = Vector2.new(0, 1)
+	sellSelectedBtn.Position = UDim2.new(0, 16, 1, -14)
+	sellSelectedBtn.Size = UDim2.fromOffset(192, 38)
+	sellSelectedBtn.BackgroundColor3 = Color3.fromRGB(45, 54, 68)
+	sellSelectedBtn.Font = Enum.Font.GothamBold
+	sellSelectedBtn.TextSize = 12
+	sellSelectedBtn.TextColor3 = Color3.new(1, 1, 1)
+	sellSelectedBtn.Text = "Sell Selected (0)"
+	sellSelectedBtn.Parent = sellTabContent
+	createCorner(sellSelectedBtn, UDim.new(0, 10))
+
+	sellSelectedBtn.MouseButton1Click:Connect(function()
+		local uids = {}
+		for uid in pairs(selectedUids) do
+			table.insert(uids, uid)
+		end
+		if #uids > 0 then
+			remotes.SellFish:FireServer({ mode = "Selected", fishUids = uids })
+			table.clear(selectedUids)
+		end
+	end)
+
+	sellAllBtn = Instance.new("TextButton")
+	sellAllBtn.AnchorPoint = Vector2.new(1, 1)
+	sellAllBtn.Position = UDim2.new(1, -16, 1, -14)
+	sellAllBtn.Size = UDim2.fromOffset(164, 38)
+	sellAllBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
+	sellAllBtn.Font = Enum.Font.GothamBold
+	sellAllBtn.TextSize = 12
+	sellAllBtn.TextColor3 = Color3.new(1, 1, 1)
+	sellAllBtn.Text = "Sell All"
+	sellAllBtn.Parent = sellTabContent
+	createCorner(sellAllBtn, UDim.new(0, 10))
+
+	sellAllBtn.MouseButton1Click:Connect(function()
+		local state = EconomyStateStore.GetState()
+		if #state.fish > 0 then
+			remotes.SellFish:FireServer({ mode = "All" })
+			table.clear(selectedUids)
+		end
+	end)
+
+	-- Nets Tab Content
+	netsTabContent = Instance.new("Frame")
+	netsTabContent.Position = UDim2.fromOffset(16, 52)
+	netsTabContent.Size = UDim2.new(1, -32, 1, -68)
+	netsTabContent.BackgroundTransparency = 1
+	netsTabContent.Visible = false
+	netsTabContent.Parent = marketModal
+
+	netsListFrame = Instance.new("ScrollingFrame")
+	netsListFrame.Size = UDim2.fromScale(1, 1)
+	netsListFrame.BackgroundTransparency = 1
+	netsListFrame.BorderSizePixel = 0
+	netsListFrame.ScrollBarThickness = 4
+	netsListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	netsListFrame.CanvasSize = UDim2.fromOffset(0, 0)
+	netsListFrame.Parent = netsTabContent
+
+	local netsLayout = Instance.new("UIListLayout")
+	netsLayout.Padding = UDim.new(0, 8)
+	netsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	netsLayout.Parent = netsListFrame
+
+	-- Upgrades Tab Content
+	upgradesTabContent = Instance.new("Frame")
+	upgradesTabContent.Position = UDim2.fromOffset(16, 52)
+	upgradesTabContent.Size = UDim2.new(1, -32, 1, -68)
+	upgradesTabContent.BackgroundTransparency = 1
+	upgradesTabContent.Visible = false
+	upgradesTabContent.Parent = marketModal
+
+	upgradesListFrame = Instance.new("ScrollingFrame")
+	upgradesListFrame.Size = UDim2.fromScale(1, 1)
+	upgradesListFrame.BackgroundTransparency = 1
+	upgradesListFrame.BorderSizePixel = 0
+	upgradesListFrame.ScrollBarThickness = 4
+	upgradesListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	upgradesListFrame.CanvasSize = UDim2.fromOffset(0, 0)
+	upgradesListFrame.Parent = upgradesTabContent
+
+	local upgradesLayout = Instance.new("UIListLayout")
+	upgradesLayout.Padding = UDim.new(0, 8)
+	upgradesLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	upgradesLayout.Parent = upgradesListFrame
+
+	-- Showcase Modal
+	showcaseModal = Instance.new("Frame")
+	showcaseModal.Name = "ShowcaseModal"
+	showcaseModal.AnchorPoint = Vector2.new(0.5, 0.5)
+	showcaseModal.Position = UDim2.fromScale(0.5, 0.5)
+	showcaseModal.Size = UDim2.fromOffset(356, 330)
+	showcaseModal.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
+	showcaseModal.BackgroundTransparency = 0.08
+	showcaseModal.Visible = false
+	showcaseModal.Parent = screenGui
+	createCorner(showcaseModal, UDim.new(0, 16))
+	createPillStroke(showcaseModal)
+
+	showcaseTitleLabel = Instance.new("TextLabel")
+	showcaseTitleLabel.Position = UDim2.fromOffset(18, 14)
+	showcaseTitleLabel.Size = UDim2.new(1, -60, 0, 24)
+	showcaseTitleLabel.BackgroundTransparency = 1
+	showcaseTitleLabel.Font = Enum.Font.GothamBold
+	showcaseTitleLabel.TextSize = 15
+	showcaseTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+	showcaseTitleLabel.TextColor3 = Color3.fromRGB(242, 247, 255)
+	showcaseTitleLabel.Text = "Showcase Slot"
+	showcaseTitleLabel.Parent = showcaseModal
+
+	local closeShowBtn = Instance.new("TextButton")
+	closeShowBtn.AnchorPoint = Vector2.new(1, 0)
+	closeShowBtn.Position = UDim2.new(1, -14, 0, 12)
+	closeShowBtn.Size = UDim2.fromOffset(28, 28)
+	closeShowBtn.BackgroundColor3 = Color3.fromRGB(38, 48, 62)
+	closeShowBtn.Font = Enum.Font.GothamBold
+	closeShowBtn.TextSize = 14
+	closeShowBtn.TextColor3 = Color3.fromRGB(220, 230, 242)
+	closeShowBtn.Text = "×"
+	closeShowBtn.Parent = showcaseModal
+	createCorner(closeShowBtn, UDim.new(1, 0))
+	closeShowBtn.MouseButton1Click:Connect(closeShowcaseModal)
+
+	showcaseBody = Instance.new("Frame")
+	showcaseBody.Position = UDim2.fromOffset(16, 48)
+	showcaseBody.Size = UDim2.new(1, -32, 1, -64)
+	showcaseBody.BackgroundTransparency = 1
+	showcaseBody.Parent = showcaseModal
+end
+
+function EconomyUiController.OpenMarketModal(
+	anchorPos: Vector3,
+	initialTab: ("Sell" | "Nets" | "Upgrades")?,
+	title: string?,
+	singleTab: boolean?,
+	hideSellTab: boolean?
+)
+	closeShowcaseModal()
+	table.clear(selectedUids)
+	marketAnchorPos = anchorPos
+	marketTitleText = if title and #title > 0 then title else "Fishmonger"
+	marketSingleTab = singleTab == true
+	marketHideSellTab = hideSellTab == true
+	marketRemoteQuickSwitch = false
+	activeMarketTab = initialTab or (if marketHideSellTab then "Nets" else "Sell")
+	marketModal.Visible = true
+	refreshMarketModal()
+end
+
+function EconomyUiController.OpenSellModal(anchorPos: Vector3)
+	EconomyUiController.OpenMarketModal(anchorPos, "Sell", "Fishmonger", false, false)
+end
+
+function EconomyUiController.OpenNetQuickSwitcher()
+	if marketModal and marketModal.Visible and marketRemoteQuickSwitch then
+		closeMarketModal()
+		return
+	end
+	closeShowcaseModal()
+	marketAnchorPos = nil
+	marketSingleTab = false
+	marketHideSellTab = false
+	marketRemoteQuickSwitch = true
+	activeMarketTab = "Nets"
+	marketModal.Visible = true
+	refreshMarketModal()
+end
+
+function EconomyUiController.OpenShowcaseSlot(slotIndex: number, slotPos: Vector3)
+	closeMarketModal()
+	activeShowcaseSlot = slotIndex
+	showcaseSlotPos = slotPos
+	showcasePickerMode = false
+	showcaseModal.Visible = true
+	refreshShowcaseModal()
+end
+
+function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
+	remotes = economyRemotes
+	buildGui()
+
+	EconomyStateStore.Subscribe(function(state)
+		refreshCoinPill(state)
+		refreshMarketModal()
+		refreshShowcaseModal()
+	end)
+
+	EconomyStateStore.OnSellCompleted(function(receipt)
+		showToast(
+			string.format("Sold %d fish • +%s Coins", receipt.soldCount, formatNumber(receipt.coinsEarned)),
+			Color3.fromRGB(32, 92, 68)
+		)
+	end)
+
+	EconomyStateStore.OnNetShopResult(function(res)
+		local netSpec = NetConfig.Get(res.netId)
+		local netName = if netSpec then netSpec.DisplayName else res.netId
+		if res.ok then
+			if res.action == "Buy" then
+				showToast(string.format("Unlocked & Equipped %s!", netName), Color3.fromRGB(32, 92, 68))
+			else
+				showToast(string.format("Equipped %s", netName), Color3.fromRGB(40, 96, 142))
+			end
+		elseif res.errorCode then
+			local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode
+			showToast(msg, Color3.fromRGB(132, 46, 52))
+		end
+	end)
+
+	EconomyStateStore.OnUpgradeActionResult(function(res)
+		if res.category == "Net" then
+			local netSpec = if res.targetId then NetConfig.Get(res.targetId) else nil
+			local statSpec = UpgradesConfig.GetNetStat(res.upgradeId)
+			local name = if statSpec then statSpec.DisplayName else res.upgradeId
+			if res.ok then
+				local label = if netSpec then string.format("%s %s", netSpec.DisplayName, name) else name
+				showToast(string.format("Upgraded %s to Lv. %d!", label, res.level), Color3.fromRGB(32, 92, 68))
+			elseif res.errorCode then
+				local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode
+				showToast(msg, Color3.fromRGB(132, 46, 52))
+			end
+			refreshMarketModal()
+		elseif res.category == "Showcase" then
+			if res.ok then
+				showToast(string.format("Upgraded Showcase Pools to Lv. %d!", res.level), Color3.fromRGB(32, 92, 68))
+			elseif res.errorCode then
+				local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode
+				showToast(msg, Color3.fromRGB(132, 46, 52))
+			end
+			refreshMarketModal()
+		end
+	end)
+
+	EconomyStateStore.OnBaitActionResult(function(res)
+		local bSpec = if res.baitId then BaitConfig.Get(res.baitId) else nil
+		local bName = if bSpec then bSpec.DisplayName else "Bait"
+		if res.ok then
+			if res.action == "Buy" then
+				showToast(
+					string.format("Bought %s! (%d charges)", bName, res.charges or 0),
+					Color3.fromRGB(32, 92, 68)
+				)
+			elseif res.action == "Equip" then
+				showToast(string.format("Equipped %s", bName), Color3.fromRGB(40, 96, 142))
+			elseif res.action == "Unequip" then
+				showToast("Bait unequipped", Color3.fromRGB(46, 58, 76))
+			end
+		elseif res.errorCode then
+			local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode
+			showToast(msg, Color3.fromRGB(132, 46, 52))
+		end
+		refreshMarketModal()
+	end)
+
+	EconomyStateStore.OnEnchantActionResult(function(res)
+		if res.ok then
+			if res.action == "UnlockSlot" then
+				showToast(
+					string.format("Unlocked Enchant Slot %d!", res.unlockedSlots or res.slotIndex or 1),
+					Color3.fromRGB(32, 92, 68)
+				)
+			elseif res.action == "Roll" then
+				local eSpec = if res.enchantId then EnchantsConfig.Get(res.enchantId) else nil
+				local eName = if eSpec then eSpec.DisplayName else (res.enchantId or "Enchant")
+				showToast(
+					string.format("Slot %d Enchant: %s!", res.slotIndex or 1, eName),
+					Color3.fromRGB(40, 96, 142)
+				)
+			end
+		elseif res.errorCode then
+			local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode
+			showToast(msg, Color3.fromRGB(132, 46, 52))
+		end
+		refreshMarketModal()
+	end)
+
+	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+		if gameProcessed then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.Escape then
+			closeMarketModal()
+			closeShowcaseModal()
+		end
+	end)
+
+	RunService.RenderStepped:Connect(function()
+		local now = os.clock()
+		if toastFrame and toastFrame.Visible and now >= toastExpiry then
+			toastFrame.Visible = false
+		end
+
+		local char = localPlayer.Character
+		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		if hrp and hrp:IsA("BasePart") then
+			if marketModal and marketModal.Visible and not marketRemoteQuickSwitch and marketAnchorPos then
+				if (hrp.Position - marketAnchorPos).Magnitude > EconomyConstants.SHOP_PROXIMITY_STUDS then
+					closeMarketModal()
+				end
+			end
+			if showcaseModal and showcaseModal.Visible and showcaseSlotPos then
+				if (hrp.Position - showcaseSlotPos).Magnitude > EconomyConstants.SHOWCASE_PROXIMITY_STUDS + 2 then
+					closeShowcaseModal()
+				end
+			end
+		end
+	end)
+end
+
+return EconomyUiController

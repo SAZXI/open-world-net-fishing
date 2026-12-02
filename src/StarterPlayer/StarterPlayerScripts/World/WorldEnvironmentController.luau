@@ -1,0 +1,817 @@
+--!strict
+--[[
+	Client World Environment visual controller:
+	- Smoothly advances Lighting.ClockTime from server anchor (zero 60Hz remote spam).
+	- Interpolates Brightness, Ambient, OutdoorAmbient, and Atmosphere by TimePhase + Weather.
+	- Scales SunnyIsland & LanternHarbor PointLights (plus Fish Book milestone Lantern relighting VFX).
+	- Applies subtle Tide color/transparency tint to Water parts without changing Y = 0.
+	- Renders camera-tracked LightRain / Breezy ParticleEmitters.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
+local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+
+local EconomyStateStore = require(
+	script.Parent.Parent:WaitForChild("Economy"):WaitForChild("EconomyStateStore")
+)
+
+type ListenerFn = (WorldEnvironmentConfig.WorldStatePayload) -> ()
+
+type TrackedLight = {
+	light: PointLight,
+	baseBrightness: number,
+	baseRange: number,
+	baseColor: Color3,
+	isBeacon: boolean,
+	isSunnyMainDock: boolean,
+	shimmerEmitter: ParticleEmitter?,
+}
+
+type TrackedWater = {
+	part: BasePart,
+	baseColor: Color3,
+	baseTransparency: number,
+}
+
+local SUNNY_WARMTH_CENTER_X = 0
+local SUNNY_WARMTH_CENTER_Z = -25
+local SUNNY_WARMTH_RADIUS = 240
+local SUNNY_WARM_COLOR = Color3.fromRGB(132, 98, 66)
+local SUNNY_ATMO_WARM_COLOR = Color3.fromRGB(244, 196, 134)
+local SUNNY_DOCK_GOLD = Color3.fromRGB(255, 214, 118)
+local HORIZON_BASE_DIR = Vector3.new(-0.18, -0.015, -1).Unit
+
+local WorldEnvironmentController = {}
+
+local localPlayer = Players.LocalPlayer
+
+local currentState: WorldEnvironmentConfig.WorldStatePayload = {
+	serverTime = workspace:GetServerTimeNow(),
+	clockTime = WorldEnvironmentConfig.DEFAULT_START_CLOCK_TIME,
+	dayLengthSeconds = WorldEnvironmentConfig.DAY_LENGTH_SECONDS,
+	timePhase = WorldEnvironmentConfig.GetTimePhase(WorldEnvironmentConfig.DEFAULT_START_CLOCK_TIME),
+	tide = WorldEnvironmentConfig.GetTideFromPhase(WorldEnvironmentConfig.DEFAULT_START_TIDE_PHASE),
+	tidePhase = WorldEnvironmentConfig.DEFAULT_START_TIDE_PHASE,
+	weather = "Clear",
+	weatherEndsAt = workspace:GetServerTimeNow() + WorldEnvironmentConfig.WEATHER_MAX_SECONDS,
+}
+
+local listeners: { [number]: ListenerFn } = {}
+local nextListenerId = 0
+
+local trackedLights: { [PointLight]: TrackedLight } = {}
+local trackedWaters: { [BasePart]: TrackedWater } = {}
+local connections: { RBXScriptConnection } = {}
+
+local atmosphere: Atmosphere? = nil
+local vfxPart: Part? = nil
+local rainEmitter: ParticleEmitter? = nil
+local breezeEmitter: ParticleEmitter? = nil
+local initialized = false
+
+-- Lantern milestone relighting state (driven by FishBook claimedMilestones)
+local unlockedSunnyLantern = false
+local unlockedHarborBeacon = false
+local unlockedHorizonBeam = false
+local initializedMilestones = false
+local sunnyFlareUntil = 0
+local harborFlareUntil = 0
+local horizonFlareUntil = 0
+
+local lanternVfxFolder: Folder? = nil
+local beaconCorePart: BasePart? = nil
+local beaconFlareEmitter: ParticleEmitter? = nil
+local sweepPivotPart: Part? = nil
+local sweepBeam: Beam? = nil
+local sweepSpotLight: SpotLight? = nil
+local horizonPivotPart: Part? = nil
+local horizonBeam: Beam? = nil
+
+local function isFinite(n: any): boolean
+	return typeof(n) == "number" and n == n and math.abs(n) ~= math.huge
+end
+
+local function notifyListeners()
+	local snapshot = table.clone(currentState)
+	for _, fn in pairs(listeners) do
+		task.spawn(fn, snapshot)
+	end
+end
+
+local function applyClaimedMilestones(claimed: { [string]: boolean }?)
+	local nextSunny = claimed ~= nil and claimed.SunnyIsland == true
+	local nextHarbor = claimed ~= nil and claimed.LanternHarbor == true
+	local nextHorizon = claimed ~= nil and claimed.AllStarter == true
+
+	if initializedMilestones then
+		local nowClock = os.clock()
+		if nextSunny and not unlockedSunnyLantern then
+			sunnyFlareUntil = nowClock + 3.0
+		end
+		if nextHarbor and not unlockedHarborBeacon then
+			harborFlareUntil = nowClock + 3.0
+		end
+		if nextHorizon and not unlockedHorizonBeam then
+			horizonFlareUntil = nowClock + 3.0
+		end
+	end
+
+	unlockedSunnyLantern = nextSunny
+	unlockedHarborBeacon = nextHarbor
+	unlockedHorizonBeam = nextHorizon
+	initializedMilestones = true
+end
+
+local function ensureSunnyDockShimmer(parentPart: Instance): ParticleEmitter?
+	if not parentPart:IsA("BasePart") then
+		return nil
+	end
+	local existing = parentPart:FindFirstChild("SunnyLanternShimmer")
+	if existing and existing:IsA("ParticleEmitter") then
+		return existing
+	end
+
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = "SunnyLanternShimmer"
+	emitter.Enabled = false
+	emitter.Rate = 4
+	emitter.Lifetime = NumberRange.new(1.2, 2.0)
+	emitter.Speed = NumberRange.new(1.2, 2.8)
+	emitter.EmissionDirection = Enum.NormalId.Top
+	emitter.SpreadAngle = Vector2.new(35, 35)
+	emitter.Acceleration = Vector3.new(0, 0.8, 0)
+	emitter.LightEmission = 0.8
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.22),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 224, 128))
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.25),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Parent = parentPart
+	return emitter
+end
+
+local function ensureBeaconFlareEmitter(corePart: BasePart): ParticleEmitter
+	if beaconFlareEmitter and beaconFlareEmitter.Parent == corePart then
+		return beaconFlareEmitter
+	end
+	local existing = corePart:FindFirstChild("LighthouseBeaconFlare")
+	if existing and existing:IsA("ParticleEmitter") then
+		beaconFlareEmitter = existing
+		return existing
+	end
+
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = "LighthouseBeaconFlare"
+	emitter.Enabled = false
+	emitter.Rate = 12
+	emitter.Lifetime = NumberRange.new(1.0, 1.8)
+	emitter.Speed = NumberRange.new(4, 9)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.LightEmission = 1
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.6),
+		NumberSequenceKeypoint.new(0.6, 0.35),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.Color = ColorSequence.new(Color3.fromRGB(255, 224, 130))
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.15),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	emitter.Parent = corePart
+	beaconFlareEmitter = emitter
+	return emitter
+end
+
+local function ensureLanternVfxFolder(): Folder
+	if lanternVfxFolder and lanternVfxFolder.Parent then
+		return lanternVfxFolder
+	end
+	local existing = workspace:FindFirstChild("ClientLanternVFX")
+	if existing and existing:IsA("Folder") then
+		lanternVfxFolder = existing
+		return existing
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "ClientLanternVFX"
+	folder.Parent = workspace
+	lanternVfxFolder = folder
+	return folder
+end
+
+local function createBeamPivotPart(name: string, parent: Instance): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Transparency = 1
+	part.Size = Vector3.new(1, 1, 1)
+	part.Parent = parent
+	return part
+end
+
+local function ensureLighthouseBeams(beaconPos: Vector3)
+	local folder = ensureLanternVfxFolder()
+
+	if not sweepPivotPart or not sweepPivotPart.Parent then
+		local existingPivot = folder:FindFirstChild("HarborLighthouseSweepPivot")
+		if existingPivot and existingPivot:IsA("Part") then
+			sweepPivotPart = existingPivot
+			sweepBeam = existingPivot:FindFirstChild("LighthouseSweepBeam") :: Beam?
+			sweepSpotLight = existingPivot:FindFirstChild("LighthouseSweepSpotLight") :: SpotLight?
+		else
+			local pivot = createBeamPivotPart("HarborLighthouseSweepPivot", folder)
+			pivot.CFrame = CFrame.new(beaconPos)
+
+			local originAtt = Instance.new("Attachment")
+			originAtt.Name = "OriginAttachment"
+			originAtt.Position = Vector3.zero
+			originAtt.Parent = pivot
+
+			local tipAtt = Instance.new("Attachment")
+			tipAtt.Name = "TipAttachment"
+			tipAtt.Position = Vector3.new(0, -24, -280)
+			tipAtt.Parent = pivot
+
+			local beam = Instance.new("Beam")
+			beam.Name = "LighthouseSweepBeam"
+			beam.Attachment0 = originAtt
+			beam.Attachment1 = tipAtt
+			beam.FaceCamera = true
+			beam.LightEmission = 1
+			beam.LightInfluence = 0
+			beam.Width0 = 7
+			beam.Width1 = 44
+			beam.Segments = 1
+			beam.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 224, 135)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 200, 105)),
+			})
+			beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.45),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			beam.Enabled = false
+			beam.Parent = pivot
+
+			local spot = Instance.new("SpotLight")
+			spot.Name = "LighthouseSweepSpotLight"
+			spot.Face = Enum.NormalId.Front
+			spot.Angle = 44
+			spot.Range = 60
+			spot.Brightness = 2.6
+			spot.Color = Color3.fromRGB(255, 218, 128)
+			spot.Enabled = false
+			spot.Parent = pivot
+
+			sweepPivotPart = pivot
+			sweepBeam = beam
+			sweepSpotLight = spot
+		end
+	end
+
+	if not horizonPivotPart or not horizonPivotPart.Parent then
+		local existingHorizon = folder:FindFirstChild("HarborLighthouseHorizonPivot")
+		if existingHorizon and existingHorizon:IsA("Part") then
+			horizonPivotPart = existingHorizon
+			horizonBeam = existingHorizon:FindFirstChild("HarborLighthouseHorizonBeam") :: Beam?
+		else
+			local pivot = createBeamPivotPart("HarborLighthouseHorizonPivot", folder)
+			pivot.CFrame = CFrame.lookAt(beaconPos, beaconPos + HORIZON_BASE_DIR)
+
+			local originAtt = Instance.new("Attachment")
+			originAtt.Name = "OriginAttachment"
+			originAtt.Position = Vector3.zero
+			originAtt.Parent = pivot
+
+			local tipAtt = Instance.new("Attachment")
+			tipAtt.Name = "TipAttachment"
+			tipAtt.Position = Vector3.new(0, -10, -900)
+			tipAtt.Parent = pivot
+
+			local beam = Instance.new("Beam")
+			beam.Name = "HarborLighthouseHorizonBeam"
+			beam.Attachment0 = originAtt
+			beam.Attachment1 = tipAtt
+			beam.FaceCamera = true
+			beam.LightEmission = 1
+			beam.LightInfluence = 0
+			beam.Width0 = 9
+			beam.Width1 = 105
+			beam.Segments = 1
+			beam.Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 228, 145)),
+				ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 218, 160)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 232, 255)),
+			})
+			beam.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.50),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			beam.Enabled = false
+			beam.Parent = pivot
+
+			horizonPivotPart = pivot
+			horizonBeam = beam
+		end
+	end
+end
+
+local function registerLight(inst: Instance)
+	if not inst:IsA("PointLight") or trackedLights[inst] then
+		return
+	end
+
+	local existingAttr = inst:GetAttribute("BaseBrightness")
+	local baseBrightness = if isFinite(existingAttr) then existingAttr :: number else inst.Brightness
+	if existingAttr == nil then
+		inst:SetAttribute("BaseBrightness", baseBrightness)
+	end
+
+	local existingRangeAttr = inst:GetAttribute("BaseRange")
+	local baseRange = if isFinite(existingRangeAttr) then existingRangeAttr :: number else inst.Range
+	if existingRangeAttr == nil then
+		inst:SetAttribute("BaseRange", baseRange)
+	end
+
+	local existingColorAttr = inst:GetAttribute("BaseLightColor")
+	local baseColor = if typeof(existingColorAttr) == "Color3" then existingColorAttr else inst.Color
+	if existingColorAttr == nil then
+		inst:SetAttribute("BaseLightColor", baseColor)
+	end
+
+	local parent = inst.Parent
+	local parentName = if parent then parent.Name else ""
+	local isBeacon = parentName == "BeaconCore" or inst:FindFirstAncestor("HarborLighthouse") ~= nil
+	local isSunnyMainDock = inst:FindFirstAncestor("MainDock") ~= nil and inst:FindFirstAncestor("SunnyIsland") ~= nil
+
+	local shimmerEmitter: ParticleEmitter? = nil
+	if isSunnyMainDock and parent then
+		shimmerEmitter = ensureSunnyDockShimmer(parent)
+	end
+
+	if isBeacon and parent and parent:IsA("BasePart") and (parentName == "BeaconCore" or beaconCorePart == nil) then
+		beaconCorePart = parent
+		ensureBeaconFlareEmitter(parent)
+		ensureLighthouseBeams(parent.Position)
+	end
+
+	trackedLights[inst] = {
+		light = inst,
+		baseBrightness = baseBrightness,
+		baseRange = baseRange,
+		baseColor = baseColor,
+		isBeacon = isBeacon,
+		isSunnyMainDock = isSunnyMainDock,
+		shimmerEmitter = shimmerEmitter,
+	}
+end
+
+local function scanWorldLightsInFolder(folderName: string)
+	local folder = workspace:FindFirstChild(folderName)
+	if not folder then
+		return
+	end
+	for _, desc in ipairs(folder:GetDescendants()) do
+		if desc:IsA("PointLight") then
+			registerLight(desc)
+		end
+	end
+	table.insert(
+		connections,
+		folder.DescendantAdded:Connect(function(desc: Instance)
+			if desc:IsA("PointLight") then
+				registerLight(desc)
+			end
+		end)
+	)
+end
+
+local function registerWater(inst: Instance)
+	if not inst:IsA("BasePart") or trackedWaters[inst] then
+		return
+	end
+
+	local baseColorAttr = inst:GetAttribute("BaseWaterColor")
+	local baseColor = if typeof(baseColorAttr) == "Color3" then baseColorAttr else inst.Color
+	if baseColorAttr == nil then
+		inst:SetAttribute("BaseWaterColor", baseColor)
+	end
+
+	local baseTransAttr = inst:GetAttribute("BaseWaterTransparency")
+	local baseTransparency = if isFinite(baseTransAttr) then baseTransAttr :: number else inst.Transparency
+	if baseTransAttr == nil then
+		inst:SetAttribute("BaseWaterTransparency", baseTransparency)
+	end
+
+	trackedWaters[inst] = {
+		part = inst,
+		baseColor = baseColor,
+		baseTransparency = baseTransparency,
+	}
+end
+
+local function unregisterWater(inst: Instance)
+	if inst:IsA("BasePart") then
+		trackedWaters[inst] = nil
+	end
+end
+
+local function ensureAtmosphere(): Atmosphere
+	if atmosphere and atmosphere.Parent == Lighting then
+		return atmosphere
+	end
+	local existing = Lighting:FindFirstChildOfClass("Atmosphere")
+	if existing then
+		atmosphere = existing
+		return existing
+	end
+	local created = Instance.new("Atmosphere")
+	created.Parent = Lighting
+	atmosphere = created
+	return created
+end
+
+local function attachVfxToCamera()
+	if not vfxPart then
+		return
+	end
+	local cam = workspace.CurrentCamera
+	if cam and vfxPart.Parent ~= cam then
+		vfxPart.Parent = cam
+	end
+end
+
+local function ensureWeatherVfx()
+	if vfxPart and vfxPart.Parent then
+		return
+	end
+
+	local part = Instance.new("Part")
+	part.Name = "WorldWeatherVFX"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Transparency = 1
+	part.Size = Vector3.new(72, 1, 72)
+
+	local rain = Instance.new("ParticleEmitter")
+	rain.Name = "RainEmitter"
+	rain.Enabled = false
+	rain.Rate = 95
+	rain.Lifetime = NumberRange.new(0.75, 1.05)
+	rain.Speed = NumberRange.new(34, 42)
+	rain.EmissionDirection = Enum.NormalId.Bottom
+	rain.SpreadAngle = Vector2.new(4, 4)
+	rain.Size = NumberSequence.new(0.08)
+	rain.Squash = NumberSequence.new(-2.4)
+	rain.Color = ColorSequence.new(Color3.fromRGB(205, 226, 250))
+	rain.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.4),
+		NumberSequenceKeypoint.new(1, 0.85),
+	})
+	rain.Parent = part
+
+	local breezeAttach = Instance.new("Attachment")
+	breezeAttach.Name = "BreezeAttachment"
+	breezeAttach.Position = Vector3.new(0, -18, 0)
+	breezeAttach.Parent = part
+
+	local breeze = Instance.new("ParticleEmitter")
+	breeze.Name = "BreezeEmitter"
+	breeze.Enabled = false
+	breeze.Rate = 14
+	breeze.Lifetime = NumberRange.new(2.0, 3.0)
+	breeze.Speed = NumberRange.new(7, 12)
+	breeze.EmissionDirection = Enum.NormalId.Right
+	breeze.SpreadAngle = Vector2.new(20, 12)
+	breeze.Acceleration = Vector3.new(2, -1.2, 1)
+	breeze.Size = NumberSequence.new(0.2)
+	breeze.Color = ColorSequence.new(Color3.fromRGB(220, 245, 232))
+	breeze.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.92),
+		NumberSequenceKeypoint.new(0.5, 0.58),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	breeze.Parent = breezeAttach
+
+	vfxPart = part
+	rainEmitter = rain
+	breezeEmitter = breeze
+	attachVfxToCamera()
+end
+
+function WorldEnvironmentController.GetState(): WorldEnvironmentConfig.WorldStatePayload
+	return table.clone(currentState)
+end
+
+function WorldEnvironmentController.GetCurrentClockTime(): number
+	local now = workspace:GetServerTimeNow()
+	local elapsed = math.max(0, now - currentState.serverTime)
+	local dayLen = math.max(60, currentState.dayLengthSeconds)
+	return (currentState.clockTime + elapsed * (24 / dayLen)) % 24
+end
+
+function WorldEnvironmentController.Subscribe(fn: ListenerFn): () -> ()
+	nextListenerId += 1
+	local id = nextListenerId
+	listeners[id] = fn
+	return function()
+		listeners[id] = nil
+	end
+end
+
+function WorldEnvironmentController.ApplyWorldState(payload: any)
+	if typeof(payload) ~= "table" then
+		return
+	end
+	if not isFinite(payload.serverTime) or not isFinite(payload.clockTime) or not isFinite(payload.dayLengthSeconds) then
+		return
+	end
+	if not WorldEnvironmentConfig.TIME_PHASES[payload.timePhase] then
+		return
+	end
+	if not WorldEnvironmentConfig.TIDES[payload.tide] then
+		return
+	end
+	if not WorldEnvironmentConfig.WEATHERS[payload.weather] then
+		return
+	end
+
+	currentState = {
+		serverTime = payload.serverTime,
+		clockTime = payload.clockTime,
+		dayLengthSeconds = math.max(60, payload.dayLengthSeconds),
+		timePhase = payload.timePhase,
+		tide = payload.tide,
+		tidePhase = if isFinite(payload.tidePhase) then payload.tidePhase else currentState.tidePhase,
+		weather = payload.weather,
+		weatherEndsAt = if isFinite(payload.weatherEndsAt) then payload.weatherEndsAt else currentState.weatherEndsAt,
+	}
+	notifyListeners()
+end
+
+local function resolveBeaconCore(): BasePart?
+	if beaconCorePart and beaconCorePart.Parent then
+		return beaconCorePart
+	end
+	local harbor = workspace:FindFirstChild("LanternHarbor")
+	local lighthouse = harbor and harbor:FindFirstChild("HarborLighthouse", true)
+	local core = lighthouse and lighthouse:FindFirstChild("BeaconCore")
+	if core and core:IsA("BasePart") then
+		beaconCorePart = core
+		ensureBeaconFlareEmitter(core)
+		ensureLighthouseBeams(core.Position)
+		return core
+	end
+	return nil
+end
+
+local function onRenderStepped(dt: number)
+	local now = workspace:GetServerTimeNow()
+	local nowClock = os.clock()
+	local clockTime = WorldEnvironmentController.GetCurrentClockTime()
+	Lighting.ClockTime = clockTime
+
+	local livePhase = WorldEnvironmentConfig.GetTimePhase(clockTime)
+	if livePhase ~= currentState.timePhase then
+		currentState.timePhase = livePhase
+		notifyListeners()
+	end
+
+	local phaseSpec = WorldEnvironmentConfig.TIME_PHASES[livePhase]
+	local weatherSpec = WorldEnvironmentConfig.WEATHERS[currentState.weather] or WorldEnvironmentConfig.WEATHERS.Clear
+	local tideSpec = WorldEnvironmentConfig.TIDES[currentState.tide] or WorldEnvironmentConfig.TIDES.Mid
+
+	local alpha = math.clamp(1 - math.exp(-dt * 2.5), 0, 1)
+
+	local targetBrightness = phaseSpec.Brightness * weatherSpec.BrightnessMult
+	local targetAmbient = phaseSpec.Ambient
+	local targetOutdoorAmbient = phaseSpec.OutdoorAmbient
+	local targetAtmoColor = phaseSpec.AtmosphereColor
+	if weatherSpec.AtmosphereTint then
+		targetAtmoColor = targetAtmoColor:Lerp(weatherSpec.AtmosphereTint, 0.55)
+	end
+
+	-- Milestone 1 (SunnyIsland): Dusk & Night ambient warmth on Sunny Island
+	if unlockedSunnyLantern and (livePhase == "Dusk" or livePhase == "Night") then
+		local refPos: Vector3? = nil
+		local char = localPlayer.Character
+		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+		if hrp and hrp:IsA("BasePart") then
+			refPos = hrp.Position
+		elseif workspace.CurrentCamera then
+			refPos = workspace.CurrentCamera.CFrame.Position
+		end
+		if refPos then
+			local dx = refPos.X - SUNNY_WARMTH_CENTER_X
+			local dz = refPos.Z - SUNNY_WARMTH_CENTER_Z
+			local distXZ = math.sqrt(dx * dx + dz * dz)
+			local prox = math.clamp(1 - (distXZ / SUNNY_WARMTH_RADIUS), 0, 1)
+			if prox > 0 then
+				targetAmbient = targetAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
+				targetOutdoorAmbient = targetOutdoorAmbient:Lerp(SUNNY_WARM_COLOR, 0.22 * prox)
+				targetAtmoColor = targetAtmoColor:Lerp(SUNNY_ATMO_WARM_COLOR, 0.15 * prox)
+			end
+		end
+	end
+
+	Lighting.Brightness = Lighting.Brightness + (targetBrightness - Lighting.Brightness) * alpha
+	Lighting.Ambient = Lighting.Ambient:Lerp(targetAmbient, alpha)
+	Lighting.OutdoorAmbient = Lighting.OutdoorAmbient:Lerp(targetOutdoorAmbient, alpha)
+
+	local atmo = ensureAtmosphere()
+	local targetDensity = math.clamp(phaseSpec.AtmosphereDensity + weatherSpec.DensityAdd, 0, 1)
+	local targetHaze = math.clamp(phaseSpec.AtmosphereHaze + weatherSpec.HazeAdd, 0, 10)
+
+	atmo.Color = atmo.Color:Lerp(targetAtmoColor, alpha)
+	atmo.Density = atmo.Density + (targetDensity - atmo.Density) * alpha
+	atmo.Haze = atmo.Haze + (targetHaze - atmo.Haze) * alpha
+
+	-- Smoothly scale dock & harbor lanterns (plus Lantern milestone boosts)
+	for light, entry in pairs(trackedLights) do
+		if not light.Parent then
+			trackedLights[light] = nil
+		else
+			local scale = if entry.isBeacon then phaseSpec.BeaconScale else phaseSpec.LanternScale
+			local targetRange = entry.baseRange
+			local targetColor = entry.baseColor
+
+			if entry.isBeacon then
+				if livePhase == "Night" or livePhase == "Dusk" then
+					scale += 0.16 * math.sin(now * 2.4)
+				end
+				if unlockedHarborBeacon then
+					scale = scale * 1.75 + (if livePhase == "Night" or livePhase == "Dusk" then 0.22 * math.sin(now * 2.6) else 0)
+					if nowClock < harborFlareUntil then
+						scale += 0.9
+					end
+					targetRange = math.min(60, entry.baseRange * 1.35)
+				end
+			elseif entry.isSunnyMainDock then
+				if unlockedSunnyLantern then
+					scale = scale * 1.85 + 0.18 * math.sin(now * 3.1)
+					if nowClock < sunnyFlareUntil then
+						scale += 0.8
+					end
+					targetRange = math.min(60, entry.baseRange * 1.55)
+					targetColor = entry.baseColor:Lerp(SUNNY_DOCK_GOLD, 0.65)
+				end
+				if entry.shimmerEmitter then
+					entry.shimmerEmitter.Enabled = unlockedSunnyLantern
+					if unlockedSunnyLantern then
+						entry.shimmerEmitter.Rate = if livePhase == "Day" then 2 else 7
+					end
+				end
+			end
+
+			local targetLightBrightness = entry.baseBrightness * math.max(0.05, scale)
+			light.Brightness = light.Brightness + (targetLightBrightness - light.Brightness) * alpha
+			light.Range = light.Range + (targetRange - light.Range) * alpha
+			light.Color = light.Color:Lerp(targetColor, alpha)
+		end
+	end
+
+	-- Milestone 2 & 3 (LanternHarbor + AllStarter): HarborLighthouse beacon flare, sweeping beam & far-horizon beam
+	local core = resolveBeaconCore()
+	if core then
+		ensureBeaconFlareEmitter(core)
+		ensureLighthouseBeams(core.Position)
+		local beaconPos = core.Position
+		local isBrightTime = livePhase == "Night" or livePhase == "Dusk" or livePhase == "Dawn"
+
+		if beaconFlareEmitter then
+			beaconFlareEmitter.Enabled = unlockedHarborBeacon
+			if unlockedHarborBeacon then
+				beaconFlareEmitter.Rate = if nowClock < harborFlareUntil
+					then 28
+					elseif isBrightTime then 14
+					else 5
+			end
+		end
+
+		if sweepPivotPart then
+			local sweepAngle = (now * 0.45) % (math.pi * 2)
+			sweepPivotPart.CFrame = CFrame.new(beaconPos) * CFrame.Angles(0, sweepAngle, 0)
+		end
+		if sweepBeam then
+			sweepBeam.Enabled = unlockedHarborBeacon
+			if unlockedHarborBeacon then
+				local baseAlpha = if nowClock < harborFlareUntil
+					then 0.22
+					elseif isBrightTime then 0.36
+					else 0.78
+				sweepBeam.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, baseAlpha),
+					NumberSequenceKeypoint.new(1, 1),
+				})
+			end
+		end
+		if sweepSpotLight then
+			sweepSpotLight.Enabled = unlockedHarborBeacon
+			if unlockedHarborBeacon then
+				sweepSpotLight.Brightness = if nowClock < harborFlareUntil
+					then 4.2
+					elseif isBrightTime then 2.8
+					else 0.9
+			end
+		end
+
+		if horizonPivotPart then
+			local swayRad = math.rad(10 * math.sin(now * 0.25))
+			local cs = math.cos(swayRad)
+			local sn = math.sin(swayRad)
+			local swayedDir = Vector3.new(
+				HORIZON_BASE_DIR.X * cs - HORIZON_BASE_DIR.Z * sn,
+				HORIZON_BASE_DIR.Y,
+				HORIZON_BASE_DIR.X * sn + HORIZON_BASE_DIR.Z * cs
+			).Unit
+			horizonPivotPart.CFrame = CFrame.lookAt(beaconPos, beaconPos + swayedDir)
+		end
+		if horizonBeam then
+			horizonBeam.Enabled = unlockedHorizonBeam
+			if unlockedHorizonBeam then
+				local baseAlpha = if nowClock < horizonFlareUntil
+					then 0.25
+					elseif isBrightTime then 0.42
+					else 0.76
+				horizonBeam.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, baseAlpha),
+					NumberSequenceKeypoint.new(1, 1),
+				})
+			end
+		end
+	end
+
+	-- Subtle Tide visual cue on Water-tagged parts (never move Y = 0!)
+	local shimmer = 0.04 * math.sin(now * 0.9)
+	for part, entry in pairs(trackedWaters) do
+		if not part.Parent then
+			trackedWaters[part] = nil
+		else
+			local targetColor = entry.baseColor:Lerp(tideSpec.WaterTint, math.clamp(0.35 + shimmer, 0, 1))
+			local targetTrans = math.clamp(entry.baseTransparency + tideSpec.WaterTransparencyDelta, 0.12, 0.55)
+			part.Color = part.Color:Lerp(targetColor, alpha)
+			part.Transparency = part.Transparency + (targetTrans - part.Transparency) * alpha
+		end
+	end
+
+	-- Track camera with weather emitters
+	ensureWeatherVfx()
+	local cam = workspace.CurrentCamera
+	if cam and vfxPart then
+		attachVfxToCamera()
+		vfxPart.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0))
+	end
+	if rainEmitter then
+		rainEmitter.Enabled = (currentState.weather == "LightRain")
+	end
+	if breezeEmitter then
+		breezeEmitter.Enabled = (currentState.weather == "Breezy")
+	end
+end
+
+function WorldEnvironmentController.Init()
+	if initialized then
+		return
+	end
+	initialized = true
+
+	scanWorldLightsInFolder("SunnyIsland")
+	scanWorldLightsInFolder("LanternHarbor")
+	resolveBeaconCore()
+
+	for _, inst in ipairs(CollectionService:GetTagged(CastingConstants.WATER_TAG)) do
+		registerWater(inst)
+	end
+	table.insert(connections, CollectionService:GetInstanceAddedSignal(CastingConstants.WATER_TAG):Connect(registerWater))
+	table.insert(connections, CollectionService:GetInstanceRemovedSignal(CastingConstants.WATER_TAG):Connect(unregisterWater))
+
+	EconomyStateStore.Subscribe(function(econState)
+		applyClaimedMilestones(econState.fishBook.claimedMilestones)
+	end)
+
+	table.insert(connections, workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(attachVfxToCamera))
+	ensureAtmosphere()
+	ensureWeatherVfx()
+
+	table.insert(connections, RunService.RenderStepped:Connect(onRenderStepped))
+end
+
+return WorldEnvironmentController

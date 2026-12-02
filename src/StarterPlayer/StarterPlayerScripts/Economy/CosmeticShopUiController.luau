@@ -1,0 +1,583 @@
+--!strict
+--[[
+	Client UI & Overhead Title Renderer for Cosmetic Shop & Fair Robux Store:
+	- Compact bottom-right frosted ShopPill (96x36) keeping all 5 top-bar HUD pills clear.
+	- Dark-frosted CosmeticShopModal (460x360) with fairness header, 3 tabs, swatches, Buy/Equip/Unequip CTAs.
+	- Renders EquippedTitle overhead BillboardGui tags above players cleanly.
+]]
+
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
+
+local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+
+export type CosmeticShopRemotes = {
+	BuyCosmetic: RemoteEvent,
+	EquipCosmetic: RemoteEvent,
+}
+
+local CosmeticShopUiController = {}
+
+local localPlayer = Players.LocalPlayer
+local remotes: CosmeticShopRemotes
+
+local modalFrame: Frame
+local listContainer: ScrollingFrame
+local tabButtons: { [CosmeticsConfig.CosmeticSlot]: TextButton } = {}
+local selectedTab: CosmeticsConfig.CosmeticSlot = "netSkin"
+
+local toastFrame: Frame
+local toastLabel: TextLabel
+local toastExpiry = 0
+
+local playerConnections: { [Player]: { RBXScriptConnection } } = {}
+local initialized = false
+
+local function formatNumber(n: number): string
+	local s = tostring(math.floor(n + 0.5))
+	while true do
+		local nextS, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+		s = nextS
+		if k == 0 then
+			break
+		end
+	end
+	return s
+end
+
+local function createCorner(parent: Instance, radius: UDim)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = radius
+	c.Parent = parent
+	return c
+end
+
+local function createStroke(parent: Instance, color: Color3?, transparency: number?, thickness: number?): UIStroke
+	local s = Instance.new("UIStroke")
+	s.Color = color or Color3.fromRGB(130, 175, 210)
+	s.Transparency = transparency or 0.72
+	s.Thickness = thickness or 1
+	s.Parent = parent
+	return s
+end
+
+local function showToast(msg: string, isError: boolean)
+	if not toastFrame or not toastLabel then
+		return
+	end
+	toastLabel.Text = msg
+	toastLabel.TextColor3 = if isError then Color3.fromRGB(255, 160, 150) else Color3.fromRGB(162, 240, 192)
+	toastFrame.Visible = true
+	toastExpiry = os.clock() + 3.0
+end
+
+local function updateCharacterTitleTag(player: Player, char: Model?)
+	if not char or not char.Parent then
+		return
+	end
+	task.spawn(function()
+		local head = char:FindFirstChild("Head") or char:WaitForChild("Head", 10)
+		if not char.Parent or not head or not head:IsA("BasePart") then
+			return
+		end
+
+		local existing = head:FindFirstChild("AnglerTitleTag")
+		local titleId = player:GetAttribute("EquippedTitle")
+		local spec = if typeof(titleId) == "string" then CosmeticsConfig.Get(titleId) else nil
+		if not spec or spec.Slot ~= "title" or not spec.TitleText then
+			if existing then
+				existing:Destroy()
+			end
+			return
+		end
+
+		local billboard: BillboardGui
+		if existing and existing:IsA("BillboardGui") then
+			billboard = existing
+		else
+			billboard = Instance.new("BillboardGui")
+			billboard.Name = "AnglerTitleTag"
+			billboard.Size = UDim2.fromOffset(170, 28)
+			billboard.StudsOffset = Vector3.new(0, 2.35, 0)
+			billboard.MaxDistance = 75
+			billboard.AlwaysOnTop = false
+			billboard.Adornee = head
+			billboard.Parent = head
+
+			local bg = Instance.new("Frame")
+			bg.Name = "TagPill"
+			bg.AnchorPoint = Vector2.new(0.5, 0.5)
+			bg.Position = UDim2.fromScale(0.5, 0.5)
+			bg.Size = UDim2.fromOffset(152, 22)
+			bg.BackgroundColor3 = Color3.fromRGB(14, 20, 30)
+			bg.BackgroundTransparency = 0.25
+			bg.Parent = billboard
+			createCorner(bg, UDim.new(1, 0))
+			createStroke(bg, spec.PrimaryColor, 0.45, 1)
+
+			local lbl = Instance.new("TextLabel")
+			lbl.Name = "TitleLabel"
+			lbl.Size = UDim2.fromScale(1, 1)
+			lbl.BackgroundTransparency = 1
+			lbl.Font = Enum.Font.GothamBold
+			lbl.TextSize = 11
+			lbl.TextColor3 = spec.PrimaryColor
+			lbl.Text = spec.TitleText
+			lbl.Parent = bg
+			return
+		end
+
+		local bg = billboard:FindFirstChild("TagPill")
+		local lbl = bg and bg:FindFirstChild("TitleLabel")
+		local stroke = bg and bg:FindFirstChildOfClass("UIStroke")
+		if lbl and lbl:IsA("TextLabel") then
+			lbl.Text = spec.TitleText
+			lbl.TextColor3 = spec.PrimaryColor
+		end
+		if stroke then
+			stroke.Color = spec.PrimaryColor
+		end
+	end)
+end
+
+local function watchPlayerTitles(player: Player)
+	local existing = playerConnections[player]
+	if existing then
+		for _, conn in ipairs(existing) do
+			conn:Disconnect()
+		end
+	end
+	local conns: { RBXScriptConnection } = {}
+	playerConnections[player] = conns
+
+	table.insert(
+		conns,
+		player.CharacterAdded:Connect(function(char: Model)
+			updateCharacterTitleTag(player, char)
+		end)
+	)
+	table.insert(
+		conns,
+		player:GetAttributeChangedSignal("EquippedTitle"):Connect(function()
+			updateCharacterTitleTag(player, player.Character)
+		end)
+	)
+
+	if player.Character then
+		updateCharacterTitleTag(player, player.Character)
+	end
+end
+
+local function refreshTabsVisuals()
+	for slot, btn in pairs(tabButtons) do
+		local active = (slot == selectedTab)
+		btn.BackgroundColor3 = if active then Color3.fromRGB(52, 128, 206) else Color3.fromRGB(28, 36, 50)
+		btn.TextColor3 = if active then Color3.fromRGB(246, 250, 255) else Color3.fromRGB(178, 196, 218)
+	end
+end
+
+local function refreshModal()
+	if not modalFrame or not modalFrame.Visible or not listContainer then
+		return
+	end
+
+	refreshTabsVisuals()
+
+	for _, child in ipairs(listContainer:GetChildren()) do
+		if child:IsA("Frame") then
+			child:Destroy()
+		end
+	end
+
+	local state = EconomyStateStore.GetState()
+	local items = CosmeticsConfig.GetItemsBySlot(selectedTab)
+	local equippedId = state.cosmetics.equippedCosmetics[selectedTab]
+	local isStudio = RunService:IsStudio()
+
+	for idx, spec in ipairs(items) do
+		local owned = state.cosmetics.ownedCosmetics[spec.Id] == true
+		local equipped = equippedId == spec.Id
+
+		local card = Instance.new("Frame")
+		card.Name = "Item_" .. spec.Id
+		card.Size = UDim2.new(1, -6, 0, 68)
+		card.LayoutOrder = idx
+		card.BackgroundColor3 = if equipped then Color3.fromRGB(24, 38, 48) else Color3.fromRGB(24, 32, 44)
+		card.Parent = listContainer
+		createCorner(card, UDim.new(0, 10))
+		createStroke(
+			card,
+			if equipped then Color3.fromRGB(108, 224, 168) else Color3.fromRGB(98, 134, 174),
+			if equipped then 0.25 else 0.72,
+			1
+		)
+
+		local swatch = Instance.new("Frame")
+		swatch.Name = "Swatch"
+		swatch.AnchorPoint = Vector2.new(0, 0.5)
+		swatch.Position = UDim2.new(0, 12, 0.5, 0)
+		swatch.Size = UDim2.fromOffset(40, 40)
+		swatch.BackgroundColor3 = spec.PrimaryColor
+		swatch.Parent = card
+		createCorner(swatch, UDim.new(0, 10))
+		createStroke(swatch, spec.AccentColor or Color3.new(1, 1, 1), 0.35, 1.5)
+
+		local nameLabel = Instance.new("TextLabel")
+		nameLabel.Name = "NameLabel"
+		nameLabel.Position = UDim2.fromOffset(64, 10)
+		nameLabel.Size = UDim2.new(1, -182, 0, 18)
+		nameLabel.BackgroundTransparency = 1
+		nameLabel.Font = Enum.Font.GothamBold
+		nameLabel.TextSize = 13
+		nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+		nameLabel.TextColor3 = Color3.fromRGB(238, 244, 255)
+		nameLabel.Text = spec.DisplayName
+		nameLabel.Parent = card
+
+		local descLabel = Instance.new("TextLabel")
+		descLabel.Name = "DescLabel"
+		descLabel.Position = UDim2.fromOffset(64, 28)
+		descLabel.Size = UDim2.new(1, -182, 0, 16)
+		descLabel.BackgroundTransparency = 1
+		descLabel.Font = Enum.Font.Gotham
+		descLabel.TextSize = 11
+		descLabel.TextXAlignment = Enum.TextXAlignment.Left
+		descLabel.TextColor3 = Color3.fromRGB(166, 184, 208)
+		descLabel.Text = spec.Description
+		descLabel.TextTruncate = Enum.TextTruncate.AtEnd
+		descLabel.Parent = card
+
+		local priceLabel = Instance.new("TextLabel")
+		priceLabel.Name = "PriceLabel"
+		priceLabel.Position = UDim2.fromOffset(64, 46)
+		priceLabel.Size = UDim2.new(1, -182, 0, 14)
+		priceLabel.BackgroundTransparency = 1
+		priceLabel.Font = Enum.Font.GothamBold
+		priceLabel.TextSize = 11
+		priceLabel.TextXAlignment = Enum.TextXAlignment.Left
+		if owned then
+			priceLabel.TextColor3 = Color3.fromRGB(124, 230, 174)
+			priceLabel.Text = if equipped then "Equipped" else "Owned"
+		elseif spec.Currency == "Coins" then
+			priceLabel.TextColor3 = Color3.fromRGB(255, 218, 102)
+			priceLabel.Text = string.format("%s Coins", formatNumber(spec.CoinPrice))
+		else
+			priceLabel.TextColor3 = Color3.fromRGB(128, 224, 172)
+			if spec.GamePassId == 0 and isStudio then
+				priceLabel.Text = string.format("%d R$ (Studio Mock)", spec.RobuxPrice)
+			else
+				priceLabel.Text = string.format("%d Robux", spec.RobuxPrice)
+			end
+		end
+		priceLabel.Parent = card
+
+		local cta = Instance.new("TextButton")
+		cta.Name = "ActionButton"
+		cta.AnchorPoint = Vector2.new(1, 0.5)
+		cta.Position = UDim2.new(1, -12, 0.5, 0)
+		cta.Size = UDim2.fromOffset(96, 34)
+		cta.Font = Enum.Font.GothamBold
+		cta.TextSize = 12
+		cta.Parent = card
+		createCorner(cta, UDim.new(0, 8))
+
+		if equipped then
+			cta.Text = "Unequip"
+			cta.BackgroundColor3 = Color3.fromRGB(54, 66, 86)
+			cta.TextColor3 = Color3.fromRGB(232, 240, 252)
+			cta.MouseButton1Click:Connect(function()
+				remotes.EquipCosmetic:FireServer({ slot = spec.Slot, cosmeticId = nil })
+			end)
+		elseif owned then
+			cta.Text = "Equip"
+			cta.BackgroundColor3 = Color3.fromRGB(48, 168, 108)
+			cta.TextColor3 = Color3.fromRGB(246, 255, 248)
+			cta.MouseButton1Click:Connect(function()
+				remotes.EquipCosmetic:FireServer({ slot = spec.Slot, cosmeticId = spec.Id })
+			end)
+		else
+			local canAffordCoins = spec.Currency ~= "Coins" or state.coins >= spec.CoinPrice
+			cta.Text = if spec.Currency == "Robux" then string.format("%d R$", spec.RobuxPrice) else "Buy"
+			cta.BackgroundColor3 = if not canAffordCoins
+				then Color3.fromRGB(46, 56, 74)
+				elseif spec.Currency == "Robux" then Color3.fromRGB(44, 152, 98)
+				else Color3.fromRGB(52, 132, 214)
+			cta.TextColor3 = if canAffordCoins
+				then Color3.fromRGB(246, 250, 255)
+				else Color3.fromRGB(162, 178, 198)
+			cta.MouseButton1Click:Connect(function()
+				remotes.BuyCosmetic:FireServer({ cosmeticId = spec.Id })
+			end)
+		end
+	end
+end
+
+local function closeModal()
+	if modalFrame then
+		modalFrame.Visible = false
+	end
+end
+
+function CosmeticShopUiController.OpenModal(initialTab: CosmeticsConfig.CosmeticSlot?)
+	if initialTab and CosmeticsConfig.IsValidSlot(initialTab) then
+		selectedTab = initialTab
+	end
+	if modalFrame then
+		modalFrame.Visible = true
+		refreshModal()
+	end
+end
+
+local function toggleModal()
+	if not modalFrame then
+		return
+	end
+	modalFrame.Visible = not modalFrame.Visible
+	if modalFrame.Visible then
+		refreshModal()
+	end
+end
+
+local function buildGui()
+	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	local existing = playerGui:FindFirstChild("CosmeticShopHUD")
+	if existing then
+		existing:Destroy()
+	end
+
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "CosmeticShopHUD"
+	screenGui.ResetOnSpawn = false
+	screenGui.IgnoreGuiInset = false
+	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	screenGui.Parent = playerGui
+
+	-- Compact Bottom-Right Frosted Shop Pill
+	local shopPill = Instance.new("TextButton")
+	shopPill.Name = "ShopPill"
+	shopPill.AnchorPoint = Vector2.new(1, 1)
+	shopPill.Position = UDim2.new(1, -18, 1, -18)
+	shopPill.Size = UDim2.fromOffset(96, 36)
+	shopPill.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
+	shopPill.BackgroundTransparency = 0.18
+	shopPill.Text = ""
+	shopPill.AutoButtonColor = true
+	shopPill.Parent = screenGui
+	createCorner(shopPill, UDim.new(0, 12))
+	createStroke(shopPill)
+
+	local shopDot = Instance.new("Frame")
+	shopDot.Name = "SparkleDot"
+	shopDot.AnchorPoint = Vector2.new(0, 0.5)
+	shopDot.Position = UDim2.new(0, 12, 0.5, 0)
+	shopDot.Size = UDim2.fromOffset(10, 10)
+	shopDot.BackgroundColor3 = Color3.fromRGB(255, 212, 102)
+	shopDot.BorderSizePixel = 0
+	shopDot.Parent = shopPill
+	createCorner(shopDot, UDim.new(1, 0))
+
+	local shopLabel = Instance.new("TextLabel")
+	shopLabel.Name = "ShopLabel"
+	shopLabel.Position = UDim2.fromOffset(28, 0)
+	shopLabel.Size = UDim2.new(1, -36, 1, 0)
+	shopLabel.BackgroundTransparency = 1
+	shopLabel.Font = Enum.Font.GothamBold
+	shopLabel.TextSize = 13
+	shopLabel.TextXAlignment = Enum.TextXAlignment.Left
+	shopLabel.TextColor3 = Color3.fromRGB(232, 240, 252)
+	shopLabel.Text = "Shop"
+	shopLabel.Parent = shopPill
+
+	shopPill.MouseButton1Click:Connect(toggleModal)
+
+	-- Centered Cosmetic Shop Modal (460 x 360)
+	modalFrame = Instance.new("Frame")
+	modalFrame.Name = "CosmeticShopModal"
+	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
+	modalFrame.Size = UDim2.fromOffset(460, 360)
+	modalFrame.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
+	modalFrame.BackgroundTransparency = 0.06
+	modalFrame.Visible = false
+	modalFrame.Parent = screenGui
+	createCorner(modalFrame, UDim.new(0, 14))
+	createStroke(modalFrame, Color3.fromRGB(130, 175, 210), 0.55, 1)
+
+	local headerTitle = Instance.new("TextLabel")
+	headerTitle.Name = "TitleLabel"
+	headerTitle.Position = UDim2.fromOffset(18, 14)
+	headerTitle.Size = UDim2.fromOffset(160, 22)
+	headerTitle.BackgroundTransparency = 1
+	headerTitle.Font = Enum.Font.GothamBold
+	headerTitle.TextSize = 18
+	headerTitle.TextXAlignment = Enum.TextXAlignment.Left
+	headerTitle.TextColor3 = Color3.fromRGB(242, 246, 255)
+	headerTitle.Text = "Cosmetic Shop"
+	headerTitle.Parent = modalFrame
+
+	local fairBadge = Instance.new("TextLabel")
+	fairBadge.Name = "FairnessBadge"
+	fairBadge.Position = UDim2.fromOffset(176, 16)
+	fairBadge.Size = UDim2.fromOffset(214, 20)
+	fairBadge.BackgroundColor3 = Color3.fromRGB(26, 44, 38)
+	fairBadge.Font = Enum.Font.GothamBold
+	fairBadge.TextSize = 10
+	fairBadge.TextColor3 = Color3.fromRGB(134, 234, 182)
+	fairBadge.Text = "Cosmetics Only • Zero Stat Boosts"
+	fairBadge.Parent = modalFrame
+	createCorner(fairBadge, UDim.new(1, 0))
+
+	local closeBtn = Instance.new("TextButton")
+	closeBtn.Name = "CloseButton"
+	closeBtn.AnchorPoint = Vector2.new(1, 0)
+	closeBtn.Position = UDim2.new(1, -14, 0, 14)
+	closeBtn.Size = UDim2.fromOffset(28, 28)
+	closeBtn.BackgroundColor3 = Color3.fromRGB(34, 44, 60)
+	closeBtn.Font = Enum.Font.GothamBold
+	closeBtn.TextSize = 14
+	closeBtn.TextColor3 = Color3.fromRGB(220, 232, 248)
+	closeBtn.Text = "X"
+	closeBtn.Parent = modalFrame
+	createCorner(closeBtn, UDim.new(0, 8))
+	closeBtn.MouseButton1Click:Connect(closeModal)
+
+	-- 3 Category Tabs
+	local tabWidth = 136
+	for idx, slot in ipairs(CosmeticsConfig.SLOTS) do
+		local tabBtn = Instance.new("TextButton")
+		tabBtn.Name = "Tab_" .. slot
+		tabBtn.Position = UDim2.fromOffset(18 + (idx - 1) * (tabWidth + 8), 50)
+		tabBtn.Size = UDim2.fromOffset(tabWidth, 30)
+		tabBtn.Font = Enum.Font.GothamBold
+		tabBtn.TextSize = 12
+		tabBtn.Text = CosmeticsConfig.SLOT_LABELS[slot]
+		tabBtn.Parent = modalFrame
+		createCorner(tabBtn, UDim.new(0, 8))
+		tabButtons[slot] = tabBtn
+		tabBtn.MouseButton1Click:Connect(function()
+			selectedTab = slot
+			refreshModal()
+		end)
+	end
+
+	listContainer = Instance.new("ScrollingFrame")
+	listContainer.Name = "ItemsList"
+	listContainer.Position = UDim2.fromOffset(18, 92)
+	listContainer.Size = UDim2.new(1, -36, 1, -108)
+	listContainer.BackgroundTransparency = 1
+	listContainer.BorderSizePixel = 0
+	listContainer.ScrollBarThickness = 5
+	listContainer.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	listContainer.CanvasSize = UDim2.fromScale(0, 0)
+	listContainer.Parent = modalFrame
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 10)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Parent = listContainer
+
+	toastFrame = Instance.new("Frame")
+	toastFrame.Name = "CosmeticToast"
+	toastFrame.AnchorPoint = Vector2.new(0.5, 0)
+	toastFrame.Position = UDim2.new(0.5, 0, 0, 72)
+	toastFrame.Size = UDim2.fromOffset(360, 38)
+	toastFrame.BackgroundColor3 = Color3.fromRGB(18, 26, 36)
+	toastFrame.BackgroundTransparency = 0.08
+	toastFrame.Visible = false
+	toastFrame.Parent = screenGui
+	createCorner(toastFrame, UDim.new(0, 12))
+	createStroke(toastFrame, Color3.fromRGB(120, 210, 170), 0.45, 1)
+
+	toastLabel = Instance.new("TextLabel")
+	toastLabel.Name = "ToastLabel"
+	toastLabel.Size = UDim2.fromScale(1, 1)
+	toastLabel.BackgroundTransparency = 1
+	toastLabel.Font = Enum.Font.GothamBold
+	toastLabel.TextSize = 13
+	toastLabel.TextColor3 = Color3.fromRGB(162, 240, 192)
+	toastLabel.Text = ""
+	toastLabel.Parent = toastFrame
+end
+
+function CosmeticShopUiController.Init(shopRemotes: CosmeticShopRemotes)
+	if initialized then
+		return
+	end
+	initialized = true
+	remotes = shopRemotes
+
+	buildGui()
+
+	EconomyStateStore.Subscribe(function()
+		refreshModal()
+	end)
+
+	EconomyStateStore.OnCosmeticActionResult(function(res: EconomyStateStore.CosmeticActionResultPayload)
+		local spec = CosmeticsConfig.Get(res.cosmeticId)
+		local itemName = if spec then spec.DisplayName else "Cosmetic"
+
+		if res.action == "PromptPass" and res.ok and typeof(res.gamePassId) == "number" and res.gamePassId > 0 then
+			pcall(function()
+				MarketplaceService:PromptGamePassPurchase(localPlayer, res.gamePassId)
+			end)
+			return
+		end
+
+		if res.ok then
+			if res.action == "Buy" then
+				local suffix = if res.isMockRobux then " (Studio Mock)" else ""
+				showToast("Unlocked & Equipped: " .. itemName .. suffix, false)
+			elseif res.action == "Equip" then
+				showToast("Equipped: " .. itemName, false)
+			elseif res.action == "Unequip" then
+				showToast("Unequipped cosmetic slot", false)
+			end
+			refreshModal()
+		elseif res.errorCode then
+			if res.errorCode == "INSUFFICIENT_COINS" then
+				showToast("Not enough Coins for " .. itemName, true)
+			elseif res.errorCode == "PASS_NOT_CONFIGURED" then
+				showToast("Robux GamePass ID not published yet.", true)
+			else
+				showToast("Shop notice: " .. tostring(res.errorCode), true)
+			end
+		end
+	end)
+
+	Players.PlayerAdded:Connect(watchPlayerTitles)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		local conns = playerConnections[player]
+		if conns then
+			for _, conn in ipairs(conns) do
+				conn:Disconnect()
+			end
+			playerConnections[player] = nil
+		end
+	end)
+	for _, player in ipairs(Players:GetPlayers()) do
+		watchPlayerTitles(player)
+	end
+
+	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+		if gameProcessed then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.Escape and modalFrame and modalFrame.Visible then
+			closeModal()
+		end
+	end)
+
+	RunService.Heartbeat:Connect(function()
+		if toastFrame and toastFrame.Visible and os.clock() >= toastExpiry then
+			toastFrame.Visible = false
+		end
+	end)
+end
+
+return CosmeticShopUiController

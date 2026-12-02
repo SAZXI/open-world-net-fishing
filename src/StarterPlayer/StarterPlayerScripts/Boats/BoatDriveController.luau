@@ -1,0 +1,415 @@
+--!strict
+--[[
+	Client-side responsive boat driving controller:
+	Smoothly lerps BoatLinearVelocity & BoatAngularVelocity from VehicleSeat inputs
+	while the local player is seated in their boat's DriverSeat.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
+
+export type AutopilotReason =
+	"Started"
+	| "Arrived"
+	| "ManualOverride"
+	| "Cancelled"
+	| "SeatExited"
+	| "DrivingChanged"
+
+export type DriveState = {
+	isDriving: boolean,
+	activeWaypointId: string?,
+	distanceRemaining: number?,
+}
+
+local HARBOR_BLOCK_MIN_X = -92
+local HARBOR_BLOCK_MAX_X = 96
+local HARBOR_BLOCK_MIN_Z = -635
+local HARBOR_BLOCK_MAX_Z = -442
+
+local BoatDriveController = {}
+
+local localPlayer = Players.LocalPlayer
+local driveConn: RBXScriptConnection? = nil
+local activeSeat: VehicleSeat? = nil
+local activeHull: BasePart? = nil
+local activeLinearVel: LinearVelocity? = nil
+local activeAngularVel: AngularVelocity? = nil
+local activeWaypointId: string? = nil
+local routeLegs: { Vector3 } = {}
+local routeLegIndex = 1
+local stateListeners: { (DriveState, AutopilotReason) -> () } = {}
+local characterConnections: { RBXScriptConnection } = {}
+
+local function flatDistanceXZ(a: Vector3, b: Vector3): number
+	local dx = b.X - a.X
+	local dz = b.Z - a.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+local function segmentIntersectsBoxXZ(
+	ax: number,
+	az: number,
+	bx: number,
+	bz: number,
+	minX: number,
+	maxX: number,
+	minZ: number,
+	maxZ: number
+): boolean
+	local tMin = 0
+	local tMax = 1
+
+	local dx = bx - ax
+	if math.abs(dx) < 1e-6 then
+		if ax < minX or ax > maxX then
+			return false
+		end
+	else
+		local tx1 = (minX - ax) / dx
+		local tx2 = (maxX - ax) / dx
+		tMin = math.max(tMin, math.min(tx1, tx2))
+		tMax = math.min(tMax, math.max(tx1, tx2))
+	end
+
+	local dz = bz - az
+	if math.abs(dz) < 1e-6 then
+		if az < minZ or az > maxZ then
+			return false
+		end
+	else
+		local tz1 = (minZ - az) / dz
+		local tz2 = (maxZ - az) / dz
+		tMin = math.max(tMin, math.min(tz1, tz2))
+		tMax = math.min(tMax, math.max(tz1, tz2))
+	end
+
+	return tMax >= tMin and tMax >= 0 and tMin <= 1
+end
+
+local function buildAutopilotRoute(startPos: Vector3, targetPos: Vector3): { Vector3 }
+	if
+		not segmentIntersectsBoxXZ(
+			startPos.X,
+			startPos.Z,
+			targetPos.X,
+			targetPos.Z,
+			HARBOR_BLOCK_MIN_X,
+			HARBOR_BLOCK_MAX_X,
+			HARBOR_BLOCK_MIN_Z,
+			HARBOR_BLOCK_MAX_Z
+		)
+	then
+		return { targetPos }
+	end
+
+	local legs: { Vector3 } = {}
+	local bypassX = if startPos.X >= 0 then 122 else -114
+	if startPos.Z > targetPos.Z then
+		-- Heading north: exit harbor cove south if currently inside harbor water
+		if startPos.Z < -412 and startPos.X > -80 and startPos.X < 80 then
+			table.insert(legs, Vector3.new(math.clamp(startPos.X, -36, 36), 0, -408))
+		end
+		table.insert(legs, Vector3.new(bypassX, 0, -408))
+		table.insert(legs, Vector3.new(bypassX, 0, -645))
+	elseif startPos.Z < targetPos.Z then
+		-- Heading south
+		table.insert(legs, Vector3.new(bypassX, 0, -645))
+		table.insert(legs, Vector3.new(bypassX, 0, -408))
+	end
+	table.insert(legs, targetPos)
+	return legs
+end
+
+local function getCurrentDriveState(): DriveState
+	local dist: number? = nil
+	if activeHull and activeHull.Parent and #routeLegs > 0 then
+		dist = flatDistanceXZ(activeHull.Position, routeLegs[#routeLegs])
+	end
+	return {
+		isDriving = activeSeat ~= nil,
+		activeWaypointId = activeWaypointId,
+		distanceRemaining = dist,
+	}
+end
+
+local function notifyStateChanged(reason: AutopilotReason)
+	local snapshot = getCurrentDriveState()
+	for _, cb in ipairs(table.clone(stateListeners)) do
+		cb(snapshot, reason)
+	end
+end
+
+local function clearAutopilot(reason: AutopilotReason?)
+	local hadCourse = activeWaypointId ~= nil
+	activeWaypointId = nil
+	table.clear(routeLegs)
+	routeLegIndex = 1
+	if hadCourse and reason then
+		notifyStateChanged(reason)
+	end
+end
+
+local function disconnectCharacterConnections()
+	for _, conn in ipairs(characterConnections) do
+		conn:Disconnect()
+	end
+	table.clear(characterConnections)
+end
+
+local function stopDriving()
+	local wasDriving = activeSeat ~= nil
+	if driveConn then
+		driveConn:Disconnect()
+		driveConn = nil
+	end
+	if activeLinearVel and activeLinearVel.Parent then
+		activeLinearVel.PlaneVelocity = Vector2.zero
+	end
+	if activeAngularVel and activeAngularVel.Parent then
+		activeAngularVel.AngularVelocity = Vector3.zero
+	end
+	activeSeat = nil
+	activeHull = nil
+	activeLinearVel = nil
+	activeAngularVel = nil
+	clearAutopilot("SeatExited")
+	if wasDriving then
+		notifyStateChanged("DrivingChanged")
+	end
+end
+
+function BoatDriveController.IsDriving(): boolean
+	return activeSeat ~= nil and activeSeat.Parent ~= nil
+end
+
+function BoatDriveController.GetActiveWaypointId(): string?
+	return activeWaypointId
+end
+
+function BoatDriveController.GetDistanceToWaypoint(): number?
+	if not activeHull or not activeHull.Parent or not activeWaypointId or #routeLegs == 0 then
+		return nil
+	end
+	return flatDistanceXZ(activeHull.Position, routeLegs[#routeLegs])
+end
+
+function BoatDriveController.SetCourse(waypointId: string): boolean
+	if not activeSeat or not activeSeat.Parent or not activeHull or not activeHull.Parent then
+		return false
+	end
+	local wp = BoatConfig.GetWaypoint(waypointId)
+	if not wp then
+		return false
+	end
+	activeWaypointId = wp.Id
+	routeLegs = buildAutopilotRoute(activeHull.Position, wp.Position)
+	routeLegIndex = 1
+	notifyStateChanged("Started")
+	return true
+end
+
+function BoatDriveController.CancelCourse(reason: AutopilotReason?)
+	clearAutopilot(reason or "Cancelled")
+end
+
+function BoatDriveController.OnStateChanged(cb: (DriveState, AutopilotReason) -> ()): () -> ()
+	table.insert(stateListeners, cb)
+	cb(getCurrentDriveState(), "DrivingChanged")
+	return function()
+		local idx = table.find(stateListeners, cb)
+		if idx then
+			table.remove(stateListeners, idx)
+		end
+	end
+end
+
+local function onSeatChanged(humanoid: Humanoid)
+	stopDriving()
+
+	local seat = humanoid.SeatPart
+	if not seat or not seat:IsA("VehicleSeat") or seat.Name ~= "DriverSeat" then
+		return
+	end
+
+	local boatModel = seat.Parent
+	if not boatModel or not boatModel:IsA("Model") then
+		return
+	end
+
+	local activeBoats = workspace:FindFirstChild("ActiveBoats")
+	if not activeBoats or boatModel.Parent ~= activeBoats then
+		return
+	end
+
+	local ownerId = boatModel:GetAttribute("OwnerUserId")
+	if ownerId ~= localPlayer.UserId then
+		return
+	end
+
+	local hull = boatModel.PrimaryPart
+	if not hull then
+		return
+	end
+
+	local linearVel = hull:FindFirstChild("BoatLinearVelocity")
+	local angularVel = hull:FindFirstChild("BoatAngularVelocity")
+	if not linearVel or not linearVel:IsA("LinearVelocity") or not angularVel or not angularVel:IsA("AngularVelocity") then
+		return
+	end
+
+	local boatId = boatModel:GetAttribute("BoatId")
+	local spec = BoatConfig.Get(if typeof(boatId) == "string" then boatId else nil)
+	if not spec then
+		return
+	end
+
+	activeSeat = seat
+	activeHull = hull
+	activeLinearVel = linearVel
+	activeAngularVel = angularVel
+	notifyStateChanged("DrivingChanged")
+
+	local currentPlaneVel = linearVel.PlaneVelocity
+	local currentYawVel = 0
+
+	driveConn = RunService.Heartbeat:Connect(function(dt: number)
+		if not activeSeat or not activeSeat.Parent or humanoid.SeatPart ~= activeSeat or humanoid.Health <= 0 then
+			stopDriving()
+			return
+		end
+		if not hull.Parent or not activeLinearVel or not activeAngularVel then
+			stopDriving()
+			return
+		end
+
+		local throttle = activeSeat.ThrottleFloat
+		local steer = activeSeat.SteerFloat
+		local hasManualInput = math.abs(throttle) > 0.05 or math.abs(steer) > 0.05
+		if activeWaypointId ~= nil and hasManualInput then
+			clearAutopilot("ManualOverride")
+		end
+
+		local currentModel = hull.Parent
+		local topSpeedAttr = if currentModel then currentModel:GetAttribute("EffectiveTopSpeed") else nil
+		local revSpeedAttr = if currentModel then currentModel:GetAttribute("EffectiveReverseSpeed") else nil
+		local turnRateAttr = if currentModel then currentModel:GetAttribute("EffectiveTurnRate") else nil
+		local effectiveTopSpeed = if typeof(topSpeedAttr) == "number" and topSpeedAttr > 0 then topSpeedAttr else spec.TopSpeed
+		local effectiveReverseSpeed = if typeof(revSpeedAttr) == "number" and revSpeedAttr > 0 then revSpeedAttr else spec.ReverseSpeed
+		local effectiveTurnRate = if typeof(turnRateAttr) == "number" and turnRateAttr > 0 then turnRateAttr else spec.TurnRate
+
+		local look = hull.CFrame.LookVector
+		local flatForward = Vector2.new(look.X, look.Z)
+		if flatForward.Magnitude > 1e-4 then
+			flatForward = flatForward.Unit
+		else
+			flatForward = Vector2.new(0, -1)
+		end
+
+		local targetSpeed = 0
+		local targetYawVel = -steer * effectiveTurnRate
+		local isBraking = false
+
+		if activeWaypointId ~= nil and #routeLegs > 0 then
+			local legPos = routeLegs[routeLegIndex]
+			local isFinalLeg = routeLegIndex >= #routeLegs
+			local dx = legPos.X - hull.Position.X
+			local dz = legPos.Z - hull.Position.Z
+			local legDist = math.sqrt(dx * dx + dz * dz)
+
+			if not isFinalLeg and legDist <= BoatConfig.AUTOPILOT_LEG_RADIUS then
+				routeLegIndex += 1
+				legPos = routeLegs[routeLegIndex]
+				isFinalLeg = routeLegIndex >= #routeLegs
+				dx = legPos.X - hull.Position.X
+				dz = legPos.Z - hull.Position.Z
+				legDist = math.sqrt(dx * dx + dz * dz)
+			end
+
+			if isFinalLeg and legDist <= BoatConfig.AUTOPILOT_ARRIVAL_RADIUS then
+				currentPlaneVel = Vector2.zero
+				currentYawVel = 0
+				activeLinearVel.PlaneVelocity = Vector2.zero
+				activeAngularVel.AngularVelocity = Vector3.zero
+				hull.AssemblyLinearVelocity = Vector3.new(0, hull.AssemblyLinearVelocity.Y, 0)
+				hull.AssemblyAngularVelocity = Vector3.zero
+				clearAutopilot("Arrived")
+				return
+			end
+
+			local toTargetUnit = if legDist > 1e-4
+				then Vector2.new(dx / legDist, dz / legDist)
+				else flatForward
+			local crossY = flatForward.Y * toTargetUnit.X - flatForward.X * toTargetUnit.Y
+			local dot = flatForward.X * toTargetUnit.X + flatForward.Y * toTargetUnit.Y
+			local angleError = math.atan2(crossY, dot)
+			targetYawVel = math.clamp(angleError * 2.2, -effectiveTurnRate, effectiveTurnRate)
+
+			local turnScale = math.clamp(math.cos(math.min(math.abs(angleError), math.pi * 0.5)), 0.18, 1.0)
+			local cruiseSpeed = effectiveTopSpeed
+			if isFinalLeg and legDist < BoatConfig.AUTOPILOT_SLOWDOWN_RADIUS then
+				local span = BoatConfig.AUTOPILOT_SLOWDOWN_RADIUS - BoatConfig.AUTOPILOT_ARRIVAL_RADIUS
+				local t = if span > 0
+					then math.clamp((legDist - BoatConfig.AUTOPILOT_ARRIVAL_RADIUS) / span, 0, 1)
+					else 0
+				cruiseSpeed = 3.5 + (effectiveTopSpeed - 3.5) * (t * t)
+			end
+			targetSpeed = cruiseSpeed * turnScale
+			isBraking = targetSpeed < currentPlaneVel.Magnitude
+		else
+			if throttle > 0.05 then
+				targetSpeed = throttle * effectiveTopSpeed
+			elseif throttle < -0.05 then
+				targetSpeed = throttle * effectiveReverseSpeed
+			end
+		end
+
+		local targetPlaneVel = flatForward * targetSpeed
+		local velRate = if isBraking then 8.5 else 5.5
+		local velAlpha = 1 - math.exp(-velRate * dt)
+		currentPlaneVel = currentPlaneVel:Lerp(targetPlaneVel, velAlpha)
+		activeLinearVel.PlaneVelocity = currentPlaneVel
+
+		local turnAlpha = 1 - math.exp(-7.0 * dt)
+		currentYawVel = currentYawVel + (targetYawVel - currentYawVel) * turnAlpha
+		activeAngularVel.AngularVelocity = Vector3.new(0, currentYawVel, 0)
+	end)
+end
+
+local function bindCharacter(character: Model)
+	stopDriving()
+	disconnectCharacterConnections()
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	if localPlayer.Character ~= character then
+		return
+	end
+
+	table.insert(
+		characterConnections,
+		humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
+			onSeatChanged(humanoid)
+		end)
+	)
+	table.insert(characterConnections, humanoid.Died:Connect(stopDriving))
+	onSeatChanged(humanoid)
+end
+
+function BoatDriveController.Init()
+	localPlayer.CharacterAdded:Connect(bindCharacter)
+	localPlayer.CharacterRemoving:Connect(function()
+		stopDriving()
+		disconnectCharacterConnections()
+	end)
+	if localPlayer.Character then
+		bindCharacter(localPlayer.Character)
+	end
+end
+
+return BoatDriveController

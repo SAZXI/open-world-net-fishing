@@ -1,0 +1,541 @@
+---
+title: RemoteEvent Contracts
+status: draft
+area: tech
+updated: 2026-12-01
+---
+
+# RemoteEvent Contracts
+
+Architecture and client/server networking contracts for the MVP. Per project rules, full Luau scripts live in Roblox Studio—this note documents structure, schemas, validation, and message flow only.
+
+---
+
+## 1. Networking Principles & Folder Layout
+- **Server-Authoritative:** The client handles input capture, HUD updates, and local VFX/net arc interpolation. The server owns the casting state machine, auto-aim validation, soak/haul timers, fish/mutation RNG, and inventory updates.
+- **Studio Hierarchy:**
+  - `ReplicatedStorage/Remotes/NetCasting/` — Net casting & auto-recast remotes
+  - `ReplicatedStorage/Remotes/FishShadows/` — Fish shadow snapshot, spawn, roam, stock, and despawn sync
+  - `ReplicatedStorage/Remotes/Economy/` — Inventory sync, Selling NPC, Showcase Slots, and Net Shop
+  - `ReplicatedStorage/Remotes/Boats/` — Boat purchasing, equipping, and spawn/despawn
+  - `ReplicatedStorage/Remotes/World/` — Day/Night clock, Tide, and Weather state sync
+  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WorldEnvironmentConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`)
+
+---
+
+## 2. Net Casting RemoteEvents (`ReplicatedStorage/Remotes/NetCasting`)
+
+| RemoteEvent | Direction | Purpose | Key Payload Fields |
+|---|---|---|---|
+| `RequestCast` | `Client → Server` | Request a new net cast from dock or boat. | `mode: "Easy" \| "Challenge"`, `targetPos: Vector3?`, `suggestedShadowId: string?`, `aimDirection: Vector3?` |
+| `RequestCancelCast` | `Client → Server` | Cancel an active `Casting` or `Soaking` session. | `reason: "PlayerCancel" \| "Unequip"?` |
+| `SetAutoCast` | `Client → Server` | Toggle the AFK auto-recast loop on or off. | `enabled: boolean` |
+| `SubmitChallengeTiming` | `Client → Server` | Submit timing-bar release during a `Challenge` cast. | `cycleId: number` |
+| `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `errorCode?` |
+| `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
+| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?` |
+
+### Payload Schemas
+
+#### `RequestCast` (`Client → Server`)
+- `mode`: `"Easy" | "Challenge"` (`"Challenge"` disables `autoCastEnabled` and opens a server-validated timing window).
+- `targetPos` *(optional)*: World position from the client's landing-zone preview; server validates finiteness, clamps horizontal distance to `[MIN_CAST_DISTANCE, net.Reach]`, snaps to nearby shadows within `AIM_SHADOW_SNAP_RADIUS`, and verifies water surface hit.
+- `suggestedShadowId` *(optional)*: ID of the shadow the client noticed; server verifies existence and range.
+- `aimDirection` *(optional)*: Unit hint vector for forward bias; server clamps/normalizes and falls back to character/boat look vector.
+
+#### `SubmitChallengeTiming` (`Client → Server`)
+- `cycleId`: Finite integer matching the player's active `Challenge` cast cycle. Evaluated server-side against `workspace:GetServerTimeNow()` to grade `"Perfect" | "Good" | "Miss"` once per cast.
+
+#### `RequestCancelCast` (`Client → Server`)
+- `reason` *(optional)*: `"PlayerCancel"` or `"Unequip"`. Valid only during `Casting` or `Soaking`.
+
+#### `SetAutoCast` (`Client → Server`)
+- `enabled`: `boolean`. Server updates player session flag and emits `CastStateChanged` with the current state and updated `autoCastEnabled`.
+
+#### `CastStateChanged` (`Server → Client`, owner only)
+- `state`: `"Idle" | "Casting" | "Soaking" | "Hauling" | "Cooldown"`
+- `mode` *(optional)*: `"Easy" | "Challenge"`
+- `cycleId` *(optional)*: `number` monotonic cycle ID for the active cast
+- `targetPos` *(optional)*: `Vector3` resolved water splash point.
+- `duration` *(optional)*: `number` (seconds) for current phase (`CastDuration`, `MaxSoakTime`, `HaulDuration`, or `Cooldown`).
+- `caughtCount` *(optional)*: `number` updated on each catch tick during `Soaking`.
+- `capacity` *(optional)*: `number` equipped net capacity.
+- `autoCastEnabled`: `boolean`
+- `isResisting` *(optional)*: `boolean` (`true` when targeting a resisting predator shadow in Challenge Mode)
+- `challengeWindow` *(optional)*: `{ startTime: number, duration: number, targetCenter: number, perfectHalfWidth: number, goodHalfWidth: number, isResisting?: boolean }`
+- `challengeGrade` *(optional)*: `"Perfect" | "Good" | "Miss"`
+- `errorCode` *(optional)*: `"NO_WATER_IN_RANGE" | "BOAT_MOVING_TOO_FAST" | "BUSY" | "INVALID_NET" | "INVENTORY_FULL" | "TETHER_BROKEN"`
+
+#### `HaulCompleted` (`Server → Client`, owner only)
+- `catches`: array of `{ uid: string, fishId: string, rarity: string, weight: number, mutations: string[], estimatedValue: number }`
+- `usedPity`: `boolean` (`true` if the pity floor awarded 1 Common fish on an empty soak).
+- `mode` *(optional)*: `"Easy" | "Challenge"`
+- `challengeGrade` *(optional)*: `"Perfect" | "Good" | "Miss"`
+- `bonusCatches` *(optional)*: `number` bonus catches rolled from Challenge Mode timing rewards.
+- `autoSoldCount` *(optional)*: `number` unmutated `Common`/`Uncommon` fish auto-sold on haul via `AutoSellWeave`.
+- `autoSoldCoins` *(optional)*: `number` Coins credited from `AutoSellWeave` on haul.
+
+#### `NetVisualSync` (`Server → AllClients`)
+- `playerId`: `number` (`Player.UserId`)
+- `action`: `"Cast" | "Splash" | "Haul" | "Cancel"`
+- `netId`: `string` (`"Twine" | "Rope" | "Reed"`, extensible to all 7 launch nets in [[Concept_Summary]])
+- `originPos` *(optional)*: `Vector3`
+- `targetPos` *(optional)*: `Vector3`
+- `duration` *(optional)*: `number`
+
+---
+
+## 3. Fish Shadow RemoteEvents (`ReplicatedStorage/Remotes/FishShadows`)
+
+| RemoteEvent | Direction | Purpose | Key Payload Fields |
+|---|---|---|---|
+| `RequestShadowSnapshot` | `Client → Server` | Request active shadow list once client listeners are ready. | *(empty / optional `{}`)* |
+| `ShadowSnapshot` | `Server → Client` *(owner)* | Hydrate all currently active shadows for a joining client. | `serverTime: number`, `shadows: ShadowSyncEntry[]` |
+| `ShadowSpawned` | `Server → AllClients` | Broadcast a newly spawned fish shadow and its initial swim path. | `ShadowSyncEntry` |
+| `ShadowUpdated` | `Server → AllClients` | Replicate a new roam waypoint or stock change on catch. | `shadowId`, `startPos?`, `endPos?`, `moveStartTime?`, `moveDuration?`, `stock?`, `caughtEffect?` |
+| `ShadowDespawned` | `Server → AllClients` | Remove a depleted or expired shadow from clients. | `shadowId: string`, `reason: "Depleted" \| "Expired"` |
+
+### Payload Schemas
+
+#### `ShadowSyncEntry` (used in `ShadowSnapshot` and `ShadowSpawned`)
+- `shadowId`: `string`
+- `zoneId`: `string` (`"SunnyIsland" | "LanternHarbor"`)
+- `rarity`: `string` (`"Common" | "Uncommon"` in starter zones; see [[Rarity_Tiers]])
+- `sizeClass`: `"S" | "M" | "L"`
+- `stock`: `number` (remaining catches before depletion)
+- `maxStock`: `number`
+- `startPos`: `Vector3` (water surface XZ + submerged offset)
+- `endPos`: `Vector3`
+- `moveStartTime`: `number` (`workspace:GetServerTimeNow()` timestamp)
+- `moveDuration`: `number` (seconds to travel from `startPos` to `endPos`)
+
+#### `RequestShadowSnapshot` (`Client → Server`)
+- No required fields; server enforces a `2.0s` per-player debounce and replies with `ShadowSnapshot`.
+
+#### `ShadowUpdated` (`Server → AllClients`)
+- `shadowId`: `string`
+- `startPos`, `endPos`, `moveStartTime`, `moveDuration` *(optional)*: included whenever the shadow begins a new swim segment.
+- `stock` *(optional)*: updated remaining stock after a net catch.
+- `caughtEffect` *(optional)*: `boolean` (`true` triggers a brief client splash/dart feedback).
+
+#### `ShadowDespawned` (`Server → AllClients`)
+- `shadowId`: `string`
+- `reason`: `"Depleted" | "Expired"`
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Server (FishSpawner + NetCasting)
+    participant O as All Clients
+
+    C->>S: RequestShadowSnapshot
+    S-->>C: ShadowSnapshot { serverTime, shadows[] }
+
+    loop Roaming Segment Complete
+        S->>S: Pick next valid in-water waypoint
+        S-->>O: ShadowUpdated { shadowId, startPos, endPos, moveStartTime, moveDuration }
+    end
+
+    Note over C,O: Catch Tick Inside Net Radius
+    S->>S: Decrement shadow stock (stock -> 0)
+    alt stock > 0
+        S-->>O: ShadowUpdated { shadowId, stock, caughtEffect: true }
+    else stock == 0
+        S-->>O: ShadowDespawned { shadowId, reason: "Depleted" }
+    end
+```
+
+---
+
+## 4. Economy & Showcase RemoteEvents (`ReplicatedStorage/Remotes/Economy`)
+
+| RemoteEvent | Direction | Purpose | Key Payload Fields |
+|---|---|---|---|
+| `RequestEconomySync` | `Client → Server` | Hydrate coins, bag, showcase slots, and nets on client ready. | *(empty / optional `{}`)* |
+| `EconomyStateChanged` | `Server → Client` *(owner)* | Sync authoritative coins, bag fish, showcase slots, nets, boats, Fish Book, License, Rebirths, Daily/Weekly Tasks, Quests, Cosmetics, Upgrades, Net Enchants, Bait, and Career Records. | `coins`, `bagCapacity`, `fish?`, `showcase?`, `ownedNets?`, `equippedNetId?`, `ownedBoats?`, `equippedBoatId?`, `fishBook?`, `license?`, `highestLicenseLevel?`, `rebirths?`, `dailyTasks?`, `weeklyTasks?`, `quests?`, `cosmetics?`, `netUpgrades?`, `boatUpgrades?`, `showcaseUpgradeLevel?`, `netEnchants?`, `records?`, `baitCharges?`, `equippedBaitId?` |
+| `SellFish` | `Client → Server` | Sell all or selected bag fish at the Selling NPC. | `mode: "All" \| "Selected"`, `fishUids?: string[]` |
+| `SellCompleted` | `Server → Client` *(owner)* | Confirm sale totals for UI feedback. | `soldCount: number`, `coinsEarned: number`, `newCoins: number` |
+| `SetShowcaseSlot` | `Client → Server` | Place, swap, or remove a showcased fish in `Slot1`–`Slot3`. | `slotIndex: 1 \| 2 \| 3`, `fishUid: string?` |
+| `ClaimShowcaseCoins` | `Client → Server` | Collect accrued passive coins from a showcase slot. | `slotIndex: 1 \| 2 \| 3` |
+| `BuyNet` | `Client → Server` | Purchase and auto-equip a net upgrade at the Fish Market. | `netId: string` |
+| `EquipNet` | `Client → Server` | Equip an already-owned net anywhere on the map. | `netId: string` |
+| `NetShopResult` | `Server → Client` *(owner)* | Confirm net purchase/equip result or validation error. | `action: "Buy" \| "Equip"`, `ok: boolean`, `netId: string`, `coinsSpent?`, `errorCode?` |
+| `ClaimFishBookReward` | `Client → Server` | Claim a species discovery reward, milestone reward, or all unclaimed Fish Book rewards. | `claimType: "Species" \| "Milestone" \| "All"`, `targetId?: string` |
+| `FishBookRewardResult` | `Server → Client` *(owner)* | Confirm Fish Book reward claim payout or validation error. | `ok: boolean`, `claimType`, `targetId?`, `claimedCount`, `coinsEarned`, `newCoins`, `errorCode?` |
+| `LicenseLevelUp` | `Server → Client` *(owner)* | Notify owner of Fishing License level-ups, rank promotion, and automatic rewards. | `oldLevel`, `newLevel`, `rankTitle`, `rankChanged`, `coinsAwarded`, `newBagCapacity`, `luckBonus` |
+| `ClaimDailyTaskReward` | `Client → Server` | Claim a completed Daily Task reward, the 3/3 Daily Bonus, or all unclaimed Daily rewards. | `claimType: "Task" \| "Bonus" \| "All"`, `targetId?: string` |
+| `DailyTaskRewardResult` | `Server → Client` *(owner)* | Confirm Daily Task claim payout or validation error. | `ok: boolean`, `claimType`, `targetId?`, `claimedCount`, `coinsEarned`, `xpEarned`, `newCoins`, `errorCode?` |
+| `AcceptNpcQuest` | `Client → Server` | Accept the next available quest from a nearby Island Quest NPC. | `questId: string` |
+| `TurnInNpcQuest` | `Client → Server` | Turn in required bag fish to complete an active Island NPC quest. | `questId: string` |
+| `NpcQuestActionResult` | `Server → Client` *(owner)* | Confirm quest acceptance, completion payout, or validation error. | `action: "Accept" \| "TurnIn"`, `ok: boolean`, `questId: string`, `coinsEarned?`, `xpEarned?`, `consumedCount?`, `errorCode?` |
+| `BuyCosmetic` | `Client → Server` | Purchase a Coin cosmetic or initiate a Robux GamePass cosmetic purchase. | `cosmeticId: string` |
+| `EquipCosmetic` | `Client → Server` | Equip or unequip an owned cosmetic item (`netSkin`, `boatTrim`, or `title`). | `slot: "netSkin" \| "boatTrim" \| "title"`, `cosmeticId?: string` |
+| `CosmeticActionResult` | `Server → Client` *(owner)* | Confirm cosmetic buy/equip/unequip, GamePass prompt request, or validation error. | `action: "Buy" \| "Equip" \| "Unequip" \| "PromptPass"`, `ok: boolean`, `cosmeticId?`, `slot?`, `coinsSpent?`, `gamePassId?`, `isMockRobux?`, `errorCode?` |
+| `BuyNetUpgrade` | `Client → Server` | Purchase the next tier-capped level of a stat upgrade on an owned net at the Fish Market / Gear Stall. | `netId: string`, `statId: "Size" \| "Reach" \| "HaulSpeed" \| "Luck"` |
+| `BuyBoatUpgrade` | `Client → Server` | Purchase the next tier-capped level of an upgrade on an owned boat at a Boat Dock. | `boatId: string`, `upgradeId: "Engine" \| "CargoHold" \| "Cabin"` |
+| `BuyShowcaseUpgrade` | `Client → Server` | Purchase the next level (`1..5`) of Home Dock `ShowcasePools` at the Fish Market / Gear Stall. | *(empty / optional `{}`)* |
+| `UpgradeActionResult` | `Server → Client` *(owner)* | Confirm net, boat, or showcase upgrade purchase or validation error. | `category: "Net" \| "Boat" \| "Showcase"`, `action: "Buy"`, `ok: boolean`, `targetId?: string`, `upgradeId: string`, `level: number`, `cost?: number`, `errorCode?: string` |
+| `BuyBait` | `Client → Server` | Purchase a Coin-priced Bait/Chum charge pack at the Fish Market or Gear Stall. | `baitId: string` |
+| `EquipBait` | `Client → Server` | Equip an owned bait (`charges > 0`) or pass `nil` to unequip anywhere on the map. | `baitId?: string` |
+| `BaitActionResult` | `Server → Client` *(owner)* | Confirm bait purchase/equip/unequip result or validation error. | `action: "Buy" \| "Equip" \| "Unequip"`, `ok: boolean`, `baitId?: string`, `charges?: number`, `coinsSpent?: number`, `errorCode?: string` |
+| `ClaimWeeklyTaskReward` | `Client → Server` | Claim a completed Weekly Task reward, the 3/3 Weekly Bonus, or all unclaimed Weekly rewards. | `claimType: "Task" \| "Bonus" \| "All"`, `targetId?: string` |
+| `WeeklyTaskRewardResult` | `Server → Client` *(owner)* | Confirm Weekly Task claim payout or validation error. | `ok: boolean`, `claimType`, `targetId?`, `claimedCount`, `coinsEarned`, `xpEarned`, `newCoins`, `errorCode?` |
+| `UnlockNetEnchantSlot` | `Client → Server` | Unlock the next Enchant Slot (`1`–`3`) on an owned net at the Fish Market / Gear Stall. | `netId: string` |
+| `RollNetEnchant` | `Client → Server` | Roll or reroll a passive Enchant in an unlocked slot (`1`–`3`) on an owned net. | `netId: string`, `slotIndex: number` |
+| `EnchantActionResult` | `Server → Client` *(owner)* | Confirm net enchant slot unlock or roll result or validation error. | `action: "UnlockSlot" \| "Roll"`, `ok: boolean`, `netId: string`, `slotIndex?: number`, `enchantId?: string`, `unlockedSlots?: number`, `coinsSpent?: number`, `errorCode?: string` |
+| `RequestRebirth` | `Client → Server` | Trigger a Rebirth once License Level & Total Catches milestones are met. | *(empty / optional `{}`)* |
+| `RebirthResult` | `Server → Client` *(owner)* | Confirm Rebirth completion or validation error. | `ok`, `rebirths?`, `highestLicenseLevel?`, `rebirthLuckBonus?`, `extraUpgradeLevels?`, `bagCapacity?`, `requiredLicenseLevel?`, `requiredTotalCatches?`, `errorCode?` |
+
+### Payload Schemas
+
+#### `FishInstance`
+- `uid`: `string`
+- `fishId`: `string`
+- `rarity`: `string`
+- `weight`: `number`
+- `mutations`: `string[]`
+- `value`: `number`
+
+#### `ShowcaseSlotSync`
+- `slotIndex`: `1 | 2 | 3`
+- `fish`: `FishInstance?`
+- `coinsPerMinute`: `number`
+- `storedCoins`: `number`
+- `maxStoredCoins`: `number`
+
+#### `RequestEconomySync` (`Client → Server`)
+- Debounced `2.0s` per player; server responds with full `EconomyStateChanged`.
+
+#### `SellFish` (`Client → Server`)
+- `mode`: `"All"` or `"Selected"`.
+- `fishUids` *(required when `mode == "Selected"`)*: array of `string` UIDs (validated non-empty, bounded length).
+- Server enforces `0.3s` debounce and proximity `<= 16` studs to `SellingNpcAnchor`.
+
+#### `SetShowcaseSlot` & `ClaimShowcaseCoins` (`Client → Server`)
+- `slotIndex`: integer `1`, `2`, or `3`.
+- `fishUid` *(for `SetShowcaseSlot`, optional)*: `string` UID from active bag to place/swap, or `nil` to remove back to bag (auto-claims accrued `storedCoins` on swap/remove).
+- Server enforces `0.3s` debounce and proximity `<= 14` studs to the target `SlotN` pool.
+
+#### `BuyNet` & `EquipNet` (`Client → Server`)
+- `netId`: `string` (`"Twine" | "Rope" | "Reed"`, extensible to all 7 launch nets in [[Concept_Summary]]).
+- `BuyNet`: enforces `0.3s` debounce, proximity `<= 16` studs to `SellingNpcAnchor`, ownership check (`not owned`), and `coins >= NetConfig[netId].Price`. Deducts coins, unlocks net, and auto-equips (`EquippedNet` attribute + `EconomyStateChanged` + `NetShopResult`).
+- `EquipNet`: enforces `0.3s` debounce and ownership (`ownedNets[netId] == true`); allowed anywhere on the map.
+
+#### `NetShopResult` (`Server → Client`, owner only)
+- `action`: `"Buy" | "Equip"`
+- `ok`: `boolean`
+- `netId`: `string`
+- `coinsSpent` *(optional)*: `number`
+- `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "INVALID_NET"`
+
+#### `FishBookEntrySync` & `FishBookSync` (embedded in `EconomyStateChanged.fishBook`)
+- `FishBookEntrySync`: `{ count: number, bestWeight: number, mutations: string[], rewardClaimed: boolean }`
+- `FishBookSync`: `{ entries: { [fishId: string]: FishBookEntrySync }, claimedMilestones: { [milestoneId: string]: boolean } }`
+
+#### `ClaimFishBookReward` (`Client → Server`)
+- `claimType`: `"Species" | "Milestone" | "All"`
+- `targetId` *(required for `"Species"` and `"Milestone"`, omitted for `"All"`)*: canonical `fishId` (`Minnow`–`LanternFish`) or milestone ID (`"SunnyIsland" | "LanternHarbor" | "AllStarter"`).
+- Server enforces `0.3s` per-player debounce, alive player, canonical target validation, discovery/unlock verification, and anti-double-claim checks (no world proximity requirement; see [[Fish Book]]).
+
+#### `FishBookRewardResult` (`Server → Client`, owner only)
+- `ok`: `boolean`
+- `claimType`: `"Species" | "Milestone" | "All"`
+- `targetId` *(optional)*: `string`
+- `claimedCount`: `number` (total species + milestone rewards granted)
+- `coinsEarned`: `number`
+- `newCoins`: `number`
+- `errorCode` *(optional)*: `"NOT_DISCOVERED" | "ALREADY_CLAIMED" | "INVALID_TARGET" | "NOTHING_TO_CLAIM"`
+
+#### `LicenseSync` (embedded in `EconomyStateChanged.license`, alongside `highestLicenseLevel?` & `rebirths?`)
+- `level`: `number` (`1..50`)
+- `xp`: `number` (XP toward next level; `0` at `maxLevel`)
+- `xpToNext`: `number` (`0` at `maxLevel`)
+- `rankTitle`: `string` (`"Deckhand" | "Netter" | "Skiffhand" | "Tidecaster" | "Seaweaver" | "Driftfarer" | "Current Runner" | "Squallhand" | "Wayfinder" | "Open-Sea Hand"`)
+- `luckBonus`: `number` (passive License luck bonus, `0.00..0.24`; stacks with `+0.03 * rebirths`)
+- `maxLevel`: `number` (`50`)
+
+#### `RequestRebirth` (`Client → Server`) & `RebirthResult` (`Server → Client`, owner only)
+- Server validates `0.3s` debounce, alive character, `license.level >= GetRebirthRequiredLicenseLevel(rebirths)` (`15, 20, 25...`), and `records.totalCatches >= GetRebirthRequiredTotalCatches(rebirths)` (`250, 650, 1250, 2100, 3250...`).
+- Resets `coins = 0` and `license = { level = 1, xp = 0 }` while keeping equipment/upgrades/Fish Book/quests/bag/showcase/tasks/records, preserving `highestLicenseLevel` for Bag Capacity, incrementing `rebirths`, and granting `+0.03x` permanent luck + `+1` extra max upgrade level per Rebirth.
+- `RebirthResult.errorCode` *(optional)*: `"NO_PROFILE" | "NOT_ALIVE" | "LICENSE_LEVEL_TOO_LOW" | "TOTAL_CATCHES_TOO_LOW"`.
+
+#### `LicenseLevelUp` (`Server → Client`, owner only)
+- `oldLevel`: `number`
+- `newLevel`: `number`
+- `rankTitle`: `string`
+- `rankChanged`: `boolean`
+- `coinsAwarded`: `number`
+- `newBagCapacity`: `number`
+- `luckBonus`: `number`
+
+#### `DailyTaskSyncEntry` & `DailyTasksSync` (embedded in `EconomyStateChanged.dailyTasks`)
+- `DailyTaskSyncEntry`: `{ id: string, progress: number, claimed: boolean }`
+- `DailyTasksSync`: `{ dayKey: number, resetAtUnix: number, tasks: DailyTaskSyncEntry[], bonusClaimed: boolean }`
+
+#### `ClaimDailyTaskReward` (`Client → Server`)
+- `claimType`: `"Task" | "Bonus" | "All"`
+- `targetId` *(required for `"Task"`, omitted for `"Bonus"` and `"All"`)*: active daily task ID (e.g., `"CatchAny_8"`).
+- Server enforces `0.3s` per-player debounce, alive player, UTC day rollover check (`dayKey`), completion check (`progress >= target` or all 3 completed for `"Bonus"`), and anti-double-claim checks (no world proximity gate; see [[Daily Tasks]]).
+
+#### `DailyTaskRewardResult` (`Server → Client`, owner only)
+- `ok`: `boolean`
+- `claimType`: `"Task" | "Bonus" | "All"`
+- `targetId` *(optional)*: `string`
+- `claimedCount`: `number` (total tasks + bonus rewards granted)
+- `coinsEarned`: `number`
+- `xpEarned`: `number`
+- `newCoins`: `number`
+- `errorCode` *(optional)*: `"NOT_COMPLETED" | "ALREADY_CLAIMED" | "INVALID_TARGET" | "NOTHING_TO_CLAIM"`
+
+#### `NpcQuestsSync` (embedded in `EconomyStateChanged.quests`)
+- `activeQuestIds`: `string[]` (at most 1 active quest per NPC)
+- `completedQuestIds`: `string[]` (completed quest IDs in the NPC starter chains)
+
+#### `AcceptNpcQuest` & `TurnInNpcQuest` (`Client → Server`)
+- `questId`: `string` canonical quest ID (`"Sunny_Perch3"`, `"Sunny_Bass2"`, `"Sunny_Mutated1"`, `"Harbor_Anchovy3"`, `"Harbor_LanternFish1"`, `"Harbor_MutatedHarbor1"`).
+- Both enforce `0.3s` per-player debounce, alive player character, canonical quest/chain unlock validation, and proximity `<= 16` studs to the quest's NPC anchor (`QuestNpcId`).
+- `TurnInNpcQuest` verifies an active quest match and selects required fish from `fishBag` (unmutated first when mutation isn't required, lowest Coin value first, lightest weight tiebreaker; never touches `showcaseSlots`), consumes them, awards Coins + License XP, marks profile dirty, and pushes `EconomyStateChanged` + `NpcQuestActionResult`.
+
+#### `NpcQuestActionResult` (`Server → Client`, owner only)
+- `action`: `"Accept" | "TurnIn"`
+- `ok`: `boolean`
+- `questId`: `string`
+- `coinsEarned` *(optional)*: `number`
+- `xpEarned` *(optional)*: `number`
+- `consumedCount` *(optional)*: `number`
+- `errorCode` *(optional)*: `"INVALID_QUEST" | "LOCKED" | "ALREADY_ACTIVE" | "ALREADY_COMPLETED" | "NOT_ACTIVE" | "MISSING_FISH" | "TOO_FAR"`
+
+#### `CosmeticsSync` (embedded in `EconomyStateChanged.cosmetics`)
+- `ownedCosmetics`: `string[]` (unlocked cosmetic IDs)
+- `equippedCosmetics`: `{ netSkin?: string, boatTrim?: string, title?: string }` (mirrored to `EquippedNetSkin`, `EquippedBoatTrim`, `EquippedTitle` player attributes)
+
+#### `BuyCosmetic` & `EquipCosmetic` (`Client → Server`)
+- Both enforce `0.3s` per-player debounce, alive character check, and canonical ID/slot validation against `CosmeticsConfig` (accessible via the HUD `Shop` pill or Lantern Harbor's `HarborGearStallPad`).
+- `BuyCosmetic`: For Coin items, verifies non-ownership and `coins >= Price`, deducts Coins, unlocks, and auto-equips. For Robux items (`GamePassId > 0`), checks `UserOwnsGamePassAsync` or responds with `action = "PromptPass", gamePassId` so the client invokes `MarketplaceService:PromptGamePassPurchase`. When `GamePassId == 0`, only grants via Studio mock when `RunService:IsStudio() and CosmeticsConfig.ALLOW_STUDIO_MOCK_ROBUX == true` (`isMockRobux = true`); live servers reject with `"PASS_NOT_CONFIGURED"`.
+- `EquipCosmetic`: Pass `cosmeticId` to equip an owned item matching `slot`, or `nil` to unequip `slot`.
+
+#### `CosmeticActionResult` (`Server → Client`, owner only)
+- `action`: `"Buy" | "Equip" | "Unequip" | "PromptPass"`
+- `ok`: `boolean`
+- `cosmeticId` *(optional)*: `string`
+- `slot` *(optional)*: `"netSkin" | "boatTrim" | "title"`
+- `coinsSpent` *(optional)*: `number`
+- `gamePassId` *(optional)*: `number`
+- `isMockRobux` *(optional)*: `boolean`
+- `errorCode` *(optional)*: `"INVALID_COSMETIC" | "INVALID_SLOT" | "ALREADY_OWNED" | "NOT_OWNED" | "INSUFFICIENT_COINS" | "PASS_NOT_CONFIGURED"`
+
+#### `UpgradesSync` (`EconomyStateChanged.netUpgrades`, `boatUpgrades`, `showcaseUpgradeLevel`)
+- `netUpgrades`: `{ [netId: string]: { Size?: number, Reach?: number, HaulSpeed?: number, Luck?: number } }`
+- `boatUpgrades`: `{ [boatId: string]: { Engine?: number, CargoHold?: number, Cabin?: number } }`
+- `showcaseUpgradeLevel`: `number` (`0..5`)
+
+#### `CareerRecordsSync` (embedded in `EconomyStateChanged.records`)
+- `totalHauls`: `number`
+- `totalCatches`: `number`
+- `perfectChallenges`: `number`
+- `heaviestWeightKg`: `number`
+- `heaviestSpeciesId` *(optional)*: `string`
+- `bestValueCoins`: `number`
+- `bestValueLabel` *(optional)*: `string`
+
+#### `BuyNetUpgrade`, `BuyBoatUpgrade`, `BuyShowcaseUpgrade` (`Client → Server`)
+- All 3 enforce `0.3s` per-player debounce, alive player character, canonical `UpgradesConfig` validation, tier-cap check (`lv < tierCap`), and `coins >= NextLevelPrice`.
+- `BuyNetUpgrade`: `{ netId: string, statId: "Size" | "Reach" | "HaulSpeed" | "Luck" }`; enforces `<= 16` studs proximity to a Fish Market / Gear Stall (`IsNearFishBuyer` / `IsNearGearStall`) and net ownership (`NOT_OWNED`, `TIER_CAPPED`).
+- `BuyBoatUpgrade`: `{ boatId: string, upgradeId: "Engine" | "CargoHold" | "Cabin" }`; enforces `<= 16` studs proximity to a registered Boat Dock (`SunnyIsland.ReservedPads.BoatDockPad` or `LanternHarbor.HarborBoatDock`) and boat ownership (`NOT_OWNED`, `TIER_CAPPED`), increments `BoatUpgradesVersion` (updating any active boat live), and recomputes `bagCapacity` for `CargoHold`.
+- `BuyShowcaseUpgrade`: `{}`; enforces `<= 16` studs proximity to Fish Market / Gear Stall, increments `showcaseUpgradeLevel` (`0..5`, `MAX_LEVEL`), recomputes Showcase slot rates/caps live, and syncs `showcase`.
+
+#### `UpgradeActionResult` (`Server → Client`, owner only)
+- `category`: `"Net" | "Boat" | "Showcase"`
+- `action`: `"Buy"`
+- `ok`: `boolean`
+- `targetId` *(optional)*: `netId` or `boatId`
+- `upgradeId`: `string`
+- `level`: `number`
+- `cost` *(optional)*: `number`
+- `errorCode` *(optional)*: `"INVALID_UPGRADE" | "NOT_OWNED" | "TIER_CAPPED" | "MAX_LEVEL" | "INSUFFICIENT_COINS" | "TOO_FAR"`
+
+#### `BuyBait`, `EquipBait` & `BaitActionResult`
+- `BuyBait`: `{ baitId: string }`; enforces `0.3s` debounce, alive player, proximity `<= 16` studs to Fish Market / Gear Stall (`TOO_FAR`), canonical `BaitConfig` ID (`INVALID_BAIT`), stack limit `< MaxStack` (`STACK_FULL`), and `coins >= Price` (`INSUFFICIENT_COINS`). Auto-equips if no bait is equipped.
+- `EquipBait`: `{ baitId?: string }`; enforces `0.3s` debounce, alive player (allowed anywhere). Passing `nil` unequips (`action = "Unequip"`); otherwise verifies `charges > 0` (`NO_CHARGES`).
+- `BaitActionResult` *(owner only)*: `{ action: "Buy" | "Equip" | "Unequip", ok: boolean, baitId?: string, charges?: number, coinsSpent?: number, errorCode?: "INVALID_BAIT" | "STACK_FULL" | "INSUFFICIENT_COINS" | "NO_CHARGES" | "TOO_FAR" }`.
+
+#### `WeeklyTasksSync`, `ClaimWeeklyTaskReward` & `WeeklyTaskRewardResult`
+- `WeeklyTasksSync` *(embedded in `EconomyStateChanged.weeklyTasks`)*: `{ weekKey: number, resetAtUnix: number, tasks: DailyTaskSyncEntry[], bonusClaimed: boolean }`.
+- `ClaimWeeklyTaskReward`: `{ claimType: "Task" | "Bonus" | "All", targetId?: string }`; enforces `0.3s` debounce, alive player, UTC 7-day rollover check (`weekKey`), completion verification, and anti-double-claim checks (no proximity gate).
+- `WeeklyTaskRewardResult` *(owner only)*: `{ ok: boolean, claimType, targetId?, claimedCount, coinsEarned, xpEarned, newCoins, errorCode? }`.
+
+#### `NetEnchantsSync`, `UnlockNetEnchantSlot`, `RollNetEnchant` & `EnchantActionResult`
+- `NetEnchantsSync` *(embedded in `EconomyStateChanged.netEnchants`)*: `{ [netId: string]: { unlockedSlots: number, slots: { [slotKey: string]: string } } }`.
+- `UnlockNetEnchantSlot`: `{ netId: string }`; enforces `0.3s` debounce, alive player, proximity `<= 16` studs to Fish Market / Gear Stall (`TOO_FAR`), net ownership (`NOT_OWNED`), `unlockedSlots < MaxSlotsForNet` (`MAX_SLOTS`), and `coins >= SlotUnlockCost` (`INSUFFICIENT_COINS`).
+- `RollNetEnchant`: `{ netId: string, slotIndex: number }`; enforces `0.3s` debounce, alive player, proximity `<= 16` studs (`TOO_FAR`), net ownership (`NOT_OWNED`), `1 <= slotIndex <= MaxSlots` (`INVALID_SLOT`), `slotIndex <= unlockedSlots` (`SLOT_LOCKED`), and `coins >= RollCost(netId)` (`INSUFFICIENT_COINS`). Prevents duplicate enchants on the same net.
+- `EnchantActionResult` *(owner only)*: `{ action: "UnlockSlot" | "Roll", ok: boolean, netId: string, slotIndex?: number, enchantId?: string, unlockedSlots?: number, coinsSpent?: number, errorCode?: "INVALID_NET" | "NOT_OWNED" | "MAX_SLOTS" | "INVALID_SLOT" | "SLOT_LOCKED" | "INSUFFICIENT_COINS" | "TOO_FAR" }`.
+
+```mermaid
+sequenceDiagram
+    participant C as Client (Owner)
+    participant S as Server (PlayerInventory + Economy)
+
+    Note over C,S: Selling NPC Flow
+    C->>S: SellFish { mode: "Selected", fishUids: [...] }
+    S->>S: Validate debounce, distance <= 16 studs, server fish values
+    S-->>C: SellCompleted { soldCount, coinsEarned, newCoins }
+    S-->>C: EconomyStateChanged { coins, bagCapacity, fish }
+
+    Note over C,S: Showcase Place & Claim Flow
+    C->>S: SetShowcaseSlot { slotIndex: 1, fishUid }
+    S->>S: Validate distance <= 14 studs, move fish to slot 1
+    S-->>C: EconomyStateChanged { coins, bagCapacity, fish, showcase }
+
+    Note over S: Passive 10s accrual ticks storedCoins
+    C->>S: ClaimShowcaseCoins { slotIndex: 1 }
+    S->>S: Add storedCoins -> coins, reset storedCoins = 0
+    S-->>C: EconomyStateChanged { coins, bagCapacity, showcase }
+
+    Note over C,S: Net Shop Purchase & Equip Flow
+    C->>S: BuyNet { netId: "Rope" }
+    S->>S: Validate <= 16 studs, price <= coins -> deduct & set EquippedNet
+    S-->>C: NetShopResult { action: "Buy", ok: true, netId: "Rope", coinsSpent: 250 }
+    S-->>C: EconomyStateChanged { coins, ownedNets, equippedNetId }
+```
+
+---
+
+## 5. Boat RemoteEvents (`ReplicatedStorage/Remotes/Boats`)
+
+| RemoteEvent | Direction | Purpose | Key Payload Fields |
+|---|---|---|---|
+| `BuyBoat` | `Client → Server` | Purchase and auto-equip a boat at the Boat Dock. | `boatId: string` |
+| `EquipBoat` | `Client → Server` | Equip an already-owned boat. | `boatId: string` |
+| `SpawnBoat` | `Client → Server` | Spawn an owned boat at `BoatSpawnMarker`. | `boatId?: string` |
+| `DespawnBoat` | `Client → Server` | Despawn the caller's active boat. | *(empty / optional `{}`)* |
+| `FastTravelDock` | `Client → Server` | Instantly travel from a nearby dock to another registered dock. | `dockId: string` |
+| `BoatActionResult` | `Server → Client` *(owner)* | Confirm boat/dock action result, active boat flag, or error code. | `action`, `ok`, `boatId?`, `dockId?`, `hasActiveBoat`, `errorCode?` |
+
+### Payload Schemas
+
+#### `BuyBoat` & `EquipBoat` (`Client → Server`)
+- `boatId`: `string` (`"Rowboat" | "Dinghy" | "Sailboat" | "FishingSkiff" | "Trawler" | "LanternGalleon"`).
+- `BuyBoat`: enforces `0.3s` debounce, proximity `<= 16` studs to the nearest registered boat dock (`SunnyIsland` `BoatDockPad` or `LanternHarbor` `HarborBoatDock`), ownership check (`not owned`), and `coins >= BoatConfig[boatId].Price`. Deducts coins, unlocks boat, auto-equips, marks profile dirty, and emits `EconomyStateChanged` + `BoatActionResult`.
+- `EquipBoat`: enforces `0.3s` debounce and ownership (`ownedBoats[boatId] == true`).
+
+#### `SpawnBoat` & `DespawnBoat` (`Client → Server`)
+- `SpawnBoat`: accepts optional `boatId` (defaults to `equippedBoatId`); enforces `0.5s` debounce, proximity `<= 16` studs to the nearest registered boat dock (`SunnyIsland` `BoatDockPad` or `LanternHarbor` `HarborBoatDock`), and ownership. Cleanly despawns any existing active boat owned by the player before spawning at that dock's `BoatSpawnMarker` (`Workspace.ActiveBoats`).
+- `DespawnBoat`: enforces `0.5s` debounce and removes the caller's active boat if present.
+
+#### `FastTravelDock` (`Client → Server`)
+- `dockId`: `string` (`"SunnyIsland" | "LanternHarbor"`).
+- Enforces `1.5s` per-player debounce, alive player character, canonical dock validation (`INVALID_DOCK`), proximity `<= 16` studs to any registered boat dock (`TOO_FAR`), and rejects traveling to the dock the player is already standing at (`ALREADY_AT_DOCK`).
+- Cleanly unseats if seated, despawns any active boat owned by the player, zeroes character velocities, and safely teleports (`PivotTo`) the player to the destination dock's arrival pad.
+
+#### `BoatActionResult` (`Server → Client`, owner only)
+- `action`: `"Buy" | "Equip" | "Spawn" | "Despawn" | "FastTravel"`
+- `ok`: `boolean`
+- `boatId` *(optional)*: `string`
+- `dockId` *(optional)*: `string`
+- `hasActiveBoat`: `boolean`
+- `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "INVALID_BOAT" | "NO_ACTIVE_BOAT" | "INVALID_DOCK" | "ALREADY_AT_DOCK"`
+
+```mermaid
+sequenceDiagram
+    participant C as Client (Owner)
+    participant S as Server (Boats + PlayerInventory)
+
+    C->>S: BuyBoat { boatId: "Rowboat" }
+    S->>S: Validate <= 16 studs, price <= coins -> deduct & unlock
+    S-->>C: BoatActionResult { action: "Buy", ok: true, boatId: "Rowboat", hasActiveBoat: false }
+    S-->>C: EconomyStateChanged { coins, ownedBoats, equippedBoatId }
+
+    C->>S: SpawnBoat { boatId: "Rowboat" }
+    S->>S: Despawn prior boat -> spawn Rowboat at BoatSpawnMarker
+    S-->>C: BoatActionResult { action: "Spawn", ok: true, boatId: "Rowboat", hasActiveBoat: true }
+
+    C->>S: DespawnBoat
+    S->>S: Remove active boat from Workspace.ActiveBoats
+    S-->>C: BoatActionResult { action: "Despawn", ok: true, hasActiveBoat: false }
+```
+
+---
+
+## 6. World State RemoteEvents (`ReplicatedStorage/Remotes/World`)
+
+| RemoteEvent | Direction | Purpose | Key Payload Fields |
+|---|---|---|---|
+| `RequestWorldState` | `Client → Server` | Request initial or refreshed world clock, tide, and weather state. | *(empty / optional `{}`)* |
+| `WorldStateChanged` | `Server → Client` / `AllClients` | Sync canonical clock anchor, tide phase, and weather state. | `serverTime`, `clockTime`, `dayLengthSeconds`, `timePhase`, `tide`, `tidePhase`, `weather`, `weatherEndsAt` |
+
+### Payload Schemas
+
+#### `RequestWorldState` (`Client → Server`)
+- No required fields; server enforces a `2.0s` per-player debounce and replies to the caller with `WorldStateChanged`.
+
+#### `WorldStateChanged` (`Server → Client` / `AllClients`)
+- `serverTime`: `number` (`workspace:GetServerTimeNow()` anchor timestamp)
+- `clockTime`: `number` (`0..24` at `serverTime`)
+- `dayLengthSeconds`: `number` (`900` seconds per full in-game day)
+- `timePhase`: `"Dawn" | "Day" | "Dusk" | "Night"`
+- `tide`: `"Low" | "Mid" | "High"`
+- `tidePhase`: `number` (`0..1` cycle progress inside `TIDE_CYCLE_SECONDS = 450`)
+- `weather`: `"Clear" | "Breezy" | "LightRain" | "Misty"`
+- `weatherEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp when current weather ends)
+
+- **Server Authority:** World clock, tide cycle, and weather transitions are strictly server-owned (`WorldEnvironmentService`). Clients interpolate `Lighting` and VFX locally from the synced anchor.
+
+---
+
+## 7. Net Casting Client–Server Flow
+
+```mermaid
+sequenceDiagram
+    participant C as Client (Owner)
+    participant S as Server
+    participant O as All Clients
+
+    Note over C,O: Happy Path (Easy AFK Cast & Auto-Haul)
+    C->>S: RequestCast { mode: "Easy", suggestedShadowId?, aimDirection? }
+    S->>S: Validate debounce, Idle state, net, boat speed, water target
+    S-->>C: CastStateChanged { state: "Casting", targetPos, duration: 0.5, autoCastEnabled }
+    S-->>O: NetVisualSync { playerId, action: "Cast", netId, originPos, targetPos, duration: 0.5 }
+
+    S->>S: Wait CastDuration -> Enter Soaking
+    S-->>C: CastStateChanged { state: "Soaking", duration: MaxSoakTime, caughtCount: 0, capacity }
+    S-->>O: NetVisualSync { playerId, action: "Splash", netId, targetPos }
+
+    loop Every CatchInterval until full or MaxSoakTime
+        S->>S: Roll catch & mutations -> increment caughtCount
+        S-->>C: CastStateChanged { state: "Soaking", caughtCount, capacity, autoCastEnabled }
+    end
+
+    S->>S: Trigger Auto-Haul -> Enter Hauling
+    S-->>C: CastStateChanged { state: "Hauling", duration: HaulDuration, caughtCount, capacity }
+    S-->>O: NetVisualSync { playerId, action: "Haul", netId, originPos, targetPos, duration: HaulDuration }
+
+    S->>S: Commit catches to inventory
+    S-->>C: HaulCompleted { catches, usedPity }
+    S-->>C: CastStateChanged { state: "Cooldown", duration: 0.6, autoCastEnabled }
+
+    alt autoCastEnabled == true and still valid
+        S->>S: Auto-start next Casting cycle
+    else
+        S-->>C: CastStateChanged { state: "Idle", autoCastEnabled: false }
+    end
+
+    Note over C,O: Rejection / Cancel Branch
+    C->>S: RequestCast { mode: "Easy" }
+    S-->>C: CastStateChanged { state: "Idle", autoCastEnabled: false, errorCode: "NO_WATER_IN_RANGE" }
+```
+
+---
+
+## 8. Server Validation & Security Rules
+- **Type & Sanity Checks:** Validate every incoming argument with `typeof`; drop malformed packets or `NaN`/infinite vectors silently.
+- **Rate Limiting:** Enforce a `0.3s` per-player debounce on `RequestCast` and `SetAutoCast`; reject casts when `state ~= "Idle"` with `BUSY`.
+- **Origin & Range Authority:** Never trust client-supplied positions. Derive origin from server-side `HumanoidRootPart` or boat seat, verify boat speed `<= 6 studs/s`, and verify water target `<= net.Reach`.
+- **Server-Only RNG & Inventory:** Fish species, rarity, mutations, and inventory persistence are rolled and written exclusively on the server.
+- **Lifecycle Cleanup:** Connect `PlayerRemoving` and `Humanoid.Died` on the server to immediately cancel active timers/tasks and clear player casting sessions.
+
+---
+
+## 9. Post-MVP & Upcoming Contract Sections
+- **Persistence:** See [[DataStore Persistence]] *(server-only `PlayerProfile_v1` hydration & save lifecycle; reuses `EconomyStateChanged`)*.
+- **Update 1+ Comfort Passes & Home Dock ([[Monetization]], [[Roadmap]]):** Future comfort passes, capped consumables/boosts, and home dock decorating remotes.
+- **Harbor Travel & Fast Docks:** `FastTravelDock` is active for Sunny Island ↔ Lantern Harbor in Section 5; future outer-island docks remain reserved.
