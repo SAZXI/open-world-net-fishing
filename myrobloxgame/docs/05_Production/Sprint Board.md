@@ -6,8 +6,20 @@ kanban-plugin: board
 
 ## Backlog
 
-- [ ] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, add cozy audio/SFX, and finalize game/shopkeeper names ([[DataStore Persistence]], [[Cosmetic Shop]], [[Lore_and_Concept]])
-- [ ] Core Blockout & Core Mechanics Polish (Pass 2 — post-design pass) ([[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
+- [ ] [Week 1 · M3] Squall / Storm weather + StormNet side net ([[Season 1 Mechanics Plan]], [[Tides, Day-Night, and Weather]], [[Net Progression and Shop]])
+- [ ] [Week 1 · M5] Fair-Odds Pity Timer in NetCastingService / PlayerInventoryService ([[Season 1 Mechanics Plan]], [[Net Casting System]], [[DataStore Persistence]])
+- [ ] [Week 1 · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
+- [ ] [Week 2 · M1] Story Episode Engine & Replay Journal (S1 Eps 1–24, `StoryService`, `PlayerProfile_v1.story`) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
+- [ ] [Week 2 · M6] Season 1 Sub-Zone Anchors & Supporting Cast Triggers (greybox buoys & milestone hooks) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
+- [ ] [Week 3 · M2] Nori Companion, Ritual & Stat-Free Bond Loop (greybox rig, `CompanionService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
+- [ ] [Week 3 · M4] The Glowtide Server Event & S1 Climax Encounter (Eps 22–24, `WorldEventService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[RemoteEvent Contracts]])
+- [ ] [Week 4 · D2] Dynamic Fish Hotspots & Roaming Trophy Schools in FishSpawnerService ([[Season 1 Mechanics Plan]], [[Fish Spawner System]])
+- [ ] [Week 4 · Polish] Season 1 Mechanics Polish Pass (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
+- [ ] [Week 4 · Stretch · D3] Co-op Crew Bonuses & Shared Net Casting ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]])
+- [ ] [Week 4 · Stretch · D4] Nori's Corner Home Dock Keepsakes & Greybox Helper Pets ([[Season 1 Mechanics Plan]], [[Story_Bible]])
+- [ ] [Week 4 · Stretch · D5] Server Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])
+- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Things to know]])
+- [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Sunny Island]], [[Lantern Harbor]])
 
 ## Post-Launch (Update 1+)
 
