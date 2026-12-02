@@ -83,7 +83,7 @@ updated: 2026-12-02
 ---
 
 ## 6. Approved 4-Week Pacing
-- [ ] **Week 1:** **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **D1** (Core SFX/Hum audio framework)
+- [ ] **Week 1:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **D1** (Core SFX/Hum audio framework)
 - [ ] **Week 2:** **M1** (Story Episode Engine + Journal Replay UI, S1 Eps 1–24, `StoryService`, `PlayerProfile_v1.story`) + **M6** (S1 sub-zone anchors & supporting cast triggers)
 - [ ] **Week 3:** **M2** (Nori Companion, Ritual & Stat-Free Bond Loop) + **M4** (Glowtide Server Event & S1 Climax Eps 22–24, `WorldEventService`)
 - [ ] **Week 4:** **D2** (Dynamic Hotspots & Roaming Trophy Schools) + Mechanics Polish Pass + **Stretch (`D3`–`D5`)**: Co-op Crew, *Nori's Corner*/Pets, Record Board/Photo Mode/`BubbleNet`/`ChainNet`

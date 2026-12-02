@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: draft
 area: tech
-updated: 2026-12-01
+updated: 2026-12-02
 ---
 
 # RemoteEvent Contracts
@@ -217,8 +217,8 @@ sequenceDiagram
 - Server enforces `0.3s` debounce and proximity `<= 14` studs to the target `SlotN` pool.
 
 #### `BuyNet` & `EquipNet` (`Client → Server`)
-- `netId`: `string` (`"Twine" | "Rope" | "Reed"`, extensible to all 7 launch nets in [[Concept_Summary]]).
-- `BuyNet`: enforces `0.3s` debounce, proximity `<= 16` studs to `SellingNpcAnchor`, ownership check (`not owned`), and `coins >= NetConfig[netId].Price`. Deducts coins, unlocks net, and auto-equips (`EquippedNet` attribute + `EconomyStateChanged` + `NetShopResult`).
+- `netId`: `string` (canonical ID in `NetConfig`: `Twine`..`Silver` and special nets `LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet`).
+- `BuyNet`: enforces `0.3s` debounce, valid `NetConfig` entry (`INVALID_NET`), proximity within `MaxBuyDistance` (`16` studs at island stalls, `36` studs at outer-zone Floating Supply Rafts) of a `"NetShopAnchor"` whose `ShopZoneId == NetConfig[netId].ShopZoneId` (`WRONG_SHOP_ZONE` if at a different zone's shop; `TOO_FAR` if not near any net shop), ownership check (`not owned`), and `coins >= NetConfig[netId].Price`. Deducts coins, unlocks net, and auto-equips (`EquippedNet` attribute + `EconomyStateChanged` + `NetShopResult`).
 - `EquipNet`: enforces `0.3s` debounce and ownership (`ownedNets[netId] == true`); allowed anywhere on the map.
 
 #### `NetShopResult` (`Server → Client`, owner only)
@@ -226,7 +226,7 @@ sequenceDiagram
 - `ok`: `boolean`
 - `netId`: `string`
 - `coinsSpent` *(optional)*: `number`
-- `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "INVALID_NET"`
+- `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "WRONG_SHOP_ZONE" | "INVALID_NET"`
 
 #### `FishBookEntrySync` & `FishBookSync` (embedded in `EconomyStateChanged.fishBook`)
 - `FishBookEntrySync`: `{ count: number, bestWeight: number, mutations: string[], rewardClaimed: boolean }`

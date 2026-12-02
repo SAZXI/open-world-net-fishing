@@ -6,8 +6,6 @@ kanban-plugin: board
 
 ## Backlog
 
-- [ ] [Week 1 · M3] Squall / Storm weather + StormNet side net ([[Season 1 Mechanics Plan]], [[Tides, Day-Night, and Weather]], [[Net Progression and Shop]])
-- [ ] [Week 1 · M5] Fair-Odds Pity Timer in NetCastingService / PlayerInventoryService ([[Season 1 Mechanics Plan]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] [Week 1 · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
 - [ ] [Week 2 · M1] Story Episode Engine & Replay Journal (S1 Eps 1–24, `StoryService`, `PlayerProfile_v1.story`) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
 - [ ] [Week 2 · M6] Season 1 Sub-Zone Anchors & Supporting Cast Triggers (greybox buoys & milestone hooks) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
@@ -32,10 +30,14 @@ kanban-plugin: board
 
 ## In Progress
 
+- [ ] [Week 1 · M3] Squall / Storm weather + StormNet side net ([[Season 1 Mechanics Plan]], [[Tides, Day-Night, and Weather]], [[Net Progression and Shop]])
+- [ ] [Week 1 · M5] Fair-Odds Pity Timer in NetCastingService / PlayerInventoryService ([[Season 1 Mechanics Plan]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Sunny Island]], [[Lantern Harbor]])
 
 
 ## Done
+
+- [x] [Week 1 · Option A] Island & Outer-Zone Net Unlocks (`ShopZoneId`, `NetShopAnchor` validation, & 4 Greybox Floating Supply Rafts) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]], [[RemoteEvent Contracts]])
 
 - [x] Sync `Story_Bible.md`, Obsidian vault lore (`Nori's List` / `Drift Isles` / `Glowtide`), and canonical NPC names (`Barnaby`, `Mira`, `Pip`, `Fishmonger`) ([[Story_Bible]], [[Fish Book]], [[Island NPC Quests]], [[Sprint Board]])
 

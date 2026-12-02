@@ -52,6 +52,7 @@ local MUTATION_BADGE_COLORS: { [string]: Color3 } = {
 local SHOP_ERROR_MESSAGES: { [string]: string } = {
 	INSUFFICIENT_COINS = "Not enough Coins",
 	TOO_FAR = "Move closer to the shop",
+	WRONG_SHOP_ZONE = "Visit that net's zone shop to buy it",
 	ALREADY_OWNED = "Already owned",
 	NOT_OWNED = "Net not owned yet",
 	INVALID_NET = "Invalid net",
@@ -100,7 +101,10 @@ local activeMarketTab: "Sell" | "Nets" | "Upgrades" = "Sell"
 local marketTitleText = "Fishmonger"
 local marketSingleTab = false
 local marketHideSellTab = false
+local marketHideUpgradesTab = false
 local marketRemoteQuickSwitch = false
+local marketShopZoneId: string? = nil
+local marketMaxProximityStuds = EconomyConstants.SHOP_PROXIMITY_STUDS
 
 local showcaseModal: Frame
 local showcaseTitleLabel: TextLabel
@@ -175,7 +179,11 @@ local function closeMarketModal()
 	end
 	marketAnchorPos = nil
 	marketSingleTab = false
+	marketHideSellTab = false
+	marketHideUpgradesTab = false
 	marketRemoteQuickSwitch = false
+	marketShopZoneId = nil
+	marketMaxProximityStuds = EconomyConstants.SHOP_PROXIMITY_STUDS
 	table.clear(selectedUids)
 end
 
@@ -389,25 +397,53 @@ local function refreshNetsTab()
 	local state = EconomyStateStore.GetState()
 	clearChildrenOfClass(netsListFrame, "Frame")
 
-	for i, netId in ipairs(NetConfig.Order) do
+	local orderedNetIds: { string } = {}
+	if marketShopZoneId then
+		for _, netId in ipairs(NetConfig.Order) do
+			local spec = NetConfig.Get(netId)
+			if spec and spec.ShopZoneId == marketShopZoneId then
+				table.insert(orderedNetIds, netId)
+			end
+		end
+		for _, netId in ipairs(NetConfig.Order) do
+			local spec = NetConfig.Get(netId)
+			if not spec or spec.ShopZoneId ~= marketShopZoneId then
+				table.insert(orderedNetIds, netId)
+			end
+		end
+	else
+		for _, netId in ipairs(NetConfig.Order) do
+			table.insert(orderedNetIds, netId)
+		end
+	end
+
+	for i, netId in ipairs(orderedNetIds) do
 		local netSpec = NetConfig.Get(netId)
 		if netSpec then
 			local isOwned = state.ownedNets[netId] == true
 			local isEquipped = state.equippedNetId == netId
 			local canAfford = state.coins >= netSpec.Price
+			local isSoldHere = (not marketRemoteQuickSwitch)
+				and marketShopZoneId ~= nil
+				and netSpec.ShopZoneId == marketShopZoneId
 
 			local card = Instance.new("Frame")
 			card.Name = "NetCard_" .. netId
 			card.LayoutOrder = i
 			card.Size = UDim2.new(1, -4, 0, 76)
-			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			card.BackgroundColor3 = if isSoldHere and not isOwned
+				then Color3.fromRGB(28, 38, 52)
+				else Color3.fromRGB(24, 32, 44)
 			card.BackgroundTransparency = 0.1
 			card.Parent = netsListFrame
 			createCorner(card, UDim.new(0, 12))
 			createPillStroke(
 				card,
-				if isEquipped then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(120, 155, 190),
-				if isEquipped then 0.3 else 0.78
+				if isEquipped
+					then Color3.fromRGB(95, 225, 165)
+					elseif isSoldHere and not isOwned then Color3.fromRGB(235, 185, 90)
+					else Color3.fromRGB(120, 155, 190),
+				if isEquipped then 0.3 elseif isSoldHere and not isOwned then 0.45 else 0.78
 			)
 
 			local dot = Instance.new("Frame")
@@ -420,18 +456,21 @@ local function refreshNetsTab()
 
 			local nameLbl = Instance.new("TextLabel")
 			nameLbl.Position = UDim2.fromOffset(30, 9)
-			nameLbl.Size = UDim2.fromOffset(195, 20)
+			nameLbl.Size = UDim2.new(1, -162, 0, 20)
 			nameLbl.BackgroundTransparency = 1
 			nameLbl.Font = Enum.Font.GothamBold
 			nameLbl.TextSize = 14
 			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
+			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			nameLbl.TextColor3 = Color3.fromRGB(240, 245, 255)
 			local capLabel = netSpec.RarityCap
 			if netSpec.IsSpecial then
 				local _, bestCapLabel = NetConfig.GetHighestMainNetRank(state.ownedNets)
 				capLabel = string.format("Special (%s)", bestCapLabel)
 			end
-			nameLbl.Text = string.format("%s  •  %s", netSpec.DisplayName, capLabel)
+			nameLbl.Text = if isSoldHere and not isOwned
+				then string.format("%s  •  %s  •  Sold Here", netSpec.DisplayName, capLabel)
+				else string.format("%s  •  %s", netSpec.DisplayName, capLabel)
 			nameLbl.Parent = card
 
 			local netMap = state.netUpgrades[netId]
@@ -445,7 +484,7 @@ local function refreshNetsTab()
 
 			local statsLbl = Instance.new("TextLabel")
 			statsLbl.Position = UDim2.fromOffset(14, 32)
-			statsLbl.Size = UDim2.new(1, -142, 0, 16)
+			statsLbl.Size = UDim2.new(1, -152, 0, 16)
 			statsLbl.BackgroundTransparency = 1
 			statsLbl.Font = Enum.Font.GothamMedium
 			statsLbl.TextSize = 11
@@ -456,7 +495,7 @@ local function refreshNetsTab()
 
 			local descLbl = Instance.new("TextLabel")
 			descLbl.Position = UDim2.fromOffset(14, 49)
-			descLbl.Size = UDim2.new(1, -142, 0, 15)
+			descLbl.Size = UDim2.new(1, -152, 0, 15)
 			descLbl.BackgroundTransparency = 1
 			descLbl.Font = Enum.Font.Gotham
 			descLbl.TextSize = 11
@@ -469,7 +508,7 @@ local function refreshNetsTab()
 			local actionBtn = Instance.new("TextButton")
 			actionBtn.AnchorPoint = Vector2.new(1, 0.5)
 			actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
-			actionBtn.Size = UDim2.fromOffset(112, 34)
+			actionBtn.Size = UDim2.fromOffset(124, 34)
 			actionBtn.Font = Enum.Font.GothamBold
 			actionBtn.TextSize = 12
 			actionBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -487,7 +526,7 @@ local function refreshNetsTab()
 				actionBtn.MouseButton1Click:Connect(function()
 					remotes.EquipNet:FireServer({ netId = netId })
 				end)
-			elseif not marketRemoteQuickSwitch then
+			elseif isSoldHere then
 				actionBtn.Text = string.format("Buy • %s C", formatNumber(netSpec.Price))
 				actionBtn.BackgroundColor3 = if canAfford
 					then Color3.fromRGB(214, 154, 48)
@@ -499,8 +538,9 @@ local function refreshNetsTab()
 					remotes.BuyNet:FireServer({ netId = netId })
 				end)
 			else
-				actionBtn.Text = string.format("%s C (Market)", formatNumber(netSpec.Price))
-				actionBtn.TextSize = 11
+				actionBtn.Text = string.format("Sold at %s", netSpec.ShopZoneLabel)
+				actionBtn.TextSize = 10
+				actionBtn.TextWrapped = true
 				actionBtn.BackgroundColor3 = Color3.fromRGB(42, 50, 62)
 				actionBtn.TextColor3 = Color3.fromRGB(150, 162, 180)
 				actionBtn.AutoButtonColor = false
@@ -1070,7 +1110,7 @@ local function refreshMarketModal()
 	marketTabsFrame.Visible = showTabs
 	sellTabButton.Visible = showTabs and (not marketHideSellTab)
 	netsTabButton.Visible = showTabs
-	upgradesTabButton.Visible = showTabs
+	upgradesTabButton.Visible = showTabs and (not marketHideUpgradesTab)
 	marketTitleLabel.Size = UDim2.fromOffset(if showTabs then 142 else 260, 24)
 	if marketRemoteQuickSwitch then
 		marketTitleLabel.Text = "My Nets"
@@ -1082,6 +1122,9 @@ local function refreshMarketModal()
 	else
 		if marketHideSellTab and activeMarketTab == "Sell" then
 			activeMarketTab = "Nets"
+		end
+		if marketHideUpgradesTab and activeMarketTab == "Upgrades" then
+			activeMarketTab = if marketHideSellTab then "Nets" else "Sell"
 		end
 		marketTitleLabel.Text = marketTitleText
 		sellTabContent.Visible = activeMarketTab == "Sell"
@@ -1706,7 +1749,10 @@ function EconomyUiController.OpenMarketModal(
 	initialTab: ("Sell" | "Nets" | "Upgrades")?,
 	title: string?,
 	singleTab: boolean?,
-	hideSellTab: boolean?
+	hideSellTab: boolean?,
+	hideUpgradesTab: boolean?,
+	shopZoneId: string?,
+	maxProximityStuds: number?
 )
 	closeShowcaseModal()
 	table.clear(selectedUids)
@@ -1714,14 +1760,19 @@ function EconomyUiController.OpenMarketModal(
 	marketTitleText = if title and #title > 0 then title else "Fishmonger"
 	marketSingleTab = singleTab == true
 	marketHideSellTab = hideSellTab == true
+	marketHideUpgradesTab = hideUpgradesTab == true
 	marketRemoteQuickSwitch = false
+	marketShopZoneId = if typeof(shopZoneId) == "string" and #shopZoneId > 0 then shopZoneId else nil
+	marketMaxProximityStuds = if typeof(maxProximityStuds) == "number" and maxProximityStuds > 0
+		then maxProximityStuds
+		else EconomyConstants.SHOP_PROXIMITY_STUDS
 	activeMarketTab = initialTab or (if marketHideSellTab then "Nets" else "Sell")
 	marketModal.Visible = true
 	refreshMarketModal()
 end
 
 function EconomyUiController.OpenSellModal(anchorPos: Vector3)
-	EconomyUiController.OpenMarketModal(anchorPos, "Sell", "Fishmonger", false, false)
+	EconomyUiController.OpenMarketModal(anchorPos, "Sell", "Fishmonger", false, false, false, "SunnyIsland", EconomyConstants.SHOP_PROXIMITY_STUDS)
 end
 
 function EconomyUiController.OpenNetQuickSwitcher()
@@ -1733,7 +1784,10 @@ function EconomyUiController.OpenNetQuickSwitcher()
 	marketAnchorPos = nil
 	marketSingleTab = false
 	marketHideSellTab = false
+	marketHideUpgradesTab = false
 	marketRemoteQuickSwitch = true
+	marketShopZoneId = nil
+	marketMaxProximityStuds = EconomyConstants.SHOP_PROXIMITY_STUDS
 	activeMarketTab = "Nets"
 	marketModal.Visible = true
 	refreshMarketModal()
@@ -1775,7 +1829,9 @@ function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 				showToast(string.format("Equipped %s", netName), Color3.fromRGB(40, 96, 142))
 			end
 		elseif res.errorCode then
-			local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode
+			local msg = if res.errorCode == "WRONG_SHOP_ZONE" and netSpec
+				then string.format("Sold at %s", netSpec.ShopZoneLabel)
+				else (SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode)
 			showToast(msg, Color3.fromRGB(132, 46, 52))
 		end
 	end)
@@ -1867,7 +1923,7 @@ function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
 		if hrp and hrp:IsA("BasePart") then
 			if marketModal and marketModal.Visible and not marketRemoteQuickSwitch and marketAnchorPos then
-				if (hrp.Position - marketAnchorPos).Magnitude > EconomyConstants.SHOP_PROXIMITY_STUDS then
+				if (hrp.Position - marketAnchorPos).Magnitude > marketMaxProximityStuds then
 					closeMarketModal()
 				end
 			end

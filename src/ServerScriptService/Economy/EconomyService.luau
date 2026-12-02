@@ -14,6 +14,7 @@ local BaitConfig = require(Shared:WaitForChild("BaitConfig"))
 local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
+local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local NpcQuestsConfig = require(Shared:WaitForChild("NpcQuestsConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local MonetizationService = require(script.Parent:WaitForChild("MonetizationService"))
@@ -168,12 +169,104 @@ local function isNearAnyAnchor(player: Player, anchors: { BasePart }, maxDist: n
 	return false
 end
 
+local OUTER_RAFT_FALLBACKS: { { name: string, zoneId: string, label: string } } = {
+	{ name = "DriftshoreSupplyRaft", zoneId = "Driftshore", label = "Driftshore Supply Raft" },
+	{ name = "BluewideSupplyRaft", zoneId = "Bluewide", label = "Bluewide Supply Raft" },
+	{ name = "DeepReefSupplyRaft", zoneId = "DeepReef", label = "Deep Reef Supply Raft" },
+	{ name = "SunkenReachSupplyRaft", zoneId = "SunkenReach", label = "Sunken Reach Supply Raft" },
+}
+
+type NetShopAnchorEntry = {
+	part: BasePart,
+	shopZoneId: string,
+	maxDist: number,
+}
+
+local function readNetShopZoneAttr(inst: Instance): string?
+	local z = inst:GetAttribute("ShopZoneId")
+	if typeof(z) == "string" and #z > 0 then
+		return z
+	end
+	return nil
+end
+
+local function readNetShopDistAttr(inst: Instance, defaultDist: number): number
+	local d = inst:GetAttribute("MaxBuyDistance")
+	if typeof(d) == "number" and d == d and math.abs(d) < math.huge then
+		return math.clamp(d, 8, EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
+	end
+	return defaultDist
+end
+
+local function getRegisteredNetShopAnchors(): { NetShopAnchorEntry }
+	local entries: { NetShopAnchorEntry } = {}
+	local seen: { [BasePart]: boolean } = {}
+
+	local function addCandidate(inst: Instance?, fallbackZoneId: string?, fallbackDist: number)
+		if not inst then
+			return
+		end
+		local anchor = resolveAnchorPart(inst)
+		if not anchor or seen[anchor] then
+			return
+		end
+		local zoneId = readNetShopZoneAttr(inst) or readNetShopZoneAttr(anchor) or fallbackZoneId
+		if not zoneId then
+			return
+		end
+		local defaultDist = if inst:GetAttribute("IsSupplyRaft") == true or anchor:GetAttribute("IsSupplyRaft") == true
+			then EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS
+			else fallbackDist
+		local maxDist = readNetShopDistAttr(inst, readNetShopDistAttr(anchor, defaultDist))
+		seen[anchor] = true
+		table.insert(entries, {
+			part = anchor,
+			shopZoneId = zoneId,
+			maxDist = maxDist,
+		})
+	end
+
+	for _, tagged in ipairs(CollectionService:GetTagged(EconomyConstants.NET_SHOP_ANCHOR_TAG)) do
+		addCandidate(tagged, nil, EconomyConstants.SHOP_PROXIMITY_STUDS)
+	end
+	addCandidate(getSunnySellingPad(), "SunnyIsland", EconomyConstants.SHOP_PROXIMITY_STUDS)
+	addCandidate(getHarborPad("HarborGearStallPad"), "LanternHarbor", EconomyConstants.SHOP_PROXIMITY_STUDS)
+
+	local outerWaters = workspace:FindFirstChild("OuterWaters")
+	if outerWaters then
+		for _, raftInfo in ipairs(OUTER_RAFT_FALLBACKS) do
+			addCandidate(outerWaters:FindFirstChild(raftInfo.name), raftInfo.zoneId, EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
+		end
+	end
+
+	return entries
+end
+
 function EconomyService.IsNearFishBuyer(player: Player): boolean
 	return isNearAnyAnchor(player, getRegisteredFishBuyers(), EconomyConstants.SHOP_PROXIMITY_STUDS)
 end
 
 function EconomyService.IsNearGearStall(player: Player): boolean
 	return isNearAnyAnchor(player, getRegisteredGearStalls(), EconomyConstants.SHOP_PROXIMITY_STUDS)
+end
+
+function EconomyService.ValidateNetShopZone(player: Player, requiredZoneId: string): (boolean, string?)
+	local playerPos = getAlivePlayerPos(player)
+	if not playerPos then
+		return false, "TOO_FAR"
+	end
+
+	local nearOtherShop = false
+	for _, entry in ipairs(getRegisteredNetShopAnchors()) do
+		if (playerPos - entry.part.Position).Magnitude <= entry.maxDist then
+			if entry.shopZoneId == requiredZoneId then
+				return true, nil
+			end
+			nearOtherShop = true
+		end
+	end
+
+	return false, if nearOtherShop then "WRONG_SHOP_ZONE" else "TOO_FAR"
 end
 
 local function resolveBoatDockAnchor(dock: Instance): BasePart?
@@ -316,6 +409,15 @@ local function ensureWorldPrompts()
 	if reserved then
 		local sellingPad = reserved:FindFirstChild("SellingNpcPad")
 		if sellingPad then
+			if not CollectionService:HasTag(sellingPad, EconomyConstants.NET_SHOP_ANCHOR_TAG) then
+				CollectionService:AddTag(sellingPad, EconomyConstants.NET_SHOP_ANCHOR_TAG)
+			end
+			if sellingPad:GetAttribute("ShopZoneId") == nil then
+				sellingPad:SetAttribute("ShopZoneId", "SunnyIsland")
+			end
+			if sellingPad:GetAttribute("MaxBuyDistance") == nil then
+				sellingPad:SetAttribute("MaxBuyDistance", EconomyConstants.SHOP_PROXIMITY_STUDS)
+			end
 			local existingPrompt = sellingPad:FindFirstChild("SellFishPrompt", true)
 			if not existingPrompt then
 				local targetPart: BasePart? = nil
@@ -402,6 +504,15 @@ local function ensureWorldPrompts()
 	end
 	local harborGear = getHarborPad("HarborGearStallPad")
 	if harborGear then
+		if not CollectionService:HasTag(harborGear, EconomyConstants.NET_SHOP_ANCHOR_TAG) then
+			CollectionService:AddTag(harborGear, EconomyConstants.NET_SHOP_ANCHOR_TAG)
+		end
+		if harborGear:GetAttribute("ShopZoneId") == nil then
+			harborGear:SetAttribute("ShopZoneId", "LanternHarbor")
+		end
+		if harborGear:GetAttribute("MaxBuyDistance") == nil then
+			harborGear:SetAttribute("MaxBuyDistance", EconomyConstants.SHOP_PROXIMITY_STUDS)
+		end
 		table.insert(gearSources, harborGear)
 	end
 	for _, srcInst in ipairs(gearSources) do
@@ -419,6 +530,48 @@ local function ensureWorldPrompts()
 				prompt.MaxActivationDistance = 12
 				prompt.RequiresLineOfSight = false
 				prompt.Parent = anchor
+			end
+		end
+	end
+
+	-- 3b. Outer-Zone Floating Supply Rafts (NetShopAnchor)
+	local outerWaters = workspace:FindFirstChild("OuterWaters")
+	if outerWaters then
+		for _, raftInfo in ipairs(OUTER_RAFT_FALLBACKS) do
+			local raft = outerWaters:FindFirstChild(raftInfo.name)
+			if raft then
+				if not CollectionService:HasTag(raft, EconomyConstants.NET_SHOP_ANCHOR_TAG) then
+					CollectionService:AddTag(raft, EconomyConstants.NET_SHOP_ANCHOR_TAG)
+				end
+				if raft:GetAttribute("ShopZoneId") == nil then
+					raft:SetAttribute("ShopZoneId", raftInfo.zoneId)
+				end
+				if raft:GetAttribute("MaxBuyDistance") == nil then
+					raft:SetAttribute("MaxBuyDistance", EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
+				end
+				if raft:GetAttribute("IsSupplyRaft") == nil then
+					raft:SetAttribute("IsSupplyRaft", true)
+				end
+				local existingPrompt = raft:FindFirstChild("NetShopPrompt", true)
+				if existingPrompt and existingPrompt:IsA("ProximityPrompt") then
+					existingPrompt.ObjectText = raftInfo.label
+					existingPrompt:SetAttribute("ShopZoneId", raftInfo.zoneId)
+					existingPrompt:SetAttribute("MaxBuyDistance", EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
+				else
+					local anchor = resolveAnchorPart(raft)
+					if anchor then
+						local prompt = Instance.new("ProximityPrompt")
+						prompt.Name = "NetShopPrompt"
+						prompt.ActionText = "Browse Nets"
+						prompt.ObjectText = raftInfo.label
+						prompt.HoldDuration = 0
+						prompt.MaxActivationDistance = 30
+						prompt.RequiresLineOfSight = false
+						prompt:SetAttribute("ShopZoneId", raftInfo.zoneId)
+						prompt:SetAttribute("MaxBuyDistance", EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
+						prompt.Parent = anchor
+					end
+				end
 			end
 		end
 	end
@@ -587,21 +740,33 @@ local function onBuyNet(player: Player, payload: any)
 		return
 	end
 
-	if not EconomyService.IsNearGearStall(player) then
+	local netSpec = NetConfig.Get(payload.netId)
+	if not netSpec then
 		remotes.NetShopResult:FireClient(player, {
 			action = "Buy",
 			ok = false,
 			netId = payload.netId,
-			errorCode = "TOO_FAR",
+			errorCode = "INVALID_NET",
 		})
 		return
 	end
 
-	local ok, errCode, coinsSpent = PlayerInventoryService.BuyNet(player, payload.netId)
+	local zoneOk, zoneErr = EconomyService.ValidateNetShopZone(player, netSpec.ShopZoneId)
+	if not zoneOk then
+		remotes.NetShopResult:FireClient(player, {
+			action = "Buy",
+			ok = false,
+			netId = netSpec.Id,
+			errorCode = zoneErr or "TOO_FAR",
+		})
+		return
+	end
+
+	local ok, errCode, coinsSpent = PlayerInventoryService.BuyNet(player, netSpec.Id)
 	remotes.NetShopResult:FireClient(player, {
 		action = "Buy",
 		ok = ok,
-		netId = payload.netId,
+		netId = netSpec.Id,
 		coinsSpent = if ok then coinsSpent else nil,
 		errorCode = errCode,
 	})

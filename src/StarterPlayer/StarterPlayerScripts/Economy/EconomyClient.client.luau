@@ -131,6 +131,31 @@ CosmeticShopUiController.Init({
 	EquipCosmetic = EquipCosmetic,
 })
 
+local function resolveNetShopMeta(prompt: ProximityPrompt): (string?, number?)
+	local foundZone: string? = nil
+	local foundDist: number? = nil
+	local cur: Instance? = prompt
+	while cur and cur ~= game do
+		if not foundZone then
+			local z = cur:GetAttribute("ShopZoneId")
+			if typeof(z) == "string" and #z > 0 then
+				foundZone = z
+			end
+		end
+		if not foundDist then
+			local d = cur:GetAttribute("MaxBuyDistance")
+			if typeof(d) == "number" and d == d and math.abs(d) < math.huge then
+				foundDist = d
+			end
+		end
+		if foundZone and foundDist then
+			break
+		end
+		cur = cur.Parent
+	end
+	return foundZone, foundDist
+end
+
 ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 	local parent = prompt.Parent
 	local anchorPos: Vector3? = nil
@@ -150,13 +175,46 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 	if prompt.Name == "SellFishPrompt" then
 		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Fishmonger"
 		if prompt:GetAttribute("IsHarborBuyer") == true then
-			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, true)
+			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, true, false, true, nil, EconomyConstants.SHOP_PROXIMITY_STUDS)
 		else
-			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, false)
+			local shopZoneId, maxDist = resolveNetShopMeta(prompt)
+			EconomyUiController.OpenMarketModal(
+				anchorPos,
+				"Sell",
+				title,
+				false,
+				false,
+				false,
+				shopZoneId or "SunnyIsland",
+				maxDist or EconomyConstants.SHOP_PROXIMITY_STUDS
+			)
 		end
 	elseif prompt.Name == "GearStallPrompt" then
 		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Pip"
-		EconomyUiController.OpenMarketModal(anchorPos, "Nets", title, false, true)
+		local shopZoneId, maxDist = resolveNetShopMeta(prompt)
+		EconomyUiController.OpenMarketModal(
+			anchorPos,
+			"Nets",
+			title,
+			false,
+			true,
+			false,
+			shopZoneId or "LanternHarbor",
+			maxDist or EconomyConstants.SHOP_PROXIMITY_STUDS
+		)
+	elseif prompt.Name == "NetShopPrompt" then
+		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Supply Raft"
+		local shopZoneId, maxDist = resolveNetShopMeta(prompt)
+		EconomyUiController.OpenMarketModal(
+			anchorPos,
+			"Nets",
+			title,
+			true,
+			true,
+			true,
+			shopZoneId,
+			maxDist or EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS
+		)
 	elseif prompt.Name == "ShowcaseSlotPrompt" then
 		local slotIndex = prompt:GetAttribute("SlotIndex")
 		if typeof(slotIndex) == "number" then
