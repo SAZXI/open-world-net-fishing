@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
 
@@ -210,7 +211,7 @@ local function setupSlotVisuals()
 				local bb = Instance.new("BillboardGui")
 				bb.Name = "ShowcaseStatusGui"
 				bb.Adornee = adornee
-				bb.Size = UDim2.fromOffset(220, 48)
+				bb.Size = UDim2.fromOffset(268, 50)
 				bb.StudsOffset = Vector3.new(0, 3.3, 0)
 				bb.MaxDistance = 65
 				bb.AlwaysOnTop = false
@@ -249,6 +250,7 @@ local function setupSlotVisuals()
 				subLabel.BackgroundTransparency = 1
 				subLabel.Font = Enum.Font.GothamMedium
 				subLabel.TextSize = 11
+				subLabel.TextTruncate = Enum.TextTruncate.AtEnd
 				subLabel.TextColor3 = Color3.fromRGB(165, 180, 200)
 				subLabel.Text = "Place a fish to earn Coins"
 				subLabel.Parent = card
@@ -325,23 +327,46 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 					sv.titleLabel.Text = sizedName
 				end
 
-				local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
+				local oddsDenom = if typeof(fish.oddsDenom) == "number"
+						and fish.oddsDenom == fish.oddsDenom
+						and math.abs(fish.oddsDenom) < math.huge
+						and fish.oddsDenom >= 1
 					then fish.oddsDenom
 					else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, tierSizeSpec.Id)
+				local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
+				local fallbackRate = math.max(1, math.floor(EconomyConstants.ComputeCoinsPerSecond(oddsDenom) * yieldMult + 0.5))
+				local effectiveRate = if typeof(slotData.coinsPerSecond) == "number"
+						and slotData.coinsPerSecond == slotData.coinsPerSecond
+						and math.abs(slotData.coinsPerSecond) < math.huge
+						and slotData.coinsPerSecond > 0
+					then slotData.coinsPerSecond
+					else fallbackRate
+				local effectiveCap = if typeof(slotData.maxStoredCoins) == "number"
+						and slotData.maxStoredCoins == slotData.maxStoredCoins
+						and math.abs(slotData.maxStoredCoins) < math.huge
+						and slotData.maxStoredCoins >= 500
+					then slotData.maxStoredCoins
+					else EconomyConstants.ComputeMaxStoredCoinsFromRate(effectiveRate)
+				local effectiveStored = if typeof(slotData.storedCoins) == "number"
+						and slotData.storedCoins == slotData.storedCoins
+						and math.abs(slotData.storedCoins) < math.huge
+						and slotData.storedCoins > 0
+					then slotData.storedCoins
+					else 0
 				sv.subLabel.Text = string.format(
 					"+%s/sec • %s • %s/%s",
-					formatCompact(slotData.coinsPerSecond),
+					formatCompact(effectiveRate),
 					FishConfig.FormatOdds(oddsDenom),
-					formatCompact(slotData.storedCoins),
-					formatCompact(slotData.maxStoredCoins)
+					formatCompact(effectiveStored),
+					formatCompact(effectiveCap)
 				)
-				sv.subLabel.TextColor3 = if slotData.storedCoins > 0
+				sv.subLabel.TextColor3 = if effectiveStored > 0
 					then Color3.fromRGB(115, 240, 175)
 					else Color3.fromRGB(185, 200, 220)
 
 				if sv.prompt then
-					sv.prompt.ActionText = if slotData.storedCoins > 0
-						then string.format("Claim +%s", formatCompact(slotData.storedCoins))
+					sv.prompt.ActionText = if effectiveStored > 0
+						then string.format("Claim +%s", formatCompact(effectiveStored))
 						else "Manage Slot"
 				end
 			else

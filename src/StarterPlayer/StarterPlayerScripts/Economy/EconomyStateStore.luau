@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local DailyTasksConfig = require(Shared:WaitForChild("DailyTasksConfig"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
 export type FishInstance = {
@@ -498,25 +499,49 @@ function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 			end
 			state.fish = nextFish
 		end
+		if typeof(payload.showcaseUpgradeLevel) == "number" then
+			state.showcaseUpgradeLevel = payload.showcaseUpgradeLevel
+		end
 		if typeof(payload.showcase) == "table" then
+			local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
 			for _, slotEntry in ipairs(payload.showcase) do
 				if typeof(slotEntry) == "table" and typeof(slotEntry.slotIndex) == "number" then
 					local idx = slotEntry.slotIndex
 					if idx >= 1 and idx <= 3 then
 						local normFish = normalizeFishInstance(slotEntry.fish)
 						local ratePerSec = if typeof(slotEntry.coinsPerSecond) == "number"
+								and slotEntry.coinsPerSecond == slotEntry.coinsPerSecond
+								and math.abs(slotEntry.coinsPerSecond) < math.huge
+								and slotEntry.coinsPerSecond > 0
 							then slotEntry.coinsPerSecond
-							elseif typeof(slotEntry.coinsPerMinute) == "number" and slotEntry.coinsPerMinute > 0
+							elseif typeof(slotEntry.coinsPerMinute) == "number"
+								and slotEntry.coinsPerMinute == slotEntry.coinsPerMinute
+								and math.abs(slotEntry.coinsPerMinute) < math.huge
+								and slotEntry.coinsPerMinute > 0
 							then math.max(1, math.floor(slotEntry.coinsPerMinute / 60 + 0.5))
 							elseif normFish
-							then EconomyConstants.ComputeCoinsPerSecond(normFish.oddsDenom)
+							then math.max(1, math.floor(EconomyConstants.ComputeCoinsPerSecond(normFish.oddsDenom) * yieldMult + 0.5))
+							else 0
+						local maxStored = if typeof(slotEntry.maxStoredCoins) == "number"
+								and slotEntry.maxStoredCoins == slotEntry.maxStoredCoins
+								and math.abs(slotEntry.maxStoredCoins) < math.huge
+								and slotEntry.maxStoredCoins >= 500
+							then slotEntry.maxStoredCoins
+							elseif normFish
+							then EconomyConstants.ComputeMaxStoredCoinsFromRate(ratePerSec)
+							else 0
+						local stored = if typeof(slotEntry.storedCoins) == "number"
+								and slotEntry.storedCoins == slotEntry.storedCoins
+								and math.abs(slotEntry.storedCoins) < math.huge
+								and slotEntry.storedCoins > 0
+							then (if maxStored > 0 then math.min(slotEntry.storedCoins, maxStored) else slotEntry.storedCoins)
 							else 0
 						state.showcase[idx] = {
 							slotIndex = idx,
 							fish = normFish,
 							coinsPerSecond = ratePerSec,
-							storedCoins = slotEntry.storedCoins or 0,
-							maxStoredCoins = slotEntry.maxStoredCoins or 0,
+							storedCoins = stored,
+							maxStoredCoins = maxStored,
 						}
 					end
 				end
@@ -722,9 +747,6 @@ function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 				end
 			end
 			state.boatUpgrades = nextBoats
-		end
-		if typeof(payload.showcaseUpgradeLevel) == "number" then
-			state.showcaseUpgradeLevel = payload.showcaseUpgradeLevel
 		end
 		if typeof(payload.netEnchants) == "table" then
 			local nextEnchants: NetEnchantsMap = {}

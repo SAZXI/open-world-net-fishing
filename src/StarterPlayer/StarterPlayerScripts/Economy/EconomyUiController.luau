@@ -114,6 +114,9 @@ local showcaseSlotPos: Vector3? = nil
 local showcasePickerMode = false
 
 local function formatNumber(n: number): string
+	if typeof(n) ~= "number" or n ~= n or math.abs(n) == math.huge then
+		return "0"
+	end
 	local s = tostring(math.floor(n + 0.5))
 	while true do
 		local nextS, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
@@ -123,6 +126,20 @@ local function formatNumber(n: number): string
 		end
 	end
 	return s
+end
+
+local function computeShowcaseFishOddsAndRate(fish: EconomyStateStore.FishInstance, showcaseUpgradeLevel: number): (number, number)
+	local sizeSpec = FishConfig.ResolveSizeTier(fish.sizeTier)
+	local oddsDenom = if typeof(fish.oddsDenom) == "number"
+			and fish.oddsDenom == fish.oddsDenom
+			and math.abs(fish.oddsDenom) < math.huge
+			and fish.oddsDenom >= 1
+		then fish.oddsDenom
+		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
+	local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)
+	local baseRate = EconomyConstants.ComputeCoinsPerSecond(oddsDenom)
+	local rate = math.max(1, math.floor(baseRate * yieldMult + 0.5))
+	return oddsDenom, rate
 end
 
 local function showToast(msg: string, bgColor: Color3)
@@ -1206,7 +1223,7 @@ local function refreshShowcaseModal()
 		showcaseTitleLabel.Text = string.format("Showcase Slot %d", slotIdx)
 
 		local infoCard = Instance.new("Frame")
-		infoCard.Size = UDim2.new(1, 0, 0, 82)
+		infoCard.Size = UDim2.new(1, 0, 0, 102)
 		infoCard.BackgroundColor3 = Color3.fromRGB(26, 34, 46)
 		infoCard.BackgroundTransparency = 0.1
 		infoCard.Parent = showcaseBody
@@ -1219,6 +1236,7 @@ local function refreshShowcaseModal()
 		fishTitle.BackgroundTransparency = 1
 		fishTitle.Font = Enum.Font.GothamBold
 		fishTitle.TextSize = 15
+		fishTitle.TextTruncate = Enum.TextTruncate.AtEnd
 		fishTitle.TextXAlignment = Enum.TextXAlignment.Left
 		fishTitle.TextColor3 = if fish.rarity == "Uncommon"
 			then Color3.fromRGB(130, 224, 255)
@@ -1230,17 +1248,25 @@ local function refreshShowcaseModal()
 			else displayFishName
 		fishTitle.Parent = infoCard
 
-		local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
-			then fish.oddsDenom
-			else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
-		local metaParts = {
-			string.format("%.2f kg", fish.weight),
-			string.format("+%s Coins/sec", formatNumber(slot.coinsPerSecond)),
-			FishConfig.FormatOdds(oddsDenom),
-		}
-		if #fish.mutations > 0 then
-			table.insert(metaParts, table.concat(fish.mutations, " + "))
-		end
+		local oddsDenom, fallbackRate = computeShowcaseFishOddsAndRate(fish, state.showcaseUpgradeLevel)
+		local effectiveRate = if typeof(slot.coinsPerSecond) == "number"
+				and slot.coinsPerSecond == slot.coinsPerSecond
+				and math.abs(slot.coinsPerSecond) < math.huge
+				and slot.coinsPerSecond > 0
+			then slot.coinsPerSecond
+			else fallbackRate
+		local effectiveMaxCap = if typeof(slot.maxStoredCoins) == "number"
+				and slot.maxStoredCoins == slot.maxStoredCoins
+				and math.abs(slot.maxStoredCoins) < math.huge
+				and slot.maxStoredCoins >= 500
+			then slot.maxStoredCoins
+			else EconomyConstants.ComputeMaxStoredCoinsFromRate(effectiveRate)
+		local effectiveStored = if typeof(slot.storedCoins) == "number"
+				and slot.storedCoins == slot.storedCoins
+				and math.abs(slot.storedCoins) < math.huge
+				and slot.storedCoins > 0
+			then math.floor(slot.storedCoins)
+			else 0
 
 		local fishMeta = Instance.new("TextLabel")
 		fishMeta.Position = UDim2.fromOffset(14, 34)
@@ -1248,24 +1274,47 @@ local function refreshShowcaseModal()
 		fishMeta.BackgroundTransparency = 1
 		fishMeta.Font = Enum.Font.GothamMedium
 		fishMeta.TextSize = 12
+		fishMeta.TextTruncate = Enum.TextTruncate.AtEnd
 		fishMeta.TextXAlignment = Enum.TextXAlignment.Left
 		fishMeta.TextColor3 = Color3.fromRGB(180, 196, 218)
-		fishMeta.Text = table.concat(metaParts, " • ")
+		fishMeta.Text = string.format(
+			"%.2f kg • +%s Coins/sec • %s",
+			fish.weight,
+			formatNumber(effectiveRate),
+			FishConfig.FormatOdds(oddsDenom)
+		)
 		fishMeta.Parent = infoCard
 
+		local fishTraits = Instance.new("TextLabel")
+		fishTraits.Position = UDim2.fromOffset(14, 54)
+		fishTraits.Size = UDim2.new(1, -28, 0, 18)
+		fishTraits.BackgroundTransparency = 1
+		fishTraits.Font = Enum.Font.GothamMedium
+		fishTraits.TextSize = 11
+		fishTraits.TextTruncate = Enum.TextTruncate.AtEnd
+		fishTraits.TextXAlignment = Enum.TextXAlignment.Left
+		fishTraits.TextColor3 = if #fish.mutations > 0
+			then Color3.fromRGB(255, 214, 128)
+			else Color3.fromRGB(160, 182, 208)
+		fishTraits.Text = if #fish.mutations > 0
+			then string.format("%s • %s", fish.rarity, table.concat(fish.mutations, " + "))
+			else string.format("%s • Unmutated", fish.rarity)
+		fishTraits.Parent = infoCard
+
 		local storedLbl = Instance.new("TextLabel")
-		storedLbl.Position = UDim2.fromOffset(14, 54)
+		storedLbl.Position = UDim2.fromOffset(14, 76)
 		storedLbl.Size = UDim2.new(1, -28, 0, 18)
 		storedLbl.BackgroundTransparency = 1
 		storedLbl.Font = Enum.Font.GothamBold
 		storedLbl.TextSize = 12
+		storedLbl.TextTruncate = Enum.TextTruncate.AtEnd
 		storedLbl.TextXAlignment = Enum.TextXAlignment.Left
 		storedLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
-		storedLbl.Text = string.format("Stored: %s / %s Coins", formatNumber(slot.storedCoins), formatNumber(slot.maxStoredCoins))
+		storedLbl.Text = string.format("Stored: %s / %s Coins", formatNumber(effectiveStored), formatNumber(effectiveMaxCap))
 		storedLbl.Parent = infoCard
 
 		local btnRow = Instance.new("Frame")
-		btnRow.Position = UDim2.fromOffset(0, 96)
+		btnRow.Position = UDim2.fromOffset(0, 114)
 		btnRow.Size = UDim2.new(1, 0, 0, 38)
 		btnRow.BackgroundTransparency = 1
 		btnRow.Parent = showcaseBody
@@ -1277,27 +1326,27 @@ local function refreshShowcaseModal()
 		rowLayout.Parent = btnRow
 
 		local claimBtn = Instance.new("TextButton")
-		claimBtn.Size = UDim2.fromOffset(124, 38)
-		claimBtn.BackgroundColor3 = if slot.storedCoins > 0
+		claimBtn.Size = UDim2.fromOffset(144, 38)
+		claimBtn.BackgroundColor3 = if effectiveStored > 0
 			then Color3.fromRGB(38, 168, 114)
 			else Color3.fromRGB(45, 54, 68)
 		claimBtn.Font = Enum.Font.GothamBold
 		claimBtn.TextSize = 13
 		claimBtn.TextColor3 = Color3.new(1, 1, 1)
-		claimBtn.Text = string.format("Claim +%s", formatNumber(slot.storedCoins))
-		claimBtn.Active = slot.storedCoins > 0
+		claimBtn.Text = string.format("Claim +%s", formatNumber(effectiveStored))
+		claimBtn.Active = effectiveStored > 0
 		claimBtn.Parent = btnRow
 		createCorner(claimBtn, UDim.new(0, 10))
 
 		claimBtn.MouseButton1Click:Connect(function()
-			if slot.storedCoins > 0 then
+			if effectiveStored > 0 then
 				remotes.ClaimShowcaseCoins:FireServer({ slotIndex = slotIdx })
-				showToast(string.format("+%s Coins claimed", formatNumber(slot.storedCoins)), Color3.fromRGB(32, 92, 68))
+				showToast(string.format("+%s Coins claimed", formatNumber(effectiveStored)), Color3.fromRGB(32, 92, 68))
 			end
 		end)
 
 		local swapBtn = Instance.new("TextButton")
-		swapBtn.Size = UDim2.fromOffset(96, 38)
+		swapBtn.Size = UDim2.fromOffset(104, 38)
 		swapBtn.BackgroundColor3 = Color3.fromRGB(54, 98, 152)
 		swapBtn.Font = Enum.Font.GothamBold
 		swapBtn.TextSize = 13
@@ -1312,7 +1361,7 @@ local function refreshShowcaseModal()
 		end)
 
 		local removeBtn = Instance.new("TextButton")
-		removeBtn.Size = UDim2.fromOffset(88, 38)
+		removeBtn.Size = UDim2.fromOffset(96, 38)
 		removeBtn.BackgroundColor3 = Color3.fromRGB(156, 62, 66)
 		removeBtn.Font = Enum.Font.GothamBold
 		removeBtn.TextSize = 13
@@ -1326,10 +1375,10 @@ local function refreshShowcaseModal()
 			closeShowcaseModal()
 		end)
 
-		showcaseModal.Size = UDim2.fromOffset(356, 200)
+		showcaseModal.Size = UDim2.fromOffset(420, 220)
 	else
 		showcaseTitleLabel.Text = string.format("Slot %d • Pick a Fish", slotIdx)
-		showcaseModal.Size = UDim2.fromOffset(356, 330)
+		showcaseModal.Size = UDim2.fromOffset(420, 340)
 
 		local list = Instance.new("ScrollingFrame")
 		list.Size = UDim2.new(1, 0, 1, 0)
@@ -1345,20 +1394,10 @@ local function refreshShowcaseModal()
 		listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		listLayout.Parent = list
 
-		local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
-		local function getFishShowcaseOddsAndRate(fish: EconomyStateStore.FishInstance): (number, number)
-			local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
-				then fish.oddsDenom
-				else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, fish.sizeTier)
-			local baseRate = EconomyConstants.ComputeCoinsPerSecond(oddsDenom)
-			local rate = math.max(1, math.floor(baseRate * yieldMult + 0.5))
-			return oddsDenom, rate
-		end
-
 		local sorted = table.clone(state.fish)
 		table.sort(sorted, function(a, b)
-			local aOdds, aRate = getFishShowcaseOddsAndRate(a)
-			local bOdds, bRate = getFishShowcaseOddsAndRate(b)
+			local aOdds, aRate = computeShowcaseFishOddsAndRate(a, state.showcaseUpgradeLevel)
+			local bOdds, bRate = computeShowcaseFishOddsAndRate(b, state.showcaseUpgradeLevel)
 			if aRate ~= bRate then
 				return aRate > bRate
 			end
@@ -1382,7 +1421,7 @@ local function refreshShowcaseModal()
 			empty.Parent = list
 		else
 			for i, fish in ipairs(sorted) do
-				local _, rate = getFishShowcaseOddsAndRate(fish)
+				local _, rate = computeShowcaseFishOddsAndRate(fish, state.showcaseUpgradeLevel)
 				local row = Instance.new("TextButton")
 				row.LayoutOrder = i
 				row.Size = UDim2.new(1, -6, 0, 42)
@@ -1396,10 +1435,11 @@ local function refreshShowcaseModal()
 
 				local nameLbl = Instance.new("TextLabel")
 				nameLbl.Position = UDim2.fromOffset(12, 4)
-				nameLbl.Size = UDim2.new(1, -110, 0, 18)
+				nameLbl.Size = UDim2.new(1, -114, 0, 18)
 				nameLbl.BackgroundTransparency = 1
 				nameLbl.Font = Enum.Font.GothamBold
 				nameLbl.TextSize = 13
+				nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 				nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 				nameLbl.TextColor3 = if fish.rarity == "Uncommon"
 					then Color3.fromRGB(130, 224, 255)
@@ -1407,12 +1447,12 @@ local function refreshShowcaseModal()
 				nameLbl.Text = getFishDisplayName(fish.fishId)
 				nameLbl.Parent = row
 
-				buildFishMetaRow(row, fish, 110)
+				buildFishMetaRow(row, fish, 114)
 
 				local rateLbl = Instance.new("TextLabel")
 				rateLbl.AnchorPoint = Vector2.new(1, 0.5)
 				rateLbl.Position = UDim2.new(1, -12, 0.5, 0)
-				rateLbl.Size = UDim2.fromOffset(88, 22)
+				rateLbl.Size = UDim2.fromOffset(94, 22)
 				rateLbl.BackgroundTransparency = 1
 				rateLbl.Font = Enum.Font.GothamBold
 				rateLbl.TextSize = 12
@@ -1762,7 +1802,7 @@ local function buildGui()
 	showcaseModal.Name = "ShowcaseModal"
 	showcaseModal.AnchorPoint = Vector2.new(0.5, 0.5)
 	showcaseModal.Position = UDim2.fromScale(0.5, 0.5)
-	showcaseModal.Size = UDim2.fromOffset(356, 330)
+	showcaseModal.Size = UDim2.fromOffset(420, 340)
 	showcaseModal.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
 	showcaseModal.BackgroundTransparency = 0.08
 	showcaseModal.Visible = false

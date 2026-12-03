@@ -242,18 +242,52 @@ local function serializeFishList(list: { FishInstance }): { FishInstance }
 	return out
 end
 
-local function serializeShowcase(showcase: { [number]: ShowcaseSlotState })
+local function serializeShowcase(showcase: { [number]: ShowcaseSlotState }, showcaseUpgradeLevel: number?)
 	local out = table.create(EconomyConstants.SHOWCASE_SLOT_COUNT)
+	local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel or 0)
 	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 		local slot = showcase[idx]
-		out[idx] = {
-			slotIndex = idx,
-			fish = if slot.fish then cloneFish(slot.fish) else nil,
-			coinsPerSecond = slot.coinsPerSecond,
-			coinsPerMinute = slot.coinsPerSecond * 60,
-			storedCoins = slot.storedCoins,
-			maxStoredCoins = slot.maxStoredCoins,
-		}
+		if slot and slot.fish then
+			local fishCopy = cloneFish(slot.fish)
+			local rate = if typeof(slot.coinsPerSecond) == "number"
+					and slot.coinsPerSecond == slot.coinsPerSecond
+					and math.abs(slot.coinsPerSecond) < math.huge
+					and slot.coinsPerSecond > 0
+				then math.floor(slot.coinsPerSecond + 0.5)
+				else math.max(
+					1,
+					math.floor(EconomyConstants.ComputeCoinsPerSecond(fishCopy.oddsDenom) * yieldMult + 0.5)
+				)
+			local maxCap = if typeof(slot.maxStoredCoins) == "number"
+					and slot.maxStoredCoins == slot.maxStoredCoins
+					and math.abs(slot.maxStoredCoins) < math.huge
+					and slot.maxStoredCoins >= 500
+				then math.floor(slot.maxStoredCoins + 0.5)
+				else EconomyConstants.ComputeMaxStoredCoinsFromRate(rate)
+			local stored = if typeof(slot.storedCoins) == "number"
+					and slot.storedCoins == slot.storedCoins
+					and math.abs(slot.storedCoins) < math.huge
+					and slot.storedCoins > 0
+				then math.clamp(math.floor(slot.storedCoins), 0, maxCap)
+				else 0
+			out[idx] = {
+				slotIndex = idx,
+				fish = fishCopy,
+				coinsPerSecond = rate,
+				coinsPerMinute = rate * 60,
+				storedCoins = stored,
+				maxStoredCoins = maxCap,
+			}
+		else
+			out[idx] = {
+				slotIndex = idx,
+				fish = nil,
+				coinsPerSecond = 0,
+				coinsPerMinute = 0,
+				storedCoins = 0,
+				maxStoredCoins = 0,
+			}
+		end
 	end
 	return out
 end
@@ -925,7 +959,7 @@ local function emitEconomyState(
 		payload.fish = serializeFishList(profile.fish)
 	end
 	if includeShowcase then
-		payload.showcase = serializeShowcase(profile.showcase)
+		payload.showcase = serializeShowcase(profile.showcase, profile.showcaseUpgradeLevel)
 	end
 	if includeNets then
 		payload.ownedNets = serializeOwnedNets(profile.ownedNets)

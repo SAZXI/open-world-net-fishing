@@ -1164,7 +1164,7 @@ Designed to match the dark frosted pill aesthetic of `EconomyUiController` and `
 2. `ServerScriptService/NetCasting/NetCastingServer`: Creates and passes the economy remotes under `ReplicatedStorage/Remotes/Economy`.
 3. `ServerScriptService/Economy/PlayerInventoryService`: `fishBook` state, catch tracking, load reconciliation/backfill, and server-side claim logic (`PlayerProfile_v1.fishBook`).
 4. `ServerScriptService/Economy/EconomyService`: Validates `ClaimFishBookReward` (`0.3s` debounce, payload sanity, alive player) and emits `FishBookRewardResult`.
-5. `StarterPlayerScripts/Economy/EconomyStateStore` & `WorldEnvironmentController`: Mirror `fishBook` from `EconomyStateChanged` and drive persistent client-side Lantern/Lighthouse relighting VFX as milestones are claimed.
+5. `StarterPlayerScripts/Economy/EconomyStateStore` & `WorldEnvironmentController`: Mirror `fishBook` from `EconomyStateChanged` and drive persistent client-side harbor light & Lighthouse milestone VFX as milestones are claimed.
 6. `StarterPlayerScripts/Economy/FishBookUiController` + `EconomyClient`: Render the dynamic `Book • X/65` HUD pill, `B` shortcut, `FishBookModal` (`Fish Book`) filters/milestones/species cards, harbor light milestone flavor text, and reward toasts.
 
 ---
@@ -3150,7 +3150,7 @@ Fishing is the game. Story stays optional, skippable, and lightweight. Features 
 - **World & Zones:** `SunnyIsland` starter cove, `LanternHarbor` hub, and `4` connected outer zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) with `4` Floating Supply Rafts, day/night/tide/weather (`Clear`–`Squall`), and server-wide `GlowtideSurge` world events.
 - **Fish, Hotspots & Pity:** `65` species across `7` active tiers (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`, `Normal`, `Big`, `Huge`, `Colossal`) with `1 in X` odds, `10` mutations (up to 2 per catch), unified **Luck** scaling across rarity/mutation/size, `FeedingFrenzy` / `ShimmeringSchool` Hotspots, Roaming Trophy schools, and Fair-Odds Pity (`PlayerProfile_v1.pity`).
 - **Gear, Boats & Upgrades:** `7` main ladder nets (`Twine` → `Silver`) + `8` special side nets (`LanternNet` → `GoldenNet`), `6` drivable boats (`Rowboat` → `LanternGalleon`) with passive perks, Set-Course Auto-Sail & Fast-Travel docks, Co-op Crew Aura & Shared Net Casting, per-net/per-boat/per-second Showcase upgrades (`+5x` scale), `1–3` Enchant slots (`AutoSellWeave`), and Coin-only Bait & Chum.
-- **Meta & Social Features:** Fishing License Lv. `1–50` + **Rebirths starting at Lv. 10**, **Fish Book** (`Book • X/65` + Harbor Light relighting + optional Season 1 Replay Journal backend), Daily (`16` pool) & Weekly (`12` pool) Tasks, `14` Barnaby/Mira NPC Quests, Cosmetic Shop (Coins + `GamePassId = 0` Robux placeholders), Career Record Boards (4 Server Crowns + Top-5), Photo Mode, and `PlayerProfile_v1` DataStore saving.
+- **Meta & Social Features:** Fishing License Lv. `1–50` + **Rebirths starting at Lv. 10**, **Fish Book** (`Book • X/65` + Harbor Light milestones + optional Season 1 Replay Journal backend), Daily (`16` pool) & Weekly (`12` pool) Tasks, `14` Barnaby/Mira NPC Quests, Cosmetic Shop (Coins + `GamePassId = 0` Robux placeholders), Career Record Boards (4 Server Crowns + Top-5), Photo Mode, and `PlayerProfile_v1` DataStore saving.
 
 ---
 
@@ -3341,8 +3341,8 @@ kanban-plugin: board
 - [x] Core Loop & Edge-Case Stress Test (Net Casting, Boat Fishing & Persistence Integrity) ([[Net Casting System]], [[Boats and Travel]], [[DataStore Persistence]])
 - [x] Decide & implement per-boat / per-net upgrade UI placement (kept shared Upgrades tabs) ([[Upgrades]])
 - [x] Add Fish Book species flavor descriptions & License-rank NPC greetings ([[Lore_and_Concept]], [[Fish Book]], [[Fishing License]])
-- [x] Add Fish Book milestone Lantern relighting VFX & flavor text ([[Lore_and_Concept]], [[Fish Book]])
-- [x] Add Lantern Tides Lore & Concept doc and sync Concept Summary ([[Lore_and_Concept]], [[Concept_Summary]])
+- [x] Add Fish Book milestone harbor light VFX & flavor text ([[Lore_and_Concept]], [[Fish Book]])
+- [x] Add Lore & Concept doc and sync Concept Summary (retired Lantern Tides pitch superseded by Story_Bible.md) ([[Lore_and_Concept]], [[Concept_Summary]])
 - [x] Refactor upgrades to per-net, per-boat & showcase pool tiers per Upgrades.md ([[Upgrades]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
 - [x] Add upgradeable Fishing Stats & Boat Upgrades ([[Upgrades]], [[Boats and Travel]], [[Net Progression and Shop]])
 - [x] Rebalance economy (10x scale, slower early income & longer progression) + slower License XP curve ([[Rarity_Tiers]], [[Fishing License]], [[Economy and Showcase System]])
