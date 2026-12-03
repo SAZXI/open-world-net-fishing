@@ -3,7 +3,7 @@
 	Client World Environment visual controller:
 	- Smoothly advances Lighting.ClockTime from server anchor (zero 60Hz remote spam).
 	- Interpolates Brightness, Ambient, OutdoorAmbient, and Atmosphere by TimePhase + Weather.
-	- Scales SunnyIsland & LanternHarbor PointLights (plus Fish Book milestone Lantern relighting VFX).
+	- Scales SunnyIsland & LanternHarbor PointLights (plus Fish Book harbor light milestone VFX).
 	- Applies subtle Tide color/transparency tint to Water parts without changing Y = 0.
 	- Renders camera-tracked LightRain / Breezy ParticleEmitters.
 ]]
@@ -97,7 +97,7 @@ local lightningFlashAlpha = 0
 local nextLightningAt = 0
 local initialized = false
 
--- Lantern milestone relighting state (driven by FishBook claimedMilestones)
+-- Harbor light milestone state (driven by FishBook claimedMilestones)
 local unlockedSunnyLantern = false
 local unlockedHarborBeacon = false
 local unlockedHorizonBeam = false

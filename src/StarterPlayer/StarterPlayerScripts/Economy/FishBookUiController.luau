@@ -553,7 +553,7 @@ local function refreshAll()
 				flavorLbl.Text = mSpec.LanternFlavor or ""
 			else
 				flavorLbl.TextColor3 = Color3.fromRGB(145, 174, 204)
-				flavorLbl.Text = "Lantern: " .. (mSpec.CardHint or "")
+				flavorLbl.Text = "Harbor Light: " .. (mSpec.CardHint or "")
 			end
 			flavorLbl.Parent = mCard
 
@@ -568,7 +568,7 @@ local function refreshAll()
 			createCorner(mBtn, UDim.new(0, 7))
 
 			if isClaimed then
-				mBtn.Text = "Relit • Claimed"
+				mBtn.Text = "Lit • Claimed"
 				mBtn.BackgroundColor3 = Color3.fromRGB(38, 126, 88)
 				mBtn.AutoButtonColor = false
 				mBtn.Active = false
@@ -1183,17 +1183,17 @@ function FishBookUiController.Init(bookRemotes: FishBookRemotes)
 				end
 			elseif res.claimType == "All" then
 				local currentClaimed = EconomyStateStore.GetState().fishBook.claimedMilestones
-				local newlyRelit: { string } = {}
+				local newlyLit: { string } = {}
 				for _, mId in ipairs(EconomyConstants.FISH_BOOK_MILESTONE_ORDER) do
 					if currentClaimed[mId] and not seenClaimedMilestones[mId] then
 						seenClaimedMilestones[mId] = true
 						local mSpec = EconomyConstants.FISH_BOOK_MILESTONES[mId]
-						table.insert(newlyRelit, if mSpec and mSpec.LanternTitle then mSpec.LanternTitle else mId)
+						table.insert(newlyLit, if mSpec and mSpec.LanternTitle then mSpec.LanternTitle else mId)
 					end
 				end
-				if #newlyRelit > 0 then
+				if #newlyLit > 0 then
 					showToast(
-						string.format("+%s C • Lantern relit (%s)!", formatNumber(res.coinsEarned), table.concat(newlyRelit, ", ")),
+						string.format("+%s C • Harbor Light (%s)!", formatNumber(res.coinsEarned), table.concat(newlyLit, ", ")),
 						Color3.fromRGB(154, 106, 28),
 						4.5
 					)

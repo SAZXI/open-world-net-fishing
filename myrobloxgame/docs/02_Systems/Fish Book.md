@@ -77,5 +77,5 @@ Designed to match the dark frosted pill aesthetic of `EconomyUiController` and `
 2. `ServerScriptService/NetCasting/NetCastingServer`: Creates and passes the economy remotes under `ReplicatedStorage/Remotes/Economy`.
 3. `ServerScriptService/Economy/PlayerInventoryService`: `fishBook` state, catch tracking, load reconciliation/backfill, and server-side claim logic (`PlayerProfile_v1.fishBook`).
 4. `ServerScriptService/Economy/EconomyService`: Validates `ClaimFishBookReward` (`0.3s` debounce, payload sanity, alive player) and emits `FishBookRewardResult`.
-5. `StarterPlayerScripts/Economy/EconomyStateStore` & `WorldEnvironmentController`: Mirror `fishBook` from `EconomyStateChanged` and drive persistent client-side Lantern/Lighthouse relighting VFX as milestones are claimed.
+5. `StarterPlayerScripts/Economy/EconomyStateStore` & `WorldEnvironmentController`: Mirror `fishBook` from `EconomyStateChanged` and drive persistent client-side harbor light & Lighthouse milestone VFX as milestones are claimed.
 6. `StarterPlayerScripts/Economy/FishBookUiController` + `EconomyClient`: Render the dynamic `Book • X/65` HUD pill, `B` shortcut, `FishBookModal` (`Fish Book`) filters/milestones/species cards, harbor light milestone flavor text, and reward toasts.
