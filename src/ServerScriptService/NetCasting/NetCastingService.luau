@@ -78,6 +78,7 @@ type PlayerSession = {
 	pendingCatches: { FishSpawnerService.CatchEntry },
 	forcePityNext: boolean,
 	lastCoopKey: string,
+	lastBoatModel: Model?,
 	challengeActive: boolean,
 	challengeResolved: boolean,
 	challengeGrade: string?,
@@ -230,10 +231,17 @@ local function computeCoopBonuses(
 					end
 
 					-- Unique Shared Net check (both seated on the same boat and actively Soaking in same hotspot or <= 14 studs XZ)
-					if myTargetPos ~= nil and otherSession.state == CastingConstants.STATES.Soaking and otherSession.targetPos ~= nil then
+					if
+						session.state == CastingConstants.STATES.Soaking
+						and myTargetPos ~= nil
+						and otherSession.state == CastingConstants.STATES.Soaking
+						and otherSession.targetPos ~= nil
+					then
 						local sharedHit = false
 						if myHotspotId ~= nil then
-							local otherHotspot = FishSpawnerService.GetActiveHotspotAtPos(otherSession.targetPos, 0)
+							local otherNet = NetConfig.Get(otherSession.netId)
+							local otherPad = if otherNet then (otherNet.RingDiameter * 0.5 + 1.5) * 0.5 else 4.0
+							local otherHotspot = FishSpawnerService.GetActiveHotspotAtPos(otherSession.targetPos, otherPad)
 							if otherHotspot and otherHotspot.hotspotId == myHotspotId then
 								sharedHit = true
 							end
@@ -254,7 +262,7 @@ local function computeCoopBonuses(
 			local mock = mockCoopByPlayer[player]
 			if mock and mock.count > 0 then
 				sameBoatAllies += mock.count
-				if myTargetPos ~= nil then
+				if session.state == CastingConstants.STATES.Soaking and myTargetPos ~= nil then
 					sharedAllies += math.min(mock.count, 2)
 				end
 			end
@@ -293,6 +301,49 @@ local function computeCoopBonuses(
 	}
 	local coopKey = string.format("%d:%d:%d:%d", crewAllies, sameBoatAllies, sharedAllies, payload.bonusLuckPct)
 	return totalCoopLuck, crewIntervalMult, sharedMutChanceMult, payload, coopKey
+end
+
+local function syncCoopForPlayer(targetSession: PlayerSession)
+	local player = targetSession.player
+	if player.Parent == nil then
+		return
+	end
+	local myTargetPos = if targetSession.state == CastingConstants.STATES.Soaking
+		then targetSession.targetPos
+		else nil
+	local hotspotId: string? = nil
+	if myTargetPos ~= nil then
+		local myNet = NetConfig.Get(targetSession.netId)
+		local myPad = if myNet then (myNet.RingDiameter * 0.5 + 1.5) * 0.5 else 4.0
+		local activeHotspot = FishSpawnerService.GetActiveHotspotAtPos(myTargetPos, myPad)
+		if activeHotspot then
+			hotspotId = activeHotspot.hotspotId
+		end
+	end
+	local _, _, _, coopPayload, coopKey = computeCoopBonuses(targetSession, nil, myTargetPos, hotspotId)
+	if coopKey ~= targetSession.lastCoopKey then
+		targetSession.lastCoopKey = coopKey
+		emitState(targetSession, {
+			mode = targetSession.castMode,
+			cycleId = targetSession.cycleId,
+			targetPos = targetSession.targetPos,
+			caughtCount = #targetSession.pendingCatches,
+			coop = coopPayload,
+		})
+	end
+end
+
+local function refreshBoatmatesCoopStatus(boatModel: Model?, excludePlayer: Player?)
+	if not boatModel then
+		return
+	end
+	for otherPlayer, otherSession in pairs(sessions) do
+		if otherPlayer ~= excludePlayer and otherPlayer.Parent ~= nil then
+			if getSeatedBoatModel(otherPlayer) == boatModel then
+				syncCoopForPlayer(otherSession)
+			end
+		end
+	end
 end
 
 local function broadcastVisual(
@@ -522,6 +573,7 @@ local function cancelSession(session: PlayerSession, reason: string?, disableAut
 			errorCode = errorCode,
 			coop = coopPayload,
 		})
+		refreshBoatmatesCoopStatus(getSeatedBoatModel(session.player) or session.lastBoatModel, session.player)
 	end
 
 	local _ = reason
@@ -786,6 +838,7 @@ local function runCastCycle(
 		isResisting = session.challengeIsResisting,
 		challengeWindow = challengeWindow,
 	})
+	refreshBoatmatesCoopStatus(getSeatedBoatModel(player), player)
 	broadcastVisual(
 		player,
 		CastingConstants.VISUAL_ACTIONS.Cast,
@@ -835,6 +888,7 @@ local function runCastCycle(
 		capacity = effectiveCapacity,
 		coop = initialCoopPayload,
 	})
+	refreshBoatmatesCoopStatus(getSeatedBoatModel(player), player)
 	broadcastVisual(
 		player,
 		CastingConstants.VISUAL_ACTIONS.Splash,
@@ -1039,7 +1093,8 @@ local function runCastCycle(
 							isPerfectChallenge,
 							baitResistingMult,
 							effectiveMutChanceMult,
-							chainPityState
+							chainPityState,
+							true
 						)
 						if chainEntry then
 							recordCatchForPity(player, chainZoneId, effectiveRarityCapRank, chainEntry)
@@ -1277,6 +1332,7 @@ local function runCastCycle(
 		local _, _, _, coopPayload, coopKey = computeCoopBonuses(session, nil, nil, nil)
 		session.lastCoopKey = coopKey
 		emitState(session, { coop = coopPayload })
+		refreshBoatmatesCoopStatus(getSeatedBoatModel(player) or session.lastBoatModel, player)
 	end
 end
 
@@ -1391,8 +1447,16 @@ local function bindCharacter(session: PlayerSession, character: Model)
 			if sessions[session.player] ~= session then
 				return
 			end
+			local prevBoat = session.lastBoatModel
+			local newBoat = getSeatedBoatModel(session.player)
+			session.lastBoatModel = newBoat
 			if session.state == CastingConstants.STATES.Casting or session.state == CastingConstants.STATES.Soaking then
 				cancelSession(session, "SeatChanged", true, nil)
+			end
+			syncCoopForPlayer(session)
+			refreshBoatmatesCoopStatus(prevBoat, session.player)
+			if newBoat and newBoat ~= prevBoat then
+				refreshBoatmatesCoopStatus(newBoat, session.player)
 			end
 		end)
 	)
@@ -1424,6 +1488,7 @@ local function setupPlayer(player: Player)
 		pendingCatches = {},
 		forcePityNext = false,
 		lastCoopKey = "",
+		lastBoatModel = getSeatedBoatModel(player),
 		challengeActive = false,
 		challengeResolved = false,
 		challengeGrade = nil,
@@ -1471,6 +1536,8 @@ local function setupPlayer(player: Player)
 	table.insert(
 		session.connections,
 		player.CharacterRemoving:Connect(function()
+			local prevBoat = getSeatedBoatModel(player) or session.lastBoatModel
+			session.lastBoatModel = nil
 			if session.state ~= CastingConstants.STATES.Idle then
 				cancelSession(session, "CharacterRemoving", true, nil)
 			end
@@ -1478,6 +1545,7 @@ local function setupPlayer(player: Player)
 				conn:Disconnect()
 			end
 			table.clear(session.characterConnections)
+			refreshBoatmatesCoopStatus(prevBoat, player)
 		end)
 	)
 	if player.Character then
@@ -1558,6 +1626,9 @@ local function cleanupPlayer(player: Player)
 		return
 	end
 
+	local prevBoat = getSeatedBoatModel(player) or session.lastBoatModel
+	session.lastBoatModel = nil
+
 	cancelSession(session, "PlayerRemoving", true, nil)
 
 	for _, conn in ipairs(session.characterConnections) do
@@ -1571,6 +1642,7 @@ local function cleanupPlayer(player: Player)
 	table.clear(session.connections)
 
 	sessions[player] = nil
+	refreshBoatmatesCoopStatus(prevBoat, player)
 end
 
 local function onRequestCast(player: Player, payload: any)
@@ -1582,6 +1654,10 @@ local function onRequestCast(player: Player, payload: any)
 		return
 	end
 	if payload.mode ~= CastingConstants.MODES.Easy and payload.mode ~= CastingConstants.MODES.Challenge then
+		return
+	end
+	if not PlayerInventoryService.IsProfileLoaded(player) then
+		emitState(session)
 		return
 	end
 
@@ -1797,6 +1873,11 @@ function NetCastingService.CancelPlayerCast(player: Player, reason: string?)
 	end
 	if session.state ~= CastingConstants.STATES.Idle or session.autoCastEnabled then
 		cancelSession(session, reason or "ExternalCancel", true, nil)
+	elseif reason == "BoatDespawned" then
+		local prevBoat = session.lastBoatModel
+		session.lastBoatModel = nil
+		syncCoopForPlayer(session)
+		refreshBoatmatesCoopStatus(prevBoat, player)
 	end
 end
 

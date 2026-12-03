@@ -28,6 +28,7 @@ export type BoatRemotes = {
 
 export type BoatServiceHooks = {
 	onBeforeFastTravel: ((Player) -> ())?,
+	onBeforeBoatDespawn: ((Player) -> ())?,
 }
 
 local ACTIVE_BOATS_FOLDER = "ActiveBoats"
@@ -40,6 +41,7 @@ local BoatService = {}
 
 local remotes: BoatRemotes
 local beforeFastTravelHook: ((Player) -> ())? = nil
+local beforeBoatDespawnHook: ((Player) -> ())? = nil
 local activeBoatsFolder: Folder
 local activeBoatsByPlayer: { [Player]: Model } = {}
 local lastBuyAt: { [Player]: number } = {}
@@ -491,7 +493,8 @@ local function buildBoatModel(owner: Player, spec: BoatConfig.BoatSpec, spawnCFr
 	angularVel.AngularVelocity = Vector3.zero
 	angularVel.Parent = hull
 
-	-- Dynamic NetworkOwnership handoff for responsive client steering
+	-- Dynamic NetworkOwnership handoff & non-owner DriverSeat redirect
+	local redirectingDriver = false
 	driverSeat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		if not hull.Parent then
 			return
@@ -514,6 +517,56 @@ local function buildBoatModel(owner: Player, spec: BoatConfig.BoatSpec, spawnCFr
 			local currentVel = hull.AssemblyLinearVelocity
 			hull.AssemblyLinearVelocity = Vector3.new(0, currentVel.Y, 0)
 			hull.AssemblyAngularVelocity = Vector3.zero
+
+			if occupant ~= nil and occupantPlayer ~= nil and occupantPlayer ~= owner and not redirectingDriver then
+				redirectingDriver = true
+				task.defer(function()
+					local okRedirect, errRedirect = pcall(function()
+						if
+							not model.Parent
+							or not hull.Parent
+							or not driverSeat.Parent
+							or not occupant.Parent
+							or occupant.Health <= 0
+							or driverSeat.Occupant ~= occupant
+						then
+							return
+						end
+
+						occupant.Sit = false
+						local seatWeld = driverSeat:FindFirstChild("SeatWeld")
+						if seatWeld and seatWeld:IsA("Weld") then
+							seatWeld:Destroy()
+						end
+
+						local openSeat: Seat? = nil
+						for _, child in ipairs(model:GetChildren()) do
+							if child:IsA("Seat") and not child:IsA("VehicleSeat") and child.Occupant == nil then
+								openSeat = child
+								break
+							end
+						end
+
+						if openSeat then
+							task.defer(function()
+								if
+									openSeat.Parent
+									and openSeat.Occupant == nil
+									and occupant.Parent
+									and occupant.Health > 0
+									and occupant.SeatPart == nil
+								then
+									openSeat:Sit(occupant)
+								end
+							end)
+						end
+					end)
+					if not okRedirect then
+						warn("[BoatService] DriverSeat redirect error: " .. tostring(errRedirect))
+					end
+					redirectingDriver = false
+				end)
+			end
 		end
 	end)
 
@@ -652,6 +705,23 @@ local function despawnPlayerBoat(player: Player): boolean
 	local existing = activeBoatsByPlayer[player]
 	activeBoatsByPlayer[player] = nil
 	if existing and existing.Parent then
+		for _, desc in ipairs(existing:GetDescendants()) do
+			if desc:IsA("Seat") or desc:IsA("VehicleSeat") then
+				local occ = desc.Occupant
+				if occ then
+					local occChar = occ.Parent
+					local occPlayer = if occChar then Players:GetPlayerFromCharacter(occChar) else nil
+					if occPlayer and beforeBoatDespawnHook then
+						pcall(beforeBoatDespawnHook, occPlayer)
+					end
+					occ.Sit = false
+				end
+				local seatWeld = desc:FindFirstChild("SeatWeld")
+				if seatWeld and seatWeld:IsA("Weld") then
+					seatWeld:Destroy()
+				end
+			end
+		end
 		existing:Destroy()
 		return true
 	end
@@ -1073,6 +1143,7 @@ end
 function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
 	remotes = boatRemotes
 	beforeFastTravelHook = if hooks then hooks.onBeforeFastTravel else nil
+	beforeBoatDespawnHook = if hooks then hooks.onBeforeBoatDespawn else nil
 	ensureActiveBoatsFolder()
 	ensureBoatDockPrompts()
 

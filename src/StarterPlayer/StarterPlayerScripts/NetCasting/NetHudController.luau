@@ -66,6 +66,22 @@ local feedbackExpiry = 0
 local challengeTimingActive = false
 local challengeStartTime = 0
 local challengeDuration = 0
+local seatConn: RBXScriptConnection? = nil
+
+local function isSeatedInTrawler(): boolean
+	local char = localPlayer.Character
+	local humanoid = if char then char:FindFirstChildOfClass("Humanoid") else nil
+	local seatPart = if humanoid then humanoid.SeatPart else nil
+	if not seatPart then
+		return false
+	end
+	local boatModel = seatPart.Parent
+	local activeBoats = workspace:FindFirstChild("ActiveBoats")
+	if boatModel and boatModel:IsA("Model") and activeBoats and boatModel.Parent == activeBoats then
+		return boatModel:GetAttribute("BoatId") == "Trawler" and boatModel:GetAttribute("OwnerUserId") == localPlayer.UserId
+	end
+	return false
+end
 
 local function showFeedback(message: string, bgColor: Color3)
 	if not feedbackPill or not feedbackLabel then
@@ -83,7 +99,9 @@ local function getEffectiveNetCapacity(netSpec: NetConfig.NetSpec?): number
 	local bonus = if typeof(bonusAttr) == "number" and bonusAttr == bonusAttr and bonusAttr > 0
 		then math.floor(bonusAttr)
 		else 0
-	return baseCap + bonus
+	local magnetBonus = if netSpec and netSpec.IsSpecial and netSpec.SpecialPerk == "Magnet" then 2 else 0
+	local trawlerBonus = if isSeatedInTrawler() then 3 else 0
+	return baseCap + bonus + magnetBonus + trawlerBonus
 end
 
 local function refreshNetBadge()
@@ -767,6 +785,32 @@ function NetHudController.Init(callbacks: HudCallbacks)
 
 	localPlayer:GetAttributeChangedSignal("EquippedNet"):Connect(refreshNetBadge)
 	localPlayer:GetAttributeChangedSignal("EquippedNetSizeBonus"):Connect(refreshNetBadge)
+
+	local function disconnectSeatWatcher()
+		if seatConn then
+			seatConn:Disconnect()
+			seatConn = nil
+		end
+	end
+
+	local function bindSeatWatcher(char: Model)
+		disconnectSeatWatcher()
+		local humanoid = char:WaitForChild("Humanoid", 10)
+		if not humanoid or not humanoid:IsA("Humanoid") or localPlayer.Character ~= char then
+			return
+		end
+		seatConn = humanoid:GetPropertyChangedSignal("SeatPart"):Connect(refreshNetBadge)
+		refreshNetBadge()
+	end
+
+	localPlayer.CharacterAdded:Connect(bindSeatWatcher)
+	localPlayer.CharacterRemoving:Connect(function()
+		disconnectSeatWatcher()
+		refreshNetBadge()
+	end)
+	if localPlayer.Character then
+		bindSeatWatcher(localPlayer.Character)
+	end
 
 	RunService.RenderStepped:Connect(function()
 		local now = os.clock()

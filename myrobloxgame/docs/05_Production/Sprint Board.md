@@ -6,8 +6,6 @@ kanban-plugin: board
 
 ## Backlog
 
-- [ ] [Mechanics · Polish] Core Blockout & Mechanics Polish Passes (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
-- [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] [Parked · Story Pending · M2] Nori Companion, Ritual & Stat-Free Bond Loop (greybox rig, `CompanionService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M6] Season 1 Sub-Zone Anchors & Supporting Cast Triggers (greybox buoys & milestone hooks) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M4 Story] Season 1 Climax Story Scenes & Glowtide Narrative Hooks (Eps 22–24) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]])
@@ -28,12 +26,14 @@ kanban-plugin: board
 
 ## In Progress
 
-- [ ] [Mechanics · D5] Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])
+- [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Sunny Island]], [[Lantern Harbor]])
 
 
 ## Done
 
+- [x] [Mechanics · Polish] Core Blockout & Mechanics Polish Passes (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
+- [x] [Mechanics · D5] Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])
 - [x] [Mechanics · D3] Co-op Crew Bonuses & Shared Net Casting ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[RemoteEvent Contracts]])
 - [x] [Mechanics · M4-Lite] Server-Wide Ocean Event (Surge mechanics only: periodic/triggerable ocean surge, water/sky cues, Star/Rainbow mutation surge & bonus luck, zero story/dialogue) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [x] [Mechanics · D2] Dynamic Fish Hotspots & Roaming Trophy Schools (`FishSpawnerService`, `FishShadowVisualController`, `NetCastingService`) ([[Season 1 Mechanics Plan]], [[Fish Spawner System]], [[RemoteEvent Contracts]])

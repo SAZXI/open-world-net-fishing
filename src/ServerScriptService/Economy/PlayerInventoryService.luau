@@ -2233,7 +2233,10 @@ function PlayerInventoryService.AddCatches(
 	if not player.Parent then
 		return {}, 0, 0
 	end
-	local profile = profiles[player] or createProfile(player)
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return {}, 0, 0
+	end
 	local added: { FishInstance } = {}
 	local allCaught: { FishInstance } = {}
 	local bagCap = getProfileBagCapacity(profile)
@@ -2375,7 +2378,7 @@ end
 
 function PlayerInventoryService.SellFish(player: Player, mode: string, fishUids: { string }?): (number, number, number)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return 0, 0, 0
 	end
 
@@ -2432,7 +2435,7 @@ function PlayerInventoryService.SetShowcaseSlot(
 	fishUid: string?
 ): (boolean, number, string?)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, 0, "NO_PROFILE"
 	end
 	if slotIndex < 1 or slotIndex > EconomyConstants.SHOWCASE_SLOT_COUNT or math.floor(slotIndex) ~= slotIndex then
@@ -2505,7 +2508,7 @@ end
 
 function PlayerInventoryService.ClaimShowcaseCoins(player: Player, slotIndex: number): (boolean, number)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, 0
 	end
 	if slotIndex < 1 or slotIndex > EconomyConstants.SHOWCASE_SLOT_COUNT or math.floor(slotIndex) ~= slotIndex then
@@ -2527,7 +2530,7 @@ end
 
 function PlayerInventoryService.BuyNet(player: Player, netId: string): (boolean, string?, number)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, "NO_PROFILE", 0
 	end
 	local netSpec = NetConfig.Get(netId)
@@ -2594,7 +2597,7 @@ end
 
 function PlayerInventoryService.BuyBoat(player: Player, boatId: string): (boolean, string?, number)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, "NO_PROFILE", 0
 	end
 	local boatSpec = BoatConfig.Get(boatId)
@@ -3396,7 +3399,7 @@ end
 
 function PlayerInventoryService.UnlockNetEnchantSlot(player: Player, rawNetId: string): (boolean, number, number, string?)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, 0, 0, "NO_PROFILE"
 	end
 	local netSpec = NetConfig.Get(rawNetId)
@@ -3539,7 +3542,7 @@ function PlayerInventoryService.BuyNetUpgrade(
 	statId: string
 ): (boolean, number, number, string?)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, 0, 0, "NO_PROFILE"
 	end
 	local netSpec = NetConfig.Get(rawNetId)
@@ -3590,7 +3593,7 @@ function PlayerInventoryService.BuyBoatUpgrade(
 	upgradeId: string
 ): (boolean, number, number, string?)
 	local profile = profiles[player]
-	if not profile then
+	if not profile or not profile.loaded then
 		return false, 0, 0, "NO_PROFILE"
 	end
 	local boatSpec = BoatConfig.Get(rawBoatId)
@@ -4060,6 +4063,11 @@ function PlayerInventoryService.GetStoryEvalSnapshot(player: Player): StoryEvalS
 		licenseLevel = profile.license.level,
 		totalHauls = profile.records.totalHauls,
 	}
+end
+
+function PlayerInventoryService.IsProfileLoaded(player: Player): boolean
+	local profile = profiles[player]
+	return profile ~= nil and profile.loaded == true
 end
 
 function PlayerInventoryService.RegisterRecordsChangedListener(fn: (Player) -> ())

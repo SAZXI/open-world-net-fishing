@@ -163,6 +163,9 @@ BoatService.Init(boatRemotes, {
 	onBeforeFastTravel = function(player: Player)
 		NetCastingService.CancelPlayerCast(player, "FastTravel")
 	end,
+	onBeforeBoatDespawn = function(occupant: Player)
+		NetCastingService.CancelPlayerCast(occupant, "BoatDespawned")
+	end,
 })
 WorldEnvironmentService.Init(worldRemotes)
 FishSpawnerService.Init(fishShadowRemotes)

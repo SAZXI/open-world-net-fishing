@@ -1521,9 +1521,10 @@ function FishSpawnerService.RollOpenWaterCatch(
 	isPerfectChallenge: boolean?,
 	resistingWeightMult: number?,
 	mutationChanceMult: number?,
-	pity: PityRollOptions?
+	pity: PityRollOptions?,
+	skipBiteChance: boolean?
 ): CatchEntry?
-	if rng:NextNumber() > CastingConstants.OPEN_WATER_BITE_CHANCE then
+	if not skipBiteChance and rng:NextNumber() > CastingConstants.OPEN_WATER_BITE_CHANCE then
 		return nil
 	end
 
