@@ -491,7 +491,7 @@ sequenceDiagram
 | `RequestWorldState` | `Client → Server` | Request initial or refreshed world clock, tide, and weather state. | *(empty / optional `{}`)* |
 | `WorldStateChanged` | `Server → Client` / `AllClients` | Sync canonical clock anchor, tide phase, and weather state. | `serverTime`, `clockTime`, `dayLengthSeconds`, `timePhase`, `tide`, `tidePhase`, `weather`, `weatherEndsAt` |
 | `RequestWorldEventSync` | `Client → Server` | Request initial or refreshed server-wide ocean surge event state. | *(empty / optional `{}`)* |
-| `WorldEventStateChanged` | `Server → Client` / `AllClients` | Sync `GlowtideSurge` phase, server-clock timestamps, and countdown anchor. | `serverTime`, `phase`, `eventId?`, `displayName?`, `phaseStartedAt`, `phaseEndsAt`, `nextEventAt` |
+| `WorldEventStateChanged` | `Server → Client` / `AllClients` | Sync active/warning server-wide Ocean Surge event phase (`GlowtideSurge`, `NightDrift`, `DeepFrenzy`, `StormSurge`), server-clock timestamps, and countdown anchor. | `serverTime`, `phase`, `eventId?`, `displayName?`, `phaseStartedAt`, `phaseEndsAt`, `nextEventAt` |
 
 ### Payload Schemas
 
@@ -514,8 +514,8 @@ sequenceDiagram
 #### `WorldEventStateChanged` (`Server → Client` / `AllClients`)
 - `serverTime`: `number` (`workspace:GetServerTimeNow()` anchor timestamp)
 - `phase`: `"Idle" | "Warning" | "Active"`
-- `eventId` *(optional)*: `"GlowtideSurge"`
-- `displayName` *(optional)*: `string` (`"Glowtide Surge"`)
+- `eventId` *(optional)*: `"GlowtideSurge" | "NightDrift" | "DeepFrenzy" | "StormSurge"` (`nil` when `"Idle"`)
+- `displayName` *(optional)*: `string` (`"Glowtide Surge"`, `"Night Drift"`, `"Deep Frenzy"`, or `"Storm Surge"`)
 - `phaseStartedAt`: `number` (`workspace:GetServerTimeNow()` timestamp)
 - `phaseEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp used by client `MM:SS` countdown; `0` when `"Idle"`)
 - `nextEventAt`: `number` (`workspace:GetServerTimeNow()` timestamp of next scheduled surge warning)

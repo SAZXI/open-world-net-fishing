@@ -634,7 +634,8 @@ local function computeSpecialNetPerks(
 	tide: string,
 	weather: string?,
 	zoneId: string?,
-	inHotspot: boolean?
+	inHotspot: boolean?,
+	stormEventActive: boolean?
 ): (number, number, number, number, { [string]: number }, number, number)
 	local perk = netData.SpecialPerk
 	if not netData.IsSpecial or typeof(perk) ~= "string" then
@@ -683,7 +684,7 @@ local function computeSpecialNetPerks(
 		mutMults.Storm = 2.0
 	elseif perk == "Storm" then
 		mutMults.Storm = 4.0
-		if weather == "Squall" then
+		if weather == "Squall" or stormEventActive == true then
 			intervalMult = 0.78
 			bonusLuck = 0.30
 			openWaterMult = 1.0
@@ -806,8 +807,10 @@ local function runCastCycle(
 		) / 1000
 		local isResisting = initialShadow ~= nil and initialShadow.isResisting == true
 		local windowScale = if isResisting then CastingConstants.CHALLENGE_RESISTING_WINDOW_SCALE else 1.0
-		local perfHalf = CastingConstants.CHALLENGE_PERFECT_HALF_WIDTH * windowScale
-		local goodHalf = CastingConstants.CHALLENGE_GOOD_HALF_WIDTH * windowScale
+		local _, _, _, _, eventChallengeWindowScale = WorldEventService.GetFishingModifiers(initialZoneId)
+		local effectiveWindowScale = windowScale * eventChallengeWindowScale
+		local perfHalf = math.min(0.14, CastingConstants.CHALLENGE_PERFECT_HALF_WIDTH * effectiveWindowScale)
+		local goodHalf = math.min(0.30, CastingConstants.CHALLENGE_GOOD_HALF_WIDTH * effectiveWindowScale)
 		local startNow = workspace:GetServerTimeNow()
 		session.challengeActive = true
 		session.challengeResolved = false
@@ -953,8 +956,11 @@ local function runCastCycle(
 		local hotspotMutMults = if hotspotSpec then hotspotSpec.MutationWeightMults else nil
 
 		local worldBonusLuck, worldMutMults, timePhase, tide, weather = WorldEnvironmentService.GetFishingContext()
+		local eventBonusLuck, eventMutChanceMult, eventMutMults, eventIntervalMult, _, eventChallengeBonusLuck =
+			WorldEventService.GetFishingModifiers(initialZoneId)
+		local isStormEventActive = WorldEventService.IsEventActive("StormSurge")
 		local _, perkBonusLuck, perkIntervalMult, openWaterMult, perkMutMults, perkMutChanceMult, perkChainProcChance =
-			computeSpecialNetPerks(netData, timePhase, tide, weather, initialZoneId, activeHotspot ~= nil)
+			computeSpecialNetPerks(netData, timePhase, tide, weather, initialZoneId, activeHotspot ~= nil, isStormEventActive)
 		local _, boatPerkLuck, boatPerkIntervalMult, boatPerkMutMults =
 			computeBoatPassivePerks(seatBoatId, timePhase)
 		local baitIntervalMult = if activeBait and activeBait.IntervalMultiplier then activeBait.IntervalMultiplier else 1.0
@@ -988,7 +994,7 @@ local function runCastCycle(
 		)
 		local scaledBaseInterval = math.max(
 			0.65,
-			netData.CatchInterval * netIntervalMult * cabinIntervalMult * perkIntervalMult * boatPerkIntervalMult * baitIntervalMult * enchantEffects.intervalMult * challengeReward.IntervalMultiplier * hotspotIntervalMult * coopIntervalMult
+			netData.CatchInterval * netIntervalMult * cabinIntervalMult * perkIntervalMult * boatPerkIntervalMult * baitIntervalMult * enchantEffects.intervalMult * challengeReward.IntervalMultiplier * hotspotIntervalMult * coopIntervalMult * eventIntervalMult
 		)
 		local catchInterval = if activeShadow
 			then scaledBaseInterval
@@ -1011,7 +1017,9 @@ local function runCastCycle(
 					else 0
 				local isPerfectChallenge = castMode == CastingConstants.MODES.Challenge
 					and session.challengeGrade == CastingConstants.CHALLENGE_GRADES.Perfect
-				local eventBonusLuck, eventMutChanceMult, eventMutMults = WorldEventService.GetFishingModifiers(initialZoneId)
+				local challengeEventLuck = if castMode == CastingConstants.MODES.Challenge and isGoodOrPerfect
+					then eventChallengeBonusLuck
+					else 0
 				local bonusLuck = PlayerInventoryService.GetLicenseLuckBonus(player)
 					+ PlayerInventoryService.GetRebirthLuckBonus(player)
 					+ worldBonusLuck
@@ -1026,6 +1034,7 @@ local function runCastCycle(
 					+ hotspotBonusLuck
 					+ challengeReward.BonusLuck
 					+ resistingBonusLuck
+					+ challengeEventLuck
 				local combinedMutMults = mergeMutationMults(
 					mergeMutationMults(
 						mergeMutationMults(
@@ -1152,9 +1161,11 @@ local function runCastCycle(
 		local hotspotMutChanceMultFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationChanceMult else 1.0
 		local hotspotMutMultsFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationWeightMults else nil
 		local worldBonusLuck, worldMutMults, timePhase, tide, weather = WorldEnvironmentService.GetFishingContext()
-		local eventBonusLuckFinal, eventMutChanceMultFinal, eventMutMultsFinal = WorldEventService.GetFishingModifiers(initialZoneId)
+		local eventBonusLuckFinal, eventMutChanceMultFinal, eventMutMultsFinal, _, _, eventChallengeBonusLuckFinal =
+			WorldEventService.GetFishingModifiers(initialZoneId)
+		local isStormEventFinal = WorldEventService.IsEventActive("StormSurge")
 		local _, perkBonusLuck, _, _, perkMutMults, perkMutChanceMultFinal =
-			computeSpecialNetPerks(netData, timePhase, tide, weather, initialZoneId, activeHotspotFinal ~= nil)
+			computeSpecialNetPerks(netData, timePhase, tide, weather, initialZoneId, activeHotspotFinal ~= nil, isStormEventFinal)
 		local _, boatPerkLuck, _, boatPerkMutMults = computeBoatPassivePerks(seatBoatId, timePhase)
 		local coopBonusLuckFinal, _, coopMutChanceFinal = computeCoopBonuses(
 			session,
@@ -1180,6 +1191,7 @@ local function runCastCycle(
 			then CastingConstants.CHALLENGE_RESISTING_BONUS_LUCK
 			else 0
 		local isPerfectFinal = session.challengeGrade == CastingConstants.CHALLENGE_GRADES.Perfect
+		local challengeEventLuckFinal = if isGoodOrPerfectFinal then eventChallengeBonusLuckFinal else 0
 		local totalBonusLuck = PlayerInventoryService.GetLicenseLuckBonus(player)
 			+ PlayerInventoryService.GetRebirthLuckBonus(player)
 			+ worldBonusLuck
@@ -1194,6 +1206,7 @@ local function runCastCycle(
 			+ hotspotBonusLuckFinal
 			+ finalReward.BonusLuck
 			+ resistingBonusLuckFinal
+			+ challengeEventLuckFinal
 		for _ = 1, totalBonusRolls do
 			local pityState = PlayerInventoryService.GetPityState(player)
 			local bonusEntry = FishSpawnerService.RollBonusChallengeCatch(

@@ -27,6 +27,7 @@ kanban-plugin: board
 
 ## In Progress
 
+- [ ] [Mechanics · M4] Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 
 

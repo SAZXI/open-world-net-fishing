@@ -16,6 +16,7 @@ local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
 
 local WorldEventService = require(
 	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEventService")
@@ -514,6 +515,11 @@ local function pickZoneCandidate(
 ): ZoneRecord?
 	local weighted: { { zone: ZoneRecord, weight: number } } = {}
 	local totalWeight = 0
+	local outerZoneWeightMult = 1.0
+	if excludeHotspotZones then
+		local _, _, _, mult = WorldEventService.GetHotspotSurgeModifiers()
+		outerZoneWeightMult = mult
+	end
 
 	for _, zone in pairs(zones) do
 		if zone.part.Parent then
@@ -523,6 +529,9 @@ local function pickZoneCandidate(
 				local w = if zoneHasNearbyPlayer(zone.part, FishConfig.HotspotSettings.PLAYER_NEAR_RADIUS)
 					then nearWeight
 					else FishConfig.HotspotSettings.BASE_ZONE_WEIGHT
+				if outerZoneWeightMult > 1 and WorldEventConfig.IsOuterZone(zone.zoneId) then
+					w *= outerZoneWeightMult
+				end
 				table.insert(weighted, { zone = zone, weight = w })
 				totalWeight += w
 			end

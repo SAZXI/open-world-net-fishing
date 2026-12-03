@@ -92,6 +92,7 @@ local breezeEmitter: ParticleEmitter? = nil
 local surgeVfxPart: Part? = nil
 local surgeMotesEmitter: ParticleEmitter? = nil
 local surgeBlend = 0
+local lastAppliedMoteEventId: string? = nil
 local lightningRng = Random.new()
 local lightningFlashAlpha = 0
 local nextLightningAt = 0
@@ -745,7 +746,9 @@ local function onRenderStepped(dt: number)
 		refPos = workspace.CurrentCamera.CFrame.Position
 	end
 
+	local activeEventSpec = WorldEventConfig.GetSpec(currentEventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
 	local isSquall = currentState.weather == "Squall"
+		or (currentEventState.phase == "Active" and activeEventSpec.ForceSquallVisuals == true)
 	local outerStorm = if isSquall and refPos
 		then WorldEnvironmentConfig.GetOuterStormFactor(refPos.Z)
 		else 0
@@ -802,14 +805,13 @@ local function onRenderStepped(dt: number)
 		end
 	end
 
-	-- M4-Lite: Compose bioluminescent Glowtide Surge tint (~3s smooth blend) without breaking Day/Night/Squall
+	-- M4: Composable Ocean Surge atmosphere/ambient tint (~3s smooth blend) without breaking Day/Night/Squall
 	local targetSurgeBlend = if currentEventState.phase == "Active"
 		then 1.0
 		elseif currentEventState.phase == "Warning" then 0.35
 		else 0.0
 	local surgeAlpha = math.clamp(1 - math.exp(-dt * 1.1), 0, 1)
 	surgeBlend = surgeBlend + (targetSurgeBlend - surgeBlend) * surgeAlpha
-	local activeEventSpec = WorldEventConfig.GetSpec(currentEventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
 	if surgeBlend > 0.001 then
 		local nightLift = if livePhase == "Night" or livePhase == "Dusk" then 0.18 else 0.06
 		targetBrightness += nightLift * surgeBlend
@@ -979,12 +981,16 @@ local function onRenderStepped(dt: number)
 		end
 	end
 	if surgeMotesEmitter then
-		if currentEventState.phase == "Active" then
+		if currentEventState.phase == "Active" or currentEventState.phase == "Warning" then
+			if lastAppliedMoteEventId ~= activeEventSpec.Id then
+				lastAppliedMoteEventId = activeEventSpec.Id
+				surgeMotesEmitter.Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, activeEventSpec.MoteColorStart),
+					ColorSequenceKeypoint.new(1, activeEventSpec.MoteColorEnd),
+				})
+			end
 			surgeMotesEmitter.Enabled = true
-			surgeMotesEmitter.Rate = 22
-		elseif currentEventState.phase == "Warning" then
-			surgeMotesEmitter.Enabled = true
-			surgeMotesEmitter.Rate = 8
+			surgeMotesEmitter.Rate = if currentEventState.phase == "Active" then 22 else 8
 		else
 			surgeMotesEmitter.Enabled = false
 		end

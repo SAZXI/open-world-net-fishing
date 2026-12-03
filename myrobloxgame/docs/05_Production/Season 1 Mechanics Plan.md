@@ -8,7 +8,7 @@ updated: 2026-12-03
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
-> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked while we run **2-Player Stress Test** *(In Progress)* ahead of **3D World Art** and **Pre-Publish Setup**. See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are **done**. **M4** Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) and **2-Player Stress Test** are **In Progress**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked ahead of **3D World Art** and **Pre-Publish Setup**. See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
@@ -38,9 +38,9 @@ updated: 2026-12-03
 - [x] **M3 — Squall / Storm Weather, Outer-Sea Feel & `StormNet`**
   - **Why:** `WorldEnvironmentConfig.luau` currently stops at `LightRain` / `Misty`; Season 1 needs storms for Ep 7 (*Rain Day*), Ep 17 (*Braving the Storm* Marlin), Ep 18 (*Storm Eel*), and `Storm` mutation gating, plus a storm-tuned side net.
   - **Scope:** Add `Squall` weather state to `WorldEnvironmentConfig` & `WorldEnvironmentService` (lightning flash/thunder cues, stronger boat wave sway in outer zones while keeping `SunnyIsland` / `LanternHarbor` cozy/safe, boosted `Storm` mutation & luck), and ship **`StormNet`** in `NetConfig.luau` alongside it in Week 1.
-- [x] **M4 — Ocean Surge Event & S1 Climax (Split: M4-Lite Surge Mechanics *Done* / Story Scenes *Parked · Story Pending*)**
-  - **Why:** [[Story_Bible]] §12 & Eps 22–24 center on a server-wide **Ocean Surge** (`Star` + `Rainbow` mutation surge) plus **The Hum** and the Ep 23–24 *Torn Net* climax.
-  - **Scope:** **M4-Lite (`WorldEventService.luau`, `WorldEventConfig.luau`)** shipped with periodic/triggerable `GlowtideSurge`, composable bioluminescent water/sky tint, `Star`/`Rainbow` surge & bonus luck; **S1 Climax Story Scenes (Eps 22–24)** remain parked until script pass.
+- [ ] **M4 — Multi-Event Ocean Surges (`In Progress`) & S1 Climax (Surge Mechanics *In Progress* / Story Scenes *Parked · Story Pending*)**
+  - **Why:** [[Story_Bible]] §12 & Eps 22–24 center on **Glowtide Surge** (`Star` + `Rainbow` mutation surge) plus **The Hum**, and expanding M4 with rotating ocean surges (`Night Drift`, `Deep Frenzy`, `Storm Surge`) gives every server cycle distinct biome/gameplay boosts.
+  - **Scope:** Expand `WorldEventConfig.luau`, `WorldEventService.luau`, `FishSpawnerService.luau`, `NetCastingService.luau`, and `WorldStatusPill` / `WorldStatusPopover` with `GlowtideSurge`, `NightDrift`, `DeepFrenzy`, and `StormSurge` (reusing `Remotes/World` with zero new RemoteEvents or `PlayerProfile_v1` changes; `M4_Glowtide` triggers strictly on `GlowtideSurge`); **S1 Climax Story Scenes (Eps 22–24)** remain parked.
 - [x] **M5 — Fair-Odds Pity Timer**
   - **Why:** Promised in [[Concept_Summary]] & [[Roadmap]] and currently missing (`0` refs in `src/`); essential so players can reliably finish late-S1 catches (`Marlin`, `Coelacanth`, `SuperRare`) without RNG walls.
   - **Scope:** Server-tracked dry-streak counters in `NetCastingService` / `PlayerInventoryService` (gradual luck ramp toward higher-tier/mutated catches, reset on hit, persisted or session-safe).
@@ -82,6 +82,6 @@ updated: 2026-12-03
 
 ## 6. Pure-Mechanics Execution Queue
 - [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools) + **M4-Lite** (Server-Wide Glowtide Surge Mechanics) + **D3** (Co-op Crew Bonuses & Shared Net Casting) + **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`) + **Core Blockout & Mechanics Polish Passes**
-- [ ] **In Progress:** **2-Player Stress Test**
+- [ ] **In Progress:** **M4 — Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`)** & **2-Player Stress Test**
 - [ ] **Parked *(Story & Audio Pending)*:** **M2** (Nori Companion), **M6** (Sub-Zone Cast Triggers), **M4 S1 Climax Story Scenes**, **D4** (*Nori's Corner*/Pets), **D1** (Core Audio/SFX)
 - [ ] **Post-Mechanics:** **3D World Art & Blender Asset Polish Pass** → **Pre-Publish Setup** (`.rbxl` save, Studio API Services, live Robux GamePass IDs, Paid Random Items compliance, final title)

@@ -32,7 +32,7 @@ local eventToastFrame: Frame
 local eventToastLabel: TextLabel
 local eventToastStroke: UIStroke
 local eventToastExpiry = 0
-local lastToastedPhase: WorldEventConfig.WorldEventPhase = "Idle"
+local lastToastedKey = "Idle:"
 
 local initialized = false
 
@@ -64,8 +64,9 @@ end
 
 local function handleEventTransitionToast(eventState: WorldEventConfig.WorldEventStatePayload)
 	local nextPhase = eventState.phase
-	if nextPhase ~= lastToastedPhase then
-		lastToastedPhase = nextPhase
+	local toastKey = nextPhase .. ":" .. tostring(eventState.eventId)
+	if toastKey ~= lastToastedKey then
+		lastToastedKey = toastKey
 		local spec = WorldEventConfig.GetSpec(eventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
 		if nextPhase == "Warning" then
 			local rem = math.max(0, eventState.phaseEndsAt - workspace:GetServerTimeNow())
@@ -75,7 +76,7 @@ local function handleEventTransitionToast(eventState: WorldEventConfig.WorldEven
 			)
 		elseif nextPhase == "Active" then
 			showEventToast(
-				string.format("%s Active! +35%% Luck • Star & Rainbow Surge", spec.DisplayName),
+				string.format("%s Active! %s", spec.DisplayName, spec.SummaryText),
 				spec.AccentColor
 			)
 		end
@@ -107,10 +108,10 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 		pillStroke.Transparency = if isEventActive then 0.28 elseif isEventWarning then 0.42 else 0.72
 	end
 	if statusLabel then
-		if isEventActive then
-			statusLabel.Text = string.format("Glowtide %s • %s", countdownStr, phaseSpec.DisplayName)
-		elseif isEventWarning then
-			statusLabel.Text = string.format("Surge %s • %s", countdownStr, phaseSpec.DisplayName)
+		if isEventActive and eventSpec then
+			statusLabel.Text = string.format("%s %s • %s", eventSpec.ShortLabel, countdownStr, phaseSpec.DisplayName)
+		elseif isEventWarning and eventSpec then
+			statusLabel.Text = string.format("%s in %s • %s", eventSpec.ShortLabel, countdownStr, phaseSpec.DisplayName)
 		else
 			statusLabel.Text = string.format("%s • %s • %s", phaseSpec.DisplayName, weatherSpec.DisplayName, tideSpec.DisplayName)
 		end
@@ -140,10 +141,10 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 		end
 
 		local modSummary = WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather)
-		if isEventActive then
+		if isEventActive and eventSpec then
 			modSummary = if modSummary == "Calm coastal baseline"
-				then "+35% Luck • +45% Mut • Star/Rainbow Surge"
-				else (modSummary .. " • +35% Luck • Star/Rainbow Surge")
+				then eventSpec.SummaryText
+				else (modSummary .. " • " .. eventSpec.SummaryText)
 		end
 		popoverModifiersLabel.Text = string.format("Modifiers: %s", modSummary)
 	end
@@ -219,7 +220,7 @@ local function buildGui()
 	popoverFrame = Instance.new("Frame")
 	popoverFrame.Name = "WorldStatusPopover"
 	popoverFrame.Position = UDim2.fromOffset(232, 58)
-	popoverFrame.Size = UDim2.fromOffset(252, 156)
+	popoverFrame.Size = UDim2.fromOffset(272, 166)
 	popoverFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
 	popoverFrame.BackgroundTransparency = 0.08
 	popoverFrame.Visible = false
@@ -278,7 +279,7 @@ local function buildGui()
 	popoverModifiersLabel = Instance.new("TextLabel")
 	popoverModifiersLabel.Name = "ModifiersLabel"
 	popoverModifiersLabel.Position = UDim2.fromOffset(14, 96)
-	popoverModifiersLabel.Size = UDim2.new(1, -28, 0, 50)
+	popoverModifiersLabel.Size = UDim2.new(1, -28, 0, 58)
 	popoverModifiersLabel.BackgroundTransparency = 1
 	popoverModifiersLabel.Font = Enum.Font.GothamMedium
 	popoverModifiersLabel.TextSize = 11

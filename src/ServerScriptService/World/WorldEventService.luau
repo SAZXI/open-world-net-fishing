@@ -1,8 +1,9 @@
 --!strict
 --[[
-	Server-authoritative Ocean Surge Event manager (M4-Lite: Glowtide Surge mechanics).
-	- Runs Idle -> Warning (20s) -> Active (180s) -> Idle cycle on server time.
-	- Exposes fishing luck/mutation & D2 hotspot surge modifiers.
+	Server-authoritative Ocean Surge Event manager (M4: Multi-Event Ocean Surges).
+	- Rotates GlowtideSurge, NightDrift, DeepFrenzy, and StormSurge on an Idle -> Warning -> Active -> Idle schedule.
+	- Exposes fishing luck/mutation/interval/challenge & D2 hotspot surge modifiers.
+	- Notifies StoryService.NotifyWorldEvent(nil, "M4_Glowtide") strictly when GlowtideSurge enters Active.
 	- Pushes late-join snapshots via RequestWorldEventSync / WorldEventStateChanged.
 	- Includes Studio-only /event chat commands cleanly disconnected on PlayerRemoving.
 ]]
@@ -36,6 +37,7 @@ local callbacks: WorldEventCallbacks? = nil
 
 local phase: WorldEventConfig.WorldEventPhase = "Idle"
 local activeEventId: WorldEventConfig.WorldEventId? = nil
+local lastEventId: WorldEventConfig.WorldEventId? = nil
 local phaseStartedAt = 0
 local phaseEndsAt = 0
 local nextEventAt = 0
@@ -45,6 +47,18 @@ local lastRequestAt: { [Player]: number } = {}
 local playerChattedConns: { [Player]: RBXScriptConnection } = {}
 local globalConnections: { RBXScriptConnection } = {}
 local loopThread: thread? = nil
+
+local EVENT_COMMAND_ALIASES: { [string]: WorldEventConfig.WorldEventId } = {
+	glowtide = "GlowtideSurge",
+	glowtidesurge = "GlowtideSurge",
+	surge = "GlowtideSurge",
+	nightdrift = "NightDrift",
+	drift = "NightDrift",
+	deepfrenzy = "DeepFrenzy",
+	frenzy = "DeepFrenzy",
+	stormsurge = "StormSurge",
+	storm = "StormSurge",
+}
 
 local function buildSnapshotAt(now: number): WorldEventConfig.WorldEventStatePayload
 	local spec = WorldEventConfig.GetSpec(activeEventId)
@@ -66,6 +80,30 @@ local function broadcastEventState(now: number?)
 	end
 	local snapshot = buildSnapshotAt(now or workspace:GetServerTimeNow())
 	activeRemotes.WorldEventStateChanged:FireAllClients(snapshot)
+end
+
+local function pickNextEventId(): WorldEventConfig.WorldEventId
+	local candidates: { WorldEventConfig.WorldEventSpec } = {}
+	local totalWeight = 0
+	for _, id in ipairs(WorldEventConfig.ORDER) do
+		local spec = WorldEventConfig.EVENTS[id]
+		if spec and (#WorldEventConfig.ORDER <= 1 or id ~= lastEventId) then
+			table.insert(candidates, spec)
+			totalWeight += math.max(1, spec.Weight)
+		end
+	end
+	if #candidates == 0 then
+		return "GlowtideSurge"
+	end
+	local roll = rng:NextNumber(0, totalWeight)
+	local running = 0
+	for _, spec in ipairs(candidates) do
+		running += math.max(1, spec.Weight)
+		if roll <= running then
+			return spec.Id
+		end
+	end
+	return candidates[#candidates].Id
 end
 
 local function enterWarning(now: number, eventId: WorldEventConfig.WorldEventId, customActiveDuration: number?)
@@ -91,16 +129,19 @@ local function enterActive(now: number, eventId: WorldEventConfig.WorldEventId, 
 
 	phase = "Active"
 	activeEventId = spec.Id
+	lastEventId = spec.Id
 	phaseStartedAt = now
 	phaseEndsAt = now + duration
 	broadcastEventState(now)
 
-	-- Passive M4 hook (zero story/dialogue UI)
-	task.spawn(function()
-		pcall(StoryService.NotifyWorldEvent, nil, "M4_Glowtide")
-	end)
+	-- Passive M4 hook strictly for GlowtideSurge (zero story/dialogue UI)
+	if spec.Id == "GlowtideSurge" then
+		task.spawn(function()
+			pcall(StoryService.NotifyWorldEvent, nil, "M4_Glowtide")
+		end)
+	end
 
-	if callbacks and callbacks.onSurgeActivated then
+	if callbacks and callbacks.onSurgeActivated and spec.HotspotExtraMax > 0 then
 		task.spawn(callbacks.onSurgeActivated)
 	end
 end
@@ -129,45 +170,71 @@ function WorldEventService.IsEventActive(eventId: string?): boolean
 	return activeEventId ~= nil
 end
 
-function WorldEventService.GetFishingModifiers(zoneId: string?): (number, number, { [string]: number }?)
+function WorldEventService.GetFishingModifiers(zoneId: string?): (number, number, { [string]: number }?, number, number, number)
 	if phase ~= "Active" then
-		return 0, 1.0, nil
+		return 0, 1.0, nil, 1.0, 1.0, 0
 	end
 	local spec = WorldEventConfig.GetSpec(activeEventId)
 	if not spec then
-		return 0, 1.0, nil
+		return 0, 1.0, nil, 1.0, 1.0, 0
 	end
 
 	local bonusLuck = spec.BonusLuck
+	local intervalMult = spec.IntervalMultiplier
 	local mutMults: { [string]: number } = {}
 	for mutId, mult in pairs(spec.MutationWeightMults) do
 		mutMults[mutId] = mult
 	end
 
-	if zoneId == spec.DeepZoneId then
+	if WorldEventConfig.IsOuterZone(zoneId) then
+		bonusLuck += spec.OuterZoneBonusLuck
+		intervalMult *= spec.OuterZoneIntervalMultiplier
+		if spec.OuterZoneMutationWeightMults then
+			for mutId, extraMult in pairs(spec.OuterZoneMutationWeightMults) do
+				mutMults[mutId] = (mutMults[mutId] or 1) * extraMult
+			end
+		end
+	end
+
+	if spec.DeepZoneId ~= nil and zoneId == spec.DeepZoneId then
 		bonusLuck += spec.DeepExtraBonusLuck
 		for mutId, extraMult in pairs(spec.DeepExtraMutationWeightMults) do
 			mutMults[mutId] = (mutMults[mutId] or 1) * extraMult
 		end
 	end
 
-	return bonusLuck, spec.MutationChanceMult, mutMults
+	return bonusLuck,
+		spec.MutationChanceMult,
+		mutMults,
+		intervalMult,
+		spec.ChallengeWindowScale,
+		spec.ChallengeBonusLuck
 end
 
-function WorldEventService.GetHotspotSurgeModifiers(): (number, number, number)
+function WorldEventService.GetHotspotSurgeModifiers(): (number, number, number, number)
 	if phase ~= "Active" then
-		return 0, 1.0, 1.0
+		return 0, 1.0, 1.0, 1.0
 	end
 	local spec = WorldEventConfig.GetSpec(activeEventId)
 	if not spec then
-		return 0, 1.0, 1.0
+		return 0, 1.0, 1.0, 1.0
 	end
-	return spec.HotspotExtraMax, spec.HotspotIntervalMult, spec.HotspotShimmerWeightMult
+	return spec.HotspotExtraMax,
+		spec.HotspotIntervalMult,
+		spec.HotspotShimmerWeightMult,
+		spec.HotspotOuterZoneWeightMult
 end
 
-function WorldEventService.TriggerGlowtide(durationSeconds: number?, skipWarning: boolean?)
+function WorldEventService.TriggerEvent(
+	eventId: WorldEventConfig.WorldEventId,
+	durationSeconds: number?,
+	skipWarning: boolean?
+)
+	local spec = WorldEventConfig.GetSpec(eventId)
+	if not spec then
+		return
+	end
 	local now = workspace:GetServerTimeNow()
-	local spec = WorldEventConfig.EVENTS.GlowtideSurge
 	local validDuration: number? = nil
 	if typeof(durationSeconds) == "number" and durationSeconds == durationSeconds and math.abs(durationSeconds) < math.huge then
 		validDuration = math.clamp(
@@ -182,6 +249,10 @@ function WorldEventService.TriggerGlowtide(durationSeconds: number?, skipWarning
 	else
 		enterWarning(now, spec.Id, validDuration)
 	end
+end
+
+function WorldEventService.TriggerGlowtide(durationSeconds: number?, skipWarning: boolean?)
+	WorldEventService.TriggerEvent("GlowtideSurge", durationSeconds, skipWarning)
 end
 
 function WorldEventService.ClearEvent()
@@ -210,9 +281,17 @@ local function setupStudioDebugForPlayer(player: Player)
 		if sub == "clear" or sub == "stop" then
 			WorldEventService.ClearEvent()
 		elseif sub == "warn" or sub == "warning" then
-			WorldEventService.TriggerGlowtide(tonumber(parts[3]), false)
-		elseif sub == "glowtide" or sub == "surge" then
-			WorldEventService.TriggerGlowtide(tonumber(parts[3]), true)
+			local targetId = EVENT_COMMAND_ALIASES[parts[3] or ""]
+			if targetId then
+				WorldEventService.TriggerEvent(targetId, tonumber(parts[4]), false)
+			else
+				WorldEventService.TriggerEvent("GlowtideSurge", tonumber(parts[3]), false)
+			end
+		else
+			local directId = EVENT_COMMAND_ALIASES[sub or ""]
+			if directId then
+				WorldEventService.TriggerEvent(directId, tonumber(parts[3]), true)
+			end
 		end
 	end)
 end
@@ -241,11 +320,11 @@ local function runEventLoop()
 
 		if phase == "Idle" then
 			if now >= nextEventAt then
-				enterWarning(now, WorldEventConfig.EVENTS.GlowtideSurge.Id, nil)
+				enterWarning(now, pickNextEventId(), nil)
 			end
 		elseif phase == "Warning" then
 			if now >= phaseEndsAt then
-				enterActive(now, activeEventId or WorldEventConfig.EVENTS.GlowtideSurge.Id, nil)
+				enterActive(now, activeEventId or "GlowtideSurge", nil)
 			end
 		elseif phase == "Active" then
 			if now >= phaseEndsAt then
@@ -267,6 +346,7 @@ function WorldEventService.Init(eventRemotes: WorldEventRemotes, eventCallbacks:
 	local now = workspace:GetServerTimeNow()
 	phase = "Idle"
 	activeEventId = nil
+	lastEventId = nil
 	phaseStartedAt = now
 	phaseEndsAt = 0
 	pendingDurationOverride = nil
