@@ -77,14 +77,14 @@ stateDiagram-v2
 
 ---
 
-## 5b. Co-op Crew Aura & Shared Net Casting Synergy (D3)
-- **Co-op Crew Aura (`NetCastingService`):** Counts unique other players currently in an active fishing state (`Casting`, `Soaking`, `Hauling`, `Cooldown`; never idle/AFK):
-  - **Same Boat (`ActiveBoats` seat sharing):** **`+12%` luck** and **`-6%` catch interval** per active ally.
-  - **Nearby Dock/Water (`<= 36` studs XZ):** **`+8%` luck** and **`-4%` catch interval** per active ally.
+## 5b. Co-op Crew Aura & Shared Net Casting Synergy (D3 — Same-Boat Only)
+- **Same-Boat Requirement:** Both Crew Aura and Shared Net Casting require you and qualifying allies to be seated on the **same `ActiveBoats` vessel** (`DriverSeat` or `PassengerSeat`). There is zero co-op bonus on foot, on docks, or across separate boats.
+- **Co-op Crew Aura (`NetCastingService`):** Counts unique boatmates on your vessel currently in an active fishing state (`Casting`, `Soaking`, `Hauling`, `Cooldown`; never idle/AFK):
+  - **Same Boat (`ActiveBoats` seat sharing):** **`+12%` luck** and **`-6%` catch interval** per active boatmate.
   - **Crew Caps:** **`+36%` bonus luck** (`+0.36`) and **`-18%` catch interval reduction** (`0.82x` floor multiplier, still honoring the `0.65s` global interval floor).
-- **Shared Net Casting Synergy:** Counts unique other players currently `Soaking` whose landed net either sits inside the **same active D2 Hotspot** or within **`14` studs XZ** of yours:
-  - Grants **`+12%` luck** (`+0.24` cap) and **`+15%` mutation chance** (`1.30x` cap) per shared soaking ally across shadow catches, open-water catches, and Challenge bonus rolls.
-- **Minimal HUD & Studio Debug Helper:** Reuses `CastStateChanged.coop` to show a non-blocking `CoopPill` inside the bottom HUD cluster only when `crewAllies > 0` or `sharedAllies > 0`. In Studio (`RunService:IsStudio()`), `/coop mock <0..3>` *(or `/coop mock boat <0..3>` / `/coop mock near <0..3>`)* simulates allies solo.
+- **Shared Net Casting Synergy:** Counts unique boatmates on your same vessel currently `Soaking` whose landed net either sits inside the **same active D2 Hotspot** or within **`14` studs XZ** of yours:
+  - Grants **`+12%` luck** (`+0.24` cap) and **`+15%` mutation chance** (`1.30x` cap) per shared soaking boatmate across shadow catches, open-water catches, and Challenge bonus rolls.
+- **Minimal HUD & Studio Debug Helper:** Reuses `CastStateChanged.coop` to show a non-blocking `CoopPill` inside the bottom HUD cluster only while seated with active boatmates (`sameBoatAllies > 0` or `sharedAllies > 0`). In Studio (`RunService:IsStudio()`), `/coop mock <0..3>` *(or `/coop mock boat <0..3>`)* simulates boatmates solo while you are seated on a boat.
 
 ---
 

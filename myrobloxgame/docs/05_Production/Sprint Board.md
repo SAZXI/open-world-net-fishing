@@ -7,14 +7,15 @@ kanban-plugin: board
 ## Backlog
 
 - [ ] [Mechanics · D5] Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])
-- [ ] [Mechanics · Polish] Mechanics Polish Pass & 2-Player QA (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
+- [ ] [Mechanics · Polish] Core Blockout & Mechanics Polish Passes (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
+- [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] [Parked · Story Pending · M2] Nori Companion, Ritual & Stat-Free Bond Loop (greybox rig, `CompanionService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M6] Season 1 Sub-Zone Anchors & Supporting Cast Triggers (greybox buoys & milestone hooks) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M4 Story] Season 1 Climax Story Scenes & Glowtide Narrative Hooks (Eps 22–24) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]])
 - [ ] [Parked · Story Pending · D4] Nori's Corner Home Dock Keepsakes & Greybox Helper Pets ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Skipped for Now · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
-- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Things to know]])
 - [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Sunny Island]], [[Lantern Harbor]])
+- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Things to know]])
 
 
 ## Post-Launch (Update 1+)
@@ -28,12 +29,12 @@ kanban-plugin: board
 
 ## In Progress
 
-- [ ] [Mechanics · D3] Co-op Crew Bonuses & Shared Net Casting ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[RemoteEvent Contracts]])
 - [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Sunny Island]], [[Lantern Harbor]])
 
 
 ## Done
 
+- [x] [Mechanics · D3] Co-op Crew Bonuses & Shared Net Casting ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[RemoteEvent Contracts]])
 - [x] [Mechanics · M4-Lite] Server-Wide Ocean Event (Surge mechanics only: periodic/triggerable ocean surge, water/sky cues, Star/Rainbow mutation surge & bonus luck, zero story/dialogue) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [x] [Mechanics · D2] Dynamic Fish Hotspots & Roaming Trophy Schools (`FishSpawnerService`, `FishShadowVisualController`, `NetCastingService`) ([[Season 1 Mechanics Plan]], [[Fish Spawner System]], [[RemoteEvent Contracts]])
 - [x] [Week 2 · M1] Story Episode Engine & Replay Journal (S1 Eps 1–24, `StoryService`, `PlayerProfile_v1.story`) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]], [[DataStore Persistence]], [[RemoteEvent Contracts]])

@@ -564,12 +564,11 @@ local function refreshCoopPill(coop: { [string]: any })
 	if not coopPill or not coopLabel or not coopDot or not coopStroke then
 		return
 	end
-	local crewAllies = if typeof(coop.crewAllies) == "number" then coop.crewAllies else 0
 	local sameBoatAllies = if typeof(coop.sameBoatAllies) == "number" then coop.sameBoatAllies else 0
 	local sharedAllies = if typeof(coop.sharedAllies) == "number" then coop.sharedAllies else 0
 	local bonusLuckPct = if typeof(coop.bonusLuckPct) == "number" then coop.bonusLuckPct else 0
 
-	if crewAllies <= 0 and sharedAllies <= 0 then
+	if sameBoatAllies <= 0 and sharedAllies <= 0 then
 		coopPill.Visible = false
 		return
 	end
@@ -579,14 +578,10 @@ local function refreshCoopPill(coop: { [string]: any })
 		coopDot.BackgroundColor3 = Color3.fromRGB(255, 212, 92)
 		coopStroke.Color = Color3.fromRGB(255, 212, 92)
 		coopLabel.Text = string.format("Shared • +%d%% Luck", bonusLuckPct)
-	elseif sameBoatAllies > 0 then
+	else
 		coopDot.BackgroundColor3 = Color3.fromRGB(98, 224, 198)
 		coopStroke.Color = Color3.fromRGB(98, 224, 198)
 		coopLabel.Text = string.format("Boat ×%d • +%d%% Luck", sameBoatAllies + 1, bonusLuckPct)
-	else
-		coopDot.BackgroundColor3 = Color3.fromRGB(115, 205, 240)
-		coopStroke.Color = Color3.fromRGB(115, 205, 240)
-		coopLabel.Text = string.format("Crew ×%d • +%d%% Luck", crewAllies + 1, bonusLuckPct)
 	end
 end
 

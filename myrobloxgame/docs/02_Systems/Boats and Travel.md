@@ -35,8 +35,8 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
 - **`Trawler`:** `+3` haul capacity while boat-fishing (`TrawlerHaul`)
 - **`LanternGalleon`:** `+0.12x` luck at Dusk/Night & `+35%` `Lantern` mutation weight while boat-fishing (`GalleonLanternBeacon`)
 
-### Co-op Crew Aura (Same Boat — D3)
-- Seated allies (`DriverSeat` or `PassengerSeat`) actively fishing together on the same `ActiveBoats` vessel grant **`+12%` bonus luck** and **`-6%` catch interval** per unique active ally (capped at **`+36%` luck** and **`-18%` interval**), stacking with nearby casters and Shared Net synergy in [[Net Casting System]].
+### Co-op Crew Aura (Same Boat Only — D3)
+- Seated allies (`DriverSeat` or `PassengerSeat`) actively fishing together on the **same `ActiveBoats` vessel** grant **`+12%` bonus luck** and **`-6%` catch interval** per unique active boatmate (capped at **`+36%` luck** and **`-18%` interval**), stacking strictly on the same boat with Shared Net Casting synergy in [[Net Casting System]] (zero co-op bonus on foot, on docks, or between separate boats).
 
 ---
 

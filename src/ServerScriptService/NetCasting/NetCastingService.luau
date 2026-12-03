@@ -52,7 +52,6 @@ export type CoopStatusPayload = {
 
 type MockCoopConfig = {
 	count: number,
-	mode: "auto" | "boat" | "near",
 }
 
 type ChallengeWindowPayload = {
@@ -208,93 +207,68 @@ local function getSeatedBoatModel(player: Player): Model?
 	return nil
 end
 
-local function getPlayerWorldPos(player: Player): Vector3?
-	local char = player.Character
-	if not char then
-		return nil
-	end
-	local humanoid = char:FindFirstChildOfClass("Humanoid")
-	if humanoid and humanoid.SeatPart and humanoid.SeatPart:IsA("BasePart") then
-		return humanoid.SeatPart.Position
-	end
-	local hrp = char:FindFirstChild("HumanoidRootPart")
-	if hrp and hrp:IsA("BasePart") then
-		return hrp.Position
-	end
-	return nil
-end
-
 local function computeCoopBonuses(
 	session: PlayerSession,
-	myOrigin: Vector3?,
+	_myOrigin: Vector3?,
 	myTargetPos: Vector3?,
 	myHotspotId: string?
 ): (number, number, number, CoopStatusPayload, string)
 	local player = session.player
 	local myBoat = getSeatedBoatModel(player)
-	local originPos = myOrigin or getPlayerWorldPos(player)
 
 	local sameBoatAllies = 0
-	local nearbyAllies = 0
 	local sharedAllies = 0
 
-	for otherPlayer, otherSession in pairs(sessions) do
-		if otherPlayer ~= player and otherPlayer.Parent ~= nil then
-			-- Unique Crew Ally check (active fishing states only; never idle)
-			if otherSession.state ~= CastingConstants.STATES.Idle then
+	if myBoat ~= nil then
+		for otherPlayer, otherSession in pairs(sessions) do
+			if otherPlayer ~= player and otherPlayer.Parent ~= nil then
 				local otherBoat = getSeatedBoatModel(otherPlayer)
-				if myBoat ~= nil and otherBoat == myBoat then
-					sameBoatAllies += 1
-				elseif originPos ~= nil then
-					local otherPos = getPlayerWorldPos(otherPlayer)
-					if otherPos and horizontalDistance(originPos, otherPos) <= CastingConstants.COOP_PROXIMITY_RADIUS then
-						nearbyAllies += 1
+				if otherBoat == myBoat then
+					-- Unique Crew Ally check (active fishing states only; never idle)
+					if otherSession.state ~= CastingConstants.STATES.Idle then
+						sameBoatAllies += 1
 					end
-				end
-			end
 
-			-- Unique Shared Net check (both actively Soaking in same hotspot or <= 14 studs XZ)
-			if myTargetPos ~= nil and otherSession.state == CastingConstants.STATES.Soaking and otherSession.targetPos ~= nil then
-				local sharedHit = false
-				if myHotspotId ~= nil then
-					local otherHotspot = FishSpawnerService.GetActiveHotspotAtPos(otherSession.targetPos, 0)
-					if otherHotspot and otherHotspot.hotspotId == myHotspotId then
-						sharedHit = true
+					-- Unique Shared Net check (both seated on the same boat and actively Soaking in same hotspot or <= 14 studs XZ)
+					if myTargetPos ~= nil and otherSession.state == CastingConstants.STATES.Soaking and otherSession.targetPos ~= nil then
+						local sharedHit = false
+						if myHotspotId ~= nil then
+							local otherHotspot = FishSpawnerService.GetActiveHotspotAtPos(otherSession.targetPos, 0)
+							if otherHotspot and otherHotspot.hotspotId == myHotspotId then
+								sharedHit = true
+							end
+						end
+						if not sharedHit and horizontalDistance(myTargetPos, otherSession.targetPos) <= CastingConstants.COOP_SHARED_NET_RADIUS then
+							sharedHit = true
+						end
+						if sharedHit then
+							sharedAllies += 1
+						end
 					end
-				end
-				if not sharedHit and horizontalDistance(myTargetPos, otherSession.targetPos) <= CastingConstants.COOP_SHARED_NET_RADIUS then
-					sharedHit = true
-				end
-				if sharedHit then
-					sharedAllies += 1
 				end
 			end
 		end
-	end
 
-	-- Studio-only /coop mock solo test helper
-	if RunService:IsStudio() then
-		local mock = mockCoopByPlayer[player]
-		if mock and mock.count > 0 then
-			if mock.mode == "boat" or (mock.mode == "auto" and myBoat ~= nil) then
+		-- Studio-only /coop mock solo test helper (applies only while seated on a boat)
+		if RunService:IsStudio() then
+			local mock = mockCoopByPlayer[player]
+			if mock and mock.count > 0 then
 				sameBoatAllies += mock.count
-			else
-				nearbyAllies += mock.count
-			end
-			if myTargetPos ~= nil then
-				sharedAllies += math.min(mock.count, 2)
+				if myTargetPos ~= nil then
+					sharedAllies += math.min(mock.count, 2)
+				end
 			end
 		end
 	end
 
-	local crewAllies = sameBoatAllies + nearbyAllies
+	local crewAllies = sameBoatAllies
 	local crewLuck = math.min(
 		CastingConstants.COOP_CREW_LUCK_CAP,
-		sameBoatAllies * CastingConstants.COOP_SAME_BOAT_LUCK + nearbyAllies * CastingConstants.COOP_NEARBY_LUCK
+		sameBoatAllies * CastingConstants.COOP_SAME_BOAT_LUCK
 	)
 	local intervalReduction = math.min(
 		CastingConstants.COOP_CREW_INTERVAL_REDUCTION_CAP,
-		sameBoatAllies * CastingConstants.COOP_SAME_BOAT_INTERVAL_REDUCTION + nearbyAllies * CastingConstants.COOP_NEARBY_INTERVAL_REDUCTION
+		sameBoatAllies * CastingConstants.COOP_SAME_BOAT_INTERVAL_REDUCTION
 	)
 	local crewIntervalMult = 1 - intervalReduction
 
@@ -1088,7 +1062,7 @@ local function runCastCycle(
 		local hotspotMutMultsFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationWeightMults else nil
 		local coopBonusLuckFinal, _, coopMutChanceFinal = computeCoopBonuses(
 			session,
-			getPlayerWorldPos(player),
+			nil,
 			initialTargetPos,
 			if activeHotspotFinal then activeHotspotFinal.hotspotId else nil
 		)
@@ -1506,24 +1480,19 @@ local function setupPlayer(player: Player)
 					local parts = string.split(trimmed, " ")
 					local arg3 = parts[3]
 					local arg4 = parts[4]
-					local mode: "auto" | "boat" | "near" = "auto"
 					local countNum = tonumber(arg3)
 					if arg3 == "boat" then
-						mode = "boat"
-						countNum = tonumber(arg4) or 1
-					elseif arg3 == "near" then
-						mode = "near"
 						countNum = tonumber(arg4) or 1
 					end
 					local count = if countNum then math.clamp(math.floor(countNum), 0, 3) else 0
 					if count <= 0 then
 						mockCoopByPlayer[player] = nil
 					else
-						mockCoopByPlayer[player] = { count = count, mode = mode }
+						mockCoopByPlayer[player] = { count = count }
 					end
 					local _, _, _, coopPayload, coopKey = computeCoopBonuses(
 						session,
-						getPlayerWorldPos(player),
+						nil,
 						session.targetPos,
 						nil
 					)
