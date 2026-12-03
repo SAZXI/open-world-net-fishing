@@ -11,7 +11,7 @@ kanban-plugin: board
 - [ ] [Parked · Story Pending · M4 Story] Season 1 Climax Story Scenes & Glowtide Narrative Hooks (Eps 22–24) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]])
 - [ ] [Parked · Story Pending · D4] Nori's Corner Home Dock Keepsakes & Greybox Helper Pets ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Skipped for Now · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
-- [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Sunny Island]], [[Lantern Harbor]])
+- [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Island Blockout and Map Spec]], [[Sunny Island]], [[Lantern Harbor]])
 - [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Monetization]])
 
 
@@ -20,7 +20,7 @@ kanban-plugin: board
 - [ ] Update 1: Sculpted sub-zone islands (Willowbend, Coral Gardens, Kelpwood), 16-player home dock/land base plots, & dock decorating ([[Lore_and_Concept]], [[Story_Bible]], [[Upgrades]], [[Roadmap]])
 - [ ] Update 1: Helper pet companions, Net Crafting, deterministic Comfort Passes & rotating cosmetic shop ([[Roadmap]], [[Monetization]])
 - [ ] Update 2: Expanded co-op roles, message in a bottle, fish moods, & remaining Boats #4 / #7–#8 (`Canoe`, `Speedboat`, `Catamaran`) ([[Boats and Travel]], [[Roadmap]])
-- [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Sunny Island]], [[Lantern Harbor]])
+- [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Island Blockout and Map Spec]], [[Sunny Island]], [[Lantern Harbor]])
 - [ ] Update 3+: Season Pass (6–8 week track), seasonal events & trading policy review ([[Concept_Summary]], [[Roadmap]], [[Monetization]])
 - [ ] Update 3+: Season 2–6 realms & tiers #13–#37 (`UltraRare`–`Glitch`), Boats #9–#11 (`Storm Cutter`, `Ice Breaker`, `Deep Diver`), `GhostNet`, remaining mutations, & The Keeper co-op boss ([[Story_Bible]], [[Fish_Roster]], [[Rarity_Tiers]], [[Upgrades]])
 

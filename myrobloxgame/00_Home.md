@@ -19,7 +19,7 @@
 - [[Island NPC Quests]] *(Barnaby & Mira 14-Quest Chains)*
 - [[Cosmetic Shop]]
 - [[Tides, Day-Night, and Weather]]
-- [[World Events]] *(Glowtide Surge)*
+- [[World Events]] *(Ocean Surges — M4)*
 - [[Rarity_Tiers]]
 - [[Net Progression and Shop]] *(7 Main + 8 Special Side Nets & Supply Rafts)*
 - [[Upgrades]] *(Per-Net, Per-Boat, Enchant Slots & Showcase Pools)*
@@ -28,6 +28,7 @@
 - [[Monetization]] *(Fair Store & Paid Random Items Compliance)*
 
 ### World (`03_World`)
+- [[Island Blockout and Map Spec]] *(South-to-North Archipelago Layout & Outer Landmarks)*
 - [[Sunny Island]]
 - [[Lantern Harbor]]
 
