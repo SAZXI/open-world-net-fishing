@@ -1,8 +1,8 @@
 # Open-World Net Fishing — Full Compiled GDD
 
-> Flat single-file mirror of `myrobloxgame/` generated for AI/tool ingestion without modifying the Obsidian vault folder structure.
+> Flat single-file mirror of `myrobloxgame/` generated for AI/tool ingestion without modifying the Obsidian vault folder structure (excludes binary/compressed Excalidraw canvas files).
 
-## Table of Contents (29 Files)
+## Table of Contents (30 Files)
 
 1. `myrobloxgame/00_Home.md`
 2. `myrobloxgame/AGENTS.md`
@@ -26,13 +26,14 @@
 20. `myrobloxgame/docs/02_Systems/Tides, Day-Night, and Weather.md`
 21. `myrobloxgame/docs/02_Systems/Upgrades.md`
 22. `myrobloxgame/docs/02_Systems/World Events.md`
-23. `myrobloxgame/docs/03_World/Lantern Harbor.md`
-24. `myrobloxgame/docs/03_World/Sunny Island.md`
-25. `myrobloxgame/docs/04_Tech/DataStore Persistence.md`
-26. `myrobloxgame/docs/04_Tech/RemoteEvent Contracts.md`
-27. `myrobloxgame/docs/05_Production/Roadmap.md`
-28. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
-29. `myrobloxgame/docs/05_Production/Sprint Board.md`
+23. `myrobloxgame/docs/03_World/Island Blockout and Map Spec.md`
+24. `myrobloxgame/docs/03_World/Lantern Harbor.md`
+25. `myrobloxgame/docs/03_World/Sunny Island.md`
+26. `myrobloxgame/docs/04_Tech/DataStore Persistence.md`
+27. `myrobloxgame/docs/04_Tech/RemoteEvent Contracts.md`
+28. `myrobloxgame/docs/05_Production/Roadmap.md`
+29. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
+30. `myrobloxgame/docs/05_Production/Sprint Board.md`
 
 ---
 <!-- FILE: myrobloxgame/00_Home.md -->
@@ -59,7 +60,7 @@
 - [[Island NPC Quests]] *(Barnaby & Mira 14-Quest Chains)*
 - [[Cosmetic Shop]]
 - [[Tides, Day-Night, and Weather]]
-- [[World Events]] *(Glowtide Surge)*
+- [[World Events]] *(Ocean Surges — M4)*
 - [[Rarity_Tiers]]
 - [[Net Progression and Shop]] *(7 Main + 8 Special Side Nets & Supply Rafts)*
 - [[Upgrades]] *(Per-Net, Per-Boat, Enchant Slots & Showcase Pools)*
@@ -68,6 +69,7 @@
 - [[Monetization]] *(Fair Store & Paid Random Items Compliance)*
 
 ### World (`03_World`)
+- [[Island Blockout and Map Spec]] *(South-to-North Archipelago Layout & Outer Landmarks)*
 - [[Sunny Island]]
 - [[Lantern Harbor]]
 
@@ -2208,41 +2210,111 @@ Reserved for Update 1+ tiers: Coral, Pearl, Starweave, Ancient (and `GhostNet` s
 title: World Events
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
-# World Events — Glowtide Surge
+# World Events — Ocean Surges (M4)
 
-Server-wide ocean surge event mechanics built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], [[Story System]], [[Lore_and_Concept]], and [[RemoteEvent Contracts]]. *(Mechanics-only at launch: companion audio playback and animated cutscenes are deferred).*
+Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], [[Story System]], [[Lore_and_Concept]], and [[RemoteEvent Contracts]]. *(Mechanics-only at launch: companion audio playback and animated climax cutscenes remain deferred).*
 
 ---
 
 ## 1. Architecture & Modules
-- **`ReplicatedStorage/Shared/WorldEventConfig.luau`** — Read-only (`table.freeze`) schedule, mutation/luck multipliers, colors, and countdown formatter.
-- **`ServerScriptService/World/WorldEventService.luau`** — Server-authoritative state machine (`Idle` → `Warning` → `Active` → `Idle`), modifier getters (`GetFishingModifiers`, `GetHotspotSurgeModifiers`), late-join sync via `Remotes/World`, passive `StoryService.NotifyWorldEvent(nil, "M4_Glowtide")` hook, and Studio debug commands.
-- **`StarterPlayerScripts/World/WorldEnvironmentController.luau` & `WorldStatusUiController.luau`** — Composable ~`3s` bioluminescent lighting/water tint (`Y = 0` untouched, `GlowtideSurgeVFX` with `CanQuery = false`), server-clock `MM:SS` countdown inside `WorldStatusPill` / `WorldStatusPopover`, and non-blocking `WorldEventToast` (`Active = false`).
+- **`ReplicatedStorage/Shared/WorldEventConfig.luau`** — Read-only (`table.freeze`) config holding all 4 Ocean Surge specs (`GlowtideSurge`, `NightDrift`, `DeepFrenzy`, `StormSurge`), weighted rotation order (`ORDER`), outer-zone helper (`IsOuterZone`), colors, and countdown formatter.
+- **`ServerScriptService/World/WorldEventService.luau`** — Server-authoritative state machine (`Idle` → `Warning` → `Active` → `Idle`), non-repeating weighted event rotation, expanded `GetFishingModifiers(zoneId)` and `GetHotspotSurgeModifiers()`, late-join sync via `Remotes/World`, passive `StoryService.NotifyWorldEvent(nil, "M4_Glowtide")` strictly on `GlowtideSurge` activation, and Studio `/event` debug commands cleaned up on `PlayerRemoving`.
+- **`ServerScriptService/NetCasting/FishSpawnerService.luau` & `NetCastingService.luau`** — Consumes event luck, mutation chance, mutation weights, soak/bite intervals, outer-zone hotspot spawn weights, Challenge timing window forgiveness & Challenge bonus luck, and `StormNet` synergy (`IsEventActive("StormSurge")`).
+- **`StarterPlayerScripts/World/WorldEnvironmentController.luau` & `WorldStatusUiController.luau`** — Composable ~`3s` lighting/water tint (`Y = 0` untouched, `GlowtideSurgeVFX` with `CanQuery = false`), per-event mote colors & `StormSurge` outer-sea squall cues, live countdown & event label inside `WorldStatusPill` / `WorldStatusPopover`, and non-blocking `WorldEventToast` (`Active = false`).
 
 ---
 
-## 2. Glowtide Surge Schedule & Gameplay Multipliers
-- **Cadence:** First Warning starts **`420s–540s`** (`7–9 min`) after server startup; subsequent surges repeat **`900s–1200s`** (`15–20 min`) after each active phase ends.
-- **Phase Timings:** `Warning = 20s` → `Active = 180s` (`3 min`) → `Idle`.
-- **Global Fishing Boosts (all zones while `Active`):**
-  - `+0.35` Bonus Luck
-  - `1.45x` Mutation Chance Multiplier
-  - Mutation Weight Multipliers: `Star = 4.0x`, `Rainbow = 4.5x`, `Lantern = 2.5x`
-- **Deep-Trench Boost (`SunkenReach` while `Active`):**
-  - Additional `+0.20` Bonus Luck (`+0.55` total)
-  - Extra `1.5x` on `Star` (`6.0x` effective) & `Rainbow` (`6.75x` effective)
-- **Temporary D2 Hotspot Boost (while `Active`):**
-  - Server hotspot cap temporarily increases `2 → 3` (`+1`), spawn interval scales `0.5x` (`37s–55s`), `ShimmeringSchool` spawn weight doubles (`2.0x`), and an immediate surge hotspot check schedules `+2s` after activation. Extra hotspots expire naturally (respecting `soakLocks`) once the surge ends.
+## 2. Ocean Surge Schedule & Event Lineup
+- **Cadence:** First Warning starts **`420s–540s`** (`7–9 min`) after server startup; subsequent surges repeat **`900s–1200s`** (`15–20 min`) after each active phase ends, picking randomly without repeating the previous event.
+
+| Event ID | Display Name | Weight | Warn / Active | Core Fishing & World Modifiers | D2 Hotspot Boosts |
+|---|---|---|---|---|---|
+| `GlowtideSurge` | **Glowtide Surge** | `30` | `20s` / `180s` | `+0.35` Luck, `1.45x` Mut Chance, `Star 4.0x`, `Rainbow 4.5x`, `Lantern 2.5x`; `SunkenReach` gets `+0.20` extra Luck & `1.5x` `Star`/`Rainbow`; triggers `M4_Glowtide` | Cap `2 → 3`, `0.5x` interval, `2.0x` `ShimmeringSchool` weight (`70`) |
+| `NightDrift` | **Night Drift** | `25` | `15s` / `150s` | `+0.20` Luck, `1.25x` Mut Chance, `0.92x` soak interval, `Bubble 2.8x`, `Frost 3.0x`; outer zones (`Driftshore`–`SunkenReach`) get `0.85x` interval & `+0.10` extra Luck | Cap `2 → 3`, `0.75x` interval, `1.25x` Shimmer weight, `1.5x` outer weight |
+| `DeepFrenzy` | **Deep Frenzy** | `25` | `15s` / `150s` | `+0.18` Luck, `1.20x` Mut Chance, `0.92x` soak interval, `Coral 2.6x`, `Moss 2.4x`; outer zones get `+0.22` extra Luck (`+0.40` total), `0.90x` interval, `1.4x` `Coral` / `1.3x` `Moss` | Cap `2 → 3`, `0.65x` interval, `2.5x` outer-zone spawn weight |
+| `StormSurge` | **Storm Surge** | `20` | `15s` / `150s` | `+0.22` Luck, `1.30x` Mut Chance, `0.95x` soak interval, `Storm 3.8x`, `+20%` Challenge window scale (`1.20x`), `+0.18` Challenge Good/Perfect Luck, `ForceSquallVisuals = true`, activates `StormNet` storm perk | Cap `2 → 3`, `0.70x` interval, `1.2x` Shimmer weight, `1.5x` outer weight |
 
 ---
 
 ## 3. Studio Debug Chat Commands (`RunService:IsStudio()`)
-- `/event glowtide [seconds]` — Starts `GlowtideSurge` immediately (`180s` default, clamped `15..600s`).
-- `/event warn` — Starts the `20s` Warning countdown leading into `GlowtideSurge`.
-- `/event clear` — Resets any active or warning event back to `Idle`.
+- `/event glowtide [seconds]` (or `/event surge [seconds]`) — Starts `GlowtideSurge` immediately (`180s` default, clamped `15..600s`).
+- `/event nightdrift [seconds]` (or `/event drift [seconds]`) — Starts `NightDrift` immediately (`150s` default).
+- `/event deepfrenzy [seconds]` (or `/event frenzy [seconds]`) — Starts `DeepFrenzy` immediately (`150s` default).
+- `/event stormsurge [seconds]` (or `/event storm [seconds]`) — Starts `StormSurge` immediately (`150s` default).
+- `/event warn [eventId] [seconds]` — Starts the Warning countdown for `glowtide` (default), `nightdrift`, `deepfrenzy`, or `stormsurge`.
+- `/event clear` (or `/event stop`) — Resets any active or warning event back to `Idle`.
+
+---
+<!-- FILE: myrobloxgame/docs/03_World/Island Blockout and Map Spec.md -->
+## Source: `myrobloxgame/docs/03_World/Island Blockout and Map Spec.md`
+
+---
+title: Island Blockout and Map Spec
+status: active
+area: world
+updated: 2026-12-04
+---
+
+# Island Blockout and Map Spec (Drift Isles — Season 1)
+
+Master south-to-north spatial layout and greybox placement rules synthesized from our concept map sketch ([[MAP LAYOUT DRAWING]]), live Studio blockout geometry, [[Sunny Island]], [[Lantern Harbor]], [[Boats and Travel]], [[Fish Spawner System]], [[Fish_Roster]], [[Story_Bible]], and [[Lore_and_Concept]].
+
+> [!IMPORTANT] Architecture & Visual Guardrails
+> - **Water Surface Rule (`Y = 0`):** All castable `"Water"`-tagged zone parts stay strictly at top `Y = 0` using `SmoothPlastic` (**never** `Enum.Material.Water` on `Part`s). The shared `OceanBackdrop` (`Workspace.SunnyIsland.TerrainBlockout.Water` at `Pos=(0, -2.2, -600)`, `Size=(1200, 4, 1800)`) sits at top `Y = -0.2` above `SeaFloor` (`(0, -5.0, -600)`) to prevent Z-fighting while supporting off-shore casting (`Name = "Water"`).
+> - **Raycast Exclusion Rule:** All visual emitters, hotspot rings, ambient/surge motes, and fish shadow parts must keep `CanQuery = false` and `CanCollide = false` so casting raycasts hit only water surfaces, docks, hulls, and island terrain.
+> - **No-Overlap Rule:** Solid island blockouts must never intersect `"Water"`-tagged fish spawn volumes, Supply Raft `36`-stud shop radii (`MaxBuyDistance = 36`), D2 hotspot/Trophy `probeWaterPoint` margins (`EDGE_MARGIN`), or `BoatConfig.WAYPOINTS` Auto-Sail lanes.
+> - **Data & Contract Compatibility:** Canonical internal `ZoneId` keys (`SunnyIsland`, `LanternHarbor`, `Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), `PlayerProfile_v1`, and all `RemoteEvent` schemas remain unchanged (**Deep Rift** on the map sketch maps cleanly to `ZoneId = "DeepReef"`).
+
+---
+
+## 1. South-to-North Archipelago Flow (`+Z` South → `-Z` North)
+
+```mermaid
+flowchart TD
+    S2["Season 2+ North Horizon - Z lt -1300 - Open Expansion Water"]
+    Sunken["7. Sunkenreach ZoneId SunkenReach Z -1085 to -1235 - Sunken Island East"]
+    DeepRift["6. Deep Rift ZoneId DeepReef Z -920 to -1060 - Rift Ring Island West"]
+    Blue["5. Bluewide ZoneId Bluewide Z -765 to -895 - Broad Open Sea"]
+    Drift["4. Driftshore ZoneId Driftshore Z -615 to -745 - Drift Island West"]
+    Harbor["3. Lantern Harbor ZoneId LanternHarbor Z -421 to -622 - Quay, Pier and Lighthouse"]
+    Sunny["2. Sunny Island ZoneId SunnyIsland Z +28 to -117 - Starter Cove, Marina, Market, Showcase"]
+    Border["1. South World Border Z +180 to +300 - OceanBoundary"]
+
+    S2 --- Sunken
+    Sunken --- DeepRift
+    DeepRift --- Blue
+    Blue --- Drift
+    Drift --- Harbor
+    Harbor --- Sunny
+    Sunny --- Border
+```
+
+---
+
+## 2. Zone-by-Zone Layout & Landmarks
+
+| Band | Map Label / Canonical `ZoneId` | Status in Studio | `Z` Span & Core Water (`Y = 0`) | Landmarks, Pads & Flanking Islands | `Set-Course` Waypoint |
+|---|---|---|---|---|---|
+| **1. South Boundary** | **World Border** | Planned boundary wall / buoy line | Behind Sunny Island (`Z ≈ +180..+300`, matching `OceanBackdrop` `+300` south edge) | Invisible/buoy containment wall behind `GrassCrown` so boats cannot drift off the southern map edge; leaves north (`Z < -1300`) open for updates | — |
+| **2. Starter Hub** | **Sunny Island** (`SunnyIsland`) | **Live Blockout** ([[Sunny Island]]) | `SunnyCoveWater` `(0, -1.0, -72)` `140 × 2 × 90` (`MaxShadows = 9`) | `SandyBeach` `(0, -1, 20)`, `GrassCrown` `(0, 2.2, 28)`, `MainDock`, `BoatDockPad` (`Sunny Island Marina`), `SellingNpcPad` (`Fishmonger`), `ShowcaseSlots` 1–3, `RecordBoardPad`, `OldManBarnaby` | `(36, 0, -98)` |
+| **3. Inner North Hub** | **Lantern Harbor** (`LanternHarbor`) | **Live Blockout** ([[Lantern Harbor]]) | `LanternHarborWater` `(0, -1.0, -463)` `116 × 2 × 84` (`MaxShadows = 10`) | `HarborPier` & `LanternArch`, `HarborStoneQuay`, `HarborBoatDock`, `HarborFishBuyerPad` (`Fishmonger`), `HarborGearStallPad` (`Pip` & `Harbor Outfitter`), `RecordBoardPad`, `HarborKeeperMira`, `HarborLighthouse` | `(18, 0, -432)` |
+| **4. Mid-Tier Coast** | **Driftshore & Drift Island** (`Driftshore`) | Water & Raft **Live**; Island **Planned** | `DriftshoreWater` `(0, -1.0, -680)` `180 × 2 × 130` (`X = -90..+90`, `MaxShadows = 10`) | `DriftshoreSupplyRaft` `(68, 1.6, -680)` on the east side (`Iron`, `BubbleNet`, `MagnetNet`); **Drift Island** landmark planned on the **west flank** (`X ≈ -170..-110, Z ≈ -680`) with outer-water dock/raft anchor clearance | `(0, 0, -680)` |
+| **5. Open Ocean** | **Bluewide** (`Bluewide`) | Water & Raft **Live** | `BluewideWater` `(0, -1.0, -830)` `200 × 2 × 130` (`X = -100..+100`, `MaxShadows = 10`) | `BluewideSupplyRaft` `(-76, 1.6, -830)` on the west side (`Steel`, `StormNet`); **island-free broad east open-sea lane** for unobstructed manual sailing and Auto-Sail turns | `(0, 0, -830)` |
+| **6. Deep Atoll** | **Deep Rift** & **Rift Ring Island** (`DeepReef`) | Water & Raft **Live**; Island **Planned** | `DeepReefWater` `(0, -1.0, -990)` `220 × 2 × 140` (`X = -110..+110`, `MaxShadows = 9`) | `DeepReefSupplyRaft` `(84, 1.6, -990)` on the east side (`NightNet`, `ChainNet`); circular/atoll **Rift Ring Island** landmark planned on the **west flank** (`X ≈ -210..-130, Z ≈ -990`) keeping the central shipping channel open | `(0, 0, -990)` |
+| **7. Far-North Trench** | **Sunkenreach & Sunken Island** (`SunkenReach`) | Water & Raft **Live**; Island **Planned** | `SunkenReachWater` `(0, -1.0, -1160)` `240 × 2 × 150` (`X = -120..+120`, `MaxShadows = 8`) | `SunkenReachSupplyRaft` `(-92, 1.6, -1160)` on the west side (`Silver`, `GoldenNet`); jagged **Sunken Island** trench landmark planned on the **east flank** (`X ≈ +145..+225, Z ≈ -1160`); reserves north (`Z < -1300`) for Season 2+ realms | `(0, 0, -1160)` |
+
+---
+
+## 3. Navigation Spine & Blockout Placement Checklist
+- **Sailing & Auto-Sail Corridor:** Keep the central channel (`X ≈ -55..+55`) free of solid obstacles from `SunnyIsland` `(36, 0, -98)` → `LanternHarbor` `(18, 0, -432)` → `Driftshore` `(0, 0, -680)` → `Bluewide` `(0, 0, -830)` → `DeepReef` `(0, 0, -990)` → `SunkenReach` `(0, 0, -1160)` so all 6 `BoatConfig` hulls (`Rowboat` through `LanternGalleon`) clear turns smoothly (`AUTOPILOT_ARRIVAL_RADIUS = 14`).
+- **West / East Alternation:** Placing **Drift Island** (west), **Bluewide** open lane (east), **Rift Ring Island** (west), and **Sunken Island** (east) preserves natural S-curve sightseeing while staying clear of the alternating Supply Raft positions (`+68`, `-76`, `+84`, `-92`).
+- **Checklist Before Building Outer Greybox Islands:**
+  1. Keep minimum `>= 20` studs clear outside each outer zone's `"Water"` part footprint (`X` boundary) and `>= 16` studs clear of `NetShopAnchor` models so D2 hotspot rings (`OUTER_RADIUS = 16`) and Trophy paths never fail `probeWaterPoint`.
+  2. Set `Anchored = true`, `CanCollide = true` on island terrain/rock meshes, and keep decorative wave/beacon emitters strictly `CanQuery = false`, `CanCollide = false`.
+  3. Expand `OceanBackdrop` / `SeaFloor` further north (`Z < -1300`) only when Season 2+ outer zones (*Ember Shoals*, *Crystal Reach*, *Dredgeport*, *Glowtide Gate*) enter production.
 
 ---
 <!-- FILE: myrobloxgame/docs/03_World/Lantern Harbor.md -->
@@ -3017,7 +3089,7 @@ sequenceDiagram
 | `RequestWorldState` | `Client → Server` | Request initial or refreshed world clock, tide, and weather state. | *(empty / optional `{}`)* |
 | `WorldStateChanged` | `Server → Client` / `AllClients` | Sync canonical clock anchor, tide phase, and weather state. | `serverTime`, `clockTime`, `dayLengthSeconds`, `timePhase`, `tide`, `tidePhase`, `weather`, `weatherEndsAt` |
 | `RequestWorldEventSync` | `Client → Server` | Request initial or refreshed server-wide ocean surge event state. | *(empty / optional `{}`)* |
-| `WorldEventStateChanged` | `Server → Client` / `AllClients` | Sync `GlowtideSurge` phase, server-clock timestamps, and countdown anchor. | `serverTime`, `phase`, `eventId?`, `displayName?`, `phaseStartedAt`, `phaseEndsAt`, `nextEventAt` |
+| `WorldEventStateChanged` | `Server → Client` / `AllClients` | Sync active/warning server-wide Ocean Surge event phase (`GlowtideSurge`, `NightDrift`, `DeepFrenzy`, `StormSurge`), server-clock timestamps, and countdown anchor. | `serverTime`, `phase`, `eventId?`, `displayName?`, `phaseStartedAt`, `phaseEndsAt`, `nextEventAt` |
 
 ### Payload Schemas
 
@@ -3040,8 +3112,8 @@ sequenceDiagram
 #### `WorldEventStateChanged` (`Server → Client` / `AllClients`)
 - `serverTime`: `number` (`workspace:GetServerTimeNow()` anchor timestamp)
 - `phase`: `"Idle" | "Warning" | "Active"`
-- `eventId` *(optional)*: `"GlowtideSurge"`
-- `displayName` *(optional)*: `string` (`"Glowtide Surge"`)
+- `eventId` *(optional)*: `"GlowtideSurge" | "NightDrift" | "DeepFrenzy" | "StormSurge"` (`nil` when `"Idle"`)
+- `displayName` *(optional)*: `string` (`"Glowtide Surge"`, `"Night Drift"`, `"Deep Frenzy"`, or `"Storm Surge"`)
 - `phaseStartedAt`: `number` (`workspace:GetServerTimeNow()` timestamp)
 - `phaseEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp used by client `MM:SS` countdown; `0` when `"Idle"`)
 - `nextEventAt`: `number` (`workspace:GetServerTimeNow()` timestamp of next scheduled surge warning)
@@ -3200,7 +3272,7 @@ updated: 2026-12-03
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
-> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked while we run **2-Player Stress Test** *(In Progress)* ahead of **3D World Art** and **Pre-Publish Setup**. See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are **done**. **M4** Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) and **2-Player Stress Test** are **In Progress**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked ahead of **3D World Art** and **Pre-Publish Setup**. See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
@@ -3230,9 +3302,9 @@ updated: 2026-12-03
 - [x] **M3 — Squall / Storm Weather, Outer-Sea Feel & `StormNet`**
   - **Why:** `WorldEnvironmentConfig.luau` currently stops at `LightRain` / `Misty`; Season 1 needs storms for Ep 7 (*Rain Day*), Ep 17 (*Braving the Storm* Marlin), Ep 18 (*Storm Eel*), and `Storm` mutation gating, plus a storm-tuned side net.
   - **Scope:** Add `Squall` weather state to `WorldEnvironmentConfig` & `WorldEnvironmentService` (lightning flash/thunder cues, stronger boat wave sway in outer zones while keeping `SunnyIsland` / `LanternHarbor` cozy/safe, boosted `Storm` mutation & luck), and ship **`StormNet`** in `NetConfig.luau` alongside it in Week 1.
-- [x] **M4 — Ocean Surge Event & S1 Climax (Split: M4-Lite Surge Mechanics *Done* / Story Scenes *Parked · Story Pending*)**
-  - **Why:** [[Story_Bible]] §12 & Eps 22–24 center on a server-wide **Ocean Surge** (`Star` + `Rainbow` mutation surge) plus **The Hum** and the Ep 23–24 *Torn Net* climax.
-  - **Scope:** **M4-Lite (`WorldEventService.luau`, `WorldEventConfig.luau`)** shipped with periodic/triggerable `GlowtideSurge`, composable bioluminescent water/sky tint, `Star`/`Rainbow` surge & bonus luck; **S1 Climax Story Scenes (Eps 22–24)** remain parked until script pass.
+- [ ] **M4 — Multi-Event Ocean Surges (`In Progress`) & S1 Climax (Surge Mechanics *In Progress* / Story Scenes *Parked · Story Pending*)**
+  - **Why:** [[Story_Bible]] §12 & Eps 22–24 center on **Glowtide Surge** (`Star` + `Rainbow` mutation surge) plus **The Hum**, and expanding M4 with rotating ocean surges (`Night Drift`, `Deep Frenzy`, `Storm Surge`) gives every server cycle distinct biome/gameplay boosts.
+  - **Scope:** Expand `WorldEventConfig.luau`, `WorldEventService.luau`, `FishSpawnerService.luau`, `NetCastingService.luau`, and `WorldStatusPill` / `WorldStatusPopover` with `GlowtideSurge`, `NightDrift`, `DeepFrenzy`, and `StormSurge` (reusing `Remotes/World` with zero new RemoteEvents or `PlayerProfile_v1` changes; `M4_Glowtide` triggers strictly on `GlowtideSurge`); **S1 Climax Story Scenes (Eps 22–24)** remain parked.
 - [x] **M5 — Fair-Odds Pity Timer**
   - **Why:** Promised in [[Concept_Summary]] & [[Roadmap]] and currently missing (`0` refs in `src/`); essential so players can reliably finish late-S1 catches (`Marlin`, `Coelacanth`, `SuperRare`) without RNG walls.
   - **Scope:** Server-tracked dry-streak counters in `NetCastingService` / `PlayerInventoryService` (gradual luck ramp toward higher-tier/mutated catches, reset on hit, persisted or session-safe).
@@ -3274,7 +3346,7 @@ updated: 2026-12-03
 
 ## 6. Pure-Mechanics Execution Queue
 - [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools) + **M4-Lite** (Server-Wide Glowtide Surge Mechanics) + **D3** (Co-op Crew Bonuses & Shared Net Casting) + **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`) + **Core Blockout & Mechanics Polish Passes**
-- [ ] **In Progress:** **2-Player Stress Test**
+- [ ] **In Progress:** **M4 — Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`)** & **2-Player Stress Test**
 - [ ] **Parked *(Story & Audio Pending)*:** **M2** (Nori Companion), **M6** (Sub-Zone Cast Triggers), **M4 S1 Climax Story Scenes**, **D4** (*Nori's Corner*/Pets), **D1** (Core Audio/SFX)
 - [ ] **Post-Mechanics:** **3D World Art & Blender Asset Polish Pass** → **Pre-Publish Setup** (`.rbxl` save, Studio API Services, live Robux GamePass IDs, Paid Random Items compliance, final title)
 
@@ -3295,7 +3367,7 @@ kanban-plugin: board
 - [ ] [Parked · Story Pending · M4 Story] Season 1 Climax Story Scenes & Glowtide Narrative Hooks (Eps 22–24) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]])
 - [ ] [Parked · Story Pending · D4] Nori's Corner Home Dock Keepsakes & Greybox Helper Pets ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Skipped for Now · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
-- [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Sunny Island]], [[Lantern Harbor]])
+- [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Island Blockout and Map Spec]], [[Sunny Island]], [[Lantern Harbor]])
 - [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Monetization]])
 
 
@@ -3304,13 +3376,14 @@ kanban-plugin: board
 - [ ] Update 1: Sculpted sub-zone islands (Willowbend, Coral Gardens, Kelpwood), 16-player home dock/land base plots, & dock decorating ([[Lore_and_Concept]], [[Story_Bible]], [[Upgrades]], [[Roadmap]])
 - [ ] Update 1: Helper pet companions, Net Crafting, deterministic Comfort Passes & rotating cosmetic shop ([[Roadmap]], [[Monetization]])
 - [ ] Update 2: Expanded co-op roles, message in a bottle, fish moods, & remaining Boats #4 / #7–#8 (`Canoe`, `Speedboat`, `Catamaran`) ([[Boats and Travel]], [[Roadmap]])
-- [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Sunny Island]], [[Lantern Harbor]])
+- [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Island Blockout and Map Spec]], [[Sunny Island]], [[Lantern Harbor]])
 - [ ] Update 3+: Season Pass (6–8 week track), seasonal events & trading policy review ([[Concept_Summary]], [[Roadmap]], [[Monetization]])
 - [ ] Update 3+: Season 2–6 realms & tiers #13–#37 (`UltraRare`–`Glitch`), Boats #9–#11 (`Storm Cutter`, `Ice Breaker`, `Deep Diver`), `GhostNet`, remaining mutations, & The Keeper co-op boss ([[Story_Bible]], [[Fish_Roster]], [[Rarity_Tiers]], [[Upgrades]])
 
 
 ## In Progress
 
+- [ ] [Mechanics · M4] Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 
 
