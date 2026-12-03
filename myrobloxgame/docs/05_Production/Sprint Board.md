@@ -6,7 +6,6 @@ kanban-plugin: board
 
 ## Backlog
 
-- [ ] [Mechanics · D5] Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])
 - [ ] [Mechanics · Polish] Core Blockout & Mechanics Polish Passes (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 - [ ] [Parked · Story Pending · M2] Nori Companion, Ritual & Stat-Free Bond Loop (greybox rig, `CompanionService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
@@ -29,6 +28,7 @@ kanban-plugin: board
 
 ## In Progress
 
+- [ ] [Mechanics · D5] Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])
 - [ ] Game Polish (Pre-Launch) ([[Story_Bible]], [[Boats and Travel]], [[Net Casting System]], [[Sunny Island]], [[Lantern Harbor]])
 
 

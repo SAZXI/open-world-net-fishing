@@ -8,7 +8,7 @@ updated: 2026-12-03
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
-> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), and **D3** (Co-op Crew Bonuses & Shared Net Casting) are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked while we finish the remaining active pre-art mechanics queue (**D5** → **Core Blockout & Mechanics Polish Passes** → **2-Player Stress Test**, ahead of **3D World Art** and **Pre-Publish Setup**). See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), and **D3** (Co-op Crew Bonuses & Shared Net Casting) are **done**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked while we finish the remaining active pre-art mechanics queue (**D5** *(In Progress)* → **Core Blockout & Mechanics Polish Passes** → **2-Player Stress Test**, ahead of **3D World Art** and **Pre-Publish Setup**). See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
@@ -65,7 +65,7 @@ updated: 2026-12-03
 - [ ] **D4 — *Nori's Corner* Home Dock Keepsakes & Helper Pets *(Parked · Story Pending)***
   - **Why:** Directly supports Ep 11 (*Nori's Corner*) and cozy retention from [[Concept_Summary]].
   - **Scope:** Unlockable greybox dock keepsake toggles/slots on `SunnyIsland` dock tied to S1 episodes/bond levels, plus 1–2 lightweight greybox helper pets (seagull/otter blockout) for cozy haul/flavor animations.
-- [ ] **D5 — Career Record Board, Photo Mode & Remaining Side Nets *(Active Backlog)***
+- [ ] **D5 — Career Record Board, Photo Mode & Remaining Side Nets *(In Progress)***
   - **Why:** Career records are already saved in `PlayerProfile_v1`; surfacing them and rounding out remaining side nets adds late-month replayability.
   - **Scope:** In-world/HUD **Record Board** (heaviest catch, Challenge streaks, Fish Book %), **Photo Mode** toggle (hide HUD + camera framing), and `BubbleNet` / `ChainNet` in `NetConfig.luau`.
 
@@ -82,7 +82,7 @@ updated: 2026-12-03
 
 ## 6. Pure-Mechanics Execution Queue
 - [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools) + **M4-Lite** (Server-Wide Glowtide Surge Mechanics) + **D3** (Co-op Crew Bonuses & Shared Net Casting)
-- [ ] **Next (Active Backlog):** **D5** — Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`)
+- [ ] **In Progress:** **D5** — Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`)
 - [ ] **Pre-Art Polish:** **Core Blockout & Mechanics Polish Passes** → **2-Player Stress Test**
 - [ ] **Parked *(Story & Audio Pending)*:** **M2** (Nori Companion), **M6** (Sub-Zone Cast Triggers), **M4 S1 Climax Story Scenes**, **D4** (*Nori's Corner*/Pets), **D1** (Core Audio/SFX)
 - [ ] **Post-Mechanics:** **3D World Art & Blender Asset Polish Pass** → **Pre-Publish Setup** (`.rbxl` save, Studio API Services, live Robux GamePass IDs, Paid Random Items compliance, final title)
