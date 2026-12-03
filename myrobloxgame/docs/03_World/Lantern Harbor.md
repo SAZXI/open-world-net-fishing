@@ -1,8 +1,8 @@
 ---
 title: Lantern Harbor
-status: approved
+status: active
 area: world
-updated: 2026-11-30
+updated: 2026-12-03
 ---
 
 # Lantern Harbor — Blockout & Hub Spec
@@ -13,7 +13,7 @@ Lantern Harbor is the second island destination in the **Drift Isles** (see [[St
 - **Distance & Sail Time:** From Sunny Island's `MainDock` north tip (`Z = -70`) to Lantern Harbor's south harbor water (`Z ≈ -421`) and `HarborPier` (`Z ≈ -495`), the open-water crossing is ~350–445 studs:
   - **Rowboat (`22` studs/s):** ~16–20 seconds
   - **Dinghy (`34` studs/s):** ~10–13 seconds
-- **Open-Ocean Expansion:** During the Studio build phase, expand Sunny Island's shared `OceanBackdrop` (`Name = "Water"`, top `Y = -0.15`) and `SeaFloor` (`Y = -4`) from `600 × 600` centered at `(0, *, -40)` to **`1200 × 1200` centered at `(0, *, -300)`** (`Z = [-900, +300]`). Keeping `OceanBackdrop` at top `Y = -0.15` prevents Z-fighting with both `SunnyCoveWater` (`Y = 0`) and `LanternHarborWater` (`Y = 0`).
+- **Open-Ocean Backdrop:** Sunny Island's shared `OceanBackdrop` (`Name = "Water"`, top `Y = -0.2`, size `1200 × 4 × 1800` centered at `(0, -2.2, -600)`) bridges Sunny Cove (`Y = 0`) seamlessly across Lantern Harbor (`Y = 0`) and out through all 4 outer zones (`Z = -680` to `-1160`) with zero Z-fighting.
 
 ## Spatial Layout
 
@@ -59,13 +59,14 @@ Placed on the sheltered east side of the harbor water (`X ≈ 42`, `Z ≈ -452`)
 - **`HarborBoatDock` Folder (`Workspace.LanternHarbor.HarborBoatDock`):**
   - **`BoatDockPad`**: Wooden slip deck (`Size = (16, 1.5, 16)`, top `Y = 2.75`, connected to `HarborStoneQuay` / `EastRockyHeadland` via a walkway ramp).
   - **`BoatDockSign`**: Styled dock signpost matching Sunny Island's dock sign, containing a `ProximityPrompt` (`Name = "BoatDockPrompt"`, `ActionText = "Boat Dock"`, `ObjectText = "Lantern Harbor Dock"`, `MaxActivationDistance = 10` (same as Sunny Island's dock sign)).
-  - **`BoatSpawnMarker`**: `Anchored = true`, `CanCollide = false`, `Transparency = 1` marker floating just off the slip in open water (`(32, 0.5, -434)`), oriented so spawned boats face **`+Z`** (back toward Sunny Island).
+  - **`BoatSpawnMarker`**: `Anchored = true`, `CanCollide = false`, `Transparency = 1` marker floating just off the slip in open water (`(32, 0.2, -434)`), oriented so spawned boats face **`+Z`** (back toward Sunny Island).
 
-### Multi-Dock Support Note for `BoatService`
-During the Studio build phase, `BoatService` (currently resolving `Workspace.SunnyIsland.ReservedPads.BoatDockPad`) will be extended to scan registered docks (`SunnyIsland` `BoatDockPad` and `LanternHarbor` `HarborBoatDock`) and validate/spawn against whichever dock sign is nearest to the requesting player (`<= 16` studs).
+### Multi-Dock Support (`BoatService`)
+`BoatService` scans registered docks (`SunnyIsland` `BoatDockPad` and `LanternHarbor` `HarborBoatDock`), validates dock proximity (`<= 16` studs) and hull-aware spawn clearance (`GetPartBoundsInBox`), supports Set-Course Auto-Sail waypoints, and enables instant **Fast Travel** between Sunny Island Marina and Lantern Harbor Dock ([[Boats and Travel]]).
 
-## Reserved Shop Pads (`HarborMarketRow`)
+## Reserved Shop Pads (`HarborMarketRow`) & Record Board
 
-Two reserved storefront pads along the back of `HarborStoneQuay` (`Y = 4`, facing `+Z` toward the pier) and **Mira** (`QuestNpcs.HarborKeeperMira` at `(-22, 5.1, -482)`) anchor Lantern Harbor's shops and quests:
-- `Workspace.LanternHarbor.ReservedPads.HarborFishBuyerPad` (`(-28, 4.25, -530)`) — **Fishmonger** (Sell-only Harbor fish buyer stall, `IsHarborBuyer = true`)
+Two storefront pads along `HarborStoneQuay` (`Y = 4`, facing `+Z` toward the pier), **Mira** (`QuestNpcs.HarborKeeperMira` at `(-11.8, 6.9, -511.9)`), and the Harbor **Career Record Board** anchor Lantern Harbor's services:
+- `Workspace.LanternHarbor.ReservedPads.HarborFishBuyerPad` (`(-28, 4.25, -530)`) — **Fishmonger** (Harbor Fish Buyer stall, `IsHarborBuyer = true`)
 - `Workspace.LanternHarbor.ReservedPads.HarborGearStallPad` (`(28, 4.25, -530)`) — **Pip** (Nets, Upgrades, Enchants, Bait & Outfitter Cosmetics)
+- `Workspace.LanternHarbor.ReservedPads.RecordBoardPad` (`(12.0, 4.0, -511.5)`, `BoardBacking` at `(12.0, 7.0, -511.5)` facing `+Z`) — Live Server Crowns & Career Record Board (`RecordBoardPrompt`)

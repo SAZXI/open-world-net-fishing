@@ -1,13 +1,13 @@
 ---
 title: World Events
-status: draft
+status: active
 area: systems
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
-# World Events — Glowtide Surge (M4-Lite)
+# World Events — Glowtide Surge
 
-Server-wide ocean surge event mechanics built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], and [[RemoteEvent Contracts]]. *(Mechanics-only: zero story/dialogue UI or audio playback).*
+Server-wide ocean surge event mechanics built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], [[Story System]], [[Lore_and_Concept]], and [[RemoteEvent Contracts]]. *(Mechanics-only at launch: companion audio playback and animated cutscenes are deferred).*
 
 ---
 

@@ -1,13 +1,13 @@
 ---
 title: RemoteEvent Contracts
-status: draft
+status: active
 area: tech
 updated: 2026-12-03
 ---
 
 # RemoteEvent Contracts
 
-Architecture and client/server networking contracts for the MVP. Per project rules, full Luau scripts live in Roblox Studio—this note documents structure, schemas, validation, and message flow only.
+Architecture and client/server networking contracts for the codebase. Per project rules, full Luau scripts live on disk in `src/` synced to Roblox Studio—this note documents structure, schemas, validation, and message flow only.
 
 ---
 
@@ -20,7 +20,7 @@ Architecture and client/server networking contracts for the MVP. Per project rul
   - `ReplicatedStorage/Remotes/Boats/` — Boat purchasing, equipping, and spawn/despawn
   - `ReplicatedStorage/Remotes/World/` — Day/Night clock, Tide, and Weather state sync
   - `ReplicatedStorage/Remotes/Story/` — Season 1 story episode sync, completion, and Journal replay
-  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WorldEnvironmentConfig`, `WorldEventConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `StoryEpisodesConfig`)
+  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WeeklyTasksConfig`, `WorldEnvironmentConfig`, `WorldEventConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `EnchantsConfig`, `BaitConfig`, `StoryEpisodesConfig`)
 
 ---
 
@@ -238,7 +238,7 @@ sequenceDiagram
 - Server enforces `0.3s` debounce and proximity `<= 14` studs to the target `SlotN` pool.
 
 #### `BuyNet` & `EquipNet` (`Client → Server`)
-- `netId`: `string` (canonical ID in `NetConfig`: `Twine`..`Silver` and special nets `LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet`).
+- `netId`: `string` (canonical ID in `NetConfig`: ladder `Twine`..`Silver` and special side nets `LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`).
 - `BuyNet`: enforces `0.3s` debounce, valid `NetConfig` entry (`INVALID_NET`), proximity within `MaxBuyDistance` (`16` studs at island stalls, `36` studs at outer-zone Floating Supply Rafts) of a `"NetShopAnchor"` whose `ShopZoneId == NetConfig[netId].ShopZoneId` (`WRONG_SHOP_ZONE` if at a different zone's shop; `TOO_FAR` if not near any net shop), ownership check (`not owned`), and `coins >= NetConfig[netId].Price`. Deducts coins, unlocks net, and auto-equips (`EquippedNet` attribute + `EconomyStateChanged` + `NetShopResult`).
 - `EquipNet`: enforces `0.3s` debounce and ownership (`ownedNets[netId] == true`); allowed anywhere on the map.
 
@@ -255,7 +255,7 @@ sequenceDiagram
 
 #### `ClaimFishBookReward` (`Client → Server`)
 - `claimType`: `"Species" | "Milestone" | "All"`
-- `targetId` *(required for `"Species"` and `"Milestone"`, omitted for `"All"`)*: canonical `fishId` (`Minnow`–`LanternFish`) or milestone ID (`"SunnyIsland" | "LanternHarbor" | "AllStarter"`).
+- `targetId` *(required for `"Species"` and `"Milestone"`, omitted for `"All"`)*: canonical `fishId` across the 65 species (`Minnow`–`Coelacanth` in `FishConfig.Order`) or milestone ID (`"SunnyIsland" | "LanternHarbor" | "AllStarter"`).
 - Server enforces `0.3s` per-player debounce, alive player, canonical target validation, discovery/unlock verification, and anti-double-claim checks (no world proximity requirement; see [[Fish Book]]).
 
 #### `FishBookRewardResult` (`Server → Client`, owner only)
@@ -318,7 +318,7 @@ sequenceDiagram
 - `completedQuestIds`: `string[]` (completed quest IDs in the NPC starter chains)
 
 #### `AcceptNpcQuest` & `TurnInNpcQuest` (`Client → Server`)
-- `questId`: `string` canonical quest ID (`"Sunny_Perch3"`, `"Sunny_Bass2"`, `"Sunny_Mutated1"`, `"Harbor_Anchovy3"`, `"Harbor_LanternFish1"`, `"Harbor_MutatedHarbor1"`).
+- `questId`: `string` canonical quest ID (`"Sunny_Perch3"`..`"Sunny_SunkenSuperRare1"` for Barnaby and `"Harbor_Anchovy3"`..`"Harbor_SunkenMutated1"` for Mira — 14 total sequential quests in `NpcQuestsConfig`, see [[Island NPC Quests]]).
 - Both enforce `0.3s` per-player debounce, alive player character, canonical quest/chain unlock validation, and proximity `<= 16` studs to the quest's NPC anchor (`QuestNpcId`).
 - `TurnInNpcQuest` verifies an active quest match and selects required fish from `fishBag` (unmutated first when mutation isn't required, lowest Coin value first, lightest weight tiebreaker; never touches `showcaseSlots`), consumes them, awards Coins + License XP, marks profile dirty, and pushes `EconomyStateChanged` + `NpcQuestActionResult`.
 
@@ -597,7 +597,7 @@ sequenceDiagram
 
 ---
 
-## 9. Post-MVP & Upcoming Contract Sections
+## 9. Upcoming Update 1+ Contract Sections
 - **Persistence:** See [[DataStore Persistence]] *(server-only `PlayerProfile_v1` hydration & save lifecycle; reuses `EconomyStateChanged`)*.
-- **Update 1+ Comfort Passes & Home Dock ([[Monetization]], [[Roadmap]]):** Future comfort passes, capped consumables/boosts, and home dock decorating remotes.
-- **Harbor Travel & Fast Docks:** `FastTravelDock` is active for Sunny Island ↔ Lantern Harbor in Section 5; future outer-island docks remain reserved.
+- **Update 1+ Comfort Passes & Home Dock ([[Monetization]], [[Roadmap]]):** Future deterministic comfort passes, base/dock decorating, and helper companion/pet remotes.
+- **Outer-Island Fast Docks:** `FastTravelDock` currently supports `SunnyIsland` ↔ `LanternHarbor`; future outer-island docks (`Driftshore`+ / Season 2+) remain reserved.

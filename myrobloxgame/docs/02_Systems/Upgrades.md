@@ -66,114 +66,83 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
   - `Twine`, `Rope`: **1 slot** max
   - `Reed`, `Bamboo`, & all 8 Special Side Nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`): **2 slots** max (`BubbleNet` `13,000 C`, `StormNet` `22,000 C`, `ChainNet` `26,000 C`)
   - `Iron`, `Steel`, `Silver`: **3 slots** max
-- **Sequential Unlock & Roll Costs:**
+- **Sequential Unlock & Roll Costs (`EnchantsConfig`):**
   - Unlocking Slot 1 (`2,500 C`), Slot 2 (`18,000 C`), and Slot 3 (`85,000 C`).
-  - Rolling or rerolling an unlocked slot scales by net tier (`1,000 C` on `Twine` up to `65,000 C` on `Silver`) and excludes enchants already equipped on other slots of the same net (no duplicates per net).
-- **Enchant Pool (`6` Passive Perks):**
-  - `SwiftMesh`: `-6%` bite interval
-  - `LongLine`: `+4` studs cast reach
-  - `DeepSinker`: `+0.08x` luck in `Bluewide`, `DeepReef`, and `SunkenReach`
-  - `GildedThread`: `+20%` mutation roll chance
-  - `HeavyHaul`: `+2` net haul capacity
-  - `AutoSellWeave`: automatically sells **unmutated `Common` and `Uncommon`** catches at haul completion (`SellCount` / `SellCoins` tasks still advance) while keeping **all mutated catches and `Unusual+` rarities** safe in the bag.
+  - Rolling/rerolling an unlocked slot excludes enchants already equipped on other slots of the same net (no duplicate enchants per net):
+    - **Main Ladder:** `Twine` `1,000 C` • `Rope` `2,000 C` • `Reed` `4,500 C` • `Bamboo` `9,000 C` • `Iron` `18,000 C` • `Steel` `35,000 C` • `Silver` `65,000 C`.
+    - **Side Nets:** `LanternNet` `5,000 C` • `NightNet` `8,500 C` • `TideNet` `10,500 C` • `BubbleNet` `13,000 C` • `MagnetNet` `16,000 C` • `StormNet` `22,000 C` • `ChainNet` `26,000 C` • `GoldenNet` `30,000 C`.
+- **Enchant Pool (`6` Passive Perks & Weights):**
+  - `SwiftMesh` *(W = 20)*: `-6%` bite interval during soaking
+  - `LongLine` *(W = 20)*: `+4` studs cast reach
+  - `DeepSinker` *(W = 16)*: `+0.08x` luck in `Bluewide`, `DeepReef`, and `SunkenReach`
+  - `GildedThread` *(W = 16)*: `+20%` mutation roll chance
+  - `HeavyHaul` *(W = 16)*: `+2` net haul capacity
+  - `AutoSellWeave` *(W = 12)*: automatically sells **unmutated `Common` and `Uncommon`** catches at haul completion (`SellCount` / `SellCoins` tasks still advance) while keeping **all mutated catches and `Unusual+` rarities** safe in the bag.
+
+> [!NOTE] Design Rule (Merged from Legacy Upgrade Audit)
+> All net stat upgrades, enchant slots, and boat upgrades are strictly **per-net** (`netUpgrades[netId]`, `netEnchants[netId]`) and **per-boat** (`boatUpgrades[boatId]`) inside `UpgradesConfig` and `EnchantsConfig`—preventing global stat carryover that would trivialize newly purchased higher-tier gear.
 
 ---
 
-## 1. Net Upgrades Roadmap
+## 2. Reserved Net & Boat Roadmap (Update 1+)
 
-### Main Net Ladder (one net per rarity tier)
-Each net has a **rarity cap**, the highest tier it can catch. Higher nets still catch lower fish, but tier odds shift toward rare fish.
-
+### Main Net Ladder Overview (Launch + Reserved Tiers)
 | # | Net | Rarity cap | Capacity | Status |
 |---|---|---|---|---|
 | 1 | Twine Net | Common | 5 | Launch |
 | 2 | Rope Net | Uncommon | 8 | Launch |
 | 3 | Reed Net | Unusual | 11 | Launch |
-| 4 | Bamboo Net | Fine | 14 | Active |
-| 5 | Iron Net | Rare | 18 | Active |
-| 6 | Steel Net | Double Rare | 23 | Active |
-| 7 | Silver Net | Super Rare | 30 | Active |
+| 4 | Bamboo Net | Fine | 14 | Launch |
+| 5 | Iron Net | Rare | 18 | Launch |
+| 6 | Steel Net | Double Rare | 23 | Launch |
+| 7 | Silver Net | Super Rare | 30 | Launch |
 
-Reserved for later tiers: Coral, Pearl, Starweave, Ancient.
+Reserved for Update 1+ tiers: Coral, Pearl, Starweave, Ancient (and `GhostNet` side net).
 
-### Net Stats (Full Design Reference)
+### Reserved Net Stats & Extras (Update 1+)
 | Stat | Effect | Status |
 |---|---|---|
-| Size | More fish per haul | **Launch** |
-| Reach | Longer cast range | **Launch** |
-| Haul speed | Shorter wait between casts & faster haul | **Launch** |
-| Luck | Small boost to rare-fish & mutation odds | **Launch** |
+| Size, Reach, Haul Speed, Luck | Core launch stat upgrades (`netUpgrades`) | **Launch** |
+| Auto-sell | Sends unmutated Common/Uncommon catches straight to market on haul | **Launch (`AutoSellWeave` enchant)** |
 | Mesh | Finer mesh catches smaller, rarer fish | Reserved (Update 1+) |
 | Strength | Resists big fish tearing the net | Reserved (Update 1+) |
 | Durability | Net wears down in dangerous zones and needs repair | Reserved (Update 1+) |
 | Sink speed | Reaches deeper water faster | Reserved (Update 1+) |
-| Auto-sell | Sends unmutated Common/Uncommon catches straight to market on haul | **Active (`AutoSellWeave` enchant)** |
+| Crafting | Combine fish parts and materials for unique nets | Reserved (Update 1+) |
 
-### Net Extras
-- **Crafting:** combine fish parts and materials for unique nets *(Reserved — Update 1+)*.
-- **Enchant slots:** **Active (`EnchantsConfig`)** — 1 to 3 passive perks per net (`Twine`/`Rope`: 1, `Reed`/`Bamboo`/Special nets: 2, `Iron`/`Steel`/`Silver`: 3).
-- **Cosmetics:** net colors, floaters, cast trails *(Net Skins supported via [[Cosmetic Shop]])*.
-
-### Special Nets *(8 Active, Remaining Update 3+)*
+### Special Nets Summary (`8` Active, Remaining Update 3+)
 - **Active (`NetConfig`):** `LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet` (dynamic `RarityCapRank` matching best owned main-ladder net; upgradeable per-net in `UpgradesConfig`).
-- **Reserved (Update 3+):** Ghost, Frost, Coral, Moss. Each is strong in its niche and matches your highest earned net rarity cap.
+- **Reserved (Update 3+):** `GhostNet`, Frost, Coral, Moss special nets.
 
 ---
 
-## 2. Boat Upgrades Roadmap
+## 3. Boats Roadmap (`BoatConfig` + Reserved Update 1+ Vessels)
 
-### Boats (rated 1 to 10)
 | # | Boat | Speed | Hull | Cargo | Range | Net slots | Unlock | Status |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Rowboat | 2 | 2 | 2 | 1 | 1 | Start (Sunny Island) | Launch |
+| 1 | Rowboat | 2 | 2 | 2 | 1 | 1 | Sunny Island | Launch |
 | 2 | Dinghy | 3 | 2 | 3 | 2 | 1 | Sunny Island / Harbor | Launch |
-| 3 | Sailboat | 4 | 3 | 3 | 3 | 2 | Lantern Harbor | Active |
+| 3 | Coastal Sailboat (`Sailboat`) | 4 | 3 | 3 | 3 | 2 | Lantern Harbor | Launch |
 | 4 | Canoe | 4 | 2 | 2 | 3 | 1 | River zone | Reserved (Update 1+) |
-| 5 | Fishing Skiff | 5 | 4 | 5 | 4 | 2 | Mid game | Active |
-| 6 | Trawler | 4 | 6 | 8 | 5 | 3 | Mid/Late game | Active |
+| 5 | Fishing Skiff | 5 | 4 | 5 | 4 | 2 | Mid game docks | Launch |
+| 6 | Trawler | 4 | 6 | 8 | 5 | 3 | Mid/Late docks | Launch |
 | 7 | Speedboat | 8 | 3 | 3 | 5 | 2 | Mid game | Reserved (Update 1+) |
 | 8 | Catamaran | 6 | 6 | 6 | 6 | 3 | Reef and beyond | Reserved (Update 1+) |
 | 9 | Storm Cutter | 7 | 8 | 6 | 7 | 3 | Storm zones | Reserved (Update 3+) |
 | 10 | Ice Breaker | 5 | 9 | 7 | 8 | 3 | Cold waters | Reserved (Update 3+) |
 | 11 | Deep Diver | 6 | 9 | 7 | 9 | 4 | Trench and wrecks | Reserved (Update 3+) |
-| 12 | Lantern Galleon | 7 | 10 | 10 | 10 | 5 | End game trophy | Active |
+| 12 | Galleon (`LanternGalleon`) | 7 | 10 | 10 | 10 | 5 | End-game trophy | Launch |
 
-### Boat Upgrades (Full Design Reference)
-| Upgrade | Effect | Status |
-|---|---|---|
-| Engine | More speed & turn responsiveness | **Launch** |
-| Cargo hold | More bag storage | **Launch** |
-| Cabin | Comfort perks: luck & soak bite boost while boat-fishing | **Launch** |
-| Hull plating | More hull strength | Reserved (Update 1+) |
-| Fuel or sail tank | More range | Reserved (Update 1+) |
-| Net rig | Extra net slot, up to the boat's cap | Reserved (Update 1+) |
-
-### Signature Boat Perks (4 Active, Remaining Update 1+)
-- **Active (`BoatConfig.PassivePerk`, active while boat-fishing):**
-  - `Sailboat`: `+0.06x` luck while boat-fishing
-  - `FishingSkiff`: `-8%` bite interval while boat-fishing
-  - `Trawler`: `+3` haul capacity while boat-fishing
-  - `LanternGalleon`: `+0.12x` luck at Dusk/Night & `+35%` `Lantern` mutation weight while boat-fishing
-- **Reserved (Update 1+):** `Speedboat` sprint burst.
-
-### Boat Cosmetics & Travel Notes
-- Boat Trim cosmetics supported via [[Cosmetic Shop]]; crew pet slots & paint/sails/flags reserved.
-- Early waters are safe: no damage, can't get lost or sink. Hazards, fog/currents, and storm hull requirements begin in mid zones (Update 1+).
-- **Set-Course Auto-Sail** scales with each boat's upgraded `Engine` speed & turn multipliers, and **Fast-Travel Docks** provide free instant dock-to-dock travel between Sunny Island Marina and Lantern Harbor Dock.
+### Signature Boat Perks & Reserved Updates
+- **Active (`BoatConfig.PassivePerk` while boat-fishing):** `Sailboat` (`+0.06x` luck), `FishingSkiff` (`-8%` bite interval), `Trawler` (`+3` haul capacity), `LanternGalleon` (`+0.12x` Dusk/Night luck & `+35%` `Lantern` mutation weight).
+- **Reserved Boat Upgrades (Update 1+):** Hull plating, Fuel/sail range tank, extra Net rig slot, and `Speedboat` sprint burst perk.
+- **Boat Cosmetics & Travel Notes:** Boat Trim cosmetics supported via [[Cosmetic Shop]]; Set-Course Auto-Sail scales with upgraded `Engine` multipliers; Fast-Travel Docks link `SunnyIsland` and `LanternHarbor`.
+- **Home Dock Additions (Update 1+):** Additional Showcase slots beyond 3, dock furniture/lights/plants, extra dock plots, and relax items (`hammock, campfire, music`).
 
 ---
 
-## 3. Home Dock Upgrades
-- **Showcase pools:** **Launch (`ShowcasePools` Lv. 0→5)** — start with 3 slots, upgrade yield & storage cap (+10%/lv, capped so passive income complements active play). Expanding beyond 3 slots reserved for Update 1+.
-- **Decor:** furniture, lights, plants *(Reserved — Update 1+)*.
-- **Plots:** extra dock plots / comfort pass *(Reserved — Update 1+)*.
-- **Relax items:** hammock, campfire, music *(Reserved — Update 1+)*.
-
----
-
-## Pacing Targets (tune in playtest)
-- All **7 main ladder nets**, **6 Special Side Nets**, **6 active boats**, and **per-net Enchant Slots (`1`–`3`)** are active in shared configs (`NetConfig`, `BoatConfig`, `UpgradesConfig`, `EnchantsConfig`).
-- First Twine Net upgrade in about 5 minutes of play (`500–700 C`), capped at Lv. 2 so buying Rope Net feels natural.
-- Second zone (`Lantern Harbor`) worth visiting by 30 to 45 minutes.
-- AFK earns about 40% of active play.
-- If pacing runs long, lower prices or raise haul size, not both.
+## 4. Pacing & Pricing Formula (`UpgradesConfig`)
+- **Upgrade Price Formula:** `math.max(50, math.floor(BasePrice * CostMult * (1.5 ^ currentLevel) / 50 + 0.5) * 50)`.
+- **Active Launch Footprint:** All **7 main ladder nets**, **8 Special Side Nets**, **6 drivable boats**, **6 Net Enchants (1–3 slots)**, and **`ShowcasePools` (Lv. 0–5, +1/Rebirth)** are active in `src/ReplicatedStorage/Shared/`.
+- **First-Hour Pacing:** First `TwineNet` upgrade within ~5 minutes (`500–700 C`), capped at Lv. 2 so advancing to `Rope Net` (`4,800 C`) feels natural; reaching `LanternHarbor` within ~30–45 minutes.
+- **AFK vs Active Balance:** Easy mode delivers steady ~40% baseline efficiency while active Challenge casts, Hotspots, and Trophy schools reward active play.

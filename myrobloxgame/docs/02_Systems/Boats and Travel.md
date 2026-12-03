@@ -2,16 +2,16 @@
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Boats and Travel
 
 ## 1. Overview & Launch Scope
-Players unlock, spawn, and sail boats from either registered dock — Sunny Island's east marina (`BoatDockPad`, `DockId = "SunnyIsland"`) or Lantern Harbor's dock (`HarborBoatDock`, `DockId = "LanternHarbor"`) — to explore open waters and fish directly from the boat when slowed or anchored. See [[Concept_Summary]], [[Sunny Island]], [[Lantern Harbor]], [[Net Casting System]], [[Economy and Showcase System]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
+Players unlock, spawn, upgrade, and sail boats from either registered dock — Sunny Island's east marina (`BoatDockPad`, `DockId = "SunnyIsland"`) or Lantern Harbor's dock (`HarborBoatDock`, `DockId = "LanternHarbor"`) — to explore open waters and fish directly from the boat when slowed or anchored. See [[Concept_Summary]], [[Upgrades]], [[Sunny Island]], [[Lantern Harbor]], [[Net Casting System]], [[Economy and Showcase System]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
 
-- **Active Boats:** 6 drivable boats — **Rowboat**, **Dinghy**, **Coastal Sailboat**, **Fishing Skiff**, **Trawler**, and **Galleon** (built for outer `Driftshore`, `Bluewide`, `DeepReef`, and `SunkenReach` waters).
-- **Fishing Integration:** Casting from a boat uses `NetCastingService`'s existing `Humanoid.SeatPart` origin and enforces `MAX_BOAT_SPEED <= 6 studs/s` (`BOAT_MOVING_TOO_FAST`).
+- **Active Boats:** 6 drivable boats — **Rowboat**, **Dinghy**, **Coastal Sailboat**, **Fishing Skiff**, **Trawler**, and **Galleon** (`LanternGalleon`) — built for Sunny Cove through outer `Driftshore`, `Bluewide`, `DeepReef`, and `SunkenReach` waters (upgradeable per-boat via `Engine`, `CargoHold`, and `Cabin` in [[Upgrades]]).
+- **Fishing Integration & Safe Despawn:** Casting from a boat uses `NetCastingService`'s existing `Humanoid.SeatPart` origin and enforces `MAX_BOAT_SPEED <= 6 studs/s` (`BOAT_MOVING_TOO_FAST`). Despawning or fast-traveling while crew are aboard cleanly clears seat welds and invokes `NetCastingService.CancelPlayerCast(..., "BoatDespawned" / "FastTravel")` so no passenger stays stuck mid-haul or Challenge window.
 
 ---
 
@@ -52,7 +52,7 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
 ---
 
 ## 3b. Multi-Dock Support (Lantern Harbor)
-- **Dock registry:** `BoatService` registers both docks: `Workspace.SunnyIsland.ReservedPads.BoatDockPad` (`DockId = "SunnyIsland"`, spawn `(46, 0.2, -40)`, faces `-Z`) and `Workspace.LanternHarbor.HarborBoatDock` (`DockId = "LanternHarbor"`, spawn `(32, 0.5, -434)`, faces `+Z`, see [[Lantern Harbor]]). Each dock has a `BoatDockSign` with a `BoatDockPrompt` (`MaxActivationDistance = 10`).
+- **Dock registry:** `BoatService` registers both docks: `Workspace.SunnyIsland.ReservedPads.BoatDockPad` (`DockId = "SunnyIsland"`, spawn `(46, 0.2, -40)`, faces `-Z`) and `Workspace.LanternHarbor.HarborBoatDock` (`DockId = "LanternHarbor"`, spawn `(32, 0.2, -434)`, faces `+Z`, see [[Lantern Harbor]]). Each dock has a `BoatDockSign` with a `BoatDockPrompt` (`MaxActivationDistance = 10`).
 - **Hull-Aware Spawn Clearance (`computeSpawnCFrame`):** Offsets large hulls (`Sailboat`, `FishingSkiff`, `Trawler`, `LanternGalleon`) forward along the marker heading and checks candidate positions with `GetPartBoundsInBox` + inter-boat spacing so spawned boats never clip piers, pilings, or beaches.
 - **Server:** Buy, equip, spawn, and despawn requests resolve the dock nearest the player (`<= 16` studs) and spawn at that dock's `BoatSpawnMarker`. A player's single active boat still despawns when they spawn another at either dock.
 - **Client:** `BoatUiController` / `BoatsClient` remember which dock's prompt opened `BoatDockModal` and auto-close when the player is `> 16` studs from that dock (not always Sunny Island's).

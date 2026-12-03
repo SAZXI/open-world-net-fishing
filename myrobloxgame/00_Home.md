@@ -13,19 +13,19 @@
 - [[Fish Spawner System]]
 - [[Fish_Roster]]
 - [[Fish Book]]
-- [[Story System]]
-- [[Fishing License]]
-- [[Daily Tasks]]
-- [[Island NPC Quests]]
+- [[Story System]] *(Season 1 Episode Engine & Replay Journal)*
+- [[Fishing License]] *(Lv. 1–50 Ranks & Rebirths)*
+- [[Daily Tasks]] *(Daily & Weekly Tasks)*
+- [[Island NPC Quests]] *(Barnaby & Mira 14-Quest Chains)*
 - [[Cosmetic Shop]]
 - [[Tides, Day-Night, and Weather]]
-- [[World Events]]
+- [[World Events]] *(Glowtide Surge)*
 - [[Rarity_Tiers]]
-- [[Net Progression and Shop]]
-- [[Upgrades]]
-- [[Economy and Showcase System]]
-- [[Boats and Travel]]
-- [[Monetization]]
+- [[Net Progression and Shop]] *(7 Main + 8 Special Side Nets & Supply Rafts)*
+- [[Upgrades]] *(Per-Net, Per-Boat, Enchant Slots & Showcase Pools)*
+- [[Economy and Showcase System]] *(Selling, Showcase Pools, Bait, Record Boards & Photo Mode)*
+- [[Boats and Travel]] *(6 Boats, Set-Course Auto-Sail, Fast-Travel & Crew Aura)*
+- [[Monetization]] *(Fair Store & Paid Random Items Compliance)*
 
 ### World (`03_World`)
 - [[Sunny Island]]

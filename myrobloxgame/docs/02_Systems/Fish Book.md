@@ -2,15 +2,15 @@
 title: Fish Book
 status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Fish Book (*Nori's List*)
 
 ## 1. Overview & Launch Scope
-**Nori's List** (`Fish Book`) is Nori's weathered driftwood plank covered in fish sketches and margin notes—an always-accessible collection log covering all **65 launch species** in `FishConfig.Order` across all 7 active rarity tiers (`Common` through `Super Rare`) and all 6 active zones (**Sunny Island**, **Lantern Harbor**, **Driftshore**, **Bluewide**, **Deep Reef**, **Sunken Reach**). It tracks discovered species, total catch counts, heaviest weight records, and discovered mutations across the full **10-mutation pool** (`Gold`, `Bubble`, `Moss`, `Frost`, `Lantern`, `Coral`, `Storm`, `Star`, `Shadow`, `Rainbow`), while rewarding collection progress with server-validated Coin bonuses and **Drift Isles harbor lights & Glowtide** visual milestones (anchored to the 20 starter species).
+**Nori's List** (`Fish Book`) is Nori's weathered driftwood plank covered in fish sketches and margin notes—an always-accessible collection log covering all **65 launch species** in `FishConfig.Order` across all 7 active rarity tiers (`Common` through `Super Rare`) and all 6 active zones (**Sunny Island**, **Lantern Harbor**, **Driftshore**, **Bluewide**, **Deep Reef**, **Sunken Reach**). It tracks discovered species, total catch counts, heaviest weight records, and discovered mutations across the full **10-mutation pool** (`Gold`, `Bubble`, `Moss`, `Frost`, `Lantern`, `Coral`, `Storm`, `Star`, `Shadow`, `Rainbow`), hosts the optional Season 1 **Journal** tab ([[Story System]]), feeds live **Career Record Board** `%` completion (`RecordBoardService`), and rewards discovery progress with Coins, License XP, and **Drift Isles harbor lights & Glowtide** visual milestones.
 
-See [[Story_Bible]], [[Concept_Summary]], [[Fish_Roster]], [[Rarity_Tiers]], [[DataStore Persistence]], [[RemoteEvent Contracts]], and [[Roadmap]].
+See [[Story_Bible]], [[Concept_Summary]], [[Story System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Fishing License]], [[DataStore Persistence]], [[RemoteEvent Contracts]], and [[Roadmap]].
 
 ---
 
@@ -27,8 +27,8 @@ Every species entry is keyed by its canonical `fishId` (`entries[fishId]`) and s
 
 ---
 
-## 3. Basic Coin Rewards & Harbor Light / Glowtide Milestones (Server-Authoritative)
-Players can claim Nori's List rewards from anywhere on the map (no dock or NPC proximity requirement). All Coin payouts are validated server-side and mirrored to `leaderstats.Coins`. Claiming milestones also triggers persistent client-side harbor light & Lighthouse visuals in `WorldEnvironmentController`.
+## 3. Discovery Rewards & Harbor Light / Glowtide Milestones (Server-Authoritative)
+Players can claim Nori's List rewards from anywhere on the map (no dock or NPC proximity requirement). First-discovery **License XP** (`+15 XP` Common up to `+500 XP` Super Rare, see [[Fishing License]]) is awarded automatically on catch, while **Coins** and milestone XP (`+100 / +150 / +300 XP`) are validated server-side on claim and mirrored to `leaderstats.Coins`. Claiming milestones also triggers persistent client-side harbor light & Lighthouse visuals in `WorldEnvironmentController`.
 
 ### First-Discovery Species Rewards (`claimType = "Species"`)
 - **Common (10):** `125 C` each

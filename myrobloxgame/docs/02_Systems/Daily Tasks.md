@@ -1,11 +1,11 @@
 ---
 title: Daily Tasks
-status: draft
+status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
-# Daily Tasks
+# Daily & Weekly Tasks
 
 ## 1. Overview & Fair-Play Principles
 **Daily Tasks** give players 3 bite-sized, cozy fishing objectives every UTC day, awarding **Coins** and **Fishing License XP** per task plus a completion bonus for finishing all 3. All tasks are selected deterministically by UTC day, tracked server-side, and 100% play-earned (no paid rerolls or skips).
@@ -46,10 +46,26 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 
 ---
 
-## 2b. Weekly Tasks (7-Day UTC Rotation)
+## 2b. Weekly Tasks (`WeeklyTasksConfig`, 7-Day UTC Rotation)
 - **UTC Week Key:** `weekKey = math.floor(os.time() / 604800)` (resets every 7 UTC days).
-- **License-Gated Weekly Pool (`WeeklyTasksConfig`):** 12 longer-term objectives across Starter (`Lv. 1+`), Mid (`Lv. 5–7`), and Endgame (`Lv. 10–14`), rolling 3 distinct weekly tasks per week (Lv. 1–4: `3 Starter`; Lv. 5–9: `1 Starter + 2 Mid`; Lv. 10+: `1 Mid + 2 Endgame`) with mid-week preservation across License level-ups.
-- **Weekly Rewards & Bonus (`ClaimWeeklyTaskReward`):** Claimable per task, as **Claim All**, or via the **All 3 Weekly Tasks Bonus** (`+12,000 C` + `+320 XP`), accessible via a `Daily | Weekly` tab toggle inside `DailyTasksModal` (no extra HUD pills).
+- **License-Gated Selection:** Rolls 3 distinct weekly tasks deterministically by `weekKey` and License level (`Lv. 1–4`: `3 Starter`; `Lv. 5–9`: `1 Starter + 2 Mid`; `Lv. 10+`: `1 Mid + 2 Endgame`), preserving active weekly progress mid-week on level-ups.
+- **All-3 Weekly Bonus:** **`+12,000 C` + `+320 XP`** (`ClaimWeeklyTaskReward` supports `"Task"`, `"Bonus"`, or `"All"` via the `Daily | Weekly` tab toggle inside `DailyTasksModal`).
+
+### Weekly Task Pool (12 Templates)
+| Task ID | Title | Pool | Min Lv. | Objective | Target | Coins | License XP |
+|---|---|---|---|---|---|---|---|
+| `Weekly_CatchAny_45` | Catch 45 Fish | Starter | `1` | `CatchAny` | `45` | `3,000 C` | `140 XP` |
+| `Weekly_HaulNets_15` | Complete 15 Net Hauls | Starter | `1` | `HaulCount` | `15` | `2,600 C` | `125 XP` |
+| `Weekly_CatchMutated_5` | Catch 5 Mutated Fish | Starter | `1` | `CatchMutated` | `5` | `4,200 C` | `165 XP` |
+| `Weekly_ChallengeCatch_12` | Catch 12 Fish in Challenge Mode | Starter | `1` | `ChallengeCatch` | `12` | `3,800 C` | `155 XP` |
+| `Weekly_CatchUnusual_10` | Catch 10 Unusual Fish | Mid | `5` | `CatchRarity` (`Unusual`) | `10` | `8,500 C` | `240 XP` |
+| `Weekly_EarnCoins_45000` | Earn 45,000 Coins from Sales | Mid | `6` | `SellCoins` | `45,000` | `9,500 C` | `260 XP` |
+| `Weekly_ChallengeCatch_25` | Catch 25 Fish in Challenge Mode | Mid | `6` | `ChallengeCatch` | `25` | `9,000 C` | `250 XP` |
+| `Weekly_DeepZone_25` | Catch 25 Outer-Sea Fish (Driftshore+) | Mid | `7` | `CatchZones` (`Driftshore`+) | `25` | `10,500 C` | `275 XP` |
+| `Weekly_CatchRare_8` | Catch 8 Rare Fish | Endgame | `10` | `CatchRarity` (`Rare`) | `8` | `24,000 C` | `380 XP` |
+| `Weekly_CatchMutated_12` | Catch 12 Mutated Fish | Endgame | `10` | `CatchMutated` | `12` | `28,000 C` | `400 XP` |
+| `Weekly_CatchDoubleRare_4` | Catch 4 Double Rare Fish | Endgame | `12` | `CatchRarity` (`DoubleRare`) | `4` | `42,000 C` | `480 XP` |
+| `Weekly_DeepReef_20` | Catch 20 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`+) | `20` | `48,000 C` | `520 XP` |
 
 ---
 
@@ -74,19 +90,17 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 
 ## 5. Minimal UI (`DailyTasksHUD` & `DailyTasksModal`)
 Matches the dark frosted pill aesthetic of `CoinPill`, `FishBookPill`, and `LicensePill`:
-- **HUD Trigger Pill (`DailyTasksPill`):** Top-right frosted pill (`Tasks • X/3`, shortcut `T`, gold indicator dot when any task or bonus is ready to claim) positioned at `UDim2.new(1, -332, 0, 16)` cleanly beside `FishBookPill` and `CoinPill`.
+- **HUD Trigger Pill (`DailyTasksPill`):** Top-right frosted pill (`Tasks • X/3`, shortcut `T`, gold indicator dot when any Daily or Weekly task/bonus is ready to claim) positioned cleanly beside `FishBookPill` and `CoinPill`.
 - **Modal (`DailyTasksModal`, `440 × 380`, closes via `×` or `Esc`):**
-  - **Header:** `"Daily Tasks"`, live `"Resets in HH:MM:SS"` UTC countdown, and a warm gold `Claim All` button when unclaimed rewards `> 0`.
+  - **Tabs & Header:** `Daily | Weekly` switcher, live `"Resets in ..."` UTC countdown, and warm gold `Claim All` button when unclaimed rewards `> 0`.
   - **3 Task Cards:** Title, `progress / target` counter, rounded progress bar, `+Coins • +XP` tag, and `Claim` / `Claimed` / `In Progress` state.
-  - **Daily Bonus Footer Card:** `"All 3 Daily Tasks Bonus"` (`+1,200 C • +90 XP`) with `X/3` status and `Claim` / `Claimed` / `Locked` button.
+  - **Bonus Footer Card:** `"All 3 Daily Tasks Bonus"` (`+1,200 C • +90 XP`) or `"All 3 Weekly Tasks Bonus"` (`+12,000 C • +320 XP`).
   - **Toast (`DailyTaskToast`):** Top-center payout/error feedback pill.
 
 ---
 
-## 6. Implementation Plan Summary (Pending Approval)
-1. `ReplicatedStorage/Shared/EconomyConstants`: Add `ClaimDailyTaskReward` / `DailyTaskRewardResult` remote names, the 8 task templates, daily bonus constants, `GetUtcDayKey`, and deterministic `GetDailyTaskIds(dayKey)` selector.
-2. `ServerScriptService/NetCasting/NetCastingServer`: Create `ClaimDailyTaskReward` and `DailyTaskRewardResult` under `ReplicatedStorage/Remotes/Economy`.
-3. `ServerScriptService/NetCasting/NetCastingService`: Pass `initialZoneId` to `PlayerInventoryService.AddCatches(player, committedRaw, initialZoneId)`.
-4. `ServerScriptService/Economy/PlayerInventoryService`: Add `dailyTasks` state, UTC rollover check, progress hooks in `AddCatches` / `SellFish`, persistence reconciliation, and `ClaimDailyTaskReward`.
-5. `ServerScriptService/Economy/EconomyService`: Validate `ClaimDailyTaskReward` (`0.3s` debounce, payload sanity, alive player) and emit `DailyTaskRewardResult`.
-6. `StarterPlayerScripts/Economy/EconomyStateStore` + `DailyTasksUiController` + `EconomyClient`: Mirror `dailyTasks`, listen for `DailyTaskRewardResult`, and render `DailyTasksPill` (`T` shortcut), `DailyTasksModal`, and `DailyTaskToast`.
+## 6. Architecture Summary (Active)
+1. `ReplicatedStorage/Shared/DailyTasksConfig` & `WeeklyTasksConfig`: 16 Daily templates + 12 Weekly templates, license-gated deterministic UTC selectors, and All-3 bonus constants (`EconomyConstants` remote names).
+2. `ServerScriptService/NetCasting/NetCastingServer` & `NetCastingService`: Exposes `ClaimDailyTaskReward` / `DailyTaskRewardResult` and `ClaimWeeklyTaskReward` / `WeeklyTaskRewardResult`, and forwards `initialZoneId` + `castMode` into `PlayerInventoryService.AddCatches`.
+3. `ServerScriptService/Economy/PlayerInventoryService` & `EconomyService`: Tracks `dailyTasks` and `weeklyTasks` in `PlayerProfile_v1`, checks UTC rollovers, advances progress in `AddCatches` / `SellFish` (including `AutoSellWeave`), and enforces `0.3s` claim debounces.
+4. `StarterPlayerScripts/Economy/EconomyStateStore` & `DailyTasksUiController`: Mirrors both task lists and renders `DailyTasksPill` (`T`), `Daily | Weekly` modal tabs, and `DailyTaskToast`.

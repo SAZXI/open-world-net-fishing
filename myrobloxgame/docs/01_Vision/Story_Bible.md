@@ -1,13 +1,13 @@
 ---
 title: Story Bible
-status: draft
+status: active
 area: vision
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Story Bible — Title TBD (working title: *Nori's List*)
 
-Replaces the earlier *Lantern Tides* lore. See also [[Concept_Summary]], [[Fish_Roster]], [[Rarity_Tiers]], [[Roadmap]], and [[Upgrades]].
+Replaces the earlier *Lantern Tides* lore (note: legacy internal code IDs such as `LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, and `LanternGalleon` remain unchanged in `src/` for DataStore and RemoteEvent compatibility). See also [[Concept_Summary]], [[Lore_and_Concept]], [[Story System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Roadmap]], and [[Upgrades]].
 
 ## 1. Logline
 A quiet young man (around 18–19) who is afraid of the deep sea catches a driftwood plank in his first net, covered in drawings of fish. Its owner, a fearless young woman his own age (18–19), turns up on the beach demanding it back. Together they chase a promise: to find the Glow at the bottom of the sea. The journey takes them across a whole archipelago, and across seasons of updates, until the friend he loves is lost and he has to keep casting.

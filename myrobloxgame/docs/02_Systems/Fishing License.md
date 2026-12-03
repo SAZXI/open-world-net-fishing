@@ -1,26 +1,26 @@
 ---
 title: Fishing License
-status: draft
+status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Fishing License
 
 ## 1. Overview & Fair-Play Principles
-The **Fishing License** tracks long-term angler mastery across **Levels 1–50** (and supports **Rebirth** resets at Lv. 15+ alongside preserved peak Bag Capacity and permanent perks). All XP, levels, and Rebirths are **100% earned through gameplay** (catching fish, discovering species, completing Fish Book milestones, Daily/Weekly Tasks, and NPC quests)—never sold for Robux or bypassed via paid skips.
+The **Fishing License** tracks long-term angler mastery across **Levels 1–50** (and supports **Rebirth** resets at Lv. 15+ alongside preserved peak Bag Capacity and permanent perks). All XP, levels, and Rebirths are **100% earned through gameplay** (catching fish, discovering species, completing Fish Book milestones, Daily/Weekly Tasks, and NPC quests)—never sold for Robux or bypassed via paid skips. See also [[Economy and Showcase System]] for Career Records and Leaderboard Crowns.
 
 See [[Concept_Summary]], [[Roadmap]], [[Fish Book]], [[Rarity_Tiers]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
 
 ---
 
-## 2. Server-Authoritative XP Sources
+## 2. Server-Authoritative XP Sources (`EconomyConstants`)
 All XP awards happen exclusively on the server inside `PlayerInventoryService`:
-- **Catch XP (`AddCatches`):**
-  - Base XP by rarity: `Common = 10 XP`, `Uncommon = 25 XP` (scaling cleanly up to `SuperRare = 900 XP`).
-  - Mutation multiplier: `1 + 0.5 * #mutations` (`1.0x` base, `1.5x` for 1 mutation, `2.0x` for 2 mutations, rounded).
-- **Fish Book First-Discovery Bonus:** Automatic bonus XP granted the first time a species is recorded (`+15 XP` Common through `+500 XP` Super Rare).
-- **Fish Book Milestone Bonus:** Bonus XP awarded alongside Coins when claiming a Fish Book milestone (`SunnyIsland = +100 XP`, `LanternHarbor = +150 XP`, `AllStarter = +300 XP`).
+- **Catch XP (`ComputeCatchXp`):**
+  - Base XP by rarity: `Common = 10`, `Uncommon = 25`, `Unusual = 55`, `Fine = 110`, `Rare = 220`, `DoubleRare = 450`, `SuperRare = 900`.
+  - Mutation multiplier: `1 + 0.5 * math.clamp(#mutations, 0, 2)` (`1.0x` unmutated, `1.5x` for 1 mutation, `2.0x` for 2 mutations, rounded).
+- **Fish Book First-Discovery Bonus:** Automatic bonus XP granted the first time a species is discovered: `Common = +15`, `Uncommon = +35`, `Unusual = +65`, `Fine = +110`, `Rare = +180`, `DoubleRare = +300`, `SuperRare = +500`.
+- **Fish Book Milestones, Tasks & Quests:** Claimable XP rewards from Fish Book milestones ([[Fish Book]]), Daily & Weekly Tasks ([[Daily Tasks]]), and Island NPC Quests ([[Island NPC Quests]]).
 
 ---
 
@@ -56,7 +56,7 @@ All XP awards happen exclusively on the server inside `PlayerInventoryService`:
 ## 4. Rebirth System (`EconomyConstants` & `PlayerInventoryService`)
 - **Requirements for Rebirth `r → r + 1` (0-indexed current `rebirths`):**
   - **License Level:** `15, 20, 25, 30, 35, 40, 45, 50...` (`math.min(50, 15 + rebirths * 5)`).
-  - **Total Fish Caught (`records.totalCatches`):** `250, 650, 1250, 2100, 3250...` (`REBIRTH_CATCH_MILESTONES`, continuing smoothly past Rebirth 5).
+  - **Total Fish Caught (`records.totalCatches`):** `250, 650, 1250, 2100, 3250` for R1–R5 (`REBIRTH_CATCH_MILESTONES`); beyond R5, each step adds `+350` to the prior delta (`+1,500 = 4,750`, `+1,850 = 6,600`, etc.).
 - **Resets on Rebirth:** `coins = 0` (`leaderstats.Coins = 0`) and `license = { level = 1, xp = 0 }`.
 - **Preserved on Rebirth:** Current net/boat/showcase upgrade levels (`netUpgrades`, `boatUpgrades`, `showcaseUpgradeLevel`), `ownedNets`, `ownedBoats`, `netEnchants`, `baitCharges`, `fishBag`, `showcaseSlots`, `fishBook`, `quests`, `cosmetics`, `dailyTasks`, `weeklyTasks`, `records`, and peak bag capacity (`highestLicenseLevel`).
 - **Permanent Rewards per Rebirth:** **`+0.03x` permanent Luck** (`ComputeRebirthLuckBonus`) and **`+1` extra max upgrade level** (`ComputeRebirthExtraUpgradeLevels`) on all net stat tier caps, boat upgrade tier caps, and Home Dock `ShowcasePools` max level.

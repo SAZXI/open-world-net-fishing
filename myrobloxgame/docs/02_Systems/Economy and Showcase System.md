@@ -1,60 +1,56 @@
 ---
 title: Economy and Showcase System
-status: draft
+status: active
 area: systems
 updated: 2026-12-03
 ---
 
 # Economy and Showcase System
 
-## 1. Overview & MVP Scope
-Players convert their hauled catches into **Coins** at Sunny Island's Fish Market or display prize catches inside **3 Showcase Slots** on the west promenade to generate passive coins over time. See [[Concept_Summary]], [[Rarity_Tiers]], [[Monetization]], [[Net Casting System]], [[Fish Spawner System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
+## 1. Overview & Launch Scope
+Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harbor's Fish Markets, display prize catches inside **3 Showcase Slots** on Sunny Island's west promenade for passive Coin income, buy Coin-only **Bait & Chum** consumables, track server crowns on **Career Record Boards**, and capture clean shots in **Photo Mode**. See [[Concept_Summary]], [[Rarity_Tiers]], [[Upgrades]], [[Fishing License]], [[Monetization]], [[Net Casting System]], [[Fish Spawner System]], [[Sunny Island]], [[Lantern Harbor]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
 
-- **Server Authority:** `PlayerInventoryService` owns all player coins, caught fish instances, and showcase slot states.
-- **World Anchors:** Wired directly into `Workspace.SunnyIsland.ReservedPads.SellingNpcPad` and `Workspace.SunnyIsland.ReservedPads.ShowcaseSlots` (`Slot1`–`Slot3`).
+- **Server Authority:** `PlayerInventoryService` owns player coins, caught fish instances, showcase slot states, bait charges, and career records.
+- **World Anchors:** Wired to `SunnyIsland.ReservedPads.SellingNpcPad`, `LanternHarbor` `HarborFishBuyerPad`, `SunnyIsland.ReservedPads.ShowcaseSlots` (`Slot1`–`Slot3`), and both `RecordBoardPad` installations (`SunnyIsland` & `LanternHarbor`).
 
 ---
 
 ## 2. Server-Authoritative Inventory & Coins (`PlayerInventoryService`)
-Replaces the temporary `session.inventory` array inside `NetCastingService` with a shared server service designed to serialize cleanly into future `DataStore` persistence.
-
-- **Coins:** Stored server-side (`coins: number`, starting at `0`), mirrored to `leaderstats.Coins` (`IntValue`) and a minimal HUD coin pill.
-- **Fish Bag (`MAX_BAG_CAPACITY = 100`):** Wired into `NetCastingService`'s pre-cast `INVENTORY_FULL` validation check so players cannot overfill beyond capacity.
+- **Coins:** Stored server-side (`coins: number`, starting at `0`), mirrored to `leaderstats.Coins` (`IntValue`) and the top-right `CoinPill`.
+- **Dynamic Fish Bag Capacity:** Base `100` slots, expanded permanently by `+2` per peak Fishing License level (`100 + (highestLicenseLevel - 1) * 2`, up to `198` at Lv. 50) plus equipped boat `CargoHold` upgrades (`+15/lv`). Wired into `NetCastingService`'s pre-cast `INVENTORY_FULL` check and `AutoSellWeave` enchant flow.
 - **Showcased Fish Separation:** Placing a fish into a showcase slot moves it from the active bag into `showcase[slotIndex]`, guaranteeing **Sell All** never sells displayed fish.
 
 ### `FishInstance` Data Structure
 | Field | Type | Description |
 |---|---|---|
 | `uid` | `string` | Unique server-generated GUID assigned when a haul commits. |
-| `fishId` | `string` | Species ID matching `FishConfig`. |
-| `rarity` | `string` | `"Common"` or `"Uncommon"` in MVP. |
+| `fishId` | `string` | Species ID matching `FishConfig` (`65` active species). |
+| `rarity` | `string` | Any of the `7` active tiers (`"Common"` through `"SuperRare"`). |
 | `weight` | `number` | Weight in kg (rounded to 2 decimal places). |
-| `mutations` | `string[]` | Zero to two MVP mutations (`"Gold"`, `"Bubble"`, `"Moss"`). |
+| `mutations` | `string[]` | Zero to two mutations across the `10`-mutation pool (`Gold`, `Bubble`, `Moss`, `Frost`, `Lantern`, `Coral`, `Storm`, `Star`, `Shadow`, `Rainbow`). |
 | `value` | `number` | Authoritative server-calculated sell value in Coins. |
 
 ---
 
-## 3. Selling NPC & Minimal Sell UI
-- **World Placement:** **Fishmonger** (`FishmongerNPC`) anchored at `Workspace.SunnyIsland.ReservedPads.SellingNpcPad.SellingNpcAnchor` with a `ProximityPrompt`:
-  - `ActionText = "Open Market"`, `ObjectText = "Fishmonger"`, `HoldDuration = 0`, `MaxActivationDistance = 10`.
-- **Minimal Sell UI:** Sleek dark frosted modal matching `NetHudController`'s pill aesthetic (auto-closes if the player walks out of range):
-  - **Header:** `"Fishmonger"`, bag count (`N / bagCapacity`), and total bag coin value.
-  - **Fish List:** Scrollable list sorted highest value first showing species name, weight, mutation badges, and coin value; clicking rows toggles selection.
-  - **Footer Actions:** **`Sell Selected (N • Xg)`** and **`Sell All (Yg)`**.
-- **Server Validation:** Verifies the player is alive, within `16` studs of `SellingNpcAnchor`, passes `0.3s` per-player debounce, sums `FishInstance.value` strictly server-side, removes sold fish, increments `coins`, and fires `EconomyStateChanged` + `SellCompleted`.
+## 3. Fish Buyer NPCs & Market Modal (`MarketModal`)
+- **World Anchors:** **Fishmonger** at `SunnyIsland.ReservedPads.SellingNpcPad` (`SellingNpcAnchor`) and **Harbor Fish Buyer** at `LanternHarbor` (`HarborFishBuyerPad`), both with `ProximityPrompt` (`ActionText = "Open Market"`, `HoldDuration = 0`, `MaxActivationDistance = 10`).
+- **Market UI (`Sell` | `Nets` | `Upgrades`):** Sleek dark frosted modal matching `NetHudController`'s pill aesthetic (auto-closes if the player walks `> 16` studs away):
+  - **Sell Tab:** Bag count (`N / bagCapacity`), total bag value, scrollable catch list sorted highest value first, row selection, **`Sell Selected (N • X C)`**, and **`Sell All (Y C)`**.
+  - **Nets & Upgrades Tabs:** Zone-stocked net purchases ([[Net Progression and Shop]]), per-net upgrades & Enchant Slots (`1`–`3`), Showcase Pool upgrades (`[[Upgrades]]`), and Bait & Chum packs (§5).
+- **Server Validation:** Verifies alive player, `<= 16` stud proximity to a Fish Buyer / Market anchor, `0.3s` per-player debounce, server-recomputed `FishInstance.value`, removes sold fish, increments `coins`, updates Daily/Weekly sell counters, and fires `EconomyStateChanged` + `SellCompleted`.
 
 ---
 
 ## 4. 3 Showcase Slots (`Slot1`–`Slot3` on West Promenade)
 - **World Wiring:** Bound to `Workspace.SunnyIsland.ReservedPads.ShowcaseSlots.Slot1`–`Slot3` (`SlotIndex = 1 | 2 | 3`).
-- **Personal-View Cozy Design (MVP):** Each player owns their own 3 showcase slots server-side. The client renders the local player's showcased fish gently floating over each `PoolWater` basin (species silhouette, mutation color/shimmer, and a clean `BillboardGui` showing fish name, mutations, rate in `Coins/min`, and claimable `storedCoins`) so players never compete for starter pads.
+- **Personal-View Cozy Design:** Each player owns their own 3 showcase slots server-side. The client renders the local player's showcased fish gently floating over each `PoolWater` basin (species silhouette, mutation color/shimmer, and a clean `BillboardGui` showing fish name, mutations, rate in `Coins/min`, and claimable `storedCoins`) so players never compete for starter pads.
 - **Slot Interaction (`ProximityPrompt` per slot, `MaxActivationDistance = 9`):**
   - **Empty Slot:** Opens a compact Fish Picker modal to place any fish from the active bag (`SetShowcaseSlot`).
-  - **Occupied Slot:** Opens a minimal Slot Action bar with **`Claim +Xg`** (enabled when `storedCoins > 0`), **`Swap Fish`**, and **`Remove`**.
+  - **Occupied Slot:** Opens a minimal Slot Action bar with **`Claim +X C`** (enabled when `storedCoins > 0`), **`Swap Fish`**, and **`Remove`**.
 
-### Passive Income & Auto-Claim Safety
-- **Passive Rate:** `coinsPerMinute = math.max(10, math.floor(fish.value * 0.10 + 0.5))` (~10% of sell value per minute, accrued every `10s` tick on the server).
-- **Storage Cap:** `maxStoredCoins = math.max(100, fish.value * 4)` per slot.
+### Passive Income, Upgrades & Auto-Claim Safety
+- **Passive Rate & Cap:** Base rate `math.max(10, math.floor(fish.value * 0.10 + 0.5))` per minute (accrued every `10s` tick and offline between sessions), with base cap `math.max(100, fish.value * 4)` per slot.
+- **Showcase Pools Upgrade (`UpgradesConfig`):** `ShowcasePools` Lv. `0 → 5` (`+1` max level per Rebirth) multiplies both yield and storage cap by `+10%` per level ([[Upgrades]]).
 - **Auto-Claim on Swap/Remove:** Swapping or removing a showcased fish automatically claims any uncollected `storedCoins` into the player's `coins` balance so earned passive income is never lost.
 
 ---
@@ -71,15 +67,15 @@ Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab 
 ---
 
 ## 6. Career Record Boards (`RecordBoardService` + `RecordBoardUiController`)
-- **World Anchors (`RecordBoardAnchor`):** Greybox wooden boards on `SunnyIsland.ReservedPads.RecordBoardPad` and `LanternHarbor.ReservedPads.RecordBoardPad` displaying live `SurfaceGui` server highlights and a `RecordBoardPrompt` (`ActionText = "View Records"`, `MaxActivationDistance = 12`, auto-close `> 16` studs).
-- **Zero DataStore Schema Churn:** `RecordBoardService` aggregates live session highlights strictly in memory from connected players' existing `PlayerProfile_v1.records`, `fishBook`, and `license` via `PlayerInventoryService.GetCareerBoardSummary` (throttled `>= 2.0s`).
+- **World Anchors (`RecordBoardAnchor`):** Greybox wooden boards on `SunnyIsland.ReservedPads.RecordBoardPad` (`(-11.0, 3.5, -4.0)` facing `+Z`) and `LanternHarbor.ReservedPads.RecordBoardPad` (`(12.0, 4.0, -511.5)` facing `+Z`) displaying live `SurfaceGui` server highlights and a `RecordBoardPrompt` (`ActionText = "View Records"`, `MaxActivationDistance = 12`, auto-close `> 16` studs).
+- **Zero DataStore Schema Churn:** `RecordBoardService` aggregates live session highlights strictly in memory from connected players' existing `PlayerProfile_v1.records`, `fishBook`, and `license` via `PlayerInventoryService.GetCareerBoardSummary` (broadcasts throttled `>= 2.0s`).
 - **Modal Tabs:**
   - **`My Records`:** Displays License rank & Rebirths, dynamic Fish Book % (`discovered / #FishConfig.Order`), total hauls, total catches, perfect Challenges, heaviest catch, and best value catch.
-  - **`Server Board`:** Displays the **4 Server Crowns** (Heaviest Catch, Best Value Catch, Most Perfect Challenges, Top Fish Book Collector — deterministic lowest-`UserId` tie-breaker) plus Top-5 live server standings.
+  - **`Server Board`:** Displays the **4 Server Crowns** (`Heaviest`, `Best Catch`, `Most Perfects`, `Fish Book` — deterministic lowest-`UserId` tie-breaker) plus Top-5 live server standings.
 
 ---
 
 ## 7. Photo Mode (`PhotoModeController`)
-- **Toggle:** Bottom-right **`Photo [P]`** pill (placed cleanly left of `ShopPill`) or keyboard **`P`**.
-- **Safe Hide & Restore:** Snapshots every other `PlayerGui` `ScreenGui.Enabled` state (plus `ChildAdded` while active), standard `CoreGui` visibility (`PlayerList`, `Backpack`, `Chat`, `EmotesMenu`), and `Camera.FieldOfView`, sets `PhotoModeActive = true` on `LocalPlayer` (suppressing `NetInputController` casts and hiding `NetAimPreview`), and restores everything cleanly on **`P`**, **`Esc`**, **Exit**, or `CharacterRemoving`.
+- **Toggle:** Bottom-right **`Photo [P]`** pill (`PhotoModeHUD`, `DisplayOrder = 40`, placed cleanly left of `ShopPill`) or keyboard **`P`**.
+- **Safe Hide & Restore:** Snapshots every other `PlayerGui` `ScreenGui.Enabled` state (plus `ChildAdded` while active), standard `CoreGui` visibility (`PlayerList`, `Backpack`, `Chat`, `EmotesMenu`), and `Camera.FieldOfView`, sets `PhotoModeActive = true` on `LocalPlayer` (suppressing `NetInputController` casts and hiding `NetAimPreview`), and restores everything cleanly on **`P`**, **`Esc`**, **`Exit`**, or `CharacterRemoving`.
 - **Framing Strip:** Bottom bar provides `FOV -` / `Reset` / `FOV +` (`50°–85°`), **`Hide Bar [H]`** for 100% UI-free captures, and **`Exit [P]`**.

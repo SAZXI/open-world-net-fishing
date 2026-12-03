@@ -1,35 +1,37 @@
 ---
 title: Fish Spawner System
-status: draft
+status: active
 area: systems
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Fish Spawner System
 
 ## 1. Overview & Launch Scope
-Wild fish appear as animated underwater shadows that players locate and net from docks, shorelines, or boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish_Roster]], [[Rarity_Tiers]], and [[RemoteEvent Contracts]].
+Wild fish appear as animated underwater shadows that players locate and net from docks, shorelines, or boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Tides, Day-Night, and Weather]], [[World Events]], and [[RemoteEvent Contracts]].
 
 - **Server-Authoritative Spawner:** `FishSpawnerService` (`ServerScriptService/NetCasting/FishSpawnerService`) discovers `Water`-tagged zone bounds, spawns calm waypoint-roaming shadows, manages timed **Dynamic Fishing Hotspots** and **Roaming Trophy Shadows**, and rolls catches server-side using shared read-only `FishConfig`.
 - **Roster:** **65 launch species** across **7 active rarity tiers** (`Common` → `SuperRare`) and **6 water zones** (`SunnyIsland`, `LanternHarbor`, `Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), paired with the full **10-mutation pool** (up to 2 distinct mutations per catch).
 
 ---
 
-## 2. Species Pool, Weight, Value & Mutation Rules
-- **Canonical Species & Pricing:** See [[Fish_Roster]] for all 65 species (`Minnow`–`Coelacanth`) and [[Rarity_Tiers]] for base tier pricing (`Common = 100` → `SuperRare = 24,000`).
-- **Sync Note:** `FishConfig` is synced to the 20-species launch starter roster (`Minnow`–`LanternFish`) with 2.5x tier pricing (`Common = 100` mean, `Uncommon = 250` mean) and `LegacyIdMigrations` for retired prototype fish IDs.
-- **Weight Roll:** Rolled inside `[MinWeight, MaxWeight]` with a mild lower-mid bias (`t^1.35`) so heavier trophy weights feel rewarding without inflating early economy.
+## 2. Species Pool, Weight, Value, Mutations & Fair-Odds Pity
+- **Canonical Species & Pricing:** See [[Fish_Roster]] for all **65 active species** (`Minnow`–`Coelacanth`) and [[Rarity_Tiers]] for base tier pricing (`Common = 100` mean → `SuperRare = 24,000` mean; `FishConfig.LegacyIdMigrations` preserves backward compatibility with retired prototype IDs).
+- **Weight Roll:** Rolled inside `[MinWeight, MaxWeight]` with a mild lower-mid bias (`t^1.35`) so heavier weights feel rewarding without inflating early economy (Roaming Trophy Shadows roll in the top `35%`, `t = 0.65 + 0.35 * rand`).
 - **Estimated Value Formula:**
   - `weightMult = 0.85 + 0.60 * ((weight - MinWeight) / (MaxWeight - MinWeight))` (`0.85x` at min weight up to `1.45x` at max weight).
   - `estimatedValue = math.floor(BaseValue * weightMult * totalMutationMult + 0.5)`.
-- **MVP Mutations (3):** `Gold` (`2.5x`), `Bubble` (`1.75x`), and `Moss` (`1.5x`). Up to 2 distinct mutations may roll on a single catch, scaled by `net.Luck`.
+- **10 Active Mutations (`FishConfig.Mutations`):** `Gold` (`2.5x`, W=`22`), `Bubble` (`1.75x`, W=`34`), `Moss` (`1.5x`, W=`40`), `Frost` (`2.0x`, W=`26`), `Lantern` (`2.25x`, W=`24`), `Coral` (`2.0x`, W=`26`), `Storm` (`3.0x`, W=`16`), `Star` (`3.5x`, W=`12`), `Shadow` (`4.0x`, W=`10`), and `Rainbow` (`10.0x`, W=`2`). Up to **2 distinct mutations** may roll on a single catch (multiplicative multipliers), boosted contextually by zone, time phase (`Dusk`/`Night`), weather (`LightRain`/`Misty`/`Squall`), tides, `GlowtideSurge`, bait, net perks, enchants, and `Perfect` Challenge rolls.
+- **Fair-Odds Pity (`PlayerProfile_v1.pity` — server-only):**
+  - **Rarity Dry-Streak Pity:** When `targetRank > 1`, `rarityDryStreak > 12` (`PITY_RARITY_SOFT_START`) adds `+0.06` luck/dry catch (capped `+1.20`) and `+8%` target-rank weight/dry catch; at `>= 35` (`PITY_RARITY_HARD_FLOOR`) the next catch guarantees the zone's highest catchable rarity (`<= targetRank`).
+  - **Mutation Dry-Streak Pity:** `mutationDryStreak > 8` (`PITY_MUTATION_SOFT_START`) adds `+3.5%` mutation chance/dry catch (capped `95%`); at `>= 20` (`PITY_MUTATION_HARD_FLOOR`) the next catch guarantees at least one mutation.
 
 ---
 
 ## 3. Spawning, Smooth Water Roaming, & Despawning
 
 ### Zone Discovery
-- Any `Water`-tagged surface (including `DevTestWater`'s `TestWaterPool` in Studio testing and future `Sunny Island` / `Lantern Harbor` water zones) defines a spawn zone via optional attributes:
+- Every `Water`-tagged surface across **Sunny Island**, **Lantern Harbor**, and all **4 outer zones** (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) registers a spawn zone via attributes:
   - `ZoneId` (defaults to `"SunnyIsland"`)
   - `MaxShadows` (defaults to `8`)
   - `RespawnDelay` (defaults to `5` seconds)
@@ -39,14 +41,14 @@ Wild fish appear as animated underwater shadows that players locate and net from
 - **Client Interpolation:** Clients interpolate each shadow's position at 60fps just below the water surface (`waterY - 0.35`), adding subtle S-curve swim sway, heading rotation, size-class silhouette (`S` / `M` / `L`), a faint Uncommon shimmer hint, and smooth `1.5s` transparency fades (`1 -> 0.45` on spawn, `0.45 -> 1` on despawn).
 
 ### Lifecycle
-1. **Spawning:** The spawner loop ticks every `0.25s`, enforcing a staggered `1.5s–3.0s` delay between individual spawns per zone so fish enter gradually rather than in a batch. When `activeCount < MaxShadows`, it probes candidate points within the zone's water bounds (verifying a downward water hit and `>= 4` stud clearance from docks/shoreline), rolls a rarity (`Common` vs `Uncommon` from the zone's species weights), assigns `stock` (`3–5` for Common, `2–4` for Uncommon) and natural lifetime (`55s–95s`), pauses briefly while fading in, and broadcasts `ShadowSpawned`.
+1. **Spawning:** The spawner loop ticks every `0.25s`, enforcing a staggered `1.5s–3.0s` delay between individual spawns per zone so fish enter gradually rather than in a batch. When `activeCount < MaxShadows`, it probes candidate points within the zone's water bounds (verifying a downward water hit and `>= 4` stud clearance from docks/shoreline/anchors), rolls an active rarity from the zone's species weights (`Common`/`Uncommon` in starter coves up to `SuperRare` in `SunkenReach`), assigns `stock` and natural lifetime (`55s–95s`), pauses briefly while fading in, and broadcasts `ShadowSpawned`.
 2. **Roaming:** Shadows glide calmly at `0.9–1.7 studs/s` along `6–13` stud in-water waypoints, pausing gently (`2.0s–4.5s` drift) between segments before the server picks the next valid water waypoint and broadcasts `ShadowUpdated`.
 3. **Despawning:** A shadow despawns when `stock <= 0` (`Depleted`) or when its natural lifetime expires (`Expired`, deferred while a player's net is actively soaking on it). The server broadcasts `ShadowDespawned` (clients fade out over `1.5s`) and respects the staggered `1.5s–3.0s` spawn pacing before replacing it.
 
 ---
 
-## 4. Net Casting Integration (Replacing Mock Data)
-- **Shared `FishConfig` + Server-Only RNG:** `ReplicatedStorage/Shared/FishConfig` holds the read-only species and mutation tables. Server-only rolling replaces `MockFishPool.luau`, and `DevTestWater.luau` stops creating hardcoded shadows (providing only fallback test water/dock when no map water exists).
+## 4. Net Casting Integration
+- **Shared `FishConfig` + Server-Only RNG:** `ReplicatedStorage/Shared/FishConfig` holds the authoritative 65-species, 10-mutation, Hotspot, and Trophy tables rolled exclusively server-side (`DevTestWater.luau` activates only as a fallback test dock when no world `Water` geometry exists).
 - **Aim Soft-Snap & Auto-Cast Selection:**
   - On `RequestCast`, `NetCastingService` queries `FishSpawnerService` using live server-evaluated shadow positions (`workspace:GetServerTimeNow()`) for aim soft-snap (`AIM_SHADOW_SNAP_RADIUS = 6`) or Easy Auto-Cast priority targeting.
 - **Radius Detection During Soaking:**

@@ -1,8 +1,8 @@
 ---
 title: Island NPC Quests
-status: draft
+status: active
 area: systems
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Island NPC Quests
@@ -21,7 +21,7 @@ Players can hold **up to 1 active quest per NPC concurrently** (2 active quests 
 Both NPCs also greet the player by their current [[Fishing License]] rank (`Deckhand` through `Open-Sea Hand`, 10 rank tiers) via `NpcQuestsConfig.GetNpcRankGreeting`.
 
 ### NPC 1 — `OldManBarnaby` ("Barnaby", Sunny Island Angler)
-- **Location:** `Workspace.SunnyIsland.QuestNpcs.OldManBarnaby` on `SandyBeach` beside the `MainDock` approach (`~(-10, 2.0, -22)`).
+- **Location:** `Workspace.SunnyIsland.QuestNpcs.OldManBarnaby` on `GrassCrown` beside the `MainDock` approach (`(-10.2, 5.0, -21.9)`).
 
 | Order | Quest ID | Title | Requirement | Rewards |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Both NPCs also greet the player by their current [[Fishing License]] rank (`Deck
 | 7 | `Sunny_SunkenSuperRare1` | What the Trench Keeps | Bring **1 Super Rare Sunken Reach Fish** (`ZoneId = "SunkenReach"`, `Rarity = "SuperRare"`) | **+220,000 Coins**, **+700 License XP** |
 
 ### NPC 2 — `HarborKeeperMira` ("Mira", Lantern Harbor Keeper)
-- **Location:** `Workspace.LanternHarbor.QuestNpcs.HarborKeeperMira` on `HarborStoneQuay` near the head of `HarborPier` (`~(-12, 4.0, -512)`).
+- **Location:** `Workspace.LanternHarbor.QuestNpcs.HarborKeeperMira` on `HarborStoneQuay` near the head of `HarborPier` (`(-11.8, 6.9, -511.9)`).
 
 | Order | Quest ID | Title | Requirement | Rewards |
 |---|---|---|---|---|

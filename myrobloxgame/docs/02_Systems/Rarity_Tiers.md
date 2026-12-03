@@ -2,27 +2,27 @@
 title: Rarity Tiers
 status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Rarity Tiers
 
-37 tiers are planned. **Only the first 7 are active at launch** (**65 active species**). The rest are reserved for updates, so each new tier arrives with new zones, nets, and fish.
+37 tiers are planned across the full seasonal roadmap. **7 tiers (`65` species) are active at launch**, while tiers 13–37 remain reserved for updates so each new tier arrives alongside new zones, nets, and species. See [[Fish_Roster]], [[Net Progression and Shop]], [[Fish Spawner System]], and [[Economy and Showcase System]].
 
-Numbering follows the design list. Slots 3 to 7 are intentionally empty.
+Numbering follows the full 37-tier design list (slots 3–7 intentionally unused between `Uncommon` and `Unusual`).
 
-## Active at Launch
-| # | Tier | Base price (rebalanced 10x) | Net | Launch Species |
+## Active at Launch (`FishConfig`)
+| Design # | Canonical Tier ID | Mean Base Value (C) | Net Ladder Cap | Launch Species |
 |---|---|---|---|---|
-| 1 | Common (C) | 100 | Twine | 10 |
-| 2 | Uncommon (UC) | 250 | Rope | 10 |
-| 8 | Unusual / Peculiar | 600 | Reed | 9 |
-| 9 | Fine / Superior | 1,500 | Bamboo | 9 |
-| 10 | Rare (R) | 4,000 | Iron | 9 |
-| 11 | Double Rare (RR) | 10,000 | Steel | 9 |
-| 12 | Super Rare (SR) | 24,000 | Silver | 9 |
+| 1 | `Common` *(C)* | `100` | Twine (`Rank 1`) | `10` |
+| 2 | `Uncommon` *(UC)* | `250` | Rope (`Rank 2`) | `10` |
+| 8 | `Unusual` | `600` | Reed (`Rank 3`) | `9` |
+| 9 | `Fine` | `1,500` | Bamboo (`Rank 4`) | `9` |
+| 10 | `Rare` *(R)* | `4,000` | Iron (`Rank 5`) | `9` |
+| 11 | `DoubleRare` *(RR)* | `10,000` | Steel (`Rank 6`) | `9` |
+| 12 | `SuperRare` *(SR)* | `24,000` | Silver (`Rank 7`) | `9` |
 
-Value scales about **2.5x per tier** (tuned for 7 active tiers; revisit when more tiers open).
+Value scales roughly **2.5x per active tier** (`Common` mean `100 C` up to `SuperRare` mean `24,000 C`).
 
 ## Reserved for Updates
 | #   | Tier                            |
@@ -54,8 +54,8 @@ Value scales about **2.5x per tier** (tuned for 7 active tiers; revisit when mor
 | 37  | Glitch / Paradox / Unobtainable |
 
 ## Rules
-- Each net has a **rarity cap**: the highest tier it can catch. Higher nets shift odds toward rare fish but still catch lower ones.
-- Early zones (Sunny Cove, Lantern Harbor) only produce Common and Uncommon.
-- New tiers should come with new zones, nets, and fish, so they feel like updates, not stacked numbers.
-- Later nets (Coral, Pearl, Starweave, Ancient) are slotted to later tiers.
-- Fair drops: pity timer, visible odds, no paid random boxes.
+- Each main-ladder net has a **`RarityCapRank` (`1`–`7`)**: the highest tier it can catch (`Special` side nets inherit the player's highest owned main-ladder rank). Higher nets shift weight odds upward while still catching lower tiers.
+- Early starter coves (`SunnyIsland`, `LanternHarbor`) produce `Common` and `Uncommon` species only.
+- New tiers ship together with new realms, nets, and species (`Seasons 2–6` in [[Story_Bible]]).
+- Reserved future net tiers (`Coral`, `Pearl`, `Starweave`, `Ancient`) map onto later rarity bands.
+- **Fair Drops & No Paid RNG:** Server-tracked Fair-Odds Pity (`PlayerProfile_v1.pity` in [[Fish Spawner System]]) protects dry streaks, and neither rarity tiers nor Paid Random Items are sold for Robux ([[Monetization]]).

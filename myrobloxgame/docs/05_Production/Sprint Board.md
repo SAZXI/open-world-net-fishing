@@ -12,16 +12,16 @@ kanban-plugin: board
 - [ ] [Parked · Story Pending · D4] Nori's Corner Home Dock Keepsakes & Greybox Helper Pets ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Skipped for Now · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
 - [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Sunny Island]], [[Lantern Harbor]])
-- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Things to know]])
+- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Monetization]])
 
 
 ## Post-Launch (Update 1+)
 
-- [ ] Update 1: Willowbend (River), Driftshore (Coast), Coral Gardens (Reef) & Kelpwood (Kelp) zones + Unusual/Fine/Rare fish & Bamboo/Iron nets + Boats #3–#8 ([[Lore_and_Concept]], [[Fish_Roster]], [[Upgrades]], [[Roadmap]])
-- [ ] Update 1: Home dock decorating, fishing journal, record board, photo mode, pet companions, bait/chum & Comfort Passes ([[Roadmap]], [[Monetization]])
-- [ ] Update 2: Co-op shared nets, crew roles, server events, roaming fish, message in a bottle & fish moods ([[Roadmap]])
-- [ ] Update 3+: Bluewide, Moonwake Bay, Icebreak Strait, Stormwake Sea, Pearl Deep & Sunken Reach zones + Double/Super Rare fish, Steel/Silver nets & Boats #9–#12 incl. Galleon ([[Story_Bible]], [[Fish_Roster]], [[Rarity_Tiers]], [[Upgrades]])
-- [ ] Update 3+: leaderboards, special nets, remaining 7 mutations, The Keeper co-op boss & Season Pass ([[Concept_Summary]], [[Story_Bible]], [[Roadmap]], [[Monetization]])
+- [ ] Update 1: Sculpted sub-zone islands (Willowbend, Coral Gardens, Kelpwood), 16-player home dock/land base plots, Fish Size classes (`Small`..`Colossal`), & dock decorating ([[Lore_and_Concept]], [[Story_Bible]], [[Upgrades]], [[Roadmap]])
+- [ ] Update 1: Helper pet companions, Net Crafting, deterministic Comfort Passes & rotating cosmetic shop ([[Roadmap]], [[Monetization]])
+- [ ] Update 2: Expanded co-op roles, message in a bottle, fish moods, & remaining Boats #4 / #7–#8 (`Canoe`, `Speedboat`, `Catamaran`) ([[Boats and Travel]], [[Roadmap]])
+- [ ] Update 3+: Season 2–6 realms & tiers #13–#37 (`UltraRare`–`Glitch`), Boats #9–#11 (`Storm Cutter`, `Ice Breaker`, `Deep Diver`), `GhostNet`, remaining mutations, & The Keeper co-op boss ([[Story_Bible]], [[Fish_Roster]], [[Rarity_Tiers]], [[Upgrades]])
+- [ ] Update 3+: Season Pass (6–8 week track), seasonal events & trading policy review ([[Concept_Summary]], [[Roadmap]], [[Monetization]])
 
 
 ## In Progress
@@ -55,13 +55,13 @@ kanban-plugin: board
 - [x] Core Mid-Game Progression: Bamboo & Iron Nets, Sailboat & Fishing Skiff, and Unusual/Fine/Rare Fish Zones ([[Net Progression and Shop]], [[Boats and Travel]], [[Upgrades]], [[Fish_Roster]])
 - [x] Challenge mode (aim & timing bar) ([[Net Casting System]], [[RemoteEvent Contracts]], [[Concept_Summary]])
 - [x] Core Loop & Edge-Case Stress Test (Net Casting, Boat Fishing & Persistence Integrity) ([[Net Casting System]], [[Boats and Travel]], [[DataStore Persistence]])
-- [x] Decide & implement per-boat / per-net upgrade UI placement (kept shared Upgrades tabs) ([[Things to change]], [[Upgrades]])
+- [x] Decide & implement per-boat / per-net upgrade UI placement (kept shared Upgrades tabs) ([[Upgrades]])
 - [x] Add Fish Book species flavor descriptions & License-rank NPC greetings ([[Lore_and_Concept]], [[Fish Book]], [[Fishing License]])
 - [x] Add Fish Book milestone Lantern relighting VFX & flavor text ([[Lore_and_Concept]], [[Fish Book]])
 - [x] Add Lantern Tides Lore & Concept doc and sync Concept Summary ([[Lore_and_Concept]], [[Concept_Summary]])
 - [x] Refactor upgrades to per-net, per-boat & showcase pool tiers per Upgrades.md ([[Upgrades]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
-- [x] Add upgradeable Fishing Stats & Boat Upgrades ([[Stat and Boat Upgrades]], [[Things to change]], [[Boats and Travel]], [[Net Progression and Shop]])
-- [x] Rebalance economy (10x scale, slower early income & longer progression) + slower License XP curve ([[Things to change]], [[Rarity_Tiers]], [[Fishing License]])
+- [x] Add upgradeable Fishing Stats & Boat Upgrades ([[Upgrades]], [[Boats and Travel]], [[Net Progression and Shop]])
+- [x] Rebalance economy (10x scale, slower early income & longer progression) + slower License XP curve ([[Rarity_Tiers]], [[Fishing License]], [[Economy and Showcase System]])
 - [x] Build Cosmetic Shop & fair Robux store framework ([[Cosmetic Shop]], [[Monetization]], [[Roadmap]])
 - [x] Build Island NPC quests (e.g. "bring me 3 Perch") ([[Island NPC Quests]], [[Roadmap]])
 - [x] Build Tides, Day/Night cycle & simple weather ([[Tides, Day-Night, and Weather]], [[Roadmap]])

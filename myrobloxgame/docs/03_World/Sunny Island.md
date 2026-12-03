@@ -2,7 +2,7 @@
 title: Sunny Island
 status: active
 area: world
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Sunny Island
@@ -53,7 +53,7 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 | `TerrainBlockout.GrassCrown` | `Part` (Cylinder) | `(0, 2.25, 28)` | `2.5 × 74 × 74` (`Orientation = (0, 0, 90)`) | Island crown (`top Y = 3.5`) | Walkable upland geometry |
 | `SpawnLocation` | `SpawnLocation` | `(0, 3.6, 18)` | `10 × 0.5 × 10` | Facing `-Z` toward `MainDock` & cove | Player spawn |
 | `MainDock` | `Model` | Pier `(0, 2.5, -41)` + T-tip `(0, 2.5, -64)` | Pier `12 × 1 × 34` + Tip `24 × 1 × 12` | Deck top `Y = 3.0`, pilings, bollards, starter lantern post | Approach ramp from `SandyBeach` |
-| `QuestNpcs.OldManBarnaby` | `Model` | `(-10, 5.1, -22)` | NPC blockout rig | **Barnaby** (Sunny Island angler & quest giver) | Tag: `"QuestNpc"`, `QuestNpcId = "OldManBarnaby"` |
+| `QuestNpcs.OldManBarnaby` | `Model` | `(-10.2, 5.0, -21.9)` | NPC blockout rig | **Barnaby** (Sunny Island angler & quest giver) | Tag: `"QuestNpc"`, `QuestNpcId = "OldManBarnaby"` |
 
 ---
 
@@ -64,18 +64,19 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 | `SellingNpcPad` | `(18, 2.2, -12)` | Contains `SellingNpcAnchor` `(18, 2.6, -13.5)`, `FishmongerNPC` (**Fishmonger**, `(18, 5.6, -13.8)`), `MarketCounter`, `NetRackProp` | Selling catches, Net Shop, Per-Net Upgrades, Enchant Slots, Showcase Pools, & Bait/Chum |
 | `ShowcaseSlots` (`Slot1`–`Slot3`) | `(-16, 3.2, -14)`, `(-26, 3.2, -14)`, `(-36, 3.2, -14)` | `PoolWater` (`6.4 × 0.2 × 6.4`) + `PoolFrame` (`PrimaryPart`), `ShowcaseSlotPrompt` (`SlotIndex = 1\|2\|3`) | 3 passive-income showcase pool basins |
 | `BoatDockPad` | `(36, 1.8, -34)` | Tag: `"BoatDock"`, `DockId = "SunnyIsland"`, `BoatPier` (`10 × 0.8 × 24`), `BoatDockSign`, `BoatSpawnMarker` at `(46, 0.2, -40)` facing `-Z` | Marina dock supporting all 6 active boats & Fast-Travel between docks |
+| `RecordBoardPad` | `(-11.0, 3.5, -4.0)` | Anchored on `GrassCrown` (`BoardBacking` at `(-11.0, 6.5, -4.0)`, facing `+Z`), `RecordBoardAnchor`, `SurfaceGui`, `RecordBoardPrompt` | Live Server Crowns, Top-5 standings, and personal Career Records inspect board |
 
 ---
 
 ## 4b. Connected Outer Waters (`Workspace.OuterWaters`)
-Four minimal `CanCollide = false`, `CanQuery = true` water volumes north of [[Lantern Harbor]] feed mid/endgame fish spawns:
+Four `CanCollide = false`, `CanQuery = true` water volumes north of [[Lantern Harbor]] feed mid/endgame fish spawns, each paired with an anchored Floating Supply Raft (`NetShopAnchor`, `MaxBuyDistance = 36`, `NetShopPrompt` `MaxActivationDistance = 30`):
 
-| Water Part | Position | Size (studs) | Tags & Attributes |
+| Water Part | Position | Size (studs) | Tags, Attributes & Paired Supply Raft |
 |---|---|---|---|
-| `DriftshoreWater` | `(0, -1, -680)` | `180 × 2 × 130` | Tag: `"Water"`, `ZoneId = "Driftshore"`, `MaxShadows = 10` |
-| `BluewideWater` | `(0, -1, -830)` | `200 × 2 × 130` | Tag: `"Water"`, `ZoneId = "Bluewide"`, `MaxShadows = 10` |
-| `DeepReefWater` | `(0, -1, -990)` | `220 × 2 × 140` | Tag: `"Water"`, `ZoneId = "DeepReef"`, `MaxShadows = 9` |
-| `SunkenReachWater` | `(0, -1, -1160)` | `240 × 2 × 150` | Tag: `"Water"`, `ZoneId = "SunkenReach"`, `MaxShadows = 8` |
+| `DriftshoreWater` | `(0, -1, -680)` | `180 × 2 × 130` | Tag: `"Water"`, `ZoneId = "Driftshore"`, `MaxShadows = 10` • Raft: `DriftshoreSupplyRaft` (`Iron`, `BubbleNet`, `MagnetNet`) |
+| `BluewideWater` | `(0, -1, -830)` | `200 × 2 × 130` | Tag: `"Water"`, `ZoneId = "Bluewide"`, `MaxShadows = 10` • Raft: `BluewideSupplyRaft` (`Steel`, `StormNet`) |
+| `DeepReefWater` | `(0, -1, -990)` | `220 × 2 × 140` | Tag: `"Water"`, `ZoneId = "DeepReef"`, `MaxShadows = 9` • Raft: `DeepReefSupplyRaft` (`NightNet`, `ChainNet`) |
+| `SunkenReachWater` | `(0, -1, -1160)` | `240 × 2 × 150` | Tag: `"Water"`, `ZoneId = "SunkenReach"`, `MaxShadows = 8` • Raft: `SunkenReachSupplyRaft` (`Silver`, `GoldenNet`) |
 
 ---
 

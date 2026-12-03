@@ -1,16 +1,16 @@
 ---
 title: DataStore Persistence
-status: draft
+status: active
 area: tech
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # DataStore Persistence
 
 ## 1. Overview & Design Goals
-`DataStorePersistenceService` (`ServerScriptService/Economy/DataStorePersistenceService`) hydrates and persists `PlayerInventoryService` player profiles across sessions using `DataStoreService`. See [[Concept_Summary]], [[Economy and Showcase System]], [[Net Progression and Shop]], and [[RemoteEvent Contracts]].
+`DataStorePersistenceService` (`ServerScriptService/Economy/DataStorePersistenceService`) hydrates and persists `PlayerInventoryService` profiles across sessions using `DataStoreService`, with an explicit `IsProfileLoaded(player)` gate guarding mutations and net casts until hydration finishes. See [[Concept_Summary]], [[Economy and Showcase System]], [[Net Progression and Shop]], and [[RemoteEvent Contracts]].
 
-- **Zero New Remotes:** Hydration updates `PlayerInventoryService` and pushes state to the client through the existing `EconomyStateChanged` remote and `EquippedNet` player attribute.
+- **Zero Extra Persistence Remotes:** Hydration updates `PlayerInventoryService` and pushes state cleanly through `EconomyStateChanged`, `StoryStateChanged`, `RecordBoardUpdated`, and player attributes.
 - **Anti-Data-Loss First:** Never overwrites cloud data if initial load failed, guards concurrent writes per player, and flushes cleanly on leave and server shutdown.
 
 ---
@@ -23,7 +23,7 @@ updated: 2026-12-02
 |---|---|---|---|
 | `schemaVersion` | `number` | `1` | Version integer for forward migration helpers on load. |
 | `coins` | `number` | `0` | Non-negative integer Coins balance (mirrored to `leaderstats.Coins`). |
-| `fishBag` | `SavedFishEntry[]` | `{}` | Active bag fish (max `100`); each entry stores `uid`, `fishId`, `rarity`, `weight`, `mutations`, `value`. |
+| `fishBag` | `SavedFishEntry[]` | `{}` | Active bag fish (live cap `100` + `+2` per `highestLicenseLevel > 1` + `CargoHold * 15`; load preserves up to `math.max(bagCapacity, 300)`); each stores `uid`, `fishId`, `rarity`, `weight`, `mutations`, `value`. |
 | `showcaseSlots` | `SavedShowcaseSlot[]` | 3 empty slots | Slots `1..3`; each stores `slotIndex`, optional `fish`, `storedCoins`, and `lastSavedAt` (`os.time()`). |
 | `ownedNets` | `string[]` | `{ "Twine" }` | Unlocked net IDs (`"Twine"`, `"Rope"`, `"Reed"`, ...); see [[Net Progression and Shop]]. |
 | `equippedNetId` | `string` | `"Twine"` | Currently equipped net ID. |
@@ -51,7 +51,7 @@ updated: 2026-12-02
 ### Load Reconciliation & Offline Showcase Accrual
 - Backfills missing fields from defaults and runs versioned migrations when `schemaVersion < CURRENT_SCHEMA_VERSION`.
 - Future Update 1+ systems (such as home dock decor from [[Roadmap]]) will extend `PlayerProfile` via `schemaVersion` migration.
-- Validates every `fishId` against `FishConfig` (transparently migrating retired prototype fish IDs to canonical IDs via `FishConfig.LegacyIdMigrations` and marking `dirty = true` to persist migrated IDs), validates fish mutations against the full 10-mutation pool in `FishConfig.Mutations`, and validates every `netId` against `NetConfig` (including active ladder nets `Twine`–`Silver` and Special Side Nets `LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `GoldenNet`; always ensures `"Twine"` is owned and falls back to `"Twine"` if `equippedNetId` is invalid or unowned).
+- Validates every `fishId` against `FishConfig` (transparently migrating retired prototype fish IDs to canonical IDs via `FishConfig.LegacyIdMigrations` and marking `dirty = true` to persist migrated IDs), validates fish mutations against the full 10-mutation pool in `FishConfig.Mutations`, and validates every `netId` against `NetConfig` (including all `7` active ladder nets `Twine`–`Silver` and all `8` Special Side Nets `LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`; always ensures `"Twine"` is owned and falls back to `"Twine"` if `equippedNetId` is invalid or unowned).
 - Reconciles `fishBook` safely for legacy profiles: initializes empty `entries` and `claimedMilestones` when absent, resolves and merges retired prototype fish IDs via `FishConfig.ResolveId` (`count` summed, `bestWeight` clamped/maxed, valid mutations from the active 10-mutation pool deduplicated, `rewardClaimed` OR'd), validates `claimedMilestones`, and backfills any already-owned `fishBag` or `showcaseSlots` species as discovered (`dirty = true` when migrated/backfilled).
 - Reconciles `license`, `highestLicenseLevel`, and `rebirths` safely for legacy profiles: defaults `license` to `{ level = 1, xp = 0 }` when absent, clamps `level` to `[1, 50]` and `xp` to `[0, xpToNext - 1]` (`0` at `level == 50`), reconciles `rebirths` (`0..20`) **before** per-net/boat/showcase upgrades so Rebirth extra max levels aren't truncated, clamps `highestLicenseLevel` to `[level, 50]`, recomputes peak-level-scaled `bagCapacity`, and mirrors `LicenseLevel`, `HighestLicenseLevel`, and `Rebirths` on the `Player` instance.
 - Reconciles `dailyTasks` safely for legacy profiles and day rollovers: generates 3 fresh tasks for `math.floor(os.time() / 86400)` whenever `dailyTasks` is absent or saved `dayKey` differs from today's UTC key (`dirty = true`), otherwise validates each saved task ID against today's deterministic 3-task set, clamps `progress` to `[0, target]`, and sanitizes `claimed` / `bonusClaimed`.

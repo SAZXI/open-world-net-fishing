@@ -24,9 +24,8 @@ Gives players a clear Coin sink and progression ladder across the **7 active mai
 | `Steel` | Steel Net | Bluewide Raft | `720,000` | Double Rare | `23` | `68` | `20s` | `1.38s` | `0.92s` | `1.90x` |
 | `Silver` | Silver Net | Sunken Reach Raft | `2,200,000` | Super Rare | `30` | `78` | `22s` | `1.25s` | `0.85s` | `2.20x` |
 
-- `ReplicatedStorage/Shared/NetConfig` remains the single source of truth by adding `Price`, `ShopZoneId`, `ShopZoneLabel`, and short tier description fields alongside each net's stats.
-- All 7 launch ladder nets (`Twine` → `Silver`) are active in `NetConfig`; later prestige tiers (`Coral`, `Pearl`, `Starweave`, `Ancient`) live in [[Upgrades]] and [[Rarity_Tiers]].
-- *Sync note:* `Steel` (#6, `DoubleRare` cap, capacity `23`) and `Silver` (#7, `SuperRare` cap, capacity `30`) join `Twine`, `Rope`, `Reed`, `Bamboo`, and `Iron` in `NetConfig.Order`.
+- `ReplicatedStorage/Shared/NetConfig` serves as the single source of truth for net pricing, `ShopZoneId` / `ShopZoneLabel`, stats, and special perks across all **7 main ladder nets** (`Twine` → `Silver`) and **8 active side nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`).
+- Future prestige net tiers (`Coral`, `Pearl`, `Starweave`, `Ancient`, `GhostNet`) are documented in [[Upgrades]] and [[Rarity_Tiers]].
 
 ---
 

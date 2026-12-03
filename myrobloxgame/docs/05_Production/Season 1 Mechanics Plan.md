@@ -12,7 +12,7 @@ updated: 2026-12-03
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
-- **Firm Commitment vs. Stretch:** **M1–M6 + D1 + D2** are locked as the firm 1-month commitment (`StormNet` ships in Week 1 alongside **M3**). **D3–D5** (Co-op Crew, *Nori's Corner*/Pets, Record Board/Photo Mode/`BubbleNet`/`ChainNet`) are **Week 4 stretch items**.
+- **Firm Commitment vs. Stretch:** **M1–M6 + D1 + D2** were scoped as the core Season 1 commitment, alongside stretch items **D3–D5**. In the current pure-mechanics baseline, **Option A**, **M1**, **M3**, **M4-Lite**, **M5**, **D2**, **D3**, **D5**, and **Polish** are complete; **M2**, **M4 Climax Story**, **M6**, **D1**, and **D4** remain parked.
 - **Scope Boundary:** Publishing setup, live monetization/GamePass wiring, and 3D/voice art polish are **paused** for this sprint—focus strictly on server-authoritative gameplay systems, blockout anchors, and clean UI/audio hooks.
 - **Architecture Guardrail:** Keep `PlayerInventoryService.luau` thin (additive `PlayerProfile_v1` fields + minimal accessors only); isolate new mechanics in dedicated modules (`StoryService.luau`, `CompanionService.luau`, `WorldEventService.luau`, `SoundController.luau`).
 - **Asset & Placeholder Guardrail:** Keep `AudioConfig.luau` tolerant of blank/placeholder `SoundId`s, and keep **M2**, **M6**, and **D4** strictly greybox blockout parts.
@@ -22,7 +22,7 @@ updated: 2026-12-03
 
 ## 2. Already Built Baseline (`src/` Audit)
 - **Core Loop & Modes:** Easy (AFK) + Challenge mode (aim/timing bar + resisting fish), 7 active rarity tiers (`Common` → `SuperRare`), all **65 launch species** across 6 zones (`SunnyIsland`, `LanternHarbor`, `Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), and all **10 mutations** (with dual-mutation rolls).
-- **Progression & Economy:** All 7 main nets (`Twine` → `Silver`) + 5 special side nets, 6 boats (`Rowboat` → `LanternGalleon`) with passive perks, set-course auto-sail & fast-travel docks, per-net/per-boat/showcase upgrades, 1–3 Enchant slots + Auto-Sell Weave, Bait/Chum, Fishing License Lv. 1–50 (10 ranks) + Rebirths, Fish Book (*Nori's List*), Daily/Weekly tasks, 14 Story-Bible-aligned Barnaby/Mira quests (with `TurnInDialogue` & `VoiceLineId` hooks), Cosmetic Shop, and `PlayerProfile_v1` persistence.
+- **Progression & Economy:** All 7 main nets (`Twine` → `Silver`) + 8 special side nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), 6 boats (`Rowboat` → `LanternGalleon`) with passive perks, set-course auto-sail & fast-travel docks, per-net/per-boat/showcase upgrades, 1–3 Enchant slots + Auto-Sell Weave, Bait/Chum, Fishing License Lv. 1–50 (10 ranks) + Rebirths, Fish Book (*Nori's List*), Daily/Weekly tasks, 14 Story-Bible-aligned Barnaby/Mira quests (with `TurnInDialogue` & `VoiceLineId` hooks), Cosmetic Shop, Career Record Boards, Photo Mode, and `PlayerProfile_v1` persistence.
 - **World Baseline:** Day/Night (`Dawn`/`Day`/`Dusk`/`Night`), Tides (`Low`/`Mid`/`High`), 4 calm weathers (`Clear`, `Breezy`, `LightRain`, `Misty`), and waypoint-roaming fish shadows.
 
 ---
@@ -76,7 +76,7 @@ updated: 2026-12-03
 - **Reserved Rarity Tiers (#8–#37), Gear & Boats:** `UltraRare` through `Glitch/Paradox/Unobtainable`, Coral/Pearl/Starweave/Ancient nets, Boats #7–#12 (beyond `Rowboat` → `LanternGalleon`), and reserved mutations (`Ember`, `Crystal`, `Pearl`, `Ghost`, `Neon`, `Candy`, `Sand`, `Ink`).
 - **Separate Sculpted Islands for Sub-Zones:** Building 6 brand-new 3D islands (`Willowbend`, `Coral Gardens`, `Kelpwood`, `Moonwake Bay`, `Icebreak Strait`, `Stormwake Sea`, `Pearl Deep`) — keep S1 mapped onto the 6 existing zones + lightweight buoy sub-spots during this mechanics sprint.
 - **Net Crafting & Player Trading:** Recipe/material crafting loops and player-to-player trade systems.
-- **Publishing, Live Monetization & 3D/Voice Art Polish:** Live DataStore API Services publish setup, live Robux GamePass IDs / Paid Random Items compliance cleanup ([[Things to know]]), Season Pass, Blender meshes/animations, and recorded voice clips (keep `VoiceLineId` hooks ready).
+- **Publishing, Live Monetization & 3D/Voice Art Polish:** Live DataStore API Services publish setup, live Robux GamePass IDs / Paid Random Items compliance cleanup ([[Monetization]]), Season Pass, Blender meshes/animations, and recorded voice clips (keep `VoiceLineId` hooks ready).
 
 ---
 

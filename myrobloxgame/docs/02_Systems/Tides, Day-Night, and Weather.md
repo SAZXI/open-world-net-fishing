@@ -1,14 +1,14 @@
 ---
 title: Tides, Day-Night, and Weather
-status: draft
+status: active
 area: systems
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Tides, Day-Night, and Weather
 
-## 1. Overview & Cozy Atmosphere Goals
-A gentle, server-authoritative world rhythm gives **Sunny Island** and **Lantern Harbor** changing light, calm tides, and cozy starter weather with subtle fishing nudges—never sudden hazards or punishment in early zones.
+## 1. Overview & Atmosphere Goals
+A server-authoritative world rhythm drives lighting, calm tides, and weather modifiers across **Sunny Island**, **Lantern Harbor**, and all **4 outer sea zones** (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`)—staying gentle and cozy near shore while delivering dramatic `Squall` storms in deep outer waters and composing cleanly with [[World Events]].
 
 See [[Concept_Summary]], [[Roadmap]], [[Fish Spawner System]], [[World Events]], [[Sunny Island]], [[Lantern Harbor]], and [[RemoteEvent Contracts]].
 

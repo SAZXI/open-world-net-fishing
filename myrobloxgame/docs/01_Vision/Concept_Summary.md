@@ -1,8 +1,8 @@
 ---
 title: Concept Summary
-status: concept
+status: active
 area: vision
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Open-World Net Fishing Game (Title TBD — working title: *Nori's List*)
@@ -32,10 +32,10 @@ Fish appear as **shadows under the water**. Silhouette size and glow hint at rar
 - Danger is always optional until the player chooses to go farther.
 
 ## World
-- **Sunny Island:** the mainland and starting area.
-- **Lantern Harbor:** main hub with shops and market.
-- Working zone names for later islands are in [[Story_Bible]].
-- Early zones catch only **Common and Uncommon** fish.
+- **Sunny Island (`SunnyIsland`):** Main starting island with calm shallows, Selling NPC (`SellingNpcPad`), 3 showcase pools, Marina (`BoatDockPad`), Career Record Board (`RecordBoardPad`), and Barnaby's dock quests.
+- **Lantern Harbor (`LanternHarbor`):** Cozy evening hub with Fast-Travel Dock (`HarborBoatDock`), `HarborFishBuyerPad`, `HarborGearStallPad`, Career Record Board, and Harbor Keeper Mira's quests.
+- **Outer Playable Waters & Supply Rafts (4 zones):** `Driftshore`, `Bluewide`, `DeepReef`, and `SunkenReach`, each with an anchored Supply Raft (`DriftshoreSupplyRaft`, `BluewideSupplyRaft`, `DeepReefSupplyRaft`, `SunkenReachSupplyRaft`) stocking late-ladder and special side nets.
+- **Future Sub-Zones & Seasons 2–6:** Narrative sub-locales and Update 1+ realms live in [[Story_Bible]] and [[Lore_and_Concept]].
 
 ## Fish Rarity (launch: 7 active tiers of 37 planned)
 Active: Common, Uncommon, Unusual, Fine, Rare, Double Rare, Super Rare.
@@ -70,22 +70,22 @@ Coral, Pearl, Starweave, and Ancient nets are reserved for later tiers.
 - Special nets (below) are side nets, not part of the main ladder.
 
 ### Stats and Special Nets
-Stats: size, mesh, reach, strength, durability, sink speed, haul speed, auto-sell, luck.
-Special nets: Night, Storm, Magnet, Lantern, Bubble, Chain, Tide, Ghost, Golden.
-Extras: crafting, enchant slots (1 to 3), cosmetics.
+- **Core & Upgradeable Stats:** Size, Reach, Haul Speed, and Luck (upgraded per net in [[Upgrades]]), plus fixed net traits (Capacity, `MaxSoakTime`, `ChallengeBonus`).
+- **8 Active Special Side Nets:** `LanternNet`, `TideNet`, `BubbleNet`, `NightNet`, `MagnetNet`, `StormNet`, `ChainNet`, and `GoldenNet` (each inherits the highest owned main-ladder `RarityCapRank`). `GhostNet` is reserved for Update 3+.
+- **Extras:** Enchant slots (`1`–`3` unlocked per net + `AutoSellWeave` rare enchant), net cosmetics (`CosmeticsConfig`), and future net crafting.
 
 ## Boats
-12 boats from Rowboat to Galleon, each with Speed, Hull, Cargo, Range, and Net Slots (rated 1 to 10), plus upgrades and one unique perk each.
-Travel: free sailing with set-course AFK, fast travel docks, harbor ferry.
+- **6 Active Drivable Boats (`BoatConfig`):** `Rowboat`, `Dinghy`, `Coastal Sailboat`, `Fishing Skiff`, `Trawler`, and `Galleon` (`LanternGalleon`), each upgradeable per boat (`Engine`, `CargoHold`, `Cabin`) with signature passive perks starting on `Sailboat`+.
+- **12-Boat Full Roadmap (`[[Boats and Travel]]`):** 6 additional boats reserved for Update 1+ (`Canoe`, `Speedboat`, `Catamaran`, `Storm Cutter`, `Ice Breaker`, `Deep Diver`).
+- **Travel:** Free manual sailing, Set-Course Auto-Sail (`Set-Course`), and instant dock-to-dock Fast Travel between `SunnyIsland` and `LanternHarbor` (with Co-op Crew Aura and Shared Net Casting between nearby players/boats).
 
 ## Economy
-- Income: selling fish, showcase pools, helpers (pets and dock NPCs).
-- Value scales about 2.5x per tier (7 active tiers); mutations add 1.5x to 10x.
-- Robux store: sells comfort, cosmetics, and small capped boosts, never gates (see [[Monetization]]).
-- Upgrade costs rise about 1.5x per level.
-- AFK earns about 40% of active play.
-- First hour: first upgrade in about 5 minutes, second zone in 30 to 45 minutes.
-- Fair drops: pity timer and free luck boosts, no progress walls sold for Robux.
+- **Income:** Selling fish (`SellingNpcPad`, `HarborFishBuyerPad`), 3 showcase pools (`ShowcasePools` Lv. 0–5), Daily & Weekly tasks, Island NPC quests, Fish Book milestone rewards, and Rebirths.
+- **Value Scaling:** Base species values scale ~2.5x per tier across all 7 active tiers (`Common` ~100 C mean up to `SuperRare` ~24,000 C mean); mutations multiply value `1.5x` to `10.0x` (up to 2 mutations per catch).
+- **Robux Store:** Comfort, cosmetics, and titles (`[[Cosmetic Shop]]`, `[[Monetization]]`)—never progression gates or Paid Random Items violations.
+- **Upgrade Costs & First Hour:** Per-net/per-boat upgrades scale ~1.5x per level (`[[Upgrades]]`); starter pacing targets first `TwineNet` upgrade within ~5 minutes and `LanternHarbor` within ~30–45 minutes.
+- **AFK vs Active:** Easy AFK mode nets steady progress while active Challenge casts (~1.8–2.5x effective edge), Hotspots, and Roaming Trophy schools pull ahead.
+- **Fair Drops:** Server-tracked Fair-Odds Pity (`PlayerProfile_v1.pity`) guarantees rare/mutated relief on dry streaks with zero Robux luck gates.
 
 ## Cozy Extras
 Floating home dock decoration, showcase aquarium pools, pet companions (seagull, otter) that help haul.
@@ -100,8 +100,11 @@ Floating home dock decoration, showcase aquarium pools, pet companions (seagull,
 ## Social
 Solo and co-op. Trading is out for now.
 
-## First Playable (MVP)
-Sunny Island and Lantern Harbor, easy mode netting, about 8 to 10 Common and Uncommon fish, 3 mutations (Gold, Bubble, Moss), selling and 3 showcase slots, 3 nets, 2 boats (Rowboat, Dinghy), DataStore saving.
+## Launch Build Snapshot
+- **World & Zones:** `SunnyIsland`, `LanternHarbor`, and 4 open-water zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) with 4 anchored Supply Rafts, day/night/tide/weather cycles (`Clear`–`Squall`), and server-wide `GlowtideSurge` world events.
+- **Fish & Spawning:** 65 species across 7 active rarity tiers (`Fish_Roster`), 10 mutations (up to 2 per fish), visible shadows, `FeedingFrenzy` / `ShimmeringSchool` Hotspots, Roaming Trophy schools, and Fair-Odds Pity.
+- **Gear, Boats & Progression:** 7 main nets + 8 special side nets (`NetConfig`), 6 drivable boats (`BoatConfig`), per-net/per-boat upgrades, 1–3 Net Enchant slots (`AutoSellWeave`), Bait/Chum consumables, Cosmetics & Titles, Fishing License Lv. 1–50 & Rebirths, Daily/Weekly tasks, NPC quests, Showcase pools, `Fish Book` (`Nori's List`), Career Record Boards, and Photo Mode.
+- **Co-op & Persistence:** Co-op Crew Aura, Shared Net Casting, optional Season 1 `StoryService` Journal backend, and `PlayerProfile_v1` DataStore persistence.
 
 ## Open Questions
 - Final game title (TBD; working title *Nori's List*) and final update zone names (see [[Story_Bible]])

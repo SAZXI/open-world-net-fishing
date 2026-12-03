@@ -7,7 +7,7 @@ updated: 2026-12-03
 
 # Lore and Concept — Drift Isles (*Nori's List*)
 
-**Working Title:** *Nori's List* (final title TBD; replaces the retired *Lantern Tides* pitch — canonical narrative & cast details live in [[Story_Bible]]).
+**Working Title:** *Nori's List* (final title TBD; replaces the retired *Lantern Tides* pitch — canonical narrative & cast details live in [[Story_Bible]]). Legacy internal code IDs (`LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, `LanternGalleon`) remain preserved in `src/` for DataStore and RemoteEvent compatibility.
 
 See [[Story_Bible]], [[Concept_Summary]], [[Sunny Island]], [[Lantern Harbor]], [[Story System]], [[World Events]], [[Fish Spawner System]], [[Fish Book]], [[Fish_Roster]], [[Net Casting System]], [[Boats and Travel]], [[Fishing License]], [[Island NPC Quests]], and [[Roadmap]].
 
@@ -141,10 +141,11 @@ Fishing License progression (Lv. 1–50) gives NPCs a natural seafarer ladder to
 |---|---|
 | **Nori's List** | `Fish Book` (`FishBookUiController`) with species catalog, catch records, and replayable **Journal** tab |
 | **Season 1 Story (Eps 1–24)** | Optional `StoryService` + `StoryEpisodesConfig` (skippable scenes, persistent Journal replay, never blocks play) |
-| **Knots Tied in Nets** | 7 main nets (`TwineNet` → `SilverNet`) + 6 special side nets (`LanternNet`, `NightNet`, `TideNet`, `MagnetNet`, `StormNet`, `GoldenNet`), upgrades & enchants |
+| **Knots Tied in Nets** | 7 main nets (`Twine` → `Silver`) + 8 special side nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), upgrades & enchants |
 | **Sailing & Crew** | 6 active drivable boats (`Rowboat` → `LanternGalleon`), Set-Course Auto-Sail, Fast-Travel docks, plus Co-op Crew Aura & Shared Net Casting |
 | **Living Ocean** | `FishSpawnerService` visible shadows, Dynamic Hotspots (`FeedingFrenzy`, `ShimmeringSchool`), Roaming Trophy schools, and Fair-Odds Pity |
 | **The Glowtide** | `WorldEventService` (`GlowtideSurge`) server-wide event + `Squall` weather cycles |
+| **Records & Photos** | In-world Career Record Boards (`RecordBoardService`, 4 Server Crowns + Top 5) and client Photo Mode (`PhotoModeController`) |
 
 > [!NOTE] Production Focus
 > While the Season 1 episode engine and Replay Journal are live in code, interactive Nori companion behaviors, dialogue cutscenes, and audio passes are parked until core multiplayer gameplay mechanics finish polishing.

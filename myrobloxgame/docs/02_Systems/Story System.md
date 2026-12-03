@@ -1,21 +1,21 @@
 ---
 title: Story System
-status: draft
+status: active
 area: systems
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # Story System — Season 1 (*Nori's List*, Eps 1–24)
 
-Server-authoritative narrative episode progression, non-blocking dialogue playback, and replay Journal integrated inside [[Fish Book]] (*Nori's List*).
+Server-authoritative narrative episode progression, optional non-blocking dialogue playback, and replay Journal integrated inside [[Fish Book]] (*Nori's List*).
 
-See [[Story_Bible]], [[Season 1 Mechanics Plan]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+See [[Story_Bible]], [[Lore_and_Concept]], [[Season 1 Mechanics Plan]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ---
 
 ## 1. Architecture & Code Modules
-- **`ReplicatedStorage/Shared/StoryEpisodesConfig.luau`** — Read-only (`table.freeze`) config holding Season 1 Chapters 1–7 and Episodes `S1_E01`–`S1_E24`, trigger definitions, unlock hint summaries, spoken dialogue lines (canonical cast names, 18–19 close platonic friendship tone), and `VO_S1_E##_##` string placeholders (audio playback deferred until D1).
-- **`ServerScriptService/Story/StoryService.luau`** — Server-authoritative trigger evaluator, chronological catch-up sweep engine, and remote handler (`RequestStorySync`, `CompleteStoryEpisode`, `ReplayStoryEpisode` → `StoryStateChanged`). Also exposes `NotifyHaulCompleted(...)` and `NotifyWorldEvent(playerOrAll, hookId)` for upcoming **M4 (Glowtide)** and **M6 (Sub-Zones)**.
+- **`ReplicatedStorage/Shared/StoryEpisodesConfig.luau`** — Read-only (`table.freeze`) config holding Season 1 Chapters 1–7 and Episodes `S1_E01`–`S1_E24`, trigger definitions, unlock hint summaries, spoken dialogue lines (canonical cast names, 18–19 close platonic friendship tone), and `VO_S1_E##_##` string placeholders (audio playback deferred).
+- **`ServerScriptService/Story/StoryService.luau`** — Server-authoritative trigger evaluator, chronological catch-up sweep engine, and remote handler (`RequestStorySync`, `CompleteStoryEpisode`, `ReplayStoryEpisode` → `StoryStateChanged`). Also exposes `NotifyHaulCompleted(...)` and `NotifyWorldEvent(playerOrAll, hookId)` (wired to `WorldEventService`'s `GlowtideSurge` hooks).
 - **`ServerScriptService/Economy/PlayerInventoryService.luau`** — Kept thin: persists `PlayerProfile_v1.story` (`unlockedIds`, `completedIds`), provides minimal read/write accessors, and emits lightweight lifecycle notifications via `SetStoryEventSink`.
 - **`StarterPlayerScripts/Story/StoryUiController.luau` & `StoryClient.client.luau`** — Renders `StoryHUD` (`StoryUnlockBanner` + `StoryDialogueModal`) and publishes live story state to `FishBookUiController`.
 - **`StarterPlayerScripts/Economy/FishBookUiController.luau`** — Hosts the **`Fish List | Journal (X/24)`** tab switcher inside `FishBookModal` and lights `FishBookPill`'s gold `NotifyDot` whenever rewards OR unwatched episodes (`#pendingIds > 0`) are available.

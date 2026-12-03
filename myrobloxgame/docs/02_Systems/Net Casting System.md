@@ -1,14 +1,14 @@
 ---
 title: Net Casting System
-status: draft
+status: active
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Net Casting System
 
-## 1. Overview & MVP Scope
-Players fish by casting a net from a dock, shoreline, or boat rather than a traditional fishing rod. See [[Concept_Summary]], [[Net Progression and Shop]], [[Fish_Roster]], [[Rarity_Tiers]], [[Boats and Travel]], and [[RemoteEvent Contracts]].
+## 1. Overview & Launch Scope
+Players fish by casting a net from a dock, shoreline, or boat rather than a traditional fishing rod. See [[Concept_Summary]], [[Net Progression and Shop]], [[Upgrades]], [[Fish_Roster]], [[Rarity_Tiers]], [[Fish Spawner System]], [[Boats and Travel]], [[Economy and Showcase System]], and [[RemoteEvent Contracts]].
 
 - **Easy (AFK) Mode:** One-tap cast from dock or boat → auto-aim at nearby fish shadows (with open-water fallback) → soak and collect catches → auto-haul when full or when the soak timer expires → optional AFK auto-recast loop.
 - **Challenge Mode (Active Timing):** Optional active-play cast (`mode = "Challenge"`) featuring a server-timed release window during `Casting` / `Soaking` for faster catch ticks, bonus luck, faster haul, and bonus catch rolls (~2.5x active pace vs. Easy Auto), while missed timings fall back seamlessly to normal Easy-mode rates (cozy, zero-punishment design).
@@ -50,7 +50,7 @@ stateDiagram-v2
    - Prefer shadows whose rarity tier is at or below the equipped net's `RarityCap`.
    - Break ties by highest catchable rarity, then closest distance with a slight forward-facing bias (dot product against character/boat forward vector) so casts feel natural.
    - **Non-exclusive / cozy design:** Multiple players can cast onto the same shadow without hard-griefing each other; shadows track remaining stock or respawn when depleted.
-4. **Open-Water Fallback:** If no shadows are within `Reach`, the server resolves the nearest valid water point in front of the player at roughly `65%` of `Reach`. Soaking still yields zone-appropriate Common/Uncommon fish at a slightly slower tick rate so AFK play never stalls.
+4. **Open-Water Fallback:** If no shadows are within `Reach`, the server resolves the nearest valid water point in front of the player at roughly `65%` of `Reach`. Soaking still yields zone-appropriate catches (capped by effective `RarityCapRank`) at a slightly slower tick rate (`CatchInterval * 1.25`, `0.65` bite chance) so AFK play never stalls.
 5. **Hint Verification:** The client may send optional `suggestedShadowId` and `aimDirection` hints for responsiveness, but the server always validates water surface hit, `distance <= Reach` (plus small latency tolerance), and shadow existence.
 
 ---
@@ -59,9 +59,9 @@ stateDiagram-v2
 - **Auto-Haul Triggers** (whichever occurs first):
   1. **Capacity reached:** `caughtCount >= net.Capacity`
   2. **Timer expired:** `soakElapsed >= net.MaxSoakTime`
-- **Catch Ticks:** During `Soaking`, the server evaluates a catch roll every `CatchInterval` (faster when targeting a shadow than during open-water fallback). Each roll selects a species from the active zone pool (`Sunny Island` / `Lantern Harbor` = Common & Uncommon in MVP), constrained by net `RarityCap`, boosted by net `Luck`, and rolled for MVP mutations (`Gold`, `Bubble`, `Moss`).
-- **Pity Floor:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Common zone fish (`usedPity = true`) so cozy sessions always feel rewarding.
-- **Inventory Commit:** Catches are held in the active server session during `Soaking` and committed to player inventory only when `Hauling` completes cleanly.
+- **Catch Ticks & Multi-System Modifiers:** During `Soaking`, the server evaluates a catch roll every `CatchInterval` (faster when targeting a shadow than during open-water fallback). Each roll selects a species from the active zone pool (`SunnyIsland` → `SunkenReach`), constrained by effective `RarityCapRank` (side nets inherit the player's highest owned main-ladder cap), boosted by upgraded net `Luck`, boat `Cabin` & signature perks, License & Rebirth luck, Bait/Chum modifiers, Weather/Tide/`GlowtideSurge` multipliers, Hotspot/Trophy bonuses, `EnchantsConfig` perks (including `ChainNet`'s `28%` chain-pull +1 catch and `BubbleNet` / `LanternNet` / `NightNet` / `TideNet` / `MagnetNet` / `StormNet` / `GoldenNet` side-net perks), and **Fair-Odds Pity** across the **65 species** and **10 mutations**.
+- **Pity Floor & Auto-Sell Weave:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Common zone fish (`usedPity = true`). When a net carries the `AutoSellWeave` enchant, unmutated `Common`/`Uncommon` catches are converted directly into Coins on haul completion (advancing `SellCount`/`SellCoins` Daily & Weekly tasks) while keeping all mutated catches and `Unusual+` fish safe in the bag (respecting bag capacity on chain pulls).
+- **Inventory Commit:** Catches are held in the active server session during `Soaking` and committed to `PlayerInventoryService` only when `Hauling` completes cleanly.
 - **AFK Auto-Recast:** Players can toggle `SetAutoCast` (`true`/`false`). While enabled and the player remains in a valid casting position, `Cooldown` automatically transitions back to `Casting`. Overall AFK income pacing targets ~40% of active Challenge play (per [[Concept_Summary]]).
 
 ---
@@ -73,7 +73,7 @@ stateDiagram-v2
   - **Perfect:** `0.55x` catch interval, `0.75x` haul duration, `+0.45` bonus luck, `+2` guaranteed bonus catch rolls, and boosted **Dual-Mutation** roll odds (`rollMutations`, capped at 2 distinct mutations).
   - **Good:** `0.75x` catch interval, `0.88x` haul duration, `+0.20` bonus luck, and `+1` guaranteed bonus catch roll.
   - **Miss:** `1.0x` normal Easy-mode catch interval, haul speed, and luck (`0` bonus rolls) — no lost cast or punishment.
-- **Resisting Fish Challenges:** Shadows spawned from aggressive predator species (`IsResisting = true`: `Barracuda`, `Swordfish`, `Marlin`, `Hammerhead`, `GreatWhite`, `WhaleShark`) tighten the `Perfect`/`Good` timing window by `20%` (`0.80x` width), emit `isResisting = true` in `CastStateChanged` (showing a `"Resisting!"` prompt on the timing bar), and award `+1` extra bonus catch roll plus `+0.25x` extra luck on `Good`/`Perfect` grades.
+- **Resisting Fish Challenges:** Shadows spawned from aggressive predator species (`IsResisting = true` across `12` species: `Pike`, `Barracuda`, `Swordfish`, `Marlin`, `PearlShark`, `Hammerhead`, `GreatWhite`, `WhaleShark`, `TigerShark`, `MakoShark`, `ThresherShark`, and `Sawfish`) tighten the `Perfect`/`Good` timing window by `20%` (`0.80x` width), emit `isResisting = true` in `CastStateChanged` (showing a `"Resisting!"` prompt on the timing bar), and award `+1` extra bonus catch roll plus `+0.25x` extra luck on `Good`/`Perfect` grades (`PredatorChum` bait raises resisting species spawn weights `+75%`).
 
 ---
 
@@ -88,8 +88,8 @@ stateDiagram-v2
 
 ---
 
-## 6. Starter Net Tuning
-See [[Net Progression and Shop]] for the single-source-of-truth starter net stats (**Twine**, **Rope**, **Reed**), and [[Concept_Summary]] / [[Rarity_Tiers]] for the full 7-tier launch net ladder.
+## 6. Net Ladder & Special Side Nets
+See [[Net Progression and Shop]] for the single-source-of-truth stats across all **7 main ladder nets** (`Twine` → `Silver`) and **8 active side nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), plus [[Upgrades]] for per-net upgrades and Enchant Slots (`1`–`3`).
 
 ---
 
@@ -100,7 +100,8 @@ See [[Net Progression and Shop]] for the single-source-of-truth starter net stat
 | **No water in range (inland tap)** | Reject with `NO_WATER_IN_RANGE`, stay `Idle`, show subtle UI feedback, and disable Auto-Cast if active. |
 | **Walks away / tether break (`dist > Reach * 1.5`)** | During `Casting` or `Soaking`, cancel cleanly to `Idle`, clear net visuals, award `0` fish, and pause/disable Auto-Cast. |
 | **Fish shadow despawns mid-cast** | Net still splashes down at the resolved target coordinates and seamlessly falls back to open-water soaking. |
-| **Enters or exits boat seat mid-cast** | Cancel active `Casting` / `Soaking` session cleanly to `Idle`. |
+| **Enters or exits boat seat / Boat despawns mid-cast** | Cancels active `Casting` / `Soaking` / `Hauling` session cleanly to `Idle` (`BoatDespawned` / `FastTravel` also clears seat welds safely for drivers and passengers). |
+| **Profile still hydrating (`not IsProfileLoaded`)** | Early `RequestCast` packets before DataStore hydration completes return cleanly to `Idle` without stuck UI locks; client suppresses casts during `PhotoModeActive`. |
 | **Boat moving too fast (`> 6 studs/s`)** | Reject new casts with `BOAT_MOVING_TOO_FAST`. Accelerating past speed/tether limits mid-soak cancels to `Idle`. |
 | **Unequips or swaps net mid-cast** | Immediately cancel session, clean up timers/visuals, and return to `Idle`. |
 | **Death, respawn, or disconnect (`Humanoid.Died` / `PlayerRemoving`)** | Server immediately aborts active casting tasks/timers and clears session state to prevent leaks or phantom rewards. |

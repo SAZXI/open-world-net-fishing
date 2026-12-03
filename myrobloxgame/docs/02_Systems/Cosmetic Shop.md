@@ -1,8 +1,8 @@
 ---
 title: Cosmetic Shop
-status: draft
+status: active
 area: systems
-updated: 2026-11-30
+updated: 2026-12-03
 ---
 
 # Cosmetic Shop & Fair Robux Store Framework
@@ -62,7 +62,7 @@ See [[Monetization]], [[Concept_Summary]], [[Roadmap]], [[Lantern Harbor]], [[Da
 ---
 
 ## 5. Minimal UI & World Access (Zero Top-Bar Clutter)
-- **Compact Bottom-Right `Shop` Pill (`UDim2.new(1, -18, 1, -18)`, `96 × 36`):** Keeps all 5 top-bar HUD pills untouched while giving one-click access anywhere, alongside an in-world `CosmeticShopPrompt` at Lantern Harbor's `HarborGearStallPad`.
+- **Compact Bottom-Right `Shop` Pill (`UDim2.new(1, -18, 1, -18)`, `96 × 36`):** Keeps the top-bar HUD pills clean (alongside `PhotoModeController`'s `Photo [P]` pill immediately to its left) while giving one-click access anywhere, plus an in-world `CosmeticShopPrompt` at Lantern Harbor's `HarborGearStallPad`.
 - **`CosmeticShopModal` (`460 × 360`, dark-frosted):** Features a `"Cosmetics Only • Zero Stat Boosts"` fairness pill, 3 category tabs (`Net Skins`, `Boat Trim`, `Titles`), color/style swatches, clear Coin vs. Robux price badges, `Buy` / `Equip` / `Unequip` CTAs, `Esc`/`X` close, and lightweight toast feedback.
 
 ---
