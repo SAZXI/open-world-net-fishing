@@ -12,9 +12,9 @@ Fishing is the game. Story stays optional, skippable, and lightweight. Features 
 ## Implemented Launch Foundation *(Live in `src/`)*
 - **Core Loop & Modes:** Easy (AFK + Auto-Recast) and optional Challenge Mode (`Perfect` / `Good` / `Miss` timing bar + `12` Resisting Fish predator species).
 - **World & Zones:** `SunnyIsland` starter cove, `LanternHarbor` hub, and `4` connected outer zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) with `4` Floating Supply Rafts, day/night/tide/weather (`Clear`–`Squall`), and server-wide `GlowtideSurge` world events.
-- **Fish, Hotspots & Pity:** `65` species across `7` active tiers (`Common` → `SuperRare`), `10` mutations (up to 2 per catch), `FeedingFrenzy` / `ShimmeringSchool` Hotspots, Roaming Trophy schools, and Fair-Odds Pity (`PlayerProfile_v1.pity`).
-- **Gear, Boats & Upgrades:** `7` main ladder nets (`Twine` → `Silver`) + `8` special side nets (`LanternNet` → `GoldenNet`), `6` drivable boats (`Rowboat` → `LanternGalleon`) with passive perks, Set-Course Auto-Sail & Fast-Travel docks, Co-op Crew Aura & Shared Net Casting, per-net/per-boat/showcase upgrades, `1–3` Enchant slots (`AutoSellWeave`), and Coin-only Bait & Chum.
-- **Meta & Social Features:** Fishing License Lv. `1–50` + Rebirths, **Nori's List** (`Fish Book` + Harbor Light relighting + optional Season 1 Replay Journal backend), Daily (`16` pool) & Weekly (`12` pool) Tasks, `14` Barnaby/Mira NPC Quests, Cosmetic Shop (Coins + `GamePassId = 0` Robux placeholders), Career Record Boards (4 Server Crowns + Top-5), Photo Mode, and `PlayerProfile_v1` DataStore saving.
+- **Fish, Hotspots & Pity:** `65` species across `7` active tiers (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`, `Normal`, `Big`, `Huge`, `Colossal`) with `1 in X` odds, `10` mutations (up to 2 per catch), unified **Luck** scaling across rarity/mutation/size, `FeedingFrenzy` / `ShimmeringSchool` Hotspots, Roaming Trophy schools, and Fair-Odds Pity (`PlayerProfile_v1.pity`).
+- **Gear, Boats & Upgrades:** `7` main ladder nets (`Twine` → `Silver`) + `8` special side nets (`LanternNet` → `GoldenNet`), `6` drivable boats (`Rowboat` → `LanternGalleon`) with passive perks, Set-Course Auto-Sail & Fast-Travel docks, Co-op Crew Aura & Shared Net Casting, per-net/per-boat/per-second Showcase upgrades (`+5x` scale), `1–3` Enchant slots (`AutoSellWeave`), and Coin-only Bait & Chum.
+- **Meta & Social Features:** Fishing License Lv. `1–50` + **Rebirths starting at Lv. 10**, **Fish Book** (`Book • X/65` + Harbor Light relighting + optional Season 1 Replay Journal backend), Daily (`16` pool) & Weekly (`12` pool) Tasks, `14` Barnaby/Mira NPC Quests, Cosmetic Shop (Coins + `GamePassId = 0` Robux placeholders), Career Record Boards (4 Server Crowns + Top-5), Photo Mode, and `PlayerProfile_v1` DataStore saving.
 
 ---
 
@@ -28,8 +28,7 @@ Fishing is the game. Story stays optional, skippable, and lightweight. Features 
 
 ## Update 1 & 2: Coastal Expansion & Base Building
 - **Custom Land & 16-Player Base Plots:** Dedicated big starting shore layout (map-edge starter cove anchoring the open sea) and up to `16` individual player base/dock land plots with furniture, lights, plants, and relax items (hammock, campfire, music).
-- **Fish Size Classes:** Expand catches with visible size classes (`Small`, `Normal`, `Big`, `Huge`, `Colossal`) alongside kg weights.
-- **Dedicated Sub-Zone Islands & Story Expansion:** Sculpt standalone islands for *Willowbend*, *Coral Gardens*, *Kelpwood*, *Moonwake Bay*, *Icebreak Strait*, *Stormwake Sea*, and *Pearl Deep* + co-op *Postcards* stories.
+- **Custom Land Models & Sub-Zone Islands:** Sculpt standalone islands for *Willowbend*, *Coral Gardens*, *Kelpwood*, *Moonwake Bay*, *Icebreak Strait*, *Stormwake Sea*, and *Pearl Deep* + co-op *Postcards* stories.
 - **Helper Pets, Crafting & Social:** Seagull/otter companion behaviors, material-based Net Crafting, message-in-a-bottle finds, deterministic Comfort Passes, and rotating cosmetics.
 
 ---

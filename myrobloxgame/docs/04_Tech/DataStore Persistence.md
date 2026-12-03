@@ -23,16 +23,16 @@ updated: 2026-12-03
 |---|---|---|---|
 | `schemaVersion` | `number` | `1` | Version integer for forward migration helpers on load. |
 | `coins` | `number` | `0` | Non-negative integer Coins balance (mirrored to `leaderstats.Coins`). |
-| `fishBag` | `SavedFishEntry[]` | `{}` | Active bag fish (live cap `100` + `+2` per `highestLicenseLevel > 1` + `CargoHold * 15`; load preserves up to `math.max(bagCapacity, 300)`); each stores `uid`, `fishId`, `rarity`, `weight`, `mutations`, `value`. |
-| `showcaseSlots` | `SavedShowcaseSlot[]` | 3 empty slots | Slots `1..3`; each stores `slotIndex`, optional `fish`, `storedCoins`, and `lastSavedAt` (`os.time()`). |
+| `fishBag` | `SavedFishEntry[]` | `{}` | Active bag fish (live cap `100` + `+2` per `highestLicenseLevel > 1` + `CargoHold * 15`; load preserves up to `math.max(bagCapacity, 300)`); each stores `uid`, `fishId`, `rarity`, `weight`, `sizeTier`, `oddsDenom`, `mutations`, `value`. |
+| `showcaseSlots` | `SavedShowcaseSlot[]` | 3 empty slots | Slots `1..3`; each stores `slotIndex`, optional `fish`, `storedCoins` (`Coins/sec` rate & `~40m` cap), and `lastSavedAt` (`os.time()`). |
 | `ownedNets` | `string[]` | `{ "Twine" }` | Unlocked net IDs (`"Twine"`, `"Rope"`, `"Reed"`, ...); see [[Net Progression and Shop]]. |
 | `equippedNetId` | `string` | `"Twine"` | Currently equipped net ID. |
 | `ownedBoats` | `string[]` | `{}` | Unlocked boat IDs (`"Rowboat"`, `"Dinghy"`); see [[Boats and Travel]]. |
 | `equippedBoatId` | `string?` | `nil` | Currently equipped boat ID. |
-| `fishBook` | `SavedFishBook` | `{ entries = {}, claimedMilestones = {} }` | Per-species discovery records (`count`, `bestWeight`, `mutations`, `rewardClaimed`) and claimed milestone IDs; see [[Fish Book]]. |
+| `fishBook` | `SavedFishBook` | `{ entries = {}, claimedMilestones = {} }` | Per-species discovery records (`count`, `bestWeight`, `bestSizeTier`, `mutations`, `rewardClaimed`) and claimed milestone IDs; see [[Fish Book]]. |
 | `license` | `SavedLicense` | `{ level = 1, xp = 0 }` | Fishing License level (`1..50`) and current level XP; see [[Fishing License]]. |
 | `highestLicenseLevel` | `number` | `1` | Peak License level reached across all Rebirths (`1..50`), preserving base Bag Capacity after Rebirth. |
-| `rebirths` | `number` | `0` | Completed Rebirth count (`+0.03x` permanent luck & `+1` extra max upgrade level per Rebirth). |
+| `rebirths` | `number` | `0` | Completed Rebirth count (`Lv. 10` + `120` catches for R1; `+0.03x` permanent luck & `+1` extra max upgrade level per Rebirth). |
 | `dailyTasks` | `SavedDailyTasks` | Current UTC day's 3 tasks | Active UTC `dayKey`, 3 task entries (`id`, `progress`, `claimed`), and `bonusClaimed`; see [[Daily Tasks]]. |
 | `quests` | `SavedQuests` | `{ activeQuestIds = {}, completedQuestIds = {} }` | Accepted active quest IDs and completed NPC quest IDs; see [[Island NPC Quests]]. |
 | `cosmetics` | `SavedCosmetics` | `{ ownedCosmetics = {}, equippedCosmetics = {} }` | Unlocked cosmetic IDs and equipped slot map (`netSkin`, `boatTrim`, `title`); see [[Cosmetic Shop]]. |
@@ -52,7 +52,7 @@ updated: 2026-12-03
 - Backfills missing fields from defaults and runs versioned migrations when `schemaVersion < CURRENT_SCHEMA_VERSION`.
 - Future Update 1+ systems (such as home dock decor from [[Roadmap]]) will extend `PlayerProfile` via `schemaVersion` migration.
 - Validates every `fishId` against `FishConfig` (transparently migrating retired prototype fish IDs to canonical IDs via `FishConfig.LegacyIdMigrations` and marking `dirty = true` to persist migrated IDs), validates fish mutations against the full 10-mutation pool in `FishConfig.Mutations`, and validates every `netId` against `NetConfig` (including all `7` active ladder nets `Twine`–`Silver` and all `8` Special Side Nets `LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`; always ensures `"Twine"` is owned and falls back to `"Twine"` if `equippedNetId` is invalid or unowned).
-- Reconciles `fishBook` safely for legacy profiles: initializes empty `entries` and `claimedMilestones` when absent, resolves and merges retired prototype fish IDs via `FishConfig.ResolveId` (`count` summed, `bestWeight` clamped/maxed, valid mutations from the active 10-mutation pool deduplicated, `rewardClaimed` OR'd), validates `claimedMilestones`, and backfills any already-owned `fishBag` or `showcaseSlots` species as discovered (`dirty = true` when migrated/backfilled).
+- Reconciles `fishBook` safely for legacy profiles: initializes empty `entries` and `claimedMilestones` when absent, resolves and merges retired prototype fish IDs via `FishConfig.ResolveId` (`count` summed, `bestWeight` clamped against `0.65x..3.00x` size bounds & maxed, optional `bestSizeTier`, valid mutations deduplicated, `rewardClaimed` OR'd), validates `claimedMilestones`, and backfills any already-owned `fishBag` or `showcaseSlots` species as discovered (`dirty = true` when migrated/backfilled). Legacy fish without `sizeTier` / `oddsDenom` default cleanly to `"Normal"` and `FishConfig.ComputeCatchOdds`.
 - Reconciles `license`, `highestLicenseLevel`, and `rebirths` safely for legacy profiles: defaults `license` to `{ level = 1, xp = 0 }` when absent, clamps `level` to `[1, 50]` and `xp` to `[0, xpToNext - 1]` (`0` at `level == 50`), reconciles `rebirths` (`0..20`) **before** per-net/boat/showcase upgrades so Rebirth extra max levels aren't truncated, clamps `highestLicenseLevel` to `[level, 50]`, recomputes peak-level-scaled `bagCapacity`, and mirrors `LicenseLevel`, `HighestLicenseLevel`, and `Rebirths` on the `Player` instance.
 - Reconciles `dailyTasks` safely for legacy profiles and day rollovers: generates 3 fresh tasks for `math.floor(os.time() / 86400)` whenever `dailyTasks` is absent or saved `dayKey` differs from today's UTC key (`dirty = true`), otherwise validates each saved task ID against today's deterministic 3-task set, clamps `progress` to `[0, target]`, and sanitizes `claimed` / `bonusClaimed`.
 - Reconciles `quests` safely for legacy profiles: defaults `{ activeQuestIds = {}, completedQuestIds = {} }` when absent, strips unknown quest IDs against `NpcQuestsConfig`, deduplicates entries, ensures completed quests cannot remain active, and enforces at most 1 active quest per NPC (`dirty = true` when sanitized).
@@ -67,8 +67,8 @@ updated: 2026-12-03
 - Reconciles `weeklyTasks`: generates 3 fresh License-gated tasks for `math.floor(os.time() / 604800)` whenever absent or stale, otherwise preserves valid saved entries for the active `weekKey` and clamps `progress` to `[0, target]`.
 - Reconciles `pity` safely for legacy profiles: defaults missing fields to `{ rarityDryStreak = 0, mutationDryStreak = 0 }`, clamping finite integers to `[0, 999]` (`dirty = true` if sanitized).
 - Reconciles `story` safely for legacy profiles: defaults `{ unlockedIds = {}, completedIds = {} }`, filters IDs against `StoryEpisodesConfig.ById`, preserves `StoryEpisodesConfig.Order`, deduplicates entries, and ensures every `completedId` also appears in `unlockedIds` (`dirty = true` when repaired). See [[Story System]].
-- Recomputes `coinsPerMinute` and `maxStoredCoins` server-side from `EconomyConstants`.
-- Grants capped offline showcase earnings on join: adds `math.floor(coinsPerMinute * (math.max(0, os.time() - lastSavedAt) / 60))` to `storedCoins`, clamped to `maxStoredCoins`.
+- Recomputes `coinsPerSecond` (`0.2%/sec`, min `1 C/sec`) and `maxStoredCoins` (`4.8x`, min `500 C`) server-side from `EconomyConstants` and `showcaseUpgradeLevel`.
+- Grants capped offline showcase earnings on join: adds `math.floor(coinsPerSecond * math.max(0, os.time() - lastSavedAt))` to `storedCoins`, clamped to `maxStoredCoins`.
 
 ---
 

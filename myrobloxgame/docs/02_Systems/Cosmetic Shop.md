@@ -21,22 +21,22 @@ See [[Monetization]], [[Concept_Summary]], [[Roadmap]], [[Lantern Harbor]], [[Da
 ### `netSkin` *(Net ring/mesh & splash VFX tint; `EquippedNetSkin` attribute)*
 | ID | Name | Source / Price | Visual Style |
 |---|---|---|---|
-| `NetSkin_CoralWeave` | Coral Weave Net | `2,500 Coins` | Warm coral-pink woven ring (`RGB(246, 134, 118)`) |
-| `NetSkin_SeafoamGlow` | Seafoam Glow Net | `4,500 Coins` | Coastal seafoam neon accent (`RGB(108, 232, 198)`) |
+| `NetSkin_CoralWeave` | Coral Weave Net | `12,500 Coins` | Warm coral-pink woven ring (`RGB(246, 134, 118)`) |
+| `NetSkin_SeafoamGlow` | Seafoam Glow Net | `22,500 Coins` | Coastal seafoam neon accent (`RGB(108, 232, 198)`) |
 | `NetSkin_LanternGold` | Lantern Gold Net | `149 Robux` (`GamePassId = 0` placeholder) | Golden harbor-lantern shimmer (`RGB(255, 212, 102)`) |
 
 ### `boatTrim` *(Spawned hull trim paint & optional bow lantern; `EquippedBoatTrim` attribute)*
 | ID | Name | Source / Price | Visual Style |
 |---|---|---|---|
-| `BoatTrim_SunburstOak` | Sunburst Oak Trim | `3,500 Coins` | Warm golden-oak trim & crisp canvas accents |
-| `BoatTrim_HarborTeal` | Harbor Teal Trim | `6,000 Coins` | Deep harbor teal paint & brass trim |
+| `BoatTrim_SunburstOak` | Sunburst Oak Trim | `17,500 Coins` | Warm golden-oak trim & crisp canvas accents |
+| `BoatTrim_HarborTeal` | Harbor Teal Trim | `30,000 Coins` | Deep harbor teal paint & brass trim |
 | `BoatTrim_MidnightLantern` | Midnight Lantern Trim | `199 Robux` (`GamePassId = 0` placeholder) | Midnight navy hull trim + glowing warm bow lantern |
 
 ### `title` *(Cozy overhead angler tag; `EquippedTitle` attribute)*
 | ID | Name | Source / Price | Display |
 |---|---|---|---|
-| `Title_CoveRegular` | Cove Regular | `2,000 Coins` | Soft sky-blue `"Cove Regular"` tag |
-| `Title_TideWatcher` | Tide Watcher | `5,000 Coins` | Seafoam `"Tide Watcher"` tag |
+| `Title_CoveRegular` | Cove Regular | `10,000 Coins` | Soft sky-blue `"Cove Regular"` tag |
+| `Title_TideWatcher` | Tide Watcher | `25,000 Coins` | Seafoam `"Tide Watcher"` tag |
 | `Title_HarborSupporter` | Harbor Supporter | `99 Robux` (`GamePassId = 0` placeholder) | Warm gold `"Harbor Supporter"` tag |
 
 ---

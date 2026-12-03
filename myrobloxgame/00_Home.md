@@ -12,9 +12,9 @@
 - [[Net Casting System]]
 - [[Fish Spawner System]]
 - [[Fish_Roster]]
-- [[Fish Book]]
+- [[Fish Book]] *(Book • X/65, Discovery Rewards & Milestones)*
 - [[Story System]] *(Season 1 Episode Engine & Replay Journal)*
-- [[Fishing License]] *(Lv. 1–50 Ranks & Rebirths)*
+- [[Fishing License]] *(Lv. 1–50 Ranks & Lv. 10+ Rebirths)*
 - [[Daily Tasks]] *(Daily & Weekly Tasks)*
 - [[Island NPC Quests]] *(Barnaby & Mira 14-Quest Chains)*
 - [[Cosmetic Shop]]

@@ -8,7 +8,7 @@ updated: 2026-12-03
 # Fishing License
 
 ## 1. Overview & Fair-Play Principles
-The **Fishing License** tracks long-term angler mastery across **Levels 1–50** (and supports **Rebirth** resets at Lv. 15+ alongside preserved peak Bag Capacity and permanent perks). All XP, levels, and Rebirths are **100% earned through gameplay** (catching fish, discovering species, completing Fish Book milestones, Daily/Weekly Tasks, and NPC quests)—never sold for Robux or bypassed via paid skips. See also [[Economy and Showcase System]] for Career Records and Leaderboard Crowns.
+- The **Fishing License** tracks long-term angler mastery across **Levels 1–50** (and supports **Rebirth** resets starting at **Lv. 10** alongside preserved peak Bag Capacity and permanent perks). All XP, levels, and Rebirths are **100% earned through gameplay** (catching fish, discovering species, completing Fish Book milestones, Daily/Weekly Tasks, and NPC quests)—never sold for Robux or bypassed via paid skips. See also [[Economy and Showcase System]] for Career Records and Leaderboard Crowns.
 
 See [[Concept_Summary]], [[Roadmap]], [[Fish Book]], [[Rarity_Tiers]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
 
@@ -47,16 +47,16 @@ All XP awards happen exclusively on the server inside `PlayerInventoryService`:
 | `41–50` | **Open-Sea Hand** |
 
 ### Automatic Level-Up Rewards & Passive Perks
-- **Coin Bonus:** `150 * newLevel` Coins awarded automatically on every level-up (`300 C` at Lv.2 up to `7,500 C` at Lv.50), mirrored to `leaderstats.Coins`.
+- **Coin Bonus:** `750 * newLevel` Coins awarded automatically on every level-up (`1,500 C` at Lv.2 up to `37,500 C` at Lv.50), mirrored to `leaderstats.Coins`.
 - **Preserved Bag Capacity Perk (`highestLicenseLevel`):** `+2` bag slots per peak level above Lv.1 (`100 + (highestLicenseLevel - 1) * 2`, scaling from `100` at Lv.1 to `198` at Lv.50, plus equipped boat `CargoHold`), preserved across Rebirths.
-- **Passive Luck Perk:** `+0.01x` (`+1%`) luck per 2 current License levels above Lv.1 (`math.floor((level - 1) / 2) * 0.01`, up to `+0.24x` at Lv.50), stacked with Rebirth passive luck during catch/mutation rolls without bypassing net rarity caps.
+- **Passive Luck Perk:** `+0.01x` (`+1%`) luck per 2 current License levels above Lv.1 (`math.floor((level - 1) / 2) * 0.01`, up to `+0.24x` at Lv.50), stacked with Rebirth passive luck across **rarity, mutation, and size-tier rolls** without bypassing net rarity caps.
 
 ---
 
 ## 4. Rebirth System (`EconomyConstants` & `PlayerInventoryService`)
 - **Requirements for Rebirth `r → r + 1` (0-indexed current `rebirths`):**
-  - **License Level:** `15, 20, 25, 30, 35, 40, 45, 50...` (`math.min(50, 15 + rebirths * 5)`).
-  - **Total Fish Caught (`records.totalCatches`):** `250, 650, 1250, 2100, 3250` for R1–R5 (`REBIRTH_CATCH_MILESTONES`); beyond R5, each step adds `+350` to the prior delta (`+1,500 = 4,750`, `+1,850 = 6,600`, etc.).
+  - **License Level:** `10, 15, 20, 25, 30, 35, 40, 45, 50...` (`math.min(50, 10 + rebirths * 5)`).
+  - **Total Fish Caught (`records.totalCatches`):** `120, 350, 750, 1350, 2200` for R1–R5 (`REBIRTH_CATCH_MILESTONES`); beyond R5, each step adds `+300` to the prior delta (`3,350`, `4,800`, etc.).
 - **Resets on Rebirth:** `coins = 0` (`leaderstats.Coins = 0`) and `license = { level = 1, xp = 0 }`.
 - **Preserved on Rebirth:** Current net/boat/showcase upgrade levels (`netUpgrades`, `boatUpgrades`, `showcaseUpgradeLevel`), `ownedNets`, `ownedBoats`, `netEnchants`, `baitCharges`, `fishBag`, `showcaseSlots`, `fishBook`, `quests`, `cosmetics`, `dailyTasks`, `weeklyTasks`, `records`, and peak bag capacity (`highestLicenseLevel`).
 - **Permanent Rewards per Rebirth:** **`+0.03x` permanent Luck** (`ComputeRebirthLuckBonus`) and **`+1` extra max upgrade level** (`ComputeRebirthExtraUpgradeLevels`) on all net stat tier caps, boat upgrade tier caps, and Home Dock `ShowcasePools` max level.

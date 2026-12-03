@@ -25,26 +25,26 @@ Both NPCs also greet the player by their current [[Fishing License]] rank (`Deck
 
 | Order | Quest ID | Title | Requirement | Rewards |
 |---|---|---|---|---|
-| 1 | `Sunny_Perch3` | First Haul on the Cove | Bring **3 Perch** (`Perch`, any) | **+650 Coins**, **+45 License XP** |
-| 2 | `Sunny_Bass2` | Past the Pier Shadows | Bring **2 Bass** (`Bass`, any — encourages Rope Net) | **+1,500 Coins**, **+75 License XP** |
-| 3 | `Sunny_Mutated1` | A Trace of the Glow | Bring **1 Mutated Fish** (any species, any mutation) | **+2,000 Coins**, **+100 License XP** |
-| 4 | `Sunny_DriftshoreUnusual3` | Where the Land Fades | Bring **3 Unusual Driftshore Fish** (`ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+7,500 Coins**, **+160 License XP** |
-| 5 | `Sunny_BluewideTuna2` | Running the Big Blue | Bring **2 Tuna** (`Tuna`, `ZoneId = "Bluewide"`, `Rarity = "Rare"`) | **+28,000 Coins**, **+260 License XP** |
-| 6 | `Sunny_DeepReefDoubleRare2` | Weight of the Deep Reef | Bring **2 Double Rare Deep Reef Fish** (`ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+85,000 Coins**, **+420 License XP** |
-| 7 | `Sunny_SunkenSuperRare1` | What the Trench Keeps | Bring **1 Super Rare Sunken Reach Fish** (`ZoneId = "SunkenReach"`, `Rarity = "SuperRare"`) | **+220,000 Coins**, **+700 License XP** |
+| 1 | `Sunny_Perch3` | First Haul on the Cove | Bring **3 Perch** (`Perch`, any) | **+3,250 Coins**, **+45 License XP** |
+| 2 | `Sunny_Bass2` | Past the Pier Shadows | Bring **2 Bass** (`Bass`, any — encourages Rope Net) | **+7,500 Coins**, **+75 License XP** |
+| 3 | `Sunny_Mutated1` | A Trace of the Glow | Bring **1 Mutated Fish** (any species, any mutation) | **+10,000 Coins**, **+100 License XP** |
+| 4 | `Sunny_DriftshoreUnusual3` | Where the Land Fades | Bring **3 Unusual Driftshore Fish** (`ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+37,500 Coins**, **+160 License XP** |
+| 5 | `Sunny_BluewideTuna2` | Running the Big Blue | Bring **2 Tuna** (`Tuna`, `ZoneId = "Bluewide"`, `Rarity = "Rare"`) | **+140,000 Coins**, **+260 License XP** |
+| 6 | `Sunny_DeepReefDoubleRare2` | Weight of the Deep Reef | Bring **2 Double Rare Deep Reef Fish** (`ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+425,000 Coins**, **+420 License XP** |
+| 7 | `Sunny_SunkenSuperRare1` | What the Trench Keeps | Bring **1 Super Rare Sunken Reach Fish** (`ZoneId = "SunkenReach"`, `Rarity = "SuperRare"`) | **+1,100,000 Coins**, **+700 License XP** |
 
 ### NPC 2 — `HarborKeeperMira` ("Mira", Lantern Harbor Keeper)
 - **Location:** `Workspace.LanternHarbor.QuestNpcs.HarborKeeperMira` on `HarborStoneQuay` near the head of `HarborPier` (`(-11.8, 6.9, -511.9)`).
 
 | Order | Quest ID | Title | Requirement | Rewards |
 |---|---|---|---|---|
-| 1 | `Harbor_Anchovy3` | Quay Side Welcome | Bring **3 Anchovies** (`Anchovy`, any) | **+850 Coins**, **+55 License XP** |
-| 2 | `Harbor_LanternFish1` | The Harbor Lights | Bring **1 Lantern Fish** (`LanternFish`, any) | **+1,800 Coins**, **+90 License XP** |
-| 3 | `Harbor_MutatedHarbor1` | Echo of the Beacon | Bring **1 Mutated Lantern Harbor Fish** (`ZoneId = "LanternHarbor"`, any mutation) | **+3,000 Coins**, **+130 License XP** |
-| 4 | `Harbor_DriftshoreCod3` | Supplies for the Outer Run | Bring **3 Cod** (`Cod`, `ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+8,500 Coins**, **+175 License XP** |
-| 5 | `Harbor_BluewideFineRare3` | Charting the Outer Lanes | Bring **3 Fine Bluewide Fish** (`ZoneId = "Bluewide"`, `Rarity = "Fine"`) | **+18,000 Coins**, **+230 License XP** |
-| 6 | `Harbor_DeepReefMarlin1` | Through Storm and Reef | Bring **1 Marlin** (`Marlin`, `ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+72,000 Coins**, **+380 License XP** |
-| 7 | `Harbor_SunkenMutated1` | The Hum in the Deep | Bring **1 Mutated Sunken Reach Fish** (`ZoneId = "SunkenReach"`, any mutation) | **+260,000 Coins**, **+800 License XP** |
+| 1 | `Harbor_Anchovy3` | Quay Side Welcome | Bring **3 Anchovies** (`Anchovy`, any) | **+4,250 Coins**, **+55 License XP** |
+| 2 | `Harbor_LanternFish1` | The Harbor Lights | Bring **1 Lantern Fish** (`LanternFish`, any) | **+9,000 Coins**, **+90 License XP** |
+| 3 | `Harbor_MutatedHarbor1` | Echo of the Beacon | Bring **1 Mutated Lantern Harbor Fish** (`ZoneId = "LanternHarbor"`, any mutation) | **+15,000 Coins**, **+130 License XP** |
+| 4 | `Harbor_DriftshoreCod3` | Supplies for the Outer Run | Bring **3 Cod** (`Cod`, `ZoneId = "Driftshore"`, `Rarity = "Unusual"`) | **+42,500 Coins**, **+175 License XP** |
+| 5 | `Harbor_BluewideFineRare3` | Charting the Outer Lanes | Bring **3 Fine Bluewide Fish** (`ZoneId = "Bluewide"`, `Rarity = "Fine"`) | **+90,000 Coins**, **+230 License XP** |
+| 6 | `Harbor_DeepReefMarlin1` | Through Storm and Reef | Bring **1 Marlin** (`Marlin`, `ZoneId = "DeepReef"`, `Rarity = "DoubleRare"`) | **+360,000 Coins**, **+380 License XP** |
+| 7 | `Harbor_SunkenMutated1` | The Hum in the Deep | Bring **1 Mutated Sunken Reach Fish** (`ZoneId = "SunkenReach"`, any mutation) | **+1,300,000 Coins**, **+800 License XP** |
 
 ---
 

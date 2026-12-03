@@ -17,12 +17,12 @@ Gives players a clear Coin sink and progression ladder across the **7 active mai
 | NetId | Display Name | Shop Zone | Price (Coins) | Rarity Cap | Capacity | Reach (studs) | Max Soak | Catch Interval | Haul Duration | Luck |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `Twine` | Twine Net | Sunny Island | `0` *(Starter)* | Common | `5` | `28` | `10s` | `2.2s` | `1.6s` | `1.00x` |
-| `Rope` | Rope Net | Sunny Island | `4,800` | Uncommon | `8` | `36` | `12s` | `2.0s` | `1.4s` | `1.15x` |
-| `Reed` | Reed Net | Lantern Harbor | `22,000` | Unusual | `11` | `44` | `14s` | `1.8s` | `1.2s` | `1.30x` |
-| `Bamboo` | Bamboo Net | Lantern Harbor | `75,000` | Fine | `14` | `52` | `16s` | `1.65s` | `1.1s` | `1.48x` |
-| `Iron` | Iron Net | Driftshore Raft | `240,000` | Rare | `18` | `60` | `18s` | `1.50s` | `1.0s` | `1.68x` |
-| `Steel` | Steel Net | Bluewide Raft | `720,000` | Double Rare | `23` | `68` | `20s` | `1.38s` | `0.92s` | `1.90x` |
-| `Silver` | Silver Net | Sunken Reach Raft | `2,200,000` | Super Rare | `30` | `78` | `22s` | `1.25s` | `0.85s` | `2.20x` |
+| `Rope` | Rope Net | Sunny Island | `24,000` | Uncommon | `8` | `36` | `12s` | `2.0s` | `1.4s` | `1.15x` |
+| `Reed` | Reed Net | Lantern Harbor | `110,000` | Unusual | `11` | `44` | `14s` | `1.8s` | `1.2s` | `1.30x` |
+| `Bamboo` | Bamboo Net | Lantern Harbor | `375,000` | Fine | `14` | `52` | `16s` | `1.65s` | `1.1s` | `1.48x` |
+| `Iron` | Iron Net | Driftshore Raft | `1,200,000` | Rare | `18` | `60` | `18s` | `1.50s` | `1.0s` | `1.68x` |
+| `Steel` | Steel Net | Bluewide Raft | `3,600,000` | Double Rare | `23` | `68` | `20s` | `1.38s` | `0.92s` | `1.90x` |
+| `Silver` | Silver Net | Sunken Reach Raft | `11,000,000` | Super Rare | `30` | `78` | `22s` | `1.25s` | `0.85s` | `2.20x` |
 
 - `ReplicatedStorage/Shared/NetConfig` serves as the single source of truth for net pricing, `ShopZoneId` / `ShopZoneLabel`, stats, and special perks across all **7 main ladder nets** (`Twine` → `Silver`) and **8 active side nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`).
 - Future prestige net tiers (`Coral`, `Pearl`, `Starweave`, `Ancient`, `GhostNet`) are documented in [[Upgrades]] and [[Rarity_Tiers]].
@@ -34,14 +34,14 @@ Side nets (`IsSpecial = true`) are situational alternatives outside the main lad
 
 | NetId | Display Name | Shop Zone | Price (Coins) | Capacity | Reach | Interval | Haul | Luck | Niche Perk |
 |---|---|---|---|---|---|---|---|---|---|
-| `LanternNet` | Lantern Net | Lantern Harbor | `38,000` | `10` | `46` | `1.75s` | `1.15s` | `1.32x` | `+3.0x` `Lantern` mutation odds & `+0.25x` luck during Night/Dusk |
-| `NightNet` | Night Net | Deep Reef Raft | `95,000` | `13` | `50` | `1.65s` | `1.10s` | `1.42x` | `-20%` bite interval & `+0.20x` luck at Night/Dusk + `+2.8x` `Star`/`Shadow` odds |
-| `TideNet` | Tide Net | Lantern Harbor | `140,000` | `14` | `54` | `1.60s` | `1.05s` | `1.45x` | `+0.25x` luck at High Tide / `-18%` interval & `+2.2x` `Moss` at Low Tide + `+2.5x` `Coral`/`Bubble` |
-| `BubbleNet` | Bubble Net | Driftshore Raft | `180,000` | `15` | `54` | `1.52s` | `0.98s` | `1.50x` | `+4.0x` `Bubble` & `+2.2x` `Coral` odds, `+25%` overall mutation roll chance & `-12%` bite interval in Clear/Breezy/Day |
-| `MagnetNet` | Magnet Net | Driftshore Raft | `320,000` | `18` *(+2)* | `58` | `1.50s` | `1.00s` | `1.55x` | `+2` haul capacity, full-speed open-water soaking & `+2.0x` `Storm` odds |
-| `StormNet` | Storm Net | Bluewide Raft | `480,000` | `20` | `62` | `1.45s` | `0.96s` | `1.68x` | `+4.0x` `Storm` odds; `-22%` bite interval, `+0.30x` luck & full-speed open water in `Squall` (`-12%` / `+0.14x` in `LightRain`) |
-| `ChainNet` | Chain Net | Deep Reef Raft | `620,000` | `21` | `60` | `1.46s` | `0.96s` | `1.72x` | `28%` chance per soak catch (with spare capacity) to chain-pull `+1` bonus catch, `+2.2x` `Shadow`/`Frost` & `+0.15x` Hotspot/Deep luck |
-| `GoldenNet` | Golden Net | Sunken Reach Raft | `850,000` | `22` | `64` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` bonus luck & `+3.5x` `Gold` / `+4.0x` `Rainbow` mutation odds |
+| `LanternNet` | Lantern Net | Lantern Harbor | `190,000` | `10` | `46` | `1.75s` | `1.15s` | `1.32x` | `+3.0x` `Lantern` mutation odds & `+0.25x` luck during Night/Dusk |
+| `NightNet` | Night Net | Deep Reef Raft | `475,000` | `13` | `50` | `1.65s` | `1.10s` | `1.42x` | `-20%` bite interval & `+0.20x` luck at Night/Dusk + `+2.8x` `Star`/`Shadow` odds |
+| `TideNet` | Tide Net | Lantern Harbor | `700,000` | `14` | `54` | `1.60s` | `1.05s` | `1.45x` | `+0.25x` luck at High Tide / `-18%` interval & `+2.2x` `Moss` at Low Tide + `+2.5x` `Coral`/`Bubble` |
+| `BubbleNet` | Bubble Net | Driftshore Raft | `900,000` | `15` | `54` | `1.52s` | `0.98s` | `1.50x` | `+4.0x` `Bubble` & `+2.2x` `Coral` odds, `+25%` overall mutation roll chance & `-12%` bite interval in Clear/Breezy/Day |
+| `MagnetNet` | Magnet Net | Driftshore Raft | `1,600,000` | `18` *(+2)* | `58` | `1.50s` | `1.00s` | `1.55x` | `+2` haul capacity, full-speed open-water soaking & `+2.0x` `Storm` odds |
+| `StormNet` | Storm Net | Bluewide Raft | `2,400,000` | `20` | `62` | `1.45s` | `0.96s` | `1.68x` | `+4.0x` `Storm` odds; `-22%` bite interval, `+0.30x` luck & full-speed open water in `Squall` (`-12%` / `+0.14x` in `LightRain`) |
+| `ChainNet` | Chain Net | Deep Reef Raft | `3,100,000` | `21` | `60` | `1.46s` | `0.96s` | `1.72x` | `28%` chance per soak catch (with spare capacity) to chain-pull `+1` bonus catch, `+2.2x` `Shadow`/`Frost` & `+0.15x` Hotspot/Deep luck |
+| `GoldenNet` | Golden Net | Sunken Reach Raft | `4,250,000` | `22` | `64` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` bonus luck & `+3.5x` `Gold` / `+4.0x` `Rainbow` mutation odds |
 
 ---
 

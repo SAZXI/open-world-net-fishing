@@ -15,13 +15,18 @@ Wild fish appear as animated underwater shadows that players locate and net from
 
 ---
 
-## 2. Species Pool, Weight, Value, Mutations & Fair-Odds Pity
-- **Canonical Species & Pricing:** See [[Fish_Roster]] for all **65 active species** (`Minnow`–`Coelacanth`) and [[Rarity_Tiers]] for base tier pricing (`Common = 100` mean → `SuperRare = 24,000` mean; `FishConfig.LegacyIdMigrations` preserves backward compatibility with retired prototype IDs).
-- **Weight Roll:** Rolled inside `[MinWeight, MaxWeight]` with a mild lower-mid bias (`t^1.35`) so heavier weights feel rewarding without inflating early economy (Roaming Trophy Shadows roll in the top `35%`, `t = 0.65 + 0.35 * rand`).
-- **Estimated Value Formula:**
-  - `weightMult = 0.85 + 0.60 * ((weight - MinWeight) / (MaxWeight - MinWeight))` (`0.85x` at min weight up to `1.45x` at max weight).
-  - `estimatedValue = math.floor(BaseValue * weightMult * totalMutationMult + 0.5)`.
-- **10 Active Mutations (`FishConfig.Mutations`):** `Gold` (`2.5x`, W=`22`), `Bubble` (`1.75x`, W=`34`), `Moss` (`1.5x`, W=`40`), `Frost` (`2.0x`, W=`26`), `Lantern` (`2.25x`, W=`24`), `Coral` (`2.0x`, W=`26`), `Storm` (`3.0x`, W=`16`), `Star` (`3.5x`, W=`12`), `Shadow` (`4.0x`, W=`10`), and `Rainbow` (`10.0x`, W=`2`). Up to **2 distinct mutations** may roll on a single catch (multiplicative multipliers), boosted contextually by zone, time phase (`Dusk`/`Night`), weather (`LightRain`/`Misty`/`Squall`), tides, `GlowtideSurge`, bait, net perks, enchants, and `Perfect` Challenge rolls.
+## 2. Species Pool, Size Tiers, Weight, Value, Mutations & Fair-Odds Pity
+- **Canonical Species & Pricing:** See [[Fish_Roster]] for all **65 active species** (`Minnow`–`Coelacanth`) and [[Rarity_Tiers]] for base tier pricing (`Common = 500` mean → `SuperRare = 120,000` mean; `FishConfig.LegacyIdMigrations` preserves backward compatibility with retired prototype IDs).
+- **5 Fish Size Tiers (`Small`, `Normal`, `Big`, `Huge`, `Colossal`) & Weight Roll:** Each catch first rolls a `sizeTier` (`20% / 64% / 12% / 3.5% / 0.5%` base; higher **Luck** reduces `Small` and boosts `Big`/`Huge`/`Colossal`, while **Roaming Trophy Shadows** exclude `Small`/`Normal` and guarantee `Big+`). Final weight equals `baseWeight([MinWeight, MaxWeight]) * tierMult([WeightMultMin, WeightMultMax])` (rounded to `0.01 kg`).
+- **Estimated Value & `1 in X` Odds Formula (`FishConfig`):**
+  - `withinTierMult = 0.90 + 0.20 * ((weight - tierMin) / (tierMax - tierMin))`.
+  - `estimatedValue = math.max(1, math.round(BaseValue * withinTierMult * SizeTier.ValueMult * totalMutationMult))` (`SizeTier.ValueMult` scales `0.85x` Small to `3.50x` Colossal).
+  - `oddsDenom = FishConfig.ComputeCatchOdds(rarity, mutations, sizeTier)` combines `rarity × mutation × size` into a unified `1 in X` display value.
+- **Unified Luck Alignment (`luckDelta = math.max(0, effectiveLuck - 1.0)`):**
+  - **Rarity Weights:** Non-Common fish scale by `effectiveLuck ^ ((RarityRank - 1) * 0.45)`.
+  - **Mutations & Dual-Mutations:** First mutation roll caps at `0.72` (`luck >= 1.25` unlocks dual mutations), while rare mutations (`Weight <= 16`: `Storm`, `Star`, `Shadow`, `Rainbow`) receive an extra Luck tilt (`up to 3.0x`).
+  - **Size Tiers:** `Small` divides by `1 + 0.35 * luckDelta`, while `Big` (`1 + 0.45x`), `Huge` (`1 + 0.85x`), and `Colossal` (`min(5.0, 1 + 1.40x)`) scale up cleanly.
+- **10 Active Mutations (`FishConfig.Mutations`):** `Gold` (`2.5x`, W=`22`), `Bubble` (`1.75x`, W=`34`), `Moss` (`1.5x`, W=`40`), `Frost` (`2.0x`, W=`26`), `Lantern` (`2.25x`, W=`24`), `Coral` (`2.0x`, W=`26`), `Storm` (`3.0x`, W=`16`), `Star` (`3.5x`, W=`12`), `Shadow` (`4.0x`, W=`10`), and `Rainbow` (`10.0x`, W=`2`). Up to **2 distinct mutations** may roll on a single catch (multiplicative multipliers).
 - **Fair-Odds Pity (`PlayerProfile_v1.pity` — server-only):**
   - **Rarity Dry-Streak Pity:** When `targetRank > 1`, `rarityDryStreak > 12` (`PITY_RARITY_SOFT_START`) adds `+0.06` luck/dry catch (capped `+1.20`) and `+8%` target-rank weight/dry catch; at `>= 35` (`PITY_RARITY_HARD_FLOOR`) the next catch guarantees the zone's highest catchable rarity (`<= targetRank`).
   - **Mutation Dry-Streak Pity:** `mutationDryStreak > 8` (`PITY_MUTATION_SOFT_START`) adds `+3.5%` mutation chance/dry catch (capped `95%`); at `>= 20` (`PITY_MUTATION_HARD_FLOOR`) the next catch guarantees at least one mutation.

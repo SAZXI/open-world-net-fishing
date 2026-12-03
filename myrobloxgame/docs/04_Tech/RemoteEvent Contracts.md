@@ -214,13 +214,15 @@ sequenceDiagram
 - `fishId`: `string`
 - `rarity`: `string`
 - `weight`: `number`
+- `sizeTier`: `"Small" | "Normal" | "Big" | "Huge" | "Colossal"`
+- `oddsDenom`: `number`
 - `mutations`: `string[]`
 - `value`: `number`
 
 #### `ShowcaseSlotSync`
 - `slotIndex`: `1 | 2 | 3`
 - `fish`: `FishInstance?`
-- `coinsPerMinute`: `number`
+- `coinsPerSecond`: `number` *(with `coinsPerMinute` compatibility alias)*
 - `storedCoins`: `number`
 - `maxStoredCoins`: `number`
 
@@ -250,7 +252,7 @@ sequenceDiagram
 - `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "WRONG_SHOP_ZONE" | "INVALID_NET"`
 
 #### `FishBookEntrySync` & `FishBookSync` (embedded in `EconomyStateChanged.fishBook`)
-- `FishBookEntrySync`: `{ count: number, bestWeight: number, mutations: string[], rewardClaimed: boolean }`
+- `FishBookEntrySync`: `{ count: number, bestWeight: number, bestSizeTier?: string, mutations: string[], rewardClaimed: boolean }`
 - `FishBookSync`: `{ entries: { [fishId: string]: FishBookEntrySync }, claimedMilestones: { [milestoneId: string]: boolean } }`
 
 #### `ClaimFishBookReward` (`Client → Server`)
@@ -276,7 +278,7 @@ sequenceDiagram
 - `maxLevel`: `number` (`50`)
 
 #### `RequestRebirth` (`Client → Server`) & `RebirthResult` (`Server → Client`, owner only)
-- Server validates `0.3s` debounce, alive character, `license.level >= GetRebirthRequiredLicenseLevel(rebirths)` (`15, 20, 25...`), and `records.totalCatches >= GetRebirthRequiredTotalCatches(rebirths)` (`250, 650, 1250, 2100, 3250...`).
+- Server validates `0.3s` debounce, alive character, `license.level >= GetRebirthRequiredLicenseLevel(rebirths)` (`10, 15, 20, 25...`), and `records.totalCatches >= GetRebirthRequiredTotalCatches(rebirths)` (`120, 350, 750, 1350, 2200...`).
 - Resets `coins = 0` and `license = { level = 1, xp = 0 }` while keeping equipment/upgrades/Fish Book/quests/bag/showcase/tasks/records, preserving `highestLicenseLevel` for Bag Capacity, incrementing `rebirths`, and granting `+0.03x` permanent luck + `+1` extra max upgrade level per Rebirth.
 - `RebirthResult.errorCode` *(optional)*: `"NO_PROFILE" | "NOT_ALIVE" | "LICENSE_LEVEL_TOO_LOW" | "TOTAL_CATCHES_TOO_LOW"`.
 

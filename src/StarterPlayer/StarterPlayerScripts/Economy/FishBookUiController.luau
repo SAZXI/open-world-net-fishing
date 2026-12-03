@@ -446,7 +446,7 @@ local function refreshAll()
 	local pendingStoryCount = #storyState.pendingIds
 
 	if pillTextLabel then
-		pillTextLabel.Text = string.format("List • %d/%d", discovered, total)
+		pillTextLabel.Text = string.format("Book • %d/%d", discovered, total)
 	end
 	if pillNotifyDot then
 		pillNotifyDot.Visible = (claimableCoins > 0) or (pendingStoryCount > 0)
@@ -652,7 +652,9 @@ local function refreshAll()
 			statsLbl.TextXAlignment = Enum.TextXAlignment.Left
 			statsLbl.TextColor3 = if isDiscovered then Color3.fromRGB(190, 206, 226) else Color3.fromRGB(108, 120, 138)
 			statsLbl.Text = if isDiscovered
-				then string.format("Caught: %d  •  Best: %.2f kg", entry.count, entry.bestWeight)
+				then (if entry.bestSizeTier
+					then string.format("Caught: %d  •  Best: %.2f kg (%s)", entry.count, entry.bestWeight, entry.bestSizeTier)
+					else string.format("Caught: %d  •  Best: %.2f kg", entry.count, entry.bestWeight))
 				else "Not yet caught"
 			statsLbl.Parent = card
 
@@ -672,7 +674,7 @@ local function refreshAll()
 				flavorLbl.Text = spec.Flavor or ""
 			else
 				flavorLbl.TextColor3 = Color3.fromRGB(98, 112, 130)
-				flavorLbl.Text = "Catch this fish to sketch it on Nori's List."
+				flavorLbl.Text = "Catch this fish to record it in your Fish Book."
 			end
 			flavorLbl.Parent = card
 
@@ -829,7 +831,7 @@ local function buildGui()
 	pillTextLabel.TextSize = 13
 	pillTextLabel.TextXAlignment = Enum.TextXAlignment.Left
 	pillTextLabel.TextColor3 = Color3.fromRGB(235, 243, 255)
-	pillTextLabel.Text = string.format("List • 0/%d", #FishConfig.Order)
+	pillTextLabel.Text = string.format("Book • 0/%d", #FishConfig.Order)
 	pillTextLabel.Parent = pillBtn
 
 	pillNotifyDot = Instance.new("Frame")
@@ -896,7 +898,7 @@ local function buildGui()
 	titleLbl.TextSize = 16
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	titleLbl.TextColor3 = Color3.fromRGB(242, 247, 255)
-	titleLbl.Text = "Nori's List"
+	titleLbl.Text = "Fish Book"
 	titleLbl.Parent = modalFrame
 
 	discoveredLabel = Instance.new("TextLabel")
@@ -956,7 +958,7 @@ local function buildGui()
 	fishTabBtn.Font = Enum.Font.GothamBold
 	fishTabBtn.TextSize = 11
 	fishTabBtn.TextColor3 = Color3.new(1, 1, 1)
-	fishTabBtn.Text = "Fish List"
+	fishTabBtn.Text = "Fish"
 	fishTabBtn.Active = true
 	fishTabBtn.Parent = tabRow
 	createCorner(fishTabBtn, UDim.new(1, 0))

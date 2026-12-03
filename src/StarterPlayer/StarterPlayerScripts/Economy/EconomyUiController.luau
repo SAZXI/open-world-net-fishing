@@ -212,6 +212,39 @@ local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishIn
 	layout.Padding = UDim.new(0, 5)
 	layout.Parent = metaRow
 
+	local sizeSpec = FishConfig.ResolveSizeTier(fish.sizeTier)
+	if sizeSpec.Id ~= "Normal" then
+		local sizeBadge = Instance.new("Frame")
+		sizeBadge.Name = "SizeBadge"
+		sizeBadge.LayoutOrder = 0
+		sizeBadge.Size = UDim2.fromOffset(0, 14)
+		sizeBadge.AutomaticSize = Enum.AutomaticSize.X
+		sizeBadge.BackgroundColor3 = sizeSpec.AccentColor:Lerp(Color3.fromRGB(18, 24, 34), 0.72)
+		sizeBadge.BorderSizePixel = 0
+		sizeBadge.Parent = metaRow
+		createCorner(sizeBadge, UDim.new(1, 0))
+		createPillStroke(sizeBadge, sizeSpec.AccentColor, 0.35)
+
+		local sPad = Instance.new("UIPadding")
+		sPad.PaddingLeft = UDim.new(0, 5)
+		sPad.PaddingRight = UDim.new(0, 5)
+		sPad.Parent = sizeBadge
+
+		local sLbl = Instance.new("TextLabel")
+		sLbl.Size = UDim2.fromOffset(0, 14)
+		sLbl.AutomaticSize = Enum.AutomaticSize.X
+		sLbl.BackgroundTransparency = 1
+		sLbl.Font = Enum.Font.GothamBold
+		sLbl.TextSize = 9
+		sLbl.TextColor3 = sizeSpec.AccentColor
+		sLbl.Text = sizeSpec.DisplayName
+		sLbl.Parent = sizeBadge
+	end
+
+	local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
+		then fish.oddsDenom
+		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
+
 	local weightLbl = Instance.new("TextLabel")
 	weightLbl.Name = "WeightLabel"
 	weightLbl.LayoutOrder = 1
@@ -222,7 +255,7 @@ local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishIn
 	weightLbl.TextSize = 10
 	weightLbl.TextXAlignment = Enum.TextXAlignment.Left
 	weightLbl.TextColor3 = Color3.fromRGB(162, 178, 198)
-	weightLbl.Text = string.format("%.2f kg • %s", fish.weight, fish.rarity)
+	weightLbl.Text = string.format("%.2f kg • %s • %s", fish.weight, fish.rarity, FishConfig.FormatOdds(oddsDenom))
 	weightLbl.Parent = metaRow
 
 	local seen: { [string]: boolean } = {}
@@ -1190,12 +1223,20 @@ local function refreshShowcaseModal()
 		fishTitle.TextColor3 = if fish.rarity == "Uncommon"
 			then Color3.fromRGB(130, 224, 255)
 			else Color3.fromRGB(240, 245, 255)
-		fishTitle.Text = getFishDisplayName(fish.fishId)
+		local sizeSpec = FishConfig.ResolveSizeTier(fish.sizeTier)
+		local displayFishName = getFishDisplayName(fish.fishId)
+		fishTitle.Text = if sizeSpec.Id ~= "Normal"
+			then string.format("%s %s", sizeSpec.DisplayName, displayFishName)
+			else displayFishName
 		fishTitle.Parent = infoCard
 
+		local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
+			then fish.oddsDenom
+			else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
 		local metaParts = {
 			string.format("%.2f kg", fish.weight),
-			string.format("+%d Coins/min", slot.coinsPerMinute),
+			string.format("+%d Coins/sec", slot.coinsPerSecond),
+			FishConfig.FormatOdds(oddsDenom),
 		}
 		if #fish.mutations > 0 then
 			table.insert(metaParts, table.concat(fish.mutations, " + "))
@@ -1324,8 +1365,8 @@ local function refreshShowcaseModal()
 		else
 			local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
 			for i, fish in ipairs(sorted) do
-				local baseRate = EconomyConstants.ComputeCoinsPerMinute(fish.value)
-				local rate = math.max(10, math.floor(baseRate * yieldMult + 0.5))
+				local baseRate = EconomyConstants.ComputeCoinsPerSecond(fish.value)
+				local rate = math.max(1, math.floor(baseRate * yieldMult + 0.5))
 				local row = Instance.new("TextButton")
 				row.LayoutOrder = i
 				row.Size = UDim2.new(1, -6, 0, 42)
@@ -1361,7 +1402,7 @@ local function refreshShowcaseModal()
 				rateLbl.TextSize = 12
 				rateLbl.TextXAlignment = Enum.TextXAlignment.Right
 				rateLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
-				rateLbl.Text = string.format("+%d/min", rate)
+				rateLbl.Text = string.format("+%d/sec", rate)
 				rateLbl.Parent = row
 
 				row.MouseButton1Click:Connect(function()

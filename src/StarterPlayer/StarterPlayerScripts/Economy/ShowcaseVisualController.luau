@@ -2,7 +2,7 @@
 --[[
 	Personal-view Showcase Slot visuals:
 	- Renders local player's showcased fish gently floating over Slot1-Slot3 basins.
-	- Shows a clean BillboardGui with fish name, mutations, Coins/min, and stored coins.
+	- Shows a clean BillboardGui with fish name, size tier, mutations, Coins/sec, and stored coins.
 	- Dynamically updates each slot's ProximityPrompt ActionText.
 ]]
 
@@ -97,6 +97,7 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 	local fishSpec = FishConfig.Get(fish.fishId)
 	local sizeClass = if fishSpec then fishSpec.SizeClass else "M"
 	local sizeSpec = FishConfig.ShadowSizes[sizeClass] or FishConfig.ShadowSizes.M
+	local tierSizeSpec = FishConfig.ResolveSizeTier(fish.sizeTier)
 
 	local baseColor = RARITY_BASE_COLORS[fish.rarity] or RARITY_BASE_COLORS.Common
 	local mutColor: Color3? = nil
@@ -124,7 +125,7 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 	model.Name = "ShowcaseFish_" .. tostring(sv.slotIndex)
 	model.Parent = folder
 
-	local scale = 0.62
+	local scale = math.clamp(0.62 * tierSizeSpec.VisualScale, 0.45, 1.15)
 	local body = Instance.new("Part")
 	body.Name = "Body"
 	body.Shape = Enum.PartType.Ball
@@ -294,20 +295,24 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 
 				local spec = FishConfig.Get(fish.fishId)
 				local displayName = if spec then spec.DisplayName else fish.fishId
+				local tierSizeSpec = FishConfig.ResolveSizeTier(fish.sizeTier)
+				local sizedName = if tierSizeSpec.Id ~= "Normal"
+					then string.format("%s %s", tierSizeSpec.DisplayName, displayName)
+					else displayName
 				sv.titleLabel.TextTruncate = Enum.TextTruncate.AtEnd
 				if #fish.mutations > 0 then
 					local shownMuts: { string } = {}
 					for i = 1, math.min(2, #fish.mutations) do
 						table.insert(shownMuts, fish.mutations[i])
 					end
-					sv.titleLabel.Text = string.format("[%s] %s", table.concat(shownMuts, " + "), displayName)
+					sv.titleLabel.Text = string.format("[%s] %s", table.concat(shownMuts, " + "), sizedName)
 				else
-					sv.titleLabel.Text = displayName
+					sv.titleLabel.Text = sizedName
 				end
 
 				sv.subLabel.Text = string.format(
-					"+%d/min • %d/%d",
-					slotData.coinsPerMinute,
+					"+%d/sec • %d/%d",
+					slotData.coinsPerSecond,
 					slotData.storedCoins,
 					slotData.maxStoredCoins
 				)
@@ -368,7 +373,7 @@ function ShowcaseVisualController.Init()
 				end
 
 				local tailAngle = math.sin(t * 4.5 + idx) * math.rad(16)
-				local scale = 0.62
+				local scale = math.clamp(0.62 * tierSizeSpec.VisualScale, 0.45, 1.15)
 				local tailPivot = cf * CFrame.new(0, 0, sv.sizeSpec.BodyLength * scale * 0.42)
 				sv.fishTail.CFrame = tailPivot
 					* CFrame.Angles(0, tailAngle, 0)

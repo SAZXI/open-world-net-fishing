@@ -149,7 +149,7 @@ local NET_STATS: { [string]: UpgradeStatSpec } = {
 		DisplayName = "Net Size",
 		Description = "Adds +1 fish capacity per haul on this net.",
 		SortOrder = 1,
-		BasePrice = 700,
+		BasePrice = 3500,
 		BonusPerLevel = 1,
 	}),
 	Reach = table.freeze({
@@ -158,7 +158,7 @@ local NET_STATS: { [string]: UpgradeStatSpec } = {
 		DisplayName = "Cast Reach",
 		Description = "Extends maximum cast distance by +3 studs per level.",
 		SortOrder = 2,
-		BasePrice = 500,
+		BasePrice = 2500,
 		BonusPerLevel = 3,
 	}),
 	HaulSpeed = table.freeze({
@@ -167,7 +167,7 @@ local NET_STATS: { [string]: UpgradeStatSpec } = {
 		DisplayName = "Haul Speed",
 		Description = "Faster bite intervals (-5%/lv) and haul speed (-6%/lv).",
 		SortOrder = 3,
-		BasePrice = 650,
+		BasePrice = 3250,
 		BonusPerLevel = 0.05,
 		SecondaryBonusPerLevel = 0.06,
 	}),
@@ -175,9 +175,9 @@ local NET_STATS: { [string]: UpgradeStatSpec } = {
 		Id = "Luck",
 		Category = "Net",
 		DisplayName = "Net Luck",
-		Description = "Boosts catch rarity and mutation odds (+0.04x/lv).",
+		Description = "Boosts catch rarity, mutation, and size odds (+0.04x/lv).",
 		SortOrder = 4,
-		BasePrice = 600,
+		BasePrice = 3000,
 		BonusPerLevel = 0.04,
 	}),
 }
@@ -189,7 +189,7 @@ local BOAT_UPGRADES: { [string]: UpgradeStatSpec } = {
 		DisplayName = "Engine & Oars",
 		Description = "Increases speed (+8%/lv) and turn responsiveness (+6%/lv).",
 		SortOrder = 1,
-		BasePrice = 1200,
+		BasePrice = 6000,
 		BonusPerLevel = 0.08,
 		SecondaryBonusPerLevel = 0.06,
 	}),
@@ -199,7 +199,7 @@ local BOAT_UPGRADES: { [string]: UpgradeStatSpec } = {
 		DisplayName = "Cargo Hold",
 		Description = "Expands fish bag capacity by +15 while this boat is equipped.",
 		SortOrder = 2,
-		BasePrice = 1000,
+		BasePrice = 5000,
 		BonusPerLevel = 15,
 	}),
 	Cabin = table.freeze({
@@ -208,7 +208,7 @@ local BOAT_UPGRADES: { [string]: UpgradeStatSpec } = {
 		DisplayName = "Cabin Comfort",
 		Description = "Adds +0.04x Luck and -4% bite interval while boat-fishing.",
 		SortOrder = 3,
-		BasePrice = 1100,
+		BasePrice = 5500,
 		BonusPerLevel = 0.04,
 		SecondaryBonusPerLevel = 0.04,
 	}),
@@ -218,9 +218,9 @@ local SHOWCASE_UPGRADE: UpgradeStatSpec = table.freeze({
 	Id = "ShowcasePools",
 	Category = "Showcase",
 	DisplayName = "Showcase Pools",
-	Description = "Boosts all 3 Showcase Pools' passive Coins/min & cap (+10%/lv).",
+	Description = "Boosts all 3 Showcase Pools' passive Coins/sec & cap (+10%/lv).",
 	SortOrder = 1,
-	BasePrice = 1200,
+	BasePrice = 6000,
 	BonusPerLevel = 0.10,
 })
 
@@ -249,7 +249,7 @@ end
 
 local function computeScaledPrice(basePrice: number, costMult: number, currentLevel: number): number
 	local raw = basePrice * costMult * (COST_SCALE ^ currentLevel)
-	return math.max(50, math.floor(raw / 50 + 0.5) * 50)
+	return math.max(250, math.floor(raw / 250 + 0.5) * 250)
 end
 
 local UpgradesConfig = {

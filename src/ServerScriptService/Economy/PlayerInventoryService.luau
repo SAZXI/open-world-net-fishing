@@ -32,6 +32,8 @@ export type FishInstance = {
 	fishId: string,
 	rarity: string,
 	weight: number,
+	sizeTier: string,
+	oddsDenom: number,
 	mutations: { string },
 	value: number,
 }
@@ -39,7 +41,7 @@ export type FishInstance = {
 export type ShowcaseSlotState = {
 	slotIndex: number,
 	fish: FishInstance?,
-	coinsPerMinute: number,
+	coinsPerSecond: number,
 	storedCoins: number,
 	maxStoredCoins: number,
 	fractionalCoins: number,
@@ -48,6 +50,7 @@ export type ShowcaseSlotState = {
 export type FishBookEntryState = {
 	count: number,
 	bestWeight: number,
+	bestSizeTier: string?,
 	mutations: { string },
 	rewardClaimed: boolean,
 }
@@ -224,6 +227,8 @@ local function cloneFish(fish: FishInstance): FishInstance
 		fishId = fish.fishId,
 		rarity = fish.rarity,
 		weight = fish.weight,
+		sizeTier = fish.sizeTier,
+		oddsDenom = fish.oddsDenom,
 		mutations = table.clone(fish.mutations),
 		value = fish.value,
 	}
@@ -244,7 +249,8 @@ local function serializeShowcase(showcase: { [number]: ShowcaseSlotState })
 		out[idx] = {
 			slotIndex = idx,
 			fish = if slot.fish then cloneFish(slot.fish) else nil,
-			coinsPerMinute = slot.coinsPerMinute,
+			coinsPerSecond = slot.coinsPerSecond,
+			coinsPerMinute = slot.coinsPerSecond * 60,
 			storedCoins = slot.storedCoins,
 			maxStoredCoins = slot.maxStoredCoins,
 		}
@@ -279,6 +285,7 @@ local function serializeFishBook(fishBook: FishBookState)
 		entries[fishId] = {
 			count = entry.count,
 			bestWeight = entry.bestWeight,
+			bestSizeTier = entry.bestSizeTier,
 			mutations = table.clone(entry.mutations),
 			rewardClaimed = entry.rewardClaimed,
 		}
@@ -303,6 +310,7 @@ local function serializeFishBookForSave(fishBook: FishBookState)
 		entries[fishId] = {
 			count = entry.count,
 			bestWeight = entry.bestWeight,
+			bestSizeTier = entry.bestSizeTier,
 			mutations = table.clone(entry.mutations),
 			rewardClaimed = entry.rewardClaimed,
 		}
@@ -776,9 +784,9 @@ end
 
 local function computeShowcaseSlotMetrics(fishValue: number, showcaseLevel: number): (number, number)
 	local mult = UpgradesConfig.GetShowcaseYieldMultiplier(showcaseLevel)
-	local baseRate = EconomyConstants.ComputeCoinsPerMinute(fishValue)
+	local baseRate = EconomyConstants.ComputeCoinsPerSecond(fishValue)
 	local baseCap = EconomyConstants.ComputeMaxStoredCoins(fishValue)
-	return math.max(10, math.floor(baseRate * mult + 0.5)), math.max(100, math.floor(baseCap * mult + 0.5))
+	return math.max(1, math.floor(baseRate * mult + 0.5)), math.max(500, math.floor(baseCap * mult + 0.5))
 end
 
 local function recomputeShowcaseRates(profile: PlayerProfile)
@@ -787,7 +795,7 @@ local function recomputeShowcaseRates(profile: PlayerProfile)
 		local slot = profile.showcase[idx]
 		if slot and slot.fish then
 			local rate, maxCap = computeShowcaseSlotMetrics(slot.fish.value, yieldLv)
-			slot.coinsPerMinute = rate
+			slot.coinsPerSecond = rate
 			slot.maxStoredCoins = maxCap
 			if slot.storedCoins > maxCap then
 				slot.storedCoins = maxCap
@@ -1003,9 +1011,14 @@ local function sanitizeSavedFish(rawFish: any): (FishInstance?, boolean)
 		then rawFish.uid
 		else HttpService:GenerateGUID(false)
 
+	local minWeightBound = spec.MinWeight * FishConfig.SizeTiers.Small.WeightMultMin
+	local maxWeightBound = spec.MaxWeight * FishConfig.SizeTiers.Colossal.WeightMultMax
 	local weight = if isFinitePositive(rawFish.weight)
-		then math.floor(math.clamp(rawFish.weight, spec.MinWeight, spec.MaxWeight) * 100 + 0.5) / 100
+		then math.floor(math.clamp(rawFish.weight, minWeightBound, maxWeightBound) * 100 + 0.5) / 100
 		else spec.MinWeight
+
+	local sizeTierSpec = FishConfig.ResolveSizeTier(if typeof(rawFish.sizeTier) == "string" then rawFish.sizeTier else nil)
+	local sizeTier = sizeTierSpec.Id
 
 	local mutations: { string } = {}
 	local seenMut: { [string]: boolean } = {}
@@ -1023,13 +1036,19 @@ local function sanitizeSavedFish(rawFish: any): (FishInstance?, boolean)
 
 	local value = if isFinitePositive(rawFish.value) and rawFish.value >= 1
 		then math.floor(rawFish.value + 0.5)
-		else FishConfig.GetValue(spec.Id, weight, mutations)
+		else FishConfig.GetValue(spec.Id, weight, mutations, sizeTier)
+
+	local oddsDenom = if isFinitePositive(rawFish.oddsDenom)
+		then math.max(1, math.floor(rawFish.oddsDenom + 0.5))
+		else FishConfig.ComputeCatchOdds(spec.Rarity, mutations, sizeTier)
 
 	return {
 		uid = uid,
 		fishId = spec.Id,
 		rarity = spec.Rarity,
 		weight = weight,
+		sizeTier = sizeTier,
+		oddsDenom = oddsDenom,
 		mutations = mutations,
 		value = value,
 	}, wasMigrated
@@ -1106,16 +1125,22 @@ local function recordFishBookDiscovery(
 	fishId: string,
 	weight: number,
 	mutations: { string }?,
-	incrementCount: boolean
+	incrementCount: boolean,
+	sizeTier: string?
 ): (boolean, boolean)
 	local spec = FishConfig.Get(fishId)
 	if not spec then
 		return false, false
 	end
 
+	local minWeightBound = spec.MinWeight * FishConfig.SizeTiers.Small.WeightMultMin
+	local maxWeightBound = spec.MaxWeight * FishConfig.SizeTiers.Colossal.WeightMultMax
 	local cleanWeight = if isFinitePositive(weight)
-		then math.floor(math.clamp(weight, spec.MinWeight, spec.MaxWeight) * 100 + 0.5) / 100
+		then math.floor(math.clamp(weight, minWeightBound, maxWeightBound) * 100 + 0.5) / 100
 		else spec.MinWeight
+
+	local cleanSizeTier = FishConfig.ResolveSizeTier(sizeTier).Id
+	local cleanSizeRank = FishConfig.GetSizeTierRank(cleanSizeTier)
 
 	local changed = false
 	local isNewDiscovery = false
@@ -1124,6 +1149,7 @@ local function recordFishBookDiscovery(
 		entry = {
 			count = 1,
 			bestWeight = cleanWeight,
+			bestSizeTier = cleanSizeTier,
 			mutations = {},
 			rewardClaimed = false,
 		}
@@ -1137,6 +1163,11 @@ local function recordFishBookDiscovery(
 		end
 		if cleanWeight > entry.bestWeight then
 			entry.bestWeight = cleanWeight
+			changed = true
+		end
+		local prevRank = if entry.bestSizeTier then FishConfig.GetSizeTierRank(entry.bestSizeTier) else 0
+		if cleanSizeRank > prevRank then
+			entry.bestSizeTier = cleanSizeTier
 			changed = true
 		end
 	end
@@ -1422,11 +1453,11 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 						elseif rawSlot.lastSavedAt ~= nil then
 							migrated = true
 						end
-						local elapsedMinutes = math.max(0, (nowUnix - slotSavedAt) / 60)
-						local offlineEarned = math.floor(rate * elapsedMinutes)
+						local elapsedSeconds = math.max(0, nowUnix - slotSavedAt)
+						local offlineEarned = math.floor(rate * elapsedSeconds)
 
 						slot.fish = cleanFish
-						slot.coinsPerMinute = rate
+						slot.coinsPerSecond = rate
 						slot.maxStoredCoins = maxCap
 						slot.storedCoins = math.clamp(baseStored + offlineEarned, 0, maxCap)
 						slot.fractionalCoins = 0
@@ -1448,9 +1479,14 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 						local cleanCount = if isFinitePositive(rawEntry.count)
 							then math.max(1, math.floor(rawEntry.count))
 							else 1
+						local minWeightBound = spec.MinWeight * FishConfig.SizeTiers.Small.WeightMultMin
+						local maxWeightBound = spec.MaxWeight * FishConfig.SizeTiers.Colossal.WeightMultMax
 						local cleanWeight = if isFinitePositive(rawEntry.bestWeight)
-							then math.floor(math.clamp(rawEntry.bestWeight, spec.MinWeight, spec.MaxWeight) * 100 + 0.5) / 100
+							then math.floor(math.clamp(rawEntry.bestWeight, minWeightBound, maxWeightBound) * 100 + 0.5) / 100
 							else spec.MinWeight
+						local cleanSizeTier = FishConfig.ResolveSizeTier(
+							if typeof(rawEntry.bestSizeTier) == "string" then rawEntry.bestSizeTier else nil
+						).Id
 						local claimed = rawEntry.rewardClaimed == true
 
 						local existing = fishBookEntries[spec.Id]
@@ -1461,11 +1497,16 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 						if existing then
 							existing.count += cleanCount
 							existing.bestWeight = math.max(existing.bestWeight, cleanWeight)
+							local prevRank = if existing.bestSizeTier then FishConfig.GetSizeTierRank(existing.bestSizeTier) else 0
+							if FishConfig.GetSizeTierRank(cleanSizeTier) > prevRank then
+								existing.bestSizeTier = cleanSizeTier
+							end
 							existing.rewardClaimed = existing.rewardClaimed or claimed
 						else
 							existing = {
 								count = cleanCount,
 								bestWeight = cleanWeight,
+								bestSizeTier = cleanSizeTier,
 								mutations = {},
 								rewardClaimed = claimed,
 							}
@@ -1509,14 +1550,14 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 
 	-- Backfill any existing bag or showcase fish into Fish Book discoveries
 	for _, bagFish in ipairs(profile.fish) do
-		if recordFishBookDiscovery(profile, bagFish.fishId, bagFish.weight, bagFish.mutations, false) then
+		if recordFishBookDiscovery(profile, bagFish.fishId, bagFish.weight, bagFish.mutations, false, bagFish.sizeTier) then
 			migrated = true
 		end
 	end
 	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 		local slot = profile.showcase[idx]
 		if slot and slot.fish then
-			if recordFishBookDiscovery(profile, slot.fish.fishId, slot.fish.weight, slot.fish.mutations, false) then
+			if recordFishBookDiscovery(profile, slot.fish.fishId, slot.fish.weight, slot.fish.mutations, false, slot.fish.sizeTier) then
 				migrated = true
 			end
 		end
@@ -1879,7 +1920,7 @@ local function createProfile(player: Player): PlayerProfile
 		showcase[idx] = {
 			slotIndex = idx,
 			fish = nil,
-			coinsPerMinute = 0,
+			coinsPerSecond = 0,
 			storedCoins = 0,
 			maxStoredCoins = 0,
 			fractionalCoins = 0,
@@ -2023,15 +2064,15 @@ end
 local function runPassiveAccrualLoop()
 	while true do
 		task.wait(EconomyConstants.PASSIVE_TICK_SECONDS)
-		local dtMinutes = EconomyConstants.PASSIVE_TICK_SECONDS / 60
+		local dtSeconds = EconomyConstants.PASSIVE_TICK_SECONDS
 
 		for _, profile in pairs(profiles) do
 			if profile.player.Parent and profile.loaded then
 				local anyChanged = false
 				for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 					local slot = profile.showcase[idx]
-					if slot.fish and slot.coinsPerMinute > 0 and slot.storedCoins < slot.maxStoredCoins then
-						slot.fractionalCoins += slot.coinsPerMinute * dtMinutes
+					if slot.fish and slot.coinsPerSecond > 0 and slot.storedCoins < slot.maxStoredCoins then
+						slot.fractionalCoins += slot.coinsPerSecond * dtSeconds
 						local whole = math.floor(slot.fractionalCoins)
 						if whole >= 1 then
 							slot.fractionalCoins -= whole
@@ -2246,12 +2287,20 @@ function PlayerInventoryService.AddCatches(
 	local autoSoldCoins = 0
 
 	for _, raw in ipairs(rawCatches) do
+		local rawRarity = tostring(raw.rarity)
+		local rawMuts = if typeof(raw.mutations) == "table" then table.clone(raw.mutations) else {}
+		local sizeTierSpec = FishConfig.ResolveSizeTier(if typeof(raw.sizeTier) == "string" then raw.sizeTier else nil)
+		local oddsDenom = if typeof(raw.oddsDenom) == "number" and raw.oddsDenom == raw.oddsDenom and math.abs(raw.oddsDenom) < math.huge
+			then math.max(1, math.floor(raw.oddsDenom + 0.5))
+			else FishConfig.ComputeCatchOdds(rawRarity, rawMuts, sizeTierSpec.Id)
 		local entry: FishInstance = {
 			uid = HttpService:GenerateGUID(false),
 			fishId = tostring(raw.fishId),
-			rarity = tostring(raw.rarity),
+			rarity = rawRarity,
 			weight = tonumber(raw.weight) or 0,
-			mutations = if typeof(raw.mutations) == "table" then table.clone(raw.mutations) else {},
+			sizeTier = sizeTierSpec.Id,
+			oddsDenom = oddsDenom,
+			mutations = rawMuts,
 			value = math.max(1, math.floor((tonumber(raw.estimatedValue) or 1) + 0.5)),
 		}
 		local shouldAutoSell = effects.autoSellWeave and EnchantsConfig.ShouldAutoSellFish(entry.rarity, entry.mutations)
@@ -2269,7 +2318,8 @@ function PlayerInventoryService.AddCatches(
 		end
 
 		updateCareerRecordsForFish(profile.records, entry.fishId, entry.weight, entry.value, entry.mutations)
-		local _, isNewDiscovery = recordFishBookDiscovery(profile, entry.fishId, entry.weight, entry.mutations, true)
+		local _, isNewDiscovery =
+			recordFishBookDiscovery(profile, entry.fishId, entry.weight, entry.mutations, true, entry.sizeTier)
 		totalXp += EconomyConstants.ComputeCatchXp(entry.rarity, #entry.mutations)
 		if isNewDiscovery then
 			totalXp += EconomyConstants.GetDiscoveryXp(entry.rarity)
@@ -2461,7 +2511,7 @@ function PlayerInventoryService.SetShowcaseSlot(
 
 		table.insert(profile.fish, previousFish)
 		slot.fish = nil
-		slot.coinsPerMinute = 0
+		slot.coinsPerSecond = 0
 		slot.storedCoins = 0
 		slot.maxStoredCoins = 0
 		slot.fractionalCoins = 0
@@ -2495,7 +2545,7 @@ function PlayerInventoryService.SetShowcaseSlot(
 
 	local rate, maxCap = computeShowcaseSlotMetrics(chosenFish.value, profile.showcaseUpgradeLevel)
 	slot.fish = chosenFish
-	slot.coinsPerMinute = rate
+	slot.coinsPerSecond = rate
 	slot.storedCoins = 0
 	slot.maxStoredCoins = maxCap
 	slot.fractionalCoins = 0
@@ -3725,17 +3775,20 @@ local function setupStudioDebugHook()
 					end
 				end
 			end
-			local value = FishConfig.GetValue(spec.Id, weight, muts)
+			local sizeSpec = FishConfig.ResolveSizeTier(if typeof(arg.sizeTier) == "string" then arg.sizeTier else nil)
+			local value = FishConfig.GetValue(spec.Id, weight, muts, sizeSpec.Id)
 			local fishEntry: FishInstance = {
 				uid = HttpService:GenerateGUID(false),
 				fishId = spec.Id,
 				rarity = spec.Rarity,
 				weight = math.floor(weight * 100 + 0.5) / 100,
+				sizeTier = sizeSpec.Id,
+				oddsDenom = FishConfig.ComputeCatchOdds(spec.Rarity, muts, sizeSpec.Id),
 				mutations = muts,
 				value = value,
 			}
 			table.insert(profile.fish, fishEntry)
-			recordFishBookDiscovery(profile, fishEntry.fishId, fishEntry.weight, fishEntry.mutations, false)
+			recordFishBookDiscovery(profile, fishEntry.fishId, fishEntry.weight, fishEntry.mutations, false, fishEntry.sizeTier)
 			profile.dirty = true
 			emitEconomyState(profile, true, false, false, false, true, false, false, false)
 			return cloneFish(fishEntry)
@@ -3814,7 +3867,7 @@ local function setupStudioDebugHook()
 				scratchShowcase[idx] = {
 					slotIndex = idx,
 					fish = nil,
-					coinsPerMinute = 0,
+					coinsPerSecond = 0,
 					storedCoins = 0,
 					maxStoredCoins = 0,
 					fractionalCoins = 0,

@@ -2,8 +2,9 @@
 --[[
 	Shared read-only configuration for the 65 launch fish species across all 7 active tiers
 	(Common through SuperRare across SunnyIsland, LanternHarbor, Driftshore, Bluewide,
-	DeepReef, and SunkenReach), ~2.5x tier pricing, 10 mutations, shadow sizes,
-	legacy ID migrations, and FishShadows remote names.
+	DeepReef, and SunkenReach), +5x scaled ~2.5x tier pricing, 10 mutations, 5 size tiers
+	(Small..Colossal) + 1-in-X catch odds helpers, shadow sizes, legacy ID migrations,
+	and FishShadows remote names.
 ]]
 
 export type FishSpec = {
@@ -25,6 +26,21 @@ export type MutationSpec = {
 	Id: string,
 	Multiplier: number,
 	Weight: number,
+}
+
+export type SizeTierId = "Small" | "Normal" | "Big" | "Huge" | "Colossal"
+
+export type SizeTierSpec = {
+	Id: SizeTierId,
+	DisplayName: string,
+	Weight: number,
+	WeightMultMin: number,
+	WeightMultMax: number,
+	ValueMult: number,
+	VisualScale: number,
+	OddsDenom: number,
+	AccentColor: Color3,
+	SortOrder: number,
 }
 
 export type ShadowSizeSpec = {
@@ -62,24 +78,107 @@ local REMOTE_NAMES = table.freeze({
 })
 
 local TierBaseValues: { [string]: number } = table.freeze({
-	Common = 100,
-	Uncommon = 250,
-	Unusual = 600,
-	Fine = 1500,
-	Rare = 4000,
-	DoubleRare = 10000,
-	SuperRare = 24000,
+	Common = 500,
+	Uncommon = 1250,
+	Unusual = 3000,
+	Fine = 7500,
+	Rare = 20000,
+	DoubleRare = 50000,
+	SuperRare = 120000,
+})
+
+local DEFAULT_SIZE_TIER: SizeTierId = "Normal"
+
+local SizeTierOrder: { SizeTierId } = table.freeze({
+	"Small",
+	"Normal",
+	"Big",
+	"Huge",
+	"Colossal",
+})
+
+local SizeTiers: { [SizeTierId]: SizeTierSpec } = table.freeze({
+	Small = table.freeze({
+		Id = "Small",
+		DisplayName = "Small",
+		Weight = 200,
+		WeightMultMin = 0.65,
+		WeightMultMax = 0.85,
+		ValueMult = 0.85,
+		VisualScale = 0.80,
+		OddsDenom = 5,
+		AccentColor = Color3.fromRGB(170, 190, 210),
+		SortOrder = 1,
+	}),
+	Normal = table.freeze({
+		Id = "Normal",
+		DisplayName = "Normal",
+		Weight = 640,
+		WeightMultMin = 0.85,
+		WeightMultMax = 1.15,
+		ValueMult = 1.00,
+		VisualScale = 1.00,
+		OddsDenom = 1,
+		AccentColor = Color3.fromRGB(230, 238, 248),
+		SortOrder = 2,
+	}),
+	Big = table.freeze({
+		Id = "Big",
+		DisplayName = "Big",
+		Weight = 120,
+		WeightMultMin = 1.15,
+		WeightMultMax = 1.55,
+		ValueMult = 1.35,
+		VisualScale = 1.22,
+		OddsDenom = 8.33,
+		AccentColor = Color3.fromRGB(112, 234, 178),
+		SortOrder = 3,
+	}),
+	Huge = table.freeze({
+		Id = "Huge",
+		DisplayName = "Huge",
+		Weight = 35,
+		WeightMultMin = 1.55,
+		WeightMultMax = 2.15,
+		ValueMult = 2.00,
+		VisualScale = 1.50,
+		OddsDenom = 28.57,
+		AccentColor = Color3.fromRGB(255, 206, 92),
+		SortOrder = 4,
+	}),
+	Colossal = table.freeze({
+		Id = "Colossal",
+		DisplayName = "Colossal",
+		Weight = 5,
+		WeightMultMin = 2.15,
+		WeightMultMax = 3.00,
+		ValueMult = 3.50,
+		VisualScale = 1.85,
+		OddsDenom = 200,
+		AccentColor = Color3.fromRGB(255, 118, 178),
+		SortOrder = 5,
+	}),
+})
+
+local RARITY_ODDS_DENOM: { [string]: number } = table.freeze({
+	Common = 2,
+	Uncommon = 5,
+	Unusual = 15,
+	Fine = 40,
+	Rare = 120,
+	DoubleRare = 400,
+	SuperRare = 1500,
 })
 
 local Fish: { [string]: FishSpec } = {
-	-- Common (10) — Net: Twine, mean BaseValue = 100.0
+	-- Common (10) — Net: Twine, mean BaseValue = 500.0
 	Minnow = table.freeze({
 		Id = "Minnow",
 		DisplayName = "Minnow",
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 80,
+		BaseValue = 400,
 		MinWeight = 0.2,
 		MaxWeight = 0.6,
 		SpawnWeight = 24,
@@ -92,7 +191,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 90,
+		BaseValue = 450,
 		MinWeight = 0.3,
 		MaxWeight = 0.8,
 		SpawnWeight = 22,
@@ -105,7 +204,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 90,
+		BaseValue = 450,
 		MinWeight = 0.3,
 		MaxWeight = 0.9,
 		SpawnWeight = 20,
@@ -118,7 +217,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 100,
+		BaseValue = 500,
 		MinWeight = 0.5,
 		MaxWeight = 1.4,
 		SpawnWeight = 18,
@@ -131,7 +230,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 110,
+		BaseValue = 550,
 		MinWeight = 0.7,
 		MaxWeight = 2.0,
 		SpawnWeight = 16,
@@ -144,7 +243,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland", "LanternHarbor" }),
-		BaseValue = 100,
+		BaseValue = 500,
 		MinWeight = 0.4,
 		MaxWeight = 1.3,
 		SpawnWeight = 18,
@@ -157,7 +256,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland", "LanternHarbor" }),
-		BaseValue = 120,
+		BaseValue = 600,
 		MinWeight = 1.2,
 		MaxWeight = 3.2,
 		SpawnWeight = 14,
@@ -170,7 +269,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 90,
+		BaseValue = 450,
 		MinWeight = 0.2,
 		MaxWeight = 0.6,
 		SpawnWeight = 24,
@@ -183,7 +282,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 100,
+		BaseValue = 500,
 		MinWeight = 0.3,
 		MaxWeight = 0.9,
 		SpawnWeight = 22,
@@ -196,7 +295,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 120,
+		BaseValue = 600,
 		MinWeight = 0.6,
 		MaxWeight = 1.8,
 		SpawnWeight = 18,
@@ -204,14 +303,14 @@ local Fish: { [string]: FishSpec } = {
 		Flavor = "Travels in steady silver ribbons along the outer harbor wall.",
 	}),
 
-	-- Uncommon (10) — Net: Rope, mean BaseValue = 250.0 (2.5x Common)
+	-- Uncommon (10) — Net: Rope, mean BaseValue = 1250.0 (2.5x Common)
 	Mullet = table.freeze({
 		Id = "Mullet",
 		DisplayName = "Mullet",
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "SunnyIsland", "LanternHarbor" }),
-		BaseValue = 220,
+		BaseValue = 1100,
 		MinWeight = 1.0,
 		MaxWeight = 2.6,
 		SpawnWeight = 9,
@@ -224,7 +323,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "SunnyIsland", "LanternHarbor" }),
-		BaseValue = 230,
+		BaseValue = 1150,
 		MinWeight = 0.8,
 		MaxWeight = 2.2,
 		SpawnWeight = 9,
@@ -237,7 +336,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 240,
+		BaseValue = 1200,
 		MinWeight = 1.4,
 		MaxWeight = 3.8,
 		SpawnWeight = 8,
@@ -250,7 +349,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 250,
+		BaseValue = 1250,
 		MinWeight = 1.3,
 		MaxWeight = 3.5,
 		SpawnWeight = 8,
@@ -263,7 +362,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 270,
+		BaseValue = 1350,
 		MinWeight = 2.2,
 		MaxWeight = 5.6,
 		SpawnWeight = 6,
@@ -276,7 +375,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 280,
+		BaseValue = 1400,
 		MinWeight = 1.8,
 		MaxWeight = 4.6,
 		SpawnWeight = 6,
@@ -289,7 +388,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 240,
+		BaseValue = 1200,
 		MinWeight = 1.4,
 		MaxWeight = 3.8,
 		SpawnWeight = 8,
@@ -302,7 +401,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 250,
+		BaseValue = 1250,
 		MinWeight = 1.2,
 		MaxWeight = 3.4,
 		SpawnWeight = 8,
@@ -315,7 +414,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 260,
+		BaseValue = 1300,
 		MinWeight = 2.0,
 		MaxWeight = 5.0,
 		SpawnWeight = 7,
@@ -328,7 +427,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Uncommon",
 		RarityRank = 2,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 260,
+		BaseValue = 1300,
 		MinWeight = 1.5,
 		MaxWeight = 4.0,
 		SpawnWeight = 6,
@@ -336,14 +435,14 @@ local Fish: { [string]: FishSpec } = {
 		Flavor = "Follows the harbor lights home at night.",
 	}),
 
-	-- Unusual (9) — Net: Reed, Zone: Driftshore, mean BaseValue = 600.0
+	-- Unusual (9) — Net: Reed, Zone: Driftshore, mean BaseValue = 3000.0
 	Tilapia = table.freeze({
 		Id = "Tilapia",
 		DisplayName = "Tilapia",
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 540,
+		BaseValue = 2700,
 		MinWeight = 0.9,
 		MaxWeight = 2.6,
 		SpawnWeight = 15,
@@ -356,7 +455,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 570,
+		BaseValue = 2850,
 		MinWeight = 0.7,
 		MaxWeight = 2.1,
 		SpawnWeight = 15,
@@ -369,7 +468,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 600,
+		BaseValue = 3000,
 		MinWeight = 1.4,
 		MaxWeight = 3.8,
 		SpawnWeight = 14,
@@ -382,7 +481,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 630,
+		BaseValue = 3150,
 		MinWeight = 1.2,
 		MaxWeight = 3.4,
 		SpawnWeight = 13,
@@ -395,7 +494,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 660,
+		BaseValue = 3300,
 		MinWeight = 1.8,
 		MaxWeight = 4.8,
 		SpawnWeight = 12,
@@ -408,7 +507,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 550,
+		BaseValue = 2750,
 		MinWeight = 1.8,
 		MaxWeight = 4.5,
 		SpawnWeight = 16,
@@ -421,7 +520,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 580,
+		BaseValue = 2900,
 		MinWeight = 2.0,
 		MaxWeight = 5.2,
 		SpawnWeight = 15,
@@ -434,7 +533,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 620,
+		BaseValue = 3100,
 		MinWeight = 3.2,
 		MaxWeight = 7.8,
 		SpawnWeight = 14,
@@ -447,7 +546,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 650,
+		BaseValue = 3250,
 		MinWeight = 2.4,
 		MaxWeight = 6.0,
 		SpawnWeight = 13,
@@ -455,14 +554,14 @@ local Fish: { [string]: FishSpec } = {
 		Flavor = "Glides silently across the outer shelf with ribbon-smooth fins.",
 	}),
 
-	-- Fine (9) — Net: Bamboo, Zones: Driftshore / Bluewide, mean BaseValue = 1500.0
+	-- Fine (9) — Net: Bamboo, Zones: Driftshore / Bluewide, mean BaseValue = 7500.0
 	Pike = table.freeze({
 		Id = "Pike",
 		DisplayName = "Pike",
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 1500,
+		BaseValue = 7500,
 		MinWeight = 3.5,
 		MaxWeight = 9.5,
 		SpawnWeight = 7,
@@ -476,7 +575,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore", "Bluewide" }),
-		BaseValue = 1450,
+		BaseValue = 7250,
 		MinWeight = 3.0,
 		MaxWeight = 8.5,
 		SpawnWeight = 8,
@@ -489,7 +588,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 1400,
+		BaseValue = 7000,
 		MinWeight = 2.2,
 		MaxWeight = 6.0,
 		SpawnWeight = 8,
@@ -502,7 +601,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 1350,
+		BaseValue = 6750,
 		MinWeight = 0.5,
 		MaxWeight = 1.4,
 		SpawnWeight = 9,
@@ -515,7 +614,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 1450,
+		BaseValue = 7250,
 		MinWeight = 1.2,
 		MaxWeight = 3.0,
 		SpawnWeight = 8,
@@ -528,7 +627,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore", "Bluewide" }),
-		BaseValue = 1550,
+		BaseValue = 7750,
 		MinWeight = 4.5,
 		MaxWeight = 11.0,
 		SpawnWeight = 7,
@@ -541,7 +640,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore", "Bluewide" }),
-		BaseValue = 1550,
+		BaseValue = 7750,
 		MinWeight = 2.5,
 		MaxWeight = 6.8,
 		SpawnWeight = 7,
@@ -554,7 +653,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore", "Bluewide" }),
-		BaseValue = 1600,
+		BaseValue = 8000,
 		MinWeight = 1.0,
 		MaxWeight = 2.8,
 		SpawnWeight = 7,
@@ -567,7 +666,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Fine",
 		RarityRank = 4,
 		Zones = table.freeze({ "Driftshore", "Bluewide" }),
-		BaseValue = 1650,
+		BaseValue = 8250,
 		MinWeight = 5.0,
 		MaxWeight = 12.5,
 		SpawnWeight = 6,
@@ -576,14 +675,14 @@ local Fish: { [string]: FishSpec } = {
 		IsResisting = true,
 	}),
 
-	-- Rare (9) — Net: Iron, Zones: Bluewide / DeepReef, mean BaseValue = 4000.0
+	-- Rare (9) — Net: Iron, Zones: Bluewide / DeepReef, mean BaseValue = 20000.0
 	Tuna = table.freeze({
 		Id = "Tuna",
 		DisplayName = "Tuna",
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide" }),
-		BaseValue = 3700,
+		BaseValue = 18500,
 		MinWeight = 18.0,
 		MaxWeight = 46.0,
 		SpawnWeight = 8,
@@ -596,7 +695,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide" }),
-		BaseValue = 3900,
+		BaseValue = 19500,
 		MinWeight = 10.0,
 		MaxWeight = 26.0,
 		SpawnWeight = 7,
@@ -609,7 +708,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide" }),
-		BaseValue = 4150,
+		BaseValue = 20750,
 		MinWeight = 25.0,
 		MaxWeight = 65.0,
 		SpawnWeight = 6,
@@ -623,7 +722,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide" }),
-		BaseValue = 4250,
+		BaseValue = 21250,
 		MinWeight = 22.0,
 		MaxWeight = 58.0,
 		SpawnWeight = 5,
@@ -636,7 +735,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide" }),
-		BaseValue = 3800,
+		BaseValue = 19000,
 		MinWeight = 6.0,
 		MaxWeight = 16.0,
 		SpawnWeight = 7,
@@ -649,7 +748,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide", "DeepReef" }),
-		BaseValue = 3950,
+		BaseValue = 19750,
 		MinWeight = 8.0,
 		MaxWeight = 22.0,
 		SpawnWeight = 7,
@@ -662,7 +761,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide", "DeepReef" }),
-		BaseValue = 4000,
+		BaseValue = 20000,
 		MinWeight = 14.0,
 		MaxWeight = 36.0,
 		SpawnWeight = 6,
@@ -675,7 +774,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide", "DeepReef" }),
-		BaseValue = 4100,
+		BaseValue = 20500,
 		MinWeight = 20.0,
 		MaxWeight = 52.0,
 		SpawnWeight = 6,
@@ -688,7 +787,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Rare",
 		RarityRank = 5,
 		Zones = table.freeze({ "Bluewide" }),
-		BaseValue = 4150,
+		BaseValue = 20750,
 		MinWeight = 5.5,
 		MaxWeight = 14.5,
 		SpawnWeight = 6,
@@ -696,14 +795,14 @@ local Fish: { [string]: FishSpec } = {
 		Flavor = "Flame-bellied northern wanderer thriving where icy offshore currents meet.",
 	}),
 
-	-- DoubleRare (9) — Net: Steel, Zones: DeepReef / SunkenReach, mean BaseValue = 10000.0
+	-- DoubleRare (9) — Net: Steel, Zones: DeepReef / SunkenReach, mean BaseValue = 50000.0
 	Marlin = table.freeze({
 		Id = "Marlin",
 		DisplayName = "Marlin",
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 9200,
+		BaseValue = 46000,
 		MinWeight = 45.0,
 		MaxWeight = 120.0,
 		SpawnWeight = 8,
@@ -717,7 +816,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 9600,
+		BaseValue = 48000,
 		MinWeight = 35.0,
 		MaxWeight = 95.0,
 		SpawnWeight = 8,
@@ -730,7 +829,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 10000,
+		BaseValue = 50000,
 		MinWeight = 80.0,
 		MaxWeight = 210.0,
 		SpawnWeight = 7,
@@ -743,7 +842,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef", "SunkenReach" }),
-		BaseValue = 10400,
+		BaseValue = 52000,
 		MinWeight = 90.0,
 		MaxWeight = 240.0,
 		SpawnWeight = 6,
@@ -757,7 +856,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef", "SunkenReach" }),
-		BaseValue = 10800,
+		BaseValue = 54000,
 		MinWeight = 65.0,
 		MaxWeight = 180.0,
 		SpawnWeight = 5,
@@ -770,7 +869,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 9400,
+		BaseValue = 47000,
 		MinWeight = 24.0,
 		MaxWeight = 65.0,
 		SpawnWeight = 7,
@@ -783,7 +882,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 9800,
+		BaseValue = 49000,
 		MinWeight = 55.0,
 		MaxWeight = 145.0,
 		SpawnWeight = 7,
@@ -797,7 +896,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef", "SunkenReach" }),
-		BaseValue = 10200,
+		BaseValue = 51000,
 		MinWeight = 70.0,
 		MaxWeight = 185.0,
 		SpawnWeight = 6,
@@ -810,7 +909,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef", "SunkenReach" }),
-		BaseValue = 10600,
+		BaseValue = 53000,
 		MinWeight = 18.0,
 		MaxWeight = 48.0,
 		SpawnWeight = 5,
@@ -818,14 +917,14 @@ local Fish: { [string]: FishSpec } = {
 		Flavor = "Bobs a tiny warm lure above the pitch-black abyssal shelf.",
 	}),
 
-	-- SuperRare (9) — Net: Silver, Zones: DeepReef / SunkenReach, mean BaseValue = 24000.0
+	-- SuperRare (9) — Net: Silver, Zones: DeepReef / SunkenReach, mean BaseValue = 120000.0
 	BluefinTuna = table.freeze({
 		Id = "BluefinTuna",
 		DisplayName = "Bluefin Tuna",
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 22000,
+		BaseValue = 110000,
 		MinWeight = 110.0,
 		MaxWeight = 290.0,
 		SpawnWeight = 6,
@@ -838,7 +937,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 23000,
+		BaseValue = 115000,
 		MinWeight = 140.0,
 		MaxWeight = 360.0,
 		SpawnWeight = 6,
@@ -851,7 +950,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 24500,
+		BaseValue = 122500,
 		MinWeight = 220.0,
 		MaxWeight = 540.0,
 		SpawnWeight = 5,
@@ -865,7 +964,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 25000,
+		BaseValue = 125000,
 		MinWeight = 320.0,
 		MaxWeight = 780.0,
 		SpawnWeight = 4,
@@ -879,7 +978,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 25500,
+		BaseValue = 127500,
 		MinWeight = 55.0,
 		MaxWeight = 140.0,
 		SpawnWeight = 4,
@@ -892,7 +991,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 23000,
+		BaseValue = 115000,
 		MinWeight = 180.0,
 		MaxWeight = 440.0,
 		SpawnWeight = 5,
@@ -906,7 +1005,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 23500,
+		BaseValue = 117500,
 		MinWeight = 150.0,
 		MaxWeight = 370.0,
 		SpawnWeight = 5,
@@ -920,7 +1019,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "DeepReef", "SunkenReach" }),
-		BaseValue = 24500,
+		BaseValue = 122500,
 		MinWeight = 130.0,
 		MaxWeight = 320.0,
 		SpawnWeight = 5,
@@ -934,7 +1033,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "SuperRare",
 		RarityRank = 7,
 		Zones = table.freeze({ "SunkenReach" }),
-		BaseValue = 25000,
+		BaseValue = 125000,
 		MinWeight = 160.0,
 		MaxWeight = 400.0,
 		SpawnWeight = 4,
@@ -1143,6 +1242,10 @@ FishConfig.Order = Order
 FishConfig.LegacyIdMigrations = LegacyIdMigrations
 FishConfig.Mutations = Mutations
 FishConfig.ShadowSizes = ShadowSizes
+FishConfig.DEFAULT_SIZE_TIER = DEFAULT_SIZE_TIER
+FishConfig.SizeTierOrder = SizeTierOrder
+FishConfig.SizeTiers = SizeTiers
+FishConfig.RARITY_ODDS_DENOM = RARITY_ODDS_DENOM
 FishConfig.HotspotTypes = HotspotTypes
 FishConfig.HotspotSettings = HotspotSettings
 FishConfig.TrophySettings = TrophySettings
@@ -1215,14 +1318,35 @@ function FishConfig.GetZoneFishByRarity(zoneId: string, rarity: string): { FishS
 	return result
 end
 
-function FishConfig.ComputeEstimatedValue(fishSpec: FishSpec, weight: number, mutationMultiplier: number): number
-	local span = math.max(0.01, fishSpec.MaxWeight - fishSpec.MinWeight)
-	local ratio = math.clamp((weight - fishSpec.MinWeight) / span, 0, 1)
-	local weightMult = 0.85 + 0.60 * ratio
-	return math.max(1, math.round(fishSpec.BaseValue * weightMult * mutationMultiplier))
+function FishConfig.ResolveSizeTier(sizeTier: string?): SizeTierSpec
+	if typeof(sizeTier) == "string" then
+		local spec = (SizeTiers :: { [string]: SizeTierSpec })[sizeTier]
+		if spec then
+			return spec
+		end
+	end
+	return SizeTiers.Normal
 end
 
-function FishConfig.GetValue(speciesId: string, weight: number, mutations: { string }?): number
+function FishConfig.GetSizeTierRank(sizeTier: string?): number
+	return FishConfig.ResolveSizeTier(sizeTier).SortOrder
+end
+
+function FishConfig.ComputeEstimatedValue(
+	fishSpec: FishSpec,
+	weight: number,
+	mutationMultiplier: number,
+	sizeTier: string?
+): number
+	local sizeSpec = FishConfig.ResolveSizeTier(sizeTier)
+	local tierMin = fishSpec.MinWeight * sizeSpec.WeightMultMin
+	local tierMax = math.max(tierMin + 0.01, fishSpec.MaxWeight * sizeSpec.WeightMultMax)
+	local ratio = math.clamp((weight - tierMin) / (tierMax - tierMin), 0, 1)
+	local withinTierMult = 0.90 + 0.20 * ratio
+	return math.max(1, math.round(fishSpec.BaseValue * withinTierMult * sizeSpec.ValueMult * mutationMultiplier))
+end
+
+function FishConfig.GetValue(speciesId: string, weight: number, mutations: { string }?, sizeTier: string?): number
 	local fishSpec = FishConfig.Get(speciesId)
 	if not fishSpec then
 		return 0
@@ -1238,7 +1362,59 @@ function FishConfig.GetValue(speciesId: string, weight: number, mutations: { str
 			end
 		end
 	end
-	return FishConfig.ComputeEstimatedValue(fishSpec, weight, mutationMultiplier)
+	return FishConfig.ComputeEstimatedValue(fishSpec, weight, mutationMultiplier, sizeTier)
+end
+
+function FishConfig.ComputeCatchOdds(rarity: string, mutations: { string }?, sizeTier: string?): number
+	local rarityDenom = RARITY_ODDS_DENOM[rarity] or 2
+	local sizeDenom = FishConfig.ResolveSizeTier(sizeTier).OddsDenom
+
+	local totalMutWeight = 0
+	for _, mutSpec in ipairs(FishConfig.Mutations) do
+		totalMutWeight += mutSpec.Weight
+	end
+	if totalMutWeight <= 0 then
+		totalMutWeight = 220
+	end
+
+	local mutDenom = 1
+	if typeof(mutations) == "table" and #mutations > 0 then
+		local w1: number? = nil
+		local w2: number? = nil
+		for _, mutSpec in ipairs(FishConfig.Mutations) do
+			if mutSpec.Id == mutations[1] then
+				w1 = mutSpec.Weight
+			elseif #mutations >= 2 and mutSpec.Id == mutations[2] then
+				w2 = mutSpec.Weight
+			end
+		end
+		if w1 and w1 > 0 then
+			local p = 0.14 * (w1 / totalMutWeight)
+			if w2 and w2 > 0 then
+				p *= 0.04 * (w2 / math.max(1, totalMutWeight - w1))
+			end
+			mutDenom = 1 / math.max(1e-9, p)
+		end
+	end
+
+	return math.max(1, math.round(rarityDenom * mutDenom * sizeDenom))
+end
+
+function FishConfig.FormatOdds(oddsDenom: number?): string
+	local n = if typeof(oddsDenom) == "number" and oddsDenom == oddsDenom and math.abs(oddsDenom) < math.huge
+		then math.max(1, math.round(oddsDenom))
+		else 1
+	if n >= 1000000000 then
+		return string.format("1 in %.2fB", n / 1000000000)
+	elseif n >= 1000000 then
+		return string.format("1 in %.2fM", n / 1000000)
+	elseif n >= 10000 then
+		return string.format("1 in %.1fK", n / 1000)
+	end
+	local s = tostring(n)
+	local formatted = string.reverse(string.gsub(string.reverse(s), "(%d%d%d)", "%1,"))
+	formatted = string.gsub(formatted, "^,", "")
+	return "1 in " .. formatted
 end
 
 return table.freeze(FishConfig)

@@ -21,9 +21,9 @@ export type EnchantSpec = {
 local MAX_SLOTS = 3
 
 local SLOT_UNLOCK_COSTS: { [number]: number } = table.freeze({
-	[1] = 2500,
-	[2] = 18000,
-	[3] = 85000,
+	[1] = 12500,
+	[2] = 90000,
+	[3] = 425000,
 })
 
 local MAX_SLOTS_BY_NET: { [string]: number } = table.freeze({
@@ -45,21 +45,21 @@ local MAX_SLOTS_BY_NET: { [string]: number } = table.freeze({
 })
 
 local ROLL_COST_BY_NET: { [string]: number } = table.freeze({
-	Twine = 1000,
-	Rope = 2000,
-	Reed = 4500,
-	Bamboo = 9000,
-	Iron = 18000,
-	Steel = 35000,
-	Silver = 65000,
-	LanternNet = 5000,
-	NightNet = 8500,
-	TideNet = 10500,
-	BubbleNet = 13000,
-	MagnetNet = 16000,
-	StormNet = 22000,
-	ChainNet = 26000,
-	GoldenNet = 30000,
+	Twine = 5000,
+	Rope = 10000,
+	Reed = 22500,
+	Bamboo = 45000,
+	Iron = 90000,
+	Steel = 175000,
+	Silver = 325000,
+	LanternNet = 25000,
+	NightNet = 42500,
+	TideNet = 52500,
+	BubbleNet = 65000,
+	MagnetNet = 80000,
+	StormNet = 110000,
+	ChainNet = 130000,
+	GoldenNet = 150000,
 })
 
 local DEEP_ZONES: { [string]: boolean } = table.freeze({
@@ -161,9 +161,9 @@ end
 
 function EnchantsConfig.GetRollCost(netId: string?): number
 	if typeof(netId) ~= "string" then
-		return 1000
+		return 5000
 	end
-	return ROLL_COST_BY_NET[netId] or 1000
+	return ROLL_COST_BY_NET[netId] or 5000
 end
 
 function EnchantsConfig.IsDeepZone(zoneId: string?): boolean

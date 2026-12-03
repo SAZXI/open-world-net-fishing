@@ -27,45 +27,45 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 ### Expanded Task Pool (16 Templates)
 | Task ID | Title | Pool | Min Lv. | Objective | Target | Coins | License XP |
 |---|---|---|---|---|---|---|---|
-| `CatchAny_8` | Catch 8 Fish | Starter | `1` | `CatchAny` | `8` | `350 C` | `35 XP` |
-| `HaulNets_3` | Haul 3 Nets | Starter | `1` | `HaulCount` | `3` | `300 C` | `30 XP` |
-| `SellFish_5` | Sell 5 Fish | Starter | `1` | `SellCount` | `5` | `325 C` | `35 XP` |
-| `EarnCoins_120` | Earn 1,200 Coins from Sales | Starter | `1` | `SellCoins` | `1,200` | `450 C` | `40 XP` |
-| `CatchSunny_6` | Catch 6 Fish at Sunny Island | Starter | `1` | `CatchZone` (`SunnyIsland`) | `6` | `375 C` | `35 XP` |
-| `CatchHarbor_5` | Catch 5 Fish at Lantern Harbor | Stretch | `1` | `CatchZone` (`LanternHarbor`) | `5` | `700 C` | `55 XP` |
-| `CatchUncommon_2` | Catch 2 Uncommon Fish | Stretch | `1` | `CatchRarity` (`Uncommon`) | `2` | `650 C` | `50 XP` |
-| `CatchMutated_1` | Catch 1 Mutated Fish | Stretch | `1` | `CatchMutated` | `1` | `800 C` | `60 XP` |
-| `CatchUnusual_3` | Catch 3 Unusual Fish | Mid | `5` | `CatchRarity` (`Unusual`) | `3` | `2,200 C` | `85 XP` |
-| `ChallengeCatch_4` | Catch 4 Fish in Challenge Mode | Mid | `5` | `ChallengeCatch` | `4` | `1,800 C` | `75 XP` |
-| `EarnCoins_8000` | Earn 8,000 Coins from Sales | Mid | `6` | `SellCoins` | `8,000` | `2,400 C` | `90 XP` |
-| `DeepZoneCatch_Driftshore_6` | Catch 6 Outer-Sea Fish (Driftshore+) | Mid | `7` | `CatchZones` (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) | `6` | `2,600 C` | `95 XP` |
-| `CatchRare_2` | Catch 2 Rare Fish | Endgame | `10` | `CatchRarity` (`Rare`) | `2` | `6,500 C` | `140 XP` |
-| `ChallengeCatch_8` | Catch 8 Fish in Challenge Mode | Endgame | `10` | `ChallengeCatch` | `8` | `5,200 C` | `125 XP` |
-| `EarnCoins_35000` | Earn 35,000 Coins from Sales | Endgame | `12` | `SellCoins` | `35,000` | `8,500 C` | `160 XP` |
-| `DeepZoneCatch_DeepReef_5` | Catch 5 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`, `SunkenReach`) | `5` | `11,000 C` | `190 XP` |
+| `CatchAny_8` | Catch 8 Fish | Starter | `1` | `CatchAny` | `8` | `1,750 C` | `35 XP` |
+| `HaulNets_3` | Haul 3 Nets | Starter | `1` | `HaulCount` | `3` | `1,500 C` | `30 XP` |
+| `SellFish_5` | Sell 5 Fish | Starter | `1` | `SellCount` | `5` | `1,625 C` | `35 XP` |
+| `EarnCoins_120` | Earn 6,000 Coins from Sales | Starter | `1` | `SellCoins` | `6,000` | `2,250 C` | `40 XP` |
+| `CatchSunny_6` | Catch 6 Fish at Sunny Island | Starter | `1` | `CatchZone` (`SunnyIsland`) | `6` | `1,875 C` | `35 XP` |
+| `CatchHarbor_5` | Catch 5 Fish at Lantern Harbor | Stretch | `1` | `CatchZone` (`LanternHarbor`) | `5` | `3,500 C` | `55 XP` |
+| `CatchUncommon_2` | Catch 2 Uncommon Fish | Stretch | `1` | `CatchRarity` (`Uncommon`) | `2` | `3,250 C` | `50 XP` |
+| `CatchMutated_1` | Catch 1 Mutated Fish | Stretch | `1` | `CatchMutated` | `1` | `4,000 C` | `60 XP` |
+| `CatchUnusual_3` | Catch 3 Unusual Fish | Mid | `5` | `CatchRarity` (`Unusual`) | `3` | `11,000 C` | `85 XP` |
+| `ChallengeCatch_4` | Catch 4 Fish in Challenge Mode | Mid | `5` | `ChallengeCatch` | `4` | `9,000 C` | `75 XP` |
+| `EarnCoins_8000` | Earn 40,000 Coins from Sales | Mid | `6` | `SellCoins` | `40,000` | `12,000 C` | `90 XP` |
+| `DeepZoneCatch_Driftshore_6` | Catch 6 Outer-Sea Fish (Driftshore+) | Mid | `7` | `CatchZones` (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) | `6` | `13,000 C` | `95 XP` |
+| `CatchRare_2` | Catch 2 Rare Fish | Endgame | `10` | `CatchRarity` (`Rare`) | `2` | `32,500 C` | `140 XP` |
+| `ChallengeCatch_8` | Catch 8 Fish in Challenge Mode | Endgame | `10` | `ChallengeCatch` | `8` | `26,000 C` | `125 XP` |
+| `EarnCoins_35000` | Earn 175,000 Coins from Sales | Endgame | `12` | `SellCoins` | `175,000` | `42,500 C` | `160 XP` |
+| `DeepZoneCatch_DeepReef_5` | Catch 5 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`, `SunkenReach`) | `5` | `55,000 C` | `190 XP` |
 
 ---
 
 ## 2b. Weekly Tasks (`WeeklyTasksConfig`, 7-Day UTC Rotation)
 - **UTC Week Key:** `weekKey = math.floor(os.time() / 604800)` (resets every 7 UTC days).
 - **License-Gated Selection:** Rolls 3 distinct weekly tasks deterministically by `weekKey` and License level (`Lv. 1–4`: `3 Starter`; `Lv. 5–9`: `1 Starter + 2 Mid`; `Lv. 10+`: `1 Mid + 2 Endgame`), preserving active weekly progress mid-week on level-ups.
-- **All-3 Weekly Bonus:** **`+12,000 C` + `+320 XP`** (`ClaimWeeklyTaskReward` supports `"Task"`, `"Bonus"`, or `"All"` via the `Daily | Weekly` tab toggle inside `DailyTasksModal`).
+- **All-3 Weekly Bonus:** **`+60,000 C` + `+320 XP`** (`ClaimWeeklyTaskReward` supports `"Task"`, `"Bonus"`, or `"All"` via the `Daily | Weekly` tab toggle inside `DailyTasksModal`).
 
 ### Weekly Task Pool (12 Templates)
 | Task ID | Title | Pool | Min Lv. | Objective | Target | Coins | License XP |
 |---|---|---|---|---|---|---|---|
-| `Weekly_CatchAny_45` | Catch 45 Fish | Starter | `1` | `CatchAny` | `45` | `3,000 C` | `140 XP` |
-| `Weekly_HaulNets_15` | Complete 15 Net Hauls | Starter | `1` | `HaulCount` | `15` | `2,600 C` | `125 XP` |
-| `Weekly_CatchMutated_5` | Catch 5 Mutated Fish | Starter | `1` | `CatchMutated` | `5` | `4,200 C` | `165 XP` |
-| `Weekly_ChallengeCatch_12` | Catch 12 Fish in Challenge Mode | Starter | `1` | `ChallengeCatch` | `12` | `3,800 C` | `155 XP` |
-| `Weekly_CatchUnusual_10` | Catch 10 Unusual Fish | Mid | `5` | `CatchRarity` (`Unusual`) | `10` | `8,500 C` | `240 XP` |
-| `Weekly_EarnCoins_45000` | Earn 45,000 Coins from Sales | Mid | `6` | `SellCoins` | `45,000` | `9,500 C` | `260 XP` |
-| `Weekly_ChallengeCatch_25` | Catch 25 Fish in Challenge Mode | Mid | `6` | `ChallengeCatch` | `25` | `9,000 C` | `250 XP` |
-| `Weekly_DeepZone_25` | Catch 25 Outer-Sea Fish (Driftshore+) | Mid | `7` | `CatchZones` (`Driftshore`+) | `25` | `10,500 C` | `275 XP` |
-| `Weekly_CatchRare_8` | Catch 8 Rare Fish | Endgame | `10` | `CatchRarity` (`Rare`) | `8` | `24,000 C` | `380 XP` |
-| `Weekly_CatchMutated_12` | Catch 12 Mutated Fish | Endgame | `10` | `CatchMutated` | `12` | `28,000 C` | `400 XP` |
-| `Weekly_CatchDoubleRare_4` | Catch 4 Double Rare Fish | Endgame | `12` | `CatchRarity` (`DoubleRare`) | `4` | `42,000 C` | `480 XP` |
-| `Weekly_DeepReef_20` | Catch 20 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`+) | `20` | `48,000 C` | `520 XP` |
+| `Weekly_CatchAny_45` | Catch 45 Fish | Starter | `1` | `CatchAny` | `45` | `15,000 C` | `140 XP` |
+| `Weekly_HaulNets_15` | Complete 15 Net Hauls | Starter | `1` | `HaulCount` | `15` | `13,000 C` | `125 XP` |
+| `Weekly_CatchMutated_5` | Catch 5 Mutated Fish | Starter | `1` | `CatchMutated` | `5` | `21,000 C` | `165 XP` |
+| `Weekly_ChallengeCatch_12` | Catch 12 Fish in Challenge Mode | Starter | `1` | `ChallengeCatch` | `12` | `19,000 C` | `155 XP` |
+| `Weekly_CatchUnusual_10` | Catch 10 Unusual Fish | Mid | `5` | `CatchRarity` (`Unusual`) | `10` | `42,500 C` | `240 XP` |
+| `Weekly_EarnCoins_45000` | Earn 225,000 Coins from Sales | Mid | `6` | `SellCoins` | `225,000` | `47,500 C` | `260 XP` |
+| `Weekly_ChallengeCatch_25` | Catch 25 Fish in Challenge Mode | Mid | `6` | `ChallengeCatch` | `25` | `45,000 C` | `250 XP` |
+| `Weekly_DeepZone_25` | Catch 25 Outer-Sea Fish (Driftshore+) | Mid | `7` | `CatchZones` (`Driftshore`+) | `25` | `52,500 C` | `275 XP` |
+| `Weekly_CatchRare_8` | Catch 8 Rare Fish | Endgame | `10` | `CatchRarity` (`Rare`) | `8` | `120,000 C` | `380 XP` |
+| `Weekly_CatchMutated_12` | Catch 12 Mutated Fish | Endgame | `10` | `CatchMutated` | `12` | `140,000 C` | `400 XP` |
+| `Weekly_CatchDoubleRare_4` | Catch 4 Double Rare Fish | Endgame | `12` | `CatchRarity` (`DoubleRare`) | `4` | `210,000 C` | `480 XP` |
+| `Weekly_DeepReef_20` | Catch 20 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`+) | `20` | `240,000 C` | `520 XP` |
 
 ---
 
@@ -75,7 +75,7 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
   - `PlayerInventoryService.SellFish`: increments `SellCount` (`+soldCount`) and `SellCoins` (`+coinsEarned`), clamped to `Target`.
 - **Rewards & Claims (`ClaimDailyTaskReward`):**
   - **Per-Task Claim (`claimType = "Task"`):** Awards the task's Coin + License XP reward.
-  - **All-3 Daily Bonus (`claimType = "Bonus"`):** Unlocked once all 3 daily tasks reach `progress >= target`; awards **`1,200 C` + `90 XP`**.
+  - **All-3 Daily Bonus (`claimType = "Bonus"`):** Unlocked once all 3 daily tasks reach `progress >= target`; awards **`6,000 C` + `90 XP`**.
   - **One-Click Claim All (`claimType = "All"`):** Atomically claims every completed, unclaimed task and the Daily Bonus (if unlocked).
   - Claimable anywhere on the map (no proximity requirement); Coins mirror to `leaderstats.Coins` and XP flows through `PlayerInventoryService`'s Fishing License leveling loop.
 
@@ -94,7 +94,7 @@ Matches the dark frosted pill aesthetic of `CoinPill`, `FishBookPill`, and `Lice
 - **Modal (`DailyTasksModal`, `440 × 380`, closes via `×` or `Esc`):**
   - **Tabs & Header:** `Daily | Weekly` switcher, live `"Resets in ..."` UTC countdown, and warm gold `Claim All` button when unclaimed rewards `> 0`.
   - **3 Task Cards:** Title, `progress / target` counter, rounded progress bar, `+Coins • +XP` tag, and `Claim` / `Claimed` / `In Progress` state.
-  - **Bonus Footer Card:** `"All 3 Daily Tasks Bonus"` (`+1,200 C • +90 XP`) or `"All 3 Weekly Tasks Bonus"` (`+12,000 C • +320 XP`).
+  - **Bonus Footer Card:** `"All 3 Daily Tasks Bonus"` (`+6,000 C • +90 XP`) or `"All 3 Weekly Tasks Bonus"` (`+60,000 C • +320 XP`).
   - **Toast (`DailyTaskToast`):** Top-center payout/error feedback pill.
 
 ---

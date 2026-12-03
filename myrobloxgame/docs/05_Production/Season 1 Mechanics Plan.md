@@ -21,8 +21,8 @@ updated: 2026-12-03
 ---
 
 ## 2. Already Built Baseline (`src/` Audit)
-- **Core Loop & Modes:** Easy (AFK) + Challenge mode (aim/timing bar + resisting fish), 7 active rarity tiers (`Common` → `SuperRare`), all **65 launch species** across 6 zones (`SunnyIsland`, `LanternHarbor`, `Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), and all **10 mutations** (with dual-mutation rolls).
-- **Progression & Economy:** All 7 main nets (`Twine` → `Silver`) + 8 special side nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), 6 boats (`Rowboat` → `LanternGalleon`) with passive perks, set-course auto-sail & fast-travel docks, per-net/per-boat/showcase upgrades, 1–3 Enchant slots + Auto-Sell Weave, Bait/Chum, Fishing License Lv. 1–50 (10 ranks) + Rebirths, Fish Book (*Nori's List*), Daily/Weekly tasks, 14 Story-Bible-aligned Barnaby/Mira quests (with `TurnInDialogue` & `VoiceLineId` hooks), Cosmetic Shop, Career Record Boards, Photo Mode, and `PlayerProfile_v1` persistence.
+- **Core Loop & Modes:** Easy (AFK) + Challenge mode (aim/timing bar + 12 resisting fish), 7 active rarity tiers (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`–`Colossal`) + `1 in X` odds + unified **Luck** alignment, all **65 launch species** across 6 zones (`SunnyIsland` → `SunkenReach`), and all **10 mutations** (with dual-mutation rolls).
+- **Progression & Economy (`+5x` scale):** All 7 main nets (`Twine` → `Silver`) + 8 special side nets (`LanternNet` → `GoldenNet`), 6 boats (`Rowboat` → `LanternGalleon`) with passive perks, set-course auto-sail & fast-travel docks, per-net/per-boat/per-second Showcase (`Coins/sec`) upgrades, 1–3 Enchant slots + Auto-Sell Weave, Bait/Chum, Fishing License Lv. 1–50 (10 ranks) + Rebirths (Lv. 10+), **Fish Book**, Daily/Weekly tasks, 14 Barnaby/Mira quests (with `TurnInDialogue` & `VoiceLineId` hooks), Cosmetic Shop, Career Record Boards, Photo Mode, and `PlayerProfile_v1` persistence.
 - **World Baseline:** Day/Night (`Dawn`/`Day`/`Dusk`/`Night`), Tides (`Low`/`Mid`/`High`), 4 calm weathers (`Clear`, `Breezy`, `LightRain`, `Misty`), and waypoint-roaming fish shadows.
 
 ---

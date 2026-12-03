@@ -1287,6 +1287,8 @@ local function runCastCycle(
 			fishId = fish.fishId,
 			rarity = fish.rarity,
 			weight = fish.weight,
+			sizeTier = fish.sizeTier,
+			oddsDenom = fish.oddsDenom,
 			mutations = fish.mutations,
 			estimatedValue = fish.value,
 		}

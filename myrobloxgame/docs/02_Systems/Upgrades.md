@@ -10,7 +10,7 @@ updated: 2026-12-03
 Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-purchased **Bait & Chum** consumables under `[[Economy and Showcase System]]`). See [[Sprint Board]], [[Net Progression and Shop]], [[Boats and Travel]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
 
 ## General Rules
-- Upgrade costs rise about **1.5x per level** (rounded to the nearest `50 C`).
+- Upgrade costs rise about **1.5x per level** (rounded to the nearest `250 C`).
 - Cheap early, costly late, following the economy curve.
 - Each item has a **tier upgrade cap**, so players are pushed to buy the next tier instead of overspending on an old one.
 - Gates (net tier, zone access, license level) come from play only, never Robux.
@@ -34,10 +34,10 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
 
 | Stat ID | Display Name | Effect / Level | Base Price (Twine Lv. 1) | Twine (Cap Lv. 2) | Rope (Cap Lv. 3) | Reed (Cap Lv. 4) |
 |---|---|---|---|---|---|---|
-| `Size` | Net Size | `+1` haul capacity / lv | `700 C` | `700` → `1,050` | `1,550` → `2,300` → `3,450` | `3,150` → `4,750` → `7,100` → `10,650` |
-| `Reach` | Cast Reach | `+3` studs reach / lv | `500 C` | `500` → `750` | `1,100` → `1,650` → `2,500` | `2,250` → `3,400` → `5,050` → `7,600` |
-| `HaulSpeed` | Haul Speed | `-5%` bite interval & `-6%` haul duration / lv (min `0.8s` / `0.6s`) | `650 C` | `650` → `1,000` | `1,450` → `2,150` → `3,200` | `2,950` → `4,400` → `6,600` → `9,900` |
-| `Luck` | Net Luck | `+0.04x` rarity/mutation luck / lv | `600 C` | `600` → `900` | `1,300` → `2,000` → `2,950` | `2,700` → `4,050` → `6,100` → `9,100` |
+| `Size` | Net Size | `+1` haul capacity / lv | `3,500 C` | `3,500` → `5,250` | `7,750` → `11,500` → `17,250` | `15,750` → `23,750` → `35,500` → `53,250` |
+| `Reach` | Cast Reach | `+3` studs reach / lv | `2,500 C` | `2,500` → `3,750` | `5,500` → `8,250` → `12,500` | `11,250` → `17,000` → `25,250` → `38,000` |
+| `HaulSpeed` | Haul Speed | `-5%` bite interval & `-6%` haul duration / lv (min `0.8s` / `0.6s`) | `3,250 C` | `3,250` → `5,000` | `7,250` → `10,750` → `16,000` | `14,750` → `22,000` → `33,000` → `49,500` |
+| `Luck` | Net Luck | `+0.04x` rarity, mutation & size luck / lv | `3,000 C` | `3,000` → `4,500` | `6,500` → `10,000` → `14,750` | `13,500` → `20,250` → `30,500` → `45,500` |
 
 ### 1B. Per-Boat Upgrades (`boatUpgrades[boatId][upgradeId]`)
 - **Where:** Sunny Island Marina & Lantern Harbor Boat Dock (`Upgrades` tab), applying per-boat to each owned boat (drive/cargo/cabin bonuses reflect the currently equipped/driven boat).
@@ -51,26 +51,26 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
 
 | Upgrade ID | Display Name | Effect / Level | Base Price (Rowboat Lv. 1) | Rowboat (Cap Lv. 2) | Dinghy (Cap Lv. 4) |
 |---|---|---|---|---|---|
-| `Engine` | Engine & Oars | `+8%` Top & Reverse Speed, `+6%` Turn Rate / lv | `1,200 C` | `1,200` → `1,800` | `2,650` → `3,950` → `5,950` → `8,900` |
-| `CargoHold` | Cargo Hold | `+15` Bag Capacity while equipped / lv | `1,000 C` | `1,000` → `1,500` | `2,200` → `3,300` → `4,950` → `7,450` |
-| `Cabin` | Cabin Comfort | `+0.04x` Luck & `-4%` Bite Interval while boat-fishing / lv | `1,100 C` | `1,100` → `1,650` | `2,400` → `3,650` → `5,450` → `8,150` |
+| `Engine` | Engine & Oars | `+8%` Top & Reverse Speed, `+6%` Turn Rate / lv | `6,000 C` | `6,000` → `9,000` | `13,250` → `19,750` → `29,750` → `44,500` |
+| `CargoHold` | Cargo Hold | `+15` Bag Capacity while equipped / lv | `5,000 C` | `5,000` → `7,500` | `11,000` → `16,500` → `24,750` → `37,250` |
+| `Cabin` | Cabin Comfort | `+0.04x` Luck & `-4%` Bite Interval while boat-fishing / lv | `5,500 C` | `5,500` → `8,250` | `12,000` → `18,250` → `27,250` → `40,750` |
 
 ### 1C. Home Dock Showcase Pools (`showcaseUpgradeLevel`)
 - **Where:** `Fishmonger` / `Pip` (`Upgrades` tab, under Home Dock section).
-- **Effect:** `ShowcasePools` (base Lv. `0 → 5`, plus `+1` max level per Rebirth) increases all Showcase Slots' passive Coins/min yield and maximum storage cap by `+10%` per level (up to `+50%` base, scaling higher after Rebirth), recomputed live when upgraded and persisted for offline accrual.
-- **Cost (~1.5x scaling from `1,200 C`):** `1,200` → `1,800` → `2,700` → `4,050` → `6,100 C` (and continued `1.5x` scaling for Rebirth-unlocked levels).
+- **Effect:** `ShowcasePools` (base Lv. `0 → 5`, plus `+1` max level per Rebirth) increases all Showcase Slots' passive **`Coins/sec`** yield and maximum storage cap by `+10%` per level (up to `+50%` base, scaling higher after Rebirth), recomputed live when upgraded and persisted for offline accrual.
+- **Cost (~1.5x scaling from `6,000 C`):** `6,000` → `9,000` → `13,500` → `20,250` → `30,500 C` (and continued `1.5x` scaling for Rebirth-unlocked levels).
 
 ### 1D. Per-Net Enchant Slots (`EnchantsConfig`)
 - **Where:** `Fishmonger` / `Pip` (`Upgrades` tab), applying per-net to the currently equipped net.
 - **Slot Caps by Net Tier:**
   - `Twine`, `Rope`: **1 slot** max
-  - `Reed`, `Bamboo`, & all 8 Special Side Nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`): **2 slots** max (`BubbleNet` `13,000 C`, `StormNet` `22,000 C`, `ChainNet` `26,000 C`)
+  - `Reed`, `Bamboo`, & all 8 Special Side Nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`): **2 slots** max
   - `Iron`, `Steel`, `Silver`: **3 slots** max
 - **Sequential Unlock & Roll Costs (`EnchantsConfig`):**
-  - Unlocking Slot 1 (`2,500 C`), Slot 2 (`18,000 C`), and Slot 3 (`85,000 C`).
+  - Unlocking Slot 1 (`12,500 C`), Slot 2 (`90,000 C`), and Slot 3 (`425,000 C`).
   - Rolling/rerolling an unlocked slot excludes enchants already equipped on other slots of the same net (no duplicate enchants per net):
-    - **Main Ladder:** `Twine` `1,000 C` • `Rope` `2,000 C` • `Reed` `4,500 C` • `Bamboo` `9,000 C` • `Iron` `18,000 C` • `Steel` `35,000 C` • `Silver` `65,000 C`.
-    - **Side Nets:** `LanternNet` `5,000 C` • `NightNet` `8,500 C` • `TideNet` `10,500 C` • `BubbleNet` `13,000 C` • `MagnetNet` `16,000 C` • `StormNet` `22,000 C` • `ChainNet` `26,000 C` • `GoldenNet` `30,000 C`.
+    - **Main Ladder:** `Twine` `5,000 C` • `Rope` `10,000 C` • `Reed` `22,500 C` • `Bamboo` `45,000 C` • `Iron` `90,000 C` • `Steel` `175,000 C` • `Silver` `325,000 C`.
+    - **Side Nets:** `LanternNet` `25,000 C` • `NightNet` `42,500 C` • `TideNet` `52,500 C` • `BubbleNet` `65,000 C` • `MagnetNet` `80,000 C` • `StormNet` `110,000 C` • `ChainNet` `130,000 C` • `GoldenNet` `150,000 C`.
 - **Enchant Pool (`6` Passive Perks & Weights):**
   - `SwiftMesh` *(W = 20)*: `-6%` bite interval during soaking
   - `LongLine` *(W = 20)*: `+4` studs cast reach
@@ -142,7 +142,7 @@ Reserved for Update 1+ tiers: Coral, Pearl, Starweave, Ancient (and `GhostNet` s
 ---
 
 ## 4. Pacing & Pricing Formula (`UpgradesConfig`)
-- **Upgrade Price Formula:** `math.max(50, math.floor(BasePrice * CostMult * (1.5 ^ currentLevel) / 50 + 0.5) * 50)`.
+- **Upgrade Price Formula:** `math.max(250, math.floor(BasePrice * CostMult * (1.5 ^ currentLevel) / 250 + 0.5) * 250)`.
 - **Active Launch Footprint:** All **7 main ladder nets**, **8 Special Side Nets**, **6 drivable boats**, **6 Net Enchants (1–3 slots)**, and **`ShowcasePools` (Lv. 0–5, +1/Rebirth)** are active in `src/ReplicatedStorage/Shared/`.
-- **First-Hour Pacing:** First `TwineNet` upgrade within ~5 minutes (`500–700 C`), capped at Lv. 2 so advancing to `Rope Net` (`4,800 C`) feels natural; reaching `LanternHarbor` within ~30–45 minutes.
+- **First-Hour Pacing:** First `TwineNet` upgrade within ~5 minutes (`2,500–3,500 C`), capped at Lv. 2 so advancing to `Rope Net` (`24,000 C`) feels natural; reaching `LanternHarbor` within ~30–45 minutes.
 - **AFK vs Active Balance:** Easy mode delivers steady ~40% baseline efficiency while active Challenge casts, Hotspots, and Trophy schools reward active play.

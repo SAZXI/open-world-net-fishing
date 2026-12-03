@@ -27,8 +27,10 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
 | `fishId` | `string` | Species ID matching `FishConfig` (`65` active species). |
 | `rarity` | `string` | Any of the `7` active tiers (`"Common"` through `"SuperRare"`). |
 | `weight` | `number` | Weight in kg (rounded to 2 decimal places). |
+| `sizeTier` | `string` | Size tier ID (`"Small" \| "Normal" \| "Big" \| "Huge" \| "Colossal"`). |
+| `oddsDenom` | `number` | Rounded catch prestige denominator (`1 in X` = `rarity × mutation × size`). |
 | `mutations` | `string[]` | Zero to two mutations across the `10`-mutation pool (`Gold`, `Bubble`, `Moss`, `Frost`, `Lantern`, `Coral`, `Storm`, `Star`, `Shadow`, `Rainbow`). |
-| `value` | `number` | Authoritative server-calculated sell value in Coins. |
+| `value` | `number` | Authoritative server-calculated sell value in Coins (`+5x` scale). |
 
 ---
 
@@ -43,13 +45,13 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
 
 ## 4. 3 Showcase Slots (`Slot1`–`Slot3` on West Promenade)
 - **World Wiring:** Bound to `Workspace.SunnyIsland.ReservedPads.ShowcaseSlots.Slot1`–`Slot3` (`SlotIndex = 1 | 2 | 3`).
-- **Personal-View Cozy Design:** Each player owns their own 3 showcase slots server-side. The client renders the local player's showcased fish gently floating over each `PoolWater` basin (species silhouette, mutation color/shimmer, and a clean `BillboardGui` showing fish name, mutations, rate in `Coins/min`, and claimable `storedCoins`) so players never compete for starter pads.
+- **Personal-View Cozy Design:** Each player owns their own 3 showcase slots server-side. The client renders the local player's showcased fish gently floating over each `PoolWater` basin (size-scaled species silhouette by `SizeTier.VisualScale`, mutation color/shimmer, and a clean `BillboardGui` showing size + fish name, mutations, rate in `Coins/sec`, and claimable `storedCoins`) so players never compete for starter pads.
 - **Slot Interaction (`ProximityPrompt` per slot, `MaxActivationDistance = 9`):**
   - **Empty Slot:** Opens a compact Fish Picker modal to place any fish from the active bag (`SetShowcaseSlot`).
   - **Occupied Slot:** Opens a minimal Slot Action bar with **`Claim +X C`** (enabled when `storedCoins > 0`), **`Swap Fish`**, and **`Remove`**.
 
-### Passive Income, Upgrades & Auto-Claim Safety
-- **Passive Rate & Cap:** Base rate `math.max(10, math.floor(fish.value * 0.10 + 0.5))` per minute (accrued every `10s` tick and offline between sessions), with base cap `math.max(100, fish.value * 4)` per slot.
+### Passive Income, Upgrades & Auto-Claim Safety (`Coins/sec`)
+- **Passive Rate & Cap:** Base rate `coinsPerSecond = math.max(1, math.floor(fish.value * 0.002 + 0.5))` (`0.2%/sec`, accrued every `2s` tick on the server and per second offline), with storage cap `maxStoredCoins = math.max(500, math.floor(fish.value * 4.8 + 0.5))` (~40-minute fill window).
 - **Showcase Pools Upgrade (`UpgradesConfig`):** `ShowcasePools` Lv. `0 → 5` (`+1` max level per Rebirth) multiplies both yield and storage cap by `+10%` per level ([[Upgrades]]).
 - **Auto-Claim on Swap/Remove:** Swapping or removing a showcased fish automatically claims any uncollected `storedCoins` into the player's `coins` balance so earned passive income is never lost.
 
@@ -58,10 +60,10 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
 ## 5. Coin-Purchased Bait & Chum (`BaitConfig`)
 Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab (`Bait & Chum` section) when within `16` studs of the Fish Market or Gear Stall (`BuyBait`), and equip or unequip owned charges anywhere (`EquipBait`):
 - **Active Bait Lineup (`BaitConfig`, max `50` charges per type):**
-  - `QuickChum` (`1,200 C`, `15` charges): `-15%` bite interval.
-  - `TideLure` (`2,400 C`, `12` charges): `+0.14x` luck & `1.6x` `Coral`/`Bubble` mutation weight boost.
-  - `LanternOil` (`4,200 C`, `10` charges): `+0.10x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
-  - `PredatorChum` (`6,500 C`, `10` charges): `+0.12x` luck & `+75%` weight toward `IsResisting` predator species.
+  - `QuickChum` (`6,000 C`, `15` charges): `-15%` bite interval.
+  - `TideLure` (`12,000 C`, `12` charges): `+0.14x` luck & `1.6x` `Coral`/`Bubble` mutation weight boost.
+  - `LanternOil` (`21,000 C`, `10` charges): `+0.10x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
+  - `PredatorChum` (`32,500 C`, `10` charges): `+0.12x` luck & `+75%` weight toward `IsResisting` predator species.
 - **Charge Consumption:** `NetCastingService` consumes `1` charge of the player's `equippedBaitId` whenever a completed haul commits `>= 1` catch (`ConsumeEquippedBaitCharge`). Empty stacks automatically clear `equippedBaitId`.
 
 ---

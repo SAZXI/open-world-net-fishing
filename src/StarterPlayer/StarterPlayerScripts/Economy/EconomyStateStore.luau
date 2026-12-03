@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local DailyTasksConfig = require(Shared:WaitForChild("DailyTasksConfig"))
+local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
 export type FishInstance = {
@@ -15,6 +16,8 @@ export type FishInstance = {
 	fishId: string,
 	rarity: string,
 	weight: number,
+	sizeTier: string,
+	oddsDenom: number,
 	mutations: { string },
 	value: number,
 }
@@ -22,7 +25,7 @@ export type FishInstance = {
 export type ShowcaseSlotState = {
 	slotIndex: number,
 	fish: FishInstance?,
-	coinsPerMinute: number,
+	coinsPerSecond: number,
 	storedCoins: number,
 	maxStoredCoins: number,
 }
@@ -30,6 +33,7 @@ export type ShowcaseSlotState = {
 export type FishBookEntryState = {
 	count: number,
 	bestWeight: number,
+	bestSizeTier: string?,
 	mutations: { string },
 	rewardClaimed: boolean,
 }
@@ -309,9 +313,9 @@ local state: EconomyClientState = {
 	bagCapacity = 100,
 	fish = {},
 	showcase = {
-		[1] = { slotIndex = 1, fish = nil, coinsPerMinute = 0, storedCoins = 0, maxStoredCoins = 0 },
-		[2] = { slotIndex = 2, fish = nil, coinsPerMinute = 0, storedCoins = 0, maxStoredCoins = 0 },
-		[3] = { slotIndex = 3, fish = nil, coinsPerMinute = 0, storedCoins = 0, maxStoredCoins = 0 },
+		[1] = { slotIndex = 1, fish = nil, coinsPerSecond = 0, storedCoins = 0, maxStoredCoins = 0 },
+		[2] = { slotIndex = 2, fish = nil, coinsPerSecond = 0, storedCoins = 0, maxStoredCoins = 0 },
+		[3] = { slotIndex = 3, fish = nil, coinsPerSecond = 0, storedCoins = 0, maxStoredCoins = 0 },
 	},
 	ownedNets = {
 		Twine = true,
@@ -443,6 +447,35 @@ function EconomyStateStore.SetHasActiveBoat(active: boolean)
 	notifyState()
 end
 
+local function normalizeFishInstance(rawFish: any): FishInstance?
+	if typeof(rawFish) ~= "table" or typeof(rawFish.fishId) ~= "string" then
+		return nil
+	end
+	local rarity = if typeof(rawFish.rarity) == "string" then rawFish.rarity else "Common"
+	local muts: { string } = {}
+	if typeof(rawFish.mutations) == "table" then
+		for _, m in ipairs(rawFish.mutations) do
+			if typeof(m) == "string" then
+				table.insert(muts, m)
+			end
+		end
+	end
+	local sizeTier = FishConfig.ResolveSizeTier(if typeof(rawFish.sizeTier) == "string" then rawFish.sizeTier else nil).Id
+	local oddsDenom = if typeof(rawFish.oddsDenom) == "number" and rawFish.oddsDenom == rawFish.oddsDenom and rawFish.oddsDenom >= 1
+		then math.floor(rawFish.oddsDenom + 0.5)
+		else FishConfig.ComputeCatchOdds(rarity, muts, sizeTier)
+	return {
+		uid = if typeof(rawFish.uid) == "string" then rawFish.uid else "",
+		fishId = rawFish.fishId,
+		rarity = rarity,
+		weight = if typeof(rawFish.weight) == "number" then rawFish.weight else 0,
+		sizeTier = sizeTier,
+		oddsDenom = oddsDenom,
+		mutations = muts,
+		value = if typeof(rawFish.value) == "number" then rawFish.value else 0,
+	}
+end
+
 function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 	remotes.EconomyStateChanged.OnClientEvent:Connect(function(payload: any)
 		if typeof(payload) ~= "table" then
@@ -455,17 +488,29 @@ function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 			state.bagCapacity = payload.bagCapacity
 		end
 		if typeof(payload.fish) == "table" then
-			state.fish = payload.fish
+			local nextFish: { FishInstance } = {}
+			for _, rawFish in ipairs(payload.fish) do
+				local norm = normalizeFishInstance(rawFish)
+				if norm then
+					table.insert(nextFish, norm)
+				end
+			end
+			state.fish = nextFish
 		end
 		if typeof(payload.showcase) == "table" then
 			for _, slotEntry in ipairs(payload.showcase) do
 				if typeof(slotEntry) == "table" and typeof(slotEntry.slotIndex) == "number" then
 					local idx = slotEntry.slotIndex
 					if idx >= 1 and idx <= 3 then
+						local ratePerSec = if typeof(slotEntry.coinsPerSecond) == "number"
+							then slotEntry.coinsPerSecond
+							elseif typeof(slotEntry.coinsPerMinute) == "number" and slotEntry.coinsPerMinute > 0
+							then math.max(1, math.floor(slotEntry.coinsPerMinute / 60 + 0.5))
+							else 0
 						state.showcase[idx] = {
 							slotIndex = idx,
-							fish = slotEntry.fish,
-							coinsPerMinute = slotEntry.coinsPerMinute or 0,
+							fish = normalizeFishInstance(slotEntry.fish),
+							coinsPerSecond = ratePerSec,
 							storedCoins = slotEntry.storedCoins or 0,
 							maxStoredCoins = slotEntry.maxStoredCoins or 0,
 						}
@@ -513,6 +558,9 @@ function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 						nextEntries[fishId] = {
 							count = if typeof(rawEntry.count) == "number" then rawEntry.count else 0,
 							bestWeight = if typeof(rawEntry.bestWeight) == "number" then rawEntry.bestWeight else 0,
+							bestSizeTier = if typeof(rawEntry.bestSizeTier) == "string"
+								then FishConfig.ResolveSizeTier(rawEntry.bestSizeTier).Id
+								else nil,
 							mutations = muts,
 							rewardClaimed = rawEntry.rewardClaimed == true,
 						}

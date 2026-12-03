@@ -16,7 +16,7 @@ Sail the **Drift Isles** as a young **Netcaster** ("Knots") fishing with a hand-
 
 ## Design Pillars
 1. **Relaxing first.** Starter waters (`SunnyIsland` and `LanternHarbor`) are safe with no forced failure; danger and Challenge resistance only happen when the player chooses to sail farther or opt in.
-2. **Always one more catch.** Visible underwater fish shadows, Dynamic Hotspots, Roaming Trophy schools, 65 species across 7 active rarity tiers, 10 mutations, and **Nori's List** (`Fish Book`) give a constant reason to cast again.
+2. **Always one more catch.** Visible underwater fish shadows, Dynamic Hotspots, Roaming Trophy schools, 65 species across 7 active rarity tiers, 10 mutations, **5 Fish Size tiers (`Small`–`Colossal`)**, **`1 in X`** odds, and the **Fish Book** give a constant reason to cast again.
 3. **Fish your way.** Easy mode (auto-aim and auto-haul) supports relaxed AFK play, while optional Challenge mode (manual aim, timing ring, and Resisting Fish tug) boosts luck and bonus fish—solo or with Co-op Crew Aura and Shared Net Casting.
 4. **Fair progress.** Nets, boats, zones, Fishing License ranks (Lv. 1–50 & Rebirths), and Fair-Odds Pity come strictly from playing; Robux never gates progression or sells story revivals.
 5. **Grows through seasons.** Season 1 opens across the Drift Isles, while Seasons 2–6 expand into the Far Reaches, Old Netways, Deep Trench, Star Sea, and The Edge.
@@ -139,7 +139,7 @@ Fishing License progression (Lv. 1–50) gives NPCs a natural seafarer ladder to
 
 | Lore / Story Element | Implemented Game System (`src/` & Docs) |
 |---|---|
-| **Nori's List** | `Fish Book` (`FishBookUiController`) with species catalog, catch records, and replayable **Journal** tab |
+| **Nori's List** | **Fish Book** (`FishBookUiController`, HUD `Book • X/65`) with species catalog, best weight/size records, and replayable **Journal** tab |
 | **Season 1 Story (Eps 1–24)** | Optional `StoryService` + `StoryEpisodesConfig` (skippable scenes, persistent Journal replay, never blocks play) |
 | **Knots Tied in Nets** | 7 main nets (`Twine` → `Silver`) + 8 special side nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), upgrades & enchants |
 | **Sailing & Crew** | 6 active drivable boats (`Rowboat` → `LanternGalleon`), Set-Course Auto-Sail, Fast-Travel docks, plus Co-op Crew Aura & Shared Net Casting |

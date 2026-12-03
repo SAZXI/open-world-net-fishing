@@ -79,7 +79,7 @@ local EconomyConstants = {
 
 	MAX_BAG_CAPACITY = 100,
 	SHOWCASE_SLOT_COUNT = 3,
-	PASSIVE_TICK_SECONDS = 10,
+	PASSIVE_TICK_SECONDS = 2,
 	SHOP_PROXIMITY_STUDS = 16,
 	RAFT_SHOP_PROXIMITY_STUDS = 36,
 	SELL_PROXIMITY_STUDS = 16,
@@ -95,13 +95,13 @@ local EconomyConstants = {
 	SYNC_DEBOUNCE_SECONDS = 2.0,
 
 	FISH_BOOK_DISCOVERY_REWARDS = table.freeze({
-		Common = 125,
-		Uncommon = 350,
-		Unusual = 900,
-		Fine = 2200,
-		Rare = 5500,
-		DoubleRare = 14000,
-		SuperRare = 32000,
+		Common = 625,
+		Uncommon = 1750,
+		Unusual = 4500,
+		Fine = 11000,
+		Rare = 27500,
+		DoubleRare = 70000,
+		SuperRare = 160000,
 	}),
 	FISH_BOOK_MILESTONE_ORDER = table.freeze({ "SunnyIsland", "LanternHarbor", "AllStarter" }),
 	FISH_BOOK_MILESTONES = table.freeze({
@@ -109,16 +109,16 @@ local EconomyConstants = {
 			Id = "SunnyIsland",
 			Label = "Sunny Island Explorer",
 			ZoneId = "SunnyIsland",
-			Reward = 2000,
+			Reward = 10000,
 			LanternTitle = "Cove Light Lit",
-			LanternFlavor = "Sunny Dock's beacon burns warm, answering Nori's first list sketches.",
+			LanternFlavor = "Sunny Dock's beacon burns warm, answering your first Fish Book discoveries.",
 			CardHint = "Warms Sunny Dock's harbor light",
 		}),
 		LanternHarbor = table.freeze({
 			Id = "LanternHarbor",
 			Label = "Lantern Harbor Explorer",
 			ZoneId = "LanternHarbor",
-			Reward = 3000,
+			Reward = 15000,
 			LanternTitle = "Harbor Beacon Lit",
 			LanternFlavor = "Mira's Lighthouse flares brightly and sweeps across the Drift Isles.",
 			CardHint = "Flares & sweeps Mira's Lighthouse",
@@ -128,7 +128,7 @@ local EconomyConstants = {
 			Label = "Starter Master",
 			ZoneId = nil,
 			Zones = table.freeze({ "SunnyIsland", "LanternHarbor" }),
-			Reward = 6000,
+			Reward = 30000,
 			LanternTitle = "Glowtide Horizon",
 			LanternFlavor = "The Lighthouse beam sweeps far out to sea, calling toward the distant Glowtide.",
 			CardHint = "Sweeps beam toward the Glowtide",
@@ -137,12 +137,12 @@ local EconomyConstants = {
 
 	MAX_LICENSE_LEVEL = 50,
 	LICENSE_BAG_BONUS_PER_LEVEL = 2,
-	LICENSE_LEVEL_UP_COIN_MULT = 150,
+	LICENSE_LEVEL_UP_COIN_MULT = 750,
 	REBIRTH_LUCK_BONUS_PER_REBIRTH = 0.03,
 	REBIRTH_EXTRA_UPGRADE_LEVELS_PER_REBIRTH = 1,
-	REBIRTH_BASE_LICENSE_LEVEL = 15,
+	REBIRTH_BASE_LICENSE_LEVEL = 10,
 	REBIRTH_LICENSE_LEVEL_STEP = 5,
-	REBIRTH_CATCH_MILESTONES = table.freeze({ 250, 650, 1250, 2100, 3250 }),
+	REBIRTH_CATCH_MILESTONES = table.freeze({ 120, 350, 750, 1350, 2200 }),
 	LICENSE_CATCH_XP_BY_RARITY = table.freeze({
 		Common = 10,
 		Uncommon = 25,
@@ -173,16 +173,20 @@ function EconomyConstants.CalculateFishValue(basePrice: number, scaleMult: numbe
 	return math.max(1, math.round(basePrice * scaleMult * mutationMult))
 end
 
+function EconomyConstants.ComputeCoinsPerSecond(fishValue: number): number
+	return math.max(1, math.floor(fishValue * 0.002 + 0.5))
+end
+
 function EconomyConstants.ComputeCoinsPerMinute(fishValue: number): number
-	return math.max(10, math.floor(fishValue * 0.10 + 0.5))
+	return EconomyConstants.ComputeCoinsPerSecond(fishValue) * 60
 end
 
 function EconomyConstants.ComputeMaxStoredCoins(fishValue: number): number
-	return math.max(100, fishValue * 4)
+	return math.max(500, math.floor(fishValue * 4.8 + 0.5))
 end
 
 function EconomyConstants.GetFishBookDiscoveryReward(rarity: string): number
-	return EconomyConstants.FISH_BOOK_DISCOVERY_REWARDS[rarity] or 125
+	return EconomyConstants.FISH_BOOK_DISCOVERY_REWARDS[rarity] or 625
 end
 
 function EconomyConstants.GetLicenseXpToNext(level: number): number
@@ -257,7 +261,7 @@ function EconomyConstants.GetRebirthRequiredTotalCatches(currentRebirths: number
 	local total = milestones[#milestones]
 	local step = total - milestones[#milestones - 1]
 	for k = 1, (nextIdx - #milestones) do
-		step += 350
+		step += 300
 		total += step
 	end
 	return total

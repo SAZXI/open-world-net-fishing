@@ -122,12 +122,12 @@ local function refreshUi()
 		local totalLuckPct = (lic.luckBonus + rebirthLuck) * 100
 		if rebirthLuck > 0 then
 			popoverLuckLabel.Text = string.format(
-				"Passive Luck: +%.0f%% (+%.0f%% Rebirth)",
+				"Luck: +%.0f%% Rarity/Mut/Size (+%.0f%% Rebirth)",
 				totalLuckPct,
 				rebirthLuck * 100
 			)
 		else
-			popoverLuckLabel.Text = string.format("Passive Luck: +%.0f%%", totalLuckPct)
+			popoverLuckLabel.Text = string.format("Luck: +%.0f%% Rarity/Mut/Size", totalLuckPct)
 		end
 
 		local nextRank = EconomyConstants.GetNextLicenseRank(lic.level)
@@ -466,7 +466,7 @@ local function buildGui()
 
 	rebirthReqLabel = makeRecordLabel("RebirthReqLabel", 274, Color3.fromRGB(168, 184, 206))
 	rebirthReqLabel.TextSize = 10
-	rebirthReqLabel.Text = "Req: Lv. 1/15  •  Catches 0/250"
+	rebirthReqLabel.Text = "Req: Lv. 1/10  •  Catches 0/120"
 
 	rebirthButton = Instance.new("TextButton")
 	rebirthButton.Name = "RebirthButton"
@@ -476,7 +476,7 @@ local function buildGui()
 	rebirthButton.Font = Enum.Font.GothamBold
 	rebirthButton.TextSize = 11
 	rebirthButton.TextColor3 = Color3.fromRGB(145, 160, 182)
-	rebirthButton.Text = "Need Lv.15 & 250 Catches"
+	rebirthButton.Text = "Need Lv.10 & 120 Catches"
 	rebirthButton.Active = false
 	rebirthButton.AutoButtonColor = false
 	rebirthButton.Parent = popoverFrame

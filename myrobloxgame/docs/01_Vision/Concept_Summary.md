@@ -81,20 +81,20 @@ Coral, Pearl, Starweave, and Ancient nets are reserved for later tiers.
 
 ## Economy
 - **Income:** Selling fish (`SellingNpcPad`, `HarborFishBuyerPad`), 3 showcase pools (`ShowcasePools` Lv. 0–5), Daily & Weekly tasks, Island NPC quests, Fish Book milestone rewards, and Rebirths.
-- **Value Scaling:** Base species values scale ~2.5x per tier across all 7 active tiers (`Common` ~100 C mean up to `SuperRare` ~24,000 C mean); mutations multiply value `1.5x` to `10.0x` (up to 2 mutations per catch).
+- **Value Scaling & Fish Sizes:** Base species values scale ~2.5x per tier across all 7 active tiers (`Common` `500 C` mean up to `SuperRare` `120,000 C` mean); **5 Fish Size tiers** (`Small` `0.85x`, `Normal` `1.00x`, `Big` `1.35x`, `Huge` `2.00x`, `Colossal` `3.50x`) multiply weight/value, mutations multiply `1.5x` to `10.0x` (up to 2 mutations per catch), and `1 in X` prestige odds multiply **rarity × mutation × size**.
 - **Robux Store:** Comfort, cosmetics, and titles (`[[Cosmetic Shop]]`, `[[Monetization]]`)—never progression gates or Paid Random Items violations.
-- **Upgrade Costs & First Hour:** Per-net/per-boat upgrades scale ~1.5x per level (`[[Upgrades]]`); starter pacing targets first `TwineNet` upgrade within ~5 minutes and `LanternHarbor` within ~30–45 minutes.
+- **Upgrade Costs & First Hour:** Per-net/per-boat upgrades scale ~1.5x per level (rounded to `250 C`, `[[Upgrades]]`); Showcase pools pay **per-second (`Coins/sec`)** up to a ~40-minute cap.
 - **AFK vs Active:** Easy AFK mode nets steady progress while active Challenge casts (~1.8–2.5x effective edge), Hotspots, and Roaming Trophy schools pull ahead.
-- **Fair Drops:** Server-tracked Fair-Odds Pity (`PlayerProfile_v1.pity`) guarantees rare/mutated relief on dry streaks with zero Robux luck gates.
+- **Fair Drops & Unified Luck:** Total player **Luck** scales rarity weights (`rank^0.45`), mutation/dual-mutation chance & rare mutation weights, and `Big`/`Huge`/`Colossal` size odds, backed by server-tracked Fair-Odds Pity (`PlayerProfile_v1.pity`).
 
 ## Cozy Extras
 Floating home dock decoration, showcase aquarium pools, pet companions (seagull, otter) that help haul.
 
 ## Long-Term Goals (fishing-first)
-- **Collection:** **Nori's List** (`Fish Book`) with species sketches, notes, and mutation sets.
-- **Progression:** zones, boats, nets, Fishing License (Lv. 1–50), and Rebirths.
-- **Mastery:** challenge records and leaderboards.
-- Light backdrop: Nori's List collection milestones warm the Drift Isles' harbor lights and herald the Glowtide (see [[Story_Bible]]). No required cutscenes.
+- **Collection:** **Fish Book** (`Book • X/65` UI; tied to *Nori's List* story journal) tracking species sketches, best weights/sizes, notes, and mutation sets.
+- **Progression:** Zones, boats, nets, Fishing License (Lv. `1–50`), and **Rebirths** starting at **Lv. 10** (`120` catches).
+- **Mastery:** Challenge records, `1 in X` rare catches, and Career Record Boards.
+- Light backdrop: Fish Book collection milestones warm the Drift Isles' harbor lights and herald the Glowtide (see [[Story_Bible]]). No required cutscenes.
 - Short fishing quests, daily and weekly goals, seasonal events.
 
 ## Social
@@ -102,8 +102,8 @@ Solo and co-op. Trading is out for now.
 
 ## Launch Build Snapshot
 - **World & Zones:** `SunnyIsland`, `LanternHarbor`, and 4 open-water zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`) with 4 anchored Supply Rafts, day/night/tide/weather cycles (`Clear`–`Squall`), and server-wide `GlowtideSurge` world events.
-- **Fish & Spawning:** 65 species across 7 active rarity tiers (`Fish_Roster`), 10 mutations (up to 2 per fish), visible shadows, `FeedingFrenzy` / `ShimmeringSchool` Hotspots, Roaming Trophy schools, and Fair-Odds Pity.
-- **Gear, Boats & Progression:** 7 main nets + 8 special side nets (`NetConfig`), 6 drivable boats (`BoatConfig`), per-net/per-boat upgrades, 1–3 Net Enchant slots (`AutoSellWeave`), Bait/Chum consumables, Cosmetics & Titles, Fishing License Lv. 1–50 & Rebirths, Daily/Weekly tasks, NPC quests, Showcase pools, `Fish Book` (`Nori's List`), Career Record Boards, and Photo Mode.
+- **Fish & Spawning:** 65 species across 7 active rarity tiers (`Fish_Roster`), 10 mutations (up to 2 per fish), 5 Fish Size tiers (`Small`–`Colossal`) with `1 in X` catch odds, visible shadows, `FeedingFrenzy` / `ShimmeringSchool` Hotspots, Roaming Trophy schools, and Fair-Odds Pity.
+- **Gear, Boats & Progression:** 7 main nets + 8 special side nets (`NetConfig`), 6 drivable boats (`BoatConfig`), per-net/per-boat upgrades, 1–3 Net Enchant slots (`AutoSellWeave`), Bait/Chum consumables, Cosmetics & Titles, Fishing License Lv. 1–50 & Rebirths (Lv. 10+), Daily/Weekly tasks, NPC quests, per-second Showcase pools (`Coins/sec`), **Fish Book**, Career Record Boards, and Photo Mode.
 - **Co-op & Persistence:** Co-op Crew Aura, Shared Net Casting, optional Season 1 `StoryService` Journal backend, and `PlayerProfile_v1` DataStore persistence.
 
 ## Open Questions

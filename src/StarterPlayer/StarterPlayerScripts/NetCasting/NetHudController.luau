@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
+local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 
 export type HudCallbacks = {
@@ -733,11 +734,24 @@ function NetHudController.OnHaulCompleted(payload: { [string]: any })
 	local count = #catches
 	local totalValue = 0
 	local mutCounts: { [string]: number } = {}
+	local bestSizeTier: string? = nil
+	local bestSizeRank = 2
+	local bestOdds = 0
 
 	for _, entry in ipairs(catches) do
 		if typeof(entry) == "table" then
 			if typeof(entry.estimatedValue) == "number" then
 				totalValue += entry.estimatedValue
+			end
+			if typeof(entry.sizeTier) == "string" then
+				local sRank = FishConfig.GetSizeTierRank(entry.sizeTier)
+				if sRank > bestSizeRank then
+					bestSizeRank = sRank
+					bestSizeTier = FishConfig.ResolveSizeTier(entry.sizeTier).DisplayName
+				end
+			end
+			if typeof(entry.oddsDenom) == "number" and entry.oddsDenom > bestOdds then
+				bestOdds = entry.oddsDenom
 			end
 			if typeof(entry.mutations) == "table" then
 				for _, mut in ipairs(entry.mutations) do
@@ -762,10 +776,17 @@ function NetHudController.OnHaulCompleted(payload: { [string]: any })
 	if count == 0 and autoSoldCount > 0 then
 		table.insert(parts, string.format("Auto-sold %d fish • +%d C", autoSoldCount, autoSoldCoins))
 	else
-		table.insert(parts, string.format("+%d fish • %dg", count, totalValue))
+		table.insert(parts, string.format("+%d fish • %d C", count, totalValue))
 		if autoSoldCount > 0 then
 			table.insert(parts, string.format("(Auto-sold %d • +%d C)", autoSoldCount, autoSoldCoins))
 		end
+	end
+	if bestSizeTier and bestOdds >= 20 then
+		table.insert(parts, string.format("[%s • %s]", bestSizeTier, FishConfig.FormatOdds(bestOdds)))
+	elseif bestSizeTier then
+		table.insert(parts, "[" .. bestSizeTier .. "]")
+	elseif bestOdds >= 20 then
+		table.insert(parts, "[" .. FishConfig.FormatOdds(bestOdds) .. "]")
 	end
 	if #mutParts > 0 then
 		table.insert(parts, "[" .. table.concat(mutParts, ", ") .. "]")

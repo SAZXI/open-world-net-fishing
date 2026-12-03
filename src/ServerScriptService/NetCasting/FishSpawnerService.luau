@@ -68,6 +68,8 @@ export type CatchEntry = {
 	fishId: string,
 	rarity: string,
 	weight: number,
+	sizeTier: FishConfig.SizeTierId,
+	oddsDenom: number,
 	mutations: { string },
 	estimatedValue: number,
 }
@@ -1040,9 +1042,10 @@ local function pickWeightedFish(
 
 	for i, spec in ipairs(activeCandidates) do
 		local w = spec.SpawnWeight
-		if spec.Rarity ~= "Common" then
+		if spec.RarityRank > 1 then
 			local boost = if isShadow then 1.35 else 0.75
-			w = w * effectiveLuck * boost
+			local rankPower = math.max(0, spec.RarityRank - 1) * 0.45
+			w = w * math.pow(math.max(1.0, effectiveLuck), rankPower) * boost
 		end
 		if targetWeightBoost > 1 and targetRarityRank and spec.RarityRank >= targetRarityRank then
 			w *= targetWeightBoost
@@ -1068,11 +1071,13 @@ end
 
 local function pickWeightedMutation(
 	excludeId: string?,
-	mutationWeightMults: { [string]: number }?
+	mutationWeightMults: { [string]: number }?,
+	luck: number?
 ): FishConfig.MutationSpec?
 	local totalWeight = 0
 	local candidates: { FishConfig.MutationSpec } = {}
 	local weights: { number } = {}
+	local luckDelta = math.max(0, (luck or 1) - 1.0)
 
 	for _, mut in ipairs(FishConfig.Mutations) do
 		if mut.Id ~= excludeId then
@@ -1083,7 +1088,10 @@ local function pickWeightedMutation(
 					mult = rawMult
 				end
 			end
-			local effWeight = mut.Weight * mult
+			local rareTilt = if mut.Weight <= 16 and luckDelta > 0
+				then math.min(3.0, 1 + luckDelta * (16 / mut.Weight) * 0.12)
+				else 1.0
+			local effWeight = mut.Weight * mult * rareTilt
 			table.insert(candidates, mut)
 			table.insert(weights, effWeight)
 			totalWeight += effWeight
@@ -1167,7 +1175,7 @@ local function rollMutations(
 		then mutationChanceMult
 		else 1.0
 
-	local firstChance = math.clamp((0.14 * luck + (if isPerfectChallenge then 0.08 else 0)) * chanceScale, 0, 0.60)
+	local firstChance = math.clamp((0.14 * luck + (if isPerfectChallenge then 0.08 else 0)) * chanceScale, 0, 0.72)
 	if typeof(mutationDryStreak) == "number" then
 		if mutationDryStreak >= CastingConstants.PITY_MUTATION_HARD_FLOOR then
 			firstChance = 1.0
@@ -1177,16 +1185,16 @@ local function rollMutations(
 		end
 	end
 	if rng:NextNumber() < firstChance then
-		local first = pickWeightedMutation(nil, mutationWeightMults)
+		local first = pickWeightedMutation(nil, mutationWeightMults, luck)
 		if first then
 			table.insert(mutations, first.Id)
 			totalMult *= first.Multiplier
 
-			local highLuckDual = if luck >= 1.5 then math.clamp(0.04 + (luck - 1.5) * 0.08, 0.04, 0.24) else 0
+			local highLuckDual = if luck >= 1.25 then math.clamp(0.04 + (luck - 1.25) * 0.08, 0.04, 0.28) else 0
 			local perfectDual = if isPerfectChallenge then 0.18 else 0
 			local secondChance = math.clamp((highLuckDual + perfectDual) * chanceScale, 0, 0.40)
 			if secondChance > 0 and rng:NextNumber() < secondChance then
-				local second = pickWeightedMutation(first.Id, mutationWeightMults)
+				local second = pickWeightedMutation(first.Id, mutationWeightMults, luck)
 				if second then
 					table.insert(mutations, second.Id)
 					totalMult *= second.Multiplier
@@ -1198,12 +1206,54 @@ local function rollMutations(
 	return mutations, totalMult
 end
 
-local function rollWeight(spec: FishConfig.FishSpec, isTrophy: boolean?): number
-	local t = if isTrophy
+local function rollSizeTier(effectiveLuck: number, isTrophy: boolean?): FishConfig.SizeTierSpec
+	local luckDelta = math.max(0, effectiveLuck - 1.0)
+	local weights: { number } = table.create(#FishConfig.SizeTierOrder)
+	local total = 0
+
+	for i, sizeId in ipairs(FishConfig.SizeTierOrder) do
+		local spec = FishConfig.SizeTiers[sizeId]
+		local w = 0
+		if isTrophy and (sizeId == "Small" or sizeId == "Normal") then
+			w = 0
+		elseif sizeId == "Small" then
+			w = spec.Weight / (1 + luckDelta * 0.35)
+		elseif sizeId == "Normal" then
+			w = spec.Weight
+		elseif sizeId == "Big" then
+			w = spec.Weight * (1 + luckDelta * 0.45)
+		elseif sizeId == "Huge" then
+			w = spec.Weight * (1 + luckDelta * 0.85)
+		elseif sizeId == "Colossal" then
+			w = spec.Weight * math.min(5.0, 1 + luckDelta * 1.40)
+		end
+		weights[i] = w
+		total += w
+	end
+
+	if total <= 0 then
+		return FishConfig.SizeTiers.Normal
+	end
+
+	local roll = rng:NextNumber(0, total)
+	local running = 0
+	for i, sizeId in ipairs(FishConfig.SizeTierOrder) do
+		running += weights[i]
+		if roll <= running then
+			return FishConfig.SizeTiers[sizeId]
+		end
+	end
+
+	return FishConfig.SizeTiers.Normal
+end
+
+local function rollWeight(spec: FishConfig.FishSpec, sizeSpec: FishConfig.SizeTierSpec, isTrophy: boolean?): number
+	local tBase = if isTrophy
 		then FishConfig.TrophySettings.WEIGHT_MIN_T + (1 - FishConfig.TrophySettings.WEIGHT_MIN_T) * rng:NextNumber()
-		else math.pow(rng:NextNumber(), 1.35)
-	local raw = spec.MinWeight + (spec.MaxWeight - spec.MinWeight) * t
-	return math.floor(raw * 100 + 0.5) / 100
+		else rng:NextNumber()
+	local baseW = spec.MinWeight + (spec.MaxWeight - spec.MinWeight) * tBase
+	local tierMult = sizeSpec.WeightMultMin + (sizeSpec.WeightMultMax - sizeSpec.WeightMultMin) * rng:NextNumber()
+	return math.max(0.01, math.floor(baseW * tierMult * 100 + 0.5) / 100)
 end
 
 function FishSpawnerService.FindNearestShadow(
@@ -1496,15 +1546,19 @@ function FishSpawnerService.RollCatchFromShadow(
 		* (if isTrophy then FishConfig.TrophySettings.MUTATION_CHANCE_MULT else 1.0)
 
 	local chosen = pickWeightedFish(candidates, effectiveLuck, true, resistingWeightMult, targetRank, rarityDry)
-	local weight = rollWeight(chosen, isTrophy)
+	local sizeSpec = rollSizeTier(effectiveLuck, isTrophy)
+	local weight = rollWeight(chosen, sizeSpec, isTrophy)
 	local contextualMults = buildContextualMutationMults(shadow.zoneId, mutationWeightMults, timePhase, weather)
 	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, effectiveMutChanceMult, mutationDry)
-	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult)
+	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult, sizeSpec.Id)
+	local oddsDenom = FishConfig.ComputeCatchOdds(chosen.Rarity, mutations, sizeSpec.Id)
 
 	return {
 		fishId = chosen.Id,
 		rarity = chosen.Rarity,
 		weight = weight,
+		sizeTier = sizeSpec.Id,
+		oddsDenom = oddsDenom,
 		mutations = mutations,
 		estimatedValue = estimatedValue,
 	}
@@ -1540,15 +1594,19 @@ function FishSpawnerService.RollOpenWaterCatch(
 
 	local effectiveLuck = netData.Luck + (if typeof(bonusLuck) == "number" and bonusLuck > 0 then bonusLuck else 0)
 	local chosen = pickWeightedFish(candidates, effectiveLuck, false, resistingWeightMult, targetRank, rarityDry)
-	local weight = rollWeight(chosen)
+	local sizeSpec = rollSizeTier(effectiveLuck, false)
+	local weight = rollWeight(chosen, sizeSpec, false)
 	local contextualMults = buildContextualMutationMults(zoneId, mutationWeightMults, timePhase, weather)
 	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult, mutationDry)
-	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult)
+	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult, sizeSpec.Id)
+	local oddsDenom = FishConfig.ComputeCatchOdds(chosen.Rarity, mutations, sizeSpec.Id)
 
 	return {
 		fishId = chosen.Id,
 		rarity = chosen.Rarity,
 		weight = weight,
+		sizeTier = sizeSpec.Id,
+		oddsDenom = oddsDenom,
 		mutations = mutations,
 		estimatedValue = estimatedValue,
 	}
@@ -1583,15 +1641,19 @@ function FishSpawnerService.RollBonusChallengeCatch(
 
 	local effectiveLuck = netData.Luck + (if typeof(bonusLuck) == "number" and bonusLuck > 0 then bonusLuck else 0)
 	local chosen = pickWeightedFish(candidates, effectiveLuck, isShadow == true, resistingWeightMult, targetRank, rarityDry)
-	local weight = rollWeight(chosen)
+	local sizeSpec = rollSizeTier(effectiveLuck, false)
+	local weight = rollWeight(chosen, sizeSpec, false)
 	local contextualMults = buildContextualMutationMults(zoneId, mutationWeightMults, timePhase, weather)
 	local mutations, mutMult = rollMutations(effectiveLuck, contextualMults, isPerfectChallenge, mutationChanceMult, mutationDry)
-	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult)
+	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, mutMult, sizeSpec.Id)
+	local oddsDenom = FishConfig.ComputeCatchOdds(chosen.Rarity, mutations, sizeSpec.Id)
 
 	return {
 		fishId = chosen.Id,
 		rarity = chosen.Rarity,
 		weight = weight,
+		sizeTier = sizeSpec.Id,
+		oddsDenom = oddsDenom,
 		mutations = mutations,
 		estimatedValue = estimatedValue,
 	}
@@ -1603,13 +1665,17 @@ function FishSpawnerService.RollPityCatch(zoneId: string): CatchEntry
 		commons = FishConfig.GetZoneFishByRarity(CastingConstants.DEFAULT_ZONE_ID, "Common")
 	end
 	local chosen = commons[rng:NextInteger(1, #commons)]
-	local weight = rollWeight(chosen)
-	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, 1)
+	local sizeSpec = FishConfig.SizeTiers.Normal
+	local weight = rollWeight(chosen, sizeSpec, false)
+	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, 1, sizeSpec.Id)
+	local oddsDenom = FishConfig.ComputeCatchOdds(chosen.Rarity, nil, sizeSpec.Id)
 
 	return {
 		fishId = chosen.Id,
 		rarity = chosen.Rarity,
 		weight = weight,
+		sizeTier = sizeSpec.Id,
+		oddsDenom = oddsDenom,
 		mutations = {},
 		estimatedValue = estimatedValue,
 	}
