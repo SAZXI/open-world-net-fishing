@@ -73,6 +73,8 @@ local EconomyConstants = {
 		EnchantActionResult = "EnchantActionResult",
 		RequestRebirth = "RequestRebirth",
 		RebirthResult = "RebirthResult",
+		RequestRecordBoardSync = "RequestRecordBoardSync",
+		RecordBoardUpdated = "RecordBoardUpdated",
 	}),
 
 	MAX_BAG_CAPACITY = 100,
@@ -83,10 +85,12 @@ local EconomyConstants = {
 	SELL_PROXIMITY_STUDS = 16,
 	SHOWCASE_PROXIMITY_STUDS = 14,
 	QUEST_PROXIMITY_STUDS = 16,
+	RECORD_BOARD_PROXIMITY_STUDS = 16,
 	FISH_BUYER_TAG = "FishBuyer",
 	GEAR_STALL_TAG = "GearStall",
 	NET_SHOP_ANCHOR_TAG = "NetShopAnchor",
 	QUEST_NPC_TAG = "QuestNpc",
+	RECORD_BOARD_TAG = "RecordBoardAnchor",
 	DEBOUNCE_SECONDS = 0.3,
 	SYNC_DEBOUNCE_SECONDS = 2.0,
 

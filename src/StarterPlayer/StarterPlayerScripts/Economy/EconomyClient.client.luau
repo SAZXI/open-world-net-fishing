@@ -17,6 +17,8 @@ local LicenseUiController = require(script.Parent:WaitForChild("LicenseUiControl
 local DailyTasksUiController = require(script.Parent:WaitForChild("DailyTasksUiController"))
 local NpcQuestUiController = require(script.Parent:WaitForChild("NpcQuestUiController"))
 local CosmeticShopUiController = require(script.Parent:WaitForChild("CosmeticShopUiController"))
+local RecordBoardUiController = require(script.Parent:WaitForChild("RecordBoardUiController"))
+local PhotoModeController = require(script.Parent:WaitForChild("PhotoModeController"))
 
 local remotesRoot = ReplicatedStorage:WaitForChild(EconomyConstants.REMOTES_ROOT)
 local economyFolder = remotesRoot:WaitForChild(EconomyConstants.REMOTES_FOLDER)
@@ -55,6 +57,8 @@ local RollNetEnchant = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.
 local EnchantActionResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EnchantActionResult) :: RemoteEvent
 local RequestRebirth = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RequestRebirth) :: RemoteEvent
 local RebirthResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RebirthResult) :: RemoteEvent
+local RequestRecordBoardSync = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RequestRecordBoardSync) :: RemoteEvent
+local RecordBoardUpdated = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RecordBoardUpdated) :: RemoteEvent
 
 EconomyStateStore.Init({
 	RequestEconomySync = RequestEconomySync,
@@ -130,6 +134,13 @@ CosmeticShopUiController.Init({
 	BuyCosmetic = BuyCosmetic,
 	EquipCosmetic = EquipCosmetic,
 })
+
+RecordBoardUiController.Init({
+	RequestRecordBoardSync = RequestRecordBoardSync,
+	RecordBoardUpdated = RecordBoardUpdated,
+})
+
+PhotoModeController.Init()
 
 local function resolveNetShopMeta(prompt: ProximityPrompt): (string?, number?)
 	local foundZone: string? = nil
@@ -232,5 +243,7 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 		end
 	elseif prompt.Name == "CosmeticShopPrompt" then
 		CosmeticShopUiController.OpenModal()
+	elseif prompt.Name == "RecordBoardPrompt" then
+		RecordBoardUiController.OpenModal(anchorPos)
 	end
 end)

@@ -82,6 +82,11 @@ local NET_TIERS: { [string]: TierRule } = {
 		CostMult = 10.0,
 		NextId = nil,
 	}),
+	BubbleNet = table.freeze({
+		MaxLevel = 5,
+		CostMult = 12.0,
+		NextId = nil,
+	}),
 	MagnetNet = table.freeze({
 		MaxLevel = 6,
 		CostMult = 16.0,
@@ -90,6 +95,11 @@ local NET_TIERS: { [string]: TierRule } = {
 	StormNet = table.freeze({
 		MaxLevel = 6,
 		CostMult = 22.0,
+		NextId = nil,
+	}),
+	ChainNet = table.freeze({
+		MaxLevel = 6,
+		CostMult = 26.0,
 		NextId = nil,
 	}),
 	GoldenNet = table.freeze({

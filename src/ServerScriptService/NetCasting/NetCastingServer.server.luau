@@ -21,6 +21,7 @@ local EconomyFolder = ServerScriptService:WaitForChild("Economy")
 local PlayerInventoryService = require(EconomyFolder:WaitForChild("PlayerInventoryService"))
 local EconomyService = require(EconomyFolder:WaitForChild("EconomyService"))
 local MonetizationService = require(EconomyFolder:WaitForChild("MonetizationService"))
+local RecordBoardService = require(EconomyFolder:WaitForChild("RecordBoardService"))
 
 local BoatsFolder = ServerScriptService:WaitForChild("Boats")
 local BoatService = require(BoatsFolder:WaitForChild("BoatService"))
@@ -102,6 +103,11 @@ local economyRemotes: EconomyService.EconomyRemotes = {
 	RebirthResult = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.RebirthResult),
 }
 
+local recordBoardRemotes: RecordBoardService.RecordBoardRemotes = {
+	RequestRecordBoardSync = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.RequestRecordBoardSync),
+	RecordBoardUpdated = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.RecordBoardUpdated),
+}
+
 local boatRemotes: BoatService.BoatRemotes = {
 	BuyBoat = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.BuyBoat),
 	EquipBoat = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.EquipBoat),
@@ -150,6 +156,7 @@ local storyRemotes: StoryService.StoryRemotes = {
 
 PlayerInventoryService.Init(economyRemotes.EconomyStateChanged, economyRemotes.LicenseLevelUp)
 EconomyService.Init(economyRemotes)
+RecordBoardService.Init(recordBoardRemotes)
 StoryService.Init(storyRemotes)
 MonetizationService.Init(economyRemotes.CosmeticActionResult)
 BoatService.Init(boatRemotes, {

@@ -2,7 +2,7 @@
 title: Economy and Showcase System
 status: draft
 area: systems
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # Economy and Showcase System
@@ -67,3 +67,19 @@ Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab 
   - `LanternOil` (`4,200 C`, `10` charges): `+0.10x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
   - `PredatorChum` (`6,500 C`, `10` charges): `+0.12x` luck & `+75%` weight toward `IsResisting` predator species.
 - **Charge Consumption:** `NetCastingService` consumes `1` charge of the player's `equippedBaitId` whenever a completed haul commits `>= 1` catch (`ConsumeEquippedBaitCharge`). Empty stacks automatically clear `equippedBaitId`.
+
+---
+
+## 6. Career Record Boards (`RecordBoardService` + `RecordBoardUiController`)
+- **World Anchors (`RecordBoardAnchor`):** Greybox wooden boards on `SunnyIsland.ReservedPads.RecordBoardPad` and `LanternHarbor.ReservedPads.RecordBoardPad` displaying live `SurfaceGui` server highlights and a `RecordBoardPrompt` (`ActionText = "View Records"`, `MaxActivationDistance = 12`, auto-close `> 16` studs).
+- **Zero DataStore Schema Churn:** `RecordBoardService` aggregates live session highlights strictly in memory from connected players' existing `PlayerProfile_v1.records`, `fishBook`, and `license` via `PlayerInventoryService.GetCareerBoardSummary` (throttled `>= 2.0s`).
+- **Modal Tabs:**
+  - **`My Records`:** Displays License rank & Rebirths, dynamic Fish Book % (`discovered / #FishConfig.Order`), total hauls, total catches, perfect Challenges, heaviest catch, and best value catch.
+  - **`Server Board`:** Displays the **4 Server Crowns** (Heaviest Catch, Best Value Catch, Most Perfect Challenges, Top Fish Book Collector — deterministic lowest-`UserId` tie-breaker) plus Top-5 live server standings.
+
+---
+
+## 7. Photo Mode (`PhotoModeController`)
+- **Toggle:** Bottom-right **`Photo [P]`** pill (placed cleanly left of `ShopPill`) or keyboard **`P`**.
+- **Safe Hide & Restore:** Snapshots every other `PlayerGui` `ScreenGui.Enabled` state (plus `ChildAdded` while active), standard `CoreGui` visibility (`PlayerList`, `Backpack`, `Chat`, `EmotesMenu`), and `Camera.FieldOfView`, sets `PhotoModeActive = true` on `LocalPlayer` (suppressing `NetInputController` casts and hiding `NetAimPreview`), and restores everything cleanly on **`P`**, **`Esc`**, **Exit**, or `CharacterRemoving`.
+- **Framing Strip:** Bottom bar provides `FOV -` / `Reset` / `FOV +` (`50°–85°`), **`Hide Bar [H]`** for 100% UI-free captures, and **`Exit [P]`**.

@@ -371,7 +371,7 @@ function NetAimPreview.Init()
 	ensurePreviewModel()
 
 	RunService.RenderStepped:Connect(function(dt: number)
-		if currentState ~= CastingConstants.STATES.Idle or autoCastEnabled then
+		if currentState ~= CastingConstants.STATES.Idle or autoCastEnabled or localPlayer:GetAttribute("PhotoModeActive") == true then
 			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()
 			return

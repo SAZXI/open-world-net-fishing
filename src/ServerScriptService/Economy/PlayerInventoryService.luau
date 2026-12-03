@@ -128,6 +128,23 @@ export type StoryPersistenceState = {
 	completedIds: { string },
 }
 
+export type CareerBoardSummary = {
+	userId: number,
+	playerName: string,
+	displayName: string,
+	licenseLevel: number,
+	rankTitle: string,
+	rebirths: number,
+	discoveredCount: number,
+	totalHauls: number,
+	totalCatches: number,
+	perfectChallenges: number,
+	heaviestWeightKg: number,
+	heaviestSpeciesId: string?,
+	bestValueCoins: number,
+	bestValueLabel: string?,
+}
+
 export type StoryEvalSnapshot = {
 	fishBookEntries: { [string]: boolean },
 	discoveredCount: number,
@@ -183,12 +200,21 @@ local profiles: { [Player]: PlayerProfile } = {}
 local stateChangedRemote: RemoteEvent? = nil
 local licenseLevelUpRemote: RemoteEvent? = nil
 local storyEventSink: ((Player, string) -> ())? = nil
+local recordsChangedListeners: { (Player) -> () } = {}
 local accrualThread: thread? = nil
 local enchantRng = Random.new()
 
 local function notifyStoryEvent(player: Player, reason: string)
 	if storyEventSink then
 		task.spawn(storyEventSink, player, reason)
+	end
+end
+
+local function notifyRecordsChanged(player: Player)
+	for _, fn in ipairs(recordsChangedListeners) do
+		task.spawn(function()
+			pcall(fn, player)
+		end)
 	end
 end
 
@@ -1939,6 +1965,7 @@ local function setupPlayer(player: Player)
 			profile.loaded = true
 			emitEconomyState(profile, true, true, true, true, true, true, true, true, true, true, true, true, true, true)
 			notifyStoryEvent(player, "ProfileLoaded")
+			notifyRecordsChanged(player)
 			return
 		end
 
@@ -1950,6 +1977,7 @@ local function setupPlayer(player: Player)
 
 		emitEconomyState(profile, true, true, true, true, true, true, true, true, true, true, true, true, true, true)
 		notifyStoryEvent(player, "ProfileLoaded")
+		notifyRecordsChanged(player)
 	end)
 end
 
@@ -1989,6 +2017,7 @@ end
 local function cleanupPlayer(player: Player)
 	PlayerInventoryService.FlushPlayer(player, true)
 	profiles[player] = nil
+	notifyRecordsChanged(player)
 end
 
 local function runPassiveAccrualLoop()
@@ -2107,6 +2136,7 @@ function PlayerInventoryService.PerformRebirth(player: Player): (boolean, { [str
 
 	profile.dirty = true
 	emitEconomyState(profile, false, false, false, false, false, true, false, false, false, true)
+	notifyRecordsChanged(player)
 
 	return true, {
 		ok = true,
@@ -2334,6 +2364,10 @@ function PlayerInventoryService.AddCatches(
 			false,
 			false
 		)
+	end
+
+	if #allCaught > 0 then
+		notifyRecordsChanged(player)
 	end
 
 	return added, autoSoldCount, autoSoldCoins
@@ -4025,6 +4059,38 @@ function PlayerInventoryService.GetStoryEvalSnapshot(player: Player): StoryEvalS
 		hasShowcaseFish = hasShowcaseFish,
 		licenseLevel = profile.license.level,
 		totalHauls = profile.records.totalHauls,
+	}
+end
+
+function PlayerInventoryService.RegisterRecordsChangedListener(fn: (Player) -> ())
+	table.insert(recordsChangedListeners, fn)
+end
+
+function PlayerInventoryService.GetCareerBoardSummary(player: Player): CareerBoardSummary?
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return nil
+	end
+	local discoveredCount = 0
+	for _ in pairs(profile.fishBook.entries) do
+		discoveredCount += 1
+	end
+	local rank = EconomyConstants.GetLicenseRank(profile.license.level)
+	return {
+		userId = player.UserId,
+		playerName = player.Name,
+		displayName = player.DisplayName,
+		licenseLevel = profile.license.level,
+		rankTitle = rank.Title,
+		rebirths = profile.rebirths,
+		discoveredCount = discoveredCount,
+		totalHauls = profile.records.totalHauls,
+		totalCatches = profile.records.totalCatches,
+		perfectChallenges = profile.records.perfectChallenges,
+		heaviestWeightKg = profile.records.heaviestWeightKg,
+		heaviestSpeciesId = profile.records.heaviestSpeciesId,
+		bestValueCoins = profile.records.bestValueCoins,
+		bestValueLabel = profile.records.bestValueLabel,
 	}
 end
 

@@ -7,6 +7,7 @@
 	- [X]: cancels active Casting / Soaking session.
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -24,6 +25,7 @@ export type InputRemotes = {
 
 local NetInputController = {}
 
+local localPlayer = Players.LocalPlayer
 local remotes: InputRemotes
 local currentState = CastingConstants.STATES.Idle
 local autoCastEnabled = false
@@ -82,7 +84,7 @@ function NetInputController.Init(inputRemotes: InputRemotes)
 	remotes = inputRemotes
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessedEvent: boolean)
-		if gameProcessedEvent then
+		if gameProcessedEvent or localPlayer:GetAttribute("PhotoModeActive") == true then
 			return
 		end
 

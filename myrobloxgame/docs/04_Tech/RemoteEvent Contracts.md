@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: draft
 area: tech
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # RemoteEvent Contracts
@@ -204,6 +204,8 @@ sequenceDiagram
 | `EnchantActionResult` | `Server → Client` *(owner)* | Confirm net enchant slot unlock or roll result or validation error. | `action: "UnlockSlot" \| "Roll"`, `ok: boolean`, `netId: string`, `slotIndex?: number`, `enchantId?: string`, `unlockedSlots?: number`, `coinsSpent?: number`, `errorCode?: string` |
 | `RequestRebirth` | `Client → Server` | Trigger a Rebirth once License Level & Total Catches milestones are met. | *(empty / optional `{}`)* |
 | `RebirthResult` | `Server → Client` *(owner)* | Confirm Rebirth completion or validation error. | `ok`, `rebirths?`, `highestLicenseLevel?`, `rebirthLuckBonus?`, `extraUpgradeLevels?`, `bagCapacity?`, `requiredLicenseLevel?`, `requiredTotalCatches?`, `errorCode?` |
+| `RequestRecordBoardSync` | `Client → Server` | Request latest live server Career Record Board snapshot (`2.0s` debounce). | *(empty / optional `{}`)* |
+| `RecordBoardUpdated` | `Server → Client` *(owner / all)* | Push cached 4 Server Crowns + Top-5 standings snapshot (throttled `>= 2.0s` on updates). | `totalSpecies`, `updatedAt`, `crowns: { heaviest?, bestValue?, perfectChallenges?, fishBook? }`, `standings: ServerStandingEntry[]` |
 
 ### Payload Schemas
 
@@ -277,6 +279,11 @@ sequenceDiagram
 - Server validates `0.3s` debounce, alive character, `license.level >= GetRebirthRequiredLicenseLevel(rebirths)` (`15, 20, 25...`), and `records.totalCatches >= GetRebirthRequiredTotalCatches(rebirths)` (`250, 650, 1250, 2100, 3250...`).
 - Resets `coins = 0` and `license = { level = 1, xp = 0 }` while keeping equipment/upgrades/Fish Book/quests/bag/showcase/tasks/records, preserving `highestLicenseLevel` for Bag Capacity, incrementing `rebirths`, and granting `+0.03x` permanent luck + `+1` extra max upgrade level per Rebirth.
 - `RebirthResult.errorCode` *(optional)*: `"NO_PROFILE" | "NOT_ALIVE" | "LICENSE_LEVEL_TOO_LOW" | "TOTAL_CATCHES_TOO_LOW"`.
+
+#### `RequestRecordBoardSync` (`Client → Server`) & `RecordBoardUpdated` (`Server → AllClients / owner`)
+- `ServerCrownEntry`: `{ userId: number, displayName: string, valueText: string, numericValue: number }`
+- `ServerStandingEntry`: `{ userId: number, displayName: string, rankTitle: string, licenseLevel: number, rebirths: number, discoveredCount: number, totalCatches: number, heaviestWeightKg: number, bestValueCoins: number, perfectChallenges: number }`
+- `RecordBoardUpdated`: `{ totalSpecies: number, updatedAt: number, crowns: { heaviest: ServerCrownEntry?, bestValue: ServerCrownEntry?, perfectChallenges: ServerCrownEntry?, fishBook: ServerCrownEntry? }, standings: ServerStandingEntry[] }` *(aggregated purely in memory from active players, throttled `>= 2.0s` on broadcasts, `2.0s` per-player debounce on `RequestRecordBoardSync`)*.
 
 #### `LicenseLevelUp` (`Server → Client`, owner only)
 - `oldLevel`: `number`

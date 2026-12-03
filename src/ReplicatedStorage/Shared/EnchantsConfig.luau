@@ -34,8 +34,10 @@ local MAX_SLOTS_BY_NET: { [string]: number } = table.freeze({
 	LanternNet = 2,
 	NightNet = 2,
 	TideNet = 2,
+	BubbleNet = 2,
 	MagnetNet = 2,
 	StormNet = 2,
+	ChainNet = 2,
 	GoldenNet = 2,
 	Iron = 3,
 	Steel = 3,
@@ -53,8 +55,10 @@ local ROLL_COST_BY_NET: { [string]: number } = table.freeze({
 	LanternNet = 5000,
 	NightNet = 8500,
 	TideNet = 10500,
+	BubbleNet = 13000,
 	MagnetNet = 16000,
 	StormNet = 22000,
+	ChainNet = 26000,
 	GoldenNet = 30000,
 })
 
