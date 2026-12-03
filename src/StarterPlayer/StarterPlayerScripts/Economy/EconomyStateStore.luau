@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local DailyTasksConfig = require(Shared:WaitForChild("DailyTasksConfig"))
+local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
@@ -502,14 +503,17 @@ function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 				if typeof(slotEntry) == "table" and typeof(slotEntry.slotIndex) == "number" then
 					local idx = slotEntry.slotIndex
 					if idx >= 1 and idx <= 3 then
+						local normFish = normalizeFishInstance(slotEntry.fish)
 						local ratePerSec = if typeof(slotEntry.coinsPerSecond) == "number"
 							then slotEntry.coinsPerSecond
 							elseif typeof(slotEntry.coinsPerMinute) == "number" and slotEntry.coinsPerMinute > 0
 							then math.max(1, math.floor(slotEntry.coinsPerMinute / 60 + 0.5))
+							elseif normFish
+							then EconomyConstants.ComputeCoinsPerSecond(normFish.oddsDenom)
 							else 0
 						state.showcase[idx] = {
 							slotIndex = idx,
-							fish = normalizeFishInstance(slotEntry.fish),
+							fish = normFish,
 							coinsPerSecond = ratePerSec,
 							storedCoins = slotEntry.storedCoins or 0,
 							maxStoredCoins = slotEntry.maxStoredCoins or 0,

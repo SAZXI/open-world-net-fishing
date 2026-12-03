@@ -782,11 +782,18 @@ local function syncUpgradeAttributes(profile: PlayerProfile)
 	profile.player:SetAttribute("BoatUpgradesVersion", profile.boatUpgradesVersion)
 end
 
-local function computeShowcaseSlotMetrics(fishValue: number, showcaseLevel: number): (number, number)
+local function computeShowcaseSlotMetrics(fish: FishInstance, showcaseLevel: number): (number, number)
+	local oddsDenom = if typeof(fish.oddsDenom) == "number"
+			and fish.oddsDenom == fish.oddsDenom
+			and math.abs(fish.oddsDenom) < math.huge
+			and fish.oddsDenom >= 1
+		then fish.oddsDenom
+		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, fish.sizeTier)
 	local mult = UpgradesConfig.GetShowcaseYieldMultiplier(showcaseLevel)
-	local baseRate = EconomyConstants.ComputeCoinsPerSecond(fishValue)
-	local baseCap = EconomyConstants.ComputeMaxStoredCoins(fishValue)
-	return math.max(1, math.floor(baseRate * mult + 0.5)), math.max(500, math.floor(baseCap * mult + 0.5))
+	local baseRate = EconomyConstants.ComputeCoinsPerSecond(oddsDenom)
+	local rate = math.max(1, math.floor(baseRate * mult + 0.5))
+	local maxCap = EconomyConstants.ComputeMaxStoredCoinsFromRate(rate)
+	return rate, maxCap
 end
 
 local function recomputeShowcaseRates(profile: PlayerProfile)
@@ -794,7 +801,7 @@ local function recomputeShowcaseRates(profile: PlayerProfile)
 	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 		local slot = profile.showcase[idx]
 		if slot and slot.fish then
-			local rate, maxCap = computeShowcaseSlotMetrics(slot.fish.value, yieldLv)
+			local rate, maxCap = computeShowcaseSlotMetrics(slot.fish, yieldLv)
 			slot.coinsPerSecond = rate
 			slot.maxStoredCoins = maxCap
 			if slot.storedCoins > maxCap then
@@ -1438,7 +1445,7 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 							migrated = true
 						end
 						local rate, maxCap = computeShowcaseSlotMetrics(
-							cleanFish.value,
+							cleanFish,
 							profile.showcaseUpgradeLevel
 						)
 						local baseStored = 0
@@ -1453,7 +1460,7 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 						elseif rawSlot.lastSavedAt ~= nil then
 							migrated = true
 						end
-						local elapsedSeconds = math.max(0, nowUnix - slotSavedAt)
+						local elapsedSeconds = math.clamp(nowUnix - slotSavedAt, 0, EconomyConstants.SHOWCASE_MAX_OFFLINE_SECONDS)
 						local offlineEarned = math.floor(rate * elapsedSeconds)
 
 						slot.fish = cleanFish
@@ -2174,9 +2181,10 @@ function PlayerInventoryService.PerformRebirth(player: Player): (boolean, { [str
 	profile.player:SetAttribute("LicenseLevel", 1)
 	profile.player:SetAttribute("HighestLicenseLevel", profile.highestLicenseLevel)
 	profile.player:SetAttribute("Rebirths", profile.rebirths)
+	recomputeShowcaseRates(profile)
 
 	profile.dirty = true
-	emitEconomyState(profile, false, false, false, false, false, true, false, false, false, true)
+	emitEconomyState(profile, false, true, false, false, false, true, false, false, false, true)
 	notifyRecordsChanged(player)
 
 	return true, {
@@ -2543,7 +2551,7 @@ function PlayerInventoryService.SetShowcaseSlot(
 		updateCoins(profile, profile.coins + claimed)
 	end
 
-	local rate, maxCap = computeShowcaseSlotMetrics(chosenFish.value, profile.showcaseUpgradeLevel)
+	local rate, maxCap = computeShowcaseSlotMetrics(chosenFish, profile.showcaseUpgradeLevel)
 	slot.fish = chosenFish
 	slot.coinsPerSecond = rate
 	slot.storedCoins = 0

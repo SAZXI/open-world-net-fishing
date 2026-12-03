@@ -79,6 +79,9 @@ local EconomyConstants = {
 
 	MAX_BAG_CAPACITY = 100,
 	SHOWCASE_SLOT_COUNT = 3,
+	SHOWCASE_CAP_SECONDS = 2400,
+	SHOWCASE_MAX_BASE_CPS = 25000,
+	SHOWCASE_MAX_OFFLINE_SECONDS = 86400,
 	PASSIVE_TICK_SECONDS = 2,
 	SHOP_PROXIMITY_STUDS = 16,
 	RAFT_SHOP_PROXIMITY_STUDS = 36,
@@ -173,16 +176,30 @@ function EconomyConstants.CalculateFishValue(basePrice: number, scaleMult: numbe
 	return math.max(1, math.round(basePrice * scaleMult * mutationMult))
 end
 
-function EconomyConstants.ComputeCoinsPerSecond(fishValue: number): number
-	return math.max(1, math.floor(fishValue * 0.002 + 0.5))
+function EconomyConstants.ComputeCoinsPerSecondFromOdds(oddsDenom: number): number
+	local safeOdds = if typeof(oddsDenom) == "number" and oddsDenom == oddsDenom and math.abs(oddsDenom) < math.huge
+		then math.max(1, oddsDenom)
+		else 1
+	return math.clamp(math.floor(math.sqrt(safeOdds) + 0.5), 1, EconomyConstants.SHOWCASE_MAX_BASE_CPS)
 end
 
-function EconomyConstants.ComputeCoinsPerMinute(fishValue: number): number
-	return EconomyConstants.ComputeCoinsPerSecond(fishValue) * 60
+function EconomyConstants.ComputeCoinsPerSecond(oddsDenom: number): number
+	return EconomyConstants.ComputeCoinsPerSecondFromOdds(oddsDenom)
 end
 
-function EconomyConstants.ComputeMaxStoredCoins(fishValue: number): number
-	return math.max(500, math.floor(fishValue * 4.8 + 0.5))
+function EconomyConstants.ComputeCoinsPerMinute(oddsDenom: number): number
+	return EconomyConstants.ComputeCoinsPerSecond(oddsDenom) * 60
+end
+
+function EconomyConstants.ComputeMaxStoredCoinsFromRate(coinsPerSecond: number): number
+	local safeRate = if typeof(coinsPerSecond) == "number" and coinsPerSecond == coinsPerSecond and math.abs(coinsPerSecond) < math.huge
+		then math.max(1, math.floor(coinsPerSecond + 0.5))
+		else 1
+	return math.max(500, safeRate * EconomyConstants.SHOWCASE_CAP_SECONDS)
+end
+
+function EconomyConstants.ComputeMaxStoredCoins(oddsDenom: number): number
+	return EconomyConstants.ComputeMaxStoredCoinsFromRate(EconomyConstants.ComputeCoinsPerSecond(oddsDenom))
 end
 
 function EconomyConstants.GetFishBookDiscoveryReward(rarity: string): number

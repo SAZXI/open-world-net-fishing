@@ -210,7 +210,7 @@ local function setupSlotVisuals()
 				local bb = Instance.new("BillboardGui")
 				bb.Name = "ShowcaseStatusGui"
 				bb.Adornee = adornee
-				bb.Size = UDim2.fromOffset(180, 46)
+				bb.Size = UDim2.fromOffset(220, 48)
 				bb.StudsOffset = Vector3.new(0, 3.3, 0)
 				bb.MaxDistance = 65
 				bb.AlwaysOnTop = false
@@ -275,6 +275,21 @@ local function setupSlotVisuals()
 	end
 end
 
+local function formatCompact(n: number): string
+	local rounded = math.max(0, math.floor(n + 0.5))
+	if rounded >= 1000000 then
+		return string.format("%.2fM", rounded / 1000000)
+	elseif rounded >= 10000 then
+		return string.format("%.1fK", rounded / 1000)
+	end
+	local s = tostring(rounded)
+	local formatted = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	if formatted:sub(1, 1) == "," then
+		formatted = formatted:sub(2)
+	end
+	return formatted
+end
+
 local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 		local sv = slotVisuals[idx]
@@ -310,11 +325,15 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 					sv.titleLabel.Text = sizedName
 				end
 
+				local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
+					then fish.oddsDenom
+					else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, tierSizeSpec.Id)
 				sv.subLabel.Text = string.format(
-					"+%d/sec • %d/%d",
-					slotData.coinsPerSecond,
-					slotData.storedCoins,
-					slotData.maxStoredCoins
+					"+%s/sec • %s • %s/%s",
+					formatCompact(slotData.coinsPerSecond),
+					FishConfig.FormatOdds(oddsDenom),
+					formatCompact(slotData.storedCoins),
+					formatCompact(slotData.maxStoredCoins)
 				)
 				sv.subLabel.TextColor3 = if slotData.storedCoins > 0
 					then Color3.fromRGB(115, 240, 175)
@@ -322,7 +341,7 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 
 				if sv.prompt then
 					sv.prompt.ActionText = if slotData.storedCoins > 0
-						then string.format("Claim +%d", slotData.storedCoins)
+						then string.format("Claim +%s", formatCompact(slotData.storedCoins))
 						else "Manage Slot"
 				end
 			else

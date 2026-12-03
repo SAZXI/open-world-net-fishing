@@ -222,9 +222,9 @@ sequenceDiagram
 #### `ShowcaseSlotSync`
 - `slotIndex`: `1 | 2 | 3`
 - `fish`: `FishInstance?`
-- `coinsPerSecond`: `number` *(with `coinsPerMinute` compatibility alias)*
+- `coinsPerSecond`: `number` *(odds-linked `ComputeCoinsPerSecond(oddsDenom) * yieldMult`, `1..25000` base C/sec; client falls back to `ComputeCoinsPerSecond(fish.oddsDenom)` if absent, with `coinsPerMinute = coinsPerSecond * 60` compatibility alias)*
 - `storedCoins`: `number`
-- `maxStoredCoins`: `number`
+- `maxStoredCoins`: `number` *(40-minute fill cap: `math.max(500, coinsPerSecond * 2400)`)*
 
 #### `RequestEconomySync` (`Client → Server`)
 - Debounced `2.0s` per player; server responds with full `EconomyStateChanged`.

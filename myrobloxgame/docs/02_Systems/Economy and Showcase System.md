@@ -45,14 +45,21 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
 
 ## 4. 3 Showcase Slots (`Slot1`–`Slot3` on West Promenade)
 - **World Wiring:** Bound to `Workspace.SunnyIsland.ReservedPads.ShowcaseSlots.Slot1`–`Slot3` (`SlotIndex = 1 | 2 | 3`).
-- **Personal-View Cozy Design:** Each player owns their own 3 showcase slots server-side. The client renders the local player's showcased fish gently floating over each `PoolWater` basin (size-scaled species silhouette by `SizeTier.VisualScale`, mutation color/shimmer, and a clean `BillboardGui` showing size + fish name, mutations, rate in `Coins/sec`, and claimable `storedCoins`) so players never compete for starter pads.
+- **Personal-View Cozy Design:** Each player owns their own 3 showcase slots server-side. The client renders the local player's showcased fish gently floating over each `PoolWater` basin (size-scaled species silhouette by `SizeTier.VisualScale`, mutation color/shimmer, and a clean `220×48` `BillboardGui` showing size + fish name, mutations, compact `Coins/sec`, `1 in X` odds, and claimable `storedCoins`) so players never compete for starter pads.
 - **Slot Interaction (`ProximityPrompt` per slot, `MaxActivationDistance = 9`):**
-  - **Empty Slot:** Opens a compact Fish Picker modal to place any fish from the active bag (`SetShowcaseSlot`).
+  - **Empty Slot:** Opens a compact Fish Picker modal sorted descending by Showcase `rate` → `oddsDenom` → `value` → `weight` to place any fish from the active bag (`SetShowcaseSlot`).
   - **Occupied Slot:** Opens a minimal Slot Action bar with **`Claim +X C`** (enabled when `storedCoins > 0`), **`Swap Fish`**, and **`Remove`**.
 
 ### Passive Income, Upgrades & Auto-Claim Safety (`Coins/sec`)
-- **Passive Rate & Cap:** Base rate `coinsPerSecond = math.max(1, math.floor(fish.value * 0.002 + 0.5))` (`0.2%/sec`, accrued every `2s` tick on the server and per second offline), with storage cap `maxStoredCoins = math.max(500, math.floor(fish.value * 4.8 + 0.5))` (~40-minute fill window).
-- **Showcase Pools Upgrade (`UpgradesConfig`):** `ShowcasePools` Lv. `0 → 5` (`+1` max level per Rebirth) multiplies both yield and storage cap by `+10%` per level ([[Upgrades]]).
+- **Odds-Linked Passive Rate & Cap:** Base passive rate scales with each fish's `1 in X` catch odds (`oddsDenom` from rarity × mutation × size, with `FishConfig.ComputeCatchOdds` fallback if absent): `baseRate = math.clamp(math.floor(math.sqrt(oddsDenom) + 0.5), 1, 25000)` (`SHOWCASE_MAX_BASE_CPS = 25000`). Final rate applies `UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)` (`1 + 0.10 * level`), accrued every `PASSIVE_TICK_SECONDS = 2` online and per second offline clamped to `SHOWCASE_MAX_OFFLINE_SECONDS = 86400` (`24h`), with `maxStoredCoins = math.max(500, rate * 2400)` (`SHOWCASE_CAP_SECONDS = 2400`, a `40`-minute fill window).
+- **Sample Odds → Base Showcase Rates (Lv. 0 `ShowcasePools`):**
+  - `Common`, `Normal` (`1 in 2`): **`1 C/sec`** (cap `2,400 C`)
+  - `Rare`, `Normal` (`1 in 120`): **`11 C/sec`** (cap `26,400 C`)
+  - `SuperRare`, `Normal` (`1 in 1,500`): **`39 C/sec`** (cap `93,600 C`)
+  - `Rare`, `Huge`, `Gold` (`1 in 236.0K`): **`486 C/sec`** (cap `1,166,400 C`)
+  - `SuperRare`, `Colossal`, `Rainbow` (`1 in 227.14M`): **`15,071 C/sec`** (cap `36,170,400 C`)
+  - Dual-Mutation Ultra Catch (`≥ 625M`): **`25,000 C/sec`** base cap (`60,000,000 C` cap before `ShowcasePools`)
+- **Showcase Pools Upgrade & Rebirth Sync:** `ShowcasePools` Lv. `0 → 5` (`+1` max level per Rebirth) multiplies yield rate and scales storage cap proportionally (`rate * 2400`). Both `BuyShowcaseUpgrade` and `PerformRebirth` recompute occupied slot rates/caps immediately while preserving existing `storedCoins` up to the new cap ([[Upgrades]]).
 - **Auto-Claim on Swap/Remove:** Swapping or removing a showcased fish automatically claims any uncollected `storedCoins` into the player's `coins` balance so earned passive income is never lost.
 
 ---

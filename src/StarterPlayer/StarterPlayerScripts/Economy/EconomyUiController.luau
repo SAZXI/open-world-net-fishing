@@ -1235,7 +1235,7 @@ local function refreshShowcaseModal()
 			else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
 		local metaParts = {
 			string.format("%.2f kg", fish.weight),
-			string.format("+%d Coins/sec", slot.coinsPerSecond),
+			string.format("+%s Coins/sec", formatNumber(slot.coinsPerSecond)),
 			FishConfig.FormatOdds(oddsDenom),
 		}
 		if #fish.mutations > 0 then
@@ -1261,7 +1261,7 @@ local function refreshShowcaseModal()
 		storedLbl.TextSize = 12
 		storedLbl.TextXAlignment = Enum.TextXAlignment.Left
 		storedLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
-		storedLbl.Text = string.format("Stored: %d / %d Coins", slot.storedCoins, slot.maxStoredCoins)
+		storedLbl.Text = string.format("Stored: %s / %s Coins", formatNumber(slot.storedCoins), formatNumber(slot.maxStoredCoins))
 		storedLbl.Parent = infoCard
 
 		local btnRow = Instance.new("Frame")
@@ -1284,7 +1284,7 @@ local function refreshShowcaseModal()
 		claimBtn.Font = Enum.Font.GothamBold
 		claimBtn.TextSize = 13
 		claimBtn.TextColor3 = Color3.new(1, 1, 1)
-		claimBtn.Text = string.format("Claim +%d", slot.storedCoins)
+		claimBtn.Text = string.format("Claim +%s", formatNumber(slot.storedCoins))
 		claimBtn.Active = slot.storedCoins > 0
 		claimBtn.Parent = btnRow
 		createCorner(claimBtn, UDim.new(0, 10))
@@ -1292,7 +1292,7 @@ local function refreshShowcaseModal()
 		claimBtn.MouseButton1Click:Connect(function()
 			if slot.storedCoins > 0 then
 				remotes.ClaimShowcaseCoins:FireServer({ slotIndex = slotIdx })
-				showToast(string.format("+%d Coins claimed", slot.storedCoins), Color3.fromRGB(32, 92, 68))
+				showToast(string.format("+%s Coins claimed", formatNumber(slot.storedCoins)), Color3.fromRGB(32, 92, 68))
 			end
 		end)
 
@@ -1345,8 +1345,26 @@ local function refreshShowcaseModal()
 		listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		listLayout.Parent = list
 
+		local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
+		local function getFishShowcaseOddsAndRate(fish: EconomyStateStore.FishInstance): (number, number)
+			local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
+				then fish.oddsDenom
+				else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, fish.sizeTier)
+			local baseRate = EconomyConstants.ComputeCoinsPerSecond(oddsDenom)
+			local rate = math.max(1, math.floor(baseRate * yieldMult + 0.5))
+			return oddsDenom, rate
+		end
+
 		local sorted = table.clone(state.fish)
 		table.sort(sorted, function(a, b)
+			local aOdds, aRate = getFishShowcaseOddsAndRate(a)
+			local bOdds, bRate = getFishShowcaseOddsAndRate(b)
+			if aRate ~= bRate then
+				return aRate > bRate
+			end
+			if aOdds ~= bOdds then
+				return aOdds > bOdds
+			end
 			if a.value ~= b.value then
 				return a.value > b.value
 			end
@@ -1363,10 +1381,8 @@ local function refreshShowcaseModal()
 			empty.Text = "Catch some fish first to place here!"
 			empty.Parent = list
 		else
-			local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
 			for i, fish in ipairs(sorted) do
-				local baseRate = EconomyConstants.ComputeCoinsPerSecond(fish.value)
-				local rate = math.max(1, math.floor(baseRate * yieldMult + 0.5))
+				local _, rate = getFishShowcaseOddsAndRate(fish)
 				local row = Instance.new("TextButton")
 				row.LayoutOrder = i
 				row.Size = UDim2.new(1, -6, 0, 42)
@@ -1402,7 +1418,7 @@ local function refreshShowcaseModal()
 				rateLbl.TextSize = 12
 				rateLbl.TextXAlignment = Enum.TextXAlignment.Right
 				rateLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
-				rateLbl.Text = string.format("+%d/sec", rate)
+				rateLbl.Text = string.format("+%s/sec", formatNumber(rate))
 				rateLbl.Parent = row
 
 				row.MouseButton1Click:Connect(function()
