@@ -53,30 +53,30 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | `Sole` | Sole | `Driftshore` | `3,250` | `2.4–6.0` | `13` | Glides silently across the outer shelf with ribbon-smooth fins. |
 
 ## Fine (9) — Net Cap: Bamboo (`Rank 4`)
-| Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
-|---|---|---|---|---|---|---|
-| `Pike` | Pike | `Driftshore` | `7,500` | `3.5–9.5` | `7` | **Resisting.** A sharp-snouted predator that strikes fast and tests every net weave. |
-| `Salmon` | Salmon | `Driftshore`, `Bluewide` | `7,250` | `3.0–8.5` | `8` | Strong silvery migratory swimmer bounding cleanly over open swells. |
-| `Walleye` | Walleye | `Driftshore` | `7,000` | `2.2–6.0` | `8` | Pale-eyed twilight hunter drifting along the deeper Driftshore ledges. |
-| `Clownfish` | Clownfish | `Driftshore` | `6,750` | `0.5–1.4` | `9` | Bright orange bands darting playfully around outer shelf currents. |
-| `Angelfish` | Angelfish | `Driftshore` | `7,250` | `1.2–3.0` | `8` | Graceful tall fins that shimmer like stained glass in clear water. |
-| `ReefRay` | Reef Ray | `Driftshore`, `Bluewide` | `7,750` | `4.5–11.0` | `7` | Sweeps wide turquoise circles where the coastal shelf drops away. |
-| `KelpEel` | Kelp Eel | `Driftshore`, `Bluewide` | `7,750` | `2.5–6.8` | `7` | Olive-green ribbon winding gracefully between swaying current lines. |
-| `Pufferfish` | Pufferfish | `Driftshore`, `Bluewide` | `8,000` | `1.0–2.8` | `7` | Plump and spiky-sweet, bobbing along calmly like a floating lantern. |
-| `Barracuda` | Barracuda | `Driftshore`, `Bluewide` | `8,250` | `5.0–12.5` | `6` | **Resisting.** A sleek silver arrow that flashes past boats in open water. |
+| Id           | Display Name | Zones                    | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor                                                                       |
+| ------------ | ------------ | ------------------------ | -------------- | ----------- | ----------- | ------------------------------------------------------------------------------------ |
+| `Pike`       | Pike         | `Driftshore`             | `7,500`        | `3.5–9.5`   | `7`         | **Resisting.** A sharp-snouted predator that strikes fast and tests every net weave. |
+| `Salmon`     | Salmon       | `Driftshore`, `Bluewide` | `7,250`        | `3.0–8.5`   | `8`         | Strong silvery migratory swimmer bounding cleanly over open swells.                  |
+| `Walleye`    | Walleye      | `Driftshore`             | `7,000`        | `2.2–6.0`   | `8`         | Pale-eyed twilight hunter drifting along the deeper Driftshore ledges.               |
+| `Clownfish`  | Clownfish    | `Driftshore`             | `6,750`        | `0.5–1.4`   | `9`         | Bright orange bands darting playfully around outer shelf currents.                   |
+| `Angelfish`  | Angelfish    | `Driftshore`             | `7,250`        | `1.2–3.0`   | `8`         | Graceful tall fins that shimmer like stained glass in clear water.                   |
+| `ReefRay`    | Reef Ray     | `Driftshore`, `Bluewide` | `7,750`        | `4.5–11.0`  | `7`         | Sweeps wide turquoise circles where the coastal shelf drops away.                    |
+| `KelpEel`    | Kelp Eel     | `Driftshore`, `Bluewide` | `7,750`        | `2.5–6.8`   | `7`         | Olive-green ribbon winding gracefully between swaying current lines.                 |
+| `Pufferfish` | Pufferfish   | `Driftshore`, `Bluewide` | `8,000`        | `1.0–2.8`   | `7`         | Plump and spiky-sweet, bobbing along calmly like a floating lantern.                 |
+| `Barracuda`  | Barracuda    | `Driftshore`, `Bluewide` | `8,250`        | `5.0–12.5`  | `6`         | **Resisting.** A sleek silver arrow that flashes past boats in open water.           |
 
 ## Rare (9) — Net Cap: Iron (`Rank 5`)
-| Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
-|---|---|---|---|---|---|---|
-| `Tuna` | Tuna | `Bluewide` | `18,500` | `18.0–46.0` | `8` | A tireless deep-sea sprinter built for the wide blue expanse. |
-| `Swordfish` | Swordfish | `Bluewide` | `20,750` | `25.0–65.0` | `6` | **Resisting.** Cuts the deep horizon with a gleaming blade and fearless grace. |
-| `MahiMahi` | Mahi Mahi | `Bluewide` | `19,500` | `10.0–26.0` | `7` | Dazzling emerald and gold flanks leaping across sunny Bluewide waves. |
-| `MoonCarp` | Moon Carp | `Bluewide` | `19,000` | `6.0–16.0` | `7` | Pale crescent scales that mirror moonlight across calm Bluewide waves. |
-| `MorayEel` | Moray Eel | `Bluewide`, `DeepReef` | `19,750` | `8.0–22.0` | `7` | Long emerald serpent gliding effortlessly between deep sea ledges. |
-| `Stingray` | Stingray | `Bluewide`, `DeepReef` | `20,000` | `14.0–36.0` | `6` | Broad velvet-winged glider sweeping the dark sandy channels. |
-| `Sturgeon` | Sturgeon | `Bluewide` | `21,250` | `22.0–58.0` | `5` | An armored ocean elder said to remember every lighthouse beam. |
-| `Halibut` | Halibut | `Bluewide`, `DeepReef` | `20,500` | `20.0–52.0` | `6` | Heavy flatfish giant resting motionless over deep cold shelves. |
-| `ArcticChar` | Arctic Char | `Bluewide` | `20,750` | `5.5–14.5` | `6` | Flame-bellied northern wanderer thriving where icy offshore currents meet. |
+| Id           | Display Name | Zones                  | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor                                                                 |
+| ------------ | ------------ | ---------------------- | -------------- | ----------- | ----------- | ------------------------------------------------------------------------------ |
+| `Tuna`       | Tuna         | `Bluewide`             | `18,500`       | `18.0–46.0` | `8`         | A tireless deep-sea sprinter built for the wide blue expanse.                  |
+| `Swordfish`  | Swordfish    | `Bluewide`             | `20,750`       | `25.0–65.0` | `6`         | **Resisting.** Cuts the deep horizon with a gleaming blade and fearless grace. |
+| `MahiMahi`   | Mahi Mahi    | `Bluewide`             | `19,500`       | `10.0–26.0` | `7`         | Dazzling emerald and gold flanks leaping across sunny Bluewide waves.          |
+| `MoonCarp`   | Moon Carp    | `Bluewide`             | `19,000`       | `6.0–16.0`  | `7`         | Pale crescent scales that mirror moonlight across calm Bluewide waves.         |
+| `MorayEel`   | Moray Eel    | `Bluewide`, `DeepReef` | `19,750`       | `8.0–22.0`  | `7`         | Long emerald serpent gliding effortlessly between deep sea ledges.             |
+| `Stingray`   | Stingray     | `Bluewide`, `DeepReef` | `20,000`       | `14.0–36.0` | `6`         | Broad velvet-winged glider sweeping the dark sandy channels.                   |
+| `Sturgeon`   | Sturgeon     | `Bluewide`             | `21,250`       | `22.0–58.0` | `5`         | An armored ocean elder said to remember every lighthouse beam.                 |
+| `Halibut`    | Halibut      | `Bluewide`, `DeepReef` | `20,500`       | `20.0–52.0` | `6`         | Heavy flatfish giant resting motionless over deep cold shelves.                |
+| `ArcticChar` | Arctic Char  | `Bluewide`             | `20,750`       | `5.5–14.5`  | `6`         | Flame-bellied northern wanderer thriving where icy offshore currents meet.     |
 
 ## Double Rare (9) — Net Cap: Steel (`Rank 6`)
 | Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
@@ -92,17 +92,17 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | `Anglerfish` | Anglerfish | `DeepReef`, `SunkenReach` | `53,000` | `18.0–48.0` | `5` | Bobs a tiny warm lure above the pitch-black abyssal shelf. |
 
 ## Super Rare (9) — Net Cap: Silver (`Rank 7`)
-| Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
-|---|---|---|---|---|---|---|
-| `GreatWhite` | Great White | `SunkenReach` | `122,500` | `220.0–540.0` | `5` | **Resisting.** An apex silhouette that turns the deepest waters dead silent as it passes. |
-| `WhaleShark` | Whale Shark | `SunkenReach` | `125,000` | `320.0–780.0` | `4` | **Resisting.** Star-speckled and serene, swimming like a living constellation beneath the waves. |
-| `TigerShark` | Tiger Shark | `SunkenReach` | `115,000` | `180.0–440.0` | `5` | **Resisting.** Bold dark stripes prowling the outer storm border above the trench. |
-| `MakoShark` | Mako Shark | `SunkenReach` | `117,500` | `150.0–370.0` | `5` | **Resisting.** Blue-torpedo predator built for breathtaking bursts across open trench water. |
-| `ThresherShark` | Thresher Shark | `DeepReef`, `SunkenReach` | `122,500` | `130.0–320.0` | `5` | **Resisting.** Whips its long scythe tail through shimmering schools over the abyss. |
-| `BluefinTuna` | Bluefin Tuna | `SunkenReach` | `110,000` | `110.0–290.0` | `6` | A legendary deep-sea monarch prized across every harbor in the archipelago. |
-| `MolaMola` | Mola Mola | `SunkenReach` | `115,000` | `140.0–360.0` | `6` | A colossal sun-basking gentle giant drifting peacefully over the trench. |
-| `Sawfish` | Sawfish | `SunkenReach` | `125,000` | `160.0–400.0` | `4` | **Resisting.** Sweeps a toothed bronze blade just above ancient sunken wrecks. |
-| `Coelacanth` | Coelacanth | `SunkenReach` | `127,500` | `55.0–140.0` | `4` | An ancient lantern-eyed relic from the oldest floor of the Sunken Reach. |
+| Id              | Display Name   | Zones                     | Base Value (C) | Weight (kg)   | SpawnWeight | Notes / Flavor                                                                                   |
+| --------------- | -------------- | ------------------------- | -------------- | ------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| `GreatWhite`    | Great White    | `SunkenReach`             | `122,500`      | `220.0–540.0` | `5`         | **Resisting.** An apex silhouette that turns the deepest waters dead silent as it passes.        |
+| `WhaleShark`    | Whale Shark    | `SunkenReach`             | `125,000`      | `320.0–780.0` | `4`         | **Resisting.** Star-speckled and serene, swimming like a living constellation beneath the waves. |
+| `TigerShark`    | Tiger Shark    | `SunkenReach`             | `115,000`      | `180.0–440.0` | `5`         | **Resisting.** Bold dark stripes prowling the outer storm border above the trench.               |
+| `MakoShark`     | Mako Shark     | `SunkenReach`             | `117,500`      | `150.0–370.0` | `5`         | **Resisting.** Blue-torpedo predator built for breathtaking bursts across open trench water.     |
+| `ThresherShark` | Thresher Shark | `DeepReef`, `SunkenReach` | `122,500`      | `130.0–320.0` | `5`         | **Resisting.** Whips its long scythe tail through shimmering schools over the abyss.             |
+| `BluefinTuna`   | Bluefin Tuna   | `SunkenReach`             | `110,000`      | `110.0–290.0` | `6`         | A legendary deep-sea monarch prized across every harbor in the archipelago.                      |
+| `MolaMola`      | Mola Mola      | `SunkenReach`             | `115,000`      | `140.0–360.0` | `6`         | A colossal sun-basking gentle giant drifting peacefully over the trench.                         |
+| `Sawfish`       | Sawfish        | `SunkenReach`             | `125,000`      | `160.0–400.0` | `4`         | **Resisting.** Sweeps a toothed bronze blade just above ancient sunken wrecks.                   |
+| `Coelacanth`    | Coelacanth     | `SunkenReach`             | `127,500`      | `55.0–140.0`  | `4`         | An ancient lantern-eyed relic from the oldest floor of the Sunken Reach.                         |
 
 ## Active Mutations (10)
 All 10 mutations are active in `FishConfig.Mutations` (`Gold` 2.5x, `Bubble` 1.75x, `Moss` 1.5x, `Frost` 2.0x, `Lantern` 2.25x, `Coral` 2.0x, `Storm` 3.0x, `Star` 3.5x, `Shadow` 4.0x, `Rainbow` 10.0x):
