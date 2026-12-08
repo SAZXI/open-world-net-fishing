@@ -39,6 +39,7 @@ export type ShadowRecord = {
 	rarity: string,
 	rarityRank: number,
 	sizeClass: "S" | "M" | "L",
+	shadowGroup: FishConfig.ShadowGroupId?,
 	isResisting: boolean,
 	isTrophy: boolean?,
 	hotspotId: string?,
@@ -136,6 +137,7 @@ local function serializeShadow(shadow: ShadowRecord)
 		zoneId = shadow.zoneId,
 		rarity = shadow.rarity,
 		sizeClass = shadow.sizeClass,
+		shadowGroup = shadow.shadowGroup,
 		isTrophy = shadow.isTrophy == true,
 		hotspotId = shadow.hotspotId,
 		stock = shadow.stock,
@@ -348,7 +350,7 @@ local function pickSpawnRarityAndSize(
 	zoneId: string,
 	minRarityRankBias: number?,
 	forceMaxRank: boolean?
-): (string, number, "S" | "M" | "L", boolean)
+): (string, number, "S" | "M" | "L", boolean, FishConfig.ShadowGroupId?)
 	local zoneFish = FishConfig.GetZoneFish(zoneId)
 	if #zoneFish == 0 then
 		zoneFish = FishConfig.GetZoneFish(CastingConstants.DEFAULT_ZONE_ID)
@@ -368,7 +370,7 @@ local function pickSpawnRarityAndSize(
 			end
 		end
 		local chosen = if #topSpecs > 0 then topSpecs[rng:NextInteger(1, #topSpecs)] else zoneFish[1]
-		return chosen.Rarity, chosen.RarityRank, "L", true
+		return chosen.Rarity, chosen.RarityRank, "L", true, FishConfig.GetShadowGroup(chosen.Id)
 	end
 
 	local pool = zoneFish
@@ -400,7 +402,7 @@ local function pickSpawnRarityAndSize(
 		end
 	end
 
-	return chosen.Rarity, chosen.RarityRank, chosen.SizeClass, chosen.IsResisting == true
+	return chosen.Rarity, chosen.RarityRank, chosen.SizeClass, chosen.IsResisting == true, FishConfig.GetShadowGroup(chosen.Id)
 end
 
 local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
@@ -415,7 +417,7 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
 		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
 		if valid and waterPos and not isCrowded(waterPos, nil, now) then
-			local rarity, rarityRank, sizeClass, isResisting = pickSpawnRarityAndSize(zone.zoneId)
+			local rarity, rarityRank, sizeClass, isResisting, shadowGroup = pickSpawnRarityAndSize(zone.zoneId)
 			local maxStock = if rarity == "SuperRare" or rarity == "DoubleRare"
 				then rng:NextInteger(1, 2)
 				elseif rarity == "Rare" then rng:NextInteger(1, 3)
@@ -432,6 +434,7 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 				rarity = rarity,
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
+				shadowGroup = shadowGroup,
 				isResisting = isResisting,
 				isTrophy = false,
 				hotspotId = nil,
@@ -466,7 +469,7 @@ local function spawnHotspotShadow(hotspot: HotspotRecord, spec: FishConfig.Hotsp
 		local candidate = hotspot.centerPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
 		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
 		if valid and waterPos and not isCrowded(waterPos, nil, now) then
-			local rarity, rarityRank, sizeClass, isResisting = pickSpawnRarityAndSize(hotspot.zoneId, spec.MinRarityRankBias, false)
+			local rarity, rarityRank, sizeClass, isResisting, shadowGroup = pickSpawnRarityAndSize(hotspot.zoneId, spec.MinRarityRankBias, false)
 			local baseStock = if rarity == "SuperRare" or rarity == "DoubleRare"
 				then rng:NextInteger(1, 2)
 				elseif rarity == "Rare" then rng:NextInteger(1, 3)
@@ -484,6 +487,7 @@ local function spawnHotspotShadow(hotspot: HotspotRecord, spec: FishConfig.Hotsp
 				rarity = rarity,
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
+				shadowGroup = shadowGroup,
 				isResisting = isResisting,
 				isTrophy = false,
 				hotspotId = hotspot.hotspotId,
@@ -659,7 +663,7 @@ local function spawnTrophyShadow(now: number, forcedZoneId: string?): ShadowReco
 		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
 		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
 		if valid and waterPos and isClearOfAnchors(waterPos, 16) then
-			local rarity, rarityRank, sizeClass, isResisting = pickSpawnRarityAndSize(zone.zoneId, nil, true)
+			local rarity, rarityRank, sizeClass, isResisting, shadowGroup = pickSpawnRarityAndSize(zone.zoneId, nil, true)
 			local submergedPos = Vector3.new(waterPos.X, waterPos.Y - SUBMERGE_DEPTH, waterPos.Z)
 			local shadowId = "Trophy_" .. HttpService:GenerateGUID(false)
 
@@ -670,6 +674,7 @@ local function spawnTrophyShadow(now: number, forcedZoneId: string?): ShadowReco
 				rarity = rarity,
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
+				shadowGroup = shadowGroup,
 				isResisting = isResisting,
 				isTrophy = true,
 				hotspotId = nil,
@@ -785,7 +790,16 @@ local function pickNextWaypoint(shadow: ShadowRecord, now: number)
 				local targetSubmerged = Vector3.new(waterPos.X, waterPos.Y - SUBMERGE_DEPTH, waterPos.Z)
 				local travelDist = horizontalDistance(currentPos, targetSubmerged)
 				if travelDist >= 3.5 then
-					local speed = rng:NextNumber(0.9, 1.7)
+					local speedMin = 0.9
+					local speedMax = 1.7
+					if shadow.shadowGroup then
+						local behavior = FishConfig.GetArchetypeBehavior(shadow.shadowGroup)
+						local sizeScalar = FishConfig.GetSizeClassScalar(shadow.sizeClass)
+						local baseCruise = behavior.CruiseSpeed * 0.65 * (0.85 + 0.15 * sizeScalar.TurnMultiplier)
+						speedMin = math.max(0.75, baseCruise * 0.78)
+						speedMax = math.max(speedMin + 0.25, baseCruise * 1.18)
+					end
+					local speed = rng:NextNumber(speedMin, speedMax)
 					local duration = travelDist / speed
 
 					shadow.startPos = currentPos

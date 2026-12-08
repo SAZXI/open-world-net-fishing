@@ -15,7 +15,18 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
+local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+
+local FishVisualRigUtil = require(script.Parent:WaitForChild("FishVisualRigUtil"))
+
+type HaulFishVisual = {
+	rigHandle: FishVisualRigUtil.RiggedFishHandle?,
+	fallbackPart: Part?,
+	localOffset: Vector3,
+	yawOffset: number,
+	phase: number,
+}
 
 type VisualEntry = {
 	playerId: number,
@@ -31,6 +42,7 @@ type VisualEntry = {
 	originAnchorPart: Part,
 	originAttachment: Attachment,
 	netAttachment: Attachment,
+	haulFish: { HaulFishVisual },
 	phase: string,
 	startedAt: number,
 	duration: number,
@@ -90,6 +102,129 @@ local function findPlayerRoot(playerId: number): BasePart?
 	return nil
 end
 
+local function clearHaulFish(entry: VisualEntry)
+	for _, hf in ipairs(entry.haulFish) do
+		if hf.rigHandle then
+			FishVisualRigUtil.DestroyHandle(hf.rigHandle)
+		end
+		if hf.fallbackPart and hf.fallbackPart.Parent then
+			hf.fallbackPart:Destroy()
+		end
+	end
+	table.clear(entry.haulFish)
+end
+
+local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
+	clearHaulFish(entry)
+	if typeof(previewCatches) ~= "table" then
+		return
+	end
+	local count = math.min(3, #previewCatches)
+	if count <= 0 then
+		return
+	end
+
+	for i = 1, count do
+		local item = previewCatches[i]
+		if typeof(item) ~= "table" or typeof(item.fishId) ~= "string" then
+			continue
+		end
+
+		local tierSpec = FishConfig.ResolveSizeTier(if typeof(item.sizeTier) == "string" then item.sizeTier else nil)
+		local fishScale = math.clamp(0.46 * tierSpec.VisualScale, 0.34, 0.82)
+		local angle = ((i - 1) / math.max(1, count)) * math.pi * 2 + 0.45
+		local radial = if count == 1 then 0 else math.min(0.85, entry.baseRadius * 0.24)
+		-- Place caught fish cleanly inside/above the NetMeshDisc so they stay bright and unobstructed
+		local localOffset = Vector3.new(math.cos(angle) * radial, 0.18 + (i - 1) * 0.08, math.sin(angle) * radial)
+
+		local mutations: { string }? = nil
+		if typeof(item.mutations) == "table" then
+			local list: { string } = {}
+			for _, m in ipairs(item.mutations) do
+				if typeof(m) == "string" then
+					table.insert(list, m)
+				end
+			end
+			if #list > 0 then
+				mutations = list
+			end
+		end
+
+		local handle = FishVisualRigUtil.CloneHeroFish(
+			item.fishId,
+			fishScale,
+			entry.model,
+			"HaulFish_" .. tostring(i),
+			true
+		)
+		if handle then
+			FishVisualRigUtil.ApplyMutationVisuals(handle, mutations)
+			FishVisualRigUtil.AttachSoftFillLight(handle, 0.50, 6.5)
+			local visualSpec = FishConfig.GetVisualSpec(item.fishId)
+			FishVisualRigUtil.SetSwimSpeed(handle, if visualSpec then visualSpec.BaseAnimSpeed * 1.15 else 1.15)
+			FishVisualRigUtil.CrossfadeMode(handle, "Swim", 0.05)
+			table.insert(entry.haulFish, {
+				rigHandle = handle,
+				fallbackPart = nil,
+				localOffset = localOffset,
+				yawOffset = angle + math.pi * 0.5,
+				phase = i * 1.9,
+			})
+		else
+			-- Lightweight procedural fallback for unmodeled rarities (Uncommon..SuperRare)
+			local fallback = Instance.new("Part")
+			fallback.Name = "HaulFishFallback_" .. tostring(i)
+			fallback.Shape = Enum.PartType.Ball
+			fallback.Anchored = true
+			fallback.CanCollide = false
+			fallback.CanQuery = false
+			fallback.CanTouch = false
+			fallback.CastShadow = false
+			fallback.Material = Enum.Material.SmoothPlastic
+			fallback.Color = Color3.fromRGB(98, 175, 212)
+			fallback.Size = Vector3.new(0.42 * fishScale, 0.36 * fishScale, 1.15 * fishScale)
+			fallback.Parent = entry.model
+			table.insert(entry.haulFish, {
+				rigHandle = nil,
+				fallbackPart = fallback,
+				localOffset = localOffset,
+				yawOffset = angle + math.pi * 0.5,
+				phase = i * 1.9,
+			})
+		end
+	end
+end
+
+local function updateHaulFishPoses(entry: VisualEntry, netCF: CFrame, netScale: number, now: number)
+	if #entry.haulFish == 0 then
+		return
+	end
+	local spread = math.clamp(netScale, 0.35, 1.0)
+	for _, hf in ipairs(entry.haulFish) do
+		local pocketOffset = Vector3.new(hf.localOffset.X * spread, hf.localOffset.Y, hf.localOffset.Z * spread)
+		local fishCF = netCF
+			* CFrame.new(pocketOffset)
+			* CFrame.Angles(0, hf.yawOffset + math.sin(now * 3.0 + hf.phase) * 0.18, 0)
+		local worldY = fishCF.Position.Y
+
+		if hf.rigHandle and hf.rigHandle.model.Parent then
+			-- Crossfade Swim_Loop -> Flop_Loop smoothly once lifted above water surface Y = 0
+			if worldY > 0.05 then
+				FishVisualRigUtil.CrossfadeMode(hf.rigHandle, "Flop", 0.22)
+			else
+				FishVisualRigUtil.CrossfadeMode(hf.rigHandle, "Swim", 0.15)
+			end
+			hf.rigHandle.rootPart.CFrame = FishVisualRigUtil.ToMeshCFrame(fishCF)
+			if hf.rigHandle.isRainbow then
+				FishVisualRigUtil.UpdateRainbowHighlight(hf.rigHandle, now, hf.phase)
+			end
+		elseif hf.fallbackPart and hf.fallbackPart.Parent then
+			local wriggle = if worldY > 0.05 then math.sin(now * 16 + hf.phase) * math.rad(24) else 0
+			hf.fallbackPart.CFrame = fishCF * CFrame.Angles(0, wriggle, wriggle * 0.5)
+		end
+	end
+end
+
 local function destroyVisual(playerId: number)
 	local entry = activeVisuals[playerId]
 	if not entry then
@@ -101,6 +236,7 @@ local function destroyVisual(playerId: number)
 		entry.conn:Disconnect()
 		entry.conn = nil
 	end
+	clearHaulFish(entry)
 	if entry.originAttachment and entry.originAttachment.Parent then
 		entry.originAttachment:Destroy()
 	end
@@ -396,6 +532,7 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 		originAnchorPart = originAnchorPart,
 		originAttachment = originAttachment,
 		netAttachment = netAttachment,
+		haulFish = {},
 		phase = "Cast",
 		startedAt = os.clock(),
 		duration = 0.5,
@@ -478,6 +615,7 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 			entry.beam.CurveSize0 = -1.6 * (1 - alpha)
 			entry.beam.CurveSize1 = -1.0 * (1 - alpha)
 			poseNetAssembly(entry, cf, scale)
+			updateHaulFishPoses(entry, cf, scale, now)
 
 			if alpha >= 1 then
 				destroyVisual(playerId)
@@ -568,6 +706,7 @@ local function onVisualSync(payload: any)
 		entry.phase = "Haul"
 		entry.startedAt = os.clock()
 		entry.duration = if typeof(payload.duration) == "number" then payload.duration else 1.2
+		spawnHaulFishVisuals(entry, payload.previewCatches)
 
 		spawnHollowRipple(payload.targetPos, Color3.fromRGB(220, 245, 255), entry.baseRadius * 0.85, entry.baseRadius * 1.45, 0.45, 0)
 	end

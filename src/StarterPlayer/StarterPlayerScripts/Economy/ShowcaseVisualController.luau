@@ -15,6 +15,9 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local FishVisualRigUtil = require(
+	script.Parent.Parent:WaitForChild("NetCasting"):WaitForChild("FishVisualRigUtil")
+)
 
 type SlotVisual = {
 	slotIndex: number,
@@ -24,12 +27,14 @@ type SlotVisual = {
 	statusGui: BillboardGui,
 	titleLabel: TextLabel,
 	subLabel: TextLabel,
+	rigHandle: FishVisualRigUtil.RiggedFishHandle?,
 	fishModel: Model?,
 	fishBody: Part?,
 	fishTail: Part?,
 	mutationGlow: Part?,
 	isRainbow: boolean,
 	sizeSpec: FishConfig.ShadowSizeSpec?,
+	visualScale: number,
 	currentUid: string?,
 }
 
@@ -83,9 +88,14 @@ local function clearSlotFish(sv: SlotVisual)
 	sv.currentUid = nil
 	sv.isRainbow = false
 	sv.sizeSpec = nil
+	sv.visualScale = 0.62
 	sv.fishBody = nil
 	sv.fishTail = nil
 	sv.mutationGlow = nil
+	if sv.rigHandle then
+		FishVisualRigUtil.DestroyHandle(sv.rigHandle)
+		sv.rigHandle = nil
+	end
 	if sv.fishModel and sv.fishModel.Parent then
 		sv.fishModel:Destroy()
 	end
@@ -99,6 +109,33 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 	local sizeClass = if fishSpec then fishSpec.SizeClass else "M"
 	local sizeSpec = FishConfig.ShadowSizes[sizeClass] or FishConfig.ShadowSizes.M
 	local tierSizeSpec = FishConfig.ResolveSizeTier(fish.sizeTier)
+	local tierScalar = FishConfig.GetSizeTierScalar(fish.sizeTier)
+	local folder = ensureVisualsFolder()
+
+	-- Prefer rigged 3D hero model when available (Common fish); fall back cleanly for unmodeled tiers
+	local rigScale = math.clamp(0.68 * tierSizeSpec.VisualScale, 0.48, 1.25)
+	local rigHandle = FishVisualRigUtil.CloneHeroFish(
+		fish.fishId,
+		rigScale,
+		folder,
+		"ShowcaseFish_" .. tostring(sv.slotIndex),
+		false
+	)
+	if rigHandle then
+		FishVisualRigUtil.ApplyMutationVisuals(rigHandle, fish.mutations)
+		FishVisualRigUtil.AttachSoftFillLight(rigHandle, 0.45, 6.5)
+		local visualSpec = FishConfig.GetVisualSpec(fish.fishId)
+		local baseAnimSpeed = if visualSpec then visualSpec.BaseAnimSpeed else 1.0
+		FishVisualRigUtil.SetSwimSpeed(rigHandle, baseAnimSpeed * tierScalar.TurnMultiplier)
+
+		sv.rigHandle = rigHandle
+		sv.fishModel = rigHandle.model
+		sv.isRainbow = rigHandle.isRainbow
+		sv.sizeSpec = sizeSpec
+		sv.visualScale = rigScale
+		sv.currentUid = fish.uid
+		return
+	end
 
 	local baseColor = RARITY_BASE_COLORS[fish.rarity] or RARITY_BASE_COLORS.Common
 	local mutColor: Color3? = nil
@@ -121,7 +158,6 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 		baseColor = baseColor:Lerp(mutColor, 0.55)
 	end
 
-	local folder = ensureVisualsFolder()
 	local model = Instance.new("Model")
 	model.Name = "ShowcaseFish_" .. tostring(sv.slotIndex)
 	model.Parent = folder
@@ -177,6 +213,7 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 	sv.mutationGlow = glowPart
 	sv.isRainbow = isRainbow
 	sv.sizeSpec = sizeSpec
+	sv.visualScale = scale
 	sv.currentUid = fish.uid
 end
 
@@ -264,12 +301,14 @@ local function setupSlotVisuals()
 					statusGui = bb,
 					titleLabel = titleLabel,
 					subLabel = subLabel,
+					rigHandle = nil,
 					fishModel = nil,
 					fishBody = nil,
 					fishTail = nil,
 					mutationGlow = nil,
 					isRainbow = false,
 					sizeSpec = nil,
+					visualScale = 0.62,
 					currentUid = nil,
 				}
 			end
@@ -397,7 +436,27 @@ function ShowcaseVisualController.Init()
 		local t = os.clock()
 		for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 			local sv = slotVisuals[idx]
-			if sv and sv.fishBody and sv.fishTail and sv.sizeSpec then
+			if not sv then
+				continue
+			end
+			if sv.rigHandle and sv.rigHandle.model.Parent then
+				local center = sv.poolPart.Position + Vector3.new(0, 1.05, 0)
+				local angle = t * 0.85 + idx * 2.1
+				local orbitRadius = 1.25
+				local pos = center + Vector3.new(
+					math.cos(angle) * orbitRadius,
+					math.sin(t * 2.0 + idx) * 0.12,
+					math.sin(angle) * orbitRadius
+				)
+				local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
+				local pitch = math.cos(t * 2.0 + idx) * math.rad(5)
+				local bankRoll = math.rad(-9)
+				local cf = CFrame.lookAt(pos, pos + tangent) * CFrame.Angles(pitch, 0, bankRoll)
+				sv.rigHandle.rootPart.CFrame = FishVisualRigUtil.ToMeshCFrame(cf)
+				if sv.isRainbow then
+					FishVisualRigUtil.UpdateRainbowHighlight(sv.rigHandle, t, idx * 0.2)
+				end
+			elseif sv.fishBody and sv.fishTail and sv.sizeSpec then
 				local center = sv.poolPart.Position + Vector3.new(0, 1.05, 0)
 				local angle = t * 0.85 + idx * 2.1
 				local orbitRadius = 1.25
@@ -417,7 +476,7 @@ function ShowcaseVisualController.Init()
 				end
 
 				local tailAngle = math.sin(t * 4.5 + idx) * math.rad(16)
-				local scale = math.clamp(0.62 * tierSizeSpec.VisualScale, 0.45, 1.15)
+				local scale = sv.visualScale
 				local tailPivot = cf * CFrame.new(0, 0, sv.sizeSpec.BodyLength * scale * 0.42)
 				sv.fishTail.CFrame = tailPivot
 					* CFrame.Angles(0, tailAngle, 0)

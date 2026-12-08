@@ -35,6 +35,7 @@
 ### Tech (`04_Tech`)
 - [[RemoteEvent Contracts]]
 - [[DataStore Persistence]]
+- [[Common Fish Blender Batch Spec]] *(10 Common Fish Silhouettes, Swatches & 4-Bone Spine Rig)*
 
 ### AI & Documentation Rules
 Always read `00_Home` and `Concept_Summary` before making major design or architecture changes.

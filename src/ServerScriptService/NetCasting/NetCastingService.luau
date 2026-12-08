@@ -346,13 +346,20 @@ local function refreshBoatmatesCoopStatus(boatModel: Model?, excludePlayer: Play
 	end
 end
 
+type HaulPreviewCatch = {
+	fishId: string,
+	sizeTier: string?,
+	mutations: { string }?,
+}
+
 local function broadcastVisual(
 	player: Player,
 	action: string,
 	netId: string,
 	originPos: Vector3?,
 	targetPos: Vector3?,
-	duration: number?
+	duration: number?,
+	previewCatches: { HaulPreviewCatch }?
 )
 	remotes.NetVisualSync:FireAllClients({
 		playerId = player.UserId,
@@ -361,6 +368,7 @@ local function broadcastVisual(
 		originPos = originPos,
 		targetPos = targetPos,
 		duration = duration,
+		previewCatches = previewCatches,
 	})
 end
 
@@ -1256,13 +1264,24 @@ local function runCastCycle(
 		caughtCount = #session.pendingCatches,
 		capacity = effectiveCapacity,
 	})
+	local previewCatches: { HaulPreviewCatch } = {}
+	for i = 1, math.min(3, #session.pendingCatches) do
+		local entry = session.pendingCatches[i]
+		table.insert(previewCatches, {
+			fishId = entry.fishId,
+			sizeTier = entry.sizeTier,
+			mutations = entry.mutations,
+		})
+	end
+
 	broadcastVisual(
 		player,
 		CastingConstants.VISUAL_ACTIONS.Haul,
 		netData.Id,
 		haulOrigin,
 		initialTargetPos,
-		effectiveHaulDuration
+		effectiveHaulDuration,
+		if #previewCatches > 0 then previewCatches else nil
 	)
 
 	local haulElapsed = 0

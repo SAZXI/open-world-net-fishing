@@ -8,12 +8,15 @@
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+
+local FishVisualRigUtil = require(script.Parent:WaitForChild("FishVisualRigUtil"))
 
 export type FishShadowRemotes = {
 	RequestShadowSnapshot: RemoteEvent,
@@ -30,6 +33,11 @@ type ClientShadowEntry = {
 	zoneId: string,
 	rarity: string,
 	sizeClass: string,
+	shadowGroup: FishConfig.ShadowGroupId?,
+	displaySpeciesId: string?,
+	hotspotId: string?,
+	behavior: FishConfig.ArchetypeBehaviorSpec,
+	sizeScalar: FishConfig.SizeScalarSpec,
 	sizeSpec: FishConfig.ShadowSizeSpec,
 	isTrophy: boolean,
 	stock: number,
@@ -38,10 +46,15 @@ type ClientShadowEntry = {
 	moveStartTime: number,
 	moveDuration: number,
 	model: Model,
-	bodyPart: Part,
-	tailPart: Part,
+	rigHandle: FishVisualRigUtil.RiggedFishHandle?,
+	heroHandle: FishVisualRigUtil.RiggedFishHandle?,
+	bodyPart: BasePart,
+	tailPart: Part?,
 	shimmerPart: Part?,
 	yaw: number,
+	pitch: number,
+	roll: number,
+	prevPos: Vector3,
 	phaseSeed: number,
 	spawnedAt: number,
 	fadeAlpha: number,
@@ -78,6 +91,10 @@ local FADE_OUT_DURATION = 1.5
 local HOTSPOT_FADE_DURATION = 2.0
 local HOTSPOT_OUTER_SEGMENTS = 24
 local HOTSPOT_INNER_SEGMENTS = 18
+local MAX_VISIBLE_HERO_SWIMMERS = 6
+local HERO_SWIMMER_RANGE = 95
+local HERO_SWIMMER_HYSTERESIS = 12
+local HERO_BUDGET_REFRESH_INTERVAL = 0.40
 
 local RARITY_BODY_COLORS: { [string]: Color3 } = {
 	Common = Color3.fromRGB(14, 28, 40),
@@ -102,6 +119,7 @@ local FishShadowVisualController = {}
 local activeShadows: { [string]: ClientShadowEntry } = {}
 local activeHotspots: { [string]: ClientHotspotEntry } = {}
 local shadowsFolder: Folder
+local nextHeroBudgetRefreshAt = 0
 
 local function easeInOutSine(t: number): number
 	return 0.5 - 0.5 * math.cos(t * math.pi)
@@ -310,14 +328,31 @@ end
 
 local function applyFade(entry: ClientShadowEntry, pulseT: number?)
 	local alpha = math.clamp(entry.fadeAlpha, 0, 1)
-	local trans = 1 - (1 - TARGET_TRANSPARENCY) * alpha
-	entry.bodyPart.Transparency = trans
-	entry.tailPart.Transparency = trans
+	local targetTrans = if entry.heroHandle then 0.62 elseif entry.rigHandle then 0.42 else TARGET_TRANSPARENCY
+	local trans = 1 - (1 - targetTrans) * alpha
+	if entry.rigHandle then
+		FishVisualRigUtil.SetTransparency(entry.rigHandle, trans)
+	else
+		entry.bodyPart.Transparency = trans
+		if entry.tailPart then
+			entry.tailPart.Transparency = trans
+		end
+	end
+	if entry.heroHandle then
+		FishVisualRigUtil.SetTransparency(entry.heroHandle, 1 - alpha)
+	end
 	if entry.shimmerPart then
 		local shimmerBase = if entry.isTrophy and pulseT
 			then 0.42 + 0.24 * (0.5 + 0.5 * math.sin(pulseT * 3.8))
 			else SHIMMER_TRANSPARENCY
 		entry.shimmerPart.Transparency = 1 - (1 - shimmerBase) * alpha
+	end
+end
+
+local function clearEntryHeroSwimmer(entry: ClientShadowEntry)
+	if entry.heroHandle then
+		FishVisualRigUtil.DestroyHandle(entry.heroHandle)
+		entry.heroHandle = nil
 	end
 end
 
@@ -327,9 +362,120 @@ local function destroyShadowModel(shadowId: string)
 		return
 	end
 	activeShadows[shadowId] = nil
+	clearEntryHeroSwimmer(entry)
 	if entry.model.Parent then
 		CollectionService:RemoveTag(entry.model, CastingConstants.FISH_SHADOW_TAG)
+	end
+	if entry.rigHandle then
+		FishVisualRigUtil.DestroyHandle(entry.rigHandle)
+		entry.rigHandle = nil
+	elseif entry.model.Parent then
 		entry.model:Destroy()
+	end
+end
+
+local function getViewerAnchorPosition(): Vector3?
+	local localPlayer = Players.LocalPlayer
+	if localPlayer and localPlayer.Character then
+		local hrp = localPlayer.Character:FindFirstChild("HumanoidRootPart")
+		if hrp and hrp:IsA("BasePart") then
+			return hrp.Position
+		end
+	end
+	local cam = workspace.CurrentCamera
+	if cam then
+		return cam.CFrame.Position
+	end
+	return nil
+end
+
+local function refreshVisibleHeroSwimmerBudget()
+	local viewerPos = getViewerAnchorPosition()
+	if not viewerPos then
+		return
+	end
+
+	type Candidate = {
+		entry: ClientShadowEntry,
+		score: number,
+	}
+	local candidates: { Candidate } = {}
+
+	for _, entry in pairs(activeShadows) do
+		if entry.despawning or not entry.displaySpeciesId or not entry.model.Parent then
+			clearEntryHeroSwimmer(entry)
+			continue
+		end
+
+		local pos = entry.prevPos
+		local dx = pos.X - viewerPos.X
+		local dz = pos.Z - viewerPos.Z
+		local dist = math.sqrt(dx * dx + dz * dz)
+		local maxRange = if entry.heroHandle then (HERO_SWIMMER_RANGE + HERO_SWIMMER_HYSTERESIS) else HERO_SWIMMER_RANGE
+
+		if dist <= maxRange then
+			-- Lower score = higher priority: Trophy -> Hotspot -> closest nearby shadows
+			local priorityBias = 0
+			if entry.isTrophy then
+				priorityBias = -120
+			elseif entry.hotspotId ~= nil then
+				priorityBias = -45
+			end
+			if entry.heroHandle then
+				priorityBias -= 8 -- Slight hysteresis to avoid swapping flicker
+			end
+			table.insert(candidates, {
+				entry = entry,
+				score = dist + priorityBias,
+			})
+		else
+			clearEntryHeroSwimmer(entry)
+		end
+	end
+
+	table.sort(candidates, function(a: Candidate, b: Candidate): boolean
+		return a.score < b.score
+	end)
+
+	local promoted: { [string]: boolean } = {}
+	local folder = ensureShadowsFolder()
+	local activeCount = 0
+	for _, cand in ipairs(candidates) do
+		if activeCount >= MAX_VISIBLE_HERO_SWIMMERS then
+			break
+		end
+		local entry = cand.entry
+		promoted[entry.shadowId] = true
+		activeCount += 1
+
+		if not entry.heroHandle and entry.displaySpeciesId then
+			local heroScale = math.clamp(
+				0.72 * entry.sizeScalar.ShadowSize * (if entry.isTrophy then FishConfig.TrophySettings.VISUAL_SCALE else 1.0),
+				0.55,
+				1.35
+			)
+			local handle = FishVisualRigUtil.CloneHeroFish(
+				entry.displaySpeciesId,
+				heroScale,
+				folder,
+				"SwimHero_" .. entry.shadowId,
+				false
+			)
+			if handle then
+				FishVisualRigUtil.SetTransparency(handle, 1 - math.clamp(entry.fadeAlpha, 0, 1))
+				local visualSpec = FishConfig.GetVisualSpec(entry.displaySpeciesId)
+				if visualSpec then
+					FishVisualRigUtil.SetSwimSpeed(handle, visualSpec.BaseAnimSpeed)
+				end
+				entry.heroHandle = handle
+			end
+		end
+	end
+
+	for shadowId, entry in pairs(activeShadows) do
+		if entry.heroHandle and not promoted[shadowId] then
+			clearEntryHeroSwimmer(entry)
+		end
 	end
 end
 
@@ -384,42 +530,70 @@ local function createOrUpdateShadow(data: { [string]: any })
 	}
 	local zoneId = if typeof(data.zoneId) == "string" then data.zoneId else CastingConstants.DEFAULT_ZONE_ID
 	local stock = if typeof(data.stock) == "number" then data.stock else 3
+	local shadowGroup: FishConfig.ShadowGroupId? = if typeof(data.shadowGroup) == "string"
+			and FishConfig.GetShadowModelName(data.shadowGroup) ~= nil
+		then (data.shadowGroup :: FishConfig.ShadowGroupId)
+		else nil
+	local behavior = FishConfig.GetArchetypeBehavior(shadowGroup)
+	local sizeScalar = FishConfig.GetSizeClassScalar(sizeClass)
 
 	local folder = ensureShadowsFolder()
-	local model = Instance.new("Model")
-	model.Name = data.shadowId
+	local model: Model
+	local rigHandle: FishVisualRigUtil.RiggedFishHandle? = nil
+	local bodyPart: BasePart
+	local tailPart: Part? = nil
 
-	local baseColor = RARITY_BODY_COLORS[rarity] or RARITY_BODY_COLORS.Common
+	if shadowGroup then
+		local proxyScale = sizeScalar.ShadowSize * scale
+		rigHandle = FishVisualRigUtil.CloneShadowProxy(shadowGroup, proxyScale, folder, data.shadowId)
+	end
 
-	local bodyPart = Instance.new("Part")
-	bodyPart.Name = "Body"
-	bodyPart.Shape = Enum.PartType.Ball
-	bodyPart.Anchored = true
-	bodyPart.CanCollide = false
-	bodyPart.CanQuery = false
-	bodyPart.CanTouch = false
-	bodyPart.CastShadow = false
-	bodyPart.Material = Enum.Material.SmoothPlastic
-	bodyPart.Color = baseColor
-	bodyPart.Transparency = 1
-	bodyPart.Size = Vector3.new(sizeSpec.BodyWidth, sizeSpec.BodyThickness, sizeSpec.BodyLength)
-	bodyPart.Position = data.startPos
-	bodyPart.Parent = model
+	if rigHandle then
+		model = rigHandle.model
+		bodyPart = rigHandle.rootPart
+		bodyPart.CFrame = CFrame.new(data.startPos)
+	else
+		local procModel = Instance.new("Model")
+		procModel.Name = data.shadowId
 
-	local tailPart = Instance.new("Part")
-	tailPart.Name = "Tail"
-	tailPart.Shape = Enum.PartType.Wedge
-	tailPart.Anchored = true
-	tailPart.CanCollide = false
-	tailPart.CanQuery = false
-	tailPart.CanTouch = false
-	tailPart.CastShadow = false
-	tailPart.Material = Enum.Material.SmoothPlastic
-	tailPart.Color = baseColor
-	tailPart.Transparency = 1
-	tailPart.Size = Vector3.new(sizeSpec.BodyThickness * 0.75, sizeSpec.TailWidth, sizeSpec.TailLength)
-	tailPart.Position = data.startPos
-	tailPart.Parent = model
+		local baseColor = RARITY_BODY_COLORS[rarity] or RARITY_BODY_COLORS.Common
+
+		local procBody = Instance.new("Part")
+		procBody.Name = "Body"
+		procBody.Shape = Enum.PartType.Ball
+		procBody.Anchored = true
+		procBody.CanCollide = false
+		procBody.CanQuery = false
+		procBody.CanTouch = false
+		procBody.CastShadow = false
+		procBody.Material = Enum.Material.SmoothPlastic
+		procBody.Color = baseColor
+		procBody.Transparency = 1
+		procBody.Size = Vector3.new(sizeSpec.BodyWidth, sizeSpec.BodyThickness, sizeSpec.BodyLength)
+		procBody.Position = data.startPos
+		procBody.Parent = procModel
+
+		local procTail = Instance.new("Part")
+		procTail.Name = "Tail"
+		procTail.Shape = Enum.PartType.Wedge
+		procTail.Anchored = true
+		procTail.CanCollide = false
+		procTail.CanQuery = false
+		procTail.CanTouch = false
+		procTail.CastShadow = false
+		procTail.Material = Enum.Material.SmoothPlastic
+		procTail.Color = baseColor
+		procTail.Transparency = 1
+		procTail.Size = Vector3.new(sizeSpec.BodyThickness * 0.75, sizeSpec.TailWidth, sizeSpec.TailLength)
+		procTail.Position = data.startPos
+		procTail.Parent = procModel
+
+		procModel.PrimaryPart = procBody
+		procModel.Parent = folder
+		model = procModel
+		bodyPart = procBody
+		tailPart = procTail
+	end
 
 	local shimmerPart: Part? = nil
 	local shimmerColor = if isTrophy then TROPHY_SHIMMER_COLOR else RARITY_SHIMMER_COLORS[rarity]
@@ -442,13 +616,14 @@ local function createOrUpdateShadow(data: { [string]: any })
 		shimmerPart = shimmer
 	end
 
-	model.PrimaryPart = bodyPart
 	model:SetAttribute("ShadowId", data.shadowId)
 	model:SetAttribute("Rarity", rarity)
 	model:SetAttribute("ZoneId", zoneId)
 	model:SetAttribute("Stock", stock)
 	model:SetAttribute("IsTrophy", isTrophy)
-	model.Parent = folder
+	if shadowGroup then
+		model:SetAttribute("ShadowGroup", shadowGroup)
+	end
 	CollectionService:AddTag(model, CastingConstants.FISH_SHADOW_TAG)
 
 	local delta = data.endPos - data.startPos
@@ -456,11 +631,24 @@ local function createOrUpdateShadow(data: { [string]: any })
 		then math.atan2(-delta.X, -delta.Z)
 		else math.random() * math.pi * 2
 
+	if rigHandle then
+		bodyPart.CFrame = FishVisualRigUtil.ToMeshCFrame(CFrame.new(data.startPos) * CFrame.Angles(0, initialYaw, 0))
+	end
+
+	local phaseSeed = math.random() * 100
+	local hotspotId = if typeof(data.hotspotId) == "string" then data.hotspotId else nil
+	local displaySpeciesId = FishConfig.PickDisplaySpeciesForShadow(zoneId, shadowGroup, phaseSeed)
+
 	local entry: ClientShadowEntry = {
 		shadowId = data.shadowId,
 		zoneId = zoneId,
 		rarity = rarity,
 		sizeClass = sizeClass,
+		shadowGroup = shadowGroup,
+		displaySpeciesId = displaySpeciesId,
+		hotspotId = hotspotId,
+		behavior = behavior,
+		sizeScalar = sizeScalar,
 		sizeSpec = sizeSpec,
 		isTrophy = isTrophy,
 		stock = stock,
@@ -469,11 +657,16 @@ local function createOrUpdateShadow(data: { [string]: any })
 		moveStartTime = if typeof(data.moveStartTime) == "number" then data.moveStartTime else workspace:GetServerTimeNow(),
 		moveDuration = if typeof(data.moveDuration) == "number" then data.moveDuration else 0,
 		model = model,
+		rigHandle = rigHandle,
+		heroHandle = nil,
 		bodyPart = bodyPart,
 		tailPart = tailPart,
 		shimmerPart = shimmerPart,
 		yaw = initialYaw,
-		phaseSeed = math.random() * 100,
+		pitch = 0,
+		roll = 0,
+		prevPos = data.startPos,
+		phaseSeed = phaseSeed,
 		spawnedAt = os.clock(),
 		fadeAlpha = 0,
 		despawning = false,
@@ -500,7 +693,16 @@ end
 local function onRenderStepped(dt: number)
 	local serverNow = workspace:GetServerTimeNow()
 	local clockNow = os.clock()
+	local safeDt = math.max(dt, 1 / 240)
+
+	if clockNow >= nextHeroBudgetRefreshAt then
+		nextHeroBudgetRefreshAt = clockNow + HERO_BUDGET_REFRESH_INTERVAL
+		refreshVisibleHeroSwimmerBudget()
+	end
+
 	local toDestroy: { string } = {}
+	local moveParts: { BasePart } = {}
+	local moveCFrames: { CFrame } = {}
 
 	for shadowId, entry in pairs(activeShadows) do
 		if not entry.model.Parent then
@@ -531,42 +733,106 @@ local function onRenderStepped(dt: number)
 				basePos = entry.startPos
 			end
 
+			-- Instantaneous horizontal swim speed for Animator AdjustSpeed & surface wake cues
+			local frameDeltaXZ = Vector3.new(basePos.X - entry.prevPos.X, 0, basePos.Z - entry.prevPos.Z)
+			local instSpeed = frameDeltaXZ.Magnitude / safeDt
+			entry.prevPos = basePos
+
+			local effectiveTurnRate = entry.behavior.TurnRate * entry.sizeScalar.TurnMultiplier
+			local prevYaw = entry.yaw
 			if isMoving then
 				local dir = entry.endPos - entry.startPos
 				local flatDir = Vector3.new(dir.X, 0, dir.Z)
 				if flatDir.Magnitude > 1e-3 then
-					local targetYaw = math.atan2(-flatDir.X, -flatDir.Z)
-					entry.yaw = lerpAngle(entry.yaw, targetYaw, 1 - math.exp(-3.5 * dt))
+					local wander = math.sin(t * 1.45) * entry.behavior.WanderNoise * 0.16
+					local targetYaw = math.atan2(-flatDir.X, -flatDir.Z) + wander
+					entry.yaw = lerpAngle(entry.yaw, targetYaw, 1 - math.exp(-effectiveTurnRate * safeDt))
 				end
 			end
 
-			local bobY = math.sin(t * 1.5) * 0.04
-			local swayOffset = if isMoving then math.sin(t * 2.2) * 0.08 else 0
-			local headingCF = CFrame.new(basePos + Vector3.new(0, bobY, 0))
+			-- Smooth banking roll into turns and subtle underwater pitch without bone-fighting
+			local yawDiff = ((entry.yaw - prevYaw + math.pi) % (math.pi * 2)) - math.pi
+			local yawRate = yawDiff / safeDt
+			local targetRoll = math.clamp(-yawRate * 0.14, math.rad(-12), math.rad(12))
+			local targetPitch = if isMoving then math.sin(t * 1.5) * math.rad(3.5) else 0
+			local attitudeAlpha = 1 - math.exp(-6.0 * safeDt)
+			entry.roll += (targetRoll - entry.roll) * attitudeAlpha
+			entry.pitch += (targetPitch - entry.pitch) * attitudeAlpha
+
+			-- Keep shadow strictly submerged below Y = 0 water surface; when a visible 3D hero
+			-- swimmer is active for this entry, glide the hero near Y = -0.32 above its depth shadow (-0.82).
+			local bobY = math.sin(t * 1.5) * 0.035
+			local shadowY = if entry.heroHandle
+				then math.min(basePos.Y + bobY - 0.48, -0.78)
+				else math.min(basePos.Y + bobY, -0.22)
+			local swayOffset = if isMoving then math.sin(t * 2.2) * 0.06 else 0
+			local headingCF = CFrame.new(basePos.X, shadowY, basePos.Z)
 				* CFrame.Angles(0, entry.yaw, 0)
+				* CFrame.Angles(entry.pitch, 0, entry.roll)
 				* CFrame.new(swayOffset, 0, 0)
 
-			entry.bodyPart.CFrame = headingCF
-			if entry.shimmerPart then
-				entry.shimmerPart.CFrame = headingCF * CFrame.new(0, -0.02, 0)
+			local bodyTargetCF = if entry.rigHandle then FishVisualRigUtil.ToMeshCFrame(headingCF) else headingCF
+			table.insert(moveParts, entry.bodyPart)
+			table.insert(moveCFrames, bodyTargetCF)
+
+			if entry.heroHandle and entry.heroHandle.model.Parent then
+				local heroY = math.min(basePos.Y + bobY, -0.30)
+				local heroHeadingCF = CFrame.new(basePos.X, heroY, basePos.Z)
+					* CFrame.Angles(0, entry.yaw, 0)
+					* CFrame.Angles(entry.pitch, 0, entry.roll)
+					* CFrame.new(swayOffset, 0, 0)
+				table.insert(moveParts, entry.heroHandle.rootPart)
+				table.insert(moveCFrames, FishVisualRigUtil.ToMeshCFrame(heroHeadingCF))
 			end
 
-			if entry.isTrophy and isMoving and not entry.despawning and clockNow >= entry.nextWakeRippleAt then
-				entry.nextWakeRippleAt = clockNow + 0.9
-				spawnCatchRipple(basePos, TROPHY_SHIMMER_COLOR)
+			if entry.shimmerPart then
+				table.insert(moveParts, entry.shimmerPart)
+				table.insert(moveCFrames, headingCF * CFrame.new(0, -0.02, 0))
 			end
 
 			local isDarting = clockNow < entry.dartUntil
-			local tailSpeed = if isDarting then 14 elseif isMoving then 4.5 else 1.8
-			local tailAmp = if isDarting then math.rad(22) elseif isMoving then math.rad(14) else math.rad(5)
-			local tailAngle = math.sin(t * tailSpeed) * tailAmp
 
-			local tailPivot = headingCF * CFrame.new(0, 0, entry.sizeSpec.BodyLength * 0.4)
-			entry.tailPart.CFrame = tailPivot
-				* CFrame.Angles(0, tailAngle, 0)
-				* CFrame.new(0, 0, entry.sizeSpec.TailLength * 0.42)
-				* CFrame.Angles(0, 0, math.rad(90))
+			-- Drive Swim_Loop speed dynamically on 3D rigged shadow proxies & visible hero swimmers
+			local cruiseRef = math.max(1.0, entry.behavior.CruiseSpeed * 0.65)
+			local targetAnimSpeed = if isDarting
+				then 2.2
+				elseif isMoving then math.clamp(0.70 + (instSpeed / cruiseRef) * 0.55, 0.70, 1.85)
+				else 0.52
+
+			if entry.heroHandle then
+				FishVisualRigUtil.SetSwimSpeed(entry.heroHandle, targetAnimSpeed)
+			end
+			if entry.rigHandle then
+				FishVisualRigUtil.SetSwimSpeed(entry.rigHandle, targetAnimSpeed)
+			elseif entry.tailPart then
+				local tailSpeed = if isDarting then 14 elseif isMoving then 4.5 else 1.8
+				local tailAmp = if isDarting then math.rad(22) elseif isMoving then math.rad(14) else math.rad(5)
+				local tailAngle = math.sin(t * tailSpeed) * tailAmp
+
+				local tailPivot = headingCF * CFrame.new(0, 0, entry.sizeSpec.BodyLength * 0.4)
+				local tailCF = tailPivot
+					* CFrame.Angles(0, tailAngle, 0)
+					* CFrame.new(0, 0, entry.sizeSpec.TailLength * 0.42)
+					* CFrame.Angles(0, 0, math.rad(90))
+				table.insert(moveParts, entry.tailPart)
+				table.insert(moveCFrames, tailCF)
+			end
+
+			-- Readable Y = 0 surface wake cues across graphics levels (trophies & brisk shadow turns/bursts)
+			if not entry.despawning and clockNow >= entry.nextWakeRippleAt then
+				if entry.isTrophy and isMoving then
+					entry.nextWakeRippleAt = clockNow + 0.9
+					spawnCatchRipple(Vector3.new(basePos.X, 0, basePos.Z), TROPHY_SHIMMER_COLOR)
+				elseif isMoving and (isDarting or math.abs(yawRate) > 0.95) then
+					entry.nextWakeRippleAt = clockNow + 2.4
+					spawnCatchRipple(Vector3.new(basePos.X, 0, basePos.Z), Color3.fromRGB(190, 232, 250))
+				end
+			end
 		end
+	end
+
+	if #moveParts > 0 then
+		workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
 	end
 
 	for _, shadowId in ipairs(toDestroy) do
@@ -616,7 +882,14 @@ local function onRenderStepped(dt: number)
 end
 
 function FishShadowVisualController.Init(remotes: FishShadowRemotes)
-	ensureShadowsFolder()
+	local folder = ensureShadowsFolder()
+	-- Purge any stale shadow/hotspot remnants before hydrating fresh snapshot
+	for _, child in ipairs(folder:GetChildren()) do
+		CollectionService:RemoveTag(child, CastingConstants.FISH_SHADOW_TAG)
+		child:Destroy()
+	end
+	table.clear(activeShadows)
+	table.clear(activeHotspots)
 
 	remotes.ShadowSnapshot.OnClientEvent:Connect(function(payload: any)
 		if typeof(payload) ~= "table" or typeof(payload.shadows) ~= "table" then

@@ -27,6 +27,7 @@ kanban-plugin: board
 
 ## In Progress
 
+- [ ] [Art · Blender Batch 1] Common Fish 10-Species Meshes, Shadow Proxies & Studio Wiring (paste final `Swim_Loop` / `Flop_Loop` `rbxassetid://` IDs into `FishConfig.Animations` & playtest) ([[Common Fish Blender Batch Spec]], [[Fish_Roster]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · M4] Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 

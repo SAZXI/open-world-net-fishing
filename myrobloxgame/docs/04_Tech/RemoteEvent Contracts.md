@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: active
 area: tech
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 # RemoteEvent Contracts
@@ -34,7 +34,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 | `SubmitChallengeTiming` | `Client → Server` | Submit timing-bar release during a `Challenge` cast. | `cycleId: number` |
 | `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
 | `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
-| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?` |
+| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?`, `previewCatches?` |
 
 ### Payload Schemas
 
@@ -84,6 +84,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `originPos` *(optional)*: `Vector3`
 - `targetPos` *(optional)*: `Vector3`
 - `duration` *(optional)*: `number`
+- `previewCatches` *(optional, included on `action == "Haul"`)*: array of up to `3` `{ fishId: string, sizeTier?: string, mutations?: string[] }` entries used by `NetVisualController` to render 3D caught fish crossfading `Swim_Loop → Flop_Loop` as the net rises above `Y = 0`.
 
 ---
 
@@ -106,6 +107,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `zoneId`: `string` (`"SunnyIsland" | "LanternHarbor" | "Driftshore" | "Bluewide" | "DeepReef" | "SunkenReach"`)
 - `rarity`: `string` (`"Common"` through `"SuperRare"`; see [[Rarity_Tiers]])
 - `sizeClass`: `"S" | "M" | "L"`
+- `shadowGroup` *(optional)*: `"Oval" | "Slender" | "Disky" | "Bottom"` (set for modeled Common species so `FishShadowVisualController` clones the matching `ReplicatedStorage/Assets/ShadowModels/Shadow_<Group>` proxy; omitted for unmodeled tiers)
 - `isTrophy` *(optional)*: `boolean` (`true` on Roaming Trophy Shadows)
 - `hotspotId` *(optional)*: `string` (present when spawned inside a Dynamic Fishing Hotspot)
 - `stock`: `number` (remaining catches before depletion; `1` for Trophy shadows)

@@ -1,0 +1,778 @@
+{
+  "blender_version": "5.3.1",
+  "scale_mode": "1.0 BU/stud",
+  "axes_contract": {
+    "blender_forward": "+Y",
+    "blender_up": "+Z",
+    "roblox_forward": "-Z",
+    "roblox_up": "+Y",
+    "fbx_axis_forward": "-Z",
+    "fbx_axis_up": "Y"
+  },
+  "bone_hierarchy": [
+    "Spine_Head",
+    "Spine_Mid",
+    "Spine_Tail",
+    "Tail_Fin"
+  ],
+  "palette_texture": "textures/common_fish_palette.png",
+  "hero_fish": [
+    {
+      "id": "Sardine",
+      "group": "Oval",
+      "size_class": "S",
+      "target_length_studs": 2.6,
+      "fbx": "fbx/hero/Fish_Sardine.fbx",
+      "fbx_bytes": 115836,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_cruiser",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 296,
+        "vertices": 168,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.163196,
+        "dimensions_xyz_studs": [
+          0.8053,
+          2.6,
+          1.0405
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Herring",
+      "group": "Oval",
+      "size_class": "M",
+      "target_length_studs": 3.5,
+      "fbx": "fbx/hero/Fish_Herring.fbx",
+      "fbx_bytes": 115884,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_cruiser",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 296,
+        "vertices": 168,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.410213,
+        "dimensions_xyz_studs": [
+          1.023,
+          3.5,
+          1.51
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Minnow",
+      "group": "Slender",
+      "size_class": "S",
+      "target_length_studs": 2.2,
+      "fbx": "fbx/hero/Fish_Minnow.fbx",
+      "fbx_bytes": 115948,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_flexible",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 296,
+        "vertices": 168,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.096237,
+        "dimensions_xyz_studs": [
+          0.6774,
+          2.2,
+          0.8011
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Anchovy",
+      "group": "Slender",
+      "size_class": "S",
+      "target_length_studs": 2.45,
+      "fbx": "fbx/hero/Fish_Anchovy.fbx",
+      "fbx_bytes": 115932,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_flexible",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 296,
+        "vertices": 168,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.078337,
+        "dimensions_xyz_studs": [
+          0.7131,
+          2.5602,
+          0.7515
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Smelt",
+      "group": "Slender",
+      "size_class": "S",
+      "target_length_studs": 2.85,
+      "fbx": "fbx/hero/Fish_Smelt.fbx",
+      "fbx_bytes": 116204,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_flexible",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 308,
+        "vertices": 176,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.120901,
+        "dimensions_xyz_studs": [
+          0.7574,
+          2.85,
+          0.879
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Perch",
+      "group": "Disky",
+      "size_class": "M",
+      "target_length_studs": 3.6,
+      "fbx": "fbx/hero/Fish_Perch.fbx",
+      "fbx_bytes": 116396,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_stiff_torso",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 316,
+        "vertices": 180,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.763284,
+        "dimensions_xyz_studs": [
+          1.2741,
+          3.6,
+          1.8776
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Carp",
+      "group": "Disky",
+      "size_class": "M",
+      "target_length_studs": 4.2,
+      "fbx": "fbx/hero/Fish_Carp.fbx",
+      "fbx_bytes": 116924,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_stiff_torso",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 328,
+        "vertices": 188,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 1.64406,
+        "dimensions_xyz_studs": [
+          1.6601,
+          4.2,
+          2.1494
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Sunfish",
+      "group": "Disky",
+      "size_class": "S",
+      "target_length_studs": 2.6,
+      "fbx": "fbx/hero/Fish_Sunfish.fbx",
+      "fbx_bytes": 116204,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_stiff_torso",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 304,
+        "vertices": 172,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.46237,
+        "dimensions_xyz_studs": [
+          1.0469,
+          2.6,
+          1.9175
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Bluegill",
+      "group": "Disky",
+      "size_class": "S",
+      "target_length_studs": 2.7,
+      "fbx": "fbx/hero/Fish_Bluegill.fbx",
+      "fbx_bytes": 116172,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_stiff_torso",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 304,
+        "vertices": 172,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.443357,
+        "dimensions_xyz_studs": [
+          1.1216,
+          2.7,
+          2.0409
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "id": "Goby",
+      "group": "Bottom",
+      "size_class": "S",
+      "target_length_studs": 2.7,
+      "fbx": "fbx/hero/Fish_Goby.fbx",
+      "fbx_bytes": 116588,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_benthic",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 328,
+        "vertices": 186,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.427695,
+        "dimensions_xyz_studs": [
+          2.0873,
+          2.7,
+          1.1024
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    }
+  ],
+  "shadow_proxies": [
+    {
+      "group": "Oval",
+      "target_length_studs": 3.0,
+      "fbx": "fbx/shadow/Shadow_Oval.fbx",
+      "fbx_bytes": 109692,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_cruiser",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 96,
+        "vertices": 52,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.175731,
+        "dimensions_xyz_studs": [
+          0.72,
+          2.88,
+          0.24
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "group": "Slender",
+      "target_length_studs": 2.8,
+      "fbx": "fbx/shadow/Shadow_Slender.fbx",
+      "fbx_bytes": 109756,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_flexible",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 96,
+        "vertices": 52,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.084093,
+        "dimensions_xyz_studs": [
+          0.44,
+          2.688,
+          0.2
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "group": "Disky",
+      "target_length_studs": 3.2,
+      "fbx": "fbx/shadow/Shadow_Disky.fbx",
+      "fbx_bytes": 109692,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_stiff_torso",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 96,
+        "vertices": 52,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.281148,
+        "dimensions_xyz_studs": [
+          0.96,
+          3.0368,
+          0.26
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    },
+    {
+      "group": "Bottom",
+      "target_length_studs": 2.8,
+      "fbx": "fbx/shadow/Shadow_Bottom.fbx",
+      "fbx_bytes": 110556,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_benthic",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 132,
+        "vertices": 74,
+        "non_manifold_edges": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.21442,
+        "dimensions_xyz_studs": [
+          1.817,
+          2.688,
+          0.22
+        ],
+        "has_uv": true,
+        "has_vcol": true
+      }
+    }
+  ],
+  "contact_sheet": "renders/common_fish_contact_sheet.png",
+  "master_blend": "common_fish_batch.blend",
+  "master_blend_actions": [
+    "Flop_Loop",
+    "Swim_Loop"
+  ],
+  "animation_qa_strip": "renders/common_fish_animation_qa.png"
+}
