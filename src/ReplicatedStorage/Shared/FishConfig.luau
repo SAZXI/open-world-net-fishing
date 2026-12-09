@@ -51,7 +51,7 @@ export type ShadowSizeSpec = {
 	TailWidth: number,
 }
 
-export type ShadowGroupId = "Oval" | "Slender" | "Disky" | "Bottom"
+export type ShadowGroupId = "Oval" | "Slender" | "Disky" | "Bottom" | "Spear" | "Flat"
 
 export type AggressionType = "Calm" | "Skittish" | "BottomDweller" | "Cautious"
 
@@ -1266,6 +1266,8 @@ local AssetPaths = table.freeze({
 	FishModels = "FishModels",
 	ShadowModels = "ShadowModels",
 	CommonFolder = "Common",
+	UncommonFolder = "Uncommon",
+	UnusualFolder = "Unusual",
 })
 
 local Animations = table.freeze({
@@ -1348,6 +1350,141 @@ local CommonVisuals: { [string]: FishVisualSpec } = table.freeze({
 		ShadowModelName = "Shadow_Bottom",
 		BaseAnimSpeed = 0.90,
 	}),
+	-- Uncommon (10) — Batch 2
+	Mullet = table.freeze({
+		HeroModelName = "Fish_Mullet",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 1.15,
+	}),
+	Trout = table.freeze({
+		HeroModelName = "Fish_Trout",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.05,
+	}),
+	Mackerel = table.freeze({
+		HeroModelName = "Fish_Mackerel",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 1.25,
+	}),
+	Bass = table.freeze({
+		HeroModelName = "Fish_Bass",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 1.00,
+	}),
+	Snapper = table.freeze({
+		HeroModelName = "Fish_Snapper",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 1.00,
+	}),
+	Butterfish = table.freeze({
+		HeroModelName = "Fish_Butterfish",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 1.10,
+	}),
+	SunCarp = table.freeze({
+		HeroModelName = "Fish_SunCarp",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 0.88,
+	}),
+	Catfish = table.freeze({
+		HeroModelName = "Fish_Catfish",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Bottom",
+		ShadowModelName = "Shadow_Bottom",
+		BaseAnimSpeed = 0.82,
+	}),
+	Garfish = table.freeze({
+		HeroModelName = "Fish_Garfish",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 0.95,
+	}),
+	LanternFish = table.freeze({
+		HeroModelName = "Fish_LanternFish",
+		HeroFolder = "Uncommon",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.05,
+	}),
+	-- Unusual (9) — Batch 3 (Driftshore)
+	Tilapia = table.freeze({
+		HeroModelName = "Fish_Tilapia",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 0.98,
+	}),
+	Crappie = table.freeze({
+		HeroModelName = "Fish_Crappie",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 0.92,
+	}),
+	Whitefish = table.freeze({
+		HeroModelName = "Fish_Whitefish",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 1.05,
+	}),
+	Grayling = table.freeze({
+		HeroModelName = "Fish_Grayling",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 1.22,
+	}),
+	Pickerel = table.freeze({
+		HeroModelName = "Fish_Pickerel",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 0.90,
+	}),
+	Shad = table.freeze({
+		HeroModelName = "Fish_Shad",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 1.15,
+	}),
+	Flounder = table.freeze({
+		HeroModelName = "Fish_Flounder",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.88,
+	}),
+	Cod = table.freeze({
+		HeroModelName = "Fish_Cod",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 0.86,
+	}),
+	Sole = table.freeze({
+		HeroModelName = "Fish_Sole",
+		HeroFolder = "Unusual",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.92,
+	}),
 })
 
 local ShadowModelNames: { [ShadowGroupId]: string } = table.freeze({
@@ -1355,6 +1492,8 @@ local ShadowModelNames: { [ShadowGroupId]: string } = table.freeze({
 	Slender = "Shadow_Slender",
 	Disky = "Shadow_Disky",
 	Bottom = "Shadow_Bottom",
+	Spear = "Shadow_Spear",
+	Flat = "Shadow_Flat",
 })
 
 local ArchetypeBehaviors: { [ShadowGroupId]: ArchetypeBehaviorSpec } = table.freeze({
@@ -1395,6 +1534,26 @@ local ArchetypeBehaviors: { [ShadowGroupId]: ArchetypeBehaviorSpec } = table.fre
 		TurnRate = 2.6,
 		WanderNoise = 0.18,
 		Cohesion = 0.30,
+		FleeRadius = 6.5,
+		AggressionType = "BottomDweller",
+	}),
+	Spear = table.freeze({
+		Id = "Spear",
+		CruiseSpeed = 3.1,
+		BurstSpeed = 6.9,
+		TurnRate = 4.6,
+		WanderNoise = 0.24,
+		Cohesion = 0.35,
+		FleeRadius = 10.0,
+		AggressionType = "Skittish",
+	}),
+	Flat = table.freeze({
+		Id = "Flat",
+		CruiseSpeed = 1.75,
+		BurstSpeed = 4.6,
+		TurnRate = 2.8,
+		WanderNoise = 0.20,
+		Cohesion = 0.28,
 		FleeRadius = 6.5,
 		AggressionType = "BottomDweller",
 	}),
@@ -1564,17 +1723,30 @@ function FishConfig.GetSizeTierScalar(sizeTier: string?): SizeScalarSpec
 	return SizeTierScalars[resolved.Id] or SizeTierScalars.Normal
 end
 
-function FishConfig.PickDisplaySpeciesForShadow(zoneId: string, shadowGroup: string?, seed: number): string?
+function FishConfig.PickDisplaySpeciesForShadow(zoneId: string, shadowGroup: string?, seed: number, rarity: string?): string?
 	if typeof(shadowGroup) ~= "string" then
 		return nil
 	end
 	local candidates: { string } = {}
-	for _, fishId in ipairs(FishConfig.Order) do
-		local visual = CommonVisuals[fishId]
-		if visual and visual.ShadowGroup == shadowGroup then
-			local spec = FishConfig.Fish[fishId]
-			if spec and fishBelongsToZone(spec, zoneId) then
-				table.insert(candidates, fishId)
+	if typeof(rarity) == "string" and rarity ~= "" then
+		for _, fishId in ipairs(FishConfig.Order) do
+			local visual = CommonVisuals[fishId]
+			if visual and visual.ShadowGroup == shadowGroup then
+				local spec = FishConfig.Fish[fishId]
+				if spec and spec.Rarity == rarity and fishBelongsToZone(spec, zoneId) then
+					table.insert(candidates, fishId)
+				end
+			end
+		end
+	end
+	if #candidates == 0 then
+		for _, fishId in ipairs(FishConfig.Order) do
+			local visual = CommonVisuals[fishId]
+			if visual and visual.ShadowGroup == shadowGroup then
+				local spec = FishConfig.Fish[fishId]
+				if spec and fishBelongsToZone(spec, zoneId) then
+					table.insert(candidates, fishId)
+				end
 			end
 		end
 	end

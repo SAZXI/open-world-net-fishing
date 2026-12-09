@@ -10,7 +10,9 @@
 	- Safely guards against placeholder/unconfigured animation IDs.
 ]]
 
+local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
@@ -23,13 +25,163 @@ export type RiggedFishHandle = {
 	animator: Animator?,
 	swimTrack: AnimationTrack?,
 	flopTrack: AnimationTrack?,
+	spineHead: Bone?,
+	spineMid: Bone?,
+	spineTail: Bone?,
+	tailFin: Bone?,
+	shadowGroup: FishConfig.ShadowGroupId,
 	highlight: Highlight?,
 	particles: ParticleEmitter?,
 	fillLight: PointLight?,
 	isRainbow: boolean,
 	mode: AnimMode,
 	lastSwimSpeed: number,
+	smoothedSwimSpeed: number,
+	targetTurn: number,
+	smoothedTurn: number,
 }
+
+type TurnFlexProfile = {
+	gainRadPerRadSec: number,
+	maxBendRad: number,
+	midWeight: number,
+	tailWeight: number,
+	finWeight: number,
+}
+
+-- Archetype stiffness profiles for procedural PreSimulation turn curvature.
+-- Spine_Head is intentionally omitted (0% flex) so eyes and snouts never warp.
+local TURN_FLEX_PROFILES: { [FishConfig.ShadowGroupId]: TurnFlexProfile } = {
+	Slender = {
+		gainRadPerRadSec = 0.25,
+		maxBendRad = math.rad(22),
+		midWeight = 0.26,
+		tailWeight = 0.42,
+		finWeight = 0.32,
+	},
+	Oval = {
+		gainRadPerRadSec = 0.22,
+		maxBendRad = math.rad(18),
+		midWeight = 0.22,
+		tailWeight = 0.42,
+		finWeight = 0.36,
+	},
+	Bottom = {
+		gainRadPerRadSec = 0.20,
+		maxBendRad = math.rad(16),
+		midWeight = 0.18,
+		tailWeight = 0.44,
+		finWeight = 0.38,
+	},
+	Disky = {
+		gainRadPerRadSec = 0.16,
+		maxBendRad = math.rad(13),
+		midWeight = 0.12,
+		tailWeight = 0.44,
+		finWeight = 0.44,
+	},
+	Spear = {
+		gainRadPerRadSec = 0.25,
+		maxBendRad = math.rad(22),
+		midWeight = 0.28,
+		tailWeight = 0.42,
+		finWeight = 0.30,
+	},
+	Flat = {
+		gainRadPerRadSec = 0.14,
+		maxBendRad = math.rad(11),
+		midWeight = 0.14,
+		tailWeight = 0.42,
+		finWeight = 0.44,
+	},
+}
+
+local FLATFISH_PITCH_SCALE = 0.72
+
+local TURN_SMOOTH_RATE = 8.5
+local SPEED_SMOOTH_RATE = 7.0
+local IDLE_HOVER_CADENCE = 0.42
+
+local activeTurnHandles: { [RiggedFishHandle]: boolean } = {}
+local preSimulationConn: RBXScriptConnection? = nil
+
+local function stopPreSimulationIfEmpty()
+	if preSimulationConn and next(activeTurnHandles) == nil then
+		preSimulationConn:Disconnect()
+		preSimulationConn = nil
+	end
+end
+
+local function ensurePreSimulationLoop()
+	if preSimulationConn then
+		return
+	end
+	preSimulationConn = RunService.PreSimulation:Connect(function(dt: number)
+		local safeDt = math.clamp(dt, 1 / 240, 0.1)
+		local turnAlpha = 1 - math.exp(-TURN_SMOOTH_RATE * safeDt)
+		local deadHandles: { RiggedFishHandle }? = nil
+
+		for handle in pairs(activeTurnHandles) do
+			if not handle.model.Parent then
+				if not deadHandles then
+					deadHandles = {}
+				end
+				table.insert(deadHandles :: { RiggedFishHandle }, handle)
+				continue
+			end
+
+			local target = if handle.mode == "Flop" then 0 else handle.targetTurn
+			handle.smoothedTurn += (target - handle.smoothedTurn) * turnAlpha
+
+			local turnVal = handle.smoothedTurn
+			if handle.shadowGroup == "Flat" and handle.mode == "Swim" then
+				-- Flatfish (Flounder, Sole, Shadow_Flat) rest horizontally in XZ (+Y ocular side up):
+				-- remap the shared Swim_Loop's local Z horizontal yaw into a smooth dorsoventral
+				-- pitch wave around local X, while preserving gentle turn yaw on Mid/Tail/Fin.
+				local profile = TURN_FLEX_PROFILES.Flat
+				local totalBend = if math.abs(turnVal) >= 1e-3
+					then math.clamp(turnVal * profile.gainRadPerRadSec, -profile.maxBendRad, profile.maxBendRad)
+					else 0
+
+				local function remapFlatBone(bone: Bone?, turnWeight: number)
+					if not bone then
+						return
+					end
+					local _, _, rz = bone.Transform:ToEulerAnglesXYZ()
+					bone.Transform = CFrame.Angles(rz * FLATFISH_PITCH_SCALE, 0, totalBend * turnWeight)
+				end
+
+				remapFlatBone(handle.spineHead, 0)
+				remapFlatBone(handle.spineMid, profile.midWeight)
+				remapFlatBone(handle.spineTail, profile.tailWeight)
+				remapFlatBone(handle.tailFin, profile.finWeight)
+			elseif handle.mode ~= "Flop" and math.abs(turnVal) >= 1e-3 then
+				local profile = TURN_FLEX_PROFILES[handle.shadowGroup] or TURN_FLEX_PROFILES.Oval
+				local totalBend = math.clamp(turnVal * profile.gainRadPerRadSec, -profile.maxBendRad, profile.maxBendRad)
+
+				-- Additive rotation-only horizontal yaw around local bone Z (verified +Z = dorsal/down yaw axis,
+				-- positive theta bends tail left into a +yawRate left turn, negative right into a -yawRate right turn).
+				-- Spine_Head is never mutated so facial features stay strictly locked.
+				if handle.spineMid then
+					handle.spineMid.Transform = handle.spineMid.Transform * CFrame.Angles(0, 0, totalBend * profile.midWeight)
+				end
+				if handle.spineTail then
+					handle.spineTail.Transform = handle.spineTail.Transform * CFrame.Angles(0, 0, totalBend * profile.tailWeight)
+				end
+				if handle.tailFin then
+					handle.tailFin.Transform = handle.tailFin.Transform * CFrame.Angles(0, 0, totalBend * profile.finWeight)
+				end
+			end
+		end
+
+		if deadHandles then
+			for _, handle in ipairs(deadHandles) do
+				activeTurnHandles[handle] = nil
+			end
+			stopPreSimulationIfEmpty()
+		end
+	end)
+end
 
 local MUTATION_COLORS: { [string]: Color3 } = {
 	Gold = Color3.fromRGB(255, 210, 72),
@@ -46,9 +198,9 @@ local MUTATION_COLORS: { [string]: Color3 } = {
 
 local FishVisualRigUtil = {}
 
--- Imported Studio FBX meshes have Spine_Head at +Z and Tail_Fin at -Z, whereas Roblox
--- CFrame.lookAt faces -Z forward. Rotate 180 deg around Y so every fish/shadow swims nose-first.
-local MODEL_FORWARD_OFFSET = CFrame.Angles(0, math.pi, 0)
+-- Imported Studio FBX meshes are authored with Spine_Head at -Z and Tail_Fin at +Z,
+-- matching Roblox CFrame.lookAt (-Z forward, +Y up) directly with zero rotation offset.
+local MODEL_FORWARD_OFFSET = CFrame.identity
 FishVisualRigUtil.MODEL_FORWARD_OFFSET = MODEL_FORWARD_OFFSET
 
 function FishVisualRigUtil.ToMeshCFrame(headingCF: CFrame): CFrame
@@ -107,30 +259,63 @@ local function getShadowTemplate(shadowGroup: string): Model?
 	return nil
 end
 
+local function resolveStudioFallbackAnimationId(clipName: string): string?
+	if not RunService:IsStudio() then
+		return nil
+	end
+	local assetsRoot = getAssetsRoot()
+	if not assetsRoot then
+		return nil
+	end
+	local animFolder = assetsRoot:FindFirstChild("Animations")
+	if not animFolder then
+		return nil
+	end
+	local sequence = animFolder:FindFirstChild(clipName)
+	if not (sequence and sequence:IsA("KeyframeSequence")) then
+		return nil
+	end
+	local ok, registeredId = pcall(function()
+		return KeyframeSequenceProvider:RegisterKeyframeSequence(sequence)
+	end)
+	if ok and typeof(registeredId) == "string" and registeredId ~= "" then
+		return registeredId
+	end
+	return nil
+end
+
 local function getSharedAnimation(kind: AnimMode): Animation?
 	if kind == "Swim" then
-		local id = FishConfig.Animations.SwimLoop
+		if cachedSwimAnim then
+			return cachedSwimAnim
+		end
+		local id: string? = FishConfig.Animations.SwimLoop
 		if not FishConfig.IsValidAnimationId(id) then
+			id = resolveStudioFallbackAnimationId("Swim_Loop")
+		end
+		if not id then
 			return nil
 		end
-		if not cachedSwimAnim then
-			local anim = Instance.new("Animation")
-			anim.Name = "SharedFishSwimLoop"
-			anim.AnimationId = id
-			cachedSwimAnim = anim
-		end
+		local anim = Instance.new("Animation")
+		anim.Name = "SharedFishSwimLoop"
+		anim.AnimationId = id
+		cachedSwimAnim = anim
 		return cachedSwimAnim
 	else
-		local id = FishConfig.Animations.FlopLoop
+		if cachedFlopAnim then
+			return cachedFlopAnim
+		end
+		local id: string? = FishConfig.Animations.FlopLoop
 		if not FishConfig.IsValidAnimationId(id) then
+			id = resolveStudioFallbackAnimationId("Flop_Loop")
+		end
+		if not id then
 			return nil
 		end
-		if not cachedFlopAnim then
-			local anim = Instance.new("Animation")
-			anim.Name = "SharedFishFlopLoop"
-			anim.AnimationId = id
-			cachedFlopAnim = anim
-		end
+		local anim = Instance.new("Animation")
+		anim.Name = "SharedFishFlopLoop"
+		anim.AnimationId = id
+		cachedFlopAnim = anim
 		return cachedFlopAnim
 	end
 end
@@ -143,9 +328,11 @@ local function prepareClone(
 	castShadow: boolean,
 	loadFlop: boolean,
 	initialTransparency: number?,
-	isHeroVisual: boolean
+	isHeroVisual: boolean,
+	shadowGroup: FishConfig.ShadowGroupId
 ): RiggedFishHandle?
 	local clone = template:Clone()
+	clone.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	if modelName then
 		clone.Name = modelName
 	end
@@ -259,19 +446,43 @@ local function prepareClone(
 		end
 	end
 
-	return {
+	local spineHeadInst = rootPart:FindFirstChild("Spine_Head", true)
+	local spineMidInst = rootPart:FindFirstChild("Spine_Mid", true)
+	local spineTailInst = rootPart:FindFirstChild("Spine_Tail", true)
+	local tailFinInst = rootPart:FindFirstChild("Tail_Fin", true)
+	local spineHead: Bone? = if spineHeadInst and spineHeadInst:IsA("Bone") then spineHeadInst else nil
+	local spineMid: Bone? = if spineMidInst and spineMidInst:IsA("Bone") then spineMidInst else nil
+	local spineTail: Bone? = if spineTailInst and spineTailInst:IsA("Bone") then spineTailInst else nil
+	local tailFin: Bone? = if tailFinInst and tailFinInst:IsA("Bone") then tailFinInst else nil
+
+	local handle: RiggedFishHandle = {
 		model = clone,
 		rootPart = rootPart,
 		animator = animator,
 		swimTrack = swimTrack,
 		flopTrack = flopTrack,
+		spineHead = spineHead,
+		spineMid = spineMid,
+		spineTail = spineTail,
+		tailFin = tailFin,
+		shadowGroup = shadowGroup,
 		highlight = nil,
 		particles = nil,
 		fillLight = nil,
 		isRainbow = false,
 		mode = "Swim",
 		lastSwimSpeed = 1.0,
+		smoothedSwimSpeed = 1.0,
+		targetTurn = 0,
+		smoothedTurn = 0,
 	}
+
+	if spineMid or spineTail or tailFin then
+		activeTurnHandles[handle] = true
+		ensurePreSimulationLoop()
+	end
+
+	return handle
 end
 
 function FishVisualRigUtil.CloneHeroFish(
@@ -285,7 +496,8 @@ function FishVisualRigUtil.CloneHeroFish(
 	if not template then
 		return nil
 	end
-	return prepareClone(template, scale, parent, modelName, false, loadFlop == true, 0, true)
+	local shadowGroup: FishConfig.ShadowGroupId = FishConfig.GetShadowGroup(fishId) or "Oval"
+	return prepareClone(template, scale, parent, modelName, false, loadFlop == true, 0, true, shadowGroup)
 end
 
 function FishVisualRigUtil.CloneShadowProxy(
@@ -298,7 +510,15 @@ function FishVisualRigUtil.CloneShadowProxy(
 	if not template then
 		return nil
 	end
-	return prepareClone(template, scale, parent, modelName, false, false, 1, false)
+	local resolvedGroup: FishConfig.ShadowGroupId = if shadowGroup == "Oval"
+			or shadowGroup == "Slender"
+			or shadowGroup == "Disky"
+			or shadowGroup == "Bottom"
+			or shadowGroup == "Spear"
+			or shadowGroup == "Flat"
+		then (shadowGroup :: FishConfig.ShadowGroupId)
+		else "Oval"
+	return prepareClone(template, scale, parent, modelName, false, false, 1, false, resolvedGroup)
 end
 
 function FishVisualRigUtil.AttachSoftFillLight(handle: RiggedFishHandle, brightness: number?, range: number?)
@@ -388,16 +608,62 @@ function FishVisualRigUtil.UpdateRainbowHighlight(handle: RiggedFishHandle, time
 	handle.highlight.OutlineColor = Color3.fromHSV((hue + 0.14) % 1, 0.82, 1)
 end
 
-function FishVisualRigUtil.SetSwimSpeed(handle: RiggedFishHandle, speed: number)
+function FishVisualRigUtil.ComputeSwimSpeed(
+	instSpeed: number,
+	cruiseSpeed: number,
+	baseAnimSpeed: number?,
+	sizeCadenceScale: number?,
+	isDarting: boolean?,
+	isTrophy: boolean?
+): number
+	local safeCruise = math.max(0.75, cruiseSpeed)
+	local safeSpeed = math.max(0, instSpeed)
+	local speciesScale = if typeof(baseAnimSpeed) == "number" and baseAnimSpeed > 0 then baseAnimSpeed else 1.0
+	local sizeScale = if typeof(sizeCadenceScale) == "number" and sizeCadenceScale > 0 then sizeCadenceScale else 1.0
+	local trophyScale = if isTrophy then 0.80 else 1.0
+
+	-- Continuous speed-to-cadence curve with a gentle idle/hover floor so stationary
+	-- or slow-gliding fish keep subtle breathing tail motion without ice-skating.
+	local speedRatio = safeSpeed / safeCruise
+	local locomotionFactor: number
+	if isDarting then
+		locomotionFactor = math.max(1.95, IDLE_HOVER_CADENCE + speedRatio * 0.62)
+	else
+		locomotionFactor = IDLE_HOVER_CADENCE + (1.0 - IDLE_HOVER_CADENCE) * math.clamp(speedRatio, 0, 2.2)
+	end
+
+	return math.clamp(locomotionFactor * speciesScale * sizeScale * trophyScale, 0.32, 2.80)
+end
+
+function FishVisualRigUtil.SetSwimSpeed(handle: RiggedFishHandle, speed: number, dt: number?)
 	local track = handle.swimTrack
 	if not track then
 		return
 	end
-	local clamped = math.clamp(speed, 0.25, 3.5)
-	if math.abs(clamped - handle.lastSwimSpeed) >= 0.04 then
-		handle.lastSwimSpeed = clamped
-		track:AdjustSpeed(clamped)
+	local target = math.clamp(speed, 0.32, 2.80)
+	if typeof(dt) == "number" and dt > 0 then
+		local alpha = 1 - math.exp(-SPEED_SMOOTH_RATE * math.min(dt, 0.1))
+		handle.smoothedSwimSpeed += (target - handle.smoothedSwimSpeed) * alpha
+	else
+		handle.smoothedSwimSpeed = target
 	end
+	local effective = handle.smoothedSwimSpeed
+	if math.abs(effective - handle.lastSwimSpeed) >= 0.03 then
+		handle.lastSwimSpeed = effective
+		track:AdjustSpeed(effective)
+	end
+end
+
+function FishVisualRigUtil.SetTurnCurvature(handle: RiggedFishHandle, yawRateRadPerSec: number)
+	if handle.mode == "Flop" then
+		handle.targetTurn = 0
+		return
+	end
+	if yawRateRadPerSec ~= yawRateRadPerSec or math.abs(yawRateRadPerSec) == math.huge then
+		handle.targetTurn = 0
+		return
+	end
+	handle.targetTurn = math.clamp(yawRateRadPerSec, -4.0, 4.0)
 end
 
 function FishVisualRigUtil.CrossfadeMode(handle: RiggedFishHandle, mode: AnimMode, fadeTime: number?)
@@ -437,6 +703,12 @@ function FishVisualRigUtil.DestroyHandle(handle: RiggedFishHandle?)
 	if not handle then
 		return
 	end
+	activeTurnHandles[handle] = nil
+	stopPreSimulationIfEmpty()
+	handle.spineHead = nil
+	handle.spineMid = nil
+	handle.spineTail = nil
+	handle.tailFin = nil
 	if handle.swimTrack then
 		pcall(function()
 			handle.swimTrack:Stop(0)

@@ -27,12 +27,16 @@ kanban-plugin: board
 
 ## In Progress
 
-- [ ] [Art · Blender Batch 1] Common Fish 10-Species Meshes, Shadow Proxies & Studio Wiring (paste final `Swim_Loop` / `Flop_Loop` `rbxassetid://` IDs into `FishConfig.Animations` & playtest) ([[Common Fish Blender Batch Spec]], [[Fish_Roster]], [[RemoteEvent Contracts]])
+- [ ] [Art · Blender Batch 3] Build & import 9 Unusual Driftshore fish & `Shadow_Flat` batch ([[Unusual Fish Production Spec]], [[Fish_Roster]], [[Common Fish Blender Batch Spec]])
+- [ ] [Art · Blender Batch 1] Common Fish 10-Species Final Live Animation Publish (rebuilt & wired in Studio with `Atomic` streaming + Studio `RegisterKeyframeSequence` fallback; remaining: publish final `Swim_Loop` / `Flop_Loop` numeric `rbxassetid://` IDs into `FishConfig.Animations` for live servers & Play Solo verification) ([[Common Fish Blender Batch Spec]], [[Fish_Roster]], [[Fish Animation and Locomotion Reference]])
 - [ ] [Mechanics · M4] Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 
 
 ## Done
+
+- [x] [Art · Blender Batch 2] Built, imported & wired 10 Uncommon fish (`Fish_Mullet`…`Fish_LanternFish`) + `Shadow_Spear` (`Atomic` streaming, `FishConfig` visuals/archetypes, `Spear` `PreSimulation` turn curvature & rarity-matched shadow swimmer display) ([[Uncommon Fish Production Spec]], [[Fish_Roster]], [[Common Fish Blender Batch Spec]])
+- [x] [Art · Blender & Client Anim] Rebuilt 10 Common Fish + 4 Shadow Proxies (`-Z` nose, 5-role `.color_srgb` palettes, 14 rings, segmented spine-synced fins), replaced in Studio (`Atomic` streaming + `ReplicatedStorage.Assets.Animations` Studio fallback), wired idle/hover cadence + `PreSimulation` turn curvature + flush `Y = 0` shadow alignment, and populated `06_References` + `FULL_GDD.md` ([[Common Fish Blender Batch Spec]], [[Fish Spawner System]], [[Fish Animation and Locomotion Reference]], [[Cute Stylized Fantasy Fish Design Reference]], [[Hybrid World Art and Asset Pipeline Reference]])
 
 - [x] [Mechanics · Polish] Core Blockout & Mechanics Polish Passes (edge cases, balance, & blockout flow) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 - [x] [Mechanics · D5] Career Record Board, Photo Mode & Remaining Side Nets (`BubbleNet`, `ChainNet`) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]])

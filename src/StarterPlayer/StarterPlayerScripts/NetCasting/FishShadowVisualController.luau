@@ -83,7 +83,10 @@ type ClientHotspotEntry = {
 }
 
 local FOLDER_NAME = "FishShadows"
-local TARGET_TRANSPARENCY = 0.45
+local TARGET_TRANSPARENCY = 0.40
+local SHADOW_ONLY_TRANSPARENCY = 0.36
+local SHADOW_HERO_TRANSPARENCY = 0.50
+local SHADOW_SURFACE_Y = 0.015
 local SHIMMER_TRANSPARENCY = 0.78
 local TROPHY_SHIMMER_COLOR = Color3.fromRGB(255, 240, 150)
 local FADE_IN_DURATION = 1.5
@@ -328,7 +331,11 @@ end
 
 local function applyFade(entry: ClientShadowEntry, pulseT: number?)
 	local alpha = math.clamp(entry.fadeAlpha, 0, 1)
-	local targetTrans = if entry.heroHandle then 0.62 elseif entry.rigHandle then 0.42 else TARGET_TRANSPARENCY
+	-- Keep the flush Y = 0 water-surface shadow clearly visible both for shadow-only fish
+	-- (0.36) and nearby submerged 3D hero swimmers (0.50, zero overlap with hero body below).
+	local targetTrans = if entry.heroHandle
+		then SHADOW_HERO_TRANSPARENCY
+		else (if entry.rigHandle then SHADOW_ONLY_TRANSPARENCY else TARGET_TRANSPARENCY)
 	local trans = 1 - (1 - targetTrans) * alpha
 	if entry.rigHandle then
 		FishVisualRigUtil.SetTransparency(entry.rigHandle, trans)
@@ -632,12 +639,14 @@ local function createOrUpdateShadow(data: { [string]: any })
 		else math.random() * math.pi * 2
 
 	if rigHandle then
-		bodyPart.CFrame = FishVisualRigUtil.ToMeshCFrame(CFrame.new(data.startPos) * CFrame.Angles(0, initialYaw, 0))
+		bodyPart.CFrame = FishVisualRigUtil.ToMeshCFrame(
+			CFrame.new(data.startPos.X, SHADOW_SURFACE_Y, data.startPos.Z) * CFrame.Angles(0, initialYaw, 0)
+		)
 	end
 
 	local phaseSeed = math.random() * 100
 	local hotspotId = if typeof(data.hotspotId) == "string" then data.hotspotId else nil
-	local displaySpeciesId = FishConfig.PickDisplaySpeciesForShadow(zoneId, shadowGroup, phaseSeed)
+	local displaySpeciesId = FishConfig.PickDisplaySpeciesForShadow(zoneId, shadowGroup, phaseSeed, rarity)
 
 	local entry: ClientShadowEntry = {
 		shadowId = data.shadowId,
@@ -753,57 +762,67 @@ local function onRenderStepped(dt: number)
 			-- Smooth banking roll into turns and subtle underwater pitch without bone-fighting
 			local yawDiff = ((entry.yaw - prevYaw + math.pi) % (math.pi * 2)) - math.pi
 			local yawRate = yawDiff / safeDt
-			local targetRoll = math.clamp(-yawRate * 0.14, math.rad(-12), math.rad(12))
-			local targetPitch = if isMoving then math.sin(t * 1.5) * math.rad(3.5) else 0
+			local targetRoll = math.clamp(-yawRate * 0.14, math.rad(-10), math.rad(10))
+			local targetPitch = if isMoving then math.sin(t * 1.5) * math.rad(2.5) else 0
 			local attitudeAlpha = 1 - math.exp(-6.0 * safeDt)
 			entry.roll += (targetRoll - entry.roll) * attitudeAlpha
 			entry.pitch += (targetPitch - entry.pitch) * attitudeAlpha
 
-			-- Keep shadow strictly submerged below Y = 0 water surface; when a visible 3D hero
-			-- swimmer is active for this entry, glide the hero near Y = -0.32 above its depth shadow (-0.82).
-			local bobY = math.sin(t * 1.5) * 0.035
-			local shadowY = if entry.heroHandle
-				then math.min(basePos.Y + bobY - 0.48, -0.78)
-				else math.min(basePos.Y + bobY, -0.22)
+			-- Seat the shadow flush on the Y = 0 water surface (SHADOW_SURFACE_Y = +0.015, level
+			-- pitch = 0 / roll = 0, exact same XZ as the fish with zero detached offset or Z-fighting,
+			-- underside cleanly above OceanBackdrop at Y = -0.20). Seat visible 3D hero swimmers
+			-- cleanly inside the Y = 0 water plane directly beneath the shadow's underside.
+			local bobY = math.sin(t * 1.5) * 0.02
+			local heroHandle = entry.heroHandle
+			local heroActive = heroHandle ~= nil and heroHandle.model.Parent ~= nil
+			local shadowHalfH = entry.bodyPart.Size.Y * 0.5
 			local swayOffset = if isMoving then math.sin(t * 2.2) * 0.06 else 0
-			local headingCF = CFrame.new(basePos.X, shadowY, basePos.Z)
+			local headingCF = CFrame.new(basePos.X, SHADOW_SURFACE_Y, basePos.Z)
 				* CFrame.Angles(0, entry.yaw, 0)
-				* CFrame.Angles(entry.pitch, 0, entry.roll)
 				* CFrame.new(swayOffset, 0, 0)
 
 			local bodyTargetCF = if entry.rigHandle then FishVisualRigUtil.ToMeshCFrame(headingCF) else headingCF
 			table.insert(moveParts, entry.bodyPart)
 			table.insert(moveCFrames, bodyTargetCF)
 
-			if entry.heroHandle and entry.heroHandle.model.Parent then
-				local heroY = math.min(basePos.Y + bobY, -0.30)
+			if heroActive and heroHandle then
+				local heroHalfH = heroHandle.rootPart.Size.Y * 0.5
+				local heroY = -(heroHalfH + shadowHalfH) + bobY
 				local heroHeadingCF = CFrame.new(basePos.X, heroY, basePos.Z)
 					* CFrame.Angles(0, entry.yaw, 0)
 					* CFrame.Angles(entry.pitch, 0, entry.roll)
 					* CFrame.new(swayOffset, 0, 0)
-				table.insert(moveParts, entry.heroHandle.rootPart)
+				table.insert(moveParts, heroHandle.rootPart)
 				table.insert(moveCFrames, FishVisualRigUtil.ToMeshCFrame(heroHeadingCF))
 			end
 
 			if entry.shimmerPart then
 				table.insert(moveParts, entry.shimmerPart)
-				table.insert(moveCFrames, headingCF * CFrame.new(0, -0.02, 0))
+				table.insert(moveCFrames, CFrame.new(basePos.X, 0.01, basePos.Z) * CFrame.Angles(0, entry.yaw, 0) * CFrame.new(swayOffset, 0, 0))
 			end
 
 			local isDarting = clockNow < entry.dartUntil
 
-			-- Drive Swim_Loop speed dynamically on 3D rigged shadow proxies & visible hero swimmers
-			local cruiseRef = math.max(1.0, entry.behavior.CruiseSpeed * 0.65)
-			local targetAnimSpeed = if isDarting
-				then 2.2
-				elseif isMoving then math.clamp(0.70 + (instSpeed / cruiseRef) * 0.55, 0.70, 1.85)
-				else 0.52
+			-- Drive Swim_Loop cadence (smooth idle/hover floor -> cruise -> burst, scaled by species
+			-- BaseAnimSpeed and inverse size/trophy weight) + procedural PreSimulation turn curvature.
+			local visualSpec = if entry.displaySpeciesId then FishConfig.GetVisualSpec(entry.displaySpeciesId) else nil
+			local baseAnimSpeed = if visualSpec then visualSpec.BaseAnimSpeed else 1.0
+			local targetAnimSpeed = FishVisualRigUtil.ComputeSwimSpeed(
+				instSpeed,
+				entry.behavior.CruiseSpeed,
+				baseAnimSpeed,
+				entry.sizeScalar.TurnMultiplier,
+				isDarting,
+				entry.isTrophy
+			)
 
 			if entry.heroHandle then
-				FishVisualRigUtil.SetSwimSpeed(entry.heroHandle, targetAnimSpeed)
+				FishVisualRigUtil.SetSwimSpeed(entry.heroHandle, targetAnimSpeed, safeDt)
+				FishVisualRigUtil.SetTurnCurvature(entry.heroHandle, yawRate)
 			end
 			if entry.rigHandle then
-				FishVisualRigUtil.SetSwimSpeed(entry.rigHandle, targetAnimSpeed)
+				FishVisualRigUtil.SetSwimSpeed(entry.rigHandle, targetAnimSpeed, safeDt)
+				FishVisualRigUtil.SetTurnCurvature(entry.rigHandle, yawRate)
 			elseif entry.tailPart then
 				local tailSpeed = if isDarting then 14 elseif isMoving then 4.5 else 1.8
 				local tailAmp = if isDarting then math.rad(22) elseif isMoving then math.rad(14) else math.rad(5)

@@ -126,7 +126,19 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 		FishVisualRigUtil.AttachSoftFillLight(rigHandle, 0.45, 6.5)
 		local visualSpec = FishConfig.GetVisualSpec(fish.fishId)
 		local baseAnimSpeed = if visualSpec then visualSpec.BaseAnimSpeed else 1.0
-		FishVisualRigUtil.SetSwimSpeed(rigHandle, baseAnimSpeed * tierScalar.TurnMultiplier)
+		local behavior = FishConfig.GetArchetypeBehavior(if visualSpec then visualSpec.ShadowGroup else nil)
+		local orbitLinearSpeed = 1.25 * 0.85
+		local showcaseSwimSpeed = FishVisualRigUtil.ComputeSwimSpeed(
+			orbitLinearSpeed,
+			behavior.CruiseSpeed,
+			baseAnimSpeed,
+			tierScalar.TurnMultiplier,
+			false,
+			false
+		)
+		FishVisualRigUtil.SetSwimSpeed(rigHandle, showcaseSwimSpeed)
+		-- Steady right-hand circular pool orbit (angular velocity = -0.85 rad/s)
+		FishVisualRigUtil.SetTurnCurvature(rigHandle, -0.85)
 
 		sv.rigHandle = rigHandle
 		sv.fishModel = rigHandle.model

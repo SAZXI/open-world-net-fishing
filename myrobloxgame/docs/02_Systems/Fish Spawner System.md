@@ -2,13 +2,13 @@
 title: Fish Spawner System
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-10
 ---
 
 # Fish Spawner System
 
 ## 1. Overview & Launch Scope
-Wild fish appear as animated underwater shadows that players locate and net from docks, shorelines, or boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Tides, Day-Night, and Weather]], [[World Events]], and [[RemoteEvent Contracts]].
+Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero swimmers) that players locate and net from docks, shorelines, or boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Tides, Day-Night, and Weather]], [[World Events]], [[RemoteEvent Contracts]], [[Common Fish Blender Batch Spec]], and [[Fish Animation and Locomotion Reference]].
 
 - **Server-Authoritative Spawner:** `FishSpawnerService` (`ServerScriptService/NetCasting/FishSpawnerService`) discovers `Water`-tagged zone bounds, spawns calm waypoint-roaming shadows, manages timed **Dynamic Fishing Hotspots** and **Roaming Trophy Shadows**, and rolls catches server-side using shared read-only `FishConfig`.
 - **Roster:** **65 launch species** across **7 active rarity tiers** (`Common` → `SuperRare`) and **6 water zones** (`SunnyIsland`, `LanternHarbor`, `Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), paired with the full **10-mutation pool** (up to 2 distinct mutations per catch).
@@ -43,7 +43,11 @@ Wild fish appear as animated underwater shadows that players locate and net from
 
 ### Server-Authoritative Data, Client-Rendered Motion
 - **Zero 60Hz Part Replication:** The server never moves `BasePart` instances across the network. Instead, `FishSpawnerService` maintains lightweight waypoint segments (`startPos`, `endPos`, `moveStartTime`, `moveDuration`) evaluated deterministically against `workspace:GetServerTimeNow()`.
-- **Client Interpolation:** Clients interpolate each shadow's position at 60fps just below the water surface (`waterY - 0.35`), adding subtle S-curve swim sway, heading rotation, size-class silhouette (`S` / `M` / `L`), a faint Uncommon shimmer hint, and smooth `1.5s` transparency fades (`1 -> 0.45` on spawn, `0.45 -> 1` on despawn).
+- **Client Interpolation, Surface Shadows & Rigged Hero Swimmers (`FishShadowVisualController` + `FishVisualRigUtil`):**
+  - Clients interpolate each shadow's waypoint position at 60fps and batch all root `MeshPart`/`Part` transforms via `workspace:BulkMoveTo` in `RenderStepped` (with smooth `1.5s` spawn/despawn fades).
+  - **Flush `Y = 0` Surface Shadows:** Rigged 4-bone shadow proxies (`Shadow_Oval`, `Shadow_Slender`, `Shadow_Disky`, `Shadow_Bottom`) sit flush and level on the `Y = 0` water surface (`SHADOW_SURFACE_Y = 0.015`, `pitch = 0 / roll = 0`, zero detached XZ offset, cleanly above `OceanBackdrop` at `Y = -0.20`), rendering at `0.36` transparency for shadow-only fish (`0.40` procedural fallback) and `0.50` above active hero swimmers.
+  - **Nearby 3D Hero Swimmers:** Up to `MAX_VISIBLE_HERO_SWIMMERS = 6` within `95` studs (`+12` hysteresis) promote to rigged 3D hero fish seated cleanly inside the `Y = 0` water plane directly beneath the shadow (`heroY = -(heroHalfH + shadowHalfH) + bobY`, `bobY = ±0.02`, banking `±10°`, pitch `±2.5°`).
+  - **Dynamic Cadence & `PreSimulation` Turn Flex:** `FishVisualRigUtil.ComputeSwimSpeed` scales `Swim_Loop` smoothly from a `0.42` idle/hover floor up through cruise and burst speeds (weighted by species `BaseAnimSpeed` and inverse size/trophy scale), while a centralized `RunService.PreSimulation` loop applies archetype-weighted rotation-only yaw curvature to `Spine_Mid`, `Spine_Tail`, and `Tail_Fin` (leaving `Spine_Head` untouched).
 
 ### Lifecycle
 1. **Spawning:** The spawner loop ticks every `0.25s`, enforcing a staggered `1.5s–3.0s` delay between individual spawns per zone so fish enter gradually rather than in a batch. When `activeCount < MaxShadows`, it probes candidate points within the zone's water bounds (verifying a downward water hit and `>= 4` stud clearance from docks/shoreline/anchors), rolls an active rarity from the zone's species weights (`Common`/`Uncommon` in starter coves up to `SuperRare` in `SunkenReach`), assigns `stock` and natural lifetime (`55s–95s`), pauses briefly while fading in, and broadcasts `ShadowSpawned`.

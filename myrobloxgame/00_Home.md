@@ -36,6 +36,8 @@
 - [[RemoteEvent Contracts]]
 - [[DataStore Persistence]]
 - [[Common Fish Blender Batch Spec]] *(10 Common Fish Silhouettes, Swatches & 4-Bone Spine Rig)*
+- [[Uncommon Fish Production Spec]] *(10 Uncommon Fish: Systems, Kinematics, 5-Role Palettes & `Shadow_Spear`)*
+- [[Unusual Fish Production Spec]] *(9 Unusual Driftshore Fish: Systems, Kinematics, 5-Role Palettes, Flatfish Override & `Shadow_Flat`)*
 
 ### References (`06_References`)
 - [[Fish Animation and Locomotion Reference]] *(4-Bone Spine Rig, BCF Swim/Flop Curves, 5 Locomotion Modes & Mobile Budgets)*

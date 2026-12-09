@@ -26,6 +26,8 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | `Bluegill` | Bluegill | `SunnyIsland`, `LanternHarbor` | `500` | `0.4–1.3` | `18` | Playful and bold, nibbling near every wooden pier from cove to harbor. |
 
 ## Uncommon (10) — Net Cap: Rope (`Rank 2`)
+*Full economy/Showcase math, BCF swimming kinematics, 5-role palettes, 5 Blender archetypes + `Shadow_Spear`, and 4-bone rig tuning live in [[Uncommon Fish Production Spec]].*
+
 | Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
 |---|---|---|---|---|---|---|
 | `Bass` | Bass | `SunnyIsland` | `1,200` | `1.4–3.8` | `8` | A proud cove hunter that lurks in the deeper shadows past the pier. |
@@ -40,6 +42,8 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | `Butterfish` | Butterfish | `SunnyIsland`, `LanternHarbor` | `1,150` | `0.8–2.2` | `9` | Smooth, gleaming scales that catch the soft glow of dock lanterns. |
 
 ## Unusual (9) — Net Cap: Reed (`Rank 3`)
+*Full Driftshore economy/Showcase math, BCF swimming kinematics, 5-role palettes, 4 Blender archetypes + `Shadow_Flat`, and `Flounder`/`Sole` dorsoventral rig overrides live in [[Unusual Fish Production Spec]].*
+
 | Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
 |---|---|---|---|---|---|---|
 | `Tilapia` | Tilapia | `Driftshore` | `2,700` | `0.9–2.6` | `15` | Warm-water coastal cousin cruising the sheltered inlets of Driftshore. |

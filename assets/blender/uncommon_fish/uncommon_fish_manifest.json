@@ -1,0 +1,1140 @@
+{
+  "batch": "Uncommon_Fish_Batch_2",
+  "blender_version": "5.3.1",
+  "scale_mode": "1.0 BU/stud",
+  "axes_contract": {
+    "blender_forward_nose": "-Y",
+    "blender_back_tail": "+Y",
+    "blender_up_dorsal": "+Z",
+    "fbx_axis_forward": "-Z",
+    "fbx_axis_up": "Y",
+    "roblox_forward_nose": "-Z",
+    "roblox_back_tail": "+Z",
+    "roblox_up_dorsal": "+Y"
+  },
+  "design_standards": {
+    "proportions": "moderated_2.5_to_3_head_stylized",
+    "eyes": "balanced_glossy_with_subtle_catchlight",
+    "shading": "flat_shaded_single_palette_closest",
+    "vcol_space": "color_srgb_byte_color",
+    "body_rings": 14,
+    "edge_loops_per_joint": ">=3",
+    "reused_common_shadows": [
+      "Shadow_Oval",
+      "Shadow_Slender",
+      "Shadow_Disky",
+      "Shadow_Bottom"
+    ],
+    "new_shadows_only": [
+      "Shadow_Spear"
+    ]
+  },
+  "bone_hierarchy": [
+    "Spine_Head",
+    "Spine_Mid",
+    "Spine_Tail",
+    "Tail_Fin"
+  ],
+  "palette_texture": "textures/uncommon_fish_palette.png",
+  "hero_fish": [
+    {
+      "id": "Mullet",
+      "archetype": "Fusiform",
+      "shadow_group": "Oval",
+      "size_class": "M",
+      "target_length_studs": 3.4,
+      "fbx": "fbx/hero/Fish_Mullet.fbx",
+      "fbx_bytes": 123452,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_subcarangiform_cruiser",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_fusiform",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 508,
+        "vertices": 280,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.495896,
+        "dimensions_xyz_studs": [
+          1.3683,
+          3.4,
+          1.457
+        ],
+        "blender_y_bounds": [
+          -1.53,
+          1.87
+        ],
+        "roblox_z_bounds_expected": [
+          -1.53,
+          1.87
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -0.884,
+        "tail_y": 1.904,
+        "nose_to_tail_y": [
+          -1.53,
+          1.87
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Trout",
+      "archetype": "Fusiform",
+      "shadow_group": "Slender",
+      "size_class": "M",
+      "target_length_studs": 3.6,
+      "fbx": "fbx/hero/Fish_Trout.fbx",
+      "fbx_bytes": 123676,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_subcarangiform_cruiser",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_fusiform",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 508,
+        "vertices": 280,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.45466,
+        "dimensions_xyz_studs": [
+          1.3142,
+          3.6,
+          1.432
+        ],
+        "blender_y_bounds": [
+          -1.62,
+          1.98
+        ],
+        "roblox_z_bounds_expected": [
+          -1.62,
+          1.98
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -0.936,
+        "tail_y": 2.016,
+        "nose_to_tail_y": [
+          -1.62,
+          1.98
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Mackerel",
+      "archetype": "Fusiform",
+      "shadow_group": "Oval",
+      "size_class": "M",
+      "target_length_studs": 3.8,
+      "fbx": "fbx/hero/Fish_Mackerel.fbx",
+      "fbx_bytes": 126156,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_subcarangiform_cruiser",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_fusiform",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 588,
+        "vertices": 328,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.40134,
+        "dimensions_xyz_studs": [
+          1.3714,
+          3.8,
+          1.3412
+        ],
+        "blender_y_bounds": [
+          -1.71,
+          2.09
+        ],
+        "roblox_z_bounds_expected": [
+          -1.71,
+          2.09
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -0.988,
+        "tail_y": 2.128,
+        "nose_to_tail_y": [
+          -1.71,
+          2.09
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Bass",
+      "archetype": "Deep",
+      "shadow_group": "Disky",
+      "size_class": "M",
+      "target_length_studs": 3.9,
+      "fbx": "fbx/hero/Fish_Bass.fbx",
+      "fbx_bytes": 124732,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_compressed_disk",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_deep",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 540,
+        "vertices": 298,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 1.099936,
+        "dimensions_xyz_studs": [
+          1.7474,
+          4.0915,
+          1.9322
+        ],
+        "blender_y_bounds": [
+          -1.9465,
+          2.145
+        ],
+        "roblox_z_bounds_expected": [
+          -1.9465,
+          2.145
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -1.014,
+        "tail_y": 2.184,
+        "nose_to_tail_y": [
+          -1.9465,
+          2.145
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Snapper",
+      "archetype": "Deep",
+      "shadow_group": "Disky",
+      "size_class": "L",
+      "target_length_studs": 4.1,
+      "fbx": "fbx/hero/Fish_Snapper.fbx",
+      "fbx_bytes": 123884,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_compressed_disk",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_deep",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 520,
+        "vertices": 284,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 1.145908,
+        "dimensions_xyz_studs": [
+          1.8934,
+          4.1,
+          2.2832
+        ],
+        "blender_y_bounds": [
+          -1.845,
+          2.255
+        ],
+        "roblox_z_bounds_expected": [
+          -1.845,
+          2.255
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -1.066,
+        "tail_y": 2.296,
+        "nose_to_tail_y": [
+          -1.845,
+          2.255
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Butterfish",
+      "archetype": "Deep",
+      "shadow_group": "Disky",
+      "size_class": "M",
+      "target_length_studs": 2.9,
+      "fbx": "fbx/hero/Fish_Butterfish.fbx",
+      "fbx_bytes": 122748,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_compressed_disk",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_deep",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 496,
+        "vertices": 268,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.525958,
+        "dimensions_xyz_studs": [
+          1.5585,
+          2.9,
+          2.091
+        ],
+        "blender_y_bounds": [
+          -1.305,
+          1.595
+        ],
+        "roblox_z_bounds_expected": [
+          -1.305,
+          1.595
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -0.754,
+        "tail_y": 1.624,
+        "nose_to_tail_y": [
+          -1.305,
+          1.595
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "SunCarp",
+      "archetype": "Deep",
+      "shadow_group": "Disky",
+      "size_class": "L",
+      "target_length_studs": 4.3,
+      "fbx": "fbx/hero/Fish_SunCarp.fbx",
+      "fbx_bytes": 125644,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "carangiform_compressed_disk",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_deep",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 576,
+        "vertices": 320,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 1.754551,
+        "dimensions_xyz_studs": [
+          2.1386,
+          4.3493,
+          2.2806
+        ],
+        "blender_y_bounds": [
+          -1.9843,
+          2.365
+        ],
+        "roblox_z_bounds_expected": [
+          -1.9843,
+          2.365
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -1.118,
+        "tail_y": 2.408,
+        "nose_to_tail_y": [
+          -1.9843,
+          2.365
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Catfish",
+      "archetype": "Benthic",
+      "shadow_group": "Bottom",
+      "size_class": "L",
+      "target_length_studs": 4.4,
+      "fbx": "fbx/hero/Fish_Catfish.fbx",
+      "fbx_bytes": 126556,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_benthic_whiskered",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_benthic",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 604,
+        "vertices": 340,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 1.335259,
+        "dimensions_xyz_studs": [
+          2.7138,
+          4.6416,
+          1.7625
+        ],
+        "blender_y_bounds": [
+          -2.2216,
+          2.42
+        ],
+        "roblox_z_bounds_expected": [
+          -2.2216,
+          2.42
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -1.144,
+        "tail_y": 2.464,
+        "nose_to_tail_y": [
+          -2.2216,
+          2.42
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "Garfish",
+      "archetype": "Spear",
+      "shadow_group": "Spear",
+      "size_class": "M",
+      "target_length_studs": 4.7,
+      "fbx": "fbx/hero/Fish_Garfish.fbx",
+      "fbx_bytes": 124412,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "anguilliform_subcarangiform_spear",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_spear",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 524,
+        "vertices": 288,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.24341,
+        "dimensions_xyz_studs": [
+          1.123,
+          4.7,
+          0.9677
+        ],
+        "blender_y_bounds": [
+          -2.115,
+          2.585
+        ],
+        "roblox_z_bounds_expected": [
+          -2.115,
+          2.585
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -1.222,
+        "tail_y": 2.632,
+        "nose_to_tail_y": [
+          -2.115,
+          2.585
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "LanternFish",
+      "archetype": "Biolum",
+      "shadow_group": "Slender",
+      "size_class": "M",
+      "target_length_studs": 3.1,
+      "fbx": "fbx/hero/Fish_LanternFish.fbx",
+      "fbx_bytes": 126124,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "subcarangiform_mesopelagic_glider",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_biolum",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 588,
+        "vertices": 338,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.371846,
+        "dimensions_xyz_studs": [
+          1.3361,
+          3.1,
+          1.3488
+        ],
+        "blender_y_bounds": [
+          -1.395,
+          1.705
+        ],
+        "roblox_z_bounds_expected": [
+          -1.395,
+          1.705
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -0.806,
+        "tail_y": 1.736,
+        "nose_to_tail_y": [
+          -1.395,
+          1.705
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    }
+  ],
+  "shadow_proxies": [
+    {
+      "id": "Shadow_Spear",
+      "group": "Spear",
+      "fbx": "fbx/shadow/Shadow_Spear.fbx",
+      "fbx_bytes": 110492,
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "rest_pose_identity": true,
+      "actions": {
+        "Swim_Loop": {
+          "frames": 30,
+          "frame_range": [
+            1,
+            30
+          ],
+          "duration_sec": 1.0,
+          "archetype_bcf_profile": "anguilliform_subcarangiform_spear",
+          "keyframes_per_curve": 16,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        },
+        "Flop_Loop": {
+          "frames": 24,
+          "frame_range": [
+            1,
+            24
+          ],
+          "duration_sec": 0.8,
+          "style": "c_start_spear",
+          "keyframes_per_curve": 13,
+          "interpolation": "BEZIER",
+          "rotation_only_curves": 12
+        }
+      },
+      "qa": {
+        "triangles": 120,
+        "vertices": 68,
+        "non_manifold_edges": 0,
+        "loose_vertices": 0,
+        "zero_area_faces": 0,
+        "signed_volume": 0.081157,
+        "dimensions_xyz_studs": [
+          0.6848,
+          4.6128,
+          0.18
+        ],
+        "blender_y_bounds": [
+          -2.0925,
+          2.5203
+        ],
+        "roblox_z_bounds_expected": [
+          -2.0925,
+          2.5203
+        ],
+        "has_uv": true,
+        "has_vcol": true,
+        "max_bone_influences": 4,
+        "unnormalized_vertices": 0
+      },
+      "fbx_roundtrip": {
+        "bones": [
+          "Spine_Head",
+          "Spine_Mid",
+          "Spine_Tail",
+          "Tail_Fin"
+        ],
+        "head_y": -1.209,
+        "tail_y": 2.604,
+        "nose_to_tail_y": [
+          -2.0925,
+          2.5203
+        ],
+        "roblox_nose_is_neg_z": true,
+        "actions": {
+          "Flop_Loop": {
+            "frame_range": [
+              1.0,
+              24.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          },
+          "Swim_Loop": {
+            "frame_range": [
+              1.0,
+              30.0
+            ],
+            "bone_rot_curves": 16,
+            "bone_loc_nonzero": 0
+          }
+        }
+      }
+    }
+  ]
+}
