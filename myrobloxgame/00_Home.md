@@ -37,6 +37,11 @@
 - [[DataStore Persistence]]
 - [[Common Fish Blender Batch Spec]] *(10 Common Fish Silhouettes, Swatches & 4-Bone Spine Rig)*
 
+### References (`06_References`)
+- [[Fish Animation and Locomotion Reference]] *(4-Bone Spine Rig, BCF Swim/Flop Curves, 5 Locomotion Modes & Mobile Budgets)*
+- [[Cute Stylized Fantasy Fish Design Reference]] *(Chibi Proportions, Silhouette Readability, 5-Role Palettes & Mutation Survival)*
+- [[Hybrid World Art and Asset Pipeline Reference]] *(Cozy Low-Poly + Painterly Landmark Hybrid, Batch 1 Terrain & Blender QA Pipeline)*
+
 ### AI & Documentation Rules
 Always read `00_Home` and `Concept_Summary` before making major design or architecture changes.
 1. Do not create new top-level folders; use the existing `docs/` structure (`00_Inbox`, `01_Vision`, `02_Systems`, `03_World`, `04_Tech`, `05_Production`, `06_References`).

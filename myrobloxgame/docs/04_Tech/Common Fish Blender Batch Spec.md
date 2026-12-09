@@ -116,4 +116,7 @@ All `Id`s and `SizeClass` values match `src/ReplicatedStorage/Shared/FishConfig.
 - [[Fish_Roster]]
 - [[Fish Spawner System]]
 - [[Economy and Showcase System]]
+- [[Fish Animation and Locomotion Reference]]
+- [[Cute Stylized Fantasy Fish Design Reference]]
+- [[Hybrid World Art and Asset Pipeline Reference]]
 - [[Sprint Board]]

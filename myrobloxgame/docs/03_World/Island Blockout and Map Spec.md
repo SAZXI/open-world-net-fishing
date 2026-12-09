@@ -7,7 +7,7 @@ updated: 2026-12-04
 
 # Island Blockout and Map Spec (Drift Isles — Season 1)
 
-Master south-to-north spatial layout and greybox placement rules synthesized from our concept map sketch ([[MAP LAYOUT DRAWING]]), live Studio blockout geometry, [[Sunny Island]], [[Lantern Harbor]], [[Boats and Travel]], [[Fish Spawner System]], [[Fish_Roster]], [[Story_Bible]], and [[Lore_and_Concept]].
+Master south-to-north spatial layout and greybox placement rules synthesized from our concept map sketch ([[MAP LAYOUT DRAWING]]), live Studio blockout geometry, [[Sunny Island]], [[Lantern Harbor]], [[Boats and Travel]], [[Fish Spawner System]], [[Fish_Roster]], [[Story_Bible]], [[Lore_and_Concept]], and [[Hybrid World Art and Asset Pipeline Reference]].
 
 > [!IMPORTANT] Architecture & Visual Guardrails
 > - **Water Surface Rule (`Y = 0`):** All castable `"Water"`-tagged zone parts stay strictly at top `Y = 0` using `SmoothPlastic` (**never** `Enum.Material.Water` on `Part`s). The shared `OceanBackdrop` (`Workspace.SunnyIsland.TerrainBlockout.Water` at `Pos=(0, -2.2, -600)`, `Size=(1200, 4, 1800)`) sits at top `Y = -0.2` above `SeaFloor` (`(0, -5.0, -600)`) to prevent Z-fighting while supporting off-shore casting (`Name = "Water"`).
