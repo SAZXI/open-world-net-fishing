@@ -2,7 +2,7 @@
 
 > Flat single-file mirror of `myrobloxgame/` generated for AI/tool ingestion without modifying the Obsidian vault folder structure (excludes binary/compressed Excalidraw canvas files).
 
-## Table of Contents (30 Files)
+## Table of Contents (34 Files)
 
 1. `myrobloxgame/00_Home.md`
 2. `myrobloxgame/AGENTS.md`
@@ -29,11 +29,15 @@
 23. `myrobloxgame/docs/03_World/Island Blockout and Map Spec.md`
 24. `myrobloxgame/docs/03_World/Lantern Harbor.md`
 25. `myrobloxgame/docs/03_World/Sunny Island.md`
-26. `myrobloxgame/docs/04_Tech/DataStore Persistence.md`
-27. `myrobloxgame/docs/04_Tech/RemoteEvent Contracts.md`
-28. `myrobloxgame/docs/05_Production/Roadmap.md`
-29. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
-30. `myrobloxgame/docs/05_Production/Sprint Board.md`
+26. `myrobloxgame/docs/04_Tech/Common Fish Blender Batch Spec.md`
+27. `myrobloxgame/docs/04_Tech/DataStore Persistence.md`
+28. `myrobloxgame/docs/04_Tech/RemoteEvent Contracts.md`
+29. `myrobloxgame/docs/05_Production/Roadmap.md`
+30. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
+31. `myrobloxgame/docs/05_Production/Sprint Board.md`
+32. `myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md`
+33. `myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md`
+34. `myrobloxgame/docs/06_References/Hybrid World Art and Asset Pipeline Reference.md`
 
 ---
 <!-- FILE: myrobloxgame/00_Home.md -->
@@ -76,6 +80,12 @@
 ### Tech (`04_Tech`)
 - [[RemoteEvent Contracts]]
 - [[DataStore Persistence]]
+- [[Common Fish Blender Batch Spec]] *(10 Common Fish Silhouettes, Swatches & 4-Bone Spine Rig)*
+
+### References (`06_References`)
+- [[Fish Animation and Locomotion Reference]] *(4-Bone Spine Rig, BCF Swim/Flop Curves, 5 Locomotion Modes & Mobile Budgets)*
+- [[Cute Stylized Fantasy Fish Design Reference]] *(Chibi Proportions, Silhouette Readability, 5-Role Palettes & Mutation Survival)*
+- [[Hybrid World Art and Asset Pipeline Reference]] *(Cozy Low-Poly + Painterly Landmark Hybrid, Batch 1 Terrain & Blender QA Pipeline)*
 
 ### AI & Documentation Rules
 Always read `00_Home` and `Concept_Summary` before making major design or architecture changes.
@@ -1274,7 +1284,7 @@ updated: 2026-12-03
 
 # Fish Roster
 
-**65 active species** across **7 active rarity tiers** (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`, `Normal`, `Big`, `Huge`, `Colossal`), and **10 mutations** (up to **2 mutations per catch**). Every species below is sourced directly from `ReplicatedStorage/Shared/FishConfig` (`+5x` economy scale). See [[Rarity_Tiers]], [[Fish Spawner System]], [[Fish Book]], and [[Net Casting System]].
+**65 active species** across **7 active rarity tiers** (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`, `Normal`, `Big`, `Huge`, `Colossal`), and **10 mutations** (up to **2 mutations per catch**). Every species below is sourced directly from `ReplicatedStorage/Shared/FishConfig` (`+5x` economy scale). See [[Rarity_Tiers]], [[Fish Spawner System]], [[Fish Book]], [[Net Casting System]], [[Common Fish Blender Batch Spec]], [[Fish Animation and Locomotion Reference]], and [[Cute Stylized Fantasy Fish Design Reference]].
 
 Naming rules: one or two simple words, real fish names where possible, mutation as prefix (`"Gold Perch"`, `"Star Storm Marlin"`).
 
@@ -1320,30 +1330,30 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | `Sole` | Sole | `Driftshore` | `3,250` | `2.4–6.0` | `13` | Glides silently across the outer shelf with ribbon-smooth fins. |
 
 ## Fine (9) — Net Cap: Bamboo (`Rank 4`)
-| Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
-|---|---|---|---|---|---|---|
-| `Pike` | Pike | `Driftshore` | `7,500` | `3.5–9.5` | `7` | **Resisting.** A sharp-snouted predator that strikes fast and tests every net weave. |
-| `Salmon` | Salmon | `Driftshore`, `Bluewide` | `7,250` | `3.0–8.5` | `8` | Strong silvery migratory swimmer bounding cleanly over open swells. |
-| `Walleye` | Walleye | `Driftshore` | `7,000` | `2.2–6.0` | `8` | Pale-eyed twilight hunter drifting along the deeper Driftshore ledges. |
-| `Clownfish` | Clownfish | `Driftshore` | `6,750` | `0.5–1.4` | `9` | Bright orange bands darting playfully around outer shelf currents. |
-| `Angelfish` | Angelfish | `Driftshore` | `7,250` | `1.2–3.0` | `8` | Graceful tall fins that shimmer like stained glass in clear water. |
-| `ReefRay` | Reef Ray | `Driftshore`, `Bluewide` | `7,750` | `4.5–11.0` | `7` | Sweeps wide turquoise circles where the coastal shelf drops away. |
-| `KelpEel` | Kelp Eel | `Driftshore`, `Bluewide` | `7,750` | `2.5–6.8` | `7` | Olive-green ribbon winding gracefully between swaying current lines. |
-| `Pufferfish` | Pufferfish | `Driftshore`, `Bluewide` | `8,000` | `1.0–2.8` | `7` | Plump and spiky-sweet, bobbing along calmly like a floating lantern. |
-| `Barracuda` | Barracuda | `Driftshore`, `Bluewide` | `8,250` | `5.0–12.5` | `6` | **Resisting.** A sleek silver arrow that flashes past boats in open water. |
+| Id           | Display Name | Zones                    | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor                                                                       |
+| ------------ | ------------ | ------------------------ | -------------- | ----------- | ----------- | ------------------------------------------------------------------------------------ |
+| `Pike`       | Pike         | `Driftshore`             | `7,500`        | `3.5–9.5`   | `7`         | **Resisting.** A sharp-snouted predator that strikes fast and tests every net weave. |
+| `Salmon`     | Salmon       | `Driftshore`, `Bluewide` | `7,250`        | `3.0–8.5`   | `8`         | Strong silvery migratory swimmer bounding cleanly over open swells.                  |
+| `Walleye`    | Walleye      | `Driftshore`             | `7,000`        | `2.2–6.0`   | `8`         | Pale-eyed twilight hunter drifting along the deeper Driftshore ledges.               |
+| `Clownfish`  | Clownfish    | `Driftshore`             | `6,750`        | `0.5–1.4`   | `9`         | Bright orange bands darting playfully around outer shelf currents.                   |
+| `Angelfish`  | Angelfish    | `Driftshore`             | `7,250`        | `1.2–3.0`   | `8`         | Graceful tall fins that shimmer like stained glass in clear water.                   |
+| `ReefRay`    | Reef Ray     | `Driftshore`, `Bluewide` | `7,750`        | `4.5–11.0`  | `7`         | Sweeps wide turquoise circles where the coastal shelf drops away.                    |
+| `KelpEel`    | Kelp Eel     | `Driftshore`, `Bluewide` | `7,750`        | `2.5–6.8`   | `7`         | Olive-green ribbon winding gracefully between swaying current lines.                 |
+| `Pufferfish` | Pufferfish   | `Driftshore`, `Bluewide` | `8,000`        | `1.0–2.8`   | `7`         | Plump and spiky-sweet, bobbing along calmly like a floating lantern.                 |
+| `Barracuda`  | Barracuda    | `Driftshore`, `Bluewide` | `8,250`        | `5.0–12.5`  | `6`         | **Resisting.** A sleek silver arrow that flashes past boats in open water.           |
 
 ## Rare (9) — Net Cap: Iron (`Rank 5`)
-| Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
-|---|---|---|---|---|---|---|
-| `Tuna` | Tuna | `Bluewide` | `18,500` | `18.0–46.0` | `8` | A tireless deep-sea sprinter built for the wide blue expanse. |
-| `Swordfish` | Swordfish | `Bluewide` | `20,750` | `25.0–65.0` | `6` | **Resisting.** Cuts the deep horizon with a gleaming blade and fearless grace. |
-| `MahiMahi` | Mahi Mahi | `Bluewide` | `19,500` | `10.0–26.0` | `7` | Dazzling emerald and gold flanks leaping across sunny Bluewide waves. |
-| `MoonCarp` | Moon Carp | `Bluewide` | `19,000` | `6.0–16.0` | `7` | Pale crescent scales that mirror moonlight across calm Bluewide waves. |
-| `MorayEel` | Moray Eel | `Bluewide`, `DeepReef` | `19,750` | `8.0–22.0` | `7` | Long emerald serpent gliding effortlessly between deep sea ledges. |
-| `Stingray` | Stingray | `Bluewide`, `DeepReef` | `20,000` | `14.0–36.0` | `6` | Broad velvet-winged glider sweeping the dark sandy channels. |
-| `Sturgeon` | Sturgeon | `Bluewide` | `21,250` | `22.0–58.0` | `5` | An armored ocean elder said to remember every lighthouse beam. |
-| `Halibut` | Halibut | `Bluewide`, `DeepReef` | `20,500` | `20.0–52.0` | `6` | Heavy flatfish giant resting motionless over deep cold shelves. |
-| `ArcticChar` | Arctic Char | `Bluewide` | `20,750` | `5.5–14.5` | `6` | Flame-bellied northern wanderer thriving where icy offshore currents meet. |
+| Id           | Display Name | Zones                  | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor                                                                 |
+| ------------ | ------------ | ---------------------- | -------------- | ----------- | ----------- | ------------------------------------------------------------------------------ |
+| `Tuna`       | Tuna         | `Bluewide`             | `18,500`       | `18.0–46.0` | `8`         | A tireless deep-sea sprinter built for the wide blue expanse.                  |
+| `Swordfish`  | Swordfish    | `Bluewide`             | `20,750`       | `25.0–65.0` | `6`         | **Resisting.** Cuts the deep horizon with a gleaming blade and fearless grace. |
+| `MahiMahi`   | Mahi Mahi    | `Bluewide`             | `19,500`       | `10.0–26.0` | `7`         | Dazzling emerald and gold flanks leaping across sunny Bluewide waves.          |
+| `MoonCarp`   | Moon Carp    | `Bluewide`             | `19,000`       | `6.0–16.0`  | `7`         | Pale crescent scales that mirror moonlight across calm Bluewide waves.         |
+| `MorayEel`   | Moray Eel    | `Bluewide`, `DeepReef` | `19,750`       | `8.0–22.0`  | `7`         | Long emerald serpent gliding effortlessly between deep sea ledges.             |
+| `Stingray`   | Stingray     | `Bluewide`, `DeepReef` | `20,000`       | `14.0–36.0` | `6`         | Broad velvet-winged glider sweeping the dark sandy channels.                   |
+| `Sturgeon`   | Sturgeon     | `Bluewide`             | `21,250`       | `22.0–58.0` | `5`         | An armored ocean elder said to remember every lighthouse beam.                 |
+| `Halibut`    | Halibut      | `Bluewide`, `DeepReef` | `20,500`       | `20.0–52.0` | `6`         | Heavy flatfish giant resting motionless over deep cold shelves.                |
+| `ArcticChar` | Arctic Char  | `Bluewide`             | `20,750`       | `5.5–14.5`  | `6`         | Flame-bellied northern wanderer thriving where icy offshore currents meet.     |
 
 ## Double Rare (9) — Net Cap: Steel (`Rank 6`)
 | Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
@@ -1359,17 +1369,17 @@ Naming rules: one or two simple words, real fish names where possible, mutation 
 | `Anglerfish` | Anglerfish | `DeepReef`, `SunkenReach` | `53,000` | `18.0–48.0` | `5` | Bobs a tiny warm lure above the pitch-black abyssal shelf. |
 
 ## Super Rare (9) — Net Cap: Silver (`Rank 7`)
-| Id | Display Name | Zones | Base Value (C) | Weight (kg) | SpawnWeight | Notes / Flavor |
-|---|---|---|---|---|---|---|
-| `GreatWhite` | Great White | `SunkenReach` | `122,500` | `220.0–540.0` | `5` | **Resisting.** An apex silhouette that turns the deepest waters dead silent as it passes. |
-| `WhaleShark` | Whale Shark | `SunkenReach` | `125,000` | `320.0–780.0` | `4` | **Resisting.** Star-speckled and serene, swimming like a living constellation beneath the waves. |
-| `TigerShark` | Tiger Shark | `SunkenReach` | `115,000` | `180.0–440.0` | `5` | **Resisting.** Bold dark stripes prowling the outer storm border above the trench. |
-| `MakoShark` | Mako Shark | `SunkenReach` | `117,500` | `150.0–370.0` | `5` | **Resisting.** Blue-torpedo predator built for breathtaking bursts across open trench water. |
-| `ThresherShark` | Thresher Shark | `DeepReef`, `SunkenReach` | `122,500` | `130.0–320.0` | `5` | **Resisting.** Whips its long scythe tail through shimmering schools over the abyss. |
-| `BluefinTuna` | Bluefin Tuna | `SunkenReach` | `110,000` | `110.0–290.0` | `6` | A legendary deep-sea monarch prized across every harbor in the archipelago. |
-| `MolaMola` | Mola Mola | `SunkenReach` | `115,000` | `140.0–360.0` | `6` | A colossal sun-basking gentle giant drifting peacefully over the trench. |
-| `Sawfish` | Sawfish | `SunkenReach` | `125,000` | `160.0–400.0` | `4` | **Resisting.** Sweeps a toothed bronze blade just above ancient sunken wrecks. |
-| `Coelacanth` | Coelacanth | `SunkenReach` | `127,500` | `55.0–140.0` | `4` | An ancient lantern-eyed relic from the oldest floor of the Sunken Reach. |
+| Id              | Display Name   | Zones                     | Base Value (C) | Weight (kg)   | SpawnWeight | Notes / Flavor                                                                                   |
+| --------------- | -------------- | ------------------------- | -------------- | ------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| `GreatWhite`    | Great White    | `SunkenReach`             | `122,500`      | `220.0–540.0` | `5`         | **Resisting.** An apex silhouette that turns the deepest waters dead silent as it passes.        |
+| `WhaleShark`    | Whale Shark    | `SunkenReach`             | `125,000`      | `320.0–780.0` | `4`         | **Resisting.** Star-speckled and serene, swimming like a living constellation beneath the waves. |
+| `TigerShark`    | Tiger Shark    | `SunkenReach`             | `115,000`      | `180.0–440.0` | `5`         | **Resisting.** Bold dark stripes prowling the outer storm border above the trench.               |
+| `MakoShark`     | Mako Shark     | `SunkenReach`             | `117,500`      | `150.0–370.0` | `5`         | **Resisting.** Blue-torpedo predator built for breathtaking bursts across open trench water.     |
+| `ThresherShark` | Thresher Shark | `DeepReef`, `SunkenReach` | `122,500`      | `130.0–320.0` | `5`         | **Resisting.** Whips its long scythe tail through shimmering schools over the abyss.             |
+| `BluefinTuna`   | Bluefin Tuna   | `SunkenReach`             | `110,000`      | `110.0–290.0` | `6`         | A legendary deep-sea monarch prized across every harbor in the archipelago.                      |
+| `MolaMola`      | Mola Mola      | `SunkenReach`             | `115,000`      | `140.0–360.0` | `6`         | A colossal sun-basking gentle giant drifting peacefully over the trench.                         |
+| `Sawfish`       | Sawfish        | `SunkenReach`             | `125,000`      | `160.0–400.0` | `4`         | **Resisting.** Sweeps a toothed bronze blade just above ancient sunken wrecks.                   |
+| `Coelacanth`    | Coelacanth     | `SunkenReach`             | `127,500`      | `55.0–140.0`  | `4`         | An ancient lantern-eyed relic from the oldest floor of the Sunken Reach.                         |
 
 ## Active Mutations (10)
 All 10 mutations are active in `FishConfig.Mutations` (`Gold` 2.5x, `Bubble` 1.75x, `Moss` 1.5x, `Frost` 2.0x, `Lantern` 2.25x, `Coral` 2.0x, `Storm` 3.0x, `Star` 3.5x, `Shadow` 4.0x, `Rainbow` 10.0x):
@@ -2260,7 +2270,7 @@ updated: 2026-12-04
 
 # Island Blockout and Map Spec (Drift Isles — Season 1)
 
-Master south-to-north spatial layout and greybox placement rules synthesized from our concept map sketch ([[MAP LAYOUT DRAWING]]), live Studio blockout geometry, [[Sunny Island]], [[Lantern Harbor]], [[Boats and Travel]], [[Fish Spawner System]], [[Fish_Roster]], [[Story_Bible]], and [[Lore_and_Concept]].
+Master south-to-north spatial layout and greybox placement rules synthesized from our concept map sketch ([[MAP LAYOUT DRAWING]]), live Studio blockout geometry, [[Sunny Island]], [[Lantern Harbor]], [[Boats and Travel]], [[Fish Spawner System]], [[Fish_Roster]], [[Story_Bible]], [[Lore_and_Concept]], and [[Hybrid World Art and Asset Pipeline Reference]].
 
 > [!IMPORTANT] Architecture & Visual Guardrails
 > - **Water Surface Rule (`Y = 0`):** All castable `"Water"`-tagged zone parts stay strictly at top `Y = 0` using `SmoothPlastic` (**never** `Enum.Material.Water` on `Part`s). The shared `OceanBackdrop` (`Workspace.SunnyIsland.TerrainBlockout.Water` at `Pos=(0, -2.2, -600)`, `Size=(1200, 4, 1800)`) sits at top `Y = -0.2` above `SeaFloor` (`(0, -5.0, -600)`) to prevent Z-fighting while supporting off-shore casting (`Name = "Water"`).
@@ -2486,6 +2496,133 @@ Four `CanCollide = false`, `CanQuery = true` water volumes north of [[Lantern Ha
 - `DevTestWater.luau` and `DEV_SPAWN_TEST_WATER` have been retired.
 
 ---
+<!-- FILE: myrobloxgame/docs/04_Tech/Common Fish Blender Batch Spec.md -->
+## Source: `myrobloxgame/docs/04_Tech/Common Fish Blender Batch Spec.md`
+
+---
+title: Common Fish Blender Batch Spec
+status: active
+area: tech
+updated: 2026-12-09
+---
+
+# Common Fish Blender Batch Spec
+
+Technical asset specification for generating all **10 Common Fish** hero meshes, **4 silhouette-group shadow proxies**, shared palette swatch atlas + vertex colors, and shared **4-bone horizontal spine rig** (`Swim_Loop` and `Flop_Loop`) via headless **Blender 5.3** (`bpy`).
+
+> [!IMPORTANT]
+> **Binary Asset Boundary:** All heavy binary assets (`.blend`, `.fbx`, `.png` textures, renders) live strictly outside this Obsidian vault under `assets/blender/common_fish/`. Never copy `.blend`/`.fbx`/texture binaries into `myrobloxgame/`.
+
+## 1. Coordinate, Scale & Pivot Contract
+
+Aligned with `assets/blender/starter_island_terrain.py` (`1 BU = 1 stud`) and Roblox Studio client orientation (`ShowcaseVisualController.luau` and `FishShadowVisualController.luau`, where `CFrame.lookAt` faces `-Z` and tail offsets toward `+Z`).
+
+| Property | Blender Authoring Space | Roblox FBX Export (`axis_forward='-Z', axis_up='Y'`) |
+|---|---|---|
+| **Forward (Nose)** | `+Y` | `-Z` (Roblox forward) |
+| **Back (Tail)** | `-Y` | `+Z` (tail direction) |
+| **Up (Dorsal)** | `+Z` | `+Y` (world up) |
+| **Right** | `+X` | `+X` (pure `-90° X`, det = `+1`, zero mirroring) |
+| **Scale** | `1 Blender unit = 1 stud` (`scale == (1,1,1)`) | Import with `Scale Unit = Stud` (or run script with `--meter-scale` for `0.28 m/stud` Meter import) |
+| **Origin / Pivot** | `(0, 0, 0)` at center of mass (`Spine_Head`–`Spine_Mid` seam) | Balanced pivot for net catch, hand-hold, and showcase orbit |
+
+## 2. Triangle Budgets & Mesh Hygiene
+
+| Asset Class | Target Tris | Hard Cap | Rules |
+|---|---|---|---|
+| **Hero Caught / Showcase Meshes (×10)** | **340 – 620 tris** | `< 900 tris` | Closed watertight manifold lofted body + solid-thickness low-poly fins (no zero-thickness single-sided planes) + raised stylized low-poly eyes. Crisp flat shading matching starter island terrain. |
+| **Shadow Proxies (×4 silhouette groups)** | **90 – 140 tris** | `< 180 tris` | Flattened top-down silhouette (`Shadow_Oval`, `Shadow_Slender`, `Shadow_Disky`, `Shadow_Bottom`), single dark swatch, bound to the same 4-bone spine so shadows stay species-anonymous while hinting at body class. |
+| **Automated QA Gate** | — | `0` errors | Applied All Transforms (`loc=0, rot=0, scale=1`), triangulated, `0` non-manifold edges, `0` degenerate faces, mathematically verified positive signed volume (outward normals) per closed shell. |
+
+## 3. Palette UV & Vertex-Color Mapping
+
+Because Roblox Studio's `MeshPart` renderer ignores raw FBX vertex colors unless backed by a texture, every mesh receives **both**:
+1. **Shared Palette Swatch Atlas UV:** A procedurally generated `512×256` PNG (`textures/common_fish_palette.png`, 32×32 px flat tiles with inset UV sampling to avoid mip bleed), linked to single material `MAT_CommonFishPalette` and embedded in each `.fbx` (`embed_textures=True`).
+2. **Vertex Color Attribute (`Col`):** `BYTE_COLOR` on `CORNER` domain mirroring the exact same swatch colors for Blender viewport/shading inspection and downstream tools.
+
+## 4. The 10 Common Fish — 4 Silhouette Batches
+
+All `Id`s and `SizeClass` values match `src/ReplicatedStorage/Shared/FishConfig.luau` and [[Fish_Roster]].
+
+### Batch 1 — Oval Swimmers (`Shadow_Oval`)
+| Id | `SizeClass` | Length (studs) | Silhouette & Fin Anatomy | Dorsal | Flank | Belly | Fin | Accent |
+|---|---|---|---|---|---|---|---|---|
+| `Sardine` | `S` | `2.6` | Sleek compact oval, single small dorsal, deeply forked tail | `#3B6285` | `#B8CBD9` | `#EEF4F8` | `#8EA7B8` | `#233A52` (lateral glint) |
+| `Herring` | `M` | `3.5` | Fuller oval cruiser with deeper keel belly, crisp forked tail | `#2E667A` | `#C7D8E2` | `#F2F7FA` | `#7F9FB0` | `#E0B85C` (eye ring) |
+
+### Batch 2 — Slender Darters (`Shadow_Slender`)
+| Id | `SizeClass` | Length (studs) | Silhouette & Fin Anatomy | Dorsal | Flank | Belly | Fin | Accent |
+|---|---|---|---|---|---|---|---|---|
+| `Minnow` | `S` | `2.2` | Smallest dart-like fusiform body, rounded nose, soft fork tail | `#5E7348` | `#B8C29E` | `#EAEAD8` | `#9CA686` | `#3A4032` (lateral stripe) |
+| `Anchovy` | `S` | `2.4` | Ultra-slender needle-darter, blunt overhanging snout, deep fork | `#354C6E` | `#CBD7E3` | `#EDF2F7` | `#8E9EB3` | `#9ABFE0` (silver band) |
+| `Smelt` | `S` | `2.8` | Sleek elongated body with signature small **adipose fin** behind dorsal | `#4E8C88` | `#C8E0DF` | `#F0F8F8` | `#A4C7C9` | `#74B5B0` (cool sheen) |
+
+### Batch 3 — Deeper / Arched / Disky (`Shadow_Disky`)
+| Id | `SizeClass` | Length (studs) | Silhouette & Fin Anatomy | Dorsal | Flank | Belly | Fin | Accent |
+|---|---|---|---|---|---|---|---|---|
+| `Perch` | `M` | `3.6` | Arched back, **split double dorsal** (spiny front + soft rear), notched tail | `#4F6B36` | `#D9B64E` | `#F2E5B6` | `#DF6D3B` | `#324422` (vertical bars) |
+| `Carp` | `M` | `4.2` | Heavy arched shoulders, plump belly, long continuous dorsal, tiny mouth barbels | `#7C5332` | `#C88D48` | `#ECD3A2` | `#B35834` | `#54361F` (scale ridge) |
+| `Sunfish` | `S` | `2.6` | Rounded shallow-cove disk panfish, continuous rounded dorsal & anal fins | `#4B7F6E` | `#E6A83E` | `#F7CE5B` | `#D97C36` | `#E85B2E` (ear-flap spot) |
+| `Bluegill` | `S` | `2.7` | Compressed diamond-disk panfish, longer pointed pectorals, notched tail | `#356480` | `#6298B5` | `#F0BA58` | `#5286A6` | `#1E3566` (navy gill flap) |
+
+### Batch 4 — Bottom / Broad-Pectoral (`Shadow_Bottom`)
+| Id | `SizeClass` | Length (studs) | Silhouette & Fin Anatomy | Dorsal | Flank | Belly | Fin | Accent |
+|---|---|---|---|---|---|---|---|---|
+| `Goby` | `S` | `2.7` | Flat belly, wide head, perched eyes, **broad splayed pectorals**, twin dorsals, **rounded paddle tail** | `#7E684C` | `#B89D76` | `#E5D7BC` | `#9E7F5A` | `#54422E` (pebble saddles) |
+
+## 5. Shared 4-Bone Horizontal Spine Rig & Actions
+
+- **Armature:** `FishRig` (identical bone naming across all 10 hero fish and 4 shadow proxies; joint spans scale proportionally with body length `L`).
+- **Bone Hierarchy (head-to-tail along `-Y` in Blender → `+Z` in Roblox):**
+  1. `Spine_Head` *(root, `y: +0.26L → +0.02L`)* — head, eyes, operculum, pectoral fin roots
+  2. `Spine_Mid` *(child of `Spine_Head`, `y: +0.02L → -0.20L`)* — mid-trunk, dorsal & pelvic fins
+  3. `Spine_Tail` *(child of `Spine_Mid`, `y: -0.20L → -0.38L`)* — caudal peduncle & anal fin
+  4. `Tail_Fin` *(child of `Spine_Tail`, `y: -0.38L → -0.54L`)* — caudal fin sweep
+- **Skinning Rules:** Deterministic smooth longitudinal weights normalized to `1.0` (max 4 influences per vertex); fin vertices lock cleanly to their parent spine segment to avoid fin shearing.
+- **Rotation-Only Actions (30 FPS, 2 shared Slotted Actions `Swim_Loop` & `Flop_Loop`, zero stray `.001`/`Action_Group_*` clutter, smooth `BEZIER` tangents, zero location/scale curves, `CFrame.identity` rest pose on export):**
+  - `Swim_Loop` (**exact 30 frames `1..30` / 1.0s seamless BCF glide**, zero extra duplicate frame `31`): strictly **yaw-only (`Z`)** traveling S-wave with analytic cubic Hermite-Bezier handles (`1, 3, ..., 29, 30`) and per-archetype BCF (subcarangiform / carangiform) envelopes:
+    - `Oval` (`Sardine`, `Herring`): `4.0° / 10.0° / 18.0° / 27.0°` @ `0° / -60° / -125° / -190°`
+    - `Slender` (`Minnow`, `Anchovy`, `Smelt`): `4.5° / 11.5° / 20.0° / 29.0°` @ `0° / -62° / -128° / -194°`
+    - `Disky` (`Perch`, `Carp`, `Sunfish`, `Bluegill`): `3.2° / 8.0° / 16.5° / 26.0°` @ `0° / -58° / -122° / -188°`
+    - `Bottom` (`Goby`): `3.0° / 9.5° / 18.5° / 27.5°` @ `0° / -60° / -125° / -190°`
+  - `Flop_Loop` (**exact 24 frames `1..24` / 0.8s energetic caught wriggle**, zero extra duplicate frame `25`): **3-axis asymmetric double-snap** struggle with analytic cubic Hermite-Bezier handles (`1, 3, ..., 23, 24`) combining tight-phase C-curve lateral yaw (`±14° → ±26° → ±38° → ±48°`), dorsal/ventral body arch pitch (`X: ±12° / ±18° / ±14° / ±10°`), and heavy flank-to-flank body roll (`Y: ±36°` head → `±16°` mid → `±8°` tail).
+- **FBX Export Settings:** `add_leaf_bones=False`, `use_armature_deform_only=True`, `bake_anim=True`, `bake_anim_use_nla_strips=True`, `bake_anim_use_all_actions=False`, `bake_anim_simplify_factor=0.0`, active action cleared and all pose bones reset to identity transform at frame `0` prior to export.
+
+## 6. Studio Asset Paths & Shared Animation IDs
+
+- **Hero Fish Templates:** `ReplicatedStorage/Assets/FishModels/Common/Fish_<Id>` (`Fish_Anchovy`, `Fish_Bluegill`, `Fish_Carp`, `Fish_Goby`, `Fish_Herring`, `Fish_Minnow`, `Fish_Perch`, `Fish_Sardine`, `Fish_Smelt`, `Fish_Sunfish`)
+- **Shadow Proxy Templates:** `ReplicatedStorage/Assets/ShadowModels/Shadow_<Group>` (`Shadow_Oval`, `Shadow_Slender`, `Shadow_Disky`, `Shadow_Bottom`)
+- **Shared Animation Constants (`FishConfig.Animations`):**
+  - `Swim_Loop`: `rbxassetid://PASTE_SWIM_LOOP_ID` *(guarded by `FishConfig.IsValidAnimationId` until numeric ID is pasted)*
+  - `Flop_Loop`: `rbxassetid://PASTE_FLOP_LOOP_ID` *(guarded by `FishConfig.IsValidAnimationId` until numeric ID is pasted)*
+- **Runtime Wiring Notes (`FishVisualRigUtil`, `ShowcaseVisualController`, `NetVisualController`, `FishShadowVisualController`):**
+  - Move the skinned `MeshPart` (`PrimaryPart`) directly via `CFrame` / `workspace:BulkMoveTo` (exact identity rotation `-Z` forward, `+Y` up; avoids Studio's `+90° X` FBX `Model.WorldPivot` offset and prevents bone-fighting).
+  - Scale rigged clones uniformly via `Model:ScaleTo(...)` so nested `Bone` offsets stay aligned.
+  - Ensure `Animator` under `AnimationController` after parenting to the workspace, and render mutations with `Highlight` (`DepthMode.Occluded`) + sparkle particles without mutating `MeshPart.TextureID`.
+  - Unmodeled species (`Uncommon`–`SuperRare`) fall back automatically to procedural showcase, haul, and shadow visuals.
+
+## 7. External Generator & Asset Paths
+
+- **Generator Script:** `assets/blender/common_fish/generate_common_fish.py`
+- **Palette Texture:** `assets/blender/common_fish/textures/common_fish_palette.png`
+- **Hero FBXs (×10):** `assets/blender/common_fish/fbx/hero/Fish_<Id>.fbx`
+- **Shadow Proxy FBXs (×4):** `assets/blender/common_fish/fbx/shadow/Shadow_<Group>.fbx`
+- **Master Scene & QA Outputs:** `assets/blender/common_fish/common_fish_batch.blend`, `common_fish_manifest.json`, `renders/common_fish_contact_sheet.png`
+
+```powershell
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" --background --python "c:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\common_fish\generate_common_fish.py"
+```
+
+## Related Docs
+- [[Fish_Roster]]
+- [[Fish Spawner System]]
+- [[Economy and Showcase System]]
+- [[Fish Animation and Locomotion Reference]]
+- [[Cute Stylized Fantasy Fish Design Reference]]
+- [[Hybrid World Art and Asset Pipeline Reference]]
+- [[Sprint Board]]
+
+---
 <!-- FILE: myrobloxgame/docs/04_Tech/DataStore Persistence.md -->
 ## Source: `myrobloxgame/docs/04_Tech/DataStore Persistence.md`
 
@@ -2600,7 +2737,7 @@ When `RunService:IsStudio()` is true and Roblox rejects DataStore access (e.g., 
 title: RemoteEvent Contracts
 status: active
 area: tech
-updated: 2026-12-03
+updated: 2026-12-09
 ---
 
 # RemoteEvent Contracts
@@ -2632,7 +2769,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 | `SubmitChallengeTiming` | `Client → Server` | Submit timing-bar release during a `Challenge` cast. | `cycleId: number` |
 | `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
 | `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
-| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?` |
+| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?`, `previewCatches?` |
 
 ### Payload Schemas
 
@@ -2682,6 +2819,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `originPos` *(optional)*: `Vector3`
 - `targetPos` *(optional)*: `Vector3`
 - `duration` *(optional)*: `number`
+- `previewCatches` *(optional, included on `action == "Haul"`)*: array of up to `3` `{ fishId: string, sizeTier?: string, mutations?: string[] }` entries used by `NetVisualController` to render 3D caught fish crossfading `Swim_Loop → Flop_Loop` as the net rises above `Y = 0`.
 
 ---
 
@@ -2704,6 +2842,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `zoneId`: `string` (`"SunnyIsland" | "LanternHarbor" | "Driftshore" | "Bluewide" | "DeepReef" | "SunkenReach"`)
 - `rarity`: `string` (`"Common"` through `"SuperRare"`; see [[Rarity_Tiers]])
 - `sizeClass`: `"S" | "M" | "L"`
+- `shadowGroup` *(optional)*: `"Oval" | "Slender" | "Disky" | "Bottom"` (set for modeled Common species so `FishShadowVisualController` clones the matching `ReplicatedStorage/Assets/ShadowModels/Shadow_<Group>` proxy; omitted for unmodeled tiers)
 - `isTrophy` *(optional)*: `boolean` (`true` on Roaming Trophy Shadows)
 - `hotspotId` *(optional)*: `string` (present when spawned inside a Dynamic Fishing Hotspot)
 - `stock`: `number` (remaining catches before depletion; `1` for Trophy shadows)
@@ -3383,6 +3522,7 @@ kanban-plugin: board
 
 ## In Progress
 
+- [ ] [Art · Blender Batch 1] Common Fish 10-Species Meshes, Shadow Proxies & Studio Wiring (paste final `Swim_Loop` / `Flop_Loop` `rbxassetid://` IDs into `FishConfig.Animations` & playtest) ([[Common Fish Blender Batch Spec]], [[Fish_Roster]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · M4] Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
 - [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 
@@ -3446,3 +3586,179 @@ kanban-plugin: board
 ```
 %%
 
+---
+<!-- FILE: myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md -->
+## Source: `myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md`
+
+---
+tags: [reference, art-direction, fish, character-design, blender]
+status: active
+related:
+  - "[[Common Fish Blender Batch Spec]]"
+  - "[[Fish_Roster]]"
+---
+
+# Cute Stylized Fantasy Low-Poly Fish Design Reference
+
+Visual and technical guidelines for modeling all 65 launch fish species so players immediately love catching, collecting, and displaying them—while keeping every species readable both as a `Y = 0` underwater shadow and under all 10 mutations.
+
+---
+
+## 1. Silhouette-First Readability (Underwater Shadow + Showcase)
+
+Every fish is seen first from above/angled as a dark silhouette beneath `Y = 0` and later up close in Showcase pools and net hauls. Differentiate species inside the same rarity tier using three bold structural landmarks:
+1. **Snout & Head Profile:** Contrast stubby, rounded faces (*Goby*, *Pufferfish*, *Sunfish*) against exaggerated elongated bills, rostrums, and flat hammers (*Swordfish*, *Marlin*, *Garfish*, *Sawfish*, *Hammerhead*).
+2. **Caudal Tail Cut:** Give each species an unmistakable tail silhouette—broad rounded paddle (*Goby*, *Carp*), deep crescent (*Tuna*, *Mako*), dramatic elongated scythe (*Thresher Shark*), or trailing ribbon (*Oarfish*).
+3. **Sculpted Static Fin Signatures:** Even without extra fin bones, bold solid-thickness crests—twin spiky dorsals (*Perch*, *Lionfish*), huge sail crests (*Sailfish*), or wide wing/fan pectorals (*Goby*, *Stingray*, *Manta Ray*)—separate species at a glance.
+- **Mesh Hygiene:** Zero single-sided planes (which backface-cull in Roblox), zero coplanar overlapping faces (which render black), and clean outward normals (`250–650` tris for standard hero fish; up to `1,000–1,500` tris max for complex Super Rare/boss fish).
+
+---
+
+## 2. Cute Chibi Creature Proportions (Making Even Predators Endearing)
+
+Apply **chibi creature design** rather than shrunk anatomical realism so even top predators (*Great White*, *Anglerfish*, *Hammerhead*) feel charming and collectible:
+- **Rounded 2-to-3-Head Proportions:** Compress body length relative to head volume—use rounder, chunkier torsos and shorter, softer muzzles that read as friendly and toy-like. Oversize iconic predator landmarks (chunky *Hammerhead* brow, chubby *Whale Shark* snout) so silhouettes stay iconic while looking adorable.
+- **Lower-Set Glossy Eyes with Catchlights:** Place facial features slightly **below the horizontal midline** of the head with oversized dark glossy eyes and crisp off-white catchlight highlights—giving caught and Showcase fish instant personality.
+- **Exaggerated Rounded Fins:** Slightly oversize pectoral, dorsal, and caudal fins with softly beveled low-poly corners so `Swim_Loop` and `Flop_Loop` silhouettes pop in hand and in Showcase pools.
+
+---
+
+## 3. Cozy Fantasy Palettes & Survival Under 10 Mutations
+
+- **5-Role Palette Discipline:** Limit each species' base palette to ~5 intentional color roles:
+  1. **Dark Anchor Hue** (so pastels never wash out)
+  2. **Mid-Tone Surface Color**
+  3. **Light Belly / Highlight Tone** (strong counter-shading keeps silhouettes legible)
+  4. **1–2 Bright Glow / Focal Accents** reserved strictly for small details (lures, gill flaps, fin tips, whisker barbels, moon crests) rather than full-body neon fills.
+- **Survival Under Dual Mutations:** Because players can roll up to 2 of our 10 mutations (*Moss*, *Bubble*, *Frost*, *Coral*, *Lantern*, *Gold*, *Storm*, *Star*, *Shadow*, *Rainbow*) and `ShowcaseVisualController` applies outline/tint accents, strong light-belly-to-dark-back value contrast and crisp white eye catchlights keep every species recognizable even under dark *Shadow* or vivid *Rainbow* overlays.
+
+---
+
+## 4. Blender `bpy` Color & Export Rules
+
+- **Palette-Atlas UV PNG (Preferred):** Map UV islands with inset padding onto a shared `512×256` or `1024×1024` flat swatch atlas embedded in `.fbx` so an entire rarity tier shares 1 material / 1 draw call.
+- **Vertex Colors (`Mesh.color_attributes`):** When writing `Col` in Blender 3.4+ via `bpy`, always assign `.color_srgb` (not linear `.color`) so colors aren't double-gamma-darkened, set `render_color_index` / `active_color`, and keep `MeshPart.Color = Color3.new(1, 1, 1)` + `SmoothPlastic` in Studio (since Roblox multiplies `Color × TextureID × VertexColor`).
+
+## Takeaways for Our Game
+- Apply these chibi proportions, lower-set catchlight eyes, and 5-role palettes when generating the remaining **Uncommon through Super Rare** species batches (55 remaining species).
+- Keep `MeshPart.Color = (1, 1, 1)` and `Material = SmoothPlastic` standardized in `FishVisualRigUtil.luau`.
+
+---
+<!-- FILE: myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md -->
+## Source: `myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md`
+
+---
+tags: [reference, animation, fish, blender, roblox]
+status: active
+related:
+  - "[[Common Fish Blender Batch Spec]]"
+  - "[[Fish_Roster]]"
+---
+
+# Fish Animation & Locomotion Reference (65-Species Roster)
+
+Reference guide for animating and steering all 65 fish species across a shared **4-bone horizontal spine rig** (`Spine_Head → Spine_Mid → Spine_Tail → Tail_Fin`) using two shared rotation-only clips (`Swim_Loop` and `Flop_Loop`) plus lightweight Roblox client motion.
+
+---
+
+## 1. Blender Animation & Rigging Rules
+
+### Traveling-Wave Swimming (`Swim_Loop`, 30f @ 30 FPS)
+- **Horizontal Plane Only:** Keep `Swim_Loop` strictly in the horizontal yaw plane (`pitch = 0°`, `roll = 0°`) so runtime banking roll (`BulkMoveTo` / `PreSimulation`) never fights baked curves.
+- **Progressive Amplitude & Phase Lag:** Keep `Spine_Head` yaw very small (`~2.6°–4.2°`) so eyes and snout stay steady, increasing amplitude progressively through `Spine_Mid` and `Spine_Tail` into `Tail_Fin` (`~24.5°–27.5°`), with cumulative phase lag (`0° → ~-60° → ~-125° → ~-190°`) so a continuous S-wave travels from head to tail.
+- **Seamless Loop Tangents:** Use `BEZIER` interpolation with analytic periodic tangents across exact frames `1..30` (frame 30 at `348°` wrapping cleanly into frame 1 at `0°`, zero duplicate frame 31) and `bake_anim_simplify_factor = 0.0`.
+
+### Expressive Flopping (`Flop_Loop`, 24f @ 30 FPS)
+- **Grounded in C-Start Escape Biomechanics:**
+  1. **Short Anticipation Coil:** Compress wind-up into fewer frames than the main snap so the fish feels taut and explosive.
+  2. **Asymmetric Multi-Axis Snap & Rebound:** Combine a strong lateral C-whip (`yaw`) with dorsal-ventral arch (`pitch`) and side-to-side body tilt (`roll`) so landed/netted fish slap asymmetrically rather than swimming through air.
+  3. **Overlapping Tail Follow-Through:** Offset `Spine_Tail` and `Tail_Fin` keys behind `Spine_Mid` so the tail whips through after torso reversal.
+- **Rotation-Only Curves & Identity Rest Pose:** Roblox `CurveAnimation` validation forbids `Bone` translation tracks. Bake rotation tracks only, drive vertical hop/bounce arcs on the root `MeshPart` in Luau, and verify `CFrame.identity` on all pose bones before `.fbx` export.
+
+### Topology & `bpy` Skinning Rules
+- **3 Edge Loops Per Joint:** Place at least 3 evenly spaced transverse edge loops around every bone seam (`Head/Mid`, `Mid/Tail`, `Tail/Fin`) so Linear Blend Skinning never pinches.
+- **Strict Normalization:** Keep `Auto Normalize` on, limit to max 4 weights per vertex, run `Normalize All` + `Clean (0.001)`, and lock `Head` weights (`1.0`) around oversized eyes and snouts on blunt/round fish so facial features never warp.
+
+---
+
+## 2. Roblox Studio Runtime Playback & Mobile Budgets
+
+- **Dynamic Speed & Size Scaling (`AnimationTrack:AdjustSpeed`):** Scale `Swim_Loop` playback speed to instantaneous swim velocity (preventing ice-skating across idle, cruise, and burst states) and scale inversely across the 5 size tiers (`Small 0.80x` → `Colossal 1.85x`) so huge catches beat with commanding weight.
+- **Priority Crossfading (`AdjustWeight`):** Keep `Swim_Loop` on `Movement` priority and `Flop_Loop` on `Action` priority; crossfade smoothly (`fadeTime ~0.18–0.22s`) when hauled fish clear `Y = 0`.
+- **Zero Bone-Fighting:**
+  - Batch root transforms (`CFrame.lookAt` + `MODEL_FORWARD_OFFSET`, climb pitch, turn banking) via `workspace:BulkMoveTo` in `RenderStepped`.
+  - If applying additive procedural spine curvature, mutate `Bone.Transform` **only** inside `RunService.PreSimulation` (after `Animator` updates in `PreAnimation`).
+- **Mobile LOD & Water Readability:**
+  - Cap active skinned `Animator` hero rigs on screen (`<= 1,000–1,500` tris each; e.g., `MAX_VISIBLE_HERO_SWIMMERS = 6` + Showcase + active Haul) and enable `Workspace.ClientAnimatorThrottling`.
+  - Distance-cull `ParticleEmitter`s (each active emitter costs 1 draw call).
+  - Because `Terrain.WaterTransparency` turns opaque on low graphics settings, pair underwater shadows with lightweight `Y = 0` surface wake ripples so hotspots and Trophy paths stay readable on all devices.
+
+---
+
+## 3. Biomechanical Locomotion Modes Across 65 Species
+
+| Locomotion Mode | Real-World Kinematics | Game Species Examples | Rig & Runtime Tuning |
+| :--- | :--- | :--- | :--- |
+| **Anguilliform** | Uniform-amplitude wave travels along the full slender body | *Kelp Eel*, *Moray Eel*, *Electric Eel*, *Storm Eel*, *Oarfish* | Broad overlapping weights across all 4 bones; larger `Head`/`Mid` undulation and sinuous pathing |
+| **Subcarangiform** | Wave amplitude grows sharply across the rear half of the body | *Minnow*, *Trout*, *Salmon*, *Cod*, *Perch*, *Carp*, *Pike* | Classic traveling wave peaking at `Tail`/`TailFin` + intermittent burst-and-coast glides |
+| **Carangiform** | Stiffer anterior torso; propulsion concentrated in rear third | *Sardine*, *Herring*, *Mackerel*, *Snapper*, *Bluegill*, *Sunfish* | Stiffer `Head`/`Mid` weights, brisker `AdjustSpeed` cadence, tight schooling cohesion |
+| **Thunniform** | High-speed cruising with crescent tail; motion focused at peduncle | *Tuna*, *Bluefin Tuna*, *Swordfish*, *Marlin*, *Sailfish*, *Mako*, *Great White* | Minimal `Head`/`Mid` flex, crisp peduncle/tail strokes, wide turning radii |
+| **Ostraciiform & MPF** | Rigid trunk with rapid tail flutter, or fin/wing undulation | *Pufferfish*, *Mola Mola*, *Anglerfish*, *Stingray*, *Manta Ray*, *Flounder* | *Puffer/Mola*: rigid torso + rapid `TailFin` flutter; *Rays/Flatfish*: calm hover glide & gentle pitch wave |
+
+### Behavior, Schooling & Predator Telegraphs
+- **Burst-and-Coast Pacing:** Alternate short accelerated `AdjustSpeed` bursts with relaxed low-speed glides to avoid robotic metronomic movement.
+- **Schooling & Hotspots:** Orient boids primarily along their own velocity vector (preventing side-slip), oscillate cohesion gently so schools breathe organically, and use circular **milling** formations for *Feeding Frenzy* / *Shimmering School* hotspots.
+- **Resisting Predators & Roaming Trophies:** Telegraph predators and Roaming Trophy shadows (`1.45x` scale) via straighter stalking paths, ambush pauses followed by C-start bursts, and periodic `0.9s` surface wake ripples. In **Challenge mode**, use a telegraphed burst-and-rest cycle with bonus rolls and `+0.25x` luck; in **Easy/Auto mode**, keep zero penalty.
+
+## Takeaways for Our Game
+- Reuse our 2 shared animation IDs across all rarity batches while tuning per-archetype `BaseAnimSpeed`, `TurnRate`, `CruiseSpeed`, and `BurstSpeed` in `FishConfig.luau`.
+- Keep `MAX_VISIBLE_HERO_SWIMMERS` capped and `BulkMoveTo` batched so adding Uncommon–Super Rare meshes never hurts mobile frame times.
+
+---
+<!-- FILE: myrobloxgame/docs/06_References/Hybrid World Art and Asset Pipeline Reference.md -->
+## Source: `myrobloxgame/docs/06_References/Hybrid World Art and Asset Pipeline Reference.md`
+
+---
+tags: [reference, world-design, art-style, pipeline, blender, studio]
+status: active
+related:
+  - "[[Island Blockout and Map Spec]]"
+  - "[[Common Fish Blender Batch Spec]]"
+---
+
+# Hybrid World Art & Asset Pipeline Reference
+
+Reference guide capturing our **Cozy Stylized Low-Poly + Painterly Landmark Hybrid** visual direction, Batch 1 modular terrain rules, and our token-efficient Blender + Obsidian + Studio pipeline.
+
+---
+
+## 1. Visual Direction: Cozy Low-Poly + Painterly Landmark Hybrid
+
+- **Core Gameplay Zones (Docks, Coves & Casting Water):** Keep playable coves, piers, market pads, and boat lanes in **clean, readable stylized low-poly** (`SmoothPlastic`, warm timber, sandy shores, cozy lanterns) so underwater fish shadows, aim rings, and sailing paths are never visually cluttered.
+- **Outer Islands, Cliffs & Ruins:** Layer in **sculpted/faceted painterly landmarks**—stepped sandstone/slate cliff faces, ancient stone arches, tiered bonsai-style coastal trees, glowing braziers, and cascading waterfall ribbons—especially on outer/deep zones (*Driftshore*, *Bluewide*, *DeepReef*, *SunkenReach*) and upper island ridges.
+- **Modular Meshes Over Micro-Parts:** Build cliffs, arches, rocks, and foliage as reusable modular `MeshPart` pieces that can be rotated and snapped rather than dense micro-part clusters, keeping mobile draw calls and memory low.
+
+---
+
+## 2. Batch 1 Modular Reference (Terrain, Cliffs, Waterfall & Twin Arches)
+
+Reference pieces established for island art passes:
+- **Modular Cliffs & Stepped Terraces:** Faceted sandstone/slate cliff rocks (`#5E6B7A – #7B8794`) and stepped grass/sand tiers (`#4E9E56 – #6DBE63`) that wrap around existing blockout cylinders/pads without altering dock heights or `probeWaterPoint` clearances.
+- **Cove Water & Stepped Waterfall:** Flat turquoise cove water aligned strictly at `Y = 0`, paired with stepped waterfall ribbons, foam splash rings, and plunge pools (`CanQuery = false`, `CanCollide = false`).
+- **Twin Stone Arches & Foliage:** Ridge stone arches/pillars, curved dirt path segments, stepping stones, coastal palms, and layered shrubs.
+
+---
+
+## 3. Non-Negotiable Technical & Workflow Guardrails
+
+1. **Water & Collision Rules:**
+   - Keep all castable water planes aligned at `Y = 0` (`SmoothPlastic`, never `Enum.Material.Water` on `Part`s).
+   - Keep `OceanBackdrop` slightly below `Y = 0` (`-0.15`) to prevent Z-fighting.
+   - Set all decorative/visual emitters, waterfall foam, and surface ripples to `CanQuery = false` and `CanCollide = false`.
+2. **Obsidian + Blender + Studio Pipeline:**
+   - **Zero Binaries in Vault:** Keep all `.blend`, `.fbx`, `.png`, and `.rbxl` files in Studio/Git asset folders (`assets/blender/...`), never inside `myrobloxgame/`.
+   - **Headless `bpy` + Contact Sheets:** Generate assets in archetype/zone batches with automated QA manifests (0 manifold errors, outward normals, `1 BU = 1 stud`, `-Z` forward / `+Y` up) and render multi-angle contact sheets before Studio import.
+   - **Safe Studio Discipline:** Keep `PlayerInventoryService.luau` thin, preserve `PlayerProfile_v1` save compatibility, verify `.Source` parity in Edit mode, and never run Play Solo or `save_place` unless explicitly requested.
+
+## Takeaways for Our Game
+- Use Batch 1's modular cliff/arch/waterfall approach when transitioning from blockout to 3D world art on *Sunny Island*, *Lantern Harbor*, and outer islands, while keeping `Y = 0` casting water and dock anchors completely unobstructed.
