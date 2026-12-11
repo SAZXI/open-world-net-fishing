@@ -26,6 +26,7 @@ local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
 local DataStorePersistenceService = require(script.Parent:WaitForChild("DataStorePersistenceService"))
+local InventoryTransactionRules = require(script.Parent:WaitForChild("InventoryTransactionRules"))
 
 export type FishInstance = {
 	uid: string,
@@ -846,7 +847,7 @@ local function recomputeShowcaseRates(profile: PlayerProfile)
 end
 
 local function updateCoins(profile: PlayerProfile, newCoins: number)
-	profile.coins = math.max(0, math.floor(newCoins + 0.5))
+	profile.coins = InventoryTransactionRules.NormalizeCoins(newCoins)
 	if profile.coinsValueObj and profile.coinsValueObj.Parent then
 		profile.coinsValueObj.Value = profile.coins
 	end
@@ -2044,6 +2045,7 @@ local function setupPlayer(player: Player)
 		end
 
 		if not ok then
+			-- A failed load is never a playable default profile; preserve cloud data and end the session.
 			profile.loadFailed = true
 			profile.loaded = false
 			warn(string.format("[PlayerInventory] Profile load failed for %d; ending session without unsaved progression", player.UserId))
@@ -2475,33 +2477,16 @@ function PlayerInventoryService.SellFish(player: Player, mode: string, fishUids:
 		return 0, 0, 0
 	end
 
-	local soldCount = 0
-	local coinsEarned = 0
-
-	if mode == "All" then
-		for _, fish in ipairs(profile.fish) do
-			soldCount += 1
-			coinsEarned += fish.value
+	local selection = InventoryTransactionRules.SelectFishForSale(profile.fish, mode, fishUids)
+	local soldCount = selection.soldCount
+	local coinsEarned = selection.coinsEarned
+	local remainingFish: { FishInstance } = {}
+	for index, fish in ipairs(profile.fish) do
+		if not selection.soldIndices[index] then
+			table.insert(remainingFish, fish)
 		end
-		table.clear(profile.fish)
-	elseif mode == "Selected" and fishUids then
-		local wanted: { [string]: boolean } = {}
-		for _, uid in ipairs(fishUids) do
-			wanted[uid] = true
-		end
-
-		local remaining: { FishInstance } = {}
-		for _, fish in ipairs(profile.fish) do
-			if wanted[fish.uid] then
-				wanted[fish.uid] = nil
-				soldCount += 1
-				coinsEarned += fish.value
-			else
-				table.insert(remaining, fish)
-			end
-		end
-		profile.fish = remaining
 	end
+	profile.fish = remainingFish
 
 	if soldCount > 0 then
 		updateCoins(profile, profile.coins + coinsEarned)

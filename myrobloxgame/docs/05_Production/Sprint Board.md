@@ -6,7 +6,7 @@ kanban-plugin: board
 
 ## Backlog
 
-- [ ] [Stability · P1] Boat physics validation for client-owned hulls (server speed/displacement checks, bounds, correction) ([[Boats and Travel]])
+- [ ] [Stability · QA] Verify server boat speed/displacement correction in Play Solo and add world-bound checks if the map requires them ([[Boats and Travel]])
 - [ ] [Stability · P1] Reproducible project validation (clean Rojo build, tracked setup guide, asset ownership manifest, static analysis and CI) ([[DataStore Persistence]])
 - [ ] [Stability · QA] Persistence regression verification: failed DataStore, lease conflicts/expiry, reconnect, shutdown and migration (verify in Studio/live before marking complete) ([[DataStore Persistence]])
 - [ ] [Balance · QA] Progression simulator and measured earnings per minute by net, zone, mode and upgrades ([[Net Progression and Shop]], [[Economy and Showcase System]])
@@ -41,6 +41,8 @@ kanban-plugin: board
 
 ## Done
 
+- [x] [Stability · P1] Added server-side boat displacement/speed validation, safe-pivot correction, and per-player sample cleanup; Play Solo physics verification remains tracked in QA ([[Boats and Travel]])
+- [x] [QA · P1] Added isolated inventory transaction and profile lease unit tests; Studio run passed 11/11 ([[DataStore Persistence]])
 - [x] [Art · Blender Batch 2] Built, imported & wired 10 Uncommon fish (`Fish_Mullet`…`Fish_LanternFish`) + `Shadow_Spear` (`Atomic` streaming, `FishConfig` visuals/archetypes, `Spear` `PreSimulation` turn curvature & rarity-matched shadow swimmer display) ([[Uncommon Fish Production Spec]], [[Fish_Roster]], [[Common Fish Blender Batch Spec]])
 - [x] [Art · Blender & Client Anim] Rebuilt 10 Common Fish + 4 Shadow Proxies (`-Z` nose, 5-role `.color_srgb` palettes, 14 rings, segmented spine-synced fins), replaced in Studio (`Atomic` streaming + `ReplicatedStorage.Assets.Animations` Studio fallback), wired idle/hover cadence + `PreSimulation` turn curvature + flush `Y = 0` shadow alignment, and populated `06_References` + `FULL_GDD.md` ([[Common Fish Blender Batch Spec]], [[Fish Spawner System]], [[Fish Animation and Locomotion Reference]], [[Cute Stylized Fantasy Fish Design Reference]], [[Hybrid World Art and Asset Pipeline Reference]])
 

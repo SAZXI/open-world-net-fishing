@@ -8,6 +8,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -36,8 +37,18 @@ local BUY_DEBOUNCE_SECONDS = 0.3
 local SPAWN_DEBOUNCE_SECONDS = 0.5
 local FORWARD_CLEARANCE_STEPS = { 0, 6, 14 }
 local LATERAL_CLEARANCE_MULTIPLIERS = { 0, 1, -1, 2, -2, 3 }
+local BOAT_MOVEMENT_SAMPLE_SECONDS = 0.5
+local BOAT_MOVEMENT_SPEED_MULTIPLIER = 1.8
+local BOAT_MOVEMENT_SPEED_SLACK = 14
+local BOAT_VERTICAL_SPEED_LIMIT = 36
 
 local BoatService = {}
+
+type BoatMovementSample = {
+	position: Vector3,
+	safePivot: CFrame,
+	sampledAt: number,
+}
 
 local remotes: BoatRemotes
 local beforeFastTravelHook: ((Player) -> ())? = nil
@@ -48,6 +59,82 @@ local lastBuyAt: { [Player]: number } = {}
 local lastSpawnAt: { [Player]: number } = {}
 local lastFastTravelAt: { [Player]: number } = {}
 local boatAttrConnections: { [Player]: { RBXScriptConnection } } = {}
+local boatMovementSamples: { [Player]: BoatMovementSample } = {}
+local movementMonitorConnection: RBXScriptConnection? = nil
+
+local function getBoatSpeedLimit(boatModel: Model): number
+	local boatId = boatModel:GetAttribute("BoatId")
+	local spec = if typeof(boatId) == "string" then BoatConfig.Get(boatId) else nil
+	if not spec then return BOAT_MOVEMENT_SPEED_SLACK end
+	local speedAttr = boatModel:GetAttribute("EffectiveTopSpeed")
+	local topSpeed = if typeof(speedAttr) == "number" and speedAttr > 0 then speedAttr else spec.TopSpeed
+	return topSpeed * BOAT_MOVEMENT_SPEED_MULTIPLIER + BOAT_MOVEMENT_SPEED_SLACK
+end
+
+local function monitorBoatMovement()
+	local now = os.clock()
+	for player, boatModel in pairs(activeBoatsByPlayer) do
+		local hull = boatModel.PrimaryPart
+		if not boatModel.Parent or not hull then
+			boatMovementSamples[player] = nil
+			continue
+		end
+
+		local sample = boatMovementSamples[player]
+		if not sample then
+			boatMovementSamples[player] = {
+				position = hull.Position,
+				safePivot = boatModel:GetPivot(),
+				sampledAt = now,
+			}
+			continue
+		end
+		if now - sample.sampledAt < BOAT_MOVEMENT_SAMPLE_SECONDS then continue end
+
+		local elapsed = math.max(now - sample.sampledAt, 0.05)
+		local displacement = hull.Position - sample.position
+		local horizontalSpeed = Vector2.new(displacement.X, displacement.Z).Magnitude / elapsed
+		local verticalSpeed = math.abs(displacement.Y) / elapsed
+		local exceededMovementLimit = horizontalSpeed > getBoatSpeedLimit(boatModel)
+			or verticalSpeed > BOAT_VERTICAL_SPEED_LIMIT
+
+		if exceededMovementLimit then
+			warn(string.format("[BoatService] Corrected implausible movement for %s", player.Name))
+			boatModel:PivotTo(sample.safePivot)
+			local correctedHull = boatModel.PrimaryPart
+			if correctedHull then
+				correctedHull.AssemblyLinearVelocity = Vector3.zero
+				correctedHull.AssemblyAngularVelocity = Vector3.zero
+				pcall(function()
+					correctedHull:SetNetworkOwner(nil)
+				end)
+				task.delay(0.5, function()
+					if activeBoatsByPlayer[player] ~= boatModel or not boatModel.Parent then return end
+					local driverSeat = boatModel:FindFirstChild("DriverSeat")
+					local occupant = if driverSeat and driverSeat:IsA("VehicleSeat") then driverSeat.Occupant else nil
+					local occupantPlayer = if occupant and occupant.Parent then Players:GetPlayerFromCharacter(occupant.Parent) else nil
+					if occupantPlayer == player and boatModel.PrimaryPart then
+						pcall(function()
+							(boatModel.PrimaryPart :: BasePart):SetNetworkOwner(player)
+						end)
+					end
+				end)
+			end
+			local correctedPosition = if boatModel.PrimaryPart then boatModel.PrimaryPart.Position else sample.position
+			boatMovementSamples[player] = {
+				position = correctedPosition,
+				safePivot = sample.safePivot,
+				sampledAt = now,
+			}
+		else
+			boatMovementSamples[player] = {
+				position = hull.Position,
+				safePivot = boatModel:GetPivot(),
+				sampledAt = now,
+			}
+		end
+	end
+end
 
 local function applyBoatUpgradeAttributes(boatModel: Model, player: Player, spec: BoatConfig.BoatSpec)
 	local speedMult, turnMult = PlayerInventoryService.GetBoatDriveMultipliers(player, spec.Id)
@@ -704,6 +791,7 @@ end
 local function despawnPlayerBoat(player: Player): boolean
 	local existing = activeBoatsByPlayer[player]
 	activeBoatsByPlayer[player] = nil
+	boatMovementSamples[player] = nil
 	if existing and existing.Parent then
 		for _, desc in ipairs(existing:GetDescendants()) do
 			if desc:IsA("Seat") or desc:IsA("VehicleSeat") then
@@ -1027,6 +1115,11 @@ local function onSpawnBoat(player: Player, payload: any)
 		end)
 	end
 	activeBoatsByPlayer[player] = boatModel
+	boatMovementSamples[player] = {
+		position = (boatModel.PrimaryPart :: BasePart).Position,
+		safePivot = boatModel:GetPivot(),
+		sampledAt = os.clock(),
+	}
 
 	remotes.BoatActionResult:FireClient(player, {
 		action = "Spawn",
@@ -1141,6 +1234,10 @@ local function onFastTravelDock(player: Player, payload: any)
 end
 
 function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
+	if movementMonitorConnection then
+		movementMonitorConnection:Disconnect()
+		movementMonitorConnection = nil
+	end
 	remotes = boatRemotes
 	beforeFastTravelHook = if hooks then hooks.onBeforeFastTravel else nil
 	beforeBoatDespawnHook = if hooks then hooks.onBeforeBoatDespawn else nil
@@ -1152,6 +1249,15 @@ function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
 	remotes.SpawnBoat.OnServerEvent:Connect(onSpawnBoat)
 	remotes.DespawnBoat.OnServerEvent:Connect(onDespawnBoat)
 	remotes.FastTravelDock.OnServerEvent:Connect(onFastTravelDock)
+
+	local movementSampleElapsed = 0
+	movementMonitorConnection = RunService.Heartbeat:Connect(function(deltaTime: number)
+		movementSampleElapsed += deltaTime
+		if movementSampleElapsed >= BOAT_MOVEMENT_SAMPLE_SECONDS then
+			movementSampleElapsed %= BOAT_MOVEMENT_SAMPLE_SECONDS
+			monitorBoatMovement()
+		end
+	end)
 
 	local function disconnectAttrWatchers(player: Player)
 		local conns = boatAttrConnections[player]
@@ -1201,6 +1307,7 @@ function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
 		lastBuyAt[player] = nil
 		lastSpawnAt[player] = nil
 		lastFastTravelAt[player] = nil
+		boatMovementSamples[player] = nil
 		disconnectAttrWatchers(player)
 	end)
 end
