@@ -2,7 +2,7 @@
 title: DataStore Persistence
 status: active
 area: tech
-updated: 2026-12-03
+updated: 2026-12-11
 ---
 
 # DataStore Persistence
@@ -11,7 +11,7 @@ updated: 2026-12-03
 `DataStorePersistenceService` (`ServerScriptService/Economy/DataStorePersistenceService`) hydrates and persists `PlayerInventoryService` profiles across sessions using `DataStoreService`, with an explicit `IsProfileLoaded(player)` gate guarding mutations and net casts until hydration finishes. See [[Concept_Summary]], [[Economy and Showcase System]], [[Net Progression and Shop]], and [[RemoteEvent Contracts]].
 
 - **Zero Extra Persistence Remotes:** Hydration updates `PlayerInventoryService` and pushes state cleanly through `EconomyStateChanged`, `StoryStateChanged`, `RecordBoardUpdated`, and player attributes.
-- **Anti-Data-Loss First:** Never overwrites cloud data if initial load failed, guards concurrent writes per player, and flushes cleanly on leave and server shutdown.
+- **Anti-Data-Loss First:** Never overwrites cloud data if initial load failed, prevents gameplay until hydration succeeds, locks profiles across servers, and flushes cleanly on leave and server shutdown.
 
 ---
 
@@ -76,20 +76,22 @@ updated: 2026-12-03
 
 ```mermaid
 flowchart LR
-    Join["PlayerAdded"] --> Load["GetAsync (3x pcall retry)"]
+    Join["PlayerAdded"] --> Load["UpdateAsync acquire session lease (3x retry)"]
     Load -->|Success / New| Hydrate["Hydrate Profile + Sync Client"]
-    Load -->|Outage| Guard["Mark loadFailed = true (Read-Only Safe Mode)"]
+    Load -->|Outage / foreign lock| Guard["Reject session; no unsaved play"]
     Hydrate --> Mutate["Gameplay Mutations (dirty = true)"]
-    Mutate --> Auto["Autosave Loop (every 120s)"]
+    Mutate --> Auto["Autosave + lease renewal (every 60s)"]
     Mutate --> Leave["PlayerRemoving Flush"]
     Mutate --> Close["BindToClose Parallel Flush"]
 ```
 
-- **`pcall` + Retry Backoff:** Both `GetAsync` and `UpdateAsync` wrap DataStore calls in `pcall` with up to `3` attempts (`0.5s`, `1.5s`, `3.0s` backoff). Writes use `UpdateAsync` for atomic updates.
-- **Anti-Wipe `loadFailed` Guard:** If `GetAsync` fails after all retries due to a live DataStore outage, the session is marked `loadFailed = true` and autosave / leave / shutdown flushes refuse to overwrite cloud data.
+- **`pcall` + Retry Backoff:** DataStore lease acquisition and writes wrap `UpdateAsync` in `pcall` with up to `3` attempts (`0.5s`, `1.5s`, `3.0s` backoff).
+- **Explicit failure behavior:** If live DataStore initialization or profile loading fails, the profile remains unavailable and the player is asked to reconnect. Unsaved default profiles are never treated as successful loads or saves. Memory-only play is enabled only for the documented Studio fallback.
+- **Cross-server session lease:** Each loaded profile stores an internal `__sessionLock` containing server identity, a unique token, and expiry time. Acquisition rejects a live foreign lease; saves require the current token and renew expiry; a 60-second loop renews active leases; PlayerRemoving and shutdown release the lease. Expired leases allow recovery after a crashed server. The internal field is stripped before hydration, preserving the existing `PlayerProfile_v1` fields and migrations.
+- **Lease loss:** A failed renewal ends the player's session rather than allowing further unsaved progression.
 - **Dirty Flag & `isSaving` Lock:** Inventory, coin, showcase, and net-shop mutations mark `profile.dirty = true`. A per-player `isSaving` flag prevents overlapping autosave and `PlayerRemoving` writes.
 - **Save Triggers:**
-  1. **Periodic Autosave:** Every `120s`, flushes all loaded, non-failed, `dirty` profiles with slight stagger between players.
+  1. **Periodic Autosave and Lease Renewal:** Every `60s`, renews active profile leases and flushes loaded, non-failed, `dirty` profiles with slight stagger between players.
   2. **Session Exit (`PlayerRemoving`):** Immediately flushes if `loaded and not loadFailed and dirty`, then clears the session.
   3. **Server Shutdown (`game:BindToClose`):** Launches parallel flushes for all remaining dirty profiles and waits until complete (capped at `25s` in live servers or `3s` in Studio).
 

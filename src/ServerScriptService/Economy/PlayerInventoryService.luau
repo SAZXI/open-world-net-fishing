@@ -2039,15 +2039,15 @@ local function setupPlayer(player: Player)
 	task.spawn(function()
 		local ok, rawData = DataStorePersistenceService.LoadPlayerData(player.UserId)
 		if not player.Parent or profiles[player] ~= profile then
+			DataStorePersistenceService.ReleasePlayerSession(player.UserId)
 			return
 		end
 
 		if not ok then
 			profile.loadFailed = true
-			profile.loaded = true
-			emitEconomyState(profile, true, true, true, true, true, true, true, true, true, true, true, true, true, true)
-			notifyStoryEvent(player, "ProfileLoaded")
-			notifyRecordsChanged(player)
+			profile.loaded = false
+			warn(string.format("[PlayerInventory] Profile load failed for %d; ending session without unsaved progression", player.UserId))
+			player:Kick("Your fishing data could not be loaded. Please reconnect in a moment; your saved progress is safe.")
 			return
 		end
 
@@ -2098,6 +2098,7 @@ end
 
 local function cleanupPlayer(player: Player)
 	PlayerInventoryService.FlushPlayer(player, true)
+	DataStorePersistenceService.ReleasePlayerSession(player.UserId)
 	profiles[player] = nil
 	notifyRecordsChanged(player)
 end
@@ -4162,7 +4163,7 @@ end
 
 function PlayerInventoryService.IsProfileLoaded(player: Player): boolean
 	local profile = profiles[player]
-	return profile ~= nil and profile.loaded == true
+	return profile ~= nil and profile.loaded == true and profile.loadFailed == false
 end
 
 function PlayerInventoryService.RegisterRecordsChangedListener(fn: (Player) -> ())
@@ -4212,6 +4213,10 @@ function PlayerInventoryService.Init(economyStateChangedRemote: RemoteEvent, lev
 			return list
 		end,
 		flushPlayer = PlayerInventoryService.FlushPlayer,
+		onSessionLost = function(player: Player)
+			warn(string.format("[PlayerInventory] Persistence session lock lost for %d; ending session", player.UserId))
+			player:Kick("Your data session moved to another server. Please reconnect so your progress stays safe.")
+		end,
 	})
 
 	Players.PlayerAdded:Connect(setupPlayer)

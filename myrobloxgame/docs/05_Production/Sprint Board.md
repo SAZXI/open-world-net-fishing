@@ -6,6 +6,12 @@ kanban-plugin: board
 
 ## Backlog
 
+- [ ] [Stability · P1] Boat physics validation for client-owned hulls (server speed/displacement checks, bounds, correction) ([[Boats and Travel]])
+- [ ] [Stability · P1] Reproducible project validation (clean Rojo build, tracked setup guide, asset ownership manifest, static analysis and CI) ([[DataStore Persistence]])
+- [ ] [Stability · QA] Persistence regression verification: failed DataStore, lease conflicts/expiry, reconnect, shutdown and migration (verify in Studio/live before marking complete) ([[DataStore Persistence]])
+- [ ] [Balance · QA] Progression simulator and measured earnings per minute by net, zone, mode and upgrades ([[Net Progression and Shop]], [[Economy and Showcase System]])
+- [ ] [QA] Remote flood, malformed payload, duplicate reward, mobile timing, and simultaneous school targeting checks ([[RemoteEvent Contracts]], [[Net Casting System]])
+
 - [ ] [Parked · Story Pending · M2] Nori Companion, Ritual & Stat-Free Bond Loop (greybox rig, `CompanionService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M6] Season 1 Sub-Zone Anchors & Supporting Cast Triggers (greybox buoys & milestone hooks) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M4 Story] Season 1 Climax Story Scenes & Glowtide Narrative Hooks (Eps 22–24) ([[Season 1 Mechanics Plan]], [[Story_Bible]], [[Story System]])
