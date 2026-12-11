@@ -41,6 +41,14 @@ local BOAT_MOVEMENT_SAMPLE_SECONDS = 0.5
 local BOAT_MOVEMENT_SPEED_MULTIPLIER = 1.8
 local BOAT_MOVEMENT_SPEED_SLACK = 14
 local BOAT_VERTICAL_SPEED_LIMIT = 36
+-- Playable ocean plane spans X[-600..600], Z[-1500..300] (playable fishing zones X[-120..120], Z[-1235..-27])
+-- with no physical perimeter walls; keep boats 60 studs inside the ocean edge and near water level.
+local BOAT_WORLD_MIN_X = -540
+local BOAT_WORLD_MAX_X = 540
+local BOAT_WORLD_MIN_Z = -1440
+local BOAT_WORLD_MAX_Z = 240
+local BOAT_WORLD_MIN_Y = -20
+local BOAT_WORLD_MAX_Y = 30
 
 local BoatService = {}
 
@@ -71,6 +79,18 @@ local function getBoatSpeedLimit(boatModel: Model): number
 	return topSpeed * BOAT_MOVEMENT_SPEED_MULTIPLIER + BOAT_MOVEMENT_SPEED_SLACK
 end
 
+local function isOutOfWorldBounds(pos: Vector3): boolean
+	return pos.X ~= pos.X
+		or pos.Y ~= pos.Y
+		or pos.Z ~= pos.Z
+		or pos.X < BOAT_WORLD_MIN_X
+		or pos.X > BOAT_WORLD_MAX_X
+		or pos.Z < BOAT_WORLD_MIN_Z
+		or pos.Z > BOAT_WORLD_MAX_Z
+		or pos.Y < BOAT_WORLD_MIN_Y
+		or pos.Y > BOAT_WORLD_MAX_Y
+end
+
 local function monitorBoatMovement()
 	local now = os.clock()
 	for player, boatModel in pairs(activeBoatsByPlayer) do
@@ -95,11 +115,14 @@ local function monitorBoatMovement()
 		local displacement = hull.Position - sample.position
 		local horizontalSpeed = Vector2.new(displacement.X, displacement.Z).Magnitude / elapsed
 		local verticalSpeed = math.abs(displacement.Y) / elapsed
-		local exceededMovementLimit = horizontalSpeed > getBoatSpeedLimit(boatModel)
+		local outOfBounds = isOutOfWorldBounds(hull.Position)
+		local exceededMovementLimit = outOfBounds
+			or horizontalSpeed > getBoatSpeedLimit(boatModel)
 			or verticalSpeed > BOAT_VERTICAL_SPEED_LIMIT
 
 		if exceededMovementLimit then
-			warn(string.format("[BoatService] Corrected implausible movement for %s", player.Name))
+			local reason = if outOfBounds then "out-of-bounds position" else "implausible movement"
+			warn(string.format("[BoatService] Corrected %s for %s", reason, player.Name))
 			boatModel:PivotTo(sample.safePivot)
 			local correctedHull = boatModel.PrimaryPart
 			if correctedHull then

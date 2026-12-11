@@ -2,7 +2,7 @@
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-11
 ---
 
 # Boats and Travel
@@ -67,6 +67,10 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
   - **`AlignOrientation`** (`PrimaryAxisOnly = true`, local `+Y` aligned to world `+Y`): Locks pitch and roll to `0°` so boats cannot capsize or flip, while leaving yaw (`Y` rotation) completely free.
   - **`LinearVelocity`** (`Plane` mode on XZ) and **`AngularVelocity`** (world `Y` axis): Drive forward/reverse thrust and steering.
 - **Client-Steered Responsiveness:** When the owner sits in `VehicleSeat`, the server grants `Hull:SetNetworkOwner(owner)` so steering feels instant. Client `BoatDriveController` smoothly lerps `LinearVelocity` and `AngularVelocity` from `VehicleSeat.ThrottleFloat` and `VehicleSeat.SteerFloat`. When vacated, network ownership reverts to the server and velocities reset to zero so parked boats stay stationary for fishing.
+- **Server-Side Movement & Ocean World-Bound Validation (`BoatService.monitorBoatMovement`):**
+  - Samples active boats every `0.5s` on `RunService.Heartbeat`, checking horizontal displacement speed against `EffectiveTopSpeed * 1.8 + 14 studs/s`, vertical displacement speed against `36 studs/s`, and finite ocean world bounds (`X ∈ [-540, 540]`, `Z ∈ [-1440, 240]`, `Y ∈ [-20, 30]` — 60 studs inside the `1200 × 1800` open ocean plane `X[-600..600], Z[-1500..300]` which has no physical perimeter walls).
+  - On any speed or out-of-bounds violation, pivots the boat back to its last safe `CFrame`, zeroes `AssemblyLinearVelocity` and `AssemblyAngularVelocity`, temporarily reclaims server network ownership (`SetNetworkOwner(nil)`), and restores ownership to the seated driver after `0.5s`.
+  - **Play Solo Verification (2026-12-11):** Verified on a spawned `Rowboat` with zero false positives during full-throttle `W` driving (`44.0` studs in `2.0s`), exact `0.0`-stud safe-pivot rollback + ownership reclaim/restore on horizontal teleport (`+120` studs) and out-of-bounds `X = 560` crossing, and correction on sustained client-side vertical fly-hack (`Y = 50`).
 
 ---
 

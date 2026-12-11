@@ -102,3 +102,14 @@ When `RunService:IsStudio()` is true and Roblox rejects DataStore access (e.g., 
 1. Detect the API-disabled / unpublished error cleanly inside the first `pcall`.
 2. Switch `DataStorePersistenceService` to **Memory-Only Studio Mode** for the remainder of the session.
 3. Emit one clear `warn(...)` explaining how to enable `Game Settings → Security → Enable Studio Access to API Services` (and publish the place if needed) instead of throwing errors or delaying playtest stop.
+
+---
+
+## 5. Phase 1 Verification Status (2026-12-11)
+- **Passed (Studio Server VM & Controlled Isolated Store):**
+  - Isolated unit tests (`ServerStorage.UnitTest.RunUnitTest`): **`11/11` passed (`0` failed)** after the session-release reporting fix.
+  - Real Server VM `EconomyDebug:Invoke("TestPersistenceRoundTrip")` on an isolated proxy: verified `schemaVersion = 1` snapshot/hydration, unknown net/boat stripping, legacy migration flag, and offline showcase accrual (`600 / 2400`).
+  - Controlled isolated store integration (`ProfileSessionStore` on test key `Player_-900001`): verified initial load/save, active foreign lease conflict (`Acquire = nil`, `Write = false`, `Release = false`), expired lease recovery (`Acquire` recovers saved data & strips `__sessionLock`, stale owner `Write`/`Renew`/`Release` all return `false`), clean shutdown save + release (`__sessionLock = nil`), and immediate reconnect loading the flushed state.
+  - Project build check: `argon build robloxgame.project.json` (`Argon 2.0.29`) succeeded cleanly (`exit 0`); `rojo` CLI is not installed on this workstation.
+- **Blocked / Remaining Before Production Sign-Off:**
+  - Live Roblox cloud `DataStoreService` verification (real cloud `UpdateAsync` latency/retry, live two-server lease conflict/kick, real `BindToClose` cloud flush) is **blocked** while the local place is unpublished (`GameId = 0`: `"You must publish this place to the web to access DataStore."`) and Studio runs in Memory-Only Studio Mode.
