@@ -91,20 +91,27 @@ Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab 
 
 ---
 
-## Phase 2 RNG & Progression Economy Verification (2026-12-12)
+## Phase 2 RNG & Bait/Progression Economy Verification (2026-12-13)
 
-Verified via seeded Python mirror of `FishSpawnerService` (`N = 200,000`, `seed = 42`) cross-checked against Play Solo catches in Memory-Only Studio Mode:
+Reproducible in-repo model: `tools/phase2_rng_economy_sim.py` (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`). Parses live configs directly from `src/ReplicatedStorage/Shared/*.luau` and runs `18/18` startup parity checks against `FishSpawnerService.luau` and `NetCastingService.luau` (verified bit-for-bit identical across repeated `--seed 42` runs).
 
-- **RNG Distribution Audit (PASS):** All 6 zones (`max|z| <= 1.39`), all 5 size tiers at `Luck = 1.0` & `2.0` (`max|z| <= 2.01`), and all 10 mutations + dual-mutation rate (`14.122%` obs vs `14.000%` exp; dual `0.548%` obs vs `0.560%` exp; `max|z| = 2.34`) match configured analytical weights with zero bias. Server pity (`GetZoneTargetRarityRank`) raises effective mutation rate gently from `14.0%` to `16.3%` without distorting zone rarity pools.
-- **Main Net & Boat Progression EPM (Stock, Day/Clear):**
-  - `Twine` (`SunnyIsland`): `5,629` EasyOpen / `9,815` EasyShadow / `29,570` ChallengePerfect C/min -> `Rope` (`24k`) in `2.4m` / `0.8m`.
-  - `Rope` (`LanternHarbor`): `20,774` EasyShadow / `52,097` Perf C/min -> `Reed` (`110k`) in `5.3m` / `2.1m`.
-  - `Reed` (`Driftshore`): `87,444` EasyShadow / `227,506` Perf C/min -> `Bamboo` (`375k`) in `4.3m` / `1.6m`.
-  - `Bamboo` (`Bluewide`): `270,875` EasyShadow / `655,750` Perf C/min -> `Iron` (`1.2M`) in `4.4m` / `1.8m`.
-  - `Iron` (`DeepReef`): `874,753` EasyShadow / `1.90M` Perf C/min -> `Steel` (`3.6M`) in `4.1m` / `1.9m`.
-  - `Steel` (`DeepReef`): `2.12M` EasyShadow / `4.74M` Perf C/min -> `Silver` (`11M`) in `5.2m` / `2.3m`.
-  - `Silver` (`SunkenReach`): `5.77M` EasyShadow / `12.81M` Perf C/min (up to `14.62M` maxed / `24.52M` during `GlowtideSurge`).
-- **Evidence-Backed Balance Observations (Deferred — Not Yet Rebalanced):**
-  1. **Flat Bait Pricing vs. `+5x` Economy:** `QuickChum` (`350 C / 15 = 23.3 C/cast`) costs `58–113 C/min` while adding `+2,626 C/min` (`Twine`) to `+1.02M C/min` (`Silver`, `>17,500x` ROI), strictly dominating `TideLure` at every tier.
-  2. **`SunkenReach` Pool Weighting:** At `Luck = 1.0`, `SunkenReach` spawns `66.7%` `SuperRare` vs `33.3%` `DoubleRare` (`73.2%` `SuperRare` at `Luck = 2.0`), making `SuperRare` catches the majority roll once `Silver` is owned.
-  3. **Core Ladder Pacing:** Total stock net + boat ladder takes ~`45 min` EasyShadow (~`18.5 min` ChallengePerfect) before Fish Book / Daily Task / Showcase boosts; consider widening mid/late prices if a multi-session grind is desired.
+> [!NOTE] Analytical Model vs. Live Runtime
+> These figures are **analytical / Python MT19937 model estimates** derived from current Luau configs and server formulas—separate from Play Solo spot observations (`Twine` `SunnyIsland` Challenge hauls: `9,920 C` Perfect / `2,308 C` Good / `1,872 C` Miss / `1,331 C` Timeout). Passing the Python simulation validates config weights and math, **not** Roblox's live `Random.new()` server runtime or multi-player shadow contention.
+
+### 1. RNG Distribution Audit (`N = 200,000`, `seed = 42` & cross-check `seed = 123`)
+- **Zones (Open-Water `0.75x` & Shadow `1.35x` non-Common boost):** All 6 zones passed chi-square goodness-of-fit (`p = 0.141–0.760`, `max|z| <= 1.47`).
+- **Size Tiers (`Luck = 1.0, 1.5, 2.2`, Trophy `Big+`):** Matched analytical weights across both seeds (initial `seed = 42` `Luck = 2.2` variance `p = 0.002` resolved cleanly on `seed = 123` with `p = 0.685, max|z| = 1.21`).
+- **Mutations & Dual-Mutation Gate:** Verified `luck >= 1.25` dual-mutation unlock (`0.000%` dual at `Luck = 1.0` Easy; `0.753%` obs vs `0.801%` exp at `Luck = 1.30` Easy, `p = 0.885`; `14.805%` obs vs `14.973%` exp on `Silver` Perfect `Luck = 2.65`, `p = 0.189`), `rareTilt` on `Weight <= 16` mutations, `PredatorChum` `1.75x` `IsResisting` species weight, and exact sequential pity (`N = 100,000`).
+
+### 2. Recalculated Bait Economy (Current `BaitConfig.luau`)
+- **Current Source Costs & Charge Rule:** `QuickChum` (`6,000 C / 15 = 400 C/haul`, `0.85x` interval), `TideLure` (`12,000 C / 12 = 1,000 C/haul`, `+0.14` luck, `1.6x` Coral/Bubble), `LanternOil` (`21,000 C / 10 = 2,100 C/haul`, `+0.10` luck, `2.2x` Lantern / `1.8x` Star / `1.5x` Gold), `PredatorChum` (`32,500 C / 10 = 3,250 C/haul`, `+0.12` luck, `1.75x` `IsResisting`). `NetCastingService` consumes `1` charge per completed haul with `>= 1` catch (including empty-soak pity catches; `0` charges on cancelled/rejected casts).
+- **Corrected Findings (Supersedes Stale `350–2,200 C` Scratch Estimate):**
+  - **Early Game (`Twine`–`Rope`) Is Properly Cost-Gated:** On `Twine@SunnyIsland`, all 4 baits are **net-negative** in `EasyOpen` (`QuickChum -125 C/min`, others `-4.6k` to `-15.2k C/min`); only `QuickChum` is modestly positive in `EasyShadow` (`+736 C/min`, `+38.1%` ROI) and `ChallengePerfect` (`+1,822 C/min`, `+63.4%` ROI). `TideLure`, `LanternOil`, and `PredatorChum` remain net-negative through `Rope@LanternHarbor` and reach break-even around `Reed@Driftshore` (`ChallengePerfect`) / `Bamboo@Bluewide` (`EasyShadow`).
+  - **`QuickChum` Is NOT Strictly Dominant:** While `QuickChum` leads net profit across `Easy` modes (`+23.6k` at `Reed` → `+1.11M C/min` at `Silver` `EasyShadow`), `NetCastingService`'s **`0.65s` interval floor** caps `QuickChum` on `Silver@SunkenReach` `ChallengePerfect` (`0.6875s → 0.65s`), where **`PredatorChum` (`+824,785 C/min`)** and **`LanternOil` (`+706,866 C/min`)** both beat `QuickChum` (`+650,361 C/min`). On an upgraded `Silver` net (`0.85x` interval), `QuickChum` yields **`-1,015 C/min` (`-100%` ROI)** in `ChallengePerfect`, while `PredatorChum` nets `+907,616 C/min`.
+  - **`TideLure` Lacks a Coin-Farming Niche:** Across every tested stage and mode, `TideLure` never ranks #1 in net profit (useful primarily for targeted `Coral`/`Bubble` collection).
+
+### 3. Main Ladder EPM (No Bait, Exact Server Formulas) & Open Design Options
+- **Stock 7-Net Ladder (Day/Clear, Analytical):** `Twine` `9,571` (`EasyShadow`) / `36,730` (`ChalPerf`) → `Rope` `20,144` / `64,776` → `Reed` `87,777` / `291,750` → `Bamboo` `280,322` / `886,874` → `Iron` `904,505` / `2.53M` → `Steel` `2.16M` / `6.26M` → `Silver` `6.28M` / `18.69M C/min` (`25.6m` total stock net unlock time `EasyShadow`, `8.2m` `ChallengePerfect`; ~`45m` fresh-profile progression playtest intentionally **deferred**).
+- **Design Choices / Options (No Balance Edits Applied):**
+  1. **Bait:** Keep current `BaitConfig` as-is (early game is already well-gated and endgame Challenge naturally shifts to `PredatorChum`/`LanternOil`), OR optionally nudge `TideLure` (`BonusLuck +0.14 → +0.22` or slight interval perk) if a mid-game coin-farming niche is desired.
+  2. **`SunkenReach` `66.7%` Baseline `SuperRare` Share (`73.9%` at `Silver` Luck `2.20`):** Intentional endgame design choice (rewards `11M C` `Silver` unlock and makes chasing `Huge`/`Colossal` + dual-mutation `SuperRare` catches feasible); leave unchanged unless a slower endgame chase is chosen.

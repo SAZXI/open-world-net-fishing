@@ -89,3 +89,10 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
 - `/hotspot clear` — Retire all active hotspots cleanly.
 - `/trophy spawn [zoneId]` — Spawn a Roaming Trophy Shadow immediately.
 - `/trophy clear` — Despawn any active Trophy shadow.
+
+---
+
+## 6. Reproducible Offline RNG Model & Runtime Verification Scope
+- **In-Repo Simulator:** `tools/phase2_rng_economy_sim.py` (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`) parses `FishConfig`, `BaitConfig`, `NetConfig`, `BoatConfig`, `CastingConstants`, `WorldEnvironmentConfig`, and `WorldEventConfig` directly from `src/ReplicatedStorage/Shared/` and enforces `18/18` startup formula parity checks against `FishSpawnerService.luau` and `NetCastingService.luau`.
+- **Verified Offline (`N = 200,000`, deterministic across identical seeds):** Zone rarity pools (Open-Water `0.75x` & Shadow `1.35x`), 5 size tiers + Trophy `Big+` floor, 10 mutations + `luck >= 1.25` dual-mutation gate + `rareTilt`, `PredatorChum` `1.75x` `IsResisting` species weight, contextual zone/time/event multipliers, and sequential rarity/mutation pity (`N = 100,000`).
+- **Runtime Checks Still Required:** Offline Python MT19937 modeling validates config weights and mathematical parity, not live Roblox server `Random.new()` execution, real-time shadow stock contention across multiple players, or long-session pity/telemetry behavior in Studio/live servers.
