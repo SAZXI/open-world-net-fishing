@@ -40,6 +40,10 @@ local savedCoreGui: { [Enum.CoreGuiType]: boolean } = {}
 local savedFov: number = DEFAULT_FOV
 local childAddedConn: RBXScriptConnection? = nil
 
+local function isTouchOnlyDevice(): boolean
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
 local function createCorner(parent: Instance, radius: UDim)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = radius
@@ -167,7 +171,7 @@ local function enterPhotoMode()
 		controlBar.Visible = true
 	end
 	if hideBarBtn then
-		hideBarBtn.Text = "Hide Bar [H]"
+		hideBarBtn.Text = if isTouchOnlyDevice() then "Hide Bar" else "Hide Bar [H]"
 	end
 end
 
@@ -201,7 +205,7 @@ local function buildUi()
 	photoPill.Font = Enum.Font.GothamBold
 	photoPill.TextSize = 12
 	photoPill.TextColor3 = Color3.fromRGB(224, 238, 255)
-	photoPill.Text = "Photo [P]"
+	photoPill.Text = if isTouchOnlyDevice() then "Photo" else "Photo [P]"
 	photoPill.AutoButtonColor = true
 	photoPill.Parent = photoGui
 	createCorner(photoPill, UDim.new(0, 12))
@@ -260,10 +264,10 @@ local function buildUi()
 		setCameraFov((if cam then cam.FieldOfView else DEFAULT_FOV) + FOV_STEP)
 	end)
 
-	hideBarBtn = makeBarBtn("HideBarBtn", "Hide Bar [H]", 96, Color3.fromRGB(46, 62, 84))
+	hideBarBtn = makeBarBtn("HideBarBtn", if isTouchOnlyDevice() then "Hide Bar" else "Hide Bar [H]", 96, Color3.fromRGB(46, 62, 84))
 	hideBarBtn.MouseButton1Click:Connect(toggleBarHidden)
 
-	local exitBtn = makeBarBtn("ExitPhotoBtn", "Exit [P]", 76, Color3.fromRGB(168, 68, 72))
+	local exitBtn = makeBarBtn("ExitPhotoBtn", if isTouchOnlyDevice() then "Exit" else "Exit [P]", 76, Color3.fromRGB(168, 68, 72))
 	exitBtn.MouseButton1Click:Connect(exitPhotoMode)
 end
 
@@ -293,6 +297,8 @@ function PhotoModeController.Init()
 			toggleBarHidden()
 		elseif isActive and input.KeyCode == Enum.KeyCode.Escape then
 			exitPhotoMode()
+		elseif isActive and isBarHidden and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			toggleBarHidden()
 		end
 	end)
 end

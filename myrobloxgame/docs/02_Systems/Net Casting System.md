@@ -108,3 +108,12 @@ See [[Net Progression and Shop]] for the single-source-of-truth stats across all
 | **Double-tap / spam clicking** | Server enforces `state == "Idle"` plus a `0.3s` per-player debounce; extra requests are ignored or rejected with `BUSY`. |
 | **Inventory full (bag capacity reached)** | Reject new casts and AFK Auto-Cast toggles immediately with `INVENTORY_FULL`, and pause an active AFK loop cleanly right after a bag-filling haul without spamming failed recasts. |
 | **High latency / client desync** | Server owns all timers and RNG; clients interpolate animations from server-sent `duration` and `targetPos` values. |
+
+---
+
+## Phase 2 Play Solo & Mobile UI Verification (2026-12-12)
+
+- **Fishing Modes & Validation (PASS in Play Solo):** Verified `Easy` manual cast, `Auto-Cast` (2 consecutive cycles + clean disable), `Challenge` (`Perfect` `+2` bonus rolls, `Good` `+1`, `Miss`, and `Timeout` with zero penalty), `PlayerCancel`, `NO_WATER_IN_RANGE`, `TETHER_BROKEN`, `BOAT_MOVING_TOO_FAST` (`> 6 studs/s`), `INVENTORY_FULL`, `SetForcePity`, `NaN`/malformed payload safety, and authoritative reach clamping.
+- **All 15 Nets & All 6 Zones (PASS in Play Solo):** Purchased, equipped, and validated all 7 main + 8 special side nets across all 6 `NetShopAnchor`s (`SellingNpcPad`, `HarborGearStallPad`, and 4 outer supply rafts), rejected unknown/unowned/wrong-zone/too-far remotes, verified `NetUpgrades`, `Bait`, `Enchants`, and caught zone-compliant fish across all 6 zones (`56` active shadows replicated).
+- **Mobile UI Fixes Applied & Retested:** Added `ResponsiveHud.client.luau` (`UIScale` on viewports `< 1020x600`, floor `0.55`), added a touch-accessible `CancelButton` during `Casting`/`Soaking` in `NetHudController.luau`, and hid keyboard-only hints (`[Q]`, `[P]`, `[H]`, `(WASD)`) on touch-only devices. Retest confirmed `12/12` `ScreenGui`s scaled with `0` overlaps, `0` clipping, and `0` oversized modals on `844x390` (`iPhone 14`) and `667x375` (`iPhone SE`).
+- **Open Blockers:** True 2-client Studio Local Server stress test and physical/emulated phone touch-gesture playtest remain blocked in MCP automation and require manual Studio verification.

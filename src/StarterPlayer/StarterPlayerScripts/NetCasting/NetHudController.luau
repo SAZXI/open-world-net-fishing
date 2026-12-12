@@ -9,6 +9,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
@@ -50,6 +51,7 @@ local challengeButton: TextButton
 local challengeStroke: UIStroke
 local challengeStatusDot: Frame
 local challengeBtnLabel: TextLabel
+local cancelButton: TextButton
 local challengeBarFrame: Frame
 local challengeBarStroke: UIStroke
 local challengeResistingLabel: TextLabel
@@ -152,7 +154,9 @@ local function refreshChallengeButton()
 		challengeStatusDot.BackgroundColor3 = Color3.fromRGB(255, 246, 200)
 		challengeStroke.Color = Color3.fromRGB(255, 232, 168)
 		challengeStroke.Transparency = 0.2
-		challengeBtnLabel.Text = "Tap! [Q]"
+		challengeBtnLabel.Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+			then "Tap!"
+			else "Tap! [Q]"
 		challengeBtnLabel.TextColor3 = Color3.fromRGB(25, 20, 10)
 	else
 		challengeButton.BackgroundColor3 = Color3.fromRGB(24, 31, 44)
@@ -574,6 +578,36 @@ local function buildGui(callbacks: HudCallbacks)
 		end
 	end)
 
+	-- Touch-accessible Cancel Pill Button (visible only while Casting or Soaking)
+	cancelButton = Instance.new("TextButton")
+	cancelButton.Name = "CancelButton"
+	cancelButton.LayoutOrder = 4
+	cancelButton.Size = UDim2.fromOffset(78, 38)
+	cancelButton.BackgroundColor3 = Color3.fromRGB(142, 46, 54)
+	cancelButton.BackgroundTransparency = 0.12
+	cancelButton.Font = Enum.Font.GothamBold
+	cancelButton.TextSize = 13
+	cancelButton.TextColor3 = Color3.fromRGB(255, 240, 242)
+	cancelButton.Text = "Cancel"
+	cancelButton.AutoButtonColor = true
+	cancelButton.Visible = false
+	cancelButton.Parent = cluster
+
+	local cancelCorner = Instance.new("UICorner")
+	cancelCorner.CornerRadius = UDim.new(1, 0)
+	cancelCorner.Parent = cancelButton
+
+	local cancelStroke = Instance.new("UIStroke")
+	cancelStroke.Color = Color3.fromRGB(255, 165, 170)
+	cancelStroke.Transparency = 0.5
+	cancelStroke.Thickness = 1
+	cancelStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	cancelStroke.Parent = cancelButton
+
+	cancelButton.MouseButton1Click:Connect(function()
+		callbacks.onCancelCast()
+	end)
+
 	refreshNetBadge()
 	refreshAutoButton()
 	refreshChallengeButton()
@@ -631,6 +665,9 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 
 	local showProgress = state == CastingConstants.STATES.Soaking or state == CastingConstants.STATES.Hauling
 	progressTrack.Visible = showProgress
+	if cancelButton then
+		cancelButton.Visible = state == CastingConstants.STATES.Casting or state == CastingConstants.STATES.Soaking
+	end
 
 	if state == CastingConstants.STATES.Soaking then
 		progressFill.BackgroundColor3 = Color3.fromRGB(80, 235, 190)

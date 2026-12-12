@@ -87,4 +87,24 @@ Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab 
 ## 7. Photo Mode (`PhotoModeController`)
 - **Toggle:** Bottom-right **`Photo [P]`** pill (`PhotoModeHUD`, `DisplayOrder = 40`, placed cleanly left of `ShopPill`) or keyboard **`P`**.
 - **Safe Hide & Restore:** Snapshots every other `PlayerGui` `ScreenGui.Enabled` state (plus `ChildAdded` while active), standard `CoreGui` visibility (`PlayerList`, `Backpack`, `Chat`, `EmotesMenu`), and `Camera.FieldOfView`, sets `PhotoModeActive = true` on `LocalPlayer` (suppressing `NetInputController` casts and hiding `NetAimPreview`), and restores everything cleanly on **`P`**, **`Esc`**, **`Exit`**, or `CharacterRemoving`.
-- **Framing Strip:** Bottom bar provides `FOV -` / `Reset` / `FOV +` (`50°–85°`), **`Hide Bar [H]`** for 100% UI-free captures, and **`Exit [P]`**.
+- **Framing Strip:** Bottom bar provides `FOV -` / `Reset` / `FOV +` (`50°–85°`), **`Hide Bar [H]`** (or **`Hide Bar`** on touch-only devices, tap anywhere to restore) for 100% UI-free captures, and **`Exit [P]`** (or **`Exit`** on touch-only devices).
+
+---
+
+## Phase 2 RNG & Progression Economy Verification (2026-12-12)
+
+Verified via seeded Python mirror of `FishSpawnerService` (`N = 200,000`, `seed = 42`) cross-checked against Play Solo catches in Memory-Only Studio Mode:
+
+- **RNG Distribution Audit (PASS):** All 6 zones (`max|z| <= 1.39`), all 5 size tiers at `Luck = 1.0` & `2.0` (`max|z| <= 2.01`), and all 10 mutations + dual-mutation rate (`14.122%` obs vs `14.000%` exp; dual `0.548%` obs vs `0.560%` exp; `max|z| = 2.34`) match configured analytical weights with zero bias. Server pity (`GetZoneTargetRarityRank`) raises effective mutation rate gently from `14.0%` to `16.3%` without distorting zone rarity pools.
+- **Main Net & Boat Progression EPM (Stock, Day/Clear):**
+  - `Twine` (`SunnyIsland`): `5,629` EasyOpen / `9,815` EasyShadow / `29,570` ChallengePerfect C/min -> `Rope` (`24k`) in `2.4m` / `0.8m`.
+  - `Rope` (`LanternHarbor`): `20,774` EasyShadow / `52,097` Perf C/min -> `Reed` (`110k`) in `5.3m` / `2.1m`.
+  - `Reed` (`Driftshore`): `87,444` EasyShadow / `227,506` Perf C/min -> `Bamboo` (`375k`) in `4.3m` / `1.6m`.
+  - `Bamboo` (`Bluewide`): `270,875` EasyShadow / `655,750` Perf C/min -> `Iron` (`1.2M`) in `4.4m` / `1.8m`.
+  - `Iron` (`DeepReef`): `874,753` EasyShadow / `1.90M` Perf C/min -> `Steel` (`3.6M`) in `4.1m` / `1.9m`.
+  - `Steel` (`DeepReef`): `2.12M` EasyShadow / `4.74M` Perf C/min -> `Silver` (`11M`) in `5.2m` / `2.3m`.
+  - `Silver` (`SunkenReach`): `5.77M` EasyShadow / `12.81M` Perf C/min (up to `14.62M` maxed / `24.52M` during `GlowtideSurge`).
+- **Evidence-Backed Balance Observations (Deferred — Not Yet Rebalanced):**
+  1. **Flat Bait Pricing vs. `+5x` Economy:** `QuickChum` (`350 C / 15 = 23.3 C/cast`) costs `58–113 C/min` while adding `+2,626 C/min` (`Twine`) to `+1.02M C/min` (`Silver`, `>17,500x` ROI), strictly dominating `TideLure` at every tier.
+  2. **`SunkenReach` Pool Weighting:** At `Luck = 1.0`, `SunkenReach` spawns `66.7%` `SuperRare` vs `33.3%` `DoubleRare` (`73.2%` `SuperRare` at `Luck = 2.0`), making `SuperRare` catches the majority roll once `Silver` is owned.
+  3. **Core Ladder Pacing:** Total stock net + boat ladder takes ~`45 min` EasyShadow (~`18.5 min` ChallengePerfect) before Fish Book / Daily Task / Showcase boosts; consider widening mid/late prices if a multi-session grind is desired.

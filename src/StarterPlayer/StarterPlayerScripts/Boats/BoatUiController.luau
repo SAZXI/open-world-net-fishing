@@ -378,7 +378,9 @@ local function refreshCoursePanel(driveState: BoatDriveController.DriveState)
 		cancelCourseBtn.Visible = true
 		courseFrame.Size = UDim2.fromOffset(196, 254)
 	else
-		courseStatusLabel.Text = "Manual Helm (WASD)"
+		courseStatusLabel.Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		then "Manual Helm"
+		else "Manual Helm (WASD)"
 		courseStatusLabel.TextColor3 = Color3.fromRGB(165, 192, 218)
 		cancelCourseBtn.Visible = false
 		courseFrame.Size = UDim2.fromOffset(196, 224)
@@ -799,7 +801,9 @@ local function buildGui()
 	courseStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
 	courseStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	courseStatusLabel.TextColor3 = Color3.fromRGB(165, 192, 218)
-	courseStatusLabel.Text = "Manual Helm (WASD)"
+	courseStatusLabel.Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+		then "Manual Helm"
+		else "Manual Helm (WASD)"
 	courseStatusLabel.Parent = courseFrame
 
 	local wpContainer = Instance.new("Frame")
