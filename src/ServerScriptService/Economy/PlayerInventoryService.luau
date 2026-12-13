@@ -2070,7 +2070,7 @@ function PlayerInventoryService.FlushPlayer(player: Player, waitIfBusy: boolean)
 	if not profile then
 		return true
 	end
-	if not profile.loaded or profile.loadFailed or not profile.dirty then
+	if not profile.loaded or profile.loadFailed then
 		return true
 	end
 
@@ -2079,12 +2079,17 @@ function PlayerInventoryService.FlushPlayer(player: Player, waitIfBusy: boolean)
 			return false
 		end
 		local started = os.clock()
-		while profile.isSaving and os.clock() - started < 4 do
+		local maxWait = if RunService:IsStudio() then 10 else 12
+		while profile.isSaving and os.clock() - started < maxWait do
 			task.wait(0.05)
 		end
-		if profile.isSaving or not profile.dirty then
-			return not profile.dirty
+		if profile.isSaving then
+			return false
 		end
+	end
+
+	if not profile.dirty then
+		return true
 	end
 
 	profile.isSaving = true
@@ -2099,8 +2104,17 @@ function PlayerInventoryService.FlushPlayer(player: Player, waitIfBusy: boolean)
 end
 
 local function cleanupPlayer(player: Player)
-	PlayerInventoryService.FlushPlayer(player, true)
-	DataStorePersistenceService.ReleasePlayerSession(player.UserId)
+	local started = os.clock()
+	local flushed = PlayerInventoryService.FlushPlayer(player, true)
+	local released = DataStorePersistenceService.ReleasePlayerSession(player.UserId)
+	if RunService:IsStudio() and not DataStorePersistenceService.IsMemoryOnly() then
+		print(string.format(
+			"[PlayerInventory][Studio] PlayerRemoving finished (flushed=%s, released=%s, %.2fs)",
+			tostring(flushed),
+			tostring(released),
+			os.clock() - started
+		))
+	end
 	profiles[player] = nil
 	notifyRecordsChanged(player)
 end
@@ -3785,6 +3799,9 @@ local function setupStudioDebugHook()
 		end
 
 		if action == "AddTestFish" then
+			if not profile.loaded or profile.loadFailed then
+				return nil
+			end
 			local spec = FishConfig.Get(arg.fishId)
 			if not spec then
 				return nil
@@ -3821,6 +3838,9 @@ local function setupStudioDebugHook()
 			emitEconomyState(profile, true, false, false, false, true, false, false, false)
 			return cloneFish(fishEntry)
 		elseif action == "AddTestCoins" then
+			if not profile.loaded or profile.loadFailed then
+				return nil
+			end
 			local amount = if isFinitePositive(arg.amount) then math.floor(arg.amount) else 0
 			if amount <= 0 then
 				return nil
@@ -3830,6 +3850,9 @@ local function setupStudioDebugHook()
 			emitEconomyState(profile, false, false, false, false, false, false, false, false, false)
 			return profile.coins
 		elseif action == "GrantTestXp" then
+			if not profile.loaded or profile.loadFailed then
+				return nil
+			end
 			local amount = if isFinitePositive(arg.amount) then math.floor(arg.amount) else 0
 			if amount <= 0 then
 				return nil
@@ -3841,7 +3864,13 @@ local function setupStudioDebugHook()
 			}
 		elseif action == "GetProfileSummary" then
 			return {
+				loaded = profile.loaded,
+				loadFailed = profile.loadFailed,
+				dirty = profile.dirty,
+				isSaving = profile.isSaving,
+				memoryOnlyMode = DataStorePersistenceService.IsMemoryOnly(),
 				coins = profile.coins,
+				fishCount = #profile.fish,
 				bagCapacity = getProfileBagCapacity(profile),
 				ownedNets = serializeOwnedNets(profile.ownedNets),
 				equippedNetId = profile.equippedNetId,
@@ -3857,6 +3886,9 @@ local function setupStudioDebugHook()
 				showcaseUpgradeLevel = profile.showcaseUpgradeLevel,
 			}
 		elseif action == "FillBagTo" then
+			if not profile.loaded or profile.loadFailed then
+				return nil
+			end
 			local bagCap = getProfileBagCapacity(profile)
 			local targetCount = if isFiniteNonNegative(arg.targetCount)
 				then math.clamp(math.floor(arg.targetCount), 0, bagCap)
@@ -3883,6 +3915,9 @@ local function setupStudioDebugHook()
 			emitEconomyState(profile, true, false)
 			return #profile.fish
 		elseif action == "ClearBag" then
+			if not profile.loaded or profile.loadFailed then
+				return nil
+			end
 			table.clear(profile.fish)
 			profile.dirty = true
 			emitEconomyState(profile, true, false)

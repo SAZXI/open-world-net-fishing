@@ -133,4 +133,79 @@ return function(t)
 		expect.equal(store.values.Player_1.schemaVersion, 1)
 		expect.equal(store.values.Player_1.__sessionLock, nil)
 	end)
+
+	-- BindToClose-first flushes and releases in strict order when PlayerRemoving has not run.
+	t.test("shutdown flush initiates save before releasing lease", function()
+		local persistence = require(economy.DataStorePersistenceService)
+		local events: { string } = {}
+		local fakePlayer = { UserId = -99001 } :: any
+		local summary = persistence.RunShutdownFlush({
+			getActivePlayers = function()
+				return { fakePlayer }
+			end,
+			flushPlayer = function(plr: any, waitIfBusy: boolean)
+				expect.equal(plr.UserId, -99001)
+				expect.truthy(waitIfBusy)
+				table.insert(events, "flush_start")
+				task.wait(0.05)
+				table.insert(events, "flush_end")
+				return true
+			end,
+			onSessionLost = function() end,
+		}, 2, function(userId: number)
+			expect.equal(userId, -99001)
+			table.insert(events, "release")
+			return true
+		end)
+		expect.equal(summary.active, 1)
+		expect.equal(summary.flushed, 1)
+		expect.equal(summary.released, 1)
+		expect.equal(summary.remaining, 0)
+		expect.equal(events[1], "flush_start")
+		expect.equal(events[2], "flush_end")
+		expect.equal(events[3], "release")
+	end)
+
+	-- Concurrent shutdown flush waits for an in-flight save before releasing the lease.
+	t.test("concurrent shutdown waits for in-flight save before releasing lease", function()
+		local persistence = require(economy.DataStorePersistenceService)
+		local fakePlayer = { UserId = -99002 } :: any
+		local isSaving = true
+		local dirty = false
+		local saveFinishedAt = 0
+		local releaseCalledAt = 0
+
+		task.spawn(function()
+			task.wait(0.15)
+			isSaving = false
+			saveFinishedAt = os.clock()
+		end)
+
+		local summary = persistence.RunShutdownFlush({
+			getActivePlayers = function()
+				return { fakePlayer }
+			end,
+			flushPlayer = function(_plr: any, waitIfBusy: boolean)
+				if isSaving and waitIfBusy then
+					while isSaving do
+						task.wait(0.02)
+					end
+				end
+				if not dirty then
+					return true
+				end
+				return true
+			end,
+			onSessionLost = function() end,
+		}, 2, function(_userId: number)
+			releaseCalledAt = os.clock()
+			return true
+		end)
+		expect.equal(summary.active, 1)
+		expect.equal(summary.flushed, 1)
+		expect.equal(summary.released, 1)
+		expect.equal(summary.remaining, 0)
+		expect.truthy(saveFinishedAt > 0)
+		expect.truthy(releaseCalledAt >= saveFinishedAt)
+	end)
 end

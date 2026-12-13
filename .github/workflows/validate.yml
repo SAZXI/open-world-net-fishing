@@ -1,0 +1,69 @@
+name: Validate Roblox project
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned Argon CLI
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/argon-rbx/argon/releases/download/2.0.29/argon-2.0.29-linux-x86_64.zip \
+            --output "$RUNNER_TEMP/argon.zip"
+          echo "a0c19a38953934cd3229bdc189be0537b46026c8096ac2a9c93a9bdfcfcafe13  $RUNNER_TEMP/argon.zip" | sha256sum --check
+          mkdir "$RUNNER_TEMP/argon"
+          unzip -q "$RUNNER_TEMP/argon.zip" -d "$RUNNER_TEMP/argon"
+          chmod +x "$RUNNER_TEMP/argon/argon"
+          echo "$RUNNER_TEMP/argon" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/argon/argon" --version
+
+      - name: Install pinned Luau compiler
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip \
+            --output "$RUNNER_TEMP/luau.zip"
+          echo "4590dfc8af7dfcec163ab8a0947a5f90dbdca7bb5e12e2cb169dbe8f6e878cab  $RUNNER_TEMP/luau.zip" | sha256sum --check
+          mkdir "$RUNNER_TEMP/luau"
+          unzip -q "$RUNNER_TEMP/luau.zip" -d "$RUNNER_TEMP/luau"
+          chmod +x "$RUNNER_TEMP/luau/luau-compile"
+          echo "$RUNNER_TEMP/luau" >> "$GITHUB_PATH"
+
+      - name: Compile all Luau source files
+        shell: bash
+        run: |
+          checked=0
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            "$RUNNER_TEMP/luau/luau-compile" "$file" >/dev/null
+            checked=$((checked + 1))
+          done < <(find src -type f -name '*.luau' -print0 | LC_ALL=C sort -z)
+          if [ "$checked" -eq 0 ]; then
+            echo "Error: no .luau files found under src/" >&2
+            exit 1
+          fi
+          echo "Compiled $checked Luau source files."
+
+      - name: Build place with Argon
+        shell: bash
+        run: |
+          argon build robloxgame.project.json --output "$RUNNER_TEMP/OpenWorldNetFishing.rbxl"
+          test -s "$RUNNER_TEMP/OpenWorldNetFishing.rbxl"
+
+      - name: Run seeded RNG and economy verification
+        run: python tools/phase2_rng_economy_sim.py --seed 42 --samples 200000

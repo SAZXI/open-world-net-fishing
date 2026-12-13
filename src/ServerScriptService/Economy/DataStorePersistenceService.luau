@@ -25,7 +25,7 @@ local KEY_PREFIX = "Player_"
 local RETRY_DELAYS = { 0.5, 1.5, 3.0 }
 local AUTOSAVE_INTERVAL_SECONDS = 60
 local BIND_TO_CLOSE_TIMEOUT_LIVE = 25
-local BIND_TO_CLOSE_TIMEOUT_STUDIO = 3
+local BIND_TO_CLOSE_TIMEOUT_STUDIO = 10
 local SESSION_LOCK_SECONDS = 180
 
 local DataStorePersistenceService = {}
@@ -38,6 +38,7 @@ local warnedMemoryOnly = false
 local autosaveThread: thread? = nil
 local bindToCloseBound = false
 local sessionTokens: { [number]: string } = {}
+local releasingUsers: { [number]: boolean } = {}
 local sessionIdentity = game.JobId ~= "" and game.JobId or ("studio-" .. HttpService:GenerateGUID(false))
 
 local function enableMemoryOnlyMode()
@@ -171,13 +172,22 @@ end
 
 function DataStorePersistenceService.ReleasePlayerSession(userId: number): boolean
 	if memoryOnlyMode then return true end
+	if releasingUsers[userId] then
+		local started = os.clock()
+		while releasingUsers[userId] and os.clock() - started < 10 do
+			task.wait(0.05)
+		end
+		return sessionTokens[userId] == nil
+	end
 	local token = sessionTokens[userId]
 	if not token then return true end
 	if storeUnavailable or not store then return false end
+	releasingUsers[userId] = true
 	local ok, released = pcall(function()
 		return ProfileSessionStore.Release(store :: GlobalDataStore, makeKey(userId), sessionIdentity, token)
 	end)
 	if ok and released == true then sessionTokens[userId] = nil end
+	releasingUsers[userId] = false
 	return ok and released == true
 end
 
@@ -196,6 +206,68 @@ function DataStorePersistenceService.RenewPlayerSession(userId: number): boolean
 		)
 	end)
 	return ok and renewed == true
+end
+
+function DataStorePersistenceService.RunShutdownFlush(
+	callbacks: PersistenceCallbacks,
+	timeoutOverride: number?,
+	releaseFn: ((number) -> boolean)?
+): { active: number, flushed: number, released: number, remaining: number }
+	if memoryOnlyMode and releaseFn == nil then
+		return { active = 0, flushed = 0, released = 0, remaining = 0 }
+	end
+
+	local active = callbacks.getActivePlayers()
+	if #active == 0 then
+		if RunService:IsStudio() then
+			print("[DataStorePersistence][Studio] BindToClose active=0 (already cleaned up)")
+		end
+		return { active = 0, flushed = 0, released = 0, remaining = 0 }
+	end
+
+	local doRelease = releaseFn or DataStorePersistenceService.ReleasePlayerSession
+	local remaining = 0
+	local flushedCount = 0
+	local releasedCount = 0
+	for _, player in ipairs(active) do
+		remaining += 1
+		task.spawn(function()
+			local fOk, flushed = pcall(callbacks.flushPlayer, player, true)
+			if fOk and flushed then
+				flushedCount += 1
+			end
+			local rOk, released = pcall(doRelease, player.UserId)
+			if rOk and released then
+				releasedCount += 1
+			end
+			remaining -= 1
+		end)
+	end
+
+	local timeout = if typeof(timeoutOverride) == "number"
+		then timeoutOverride
+		elseif RunService:IsStudio() then BIND_TO_CLOSE_TIMEOUT_STUDIO
+		else BIND_TO_CLOSE_TIMEOUT_LIVE
+	local started = os.clock()
+	while remaining > 0 and os.clock() - started < timeout do
+		task.wait(0.1)
+	end
+	if RunService:IsStudio() then
+		print(string.format(
+			"[DataStorePersistence][Studio] BindToClose finished (active=%d, flushed=%d, released=%d, remaining=%d, %.2fs)",
+			#active,
+			flushedCount,
+			releasedCount,
+			remaining,
+			os.clock() - started
+		))
+	end
+	return {
+		active = #active,
+		flushed = flushedCount,
+		released = releasedCount,
+		remaining = remaining,
+	}
 end
 
 function DataStorePersistenceService.Init(callbacks: PersistenceCallbacks)
@@ -244,32 +316,7 @@ function DataStorePersistenceService.Init(callbacks: PersistenceCallbacks)
 	if not bindToCloseBound then
 		bindToCloseBound = true
 		game:BindToClose(function()
-			if memoryOnlyMode then
-				return
-			end
-
-			local active = callbacks.getActivePlayers()
-			if #active == 0 then
-				return
-			end
-
-			local remaining = 0
-			for _, player in ipairs(active) do
-				remaining += 1
-				task.spawn(function()
-					pcall(callbacks.flushPlayer, player, true)
-					pcall(DataStorePersistenceService.ReleasePlayerSession, player.UserId)
-					remaining -= 1
-				end)
-			end
-
-			local timeout = if RunService:IsStudio()
-				then BIND_TO_CLOSE_TIMEOUT_STUDIO
-				else BIND_TO_CLOSE_TIMEOUT_LIVE
-			local started = os.clock()
-			while remaining > 0 and os.clock() - started < timeout do
-				task.wait(0.1)
-			end
+			DataStorePersistenceService.RunShutdownFlush(callbacks)
 		end)
 	end
 end

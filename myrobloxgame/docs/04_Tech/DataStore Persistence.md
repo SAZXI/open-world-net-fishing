@@ -2,7 +2,7 @@
 title: DataStore Persistence
 status: active
 area: tech
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # DataStore Persistence
@@ -105,11 +105,25 @@ When `RunService:IsStudio()` is true and Roblox rejects DataStore access (e.g., 
 
 ---
 
-## 5. Phase 1 Verification Status (2026-12-11)
-- **Passed (Studio Server VM & Controlled Isolated Store):**
-  - Isolated unit tests (`ServerStorage.UnitTest.RunUnitTest`): **`11/11` passed (`0` failed)** after the session-release reporting fix.
-  - Real Server VM `EconomyDebug:Invoke("TestPersistenceRoundTrip")` on an isolated proxy: verified `schemaVersion = 1` snapshot/hydration, unknown net/boat stripping, legacy migration flag, and offline showcase accrual (`600 / 2400`).
-  - Controlled isolated store integration (`ProfileSessionStore` on test key `Player_-900001`): verified initial load/save, active foreign lease conflict (`Acquire = nil`, `Write = false`, `Release = false`), expired lease recovery (`Acquire` recovers saved data & strips `__sessionLock`, stale owner `Write`/`Renew`/`Release` all return `false`), clean shutdown save + release (`__sessionLock = nil`), and immediate reconnect loading the flushed state.
-  - Project build check: `argon build robloxgame.project.json` (`Argon 2.0.29`) succeeded cleanly (`exit 0`); `rojo` CLI is not installed on this workstation.
-- **Blocked / Remaining Before Production Sign-Off:**
-  - Live Roblox cloud `DataStoreService` verification (real cloud `UpdateAsync` latency/retry, live two-server lease conflict/kick, real `BindToClose` cloud flush) is **blocked** while the local place is unpublished (`GameId = 0`: `"You must publish this place to the web to access DataStore."`) and Studio runs in Memory-Only Studio Mode.
+## 5. Phase 1 Verification Status (2026-12-13)
+- **Passed (Studio Isolated Tests & Staging Cloud DataStore — Private Staging Universe `10786649887` / Place `91883509902622`):**
+  - **Isolated unit tests (`ServerStorage.UnitTest.RunUnitTest`):** **`13/13` passed (`0` failed)** in fresh Server VM, including shutdown flush-before-release ordering (`shutdown flush initiates save before releasing lease`) and concurrent in-flight save wait (`concurrent shutdown waits for in-flight save before releasing lease`).
+  - **Real Server VM serialization/migration (`EconomyDebug:Invoke("TestPersistenceRoundTrip")`):** Verified `schemaVersion = 1` snapshot/hydration, unknown net/boat stripping, legacy migration flag, and offline showcase accrual (`600 / 2400`).
+  - **Direct Cloud `ProfileSessionStore` lease tests (`P1L_ec4f16ca-d254-49ac-8631-0e48a8a2e1ee`, `Player_-900001`, and `P1C2_2c44578a`):** Passed acquire, active foreign lease rejection, expired lease recovery, stale-owner `Write`/`Renew`/`Release` rejection (`false`), owner write, and clean release (all keys left `UNLOCKED`).
+  - **Root cause diagnosed & fixed on staging (`Player_3423150293`):**
+    1. **Production `FlushPlayer` / `BindToClose` shutdown race (`PlayerInventoryService.luau` + `DataStorePersistenceService.luau`):** `FlushPlayer` checked `not profile.dirty` before `if profile.isSaving` while clearing `profile.dirty = false` prior to yielding in `SavePlayerData`. Fixed by waiting on `profile.isSaving` before checking `not profile.dirty`, deduplicating concurrent `ReleasePlayerSession` calls via `releasingUsers`, extracting `DataStorePersistenceService.RunShutdownFlush` for `BindToClose`, and raising `BIND_TO_CLOSE_TIMEOUT_STUDIO` from `3s` to `10s`.
+    2. **Studio test hook race (`PlayerInventoryService.luau` `EconomyDebug`):** Added `profile.loaded and not profile.loadFailed` guards to mutating debug actions and Studio-only readiness diagnostics (`loaded`, `loadFailed`, `dirty`, `isSaving`, `fishCount`, `memoryOnlyMode`) to `GetProfileSummary`.
+  - **Post-fix staging cloud player-profile round-trip & `PlayerRemoving`/reconnect (`Player_3423150293`):** Passed across consecutive sessions (ending at `coins = 2185, fishBagLen = 2, UNLOCKED`), with `PlayerRemoving` + concurrent `BindToClose` finishing cleanly (`1.24s–1.92s`, `remaining = 0`).
+  - **Check 1 — Isolated `BindToClose`-first shutdown (`Player_-902413` + unit tests):**
+    - Real Roblox `game:BindToClose` callback executed `DataStorePersistenceService.RunShutdownFlush` on dedicated staging key `Player_-902413` (no `PlayerRemoving` event possible for `-902413`; pre-stop cloud state was `coins = nil, LOCKED`). On Stop Play Solo, `BindToClose` itself initiated `SavePlayerData` (`wrote = true`) and `ReleasePlayerSession` (`released = true`, `1.76s`, `remaining = 0`), leaving `Player_-902413` at `schema = 1, coins = 902, savedAt = 1797145267, testTag = BindToClose_First, UNLOCKED`.
+    - Confirmed by `2` new isolated shutdown coordination unit tests (`13/13` passed).
+  - **Check 2 — Active lease conflict & active-session lease loss (`Player_3423150293` + `P1C2_2c44578a`):**
+    - **Join conflict:** With foreign lock `staging-foreign-server-A` active on `Player_3423150293`, Play Solo retried 3 times (`Load failed ... Profile is locked by another active server session`), set `loadFailed = true`, kicked with `"Your fishing data could not be loaded. Please reconnect in a moment; your saved progress is safe."`, and left both the foreign lock and `coins = 2185` untouched.
+    - **Active-session lease loss:** After injecting a staging-only foreign takeover lock while Play Solo was connected, the live 60s renewal loop detected `RenewPlayerSession == false`, logged `Persistence session lock lost for 3423150293; ending session`, kicked with `"Your data session moved to another server. Please reconnect so your progress stays safe."`, and refused to release the foreign lock (`released = false`).
+    - **Expired-lease recovery & stale-token write rejection:** After the foreign TTL expired, Play Solo recovered `Player_3423150293` cleanly (`loaded = true, coins = 2185, fishCount = 2`); `P1C2_2c44578a` verified `staleWriteA = false, staleRenewA = false, staleReleaseA = false, finalCoins = 42, UNLOCKED`.
+  - **Check 3 — Real 60-second autosave & lease renewal (`Player_3423150293`):**
+    - Baseline `coins = 2125`, `savedAt = 1797144520`, `lockExpiresAt = 1797144940`; mutated `+60` coins -> `2185` (`dirty = true`).
+    - After running `68s` uninterrupted (`now = 1797144774 -> 1797144862`), autosave/renewal updated cloud without stopping Play Solo (`coins = 2185`, `savedAt = 1797144821` [`+301s`], `lockExpiresAt = 1797145001` [`+61s`], memory `dirty = false`, `playerStillConnected = true`, zero warnings). Clean stop released lock (`UNLOCKED`) and immediate reconnect hydrated `coins = 2185, fishCount = 2, dirty = false`.
+  - **Project build check:** `argon build robloxgame.project.json` (`Argon 2.0.29`) succeeded cleanly (`exit 0`).
+- **Remaining Limitations Before Final Production Sign-Off:**
+  - Studio Play Solo cannot spawn two concurrent server processes for the same `UserId` or force an abrupt live server crash where `BindToClose` fires *before* `PlayerRemoving` for a real `Players` instance; those two edge cases were verified via staging cloud foreign-lock injection (Check 2) and a dedicated `BindToClose`-only staging proxy key `Player_-902413` + coordination unit tests (Check 1). A final two-server live Roblox server test on staging remains a pre-release sanity check.
