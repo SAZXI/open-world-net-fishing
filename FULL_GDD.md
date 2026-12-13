@@ -2,7 +2,7 @@
 
 > Flat single-file mirror of `myrobloxgame/` generated for AI/tool ingestion without modifying the Obsidian vault folder structure (excludes binary/compressed Excalidraw canvas files).
 
-## Table of Contents (36 Files)
+## Table of Contents (38 Files)
 
 1. `myrobloxgame/00_Home.md`
 2. `myrobloxgame/AGENTS.md`
@@ -34,12 +34,14 @@
 28. `myrobloxgame/docs/04_Tech/DataStore Persistence.md`
 29. `myrobloxgame/docs/04_Tech/RemoteEvent Contracts.md`
 30. `myrobloxgame/docs/04_Tech/Unusual Fish Production Spec.md`
-31. `myrobloxgame/docs/05_Production/Roadmap.md`
-32. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
-33. `myrobloxgame/docs/05_Production/Sprint Board.md`
-34. `myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md`
-35. `myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md`
-36. `myrobloxgame/docs/06_References/Hybrid World Art and Asset Pipeline Reference.md`
+31. `myrobloxgame/docs/05_Production/Phase 2 Fresh-Profile 45-Minute Progression Report.md`
+32. `myrobloxgame/docs/05_Production/Release Validation Phases.md`
+33. `myrobloxgame/docs/05_Production/Roadmap.md`
+34. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
+35. `myrobloxgame/docs/05_Production/Sprint Board.md`
+36. `myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md`
+37. `myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md`
+38. `myrobloxgame/docs/06_References/Hybrid World Art and Asset Pipeline Reference.md`
 
 ---
 
@@ -52,6 +54,7 @@
 - [[Concept_Summary]]
 - [[Lore_and_Concept]] *(aligned Drift Isles & Nori's List lore, pillars, and world overview)*
 - [[Roadmap]]
+- [[Release Validation Phases]] *(current four-phase stability, gameplay, presentation, and release plan)*
 - [[Season 1 Mechanics Plan]] *(approved 1-month Season 1 mechanics plan)*
 - [[Sprint Board]]
 
@@ -716,7 +719,7 @@ Zones: Ember Shoals (1 to 4), Crystal Reach (5 to 8), Dredgeport (9 to 12), Glow
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Boats and Travel
@@ -781,6 +784,10 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
   - **`AlignOrientation`** (`PrimaryAxisOnly = true`, local `+Y` aligned to world `+Y`): Locks pitch and roll to `0°` so boats cannot capsize or flip, while leaving yaw (`Y` rotation) completely free.
   - **`LinearVelocity`** (`Plane` mode on XZ) and **`AngularVelocity`** (world `Y` axis): Drive forward/reverse thrust and steering.
 - **Client-Steered Responsiveness:** When the owner sits in `VehicleSeat`, the server grants `Hull:SetNetworkOwner(owner)` so steering feels instant. Client `BoatDriveController` smoothly lerps `LinearVelocity` and `AngularVelocity` from `VehicleSeat.ThrottleFloat` and `VehicleSeat.SteerFloat`. When vacated, network ownership reverts to the server and velocities reset to zero so parked boats stay stationary for fishing.
+- **Server-Side Movement & Ocean World-Bound Validation (`BoatService.monitorBoatMovement`):**
+  - Samples active boats every `0.5s` on `RunService.Heartbeat`, checking horizontal displacement speed against `EffectiveTopSpeed * 1.8 + 14 studs/s`, vertical displacement speed against `36 studs/s`, and finite ocean world bounds (`X ∈ [-540, 540]`, `Z ∈ [-1440, 240]`, `Y ∈ [-20, 30]` — 60 studs inside the `1200 × 1800` open ocean plane `X[-600..600], Z[-1500..300]` which has no physical perimeter walls).
+  - On any speed or out-of-bounds violation, pivots the boat back to its last safe `CFrame`, zeroes `AssemblyLinearVelocity` and `AssemblyAngularVelocity`, temporarily reclaims server network ownership (`SetNetworkOwner(nil)`), and restores ownership to the seated driver after `0.5s`.
+  - **Play Solo Verification (2026-12-11):** Verified on a spawned `Rowboat` with zero false positives during full-throttle `W` driving (`44.0` studs in `2.0s`), exact `0.0`-stud safe-pivot rollback + ownership reclaim/restore on horizontal teleport (`+120` studs) and out-of-bounds `X = 560` crossing, and correction on sustained client-side vertical fly-hack (`Y = 50`).
 
 ---
 
@@ -801,6 +808,7 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
   - Steers smoothly toward the selected waypoint, using automatic east/west open-water bypass legs (`X = 122` or `-114` at `Z = -408` / `-645`) whenever the direct path crosses Lantern Harbor's island landmass.
   - Decelerates smoothly within `55` studs and dead-stops on arrival inside `14` studs (`<= 6 studs/s`) so `NetCastingService` boat-fishing checks pass immediately upon arrival.
   - Cancels immediately on any manual `W/A/S/D` steering/throttle input, exiting the seat, or clicking **Cancel Course**.
+  - **Playtest issue (2026-12-13):** From Driftshore, Set Course → Lantern Harbor drove the Dinghy into `DriftshoreSupplyRaft` near `(68, 2, -680)` and left it stuck until manually reversed clear. See `P2_Prog_28m_DinghyStuck` in [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. Review the route bypass waypoints and raft clearance before treating this path as verified.
 - **Fast-Travel Docks (`FastTravelDock`):**
   - Inside `BoatDockModal` (accessible when within `<= 16` studs of `Sunny Island Marina` or `Lantern Harbor Dock`), a **Fast Travel** footer button sends `FastTravelDock { dockId }` to `BoatService`.
   - The server enforces a `1.5s` debounce, alive character status, `<= 16` stud dock proximity, and distinct destination dock, cancels any active net cast/soak/haul/auto-cast cleanly via `NetCastingService.CancelPlayerCast`, unseats & destroys active `SeatWeld`s before despawning any active boat, and teleports (`PivotTo`) them safely to the destination dock's arrival pad.
@@ -899,7 +907,7 @@ See [[Monetization]], [[Concept_Summary]], [[Roadmap]], [[Lantern Harbor]], [[Da
 title: Daily Tasks
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Daily & Weekly Tasks
@@ -963,6 +971,9 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 | `Weekly_CatchMutated_12` | Catch 12 Mutated Fish | Endgame | `10` | `CatchMutated` | `12` | `140,000 C` | `400 XP` |
 | `Weekly_CatchDoubleRare_4` | Catch 4 Double Rare Fish | Endgame | `12` | `CatchRarity` (`DoubleRare`) | `4` | `210,000 C` | `480 XP` |
 | `Weekly_DeepReef_20` | Catch 20 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`+) | `20` | `240,000 C` | `520 XP` |
+
+### Fresh-Profile Playtest Observation (2026-12-13)
+- A memory-only 45-minute Easy/Auto playthrough completed the three rolled Starter weekly tasks (`Weekly_CatchAny_45`, `Weekly_HaulNets_15`, `Weekly_CatchMutated_5`) and claimed all task rewards plus the weekly bonus at `18m39s`, receiving `+109,000 C` in total (`15,000 + 13,000 + 21,000 + 60,000`). The payout materially accelerated the mid-game unlock sequence; this is flagged for a design decision, not treated as proof that the configured reward is incorrect. No task values were changed. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
 
 ---
 
@@ -1095,7 +1106,35 @@ Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab 
 ## 7. Photo Mode (`PhotoModeController`)
 - **Toggle:** Bottom-right **`Photo [P]`** pill (`PhotoModeHUD`, `DisplayOrder = 40`, placed cleanly left of `ShopPill`) or keyboard **`P`**.
 - **Safe Hide & Restore:** Snapshots every other `PlayerGui` `ScreenGui.Enabled` state (plus `ChildAdded` while active), standard `CoreGui` visibility (`PlayerList`, `Backpack`, `Chat`, `EmotesMenu`), and `Camera.FieldOfView`, sets `PhotoModeActive = true` on `LocalPlayer` (suppressing `NetInputController` casts and hiding `NetAimPreview`), and restores everything cleanly on **`P`**, **`Esc`**, **`Exit`**, or `CharacterRemoving`.
-- **Framing Strip:** Bottom bar provides `FOV -` / `Reset` / `FOV +` (`50°–85°`), **`Hide Bar [H]`** for 100% UI-free captures, and **`Exit [P]`**.
+- **Framing Strip:** Bottom bar provides `FOV -` / `Reset` / `FOV +` (`50°–85°`), **`Hide Bar [H]`** (or **`Hide Bar`** on touch-only devices, tap anywhere to restore) for 100% UI-free captures, and **`Exit [P]`** (or **`Exit`** on touch-only devices).
+
+---
+
+## Phase 2 RNG & Bait/Progression Economy Verification (2026-12-13)
+
+Reproducible in-repo model: `tools/phase2_rng_economy_sim.py` (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`). Parses live configs directly from `src/ReplicatedStorage/Shared/*.luau` and runs `18/18` startup parity checks against `FishSpawnerService.luau` and `NetCastingService.luau` (verified bit-for-bit identical across repeated `--seed 42` runs).
+
+> [!NOTE] Analytical Model vs. Live Runtime
+> These figures are **analytical / Python MT19937 model estimates** derived from current Luau configs and server formulas—separate from Play Solo spot observations (`Twine` `SunnyIsland` Challenge hauls: `9,920 C` Perfect / `2,308 C` Good / `1,872 C` Miss / `1,331 C` Timeout). Passing the Python simulation validates config weights and math, **not** Roblox's live `Random.new()` server runtime or multi-player shadow contention.
+
+### 1. RNG Distribution Audit (`N = 200,000`, `seed = 42` & cross-check `seed = 123`)
+- **Zones (Open-Water `0.75x` & Shadow `1.35x` non-Common boost):** All 6 zones passed chi-square goodness-of-fit (`p = 0.141–0.760`, `max|z| <= 1.47`).
+- **Size Tiers (`Luck = 1.0, 1.5, 2.2`, Trophy `Big+`):** Matched analytical weights across both seeds (initial `seed = 42` `Luck = 2.2` variance `p = 0.002` resolved cleanly on `seed = 123` with `p = 0.685, max|z| = 1.21`).
+- **Mutations & Dual-Mutation Gate:** Verified `luck >= 1.25` dual-mutation unlock (`0.000%` dual at `Luck = 1.0` Easy; `0.753%` obs vs `0.801%` exp at `Luck = 1.30` Easy, `p = 0.885`; `14.805%` obs vs `14.973%` exp on `Silver` Perfect `Luck = 2.65`, `p = 0.189`), `rareTilt` on `Weight <= 16` mutations, `PredatorChum` `1.75x` `IsResisting` species weight, and exact sequential pity (`N = 100,000`).
+
+### 2. Recalculated Bait Economy (Current `BaitConfig.luau`)
+- **Current Source Costs & Charge Rule:** `QuickChum` (`6,000 C / 15 = 400 C/haul`, `0.85x` interval), `TideLure` (`12,000 C / 12 = 1,000 C/haul`, `+0.14` luck, `1.6x` Coral/Bubble), `LanternOil` (`21,000 C / 10 = 2,100 C/haul`, `+0.10` luck, `2.2x` Lantern / `1.8x` Star / `1.5x` Gold), `PredatorChum` (`32,500 C / 10 = 3,250 C/haul`, `+0.12` luck, `1.75x` `IsResisting`). `NetCastingService` consumes `1` charge per completed haul with `>= 1` catch (including empty-soak pity catches; `0` charges on cancelled/rejected casts).
+- **Corrected Findings (Supersedes Stale `350–2,200 C` Scratch Estimate):**
+  - **Early Game (`Twine`–`Rope`) Is Properly Cost-Gated:** On `Twine@SunnyIsland`, all 4 baits are **net-negative** in `EasyOpen` (`QuickChum -125 C/min`, others `-4.6k` to `-15.2k C/min`); only `QuickChum` is modestly positive in `EasyShadow` (`+736 C/min`, `+38.1%` ROI) and `ChallengePerfect` (`+1,822 C/min`, `+63.4%` ROI). `TideLure`, `LanternOil`, and `PredatorChum` remain net-negative through `Rope@LanternHarbor` and reach break-even around `Reed@Driftshore` (`ChallengePerfect`) / `Bamboo@Bluewide` (`EasyShadow`).
+  - **`QuickChum` Is NOT Strictly Dominant:** While `QuickChum` leads net profit across `Easy` modes (`+23.6k` at `Reed` → `+1.11M C/min` at `Silver` `EasyShadow`), `NetCastingService`'s **`0.65s` interval floor** caps `QuickChum` on `Silver@SunkenReach` `ChallengePerfect` (`0.6875s → 0.65s`), where **`PredatorChum` (`+824,785 C/min`)** and **`LanternOil` (`+706,866 C/min`)** both beat `QuickChum` (`+650,361 C/min`). On an upgraded `Silver` net (`0.85x` interval), `QuickChum` yields **`-1,015 C/min` (`-100%` ROI)** in `ChallengePerfect`, while `PredatorChum` nets `+907,616 C/min`.
+  - **`TideLure` Lacks a Coin-Farming Niche:** Across every tested stage and mode, `TideLure` never ranks #1 in net profit (useful primarily for targeted `Coral`/`Bubble` collection).
+
+### 3. Main Ladder EPM (No Bait, Exact Server Formulas) & Open Design Options
+- **Stock 7-Net Ladder (Day/Clear, Analytical):** `Twine` `9,571` (`EasyShadow`) / `36,730` (`ChalPerf`) → `Rope` `20,144` / `64,776` → `Reed` `87,777` / `291,750` → `Bamboo` `280,322` / `886,874` → `Iron` `904,505` / `2.53M` → `Steel` `2.16M` / `6.26M` → `Silver` `6.28M` / `18.69M C/min` (`25.6m` total stock net unlock time `EasyShadow`, `8.2m` `ChallengePerfect`). These are analytical model estimates; the real-time fresh-profile playtest was completed separately and is documented in [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+- **Observed Fresh-Profile Run (2026-12-13; separate from the analytical model):** In `45` real-time minutes of Easy/Auto play with no bait, upgrades, Challenge casts, or Showcase income, the player reached Bamboo Net and Bluewide. At `4m29s`, liquid Coins plus unsold bag value exceeded the Rope Net's `24,000 C` price, but the exact time spendable Coins reached the price was not captured; the actual purchase at `8m09s` was confounded by story UI and MCP input overhead. The player claimed a `+109,000 C` Day-1 weekly task/bonus payout at `18m39s`. Total gross value was `1,351,558 C`, including `33,651 C` liquid, `668,907 C` unsold fish, `55,000 C` unclaimed Fish Book rewards, and `594,000 C` already spent. Treat this as one observed casual run, not a guaranteed rate or balance verdict; no economy values were changed. Details and caveats: [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+- **Design Choices / Options (No Balance Edits Applied):**
+  1. **Bait:** Keep current `BaitConfig` as-is (early game is already well-gated and endgame Challenge naturally shifts to `PredatorChum`/`LanternOil`), OR optionally nudge `TideLure` (`BonusLuck +0.14 → +0.22` or slight interval perk) if a mid-game coin-farming niche is desired.
+  2. **`SunkenReach` `66.7%` Baseline `SuperRare` Share (`73.9%` at `Silver` Luck `2.20`):** Intentional endgame design choice (rewards `11M C` `Silver` unlock and makes chasing `Huge`/`Colossal` + dual-mutation `SuperRare` catches feasible); leave unchanged unless a slower endgame chase is chosen.
 
 ---
 
@@ -1278,6 +1317,13 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
 - `/hotspot clear` — Retire all active hotspots cleanly.
 - `/trophy spawn [zoneId]` — Spawn a Roaming Trophy Shadow immediately.
 - `/trophy clear` — Despawn any active Trophy shadow.
+
+---
+
+## 6. Reproducible Offline RNG Model & Runtime Verification Scope
+- **In-Repo Simulator:** `tools/phase2_rng_economy_sim.py` (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`) parses `FishConfig`, `BaitConfig`, `NetConfig`, `BoatConfig`, `CastingConstants`, `WorldEnvironmentConfig`, and `WorldEventConfig` directly from `src/ReplicatedStorage/Shared/` and enforces `18/18` startup formula parity checks against `FishSpawnerService.luau` and `NetCastingService.luau`.
+- **Verified Offline (`N = 200,000`, deterministic across identical seeds):** Zone rarity pools (Open-Water `0.75x` & Shadow `1.35x`), 5 size tiers + Trophy `Big+` floor, 10 mutations + `luck >= 1.25` dual-mutation gate + `rareTilt`, `PredatorChum` `1.75x` `IsResisting` species weight, contextual zone/time/event multipliers, and sequential rarity/mutation pity (`N = 100,000`).
+- **Runtime Checks Still Required:** Offline Python MT19937 modeling validates config weights and mathematical parity, not live Roblox server `Random.new()` execution, real-time shadow stock contention across multiple players, or long-session pity/telemetry behavior in Studio/live servers.
 
 ---
 
@@ -1745,6 +1791,7 @@ stateDiagram-v2
   - **Crew Caps:** **`+36%` bonus luck** (`+0.36`) and **`-18%` catch interval reduction** (`0.82x` floor multiplier, still honoring the `0.65s` global interval floor).
 - **Shared Net Casting Synergy:** Counts unique boatmates on your same vessel currently `Soaking` whose landed net either sits inside the **same active D2 Hotspot** or within **`14` studs XZ** of yours:
   - Grants **`+12%` luck** (`+0.24` cap) and **`+15%` mutation chance** (`1.30x` cap) per shared soaking boatmate across shadow catches, open-water catches, and Challenge bonus rolls.
+- **Live Status Sync:** The server sends refreshed co-op status when a player starts casting, enters soaking, begins hauling, changes seats, or returns to idle. This clears Shared Net status as soon as a boatmate leaves `Soaking` while preserving Crew Aura for other active fishing states.
 - **Minimal HUD & Studio Debug Helper:** Reuses `CastStateChanged.coop` to show a non-blocking `CoopPill` inside the bottom HUD cluster only while seated with active boatmates (`sameBoatAllies > 0` or `sharedAllies > 0`). In Studio (`RunService:IsStudio()`), `/coop mock <0..3>` *(or `/coop mock boat <0..3>`)* simulates boatmates solo while you are seated on a boat.
 
 ---
@@ -1772,19 +1819,39 @@ See [[Net Progression and Shop]] for the single-source-of-truth stats across all
 
 ---
 
+## Phase 2 Play Solo & Mobile UI Verification (2026-12-12)
+
+- **Fishing Modes & Validation (PASS in Play Solo):** Verified `Easy` manual cast, `Auto-Cast` (2 consecutive cycles + clean disable), `Challenge` (`Perfect` `+2` bonus rolls, `Good` `+1`, `Miss`, and `Timeout` with zero penalty), `PlayerCancel`, `NO_WATER_IN_RANGE`, `TETHER_BROKEN`, `BOAT_MOVING_TOO_FAST` (`> 6 studs/s`), `INVENTORY_FULL`, `SetForcePity`, `NaN`/malformed payload safety, and authoritative reach clamping.
+- **All 15 Nets & All 6 Zones (PASS in Play Solo):** Purchased, equipped, and validated all 7 main + 8 special side nets across all 6 `NetShopAnchor`s (`SellingNpcPad`, `HarborGearStallPad`, and 4 outer supply rafts), rejected unknown/unowned/wrong-zone/too-far remotes, verified `NetUpgrades`, `Bait`, `Enchants`, and caught zone-compliant fish across all 6 zones (`56` active shadows replicated).
+- **Mobile UI Fixes Applied & Retested:** Added `ResponsiveHud.client.luau` (`UIScale` on viewports `< 1020x600`, floor `0.55`), added a touch-accessible `CancelButton` during `Casting`/`Soaking` in `NetHudController.luau`, and hid keyboard-only hints (`[Q]`, `[P]`, `[H]`, `(WASD)`) on touch-only devices. Retest confirmed `12/12` `ScreenGui`s scaled with `0` overlaps, `0` clipping, and `0` oversized modals on `844x390` (`iPhone 14`) and `667x375` (`iPhone SE`).
+- **Follow-Up Status:** The two-player Server & Clients run and co-op status-sync retest passed as recorded below. Physical/emulated phone touch-gesture playtest remains open.
+
+## Phase 2 Server & Clients Verification (2026-12-13)
+
+- **Test environment:** Roblox Studio Server & Clients, `2` players, `GameId = 0` / `PlaceId = 0` (memory-only disposable profiles). No cloud DataStore validation was performed in this run.
+- **A — Separate profiles and simultaneous casts: PASS.** Both clients cast concurrently; catches, XP, and profile summaries remained separate.
+- **B — Same-boat crew aura: PASS on retest.** Both clients symmetrically reported `crewAllies = 1`, `sameBoatAllies = 1`, `sharedAllies = 0`, `bonusLuckPct = 12`, `intervalReductionPct = 6`, and `mutChanceBonusPct = 0` when targets were more than `14` studs XZ apart and during Hauling transitions; results passed in both cast orders.
+- **C — Shared-net synergy: PASS on retest.** Both clients symmetrically reported `sharedAllies = 1`, `bonusLuckPct = 24`, `intervalReductionPct = 6`, and `mutChanceBonusPct = 15` for close Soaking targets (`6.0` studs); Shared Net cleared to `0` on both clients when one player entered Hauling.
+- **D — Seating and player-leave cleanup: PASS.** Player2 left during a cast; their cast/profile session and passenger seat cleared while Player1's boat remained. The boat despawned after its owner left.
+- **E — Profile isolation and Career Record Board: PASS.** The two memory-only player records remained attributed to the correct players; the board removed the departed player's standing. Co-op boundary checks also passed: `13.5` studs XZ shared, `14.5` did not; idle, unseated/on-foot, and separate-boat players received no co-op bonus.
+- **Follow-up fix:** `NetCastingService` refreshes `CastStateChanged.coop` on cast start and Hauling transition and refreshes boatmates at those transitions. Retest confirmed symmetry in both cast orders.
+- **Test limit:** Seats were established directly for test setup, so ordinary player seat-entry UX was not established by this run. Server source matched disk byte-for-byte (`62,699` bytes; blob `5dce85e`). `GameId = 0`, `PlaceId = 0`, `memoryOnlyMode = true`; no cloud DataStore write, place save, or publish was performed.
+
+---
+
 <!-- SOURCE: myrobloxgame/docs/02_Systems/Net Progression and Shop.md -->
 
 ---
 title: Net Progression and Shop
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Net Progression and Shop
 
 ## 1. Overview & Launch Scope
-Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **8 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), paced so the first net upgrade (`Rope Net`) takes roughly 3–5 minutes of casual fishing. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
+Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **8 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), with an intended first net upgrade (`Rope Net`) target of roughly 3–5 minutes of casual fishing. In the 2026-12-13 fresh-profile run, combined liquid Coins and unsold bag value crossed the `24,000 C` price at `4m29s`, but spendable balance at that time was not verified; Rope was purchased at `8m09s` after story UI and test-control overhead. The run therefore does not confirm the purchase-time target. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
 
 ---
 
@@ -1930,7 +1997,7 @@ Value scales roughly **2.5x per active tier** (`Common` mean `500 C` up to `Supe
 title: Story System
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Story System — Season 1 (*Nori's List*, Eps 1–24)
@@ -1997,6 +2064,9 @@ When `RunService:IsStudio()` is true:
 - `/story play <1..24>` — Ensures Episode `n` is unlocked and immediately plays it in `StoryDialogueModal`.
 - `/story reset` — Clears saved Story progress (`unlockedIds` & `completedIds`).
 
+## 5. Playtest UI Finding (2026-12-13)
+- During the fresh-profile progression run, `StoryDialogueModal` for Chapter 1 Episode 1 covered the Fish Market `Sell All` action, and `StoryUnlockBanner` instances for Episodes 4 and 6 overlapped `BoatDockModal` Fast Travel and lower MarketModal cards. This was observed on desktop Studio and is a UI layering issue; no fix was applied during the progression test. Track and verify it separately from the Device Simulator mobile overlap findings. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]] and [[Sprint Board]].
+
 ---
 
 <!-- SOURCE: myrobloxgame/docs/02_Systems/Tides, Day-Night, and Weather.md -->
@@ -2005,7 +2075,7 @@ When `RunService:IsStudio()` is true:
 title: Tides, Day-Night, and Weather
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-14
 ---
 
 # Tides, Day-Night, and Weather
@@ -2049,7 +2119,57 @@ The server rolls a weighted weather state (`Clear 40%`, `Breezy 23%`, `LightRain
 | `Breezy` | `23%` | Subtle drifting wind-leaf/sea-spray particle wisps | `+0.04x` catch luck |
 | `LightRain` | `16%` | Soft camera-tracked client rain `ParticleEmitter`, overcast `Atmosphere` | `+0.06x` catch luck, `+50%` `Bubble` mutation weight |
 | `Misty` | `11%` | Warm hazy `Atmosphere` (`Density = 0.44`, `Haze = 2.0`), soft ambient glow | `+0.05x` catch luck, `+35%` `Gold` mutation weight |
-| `Squall` | `10%` | Sheltered cozy rain (`Rate = 110`, warm lanterns `1.25x`) in Sunny/Harbor (`Z >= -560`); heavy slanted storm rain (`Rate = 280`), dark haze (`BrightnessMult = 0.56`), periodic lightning (`7–14s`), & subtle non-flipping boat wave sway (`±5.5°` roll / `±3.0°` pitch, `0` drift while stopped/autopilot settling) in outer waters (`Z <= -650`) | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
+| `Squall` | `10%` | Sheltered cozy rain (`Rate = 110`, warm lanterns `1.25x`) in Sunny/Harbor (`Z >= -560`); heavy slanted storm rain (`Rate = 280`), dark haze (`BrightnessMult = 0.56`), periodic lightning (`7–14s`), outer-sea Gerstner swells (`Amp = 2.20`), & 4-point boat wave coupling (`±5.0°` pitch / `±7.5°` roll, attenuated heave, `0` drift/heave while stopped/autopilot settling) in outer waters (`Z <= -650`) | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
+
+---
+
+## 4b. Hybrid Ocean Wave System (`OceanWaveMath` + `OceanWaveVisualController`)
+
+A deterministic, client-rendered **Hybrid Ocean Wave** architecture keeps sheltered island coves calm at `Y = 0` while driving weather- and surge-reactive `EditableMesh` Gerstner waves and 4-point boat hull sampling in outer seas—with **zero server-to-client wave replication**, zero changes to `PlayerProfile_v1` or `ReplicatedStorage/Remotes/World`, and `BoatConfig.WATER_SURFACE_Y = 0` preserved for gameplay authority.
+
+### Fixed-Frequency 4-Wave Gerstner Spectrum (`g = 32.0`)
+Wavelengths (`L`) and angular frequencies (`omega = sqrt(g * 2π / L)`) are permanently locked across all weather/event states (zero phase snapping/rewinding), with `tMod = workspace:GetServerTimeNow() % wave.Period` preventing long-uptime float drift. Per-wave steepness is clamped `q <= 0.85` and total steepness `sum(k * A * q) <= 0.90` so crests never self-intersect. Analytical normals use right-handed `normalize(Binormal × Tangent)` (`+Y` up).
+
+| Wave | Role | `L` (studs) | `Dir (X, Z)` | `Weight` | `SteepRatio` | `Period` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Primary Swell | `120.0` | `(0.866, 0.500)` | `0.48` | `0.30` | `4.854s` |
+| 2 | Cross Swell | `72.0` | `(0.422, 0.906)` | `0.28` | `0.25` | `3.760s` |
+| 3 | Wind Chop 1 | `38.0` | `(-0.500, 0.866)` | `0.16` | `0.20` | `2.732s` |
+| 4 | Wind Chop 2 | `20.0` | `(0.940, -0.342)` | `0.08` | `0.15` | `1.982s` |
+
+### Weather & M4 Ocean Surge Wave Profiles (`~3.5s` Smooth Transition)
+When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Active` (`100%` blend), `OceanWaveMath.ResolveTargetProfile` uses a **non-downgrading envelope** (`math.max(weather, surge)` for Amplitude, Steepness, and UV Scroll Speed) so surges never calm down a rougher weather state while still blending their bioluminescent `EmissiveStrength` and `EmissiveTint` (`MoteColorStart`), returning `EmissiveStrength` cleanly to `0` on `Idle`.
+
+| Source | ID | `Amplitude` (studs) | `Steepness` | `UvScrollSpeed` | `EmissiveStrength` (Warn / Active) |
+| --- | --- | --- | --- | --- | --- |
+| Weather | `Misty` | `0.18` | `0.15` | `0.03` | `0 / 0` |
+| Weather | `Clear` | `0.25` | `0.20` | `0.05` | `0 / 0` |
+| Weather | `Breezy` | `0.55` | `0.42` | `0.11` | `0 / 0` |
+| Weather | `LightRain` | `0.75` | `0.52` | `0.15` | `0 / 0` |
+| Weather | `Squall` | `2.20` | `0.85` | `0.28` | `0 / 0` |
+| M4 Surge | `GlowtideSurge` | `0.90` | `0.55` | `0.14` | `0.35 / 1.00` |
+| M4 Surge | `NightDrift` | `0.65` | `0.46` | `0.12` | `0.20 / 0.55` |
+| M4 Surge | `DeepFrenzy` | `1.25` | `0.65` | `0.18` | `0.25 / 0.70` |
+| M4 Surge | `StormSurge` | `3.00` | `0.92` | `0.36` | `0.25 / 0.65` |
+
+### Spatial Smoothstep Attenuation & Circular Shelters
+- **Outer Ramp (`GetSmoothOuterFactor`):** C1 cubic smoothstep ($3t^2 - 2t^3$) from `Z >= -560` (`0`) to `Z <= -650` (`1`), yielding `baseScale = 0.08 + 0.92 * smoothOuter`.
+- **Circular Shelters (Frozen Data — `StreamingEnabled`-Safe):**
+  - **`SunnyIsland`:** Center `(0, -25)`, `InnerRadius = 120`, `OuterRadius = 190`.
+  - **`LanternHarbor`:** Center `(0, -495)`, `InnerRadius = 105`, `OuterRadius = 160`.
+  - Inside `InnerRadius` (`shelterFactor = 1`), `spatialScale` drops to **`0.04`** and the visual `EditableMesh` applies a smooth **`-0.35 * shelterFactor`** depression so even peak `StormSurge` crests (`+0.12`) stay cleanly at `Y <= -0.23` under `SunnyCoveWater` and `LanternHarborWater` (`topY = 0`), preventing cove poke-through and Z-fighting.
+- **Outer Backdrop Clearance:** `Workspace.SunnyIsland.TerrainBlockout.Water` (`topY = -0.2`, `CanQuery = true`) stays intact as the invisible off-shore raycast plane while `OceanDeepBackdrop` (`topY = -3.50`, `botY = -4.00`, visual-only `CanQuery = false`) clears `StormSurge` troughs (`-2.87`) above `SeaFloor` (`topY = -4.0`). Outer `"Water"`-tagged slabs (`DriftshoreWater`–`SunkenReachWater`) are suppressed locally to `Transparency = 1` while the `EditableMesh` is active and restored automatically on Low/Fallback.
+
+### Mobile 3-Tier LOD, Fallback & 4-Point Boat Coupling
+- **LOD Selection (`TouchEnabled` + Rolling 2s `dt` Frame-Time Monitor):**
+  - **High:** `40×40` `EditableMesh` (`1,600` verts / `3,042` tris) @ `60 Hz`, `280`-stud half-extent + camera-snapped visual-only horizon skirt.
+  - **Medium:** `24×24` `EditableMesh` (`576` verts / `1,058` tris) @ `30 Hz` (alternate frames), `180`-stud half-extent + horizon skirt (default starting tier on touch devices).
+  - **Low / Fallback** (or `CreateEditableMesh() == nil`): Static flat visual plane at `Y = -0.20` with dual-scrolling `Texture` offsets (`OffsetStudsU/V`), locally restoring `TerrainBlockout.Water` (`Transparency = 0.20`) and outer `"Water"` slabs for seamless continuity.
+- **4-Point Boat Wave Coupling (`BoatDriveController` on `RunService.PreSimulation`):** Samples `Bow`, `Stern`, `Starboard`, and `Port` hull probes via `OceanWaveMath.SampleHeight`, applying boat-tier (`0.36x–1.00x`) and `EngineUpgradeLevel` (`max(0.55, 1 - 0.05 * lv)`) scaled pitch (`±5.0°`) / roll (`±7.5°`) to `AntiFlipStabilizer.CFrame` (`PrimaryAxisOnly` free yaw preserved) and attenuated average heave to `WaterBuoyancy` (`AlignPosition`) in outer waters (`outerWaveFactor > 0.1`), smoothly damping back to exact `BoatConfig.WATER_SURFACE_Y + FloatHeight` near docks, when `targetSpeed <= 8`, or during Set-Course autopilot slowdown.
+- **Live-Publishing Requirements (`EditableMesh` & PBR):**
+  - Requires a **13+ ID-verified creator account** and **`Studio > Game Settings > Security > Allow Mesh / Image APIs`** enabled for live servers (otherwise clients cleanly degrade to Low/Fallback with zero errors).
+  - `Lighting.LightingStyle = Enum.LightingStyle.Realistic` (`PrioritizeLightingQuality = true`, `EnvironmentDiffuseScale = 1`, `EnvironmentSpecularScale = 1`).
+  - Owned PBR maps (`ColorMap`, `NormalMap`, `RoughnessMap`, grayscale `EmissiveMask`) are created strictly via `AssetService:CreateSurfaceAppearanceAsync(...)` (never writing restricted texture properties directly on `Instance.new("SurfaceAppearance")` at runtime).
 
 ### Studio Debug Commands (`RunService:IsStudio()`)
 - `/time dawn|day|dusk|night` — Jump server clock anchor to the selected phase.
@@ -2066,10 +2186,10 @@ The server rolls a weighted weather state (`Clear 40%`, `Breezy 23%`, `LightRain
 ---
 
 ## 6. Implementation Summary
-1. `ReplicatedStorage/Shared/WorldEnvironmentConfig`: Frozen config for `DAY_LENGTH_SECONDS`, `TIDE_CYCLE_SECONDS`, time phases, lighting presets, tide modifiers, weather weights/modifiers, and `World` remote names.
+1. `ReplicatedStorage/Shared/WorldEnvironmentConfig` & `OceanWaveMath`: Frozen config for `DAY_LENGTH_SECONDS`, `TIDE_CYCLE_SECONDS`, time phases, lighting presets, tide/weather modifiers, `World` remote names, plus the deterministic 4-wave Gerstner spectrum, weather/surge wave profiles, and circular shelter attenuation.
 2. `ServerScriptService/World/WorldEnvironmentService` + `NetCastingServer`: Server world clock/tide/weather loop, `RequestWorldState` (`2.0s` debounce), `WorldStateChanged` broadcasts, Studio debug commands (`/time`, `/weather`, `/tide`), and modifier getters.
 3. `ServerScriptService/NetCasting/FishSpawnerService` + `NetCastingService`: Apply active Tide + Weather luck & mutation weight nudges cleanly during catch rolls.
-4. `StarterPlayerScripts/World/WorldEnvironmentController`, `WorldStatusUiController`, and `WorldClient.client`: Smooth 60fps `Lighting`/lantern/lighthouse interpolation, client rain/breeze particles, subtle cove water tint/shimmer, and `WorldStatusHUD` pill + popover.
+4. `StarterPlayerScripts/World/WorldEnvironmentController`, `OceanWaveVisualController`, `WorldStatusUiController`, and `WorldClient.client` + `Boats/BoatDriveController`: Smooth 60fps `Lighting`/lantern/lighthouse interpolation, camera-snapped `EditableMesh` ocean waves with 3-tier mobile LOD & Low/Fallback continuity, underwater camera tint/blur, distance-culled rain ripples, 4-point boat wave coupling (`PreSimulation`), and `WorldStatusHUD` pill + popover.
 
 ---
 
@@ -2264,7 +2384,7 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
 title: Upgrades
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Upgrades
@@ -2407,6 +2527,7 @@ Reserved for Update 1+ tiers: Coral, Pearl, Starweave, Ancient (and `GhostNet` s
 - **Upgrade Price Formula:** `math.max(250, math.floor(BasePrice * CostMult * (1.5 ^ currentLevel) / 250 + 0.5) * 250)`.
 - **Active Launch Footprint:** All **7 main ladder nets**, **8 Special Side Nets**, **6 drivable boats**, **6 Net Enchants (1–3 slots)**, and **`ShowcasePools` (Lv. 0–5, +1/Rebirth)** are active in `src/ReplicatedStorage/Shared/`.
 - **First-Hour Pacing:** First `TwineNet` upgrade within ~5 minutes (`2,500–3,500 C`), capped at Lv. 2 so advancing to `Rope Net` (`24,000 C`) feels natural; reaching `LanternHarbor` within ~30–45 minutes.
+- **Observed Fresh-Profile Comparison (2026-12-13):** The 45-minute Easy/Auto run reached Lantern Harbor at `14m26s`, Reed Net at `21m36s`, and Bamboo Net at `39m14s`. A natural Glowtide Surge, Book/task rewards, and a `+109,000 C` Day-1 weekly payout influenced the pace. This is faster than the current Lantern Harbor target, but one run does not establish a typical rate; review intended pacing before changing prices or rewards. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
 - **AFK vs Active Balance:** Easy mode delivers steady ~40% baseline efficiency while active Challenge casts, Hotspots, and Trophy schools reward active play.
 
 ---
@@ -2417,7 +2538,7 @@ Reserved for Update 1+ tiers: Coral, Pearl, Starweave, Ancient (and `GhostNet` s
 title: World Events
 status: active
 area: systems
-updated: 2026-12-04
+updated: 2026-12-14
 ---
 
 # World Events — Ocean Surges (M4)
@@ -2430,7 +2551,7 @@ Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and W
 - **`ReplicatedStorage/Shared/WorldEventConfig.luau`** — Read-only (`table.freeze`) config holding all 4 Ocean Surge specs (`GlowtideSurge`, `NightDrift`, `DeepFrenzy`, `StormSurge`), weighted rotation order (`ORDER`), outer-zone helper (`IsOuterZone`), colors, and countdown formatter.
 - **`ServerScriptService/World/WorldEventService.luau`** — Server-authoritative state machine (`Idle` → `Warning` → `Active` → `Idle`), non-repeating weighted event rotation, expanded `GetFishingModifiers(zoneId)` and `GetHotspotSurgeModifiers()`, late-join sync via `Remotes/World`, passive `StoryService.NotifyWorldEvent(nil, "M4_Glowtide")` strictly on `GlowtideSurge` activation, and Studio `/event` debug commands cleaned up on `PlayerRemoving`.
 - **`ServerScriptService/NetCasting/FishSpawnerService.luau` & `NetCastingService.luau`** — Consumes event luck, mutation chance, mutation weights, soak/bite intervals, outer-zone hotspot spawn weights, Challenge timing window forgiveness & Challenge bonus luck, and `StormNet` synergy (`IsEventActive("StormSurge")`).
-- **`StarterPlayerScripts/World/WorldEnvironmentController.luau` & `WorldStatusUiController.luau`** — Composable ~`3s` lighting/water tint (`Y = 0` untouched, `GlowtideSurgeVFX` with `CanQuery = false`), per-event mote colors & `StormSurge` outer-sea squall cues, live countdown & event label inside `WorldStatusPill` / `WorldStatusPopover`, and non-blocking `WorldEventToast` (`Active = false`).
+- **`StarterPlayerScripts/World/WorldEnvironmentController.luau`, `OceanWaveVisualController.luau` & `WorldStatusUiController.luau`** — Composable ~`3s` lighting/water tint (`Y = 0` untouched, `GlowtideSurgeVFX` with `CanQuery = false`), per-event Gerstner wave escalation (`GlowtideSurge 0.90`, `NightDrift 0.65`, `DeepFrenzy 1.25`, `StormSurge 3.00`, non-downgrading envelope) + `SurfaceAppearance` bioluminescent `EmissiveStrength`/`EmissiveTint` (`MoteColorStart`, restoring to `0` on `Idle`, see [[Tides, Day-Night, and Weather]]), per-event mote colors & `StormSurge` outer-sea squall cues, live countdown & event label inside `WorldStatusPill` / `WorldStatusPopover`, and non-blocking `WorldEventToast` (`Active = false`).
 
 ---
 
@@ -2531,7 +2652,7 @@ flowchart TD
 title: Lantern Harbor
 status: active
 area: world
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Lantern Harbor — Blockout & Hub Spec
@@ -2592,6 +2713,9 @@ Placed on the sheltered east side of the harbor water (`X ≈ 42`, `Z ≈ -452`)
 
 ### Multi-Dock Support (`BoatService`)
 `BoatService` scans registered docks (`SunnyIsland` `BoatDockPad` and `LanternHarbor` `HarborBoatDock`), validates dock proximity (`<= 16` studs) and hull-aware spawn clearance (`GetPartBoundsInBox`), supports Set-Course Auto-Sail waypoints, and enables instant **Fast Travel** between Sunny Island Marina and Lantern Harbor Dock ([[Boats and Travel]]).
+
+### Playtest Access Finding (2026-12-13)
+- During the 45-minute fresh-profile run, a swimming player at `Y = 0` could not climb directly onto `PierDeck` (top at `Y = 4`) and had to swim to the lower `BoatPier` / `BoardwalkToQuay` route (top at `Y = 3`). This is an observed world-access friction point, not yet a verified geometry defect or fix. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]] and [[Sprint Board]].
 
 ## Reserved Shop Pads (`HarborMarketRow`) & Record Board
 
@@ -2831,7 +2955,7 @@ py ".agents\skills\blender-lpm-skill\scripts\bl.py" --script "assets\blender\com
 title: DataStore Persistence
 status: active
 area: tech
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # DataStore Persistence
@@ -2840,7 +2964,7 @@ updated: 2026-12-03
 `DataStorePersistenceService` (`ServerScriptService/Economy/DataStorePersistenceService`) hydrates and persists `PlayerInventoryService` profiles across sessions using `DataStoreService`, with an explicit `IsProfileLoaded(player)` gate guarding mutations and net casts until hydration finishes. See [[Concept_Summary]], [[Economy and Showcase System]], [[Net Progression and Shop]], and [[RemoteEvent Contracts]].
 
 - **Zero Extra Persistence Remotes:** Hydration updates `PlayerInventoryService` and pushes state cleanly through `EconomyStateChanged`, `StoryStateChanged`, `RecordBoardUpdated`, and player attributes.
-- **Anti-Data-Loss First:** Never overwrites cloud data if initial load failed, guards concurrent writes per player, and flushes cleanly on leave and server shutdown.
+- **Anti-Data-Loss First:** Never overwrites cloud data if initial load failed, prevents gameplay until hydration succeeds, locks profiles across servers, and flushes cleanly on leave and server shutdown.
 
 ---
 
@@ -2905,22 +3029,24 @@ updated: 2026-12-03
 
 ```mermaid
 flowchart LR
-    Join["PlayerAdded"] --> Load["GetAsync (3x pcall retry)"]
+    Join["PlayerAdded"] --> Load["UpdateAsync acquire session lease (3x retry)"]
     Load -->|Success / New| Hydrate["Hydrate Profile + Sync Client"]
-    Load -->|Outage| Guard["Mark loadFailed = true (Read-Only Safe Mode)"]
+    Load -->|Outage / foreign lock| Guard["Reject session; no unsaved play"]
     Hydrate --> Mutate["Gameplay Mutations (dirty = true)"]
-    Mutate --> Auto["Autosave Loop (every 120s)"]
+    Mutate --> Auto["Autosave + lease renewal (every 60s)"]
     Mutate --> Leave["PlayerRemoving Flush"]
     Mutate --> Close["BindToClose Parallel Flush"]
 ```
 
-- **`pcall` + Retry Backoff:** Both `GetAsync` and `UpdateAsync` wrap DataStore calls in `pcall` with up to `3` attempts (`0.5s`, `1.5s`, `3.0s` backoff). Writes use `UpdateAsync` for atomic updates.
-- **Anti-Wipe `loadFailed` Guard:** If `GetAsync` fails after all retries due to a live DataStore outage, the session is marked `loadFailed = true` and autosave / leave / shutdown flushes refuse to overwrite cloud data.
+- **`pcall` + Retry Backoff:** DataStore lease acquisition and writes wrap `UpdateAsync` in `pcall` with up to `3` attempts (`0.5s`, `1.5s`, `3.0s` backoff).
+- **Explicit failure behavior:** If live DataStore initialization or profile loading fails, the profile remains unavailable and the player is asked to reconnect. Unsaved default profiles are never treated as successful loads or saves. Memory-only play is enabled only for the documented Studio fallback.
+- **Cross-server session lease:** Each loaded profile stores an internal `__sessionLock` containing server identity, a unique token, and expiry time. Acquisition rejects a live foreign lease; saves require the current token and renew expiry; a 60-second loop renews active leases; PlayerRemoving and shutdown release the lease. Expired leases allow recovery after a crashed server. The internal field is stripped before hydration, preserving the existing `PlayerProfile_v1` fields and migrations.
+- **Lease loss:** A failed renewal ends the player's session rather than allowing further unsaved progression.
 - **Dirty Flag & `isSaving` Lock:** Inventory, coin, showcase, and net-shop mutations mark `profile.dirty = true`. A per-player `isSaving` flag prevents overlapping autosave and `PlayerRemoving` writes.
 - **Save Triggers:**
-  1. **Periodic Autosave:** Every `120s`, flushes all loaded, non-failed, `dirty` profiles with slight stagger between players.
+  1. **Periodic Autosave and Lease Renewal:** Every `60s`, renews active profile leases and flushes loaded, non-failed, `dirty` profiles with slight stagger between players.
   2. **Session Exit (`PlayerRemoving`):** Immediately flushes if `loaded and not loadFailed and dirty`, then clears the session.
-  3. **Server Shutdown (`game:BindToClose`):** Launches parallel flushes for all remaining dirty profiles and waits until complete (capped at `25s` in live servers or `3s` in Studio).
+  3. **Server Shutdown (`game:BindToClose`):** Launches parallel flushes for all remaining dirty profiles and waits until complete (capped at `25s` in live servers or `10s` in Studio).
 
 ---
 
@@ -2929,6 +3055,37 @@ When `RunService:IsStudio()` is true and Roblox rejects DataStore access (e.g., 
 1. Detect the API-disabled / unpublished error cleanly inside the first `pcall`.
 2. Switch `DataStorePersistenceService` to **Memory-Only Studio Mode** for the remainder of the session.
 3. Emit one clear `warn(...)` explaining how to enable `Game Settings → Security → Enable Studio Access to API Services` (and publish the place if needed) instead of throwing errors or delaying playtest stop.
+
+---
+
+## 5. Phase 1 Verification Status (2026-12-13)
+
+See [[Release Validation Phases]] for the consolidated four-phase status. This section is the detailed evidence record for Phase 1 persistence checks.
+
+- **Passed (Studio Isolated Tests & Staging Cloud DataStore — Private Staging Universe `10786649887` / Place `91883509902622`):**
+  - **Isolated unit tests (`ServerStorage.UnitTest.RunUnitTest`):** **`14/14` passed (`0` failed)** in fresh Server VM, including shutdown flush-before-release ordering, concurrent in-flight save wait, and retaining the lease when a shutdown flush fails.
+  - **Real Server VM serialization/migration (`EconomyDebug:Invoke("TestPersistenceRoundTrip")`):** Verified `schemaVersion = 1` snapshot/hydration, unknown net/boat stripping, legacy migration flag, and offline showcase accrual (`600 / 2400`).
+  - **Direct Cloud `ProfileSessionStore` lease tests (`P1L_ec4f16ca-d254-49ac-8631-0e48a8a2e1ee`, `Player_-900001`, and `P1C2_2c44578a`):** Passed acquire, active foreign lease rejection, expired lease recovery, stale-owner `Write`/`Renew`/`Release` rejection (`false`), owner write, and clean release (all keys left `UNLOCKED`).
+  - **Root cause diagnosed & fixed on staging (`Player_3423150293`):**
+    1. **Production `FlushPlayer` / `BindToClose` shutdown race (`PlayerInventoryService.luau` + `DataStorePersistenceService.luau`):** `FlushPlayer` checked `not profile.dirty` before `if profile.isSaving` while clearing `profile.dirty = false` prior to yielding in `SavePlayerData`. Fixed by waiting on `profile.isSaving` before checking `not profile.dirty`, deduplicating concurrent `ReleasePlayerSession` calls via `releasingUsers`, extracting `DataStorePersistenceService.RunShutdownFlush` for `BindToClose`, and raising `BIND_TO_CLOSE_TIMEOUT_STUDIO` from `3s` to `10s`.
+    2. **Studio test hook race (`PlayerInventoryService.luau` `EconomyDebug`):** Added `profile.loaded and not profile.loadFailed` guards to mutating debug actions and Studio-only readiness diagnostics (`loaded`, `loadFailed`, `dirty`, `isSaving`, `fishCount`, `memoryOnlyMode`) to `GetProfileSummary`.
+  - **Post-fix staging cloud player-profile round-trip & `PlayerRemoving`/reconnect (`Player_3423150293`):** Passed across consecutive sessions (ending at `coins = 2185, fishBagLen = 2, UNLOCKED`), with `PlayerRemoving` + concurrent `BindToClose` finishing cleanly (`1.24s–1.92s`, `remaining = 0`).
+  - **Check 1 — Isolated `BindToClose`-first shutdown (`Player_-902413` + unit tests):**
+    - Real Roblox `game:BindToClose` callback executed `DataStorePersistenceService.RunShutdownFlush` on dedicated staging key `Player_-902413` (no `PlayerRemoving` event possible for `-902413`; pre-stop cloud state was `coins = nil, LOCKED`). On Stop Play Solo, `BindToClose` itself initiated `SavePlayerData` (`wrote = true`) and `ReleasePlayerSession` (`released = true`, `1.76s`, `remaining = 0`), leaving `Player_-902413` at `schema = 1, coins = 902, savedAt = 1797145267, testTag = BindToClose_First, UNLOCKED`.
+    - Confirmed by `2` new isolated shutdown coordination unit tests (`13/13` passed).
+  - **Check 2 — Active lease conflict & active-session lease loss (`Player_3423150293` + `P1C2_2c44578a`):**
+    - **Join conflict:** With foreign lock `staging-foreign-server-A` active on `Player_3423150293`, Play Solo retried 3 times (`Load failed ... Profile is locked by another active server session`), set `loadFailed = true`, kicked with `"Your fishing data could not be loaded. Please reconnect in a moment; your saved progress is safe."`, and left both the foreign lock and `coins = 2185` untouched.
+    - **Active-session lease loss:** After injecting a staging-only foreign takeover lock while Play Solo was connected, the live 60s renewal loop detected `RenewPlayerSession == false`, logged `Persistence session lock lost for 3423150293; ending session`, kicked with `"Your data session moved to another server. Please reconnect so your progress stays safe."`, and refused to release the foreign lock (`released = false`).
+    - **Expired-lease recovery & stale-token write rejection:** After the foreign TTL expired, Play Solo recovered `Player_3423150293` cleanly (`loaded = true, coins = 2185, fishCount = 2`); `P1C2_2c44578a` verified `staleWriteA = false, staleRenewA = false, staleReleaseA = false, finalCoins = 42, UNLOCKED`.
+  - **Check 3 — Real 60-second autosave & lease renewal (`Player_3423150293`):**
+    - Baseline `coins = 2125`, `savedAt = 1797144520`, `lockExpiresAt = 1797144940`; mutated `+60` coins -> `2185` (`dirty = true`).
+    - After running `68s` uninterrupted (`now = 1797144774 -> 1797144862`), autosave/renewal updated cloud without stopping Play Solo (`coins = 2185`, `savedAt = 1797144821` [`+301s`], `lockExpiresAt = 1797145001` [`+61s`], memory `dirty = false`, `playerStillConnected = true`, zero warnings). Clean stop released lock (`UNLOCKED`) and immediate reconnect hydrated `coins = 2185, fishCount = 2, dirty = false`.
+  - **Project build check:** `argon build robloxgame.project.json` (`Argon 2.0.29`) succeeded cleanly (`exit 0`).
+- **Remaining Blockers Before Final Phase 1 Sign-Off (Attempted 2026-12-13, Both Pending):**
+  - **Check A — True two-server Cloud DataStore lease test (Pending):** Attempted launching a second independent `RobloxStudioBeta.exe` process both bare (`PID 21896`) and with `--task EditPlace --placeId 91883509902622 --universeId 10786649887` (`PID 15988`); Windows Roblox Studio handed off to the existing Studio instance (`PID 18684`, `studio_id = 74bba38f-b117-4009-bfc4-9e1aa256a2e0`) and exited, leaving only one connected Studio process (`list_roblox_studios` returned 1 instance). Live Roblox cloud servers on `91883509902622` still run the older `2026-12-13T06:07:42Z` published build (predating commit `0a86d4d` and uncommitted fail-closed shutdown fixes), and publishing is not approved yet. Requires publishing the current staging build and running two independent live staging server processes (with distinct `JobId`s).
+  - **Check B — Real-player controlled server shutdown (Pending):** Triggering a controlled server shutdown via Roblox server-management controls (`Shut Down All Servers` / `Migrate to Latest Update` / Open Cloud `restartServers`) requires (1) publishing the latest staging build to private staging Place `91883509902622` (currently `updateTime = 2026-12-13T06:07:42.085Z`), (2) a live staging server joined by a dedicated staging test account (keeping `Player_3423150293` untouched per staging rules), and (3) Creator Dashboard shutdown action or granted Open Cloud write scope (`open_cloud_invoke` currently lacks `universe-place:read` / server-restart scopes). Studio Play Solo Stop always fires `PlayerRemoving` ahead of `BindToClose` for real `Players` instances and cannot prove `BindToClose`-first ordering.
+  - Shutdown and player-leave diagnostics count successful flush/release callback returns (`flushCallsSucceeded` / `releaseCallsSucceeded`). A successful flush callback can be a no-op when the profile is clean, so those counters do not represent the number of DataStore writes.
+  - On a failed leave/shutdown flush, the session lease is retained until its 180-second expiry rather than released immediately. This avoids another session loading the older snapshot while the previous server still has an unsaved profile; the player may need to reconnect after the lease expires.
 
 ---
 
@@ -3001,7 +3158,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `isResisting` *(optional)*: `boolean` (`true` when targeting a resisting predator shadow in Challenge Mode)
 - `challengeWindow` *(optional)*: `{ startTime: number, duration: number, targetCenter: number, perfectHalfWidth: number, goodHalfWidth: number, isResisting?: boolean }`
 - `challengeGrade` *(optional)*: `"Perfect" | "Good" | "Miss"`
-- `coop` *(optional)*: `{ crewAllies: number, sameBoatAllies: number, sharedAllies: number, bonusLuckPct: number, intervalReductionPct: number, mutChanceBonusPct: number }` *(included when D3 same-boat co-op bonuses update or finish; `crewAllies` equals `sameBoatAllies`)*
+- `coop` *(optional)*: `{ crewAllies: number, sameBoatAllies: number, sharedAllies: number, bonusLuckPct: number, intervalReductionPct: number, mutChanceBonusPct: number }` *(refreshed for the owner and affected boatmates on cast/soak/haul/idle or seat transitions and when live bonuses change; `crewAllies` equals `sameBoatAllies`)*
 - `errorCode` *(optional)*: `"NO_WATER_IN_RANGE" | "BOAT_MOVING_TOO_FAST" | "BUSY" | "INVALID_NET" | "INVENTORY_FULL" | "TETHER_BROKEN"`
 
 #### `HaulCompleted` (`Server → Client`, owner only)
@@ -3749,18 +3906,263 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
 
 ---
 
+<!-- SOURCE: myrobloxgame/docs/05_Production/Phase 2 Fresh-Profile 45-Minute Progression Report.md -->
+
+---
+title: Phase 2 Fresh-Profile 45-Minute Progression Report
+status: active
+area: production
+updated: 2026-12-13
+---
+
+# Phase 2 Fresh-Profile 45-Minute Progression Report
+
+Observational, real-time 45-minute fresh-profile balance playthrough for **Open-World Net Fishing** (`Phase 2 — Gameplay Verification`). See [[Release Validation Phases]], [[Sprint Board]], [[Net Progression and Shop]], [[Boats and Travel]], and [[Economy and Showcase System]].
+
+---
+
+## 1. Run Metadata & Safety Confirmation
+
+| Field | Recorded Value |
+| --- | --- |
+| **Date / Window** | `2026-12-13`, `18:31:31`–`19:16:54` (`+08:00`) (`unix 1797157891` → `1797160614`, `2,723s` / `45m23s`, `Auto` toggled off at `45m02s`) |
+| **Local Place / Session** | `C:\Users\Felix\Documents\NET FISHING GAME DEV.rbxl` (`Studio PID 22672`, `studio_id: 48c6b779-869b-4ccd-8582-87991c8e2bd3`, Play Solo) |
+| **GameId / PlaceId** | `GameId = 0`, `PlaceId = 0`, `persistedToCloud = false` |
+| **Persistence Mode** | Confirmed **Memory-Only Studio Mode** (`memoryOnlyMode = true`, console: `[DataStorePersistence] Running in Memory-Only Studio Mode`); zero Cloud DataStore reads/writes |
+| **Test Player** | `Michi4s` (`UserId = 3423150293`, temporary in-memory profile) |
+| **Synced Source Parity** | Verified byte-for-byte before Play Solo: `NetCastingService = 62,699 B`, `PlayerInventoryService = 129,431 B`, `NetConfig = 10,207 B`, `BoatConfig = 7,227 B`, `EconomyConstants = 10,417 B`, `BaitConfig = 2,744 B` |
+| **Pre-Test Cleanup** | Gracefully closed 3 leftover Server & Clients child processes (`PID 16464`, `11152`, `16212`) via `CloseMainWindow()`; verified single Edit Studio (`PID 22672`) remained before starting |
+| **Interruptions** | `0` technical interruptions (`0s` paused/excluded); full uninterrupted `45:00` real-time run |
+| **Post-Test State** | Play Solo stopped cleanly; Studio confirmed in `Edit` mode. **No code/config edits, no Cloud DataStore writes, no `save_place`, no publish, no commit, and no push occurred.** |
+
+### Source-of-Truth Config Audit (Before Play)
+All live configs under `src/ReplicatedStorage/Shared/` (`NetConfig`, `BoatConfig`, `EconomyConstants`, `BaitConfig`, `DailyTasksConfig`, `WeeklyTasksConfig`, `NpcQuestsConfig`) matched the active values documented in [[Net Progression and Shop]], [[Boats and Travel]], and [[Economy and Showcase System]]. No config discrepancy was found.
+
+---
+
+## 2. Starting State (`t = 0:00`) vs. Final State (`t = 45:00`)
+
+| Metric | Fresh Baseline (`t = 0:00`) | Final Endpoint (`t = 45:00`) | Net Change |
+| --- | --- | --- | --- |
+| **Coins (Liquid)** | `0 C` | `33,651 C` | `+33,651 C` |
+| **Unsold Bag Value** | `0 C` (`0/100`) | `668,907 C` (`63/120`, all `Fine`) | `+668,907 C` |
+| **Unclaimed Fish Book** | `0 C` (`0/65`) | `55,000 C` (`5` new `Fine` × `11,000 C`) | `+55,000 C` |
+| **Spent on Nets & Boats** | `0 C` | `594,000 C` (`509,000` nets + `85,000` boats) | `+594,000 C` |
+| **Total Gross Value Generated** | `0 C` | **`1,351,558 C`** *(liquid + bag + unclaimed book + spend)* | `+1,351,558 C` |
+| **Owned / Equipped Net** | `Twine` / `Twine` | `Twine, Rope, Reed, Bamboo` / **`Bamboo`** | `4/7` main ladder |
+| **Owned / Equipped Boat** | None / `nil` | `Rowboat, Dinghy` / **`Dinghy`** | `2/6` boats |
+| **License & Bag Cap** | `Lv. 1 Deckhand (0/240 XP)`, `100` cap, `0` Rebirths | **`Lv. 11 Tidecaster (3,182/3,240 XP)`**, `120` cap, `0` Rebirths | `+10` levels *(Rebirth #1 level-eligible)* |
+| **Fish Book** | `0 / 65` | **`32 / 65`** (`49.2%` of launch roster) | `+32` species |
+| **Daily / Weekly Tasks** | `0/3` Daily (`SellFish_5`, `CatchAny_8`, `CatchUncommon_2`), `0/3` Weekly (`Weekly_CatchAny_45`, `Weekly_HaulNets_15`, `Weekly_CatchMutated_5`) | **`3/3` Daily + Bonus claimed**; **`3/3` Weekly + Bonus claimed** | `100%` of rolled tasks |
+| **NPC Quests Completed** | `0 / 14` | **`5 / 14`** (`Sunny_Perch3`, `Harbor_Anchovy3`, `Harbor_LanternFish1`, `Harbor_MutatedHarbor1`, `Harbor_DriftshoreCod3`) | `+5` quests |
+| **Zones Reached** | `SunnyIsland` | **`SunnyIsland → LanternHarbor → Driftshore → Bluewide`** | `4/6` zones |
+| **Bait Used** | None (`0` charges) | None (`0` charges; player saved Coins for nets/boats) | — |
+
+---
+
+## 3. Timestamped Progression Table (`0 / 5 / 10 / 15 / 20 / 30 / 45m`)
+
+| Elapsed | Coins (Liquid) | Bag Count / Value | Equipped Net (Owned) | Equipped Boat (Owned) | License | Book / Tasks | Zone & How Reached | Mode, Conditions & Notable Events |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **`0m00s`** | `0 C` | `0/100` (`0 C`) | `Twine` (`Twine`) | None | `Lv. 1 Deckhand (0/240)` | `0/65` · `0/3` | Sunny Island (spawn) | Fresh profile verified (`P2_Prog_00m_Start`); walked to Barnaby (`Sunny_Perch3`), started `Auto` Easy fishing on `MainDock` (`0m50s`); `Day · Clear · High → Mid Tide`. |
+| **`5m11s`** | `7,625 C` | `32/102` (`18,052 C`) | `Twine` (`Twine`) | None | `Lv. 2 Deckhand (245/378)` | `7/65` · `1/3` | Sunny Island (`SellingNpcPad`) | Liquid Coins plus bag value totaled `25,677 C` at `4m29s`, but most value remained in unsold fish and was not spendable; the player had also claimed `7` Common Book rewards (`+4,375 C`), `CatchAny_8` (`+1,750 C`), and `Lv. 2` (`+1,500 C`). `Ch. 1 · Ep. 1` story dialogue overlapped `Sell All` (`P2_Prog_05m_RopeNet`). `Night · Breezy · Mid Tide`. |
+| **`10m12s`** | `6,618 C` | `23/104` (`27,350 C`) | `Rope` (`Twine, Rope`) | None | `Lv. 3 Netter (420/552)` | `10/65` · `3/3` | Sunny Island (`MainDock`) | Bought `Rope Net` (`24k C`) at `8m09s`; fished `MainDock` with `Auto` through natural **`Glowtide Surge`** (`+7` Uncommon, `6` mutated in ~90s; latest `+4 fish · 2,448 C [Frost]`, `P2_Prog_10m_Snapshot`). |
+| **`15m25s`** | `50,647 C` | `18/106` (`16,167 C`) | `Rope` (`Twine, Rope`) | `Rowboat` (`Rowboat`) | `Lv. 4 Netter (526/762)` | `14/65` · `3/3` | **Lantern Harbor** (`Rowboat` Set-Course `14m26s`) | Claimed Book + all `3/3` Daily Tasks/Bonus, turned in `Sunny_Perch3` (`+3,250 C`), sold Sunny haul (`65,647 C`), bought `Rowboat` (`15k C` at `12m49s`), sailed to Lantern Harbor (`P2_Prog_14m_LanternHarbor`), `Auto` boat-fishing (`14` Common, `4` Uncommon, `4` mutated; `+4 fish · 3,313 C [Huge · 2x Moss]`); `Day · Clear · High Tide`. |
+| **`19m45s`** | `193,522 C` | `60/110` (`59,153 C`) | `Rope` (`Twine, Rope`) | `Rowboat` (`Rowboat`) | `Lv. 6 Skiffhand (517/1,290)` | `18/65` · `3/3` | Lantern Harbor (swimming to `BoatPier`) | Claimed `4` Harbor Book species + `LanternHarbor Explorer` (`+22,000 C`), all `3` Weekly Tasks + `60k` Bonus (`+109,000 C`), and `Lv. 6` (`+4,500 C`) = **`+135,500 C` burst** at `18m39s`. `39` Common, `21` Uncommon, `10` mutated in bag; `Night · Misty · Mid Tide`. |
+| **`29m57s`** | `78,522 C` | `101/114` (`210,167 C`) | `Reed` (`Twine, Rope, Reed`) | `Dinghy` (`Rowboat, Dinghy`) | `Lv. 8 Skiffhand (908/1,962)` | `27/65` · `3/3` | Driftshore → Lantern Harbor (`Dinghy` Set-Course) | Bought `Reed Net` (`110k C`, `21m36s`), turned in `Harbor_Anchovy3` + `Harbor_LanternFish1`, bought `Dinghy` (`70k C`, `23m08s`), reached **Driftshore** (`24m13s`), caught `45` Unusual (`+140k+ C` in ~3m), claimed `9` Unusual Book rewards (`+40,500 C`). Snagged on `DriftshoreSupplyRaft` during return auto-sail (`28m22s`, cleared manually). Natural **`Storm Surge 01:36 · Day`** active. |
+| **`45m23s`** *(Auto off `45m02s`)* | `33,651 C` | `63/120` (`668,907 C`) | **`Bamboo`** (`Twine, Rope, Reed, Bamboo`) | **`Dinghy`** (`Rowboat, Dinghy`) | **`Lv. 11 Tidecaster (3,182/3,240)`** | **`32/65`** · `3/3` | **Bluewide** (`Dinghy` Set-Course `41m04s`) | Sold Driftshore bag (`+199,814 C`), completed `Harbor_MutatedHarbor1` + `Harbor_DriftshoreCod3`, closed final `39k` off Harbor Pier, bought `Bamboo Net` (`375k C`, `39m14s`), reached **Bluewide** (`41m04s`), caught `63` `Fine` fish (`668,907 C` in ~4m; best catch `Huge Star KelpEel 49,476 C`, `1 in 144,210`); `Day · Clear · High Tide` (`P2_Prog_45m_End`). |
+
+---
+
+## 4. Net, Boat & Zone Unlock Timeline
+
+| Elapsed | Event Type | Milestone | Cost / Source | Balance After | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `0m00s` | Zone (Start) | **Sunny Island** (`Twine Net` starter) | `0 C` | `0 C` | `P2_Prog_00m_Start` |
+| `4m29s` | Combined-Value Threshold | Liquid Coins plus unsold bag value reached `25,677 C` (`7,625` liquid + `18,052` bag), exceeding the `24,000 C` Rope price only when bag value is included; this was **not confirmed spendable balance** | `24,000 C` listed price | — | Server `GetProfileSummary` |
+| `8m09s` | Net Unlock | **`Rope Net`** bought & auto-equipped at Sunny Island Fishmonger. Purchase time is confounded by ~`45s` of Ep. 1 story UI overlap and ~`2m50s` of MCP mouse-input calibration; exact time liquid Coins first reached `24,000 C` was not captured. | `-24,000 C` | `2,743 C` | `P2_Prog_08m_RopeNetUnlocked` |
+| `12m49s` | Boat Unlock | **`Rowboat`** bought & spawned at Sunny Island Marina | `-15,000 C` | `50,647 C` | `P2_Prog_12m_RowboatUnlocked` |
+| `14m26s` | Zone Reached | **Lantern Harbor** first reached via `Rowboat` Set-Course auto-sail | — | `50,647 C` | `P2_Prog_14m_LanternHarbor` |
+| `21m36s` | Net Unlock | **`Reed Net`** bought & auto-equipped at Lantern Harbor Gear Stall (Pip) | `-110,000 C` | `83,522 C` | `P2_Prog_21m_ReedNetUnlocked` |
+| `23m08s` | Boat Unlock | **`Dinghy`** bought & spawned at Lantern Harbor Dock | `-70,000 C` | `26,772 C` | `P2_Prog_23m_DinghyUnlocked` |
+| `24m13s` | Zone Reached | **Driftshore** first reached via `Dinghy` Set-Course auto-sail | — | `26,772 C` | `P2_Prog_24m_Driftshore` |
+| `39m14s` | Net Unlock | **`Bamboo Net`** bought & auto-equipped at Lantern Harbor Gear Stall (Pip) | `-375,000 C` | `17,901 C` | `P2_Prog_38m_BambooNetUnlocked` |
+| `41m04s` | Zone Reached | **Bluewide** first reached via `Dinghy` Set-Course auto-sail | — | `17,901 C` | `P2_Prog_41m_Bluewide` |
+
+*Note on `45:00` headroom:* The combined value of liquid Coins, the unsold Bluewide bag, and unclaimed Fine Fish Book rewards was `757,558 C`; only `33,651 C` was liquid at the endpoint. After selling the bag and claiming rewards, the next boat (**`Coastal Sailboat`**, `275,000 C`) would be affordable at `2.75x` its cost. **`Iron Net`** (`1,200,000 C`) / **`Fishing Skiff`** (`925,000 C`) were within ~`2–3` more minutes of Bluewide `Bamboo Net` fishing, based on the observed haul value.
+
+---
+
+## 5. Earnings, Spending & Key Player Choices
+
+- **Gameplay Style:** Played entirely in **Easy (`Auto`)** mode (zero Challenge casts, zero Bait purchased, zero per-net/per-boat/enchant upgrades bought) to represent a realistic casual first-time player discovering docks, quests, Fish Book, Daily/Weekly tasks, and Set-Course sailing.
+- **Major Non-Sale Coin Injections Observed:**
+  - **Fish Book discoveries & milestones:** `~+73,875 C` claimed during the run (`7` Common, `11` Uncommon/Harbor + `LanternHarbor Explorer` `+15,000 C`, `9` Unusual `+40,500 C`), plus `+55,000 C` unclaimed (`5` Fine) at `45:00`.
+  - **Daily Tasks (`3/3` + Bonus):** `+12,625 C` (`CatchAny_8` `1,750` + `SellFish_5` `1,625` + `CatchUncommon_2` `3,250` + `DAILY_BONUS` `6,000`).
+  - **Weekly Tasks (`3/3` + Bonus) at `18m39s`:** **`+109,000 C`** (`Weekly_CatchAny_45` `15,000` + `Weekly_HaulNets_15` `13,000` + `Weekly_CatchMutated_5` `21,000` + `WEEKLY_BONUS` `60,000`).
+  - **NPC Quests (`5` turned in):** `+74,000 C` (`3,250 + 4,250 + 9,000 + 15,000 + 42,500`).
+  - **License Level-Up Bonuses (`Lv. 2 → Lv. 11`):** `+48,750 C` (`750 × (2+3+4+5+6+7+8+9+10+11)`).
+  - **Fish Sales + Final Bag:** `~315,000 C` sold during the run + `668,907 C` unsold Bluewide bag = `~984,000 C` from fishing hauls.
+- **Showcase Attempt Note:** Visited Sunny Island's West Promenade Showcase Slot 1 at `11m24s` and clicked the top picker row, but the slot remained empty through `45:00` (test UI-click interaction did not commit `SetShowcaseSlot`); therefore Showcase passive income contributed **`0 C`** in this run.
+
+---
+
+## 6. Runtime Errors, Gameplay Friction & Tool Limitations
+
+- **Console Errors:** **`0` game script errors or `WaitForChild` warnings** across the full 45-minute session. The only console line was the expected `[DataStorePersistence] Running in Memory-Only Studio Mode` warning.
+- **Genuine Gameplay / UX Observations:**
+  1. **Set-Course Auto-Sail Snag on `DriftshoreSupplyRaft` (`28m22s`):** Selecting `Set Course → Lantern Harbor` from Driftshore (`(15, 3, -675)`) steered the Dinghy toward Lantern Harbor's east bypass leg (`X = 122, Z = -645`) directly into `DriftshoreSupplyRaft` (`(68, 2, -680)`), stopping the boat nose-first against the raft (`P2_Prog_28m_DinghyStuck`). Required manual reverse/steer clear before re-engaging Set Course.
+  2. **Story UI Overlapping Active Shop/Dock Modals (Desktop):** `StoryDialogueModal` (`Ch. 1 · Ep. 1`, `P2_Prog_05m_RopeNet`) rendered directly over `MarketModal`'s `Sell All` button, and `StoryUnlockBanner` (`Ep. 04`, `Ep. 06`, `P2_Prog_12m_RowboatUnlocked`) rendered over `BoatDockModal`'s `Fast Travel` button and lower `MarketModal` cards.
+  3. **Lantern Harbor `PierDeck` Water Climb Height (`31m15s`):** Swimming players (`Y = 0`) could not jump directly onto `PierDeck` (top at `Y = 4`) and had to swim over to `BoatPier`/`BoardwalkToQuay` (top at `Y = 3`) to re-enter the harbor on foot.
+- **Distinguished Tool / Test-Control Overhead (Not Gameplay Gating):**
+  - At `4m29s`, combined liquid Coins and unsold bag value reached `25,677 C`, but the bag value was not spendable until fish were sold. At the `5m11s` snapshot, liquid Coins were `7,625 C` and the bag was worth `18,052 C`. Rope Net was purchased at `8m09s`; story UI overlap and MCP mouse-input calibration make that purchase timestamp unsuitable as a normal-player pacing measurement. The exact time the liquid balance crossed `24,000 C` was not recorded.
+  - Unfamiliar swimming/camera orientation added `~1m30s` across the two Lantern Harbor dismounts.
+  - Showcase Slot 1 click did not register (`0 C` passive income tested).
+
+---
+
+## 7. Pacing Evaluation & Classification
+
+| Progression Segment | Observed Result | Classification | Rationale & Caveats |
+| --- | --- | --- | --- |
+| **First Net (`Rope Net`, `24,000 C`) vs. `3–5 min` target** | Combined liquid + unsold bag value reached `25,677 C` at **`4m29s`**, but only `7,625 C` was liquid at the `5m11s` snapshot. Purchased at `8m09s`, with story UI and MCP input overhead; exact liquid-affordability time was not captured. | **Inconclusive** | The test did not record when spendable Coins first reached `24,000 C`, so it neither validates nor refutes the 3–5 minute purchase target. A follow-up must time the liquid balance or the actual purchase after ordinary fish sales, without MCP interaction delay. |
+| **Early Boat + Harbor (`Rowboat 15k` → `Lantern Harbor`)** | `Rowboat` unlocked at **`12m49s`**; **Lantern Harbor** reached at **`14m26s`**, earlier than the documented ~`30–45m` target. | **Possible pacing concern (faster than target)** | A natural `Glowtide Surge` occurred at `~8m30s–11m30s`, and Book/task/level rewards also contributed. This is one run; review whether the intended Harbor target still applies before changing rewards or prices. |
+| **Mid-Game Jump (`Reed Net 110k` + `Dinghy 70k` + `Driftshore`)** | Unlocked **`Reed Net`** (`21m36s`), **`Dinghy`** (`23m08s`), and reached **Driftshore** (`24m13s`) in rapid succession. | **Possible pacing concern** | Driven primarily by the **`+109,000 C` Weekly Tasks + Bonus burst** at `18m39s` (`45` catches / `15` hauls / `5` mutated completed naturally within `18` minutes of a brand-new profile). Combined with `LanternHarbor Explorer` (`+15k`), a brand-new player effectively skips the intended `Rope Net` Lantern Harbor farming phase and buys both `Reed Net` (`110k`) and `Dinghy` (`70k`) almost immediately upon arriving. |
+| **Outer-Zone Acceleration (`Bamboo Net 375k` → `Bluewide`)** | **`Bamboo Net`** at **`39m14s`**, **Bluewide** at **`41m04s`**, and **`668,907 C` in `~4m`** of Bluewide `Auto` fishing (`~167k C/min` raw haul value, matching the same order of magnitude as the analytical `EasyShadow`/`EasyOpen` range). | **Inconclusive / Possible pacing concern** | Reached `4/7` main nets, `4/6` zones, `32/65` Fish Book, and **`Lv. 11` (Rebirth #1 eligible)** in a single `45`-minute casual `Auto`-only session without using Challenge mode, Bait, Showcase passive income, or Net/Boat Upgrades. If an active player uses Challenge mode (`~3x` EPM per the analytical model) plus Showcase slots, `Steel`/`Silver` may be reached within ~`60–90` minutes. Whether `45m → Bamboo/Bluewide/Rebirth-1` is the intended cozy pacing or too fast is a **design decision**, not a proven defect from one run. |
+
+### Open Questions for Design Decision / Potential Second Run (No Economy Changes Applied)
+1. **Starter Weekly Task Targets & `+60,000 C` Bonus:** Should `Weekly_CatchAny_45` / `Weekly_HaulNets_15` / `Weekly_CatchMutated_5` + `60k` Bonus remain completable in ~`18` minutes on Day 1 (acting as an intentional Day-1 hook into Lantern Harbor & Driftshore), or should starter weekly targets/rewards be scaled so Weekly Tasks span multiple sessions?
+2. **Casual vs. Active Target Session Length:** In `45` minutes of `Auto`-only fishing (with ~`5m` of test/snag friction and `0` Challenge casts), the player reached `Bamboo Net`, `Bluewide`, and `Lv. 11`. Should a second validation run test **Challenge-active play** + **Showcase slots** + **No-Glowtide RNG** before making any balance decisions?
+3. **Navigation & UI Polish Backlog Items Found During Play:**
+   - Offset `DriftshoreSupplyRaft` (or adjust `BoatDriveController` bypass waypoints) so `Set Course → Lantern Harbor` from Driftshore does not collide with the raft.
+   - Ensure `StoryDialogueModal` / `StoryUnlockBanner` do not occlude `MarketModal` / `BoatDockModal` action buttons.
+   - Check Lantern Harbor `PierDeck` water-exit height or add a water ladder/low landing step.
+
+---
+
+<!-- SOURCE: myrobloxgame/docs/05_Production/Release Validation Phases.md -->
+
+---
+title: Release Validation Phases
+status: active
+area: production
+updated: 2026-12-13
+---
+
+# Release Validation Phases
+
+This is the single status overview for the four stabilization and release-readiness phases from the repository audit. [[Sprint Board]] holds the task-level queue; this note groups the work by exit goal. Feature development in [[Season 1 Mechanics Plan]] and post-launch content in [[Roadmap]] remain separate.
+
+## Phase 1 — Stability
+
+**Goal:** Make persistence, server-authoritative systems, and the project build safe and repeatable.
+
+**Status: In progress — core fixes and controlled verification are complete; final independent-server and real-player shutdown checks remain open.**
+
+### Completed
+- Fixed production persistence fail-closed behavior, profile readiness gating, and cross-server session lease protections.
+- Passed `14/14` isolated persistence unit tests, profile serialization/migration checks, staging profile round-trip/reconnect, 68-second autosave and lease renewal, controlled lease conflict/recovery checks, and a `BindToClose` flush using a dedicated staging proxy key. See [[DataStore Persistence]].
+- Passed Play Solo boat movement correction and finite ocean-bound checks. See [[Boats and Travel]].
+- Passed the local Argon build with `59/59` source scripts included; added the root developer README, reconciled asset inventory, and read-only GitHub validation workflow.
+
+### Remaining
+- [ ] Test a real lease conflict between **two independent live staging servers** with distinct `JobId`s.
+- [ ] Verify controlled real-player server shutdown and cloud flush ordering on the latest staging build.
+- [ ] Run the first GitHub Actions workflow and record its result; it requires the current workflow and source changes to be pushed.
+- [ ] Decide whether to configure a meaningful Roblox-aware semantic Luau analysis toolchain; standalone analyzer output without Roblox definitions is not a valid substitute.
+- [ ] Reconstruct and verify Studio-only world/assets from a clean checkout, if clean-clone reconstruction is required for release.
+
+**Exit when:** Both live staging checks pass on the latest approved build, the validation workflow has a recorded successful run, and the release build/world reconstruction path is documented.
+
+## Phase 2 — Gameplay Verification
+
+**Goal:** Verify the existing fishing loop, progression, multiplayer behavior, and supported device input.
+
+**Status: In progress — Play Solo, 2-player co-op, bounded 2-player remote stress, Studio local-server Luau RNG telemetry, and the uninterrupted 45-minute fresh-profile progression playtest passed/completed; mobile `TouchGui`/modal overlaps found in Device Simulator, physical touch-gesture playtest, and deployed-server RNG telemetry remain open.**
+
+### Completed
+- Play Solo coverage passed for Easy, Auto-Cast, Challenge outcomes, cancellation and rejection cases, all `15` nets, all `6` zones, and all `6` boats. The seeded economy simulator passed `18/18` source-parity checks; it models expected results and is not deployed-server RNG telemetry. See [[Net Casting System]], [[Fish Spawner System]], and [[Economy and Showcase System]].
+- A Server & Clients test with two players ran in memory-only Studio (`NET FISHING GAME DEV.rbxl`, `GameId = 0`, `PlaceId = 0`, `memoryOnlyMode = true`):
+  - **A — separate profiles and simultaneous casts:** Pass.
+  - **D — seating and player-leave cleanup:** Pass; the non-owner left during a cast and the owner later left, with expected seat/boat cleanup.
+  - **E — profile isolation and Career Record Board:** Pass for the temporary in-memory players.
+  - **B — same-boat crew aura (retested after status-sync fix):** Pass; both clients symmetrically reported `crewAllies = 1`, `sameBoatAllies = 1`, `sharedAllies = 0`, `bonusLuckPct = 12`, `intervalReductionPct = 6`, `mutChanceBonusPct = 0` when fishing on the same boat (`>14` studs apart and during `Hauling` transitions) in both cast orders.
+  - **C — shared-net synergy & boundary checks (retested after status-sync fix):** Pass; both clients symmetrically reported `sharedAllies = 1`, `bonusLuckPct = 24`, `intervalReductionPct = 6`, `mutChanceBonusPct = 15` when both were `Soaking` within `14` studs XZ (`6.0` studs and `13.5` studs) in both cast orders, cleared `sharedAllies` to `0` on both clients as soon as either entered `Hauling`, and returned `0` bonuses for `14.5` studs XZ (`>14`), idle boatmate, unseated/on-foot teammate (`3.0` studs away), and separate boats (`Rowboat_-1` vs `Rowboat_-2`, `9.3` studs away). Zero game script errors across Server, Client 1, and Client 2.
+- **Retest provenance:** The synced server script matched disk byte-for-byte (`62,699` bytes; blob `5dce85e`). Test used local players `-1` and `-2`; no cloud experience or Cloud DataStore was touched. Source fix remained uncommitted and unpublished.
+- **Bounded 2-player multi-client remote/load stress (memory-only Server & Clients, `GameId = 0`):** Pass — sent `2,254` bounded requests across all `37` client-to-server remote entries (`214` Stage 1 control+malformed + `240` Step 2A + `600` Step 2B + `1,200` Step 2C across 2 concurrent clients). Every `2.0s`-debounced sync remote responded once per client per burst, malformed payloads (NaN/Inf/bad Vector3/oversized strings/invalid enums) caused `0` profile mutations (`P1`/`P2` coins, fish, nets, boats invariant), server Heartbeat stayed smooth (`5,366` frames, `maxDt = 0.0213s`), `0` game script errors, and post-stress valid casts passed cleanly on both clients.
+- **Roblox Studio local-server Luau RNG telemetry (`FishSpawnerService` live `Random.new()`, non-mutating, chunked):** Pass — sampled `220,000` live Luau server rolls (`N = 20,000`/case across all `6` zones, Open-Water vs. Shadow boost, `Luck = 1.00 / 2.20 / 2.65`, size tiers, and single/dual mutations; fixed `Day/Clear/NoBait`). All `14/14` goodness-of-fit checks passed at $\alpha = 0.01$ ($\chi^2 \in [0.00, 4.17]$, $\max|z| = 1.64$). *Note: Studio local-server VM sampling only—not deployed public-server telemetry.*
+- **Uninterrupted 45-minute fresh-profile progression playtest (Play Solo, `NET FISHING GAME DEV.rbxl`, `GameId = 0`, memory-only):** Completed — full real-time Easy/`Auto` playthrough (`0` errors, `0` interruptions) from `0 C` / `Twine` / `Lv. 1` to `Bamboo Net`, `Dinghy`, **Bluewide** (`4/6` zones), `32/65` Fish Book, `5/14` NPC quests, `Lv. 11 Tidecaster`, and `1,351,558 C` total gross value (`33,651 C` liquid + `668,907 C` bag + `55,000 C` unclaimed book + `594,000 C` spent). At `4m29s`, liquid Coins plus unsold bag value totaled `25,677 C`, but the test did not capture when spendable Coins first reached the `24,000 C` Rope Net price; purchase at `8m09s` was confounded by UI and MCP input overhead, so the `3–5m` purchase target remains unverified. The run flagged a `+109,000 C` Day-1 weekly task/bonus burst at `18m39s`, Lantern Harbor reached at `14m26s` versus the documented `30–45m` target, Set Course snagging on `DriftshoreSupplyRaft` (`28m22s`), and desktop Story modal overlaps. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+
+### Remaining
+- [ ] **Fix mobile `TouchGui`/modal UI defects caught in Device Simulator (`iPhone 17 Pro` `750×381` & `iPhone 7` `666×374`, landscape) and run a real physical touch-gesture playtest:**
+  - `TouchGui.JumpButton` overlaps `CosmeticShopHUD.ShopPill` (`47×14px` on `iPhone 17 Pro`; `46×14px` on `iPhone 7`) and `PhotoModeHUD.PhotoPill` (`19×14px` on `iPhone 7`).
+  - `FishBookModal` header & close `X` button are overlapped by higher-`DisplayOrder` top pills (`WorldStatusPill`, `Tasks · 1/3`), and `StoryUnlockBanner` overlaps the bottom of `FishBookModal` and the haul summary toast (`+2 fish · 905 C` on `iPhone 7`).
+  - `17` visible interactive buttons scale below `44px` height (`17–27px` tall); all `12` game `ScreenGui`s use `ScreenInsets = CoreUISafeInsets` instead of `DeviceSafeInsets`; desktop hotkey hints (`Photo [P]`, `Manual Helm (WASD)`) remain visible when `TouchEnabled = true`.
+  - Studio Device Simulator resizes the viewport and enables `TouchGui` but does not inject real physical touch gestures; real touch-device playtesting remains open.
+- [ ] **Blocked (requires approved publish):** Gather deployed public-server Roblox RNG/economy telemetry on an approved staging/release server (Studio local-server Luau VM sampling passed `14/14` checks above, but deployed-server telemetry cannot run without publishing).
+- [ ] **Design decision / optional follow-up:** Review [[Phase 2 Fresh-Profile 45-Minute Progression Report]] findings (starter Weekly Tasks `+109k C` Day-1 burst, `DriftshoreSupplyRaft` auto-sail snag, Story modal overlap over shop/dock modals, and Lantern Harbor `PierDeck` water-exit height) before deciding on any economy/UX adjustments.
+
+**Exit when:** Mobile `TouchGui`/modal overlap defects are fixed and verified on a real touch device, deployed-server RNG telemetry is collected (if required for balance decisions), and any economy changes are based on an explicit design decision plus runtime evidence. The co-op status-sync retest, bounded 2-player remote stress, Studio local-server Luau RNG checks, and the 45-minute fresh-profile progression playtest are complete.
+
+## Phase 3 — Presentation
+
+**Goal:** Complete the visual, animation, audio, and optional narrative layers that make the implemented mechanics feel finished.
+
+**Status: In progress for fish art; other presentation work remains planned or parked.**
+
+### Completed
+- Common fish and shadow batch rebuilt and wired into the Studio workflow.
+- Uncommon fish and `Shadow_Spear` batch imported and integrated.
+- Core world blockout and mechanics polish pass completed.
+
+### Remaining
+- [ ] Finish and import the nine Unusual Driftshore fish and `Shadow_Flat` batch.
+- [ ] Publish final live `Swim_Loop` and `Flop_Loop` animation assets, replace placeholder IDs, and verify permissions/loading in a live server.
+- [ ] Complete the custom island, harbor, boat, and environmental art polish pass.
+- [ ] Decide when to resume parked audio work (`D1`), Nori companion/ritual (`M2`), sub-zone anchors (`M6`), climax story scenes, and home-dock keepsakes/helper pets (`D4`).
+- [ ] Review UI, visual effects, and asset performance on target devices.
+
+**Exit when:** Required launch assets and animations have verified live IDs and permissions, launch-critical visual/audio feedback is complete, and optional story work is either completed or explicitly kept out of launch scope.
+
+## Phase 4 — Release Preparation
+
+**Goal:** Prepare an approved, reproducible release candidate and verify its live configuration.
+
+**Status: Not started; gated by Phase 1/2 sign-off and explicit publishing approval.**
+
+### Remaining
+- [ ] Finalize the game title and release scope.
+- [ ] Verify Creator Dashboard ownership/permissions for imported asset IDs and resolve animation IDs and GamePass placeholders.
+- [ ] Configure and verify live GamePass IDs, purchase ownership behavior, and Paid Random Items compliance.
+- [ ] Complete production DataStore and server-shutdown sign-off on the latest staging build.
+- [ ] Reconstruct the release place from documented source/assets, then create a clean release build and rollback plan.
+- [ ] Run final multi-player, mobile, persistence, monetization, and visual QA against the release candidate.
+- [ ] Publish only after the release checklist is reviewed and publishing is explicitly approved.
+
+**Exit when:** The release candidate has a reproducible build path, all production services and monetization settings are verified, final QA is recorded, and a rollback path is ready.
+
+## Current Next Task
+
+1. Fix the mobile `TouchGui`/modal UI overlap defects caught in Device Simulator (`JumpButton` vs `ShopPill`/`PhotoPill`, `FishBookModal` z-order vs top HUD pills & `StoryUnlockBanner`, `<44px` tap targets, `DeviceSafeInsets`), then re-verify in Device Simulator and on a physical touch device.
+2. Keep the Phase 1 live-server checks (two-server lease conflict, controlled real-player shutdown), deployed-server RNG telemetry, and first GitHub Actions CI run tracked as blockers until publishing/pushing is approved.
+3. Review [[Phase 2 Fresh-Profile 45-Minute Progression Report]] to decide whether starter Weekly Task targets/rewards, `DriftshoreSupplyRaft` auto-sail clearance, Story modal z-order over shop/dock modals, and Lantern Harbor `PierDeck` water climb height warrant follow-up fixes.
+
+See [[Sprint Board]] for current ownership and task status. Post-launch expansions remain listed in [[Roadmap]].
+
+---
+
 <!-- SOURCE: myrobloxgame/docs/05_Production/Roadmap.md -->
 
 ---
 title: Roadmap
 status: active
 area: production
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Roadmap
 
-Fishing is the game. Story stays optional, skippable, and lightweight. Features ship in clean vertical phases so every release feels complete. See [[Concept_Summary]], [[Season 1 Mechanics Plan]], [[Sprint Board]], and [[Story_Bible]].
+Fishing is the game. Story stays optional, skippable, and lightweight. Features ship in clean vertical phases so every release feels complete. See [[Concept_Summary]], [[Season 1 Mechanics Plan]], [[Release Validation Phases]], [[Sprint Board]], and [[Story_Bible]].
 
 ## Implemented Launch Foundation *(Live in `src/`)*
 - **Core Loop & Modes:** Easy (AFK + Auto-Recast) and optional Challenge Mode (`Perfect` / `Good` / `Miss` timing bar + `12` Resisting Fish predator species).
@@ -3771,11 +4173,14 @@ Fishing is the game. Story stays optional, skippable, and lightweight. Features 
 
 ---
 
-## Pre-Art & Pre-Publish Milestones
-1. **2-Player QA Stress Test:** Multi-player validation of Crew Aura, Shared Nets, boat seating/despawns, Record Board updates, and DataStore integrity.
-2. **Narrative Companion & Audio Layers *(Parked until QA completes)*:** Nori companion & float-tap ritual (`M2`), Season 1 Climax scenes & *Nori's Corner*/helper pets (`D4`), Season 1 sub-zone buoys (`M6`), and `SoundController` / `AudioConfig` SFX & Hum (`D1`).
-3. **3D World Art & Blender Polish Pass:** Custom island props, harbor/boat/fish models, foliage, and recorded voice clips.
-4. **Pre-Publish Gate:** Finalize game title, enable Studio API Services, save `.rbxl` cleanly, assign live Robux GamePass IDs, and verify [[Monetization]] / Paid Random Items policy compliance.
+## Release Validation
+
+The project audit's four delivery phases and their current status are tracked in [[Release Validation Phases]]; task-level details remain on [[Sprint Board]].
+
+1. **Phase 1 — Stability:** Persistence fixes and controlled staging checks, boat movement validation, and Argon build checks are complete; two independent live-server persistence checks, first CI run, and clean reconstruction follow-ups remain.
+2. **Phase 2 — Gameplay Verification:** Core Play Solo checks, two-player co-op verification, bounded two-player remote/load stress (`2,254` requests across `37` client-to-server remotes), Studio local-server Luau RNG telemetry (`220,000` rolls; `14/14` checks), and the real-time 45-minute fresh-profile progression run passed in memory-only Studio. Device Simulator exposed mobile HUD/modal overlap and undersized touch targets; physical touch-device QA and deployed public-server RNG telemetry remain open. The progression run flagged a Day-1 weekly reward burst and Set-Course/UI/world-access issues; balance and fix decisions remain open. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+3. **Phase 3 — Presentation:** Common/Uncommon fish asset batches are integrated. Unusual fish work, live animation IDs, world-art polish, and parked story/audio content remain.
+4. **Phase 4 — Release Preparation:** Not started. Final title, asset and monetization configuration, production sign-off, release build/recovery plan, and final QA are gated on earlier phases and explicit publishing approval.
 
 ---
 
@@ -3811,13 +4216,13 @@ Fishing is the game. Story stays optional, skippable, and lightweight. Features 
 title: Season 1 Mechanics Plan
 status: approved
 area: production
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
-> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are **done**. **M4** Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) and **2-Player Stress Test** are **In Progress**. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked ahead of **3D World Art** and **Pre-Publish Setup**. See [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
+> **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are implemented. **M4** Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) remains in progress. The two-player verification run and follow-up co-op status-sync retest passed for simultaneous casts/profile isolation, seating/leave cleanup, record-board updates, symmetric Crew Aura and Shared Net results, both cast orders, and distance/seating boundaries in memory-only Studio. Bounded two-player remote/load stress (`2,254` requests across `37` client-to-server remotes), Studio local-server Luau RNG telemetry (`220,000` rolls; `14/14` checks), and the 45-minute fresh-profile progression run also completed in memory-only Studio. Mobile HUD/modal defects found in Device Simulator, physical touch-device playtesting, and deployed public-server RNG telemetry remain open. The progression run flagged the Day-1 Weekly Task reward burst and navigation/UI/world-access issues; economy and UX decisions remain open pending review of [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked. See [[Release Validation Phases]], [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
 
 ## 1. Goal & Guardrails
 - **Target:** Finish all gameplay mechanics required to play **Season 1 (*Nori's List*, Episodes 1–24)** start-to-finish within **1 month**.
@@ -3891,7 +4296,7 @@ updated: 2026-12-03
 
 ## 6. Pure-Mechanics Execution Queue
 - [x] **Completed:** **Option A** (Zone-gated `ShopZoneId` net unlocks + 4 greybox Floating Supply Rafts) + **M3** (`Squall` weather + `StormNet`) + **M5** (Fair-Odds Pity Timer) + **M1** (Story Episode Engine & Journal Replay UI, S1 Eps 1–24) + **D2** (Dynamic Fish Hotspots & Roaming Trophy Schools) + **M4-Lite** (Server-Wide Glowtide Surge Mechanics) + **D3** (Co-op Crew Bonuses & Shared Net Casting) + **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`) + **Core Blockout & Mechanics Polish Passes**
-- [ ] **In Progress:** **M4 — Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`)** & **2-Player Stress Test**
+- [ ] **In Progress:** **M4 — Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`)** ([[Release Validation Phases]], [[Sprint Board]])
 - [ ] **Parked *(Story & Audio Pending)*:** **M2** (Nori Companion), **M6** (Sub-Zone Cast Triggers), **M4 S1 Climax Story Scenes**, **D4** (*Nori's Corner*/Pets), **D1** (Core Audio/SFX)
 - [ ] **Post-Mechanics:** **3D World Art & Blender Asset Polish Pass** → **Pre-Publish Setup** (`.rbxl` save, Studio API Services, live Robux GamePass IDs, Paid Random Items compliance, final title)
 
@@ -3905,7 +4310,17 @@ kanban-plugin: board
 
 ---
 
+Phase status overview: [[Release Validation Phases]]. This board is the task queue; the phase note is the consolidated release-validation plan.
+
 ## Backlog
+
+- [ ] [Stability · P1] Reproducible project validation — **Completed:** Argon 2.0.29 build verified (`59/59` `src/` `.luau` scripts included, `0` omitted), local seeded simulator run passed (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`, `18/18` parity checks, Python 3.13.13), root `README.md`, reconciled `ASSET_OWNERSHIP.md` (35 FBX + terrain sources + Studio-only asset/world gap inventory), and `.github/workflows/validate.yml` (verified pinned Argon 2.0.29 & Luau 0.750 URLs/SHA-256 digests, read-only). **Pending:** first remote GitHub Actions pass (requires push), local `luau-compile` (not installed locally), semantic Luau type analysis (needs `luau-lsp` + `globalTypes.d.luau` + `sourcemap.json`; 54/59 scripts use Roblox APIs), Creator Dashboard asset ownership verification & animation/GamePass ID resolution, and Studio-only world reconstruction if clean-clone builds are required ([[DataStore Persistence]])
+- [ ] [Stability · QA] Persistence regression verification — live cloud `DataStoreService` sign-off — **Completed on staging (`Universe 10786649887` / `Place 91883509902622`):** `14/14` isolated Studio unit tests (`0` failed, incl. shutdown ordering, in-flight save coordination, and retaining the lease after a failed flush), VM serialization/migration round-trip, real staging cloud player-profile round-trip & `PlayerRemoving` reconnect (`Player_3423150293` at `coins = 2185`, `2` Perch, `UNLOCKED`), real 60s cloud autosave & lease renewal (`68s` run: `coins 2125 -> 2185`, `savedAt 1797144520 -> 1797144821`, `lockExpiresAt 1797144940 -> 1797145001`), Studio `game:BindToClose` callback flushing a dedicated proxy key (`Player_-902413`, `coins = 902`, `UNLOCKED`), and Play Solo join-conflict kick + active-session `onSessionLost` kick + expired-lease recovery + stale-token write rejection (`P1C2_2c44578a`, `UNLOCKED`). **Pending (blocked on publish + live servers):** (A) true two-server lease test — launching a 2nd local `RobloxStudioBeta.exe` on `91883509902622` handed off to the existing Studio process (`PID 18684`), so two distinct server `JobId`s require publishing to staging and running two live servers; (B) controlled real-player server shutdown — published staging place (`06:07:42Z`) predates latest fixes, publishing is not approved yet, and Open Cloud server-management scopes are not granted ([[DataStore Persistence]])
+- [ ] [Balance · QA] Progression economy design review — analytical bait ROI and RNG/economy simulator checks are documented (`tools/phase2_rng_economy_sim.py`, `18/18` parity checks). The real-time 45-minute fresh-profile run is complete: at `4m29s`, liquid Coins plus unsold bag value exceeded the Rope price, but spendable-currency timing was not captured; Lantern Harbor was reached at `14m26s` (earlier than the documented `30–45m` target), Reed at `21m36s`, Dinghy at `23m08s`, Bamboo at `39m14s`, and Bluewide at `41m04s`. The `+109,000 C` Day-1 weekly payout occurred at `18m39s`. Review the weekly payout and mid-game pace; no economy changes have been applied. One Auto-only run included a natural Glowtide Surge, so consider a second run only if the design decision needs more evidence ([[Phase 2 Fresh-Profile 45-Minute Progression Report]], [[Net Progression and Shop]], [[Economy and Showcase System]], [[Fish Spawner System]])
+- [ ] [QA · P2] Fix and retest Driftshore → Lantern Harbor Set-Course snag on `DriftshoreSupplyRaft` (observed `28m22s`; evidence `P2_Prog_28m_DinghyStuck`) ([[Boats and Travel]], [[Phase 2 Fresh-Profile 45-Minute Progression Report]])
+- [ ] [UI · P2] Fix StoryDialogueModal / StoryUnlockBanner z-order so story UI does not cover Fish Market `Sell All`, BoatDockModal `Fast Travel`, or MarketModal cards ([[Story System]], [[Phase 2 Fresh-Profile 45-Minute Progression Report]])
+- [ ] [World · P2] Review Lantern Harbor water-to-pier access: swimming at `Y = 0` could not climb directly to `PierDeck` top `Y = 4`, and required the lower `BoatPier` / `BoardwalkToQuay` route ([[Lantern Harbor]], [[Phase 2 Fresh-Profile 45-Minute Progression Report]])
+- [ ] [QA · Mobile & Remotes] Mobile `TouchGui`/modal fixes, physical touch playtest & deployed RNG telemetry — **Completed checks (`NET FISHING GAME DEV.rbxl`, `GameId = 0`, memory-only):** bounded 2-player remote stress passed (`2,254` requests across all `37` C->S remotes, `maxDt = 0.0213s`, `0` mutations, `0` game errors, post-stress casts passed); Studio local-server Luau `Random.new()` RNG telemetry passed `14/14` $\chi^2$/$z$ checks (`220,000` chunked rolls across all `6` zones, Open vs Shadow, size tiers & mutations, $\chi^2 \le 4.17$, $\max|z| \le 1.64$). **Open / Failed in Device Simulator (`iPhone 17 Pro` `750×381` & `iPhone 7` `666×374` landscape):** `TouchGui.JumpButton` overlaps `ShopPill` (`46–47×14px`) & `PhotoPill` (`19×14px` on iPhone 7), top HUD pills overlap `FishBookModal` header/close `X`, `StoryUnlockBanner` overlaps `FishBookModal` bottom & haul toast, `17` buttons `< 44px` tall, `CoreUISafeInsets` instead of `DeviceSafeInsets`, desktop keybind hints shown on touch. **Still open:** fix mobile HUD/modal layout, run physical touch-gesture playtest, and collect deployed-server RNG telemetry after approved publish ([[Release Validation Phases]], [[RemoteEvent Contracts]], [[Net Casting System]])
 
 - [ ] [Parked · Story Pending · M2] Nori Companion, Ritual & Stat-Free Bond Loop (greybox rig, `CompanionService`) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Story Pending · M6] Season 1 Sub-Zone Anchors & Supporting Cast Triggers (greybox buoys & milestone hooks) ([[Season 1 Mechanics Plan]], [[Story_Bible]])
@@ -3931,11 +4346,18 @@ kanban-plugin: board
 - [ ] [Art · Blender Batch 3] Build & import 9 Unusual Driftshore fish & `Shadow_Flat` batch ([[Unusual Fish Production Spec]], [[Fish_Roster]], [[Common Fish Blender Batch Spec]])
 - [ ] [Art · Blender Batch 1] Common Fish 10-Species Final Live Animation Publish (rebuilt & wired in Studio with `Atomic` streaming + Studio `RegisterKeyframeSequence` fallback; remaining: publish final `Swim_Loop` / `Flop_Loop` numeric `rbxassetid://` IDs into `FishConfig.Animations` for live servers & Play Solo verification) ([[Common Fish Blender Batch Spec]], [[Fish_Roster]], [[Fish Animation and Locomotion Reference]])
 - [ ] [Mechanics · M4] Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) ([[Season 1 Mechanics Plan]], [[World Events]], [[Tides, Day-Night, and Weather]], [[RemoteEvent Contracts]])
-- [ ] [Mechanics · QA] 2-Player Stress Test (co-op crew bonuses, shared net casting, boat seats, & DataStore integrity) ([[Season 1 Mechanics Plan]], [[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]])
 
 
 ## Done
 
+- [x] [QA · P2] Completed uninterrupted 45-minute real-time fresh-profile progression playtest (`NET FISHING GAME DEV.rbxl`, `GameId = 0`, memory-only, `0` errors): unlocked `4/7` main nets (`Twine → Bamboo`), `2/6` boats (`Rowboat`, `Dinghy`), `4/6` zones (`SunnyIsland → Bluewide`), `32/65` Fish Book, `5/14` NPC quests, `Lv. 11 Tidecaster`, and `1,351,558 C` total gross value. At `4m29s`, combined liquid Coins + bag value crossed the Rope Net price, but spendable-currency timing was not captured; Lantern Harbor was reached at `14m26s` versus the documented `30–45m` target. Also documented the Day-1 Weekly Tasks `+109k C` burst, `DriftshoreSupplyRaft` Set-Course snag, Story modal overlaps, and water-to-pier access friction ([[Phase 2 Fresh-Profile 45-Minute Progression Report]], [[Release Validation Phases]])
+- [x] [QA · P2] Phase 2 core Play Solo verification, co-op status-sync retest, bounded 2-player remote/load stress, and Studio local-server Luau RNG telemetry completed. Mobile UI defects remain open from Device Simulator; physical touch-device QA and deployed public-server RNG telemetry remain open ([[Release Validation Phases]], [[Net Casting System]], [[Boats and Travel]], [[Economy and Showcase System]], [[Fish Spawner System]])
+- [x] [QA · P2] Co-op aura/shared-net status retest passed in 2-player Server & Clients (`NET FISHING GAME DEV.rbxl`, `GameId = 0`, `PlaceId = 0`, memory-only): synced `NetCastingService` cast-start/`Hauling` co-op sync fix passed symmetrically in both cast orders for **A** close `Soaking` (`crew=1 same=1 shared=1 luck=24 int=6 mut=15`), **B** far `Soaking` (`28` studs XZ -> `shared=0 luck=12`), **C** `Hauling` transition (`shared` cleared to `0` on both clients while `same=1` crew aura stayed active), **D** swapped cast order, and **E** boundaries (`13.5` vs `14.5` studs XZ cutoff, idle boatmate, unseated/on-foot teammate, different boats `Rowboat_-1`/`Rowboat_-2`) with zero game script errors ([[Release Validation Phases]], [[Net Casting System]], [[Boats and Travel]])
+- [x] [QA · P2] Ran Server & Clients with 2 players: **A** separate profile/simultaneous casts, **D** seat and leave cleanup, and **E** profile isolation/Record Board passed in memory-only Studio; **B/C** crew aura/shared-net retest subsequently passed above ([[Release Validation Phases]], [[Net Casting System]], [[Boats and Travel]], [[DataStore Persistence]])
+
+- [x] [Stability · QA] Verified server boat movement correction in Play Solo (`Rowboat`: zero false positives on normal `W` sailing, `+120` stud horizontal spike & client vertical fly-hack corrected with velocity zero + `0.5s` ownership reclaim) and added ocean world-bound checks (`X[-540..540], Z[-1440..240], Y[-20..30]`, verified in Play Solo) ([[Boats and Travel]])
+- [x] [Stability · P1] Added server-side boat displacement/speed validation, safe-pivot correction, and per-player sample cleanup ([[Boats and Travel]])
+- [x] [QA · P1] Added isolated inventory transaction and profile lease unit tests; Studio rerun passed `11/11` (`0` failed) after session-release fix ([[DataStore Persistence]])
 - [x] [Art · Blender Batch 2] Built, imported & wired 10 Uncommon fish (`Fish_Mullet`…`Fish_LanternFish`) + `Shadow_Spear` (`Atomic` streaming, `FishConfig` visuals/archetypes, `Spear` `PreSimulation` turn curvature & rarity-matched shadow swimmer display) ([[Uncommon Fish Production Spec]], [[Fish_Roster]], [[Common Fish Blender Batch Spec]])
 - [x] [Art · Blender & Client Anim] Rebuilt 10 Common Fish + 4 Shadow Proxies (`-Z` nose, 5-role `.color_srgb` palettes, 14 rings, segmented spine-synced fins), replaced in Studio (`Atomic` streaming + `ReplicatedStorage.Assets.Animations` Studio fallback), wired idle/hover cadence + `PreSimulation` turn curvature + flush `Y = 0` shadow alignment, and populated `06_References` + `FULL_GDD.md` ([[Common Fish Blender Batch Spec]], [[Fish Spawner System]], [[Fish Animation and Locomotion Reference]], [[Cute Stylized Fantasy Fish Design Reference]], [[Hybrid World Art and Asset Pipeline Reference]])
 
