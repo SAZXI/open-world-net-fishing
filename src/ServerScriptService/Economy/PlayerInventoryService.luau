@@ -2106,10 +2106,18 @@ end
 local function cleanupPlayer(player: Player)
 	local started = os.clock()
 	local flushed = PlayerInventoryService.FlushPlayer(player, true)
-	local released = DataStorePersistenceService.ReleasePlayerSession(player.UserId)
+	local released = false
+	if flushed then
+		released = DataStorePersistenceService.ReleasePlayerSession(player.UserId)
+	else
+		warn(string.format(
+			"[PlayerInventory] Retaining the session lease for %d after PlayerRemoving flush failed; it will expire naturally",
+			player.UserId
+		))
+	end
 	if RunService:IsStudio() and not DataStorePersistenceService.IsMemoryOnly() then
 		print(string.format(
-			"[PlayerInventory][Studio] PlayerRemoving finished (flushed=%s, released=%s, %.2fs)",
+			"[PlayerInventory][Studio] PlayerRemoving finished (flushCallSucceeded=%s, releaseCallSucceeded=%s, %.2fs)",
 			tostring(flushed),
 			tostring(released),
 			os.clock() - started

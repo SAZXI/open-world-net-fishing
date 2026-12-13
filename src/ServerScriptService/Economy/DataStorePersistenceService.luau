@@ -212,9 +212,9 @@ function DataStorePersistenceService.RunShutdownFlush(
 	callbacks: PersistenceCallbacks,
 	timeoutOverride: number?,
 	releaseFn: ((number) -> boolean)?
-): { active: number, flushed: number, released: number, remaining: number }
+): { active: number, flushCallsSucceeded: number, releaseCallsSucceeded: number, remaining: number }
 	if memoryOnlyMode and releaseFn == nil then
-		return { active = 0, flushed = 0, released = 0, remaining = 0 }
+		return { active = 0, flushCallsSucceeded = 0, releaseCallsSucceeded = 0, remaining = 0 }
 	end
 
 	local active = callbacks.getActivePlayers()
@@ -222,23 +222,28 @@ function DataStorePersistenceService.RunShutdownFlush(
 		if RunService:IsStudio() then
 			print("[DataStorePersistence][Studio] BindToClose active=0 (already cleaned up)")
 		end
-		return { active = 0, flushed = 0, released = 0, remaining = 0 }
+		return { active = 0, flushCallsSucceeded = 0, releaseCallsSucceeded = 0, remaining = 0 }
 	end
 
 	local doRelease = releaseFn or DataStorePersistenceService.ReleasePlayerSession
 	local remaining = 0
-	local flushedCount = 0
-	local releasedCount = 0
+	local flushCallsSucceeded = 0
+	local releaseCallsSucceeded = 0
 	for _, player in ipairs(active) do
 		remaining += 1
 		task.spawn(function()
 			local fOk, flushed = pcall(callbacks.flushPlayer, player, true)
 			if fOk and flushed then
-				flushedCount += 1
-			end
-			local rOk, released = pcall(doRelease, player.UserId)
-			if rOk and released then
-				releasedCount += 1
+				flushCallsSucceeded += 1
+				local rOk, released = pcall(doRelease, player.UserId)
+				if rOk and released then
+					releaseCallsSucceeded += 1
+				end
+			else
+				warn(string.format(
+					"[DataStorePersistence] Shutdown flush failed for %d; retaining the session lease until it expires",
+					player.UserId
+				))
 			end
 			remaining -= 1
 		end)
@@ -254,18 +259,18 @@ function DataStorePersistenceService.RunShutdownFlush(
 	end
 	if RunService:IsStudio() then
 		print(string.format(
-			"[DataStorePersistence][Studio] BindToClose finished (active=%d, flushed=%d, released=%d, remaining=%d, %.2fs)",
+			"[DataStorePersistence][Studio] BindToClose finished (active=%d, flushCallsSucceeded=%d, releaseCallsSucceeded=%d, remaining=%d, %.2fs)",
 			#active,
-			flushedCount,
-			releasedCount,
+			flushCallsSucceeded,
+			releaseCallsSucceeded,
 			remaining,
 			os.clock() - started
 		))
 	end
 	return {
 		active = #active,
-		flushed = flushedCount,
-		released = releasedCount,
+		flushCallsSucceeded = flushCallsSucceeded,
+		releaseCallsSucceeded = releaseCallsSucceeded,
 		remaining = remaining,
 	}
 end

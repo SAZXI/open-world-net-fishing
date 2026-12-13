@@ -158,8 +158,8 @@ return function(t)
 			return true
 		end)
 		expect.equal(summary.active, 1)
-		expect.equal(summary.flushed, 1)
-		expect.equal(summary.released, 1)
+		expect.equal(summary.flushCallsSucceeded, 1)
+		expect.equal(summary.releaseCallsSucceeded, 1)
 		expect.equal(summary.remaining, 0)
 		expect.equal(events[1], "flush_start")
 		expect.equal(events[2], "flush_end")
@@ -202,10 +202,34 @@ return function(t)
 			return true
 		end)
 		expect.equal(summary.active, 1)
-		expect.equal(summary.flushed, 1)
-		expect.equal(summary.released, 1)
+		expect.equal(summary.flushCallsSucceeded, 1)
+		expect.equal(summary.releaseCallsSucceeded, 1)
 		expect.equal(summary.remaining, 0)
 		expect.truthy(saveFinishedAt > 0)
 		expect.truthy(releaseCalledAt >= saveFinishedAt)
+	end)
+
+	-- A failed shutdown save keeps the lease so another session cannot hydrate stale data immediately.
+	t.test("shutdown retains lease when profile flush fails", function()
+		local persistence = require(economy.DataStorePersistenceService)
+		local fakePlayer = { UserId = -99003 } :: any
+		local releaseCalled = false
+		local summary = persistence.RunShutdownFlush({
+			getActivePlayers = function()
+				return { fakePlayer }
+			end,
+			flushPlayer = function(_plr: any, waitIfBusy: boolean)
+				expect.truthy(waitIfBusy)
+				return false
+			end,
+			onSessionLost = function() end,
+		}, 2, function(_userId: number)
+			releaseCalled = true
+			return true
+		end)
+		expect.equal(summary.flushCallsSucceeded, 0)
+		expect.equal(summary.releaseCallsSucceeded, 0)
+		expect.equal(summary.remaining, 0)
+		expect.equal(releaseCalled, false)
 	end)
 end
