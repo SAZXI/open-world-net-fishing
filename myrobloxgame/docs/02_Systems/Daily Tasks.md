@@ -2,7 +2,7 @@
 title: Daily Tasks
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Daily & Weekly Tasks
@@ -66,6 +66,9 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 | `Weekly_CatchMutated_12` | Catch 12 Mutated Fish | Endgame | `10` | `CatchMutated` | `12` | `140,000 C` | `400 XP` |
 | `Weekly_CatchDoubleRare_4` | Catch 4 Double Rare Fish | Endgame | `12` | `CatchRarity` (`DoubleRare`) | `4` | `210,000 C` | `480 XP` |
 | `Weekly_DeepReef_20` | Catch 20 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`+) | `20` | `240,000 C` | `520 XP` |
+
+### Fresh-Profile Playtest Observation (2026-12-13)
+- A memory-only 45-minute Easy/Auto playthrough completed the three rolled Starter weekly tasks (`Weekly_CatchAny_45`, `Weekly_HaulNets_15`, `Weekly_CatchMutated_5`) and claimed all task rewards plus the weekly bonus at `18m39s`, receiving `+109,000 C` in total (`15,000 + 13,000 + 21,000 + 60,000`). The payout materially accelerated the mid-game unlock sequence; this is flagged for a design decision, not treated as proof that the configured reward is incorrect. No task values were changed. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
 
 ---
 

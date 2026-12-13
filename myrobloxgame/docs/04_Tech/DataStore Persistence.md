@@ -106,6 +106,9 @@ When `RunService:IsStudio()` is true and Roblox rejects DataStore access (e.g., 
 ---
 
 ## 5. Phase 1 Verification Status (2026-12-13)
+
+See [[Release Validation Phases]] for the consolidated four-phase status. This section is the detailed evidence record for Phase 1 persistence checks.
+
 - **Passed (Studio Isolated Tests & Staging Cloud DataStore — Private Staging Universe `10786649887` / Place `91883509902622`):**
   - **Isolated unit tests (`ServerStorage.UnitTest.RunUnitTest`):** **`14/14` passed (`0` failed)** in fresh Server VM, including shutdown flush-before-release ordering, concurrent in-flight save wait, and retaining the lease when a shutdown flush fails.
   - **Real Server VM serialization/migration (`EconomyDebug:Invoke("TestPersistenceRoundTrip")`):** Verified `schemaVersion = 1` snapshot/hydration, unknown net/boat stripping, legacy migration flag, and offline showcase accrual (`600 / 2400`).

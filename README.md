@@ -51,7 +51,7 @@ GitHub Actions runs a pinned Argon build, Luau syntax compilation (`luau-compile
 - `src/StarterPlayer/StarterPlayerScripts/` — client controllers
 - `src/ServerStorage/UnitTest/` — isolated Luau unit test harness
 - `assets/blender/` — Blender sources, FBX exports, textures, renders, generators, and per-batch manifests
-- `myrobloxgame/` — Obsidian GDD and production tracking
+- `myrobloxgame/` — Obsidian GDD and production tracking; current phase overview: `docs/05_Production/Release Validation Phases.md`, task board: `docs/05_Production/Sprint Board.md`
 - `ASSET_OWNERSHIP.md` — tracked source and Roblox asset reference inventory
 
 See `AGENTS.md` for project-specific editing and security rules.

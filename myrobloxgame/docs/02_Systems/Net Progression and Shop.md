@@ -2,13 +2,13 @@
 title: Net Progression and Shop
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Net Progression and Shop
 
 ## 1. Overview & Launch Scope
-Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **8 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), paced so the first net upgrade (`Rope Net`) takes roughly 3–5 minutes of casual fishing. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
+Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **8 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), with an intended first net upgrade (`Rope Net`) target of roughly 3–5 minutes of casual fishing. In the 2026-12-13 fresh-profile run, combined liquid Coins and unsold bag value crossed the `24,000 C` price at `4m29s`, but spendable balance at that time was not verified; Rope was purchased at `8m09s` after story UI and test-control overhead. The run therefore does not confirm the purchase-time target. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
 
 ---
 

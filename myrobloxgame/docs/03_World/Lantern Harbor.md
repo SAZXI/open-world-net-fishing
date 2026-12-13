@@ -2,7 +2,7 @@
 title: Lantern Harbor
 status: active
 area: world
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Lantern Harbor — Blockout & Hub Spec
@@ -63,6 +63,9 @@ Placed on the sheltered east side of the harbor water (`X ≈ 42`, `Z ≈ -452`)
 
 ### Multi-Dock Support (`BoatService`)
 `BoatService` scans registered docks (`SunnyIsland` `BoatDockPad` and `LanternHarbor` `HarborBoatDock`), validates dock proximity (`<= 16` studs) and hull-aware spawn clearance (`GetPartBoundsInBox`), supports Set-Course Auto-Sail waypoints, and enables instant **Fast Travel** between Sunny Island Marina and Lantern Harbor Dock ([[Boats and Travel]]).
+
+### Playtest Access Finding (2026-12-13)
+- During the 45-minute fresh-profile run, a swimming player at `Y = 0` could not climb directly onto `PierDeck` (top at `Y = 4`) and had to swim to the lower `BoatPier` / `BoardwalkToQuay` route (top at `Y = 3`). This is an observed world-access friction point, not yet a verified geometry defect or fix. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]] and [[Sprint Board]].
 
 ## Reserved Shop Pads (`HarborMarketRow`) & Record Board
 

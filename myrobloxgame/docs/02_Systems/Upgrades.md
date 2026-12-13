@@ -2,7 +2,7 @@
 title: Upgrades
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Upgrades
@@ -145,4 +145,5 @@ Reserved for Update 1+ tiers: Coral, Pearl, Starweave, Ancient (and `GhostNet` s
 - **Upgrade Price Formula:** `math.max(250, math.floor(BasePrice * CostMult * (1.5 ^ currentLevel) / 250 + 0.5) * 250)`.
 - **Active Launch Footprint:** All **7 main ladder nets**, **8 Special Side Nets**, **6 drivable boats**, **6 Net Enchants (1–3 slots)**, and **`ShowcasePools` (Lv. 0–5, +1/Rebirth)** are active in `src/ReplicatedStorage/Shared/`.
 - **First-Hour Pacing:** First `TwineNet` upgrade within ~5 minutes (`2,500–3,500 C`), capped at Lv. 2 so advancing to `Rope Net` (`24,000 C`) feels natural; reaching `LanternHarbor` within ~30–45 minutes.
+- **Observed Fresh-Profile Comparison (2026-12-13):** The 45-minute Easy/Auto run reached Lantern Harbor at `14m26s`, Reed Net at `21m36s`, and Bamboo Net at `39m14s`. A natural Glowtide Surge, Book/task rewards, and a `+109,000 C` Day-1 weekly payout influenced the pace. This is faster than the current Lantern Harbor target, but one run does not establish a typical rate; review intended pacing before changing prices or rewards. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
 - **AFK vs Active Balance:** Easy mode delivers steady ~40% baseline efficiency while active Challenge casts, Hotspots, and Trophy schools reward active play.

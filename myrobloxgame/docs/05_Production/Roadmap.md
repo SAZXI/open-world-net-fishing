@@ -2,12 +2,12 @@
 title: Roadmap
 status: active
 area: production
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Roadmap
 
-Fishing is the game. Story stays optional, skippable, and lightweight. Features ship in clean vertical phases so every release feels complete. See [[Concept_Summary]], [[Season 1 Mechanics Plan]], [[Sprint Board]], and [[Story_Bible]].
+Fishing is the game. Story stays optional, skippable, and lightweight. Features ship in clean vertical phases so every release feels complete. See [[Concept_Summary]], [[Season 1 Mechanics Plan]], [[Release Validation Phases]], [[Sprint Board]], and [[Story_Bible]].
 
 ## Implemented Launch Foundation *(Live in `src/`)*
 - **Core Loop & Modes:** Easy (AFK + Auto-Recast) and optional Challenge Mode (`Perfect` / `Good` / `Miss` timing bar + `12` Resisting Fish predator species).
@@ -18,11 +18,14 @@ Fishing is the game. Story stays optional, skippable, and lightweight. Features 
 
 ---
 
-## Pre-Art & Pre-Publish Milestones
-1. **2-Player QA Stress Test:** Multi-player validation of Crew Aura, Shared Nets, boat seating/despawns, Record Board updates, and DataStore integrity.
-2. **Narrative Companion & Audio Layers *(Parked until QA completes)*:** Nori companion & float-tap ritual (`M2`), Season 1 Climax scenes & *Nori's Corner*/helper pets (`D4`), Season 1 sub-zone buoys (`M6`), and `SoundController` / `AudioConfig` SFX & Hum (`D1`).
-3. **3D World Art & Blender Polish Pass:** Custom island props, harbor/boat/fish models, foliage, and recorded voice clips.
-4. **Pre-Publish Gate:** Finalize game title, enable Studio API Services, save `.rbxl` cleanly, assign live Robux GamePass IDs, and verify [[Monetization]] / Paid Random Items policy compliance.
+## Release Validation
+
+The project audit's four delivery phases and their current status are tracked in [[Release Validation Phases]]; task-level details remain on [[Sprint Board]].
+
+1. **Phase 1 — Stability:** Persistence fixes and controlled staging checks, boat movement validation, and Argon build checks are complete; two independent live-server persistence checks, first CI run, and clean reconstruction follow-ups remain.
+2. **Phase 2 — Gameplay Verification:** Core Play Solo checks, two-player co-op verification, bounded two-player remote/load stress (`2,254` requests across `37` client-to-server remotes), Studio local-server Luau RNG telemetry (`220,000` rolls; `14/14` checks), and the real-time 45-minute fresh-profile progression run passed in memory-only Studio. Device Simulator exposed mobile HUD/modal overlap and undersized touch targets; physical touch-device QA and deployed public-server RNG telemetry remain open. The progression run flagged a Day-1 weekly reward burst and Set-Course/UI/world-access issues; balance and fix decisions remain open. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+3. **Phase 3 — Presentation:** Common/Uncommon fish asset batches are integrated. Unusual fish work, live animation IDs, world-art polish, and parked story/audio content remain.
+4. **Phase 4 — Release Preparation:** Not started. Final title, asset and monetization configuration, production sign-off, release build/recovery plan, and final QA are gated on earlier phases and explicit publishing approval.
 
 ---
 

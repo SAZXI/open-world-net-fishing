@@ -2,7 +2,7 @@
 title: Tides, Day-Night, and Weather
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-14
 ---
 
 # Tides, Day-Night, and Weather
@@ -46,7 +46,57 @@ The server rolls a weighted weather state (`Clear 40%`, `Breezy 23%`, `LightRain
 | `Breezy` | `23%` | Subtle drifting wind-leaf/sea-spray particle wisps | `+0.04x` catch luck |
 | `LightRain` | `16%` | Soft camera-tracked client rain `ParticleEmitter`, overcast `Atmosphere` | `+0.06x` catch luck, `+50%` `Bubble` mutation weight |
 | `Misty` | `11%` | Warm hazy `Atmosphere` (`Density = 0.44`, `Haze = 2.0`), soft ambient glow | `+0.05x` catch luck, `+35%` `Gold` mutation weight |
-| `Squall` | `10%` | Sheltered cozy rain (`Rate = 110`, warm lanterns `1.25x`) in Sunny/Harbor (`Z >= -560`); heavy slanted storm rain (`Rate = 280`), dark haze (`BrightnessMult = 0.56`), periodic lightning (`7–14s`), & subtle non-flipping boat wave sway (`±5.5°` roll / `±3.0°` pitch, `0` drift while stopped/autopilot settling) in outer waters (`Z <= -650`) | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
+| `Squall` | `10%` | Sheltered cozy rain (`Rate = 110`, warm lanterns `1.25x`) in Sunny/Harbor (`Z >= -560`); heavy slanted storm rain (`Rate = 280`), dark haze (`BrightnessMult = 0.56`), periodic lightning (`7–14s`), outer-sea Gerstner swells (`Amp = 2.20`), & 4-point boat wave coupling (`±5.0°` pitch / `±7.5°` roll, attenuated heave, `0` drift/heave while stopped/autopilot settling) in outer waters (`Z <= -650`) | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
+
+---
+
+## 4b. Hybrid Ocean Wave System (`OceanWaveMath` + `OceanWaveVisualController`)
+
+A deterministic, client-rendered **Hybrid Ocean Wave** architecture keeps sheltered island coves calm at `Y = 0` while driving weather- and surge-reactive `EditableMesh` Gerstner waves and 4-point boat hull sampling in outer seas—with **zero server-to-client wave replication**, zero changes to `PlayerProfile_v1` or `ReplicatedStorage/Remotes/World`, and `BoatConfig.WATER_SURFACE_Y = 0` preserved for gameplay authority.
+
+### Fixed-Frequency 4-Wave Gerstner Spectrum (`g = 32.0`)
+Wavelengths (`L`) and angular frequencies (`omega = sqrt(g * 2π / L)`) are permanently locked across all weather/event states (zero phase snapping/rewinding), with `tMod = workspace:GetServerTimeNow() % wave.Period` preventing long-uptime float drift. Per-wave steepness is clamped `q <= 0.85` and total steepness `sum(k * A * q) <= 0.90` so crests never self-intersect. Analytical normals use right-handed `normalize(Binormal × Tangent)` (`+Y` up).
+
+| Wave | Role | `L` (studs) | `Dir (X, Z)` | `Weight` | `SteepRatio` | `Period` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Primary Swell | `120.0` | `(0.866, 0.500)` | `0.48` | `0.30` | `4.854s` |
+| 2 | Cross Swell | `72.0` | `(0.422, 0.906)` | `0.28` | `0.25` | `3.760s` |
+| 3 | Wind Chop 1 | `38.0` | `(-0.500, 0.866)` | `0.16` | `0.20` | `2.732s` |
+| 4 | Wind Chop 2 | `20.0` | `(0.940, -0.342)` | `0.08` | `0.15` | `1.982s` |
+
+### Weather & M4 Ocean Surge Wave Profiles (`~3.5s` Smooth Transition)
+When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Active` (`100%` blend), `OceanWaveMath.ResolveTargetProfile` uses a **non-downgrading envelope** (`math.max(weather, surge)` for Amplitude, Steepness, and UV Scroll Speed) so surges never calm down a rougher weather state while still blending their bioluminescent `EmissiveStrength` and `EmissiveTint` (`MoteColorStart`), returning `EmissiveStrength` cleanly to `0` on `Idle`.
+
+| Source | ID | `Amplitude` (studs) | `Steepness` | `UvScrollSpeed` | `EmissiveStrength` (Warn / Active) |
+| --- | --- | --- | --- | --- | --- |
+| Weather | `Misty` | `0.18` | `0.15` | `0.03` | `0 / 0` |
+| Weather | `Clear` | `0.25` | `0.20` | `0.05` | `0 / 0` |
+| Weather | `Breezy` | `0.55` | `0.42` | `0.11` | `0 / 0` |
+| Weather | `LightRain` | `0.75` | `0.52` | `0.15` | `0 / 0` |
+| Weather | `Squall` | `2.20` | `0.85` | `0.28` | `0 / 0` |
+| M4 Surge | `GlowtideSurge` | `0.90` | `0.55` | `0.14` | `0.35 / 1.00` |
+| M4 Surge | `NightDrift` | `0.65` | `0.46` | `0.12` | `0.20 / 0.55` |
+| M4 Surge | `DeepFrenzy` | `1.25` | `0.65` | `0.18` | `0.25 / 0.70` |
+| M4 Surge | `StormSurge` | `3.00` | `0.92` | `0.36` | `0.25 / 0.65` |
+
+### Spatial Smoothstep Attenuation & Circular Shelters
+- **Outer Ramp (`GetSmoothOuterFactor`):** C1 cubic smoothstep ($3t^2 - 2t^3$) from `Z >= -560` (`0`) to `Z <= -650` (`1`), yielding `baseScale = 0.08 + 0.92 * smoothOuter`.
+- **Circular Shelters (Frozen Data — `StreamingEnabled`-Safe):**
+  - **`SunnyIsland`:** Center `(0, -25)`, `InnerRadius = 120`, `OuterRadius = 190`.
+  - **`LanternHarbor`:** Center `(0, -495)`, `InnerRadius = 105`, `OuterRadius = 160`.
+  - Inside `InnerRadius` (`shelterFactor = 1`), `spatialScale` drops to **`0.04`** and the visual `EditableMesh` applies a smooth **`-0.35 * shelterFactor`** depression so even peak `StormSurge` crests (`+0.12`) stay cleanly at `Y <= -0.23` under `SunnyCoveWater` and `LanternHarborWater` (`topY = 0`), preventing cove poke-through and Z-fighting.
+- **Outer Backdrop Clearance:** `Workspace.SunnyIsland.TerrainBlockout.Water` (`topY = -0.2`, `CanQuery = true`) stays intact as the invisible off-shore raycast plane while `OceanDeepBackdrop` (`topY = -3.50`, `botY = -4.00`, visual-only `CanQuery = false`) clears `StormSurge` troughs (`-2.87`) above `SeaFloor` (`topY = -4.0`). Outer `"Water"`-tagged slabs (`DriftshoreWater`–`SunkenReachWater`) are suppressed locally to `Transparency = 1` while the `EditableMesh` is active and restored automatically on Low/Fallback.
+
+### Mobile 3-Tier LOD, Fallback & 4-Point Boat Coupling
+- **LOD Selection (`TouchEnabled` + Rolling 2s `dt` Frame-Time Monitor):**
+  - **High:** `40×40` `EditableMesh` (`1,600` verts / `3,042` tris) @ `60 Hz`, `280`-stud half-extent + camera-snapped visual-only horizon skirt.
+  - **Medium:** `24×24` `EditableMesh` (`576` verts / `1,058` tris) @ `30 Hz` (alternate frames), `180`-stud half-extent + horizon skirt (default starting tier on touch devices).
+  - **Low / Fallback** (or `CreateEditableMesh() == nil`): Static flat visual plane at `Y = -0.20` with dual-scrolling `Texture` offsets (`OffsetStudsU/V`), locally restoring `TerrainBlockout.Water` (`Transparency = 0.20`) and outer `"Water"` slabs for seamless continuity.
+- **4-Point Boat Wave Coupling (`BoatDriveController` on `RunService.PreSimulation`):** Samples `Bow`, `Stern`, `Starboard`, and `Port` hull probes via `OceanWaveMath.SampleHeight`, applying boat-tier (`0.36x–1.00x`) and `EngineUpgradeLevel` (`max(0.55, 1 - 0.05 * lv)`) scaled pitch (`±5.0°`) / roll (`±7.5°`) to `AntiFlipStabilizer.CFrame` (`PrimaryAxisOnly` free yaw preserved) and attenuated average heave to `WaterBuoyancy` (`AlignPosition`) in outer waters (`outerWaveFactor > 0.1`), smoothly damping back to exact `BoatConfig.WATER_SURFACE_Y + FloatHeight` near docks, when `targetSpeed <= 8`, or during Set-Course autopilot slowdown.
+- **Live-Publishing Requirements (`EditableMesh` & PBR):**
+  - Requires a **13+ ID-verified creator account** and **`Studio > Game Settings > Security > Allow Mesh / Image APIs`** enabled for live servers (otherwise clients cleanly degrade to Low/Fallback with zero errors).
+  - `Lighting.LightingStyle = Enum.LightingStyle.Realistic` (`PrioritizeLightingQuality = true`, `EnvironmentDiffuseScale = 1`, `EnvironmentSpecularScale = 1`).
+  - Owned PBR maps (`ColorMap`, `NormalMap`, `RoughnessMap`, grayscale `EmissiveMask`) are created strictly via `AssetService:CreateSurfaceAppearanceAsync(...)` (never writing restricted texture properties directly on `Instance.new("SurfaceAppearance")` at runtime).
 
 ### Studio Debug Commands (`RunService:IsStudio()`)
 - `/time dawn|day|dusk|night` — Jump server clock anchor to the selected phase.
@@ -63,7 +113,7 @@ The server rolls a weighted weather state (`Clear 40%`, `Breezy 23%`, `LightRain
 ---
 
 ## 6. Implementation Summary
-1. `ReplicatedStorage/Shared/WorldEnvironmentConfig`: Frozen config for `DAY_LENGTH_SECONDS`, `TIDE_CYCLE_SECONDS`, time phases, lighting presets, tide modifiers, weather weights/modifiers, and `World` remote names.
+1. `ReplicatedStorage/Shared/WorldEnvironmentConfig` & `OceanWaveMath`: Frozen config for `DAY_LENGTH_SECONDS`, `TIDE_CYCLE_SECONDS`, time phases, lighting presets, tide/weather modifiers, `World` remote names, plus the deterministic 4-wave Gerstner spectrum, weather/surge wave profiles, and circular shelter attenuation.
 2. `ServerScriptService/World/WorldEnvironmentService` + `NetCastingServer`: Server world clock/tide/weather loop, `RequestWorldState` (`2.0s` debounce), `WorldStateChanged` broadcasts, Studio debug commands (`/time`, `/weather`, `/tide`), and modifier getters.
 3. `ServerScriptService/NetCasting/FishSpawnerService` + `NetCastingService`: Apply active Tide + Weather luck & mutation weight nudges cleanly during catch rolls.
-4. `StarterPlayerScripts/World/WorldEnvironmentController`, `WorldStatusUiController`, and `WorldClient.client`: Smooth 60fps `Lighting`/lantern/lighthouse interpolation, client rain/breeze particles, subtle cove water tint/shimmer, and `WorldStatusHUD` pill + popover.
+4. `StarterPlayerScripts/World/WorldEnvironmentController`, `OceanWaveVisualController`, `WorldStatusUiController`, and `WorldClient.client` + `Boats/BoatDriveController`: Smooth 60fps `Lighting`/lantern/lighthouse interpolation, camera-snapped `EditableMesh` ocean waves with 3-tier mobile LOD & Low/Fallback continuity, underwater camera tint/blur, distance-culled rain ripples, 4-point boat wave coupling (`PreSimulation`), and `WorldStatusHUD` pill + popover.

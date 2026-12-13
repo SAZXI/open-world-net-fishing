@@ -5,6 +5,7 @@
 - [[Concept_Summary]]
 - [[Lore_and_Concept]] *(aligned Drift Isles & Nori's List lore, pillars, and world overview)*
 - [[Roadmap]]
+- [[Release Validation Phases]] *(current four-phase stability, gameplay, presentation, and release plan)*
 - [[Season 1 Mechanics Plan]] *(approved 1-month Season 1 mechanics plan)*
 - [[Sprint Board]]
 

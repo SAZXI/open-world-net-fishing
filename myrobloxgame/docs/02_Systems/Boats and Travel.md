@@ -2,7 +2,7 @@
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-11
+updated: 2026-12-13
 ---
 
 # Boats and Travel
@@ -91,6 +91,7 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
   - Steers smoothly toward the selected waypoint, using automatic east/west open-water bypass legs (`X = 122` or `-114` at `Z = -408` / `-645`) whenever the direct path crosses Lantern Harbor's island landmass.
   - Decelerates smoothly within `55` studs and dead-stops on arrival inside `14` studs (`<= 6 studs/s`) so `NetCastingService` boat-fishing checks pass immediately upon arrival.
   - Cancels immediately on any manual `W/A/S/D` steering/throttle input, exiting the seat, or clicking **Cancel Course**.
+  - **Playtest issue (2026-12-13):** From Driftshore, Set Course → Lantern Harbor drove the Dinghy into `DriftshoreSupplyRaft` near `(68, 2, -680)` and left it stuck until manually reversed clear. See `P2_Prog_28m_DinghyStuck` in [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. Review the route bypass waypoints and raft clearance before treating this path as verified.
 - **Fast-Travel Docks (`FastTravelDock`):**
   - Inside `BoatDockModal` (accessible when within `<= 16` studs of `Sunny Island Marina` or `Lantern Harbor Dock`), a **Fast Travel** footer button sends `FastTravelDock { dockId }` to `BoatService`.
   - The server enforces a `1.5s` debounce, alive character status, `<= 16` stud dock proximity, and distinct destination dock, cancels any active net cast/soak/haul/auto-cast cleanly via `NetCastingService.CancelPlayerCast`, unseats & destroys active `SeatWeld`s before despawning any active boat, and teleports (`PivotTo`) them safely to the destination dock's arrival pad.

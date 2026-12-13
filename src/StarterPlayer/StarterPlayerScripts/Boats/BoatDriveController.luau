@@ -11,11 +11,11 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
-local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
+local OceanWaveMath = require(Shared:WaitForChild("OceanWaveMath"))
 
-local WorldEnvironmentController = require(
-	script.Parent.Parent:WaitForChild("World"):WaitForChild("WorldEnvironmentController")
-)
+local WorldFolder = script.Parent.Parent:WaitForChild("World")
+local WorldEnvironmentController = require(WorldFolder:WaitForChild("WorldEnvironmentController"))
+local OceanWaveVisualController = require(WorldFolder:WaitForChild("OceanWaveVisualController"))
 
 export type AutopilotReason =
 	"Started"
@@ -37,6 +37,8 @@ local HARBOR_BLOCK_MIN_Z = -635
 local HARBOR_BLOCK_MAX_Z = -442
 
 local UPRIGHT_STABILIZER_CF = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis)
+local MAX_PITCH_RAD = math.rad(5.0)
+local MAX_ROLL_RAD = math.rad(7.5)
 local BOAT_SWAY_SCALE: { [string]: number } = {
 	Rowboat = 1.00,
 	Dinghy = 0.88,
@@ -55,6 +57,8 @@ local activeHull: BasePart? = nil
 local activeLinearVel: LinearVelocity? = nil
 local activeAngularVel: AngularVelocity? = nil
 local activeStabilizer: AlignOrientation? = nil
+local activeBuoyancy: AlignPosition? = nil
+local activeBaseFloatY = BoatConfig.WATER_SURFACE_Y
 local activeWaypointId: string? = nil
 local routeLegs: { Vector3 } = {}
 local routeLegIndex = 1
@@ -192,11 +196,16 @@ local function stopDriving()
 	if activeStabilizer and activeStabilizer.Parent then
 		activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
 	end
+	if activeBuoyancy and activeBuoyancy.Parent then
+		activeBuoyancy.Position = Vector3.new(0, activeBaseFloatY, 0)
+	end
 	activeSeat = nil
 	activeHull = nil
 	activeLinearVel = nil
 	activeAngularVel = nil
 	activeStabilizer = nil
+	activeBuoyancy = nil
+	activeBaseFloatY = BoatConfig.WATER_SURFACE_Y
 	clearAutopilot("SeatExited")
 	if wasDriving then
 		notifyStateChanged("DrivingChanged")
@@ -279,6 +288,7 @@ local function onSeatChanged(humanoid: Humanoid)
 	local linearVel = hull:FindFirstChild("BoatLinearVelocity")
 	local angularVel = hull:FindFirstChild("BoatAngularVelocity")
 	local stabilizer = hull:FindFirstChild("AntiFlipStabilizer")
+	local buoyancy = hull:FindFirstChild("WaterBuoyancy")
 	if not linearVel or not linearVel:IsA("LinearVelocity") or not angularVel or not angularVel:IsA("AngularVelocity") then
 		return
 	end
@@ -294,12 +304,17 @@ local function onSeatChanged(humanoid: Humanoid)
 	activeLinearVel = linearVel
 	activeAngularVel = angularVel
 	activeStabilizer = if stabilizer and stabilizer:IsA("AlignOrientation") then stabilizer else nil
+	activeBuoyancy = if buoyancy and buoyancy:IsA("AlignPosition") then buoyancy else nil
+	activeBaseFloatY = BoatConfig.WATER_SURFACE_Y + spec.FloatHeight
 	notifyStateChanged("DrivingChanged")
 
 	local currentPlaneVel = linearVel.PlaneVelocity
 	local currentYawVel = 0
+	local currentHeave = 0
+	local halfL = math.max(2.0, spec.HullLength * 0.5)
+	local halfW = math.max(1.5, spec.HullWidth * 0.5)
 
-	driveConn = RunService.Heartbeat:Connect(function(dt: number)
+	driveConn = RunService.PreSimulation:Connect(function(dt: number)
 		if not activeSeat or not activeSeat.Parent or humanoid.SeatPart ~= activeSeat or humanoid.Health <= 0 then
 			stopDriving()
 			return
@@ -361,6 +376,10 @@ local function onSeatChanged(humanoid: Humanoid)
 				if activeStabilizer and activeStabilizer.Parent then
 					activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
 				end
+				if activeBuoyancy and activeBuoyancy.Parent then
+					activeBuoyancy.Position = Vector3.new(0, activeBaseFloatY, 0)
+				end
+				currentHeave = 0
 				hull.AssemblyLinearVelocity = Vector3.new(0, hull.AssemblyLinearVelocity.Y, 0)
 				hull.AssemblyAngularVelocity = Vector3.zero
 				clearAutopilot("Arrived")
@@ -395,36 +414,83 @@ local function onSeatChanged(humanoid: Humanoid)
 			end
 		end
 
-		local worldWeather = WorldEnvironmentController.GetState().weather
-		local outerStorm = if worldWeather == "Squall"
-			then WorldEnvironmentConfig.GetOuterStormFactor(hull.Position.Z)
-			else 0
+		local envSnap = WorldEnvironmentController.GetOceanSnapshot()
+		local liveWave = OceanWaveVisualController.GetLiveWaveParams()
+		local isStormCondition = envSnap.weather == "Squall"
+			or (envSnap.eventPhase == "Active" and envSnap.activeEventSpec ~= nil and envSnap.activeEventSpec.ForceSquallVisuals == true)
+
+		local hullPos = hull.Position
+		local smoothOuter = OceanWaveMath.GetSmoothOuterFactor(hullPos.Z)
+		local shelterFactor = OceanWaveMath.GetShelterFactor(hullPos.X, hullPos.Z)
+		local outerWaveFactor = smoothOuter * (1 - shelterFactor)
+		local outerStorm = if isStormCondition then outerWaveFactor else 0
+
 		local engineAttr = currentModel:GetAttribute("EngineUpgradeLevel")
 		local engineLv = if typeof(engineAttr) == "number" and engineAttr >= 0 then engineAttr else 0
-		local swayScale = outerStorm * (BOAT_SWAY_SCALE[spec.Id] or 0.75) * math.max(0.55, 1 - 0.05 * engineLv)
-		local waveTime = os.clock()
-
-		if activeStabilizer and activeStabilizer.Parent then
-			if swayScale > 0.01 then
-				local tiltX = math.sin(waveTime * 1.45) * math.rad(5.5) * swayScale
-				local tiltZ = math.cos(waveTime * 1.15 + 0.7) * math.rad(3.0) * swayScale
-				local targetUp = Vector3.new(math.sin(tiltX), math.cos(tiltX) * math.cos(tiltZ), math.sin(tiltZ)).Unit
-				local orthoZ = Vector3.zAxis - targetUp * Vector3.zAxis:Dot(targetUp)
-				if orthoZ.Magnitude > 1e-4 then
-					activeStabilizer.CFrame = CFrame.fromMatrix(Vector3.zero, targetUp, orthoZ.Unit)
-				else
-					activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
-				end
-			else
-				activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
-			end
-		end
+		local stabilityFactor = (BOAT_SWAY_SCALE[spec.Id] or 0.75) * math.max(0.55, 1 - 0.05 * engineLv)
+		local serverTime = workspace:GetServerTimeNow()
 
 		local speedRamp = if isApproachingAutopilot
 			then 0
 			else math.clamp((math.abs(targetSpeed) - 8) / 6, 0, 1)
+
+		local targetHeave = 0
+		if outerWaveFactor > 0.1 and liveWave.amplitude > 0.05 then
+			local fwd = Vector3.new(flatForward.X, 0, flatForward.Y)
+			local right = Vector3.new(-fwd.Z, 0, fwd.X)
+
+			local bowX = hullPos.X + fwd.X * halfL
+			local bowZ = hullPos.Z + fwd.Z * halfL
+			local sternX = hullPos.X - fwd.X * halfL
+			local sternZ = hullPos.Z - fwd.Z * halfL
+			local stbdX = hullPos.X + right.X * halfW
+			local stbdZ = hullPos.Z + right.Z * halfW
+			local portX = hullPos.X - right.X * halfW
+			local portZ = hullPos.Z - right.Z * halfW
+
+			local hBow = OceanWaveMath.SampleHeight(bowX, bowZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(bowX, bowZ))
+			local hStern = OceanWaveMath.SampleHeight(sternX, sternZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(sternX, sternZ))
+			local hStbd = OceanWaveMath.SampleHeight(stbdX, stbdZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(stbdX, stbdZ))
+			local hPort = OceanWaveMath.SampleHeight(portX, portZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(portX, portZ))
+
+			-- Right-handed hull rotations: +pitch around local +X lifts -Z bow; +roll around local +Z lifts +X starboard
+			local rawPitch = math.atan2(hBow - hStern, 2 * halfL)
+			local rawRoll = math.atan2(hStbd - hPort, 2 * halfW)
+			local waveBlend = math.clamp((outerWaveFactor - 0.1) / 0.25, 0, 1)
+			local pitch = math.clamp(rawPitch * stabilityFactor * waveBlend, -MAX_PITCH_RAD, MAX_PITCH_RAD)
+			local roll = math.clamp(rawRoll * stabilityFactor * waveBlend, -MAX_ROLL_RAD, MAX_ROLL_RAD)
+
+			if activeStabilizer and activeStabilizer.Parent then
+				local yawBasis = CFrame.fromMatrix(Vector3.zero, right, Vector3.yAxis, -fwd)
+				local tiltedUp = (yawBasis * CFrame.Angles(pitch, 0, roll)).UpVector
+				local orthoZ = Vector3.zAxis - tiltedUp * Vector3.zAxis:Dot(tiltedUp)
+				if orthoZ.Magnitude > 1e-4 then
+					activeStabilizer.CFrame = CFrame.fromMatrix(Vector3.zero, tiltedUp, orthoZ.Unit)
+				else
+					activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
+				end
+			end
+
+			local avgHeave = 0.25 * (hBow + hStern + hStbd + hPort)
+			targetHeave = avgHeave * stabilityFactor * waveBlend * speedRamp
+		else
+			if activeStabilizer and activeStabilizer.Parent then
+				activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF
+			end
+		end
+
+		if activeBuoyancy and activeBuoyancy.Parent then
+			local heaveAlpha = math.clamp(1 - math.exp(-dt * 6.0), 0, 1)
+			currentHeave = currentHeave + (targetHeave - currentHeave) * heaveAlpha
+			if math.abs(currentHeave) < 1e-4 and targetHeave == 0 then
+				currentHeave = 0
+			end
+			activeBuoyancy.Position = Vector3.new(0, activeBaseFloatY + currentHeave, 0)
+		end
+
+		local swayScale = outerStorm * stabilityFactor
 		local lateralPerp = Vector2.new(-flatForward.Y, flatForward.X)
-		local waveDrift = lateralPerp * (math.sin(waveTime * 1.3 + 0.4) * 1.4 * swayScale * speedRamp)
+		local waveDrift = lateralPerp * (math.sin(serverTime * 1.3 + 0.4) * 1.4 * swayScale * speedRamp)
 
 		local targetPlaneVel = flatForward * targetSpeed + waveDrift
 		local velRate = if isBraking then 8.5 else 5.5

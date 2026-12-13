@@ -65,7 +65,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `isResisting` *(optional)*: `boolean` (`true` when targeting a resisting predator shadow in Challenge Mode)
 - `challengeWindow` *(optional)*: `{ startTime: number, duration: number, targetCenter: number, perfectHalfWidth: number, goodHalfWidth: number, isResisting?: boolean }`
 - `challengeGrade` *(optional)*: `"Perfect" | "Good" | "Miss"`
-- `coop` *(optional)*: `{ crewAllies: number, sameBoatAllies: number, sharedAllies: number, bonusLuckPct: number, intervalReductionPct: number, mutChanceBonusPct: number }` *(included when D3 same-boat co-op bonuses update or finish; `crewAllies` equals `sameBoatAllies`)*
+- `coop` *(optional)*: `{ crewAllies: number, sameBoatAllies: number, sharedAllies: number, bonusLuckPct: number, intervalReductionPct: number, mutChanceBonusPct: number }` *(refreshed for the owner and affected boatmates on cast/soak/haul/idle or seat transitions and when live bonuses change; `crewAllies` equals `sameBoatAllies`)*
 - `errorCode` *(optional)*: `"NO_WATER_IN_RANGE" | "BOAT_MOVING_TOO_FAST" | "BUSY" | "INVALID_NET" | "INVENTORY_FULL" | "TETHER_BROKEN"`
 
 #### `HaulCompleted` (`Server → Client`, owner only)

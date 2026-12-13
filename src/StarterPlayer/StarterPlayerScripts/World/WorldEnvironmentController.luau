@@ -26,6 +26,16 @@ local EconomyStateStore = require(
 type ListenerFn = (WorldEnvironmentConfig.WorldStatePayload) -> ()
 type EventListenerFn = (WorldEventConfig.WorldEventStatePayload) -> ()
 
+export type OceanEnvironmentSnapshot = {
+	weather: WorldEnvironmentConfig.WeatherId,
+	tide: WorldEnvironmentConfig.TideId,
+	tideWaterTint: Color3,
+	eventId: WorldEventConfig.WorldEventId?,
+	eventPhase: WorldEventConfig.WorldEventPhase,
+	surgeBlend: number,
+	activeEventSpec: WorldEventConfig.WorldEventSpec?,
+}
+
 type TrackedLight = {
 	light: PointLight,
 	baseBrightness: number,
@@ -92,6 +102,7 @@ local breezeEmitter: ParticleEmitter? = nil
 local surgeVfxPart: Part? = nil
 local surgeMotesEmitter: ParticleEmitter? = nil
 local surgeBlend = 0
+local outerWaterVisualsSuppressed = false
 local lastAppliedMoteEventId: string? = nil
 local lightningRng = Random.new()
 local lightningFlashAlpha = 0
@@ -638,6 +649,41 @@ function WorldEnvironmentController.GetEventState(): WorldEventConfig.WorldEvent
 	return table.clone(currentEventState)
 end
 
+function WorldEnvironmentController.GetOceanSnapshot(): OceanEnvironmentSnapshot
+	local tideSpec = WorldEnvironmentConfig.TIDES[currentState.tide] or WorldEnvironmentConfig.TIDES.Mid
+	local eventSpec = if currentEventState.eventId
+		then WorldEventConfig.GetSpec(currentEventState.eventId)
+		else nil
+	return {
+		weather = currentState.weather,
+		tide = currentState.tide,
+		tideWaterTint = tideSpec.WaterTint,
+		eventId = currentEventState.eventId,
+		eventPhase = currentEventState.phase,
+		surgeBlend = surgeBlend,
+		activeEventSpec = eventSpec,
+	}
+end
+
+function WorldEnvironmentController.SetOuterWaterVisualsSuppressed(suppressed: boolean)
+	if outerWaterVisualsSuppressed == suppressed then
+		return
+	end
+	outerWaterVisualsSuppressed = suppressed
+	for part, entry in pairs(trackedWaters) do
+		if part.Parent then
+			local zoneAttr = part:GetAttribute("ZoneId")
+			if typeof(zoneAttr) == "string" and WorldEventConfig.IsOuterZone(zoneAttr) then
+				if suppressed then
+					part.Transparency = 1
+				else
+					part.Transparency = entry.baseTransparency
+				end
+			end
+		end
+	end
+end
+
 function WorldEnvironmentController.SubscribeEvent(fn: EventListenerFn): () -> ()
 	nextEventListenerId += 1
 	local id = nextEventListenerId
@@ -956,13 +1002,23 @@ local function onRenderStepped(dt: number)
 		if not part.Parent then
 			trackedWaters[part] = nil
 		else
+			local zoneAttr = part:GetAttribute("ZoneId")
+			local isSuppressedOuter = outerWaterVisualsSuppressed
+				and typeof(zoneAttr) == "string"
+				and WorldEventConfig.IsOuterZone(zoneAttr)
+
 			local targetColor = entry.baseColor:Lerp(tideSpec.WaterTint, math.clamp(0.35 + shimmer, 0, 1))
 			if surgeBlend > 0.001 then
 				targetColor = targetColor:Lerp(activeEventSpec.WaterTint, math.clamp(surgeWave * surgeBlend, 0, 0.58))
 			end
-			local targetTrans = math.clamp(entry.baseTransparency + tideSpec.WaterTransparencyDelta, 0.12, 0.55)
 			part.Color = part.Color:Lerp(targetColor, alpha)
-			part.Transparency = part.Transparency + (targetTrans - part.Transparency) * alpha
+
+			if isSuppressedOuter then
+				part.Transparency = 1
+			else
+				local targetTrans = math.clamp(entry.baseTransparency + tideSpec.WaterTransparencyDelta, 0.12, 0.55)
+				part.Transparency = part.Transparency + (targetTrans - part.Transparency) * alpha
+			end
 		end
 	end
 

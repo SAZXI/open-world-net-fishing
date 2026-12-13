@@ -21,6 +21,7 @@ local RequestWorldEventSync = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE_
 local WorldEventStateChanged = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE_NAMES.WorldEventStateChanged) :: RemoteEvent
 
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
+local OceanWaveVisualController = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 local WorldStatusUiController = require(script.Parent:WaitForChild("WorldStatusUiController"))
 
 WorldEnvironmentController.Init()
@@ -36,3 +37,10 @@ end)
 
 RequestWorldState:FireServer()
 RequestWorldEventSync:FireServer()
+
+task.spawn(function()
+	local ok, err = pcall(OceanWaveVisualController.Init)
+	if not ok then
+		warn("[WorldClient] OceanWaveVisualController.Init failed: " .. tostring(err))
+	end
+end)

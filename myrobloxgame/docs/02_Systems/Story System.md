@@ -2,7 +2,7 @@
 title: Story System
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-13
 ---
 
 # Story System — Season 1 (*Nori's List*, Eps 1–24)
@@ -68,3 +68,6 @@ When `RunService:IsStudio()` is true:
 - `/story unlock <1..24|all>` — Unlocks up to Episode `n` (or all 24) and surfaces the unlock banner.
 - `/story play <1..24>` — Ensures Episode `n` is unlocked and immediately plays it in `StoryDialogueModal`.
 - `/story reset` — Clears saved Story progress (`unlockedIds` & `completedIds`).
+
+## 5. Playtest UI Finding (2026-12-13)
+- During the fresh-profile progression run, `StoryDialogueModal` for Chapter 1 Episode 1 covered the Fish Market `Sell All` action, and `StoryUnlockBanner` instances for Episodes 4 and 6 overlapped `BoatDockModal` Fast Travel and lower MarketModal cards. This was observed on desktop Studio and is a UI layering issue; no fix was applied during the progression test. Track and verify it separately from the Device Simulator mobile overlap findings. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]] and [[Sprint Board]].

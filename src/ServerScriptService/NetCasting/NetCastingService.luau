@@ -800,6 +800,8 @@ local function runCastCycle(
 	session.state = CastingConstants.STATES.Casting
 	session.castMode = castMode
 	session.targetPos = initialTargetPos
+	local _, _, _, castingCoopPayload, castingCoopKey = computeCoopBonuses(session, nil, nil, nil)
+	session.lastCoopKey = castingCoopKey
 	releaseSessionSoakLock(session)
 	if initialShadow then
 		session.targetShadowId = initialShadow.shadowId
@@ -848,8 +850,9 @@ local function runCastCycle(
 		duration = CastingConstants.CAST_DURATION,
 		isResisting = session.challengeIsResisting,
 		challengeWindow = challengeWindow,
+		coop = castingCoopPayload,
 	})
-	refreshBoatmatesCoopStatus(getSeatedBoatModel(player), player)
+	refreshBoatmatesCoopStatus(getSeatedBoatModel(player) or session.lastBoatModel, player)
 	broadcastVisual(
 		player,
 		CastingConstants.VISUAL_ACTIONS.Cast,
@@ -1256,6 +1259,8 @@ local function runCastCycle(
 	end
 
 	session.state = CastingConstants.STATES.Hauling
+	local _, _, _, haulingCoopPayload, haulingCoopKey = computeCoopBonuses(session, nil, nil, nil)
+	session.lastCoopKey = haulingCoopKey
 	emitState(session, {
 		mode = castMode,
 		cycleId = cycleId,
@@ -1263,7 +1268,9 @@ local function runCastCycle(
 		duration = effectiveHaulDuration,
 		caughtCount = #session.pendingCatches,
 		capacity = effectiveCapacity,
+		coop = haulingCoopPayload,
 	})
+	refreshBoatmatesCoopStatus(getSeatedBoatModel(player) or session.lastBoatModel, player)
 	local previewCatches: { HaulPreviewCatch } = {}
 	for i = 1, math.min(3, #session.pendingCatches) do
 		local entry = session.pendingCatches[i]
