@@ -17,6 +17,7 @@ local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
 local PlayerInventoryService = require(
 	ServerScriptService:WaitForChild("Economy"):WaitForChild("PlayerInventoryService")
@@ -448,15 +449,16 @@ local function findWaterSurfaceAt(xzPos: Vector3, originY: number, rayParams: Ra
 		return false, nil, nil
 	end
 
-	local zoneId = CastingConstants.DEFAULT_ZONE_ID
-	if result.Instance then
+	local hitPos = result.Position
+	local zoneId = ZoneMapConfig.GetZoneAtPosition(hitPos.X, hitPos.Z)
+	if not ZoneMapConfig.IsWithinWorldBounds(hitPos.X, hitPos.Z) and result.Instance then
 		local zoneAttr = result.Instance:GetAttribute("ZoneId")
 		if typeof(zoneAttr) == "string" and zoneAttr ~= "" then
 			zoneId = zoneAttr
 		end
 	end
 
-	return true, result.Position, zoneId
+	return true, hitPos, zoneId
 end
 
 local function resolveCastTarget(

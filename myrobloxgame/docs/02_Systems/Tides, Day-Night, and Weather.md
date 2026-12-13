@@ -82,10 +82,13 @@ When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Ac
 ### Spatial Smoothstep Attenuation & Circular Shelters
 - **Outer Ramp (`GetSmoothOuterFactor`):** C1 cubic smoothstep ($3t^2 - 2t^3$) from `Z >= -560` (`0`) to `Z <= -650` (`1`), yielding `baseScale = 0.08 + 0.92 * smoothOuter`.
 - **Circular Shelters (Frozen Data — `StreamingEnabled`-Safe):**
-  - **`SunnyIsland`:** Center `(0, -25)`, `InnerRadius = 120`, `OuterRadius = 190`.
-  - **`LanternHarbor`:** Center `(0, -495)`, `InnerRadius = 105`, `OuterRadius = 160`.
-  - Inside `InnerRadius` (`shelterFactor = 1`), `spatialScale` drops to **`0.04`** and the visual `EditableMesh` applies a smooth **`-0.35 * shelterFactor`** depression so even peak `StormSurge` crests (`+0.12`) stay cleanly at `Y <= -0.23` under `SunnyCoveWater` and `LanternHarborWater` (`topY = 0`), preventing cove poke-through and Z-fighting.
-- **Outer Backdrop Clearance:** `Workspace.SunnyIsland.TerrainBlockout.Water` (`topY = -0.2`, `CanQuery = true`) stays intact as the invisible off-shore raycast plane while `OceanDeepBackdrop` (`topY = -3.50`, `botY = -4.00`, visual-only `CanQuery = false`) clears `StormSurge` troughs (`-2.87`) above `SeaFloor` (`topY = -4.0`). Outer `"Water"`-tagged slabs (`DriftshoreWater`–`SunkenReachWater`) are suppressed locally to `Transparency = 1` while the `EditableMesh` is active and restored automatically on Low/Fallback.
+  - **`SunnyIsland`:** Center `(0, -25)`, `InnerRadius = 120`, `OuterRadius = 190`, `DepressCove = true`.
+  - **`LanternHarbor`:** Center `(0, -495)`, `InnerRadius = 105`, `OuterRadius = 160`, `DepressCove = true`.
+  - **`DriftIsland`:** Center `(0, -1120)`, `InnerRadius = 88`, `OuterRadius = 140`, `DepressCove = false` *(calm shoreline waves flush at `Y = 0`)*.
+  - **`RiftRingIsland`:** Center `(-520, -2700)`, `InnerRadius = 118`, `OuterRadius = 180`, `DepressCove = false` *(sheltered atoll lagoon & raft flush at `Y = 0`)*.
+  - **`SunkenIsland`:** Center `(1450, -3550)`, `InnerRadius = 110`, `OuterRadius = 170`, `DepressCove = false` *(sheltered west cliff & raft flush at `Y = 0`)*.
+  - Inside any shelter's `InnerRadius` (`shelterFactor = 1`), `spatialScale` drops to **`0.04`**. Only `DepressCove = true` shelters (`SunnyIsland` & `LanternHarbor`) apply the **`-0.35 * shelterFactor`** visual `EditableMesh` depression so even peak `StormSurge` crests (`+0.12`) stay cleanly at `Y <= -0.23` under `SunnyCoveWater` and `LanternHarborWater` (`topY = 0`), while the 3 outer islands stay flush at `Y = 0`.
+- **Outer Backdrop Clearance:** `OceanDeepBackdropTiles` (`3 × 3`, `topY = -3.50`, `botY = -4.00`, visual-only `CanQuery = false`) spans `X ∈ [-1500, +2900]`, `Z ∈ [-4720, +480]` above `SeaFloorTiles` (`topY = -4.00`), clearing `StormSurge` troughs (`-2.87`) everywhere. All 12 `OceanWaterTiles` (every `"Water"`-tagged part except `SunnyCoveWater` and `LanternHarborWater`) are suppressed locally to `Transparency = 1` while the `EditableMesh` is active, and restored automatically on Low/Fallback (while legacy `TerrainBlockout.Water` stays `Transparency = 1` to avoid any `1200 × 1800` edge seam).
 
 ### Mobile 3-Tier LOD, Fallback & 4-Point Boat Coupling
 - **LOD Selection (`TouchEnabled` + Rolling 2s `dt` Frame-Time Monitor):**

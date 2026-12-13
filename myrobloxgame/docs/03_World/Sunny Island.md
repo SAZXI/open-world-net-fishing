@@ -2,7 +2,7 @@
 title: Sunny Island
 status: active
 area: world
-updated: 2026-12-03
+updated: 2026-12-14
 ---
 
 # Sunny Island
@@ -48,7 +48,7 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 | Object / Folder | Class | Verified Position | Verified Size (studs) | Notes | Tags & Attributes |
 |---|---|---|---|---|---|
 | `TerrainBlockout.Water` | `Part` | `(0, -2.2, -600)` | `1200 × 4 × 1800` | Sea backdrop (top `Y = -0.2`, `CanCollide = false`, `CanQuery = true`) | `Name = "Water"` (allows off-shore casting without spawning shadows) |
-| `TerrainBlockout.SunnyCoveWater` | `Part` | `(0, -1, -72)` | `140 × 2 × 90` | Calm starter cove (top `Y = 0`, `CanCollide = false`, `CanQuery = true`) | Tag: `"Water"`; `ZoneId = "SunnyIsland"`, `MaxShadows = 9`, `RespawnDelay = 3` |
+| `TerrainBlockout.SunnyCoveWater` | `Part` | `(0, -1, -72)` | `140 × 2 × 90` | Calm starter cove (top `Y = 0`, `CanCollide = false`, `CanQuery = true`) | Tag: `"Water"`; `ZoneId = "SunnyIsland"` (legacy attr; runtime zone resolves via `ZoneMapConfig`) |
 | `TerrainBlockout.SandyBeach` | `Part` (Cylinder) | `(0, -1, 20)` | `6 × 104 × 104` (`Orientation = (0, 0, 90)`) | Walkable shore ring (`top Y = 2.0`) | Collidable shore geometry |
 | `TerrainBlockout.GrassCrown` | `Part` (Cylinder) | `(0, 2.25, 28)` | `2.5 × 74 × 74` (`Orientation = (0, 0, 90)`) | Island crown (`top Y = 3.5`) | Walkable upland geometry |
 | `SpawnLocation` | `SpawnLocation` | `(0, 3.6, 18)` | `10 × 0.5 × 10` | Facing `-Z` toward `MainDock` & cove | Player spawn |
@@ -68,15 +68,15 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 
 ---
 
-## 4b. Connected Outer Waters (`Workspace.OuterWaters`)
-Four `CanCollide = false`, `CanQuery = true` water volumes north of [[Lantern Harbor]] feed mid/endgame fish spawns, each paired with an anchored Floating Supply Raft (`NetShopAnchor`, `MaxBuyDistance = 36`, `NetShopPrompt` `MaxActivationDistance = 30`):
+## 4b. Connected Open-World Sea (`Workspace.OuterWaters`)
+A unified **`3,600 × 4,400`** seamless ocean surface (`X ∈ [-1100, +2500]`, `Z ∈ [-4320, +80]`) built from `12` flush `<= 1800`-stud `"Water"`-tagged `OceanWaterTiles` (`topY = 0`, `SmoothPlastic`, `CanCollide = false`, `CanQuery = true`, `0` coplanar overlap with `SunnyCoveWater` or `LanternHarborWater`), backed by `3 × 3` tiled `OceanDeepBackdropTiles` (`topY = -3.50`) and `SeaFloorTiles` (`topY = -4.00`) plus visual-only `WorldBorderMarkers` and `ZoneBorderGuides`. Zone membership, fish shadow spawning (`MaxShadows = 82` total), hotspots, and trophies resolve via `ZoneMapConfig.luau` 2D irregular polygons ([[Island Blockout and Map Spec]], [[MAP LAYOUT DRAWING]]), paired with 3 scaled, grounded greybox islands (`botY <= -4.5`) and 4 Floating Supply Rafts (`NetShopAnchor`, `MaxBuyDistance = 36`, `RequiresLineOfSight = false`):
 
-| Water Part | Position | Size (studs) | Tags, Attributes & Paired Supply Raft |
+| Outer Zone (`ZoneId`) | Polygon Region (`ZoneMapConfig`) | `MaxShadows` | Paired Scaled Island & Supply Raft |
 |---|---|---|---|
-| `DriftshoreWater` | `(0, -1, -680)` | `180 × 2 × 130` | Tag: `"Water"`, `ZoneId = "Driftshore"`, `MaxShadows = 10` • Raft: `DriftshoreSupplyRaft` (`Iron`, `BubbleNet`, `MagnetNet`) |
-| `BluewideWater` | `(0, -1, -830)` | `200 × 2 × 130` | Tag: `"Water"`, `ZoneId = "Bluewide"`, `MaxShadows = 10` • Raft: `BluewideSupplyRaft` (`Steel`, `StormNet`) |
-| `DeepReefWater` | `(0, -1, -990)` | `220 × 2 × 140` | Tag: `"Water"`, `ZoneId = "DeepReef"`, `MaxShadows = 9` • Raft: `DeepReefSupplyRaft` (`NightNet`, `ChainNet`) |
-| `SunkenReachWater` | `(0, -1, -1160)` | `240 × 2 × 150` | Tag: `"Water"`, `ZoneId = "SunkenReach"`, `MaxShadows = 8` • Raft: `SunkenReachSupplyRaft` (`Silver`, `GoldenNet`) |
+| `Driftshore` | Sweeping west dome between `S2` & `S3` | `13` | `DriftIsland` `(0, 0, -1120)` (`~130×115`); Raft: `DriftshoreSupplyRaft` `(98, 1.6, -1110)` (`Iron`, `BubbleNet`, `MagnetNet`) |
+| `Bluewide` | Curved east flank (`+X` to `+2500`) + north bridge over `Driftshore` (`S3` to `S4`) | `15` | Open curved sea; Raft: `BluewideSupplyRaft` `(1560, 1.6, -1100)` (`Steel`, `StormNet`) |
+| `DeepReef` | Full-width wavy upper band (`S4` to `S5`, `Z ≈ -2200..-3260`) | `13` | `RiftRingIsland` `(-520, 0, -2700)` (`~180×180`); Raft: `DeepReefSupplyRaft` `(-390, 1.6, -2700)` (`NightNet`, `ChainNet`) |
+| `SunkenReach` | Full-width far-north wavy band (`S5` to `Z = -4320`) | `13` | `SunkenIsland` `(+1450, 0, -3550)` (`~170×150`); Raft: `SunkenReachSupplyRaft` `(1320, 1.6, -3550)` (`Silver`, `GoldenNet`) |
 
 ---
 

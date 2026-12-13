@@ -2,7 +2,7 @@
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # Boats and Travel
@@ -68,7 +68,7 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
   - **`LinearVelocity`** (`Plane` mode on XZ) and **`AngularVelocity`** (world `Y` axis): Drive forward/reverse thrust and steering.
 - **Client-Steered Responsiveness:** When the owner sits in `VehicleSeat`, the server grants `Hull:SetNetworkOwner(owner)` so steering feels instant. Client `BoatDriveController` smoothly lerps `LinearVelocity` and `AngularVelocity` from `VehicleSeat.ThrottleFloat` and `VehicleSeat.SteerFloat`. When vacated, network ownership reverts to the server and velocities reset to zero so parked boats stay stationary for fishing.
 - **Server-Side Movement & Ocean World-Bound Validation (`BoatService.monitorBoatMovement`):**
-  - Samples active boats every `0.5s` on `RunService.Heartbeat`, checking horizontal displacement speed against `EffectiveTopSpeed * 1.8 + 14 studs/s`, vertical displacement speed against `36 studs/s`, and finite ocean world bounds (`X ∈ [-540, 540]`, `Z ∈ [-1440, 240]`, `Y ∈ [-20, 30]` — 60 studs inside the `1200 × 1800` open ocean plane `X[-600..600], Z[-1500..300]` which has no physical perimeter walls).
+  - Samples active boats every `0.5s` on `RunService.Heartbeat`, checking horizontal displacement speed against `EffectiveTopSpeed * 1.8 + 14 studs/s`, vertical displacement speed against `36 studs/s`, and finite ocean world bounds sourced directly from `ZoneMapConfig` (`X ∈ [-1100, +2500]`, `Z ∈ [-4320, +80]`, `Y ∈ [-20, 30]` — matching the straight `3,600 × 4,400` playable ocean border outlined by visual-only `WorldBorderMarkers` inside the `4,400 × 5,200` `OceanDeepBackdropTiles`).
   - On any speed or out-of-bounds violation, pivots the boat back to its last safe `CFrame`, zeroes `AssemblyLinearVelocity` and `AssemblyAngularVelocity`, temporarily reclaims server network ownership (`SetNetworkOwner(nil)`), and restores ownership to the seated driver after `0.5s`.
   - **Play Solo Verification (2026-12-11):** Verified on a spawned `Rowboat` with zero false positives during full-throttle `W` driving (`44.0` studs in `2.0s`), exact `0.0`-stud safe-pivot rollback + ownership reclaim/restore on horizontal teleport (`+120` studs) and out-of-bounds `X = 560` crossing, and correction on sustained client-side vertical fly-hack (`Y = 50`).
 
@@ -81,17 +81,17 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
 |---|---|---|---|
 | `SunnyIsland` | Sunny Island | Starter Cove | `(36, 0, -98)` |
 | `LanternHarbor` | Lantern Harbor | Harbor Cove | `(18, 0, -432)` |
-| `Driftshore` | Driftshore | Unusual–Fine | `(0, 0, -680)` |
-| `Bluewide` | Bluewide | Fine–Rare | `(0, 0, -830)` |
-| `DeepReef` | Deep Reef | 2x Rare Reef | `(0, 0, -990)` |
-| `SunkenReach` | Sunken Reach | Super Rare | `(0, 0, -1160)` |
+| `Driftshore` | Driftshore | Unusual–Fine | `(180, 0, -1120)` |
+| `Bluewide` | Bluewide | Fine–Rare | `(1620, 0, -1240)` |
+| `DeepReef` | Deep Reef | 2x Rare Reef | `(-260, 0, -2700)` |
+| `SunkenReach` | Sunken Reach | Super Rare | `(1180, 0, -3550)` |
 
 - **Set-Course Auto-Sail (`BoatDriveController` & `BoatUiController`):**
   - Displays a compact **Set Course** waypoint panel on `BoatHUD` only while seated in the active boat's `DriverSeat`.
-  - Steers smoothly toward the selected waypoint, using automatic east/west open-water bypass legs (`X = 122` or `-114` at `Z = -408` / `-645`) whenever the direct path crosses Lantern Harbor's island landmass.
+  - Steers smoothly toward the selected waypoint, using automatic east/west open-water bypass legs around padded island obstacle boxes (`LanternHarbor`, `DriftIsland`, `RiftRingIsland`, `SunkenIsland`, including adjacent Supply Rafts) whenever a straight course would intersect terrain.
   - Decelerates smoothly within `55` studs and dead-stops on arrival inside `14` studs (`<= 6 studs/s`) so `NetCastingService` boat-fishing checks pass immediately upon arrival.
   - Cancels immediately on any manual `W/A/S/D` steering/throttle input, exiting the seat, or clicking **Cancel Course**.
-  - **Playtest issue (2026-12-13):** From Driftshore, Set Course → Lantern Harbor drove the Dinghy into `DriftshoreSupplyRaft` near `(68, 2, -680)` and left it stuck until manually reversed clear. See `P2_Prog_28m_DinghyStuck` in [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. Review the route bypass waypoints and raft clearance before treating this path as verified.
+  - **Playtest issue (2026-12-13):** From Driftshore, Set Course → Lantern Harbor drove the Dinghy into `DriftshoreSupplyRaft` near `(68, 2, -680)` and left it stuck until manually reversed clear. See `P2_Prog_28m_DinghyStuck` in [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. *(2026-12-14 Edit-mode `3,600 × 4,400` polygon sea upgrade moved & scaled `DriftIsland` to `(0, 0, -1120)` with `DriftshoreSupplyRaft` at `(98, 1.6, -1110)` and updated `BoatDriveController` bypass boxes across all 4 islands; runtime Play Solo re-verification still pending.)*
 - **Fast-Travel Docks (`FastTravelDock`):**
   - Inside `BoatDockModal` (accessible when within `<= 16` studs of `Sunny Island Marina` or `Lantern Harbor Dock`), a **Fast Travel** footer button sends `FastTravelDock { dockId }` to `BoatService`.
   - The server enforces a `1.5s` debounce, alive character status, `<= 16` stud dock proximity, and distinct destination dock, cancels any active net cast/soak/haul/auto-cast cleanly via `NetCastingService.CancelPlayerCast`, unseats & destroys active `SeatWeld`s before despawning any active boat, and teleports (`PivotTo`) them safely to the destination dock's arrival pad.

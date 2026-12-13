@@ -179,9 +179,9 @@ local function syncBackdropAndOuterWaterVisibility(useEditableWaveMesh: boolean)
 	WorldEnvironmentController.SetOuterWaterVisualsSuppressed(useEditableWaveMesh)
 	local backdropWater = findTerrainBackdropWater()
 	if backdropWater then
-		-- Keep TerrainBlockout.Water (topY = -0.2, CanQuery = true) invisible while EditableMesh renders,
-		-- and restore its Transparency = 0.20 in Low/Fallback so there is zero drop-off to OceanDeepBackdrop (-3.50).
-		backdropWater.Transparency = if useEditableWaveMesh then 1 else FALLBACK_WATER_TRANSPARENCY
+		-- Keep legacy 1200x1800 TerrainBlockout.Water invisible in all tiers; the full 3600x4400
+		-- OceanWaterTiles grid restores cleanly on Low/Fallback with zero edge seam.
+		backdropWater.Transparency = 1
 	end
 end
 

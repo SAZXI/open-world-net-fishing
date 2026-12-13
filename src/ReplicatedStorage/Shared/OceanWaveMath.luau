@@ -62,6 +62,7 @@ export type ShelterZone = {
 	CenterZ: number,
 	InnerRadius: number,
 	OuterRadius: number,
+	DepressCove: boolean?,
 }
 
 local TWO_PI = math.pi * 2
@@ -169,6 +170,8 @@ local SURGE_PROFILES: { [WorldEventConfig.WorldEventId]: SurgeWaveProfile } = ta
 }) :: { [WorldEventConfig.WorldEventId]: SurgeWaveProfile }
 
 -- Derived from audited Workspace Edit-mode coordinates (StreamingEnabled-safe data)
+-- DepressCove = true only for SunnyIsland & LanternHarbor (which sit under visible Y = 0 cove Water slabs);
+-- outer islands keep DepressCove = false so their calm shoreline waves remain flush at Y = 0.
 local DEFAULT_SHELTERS: { ShelterZone } = table.freeze({
 	table.freeze({
 		Id = "SunnyIsland",
@@ -176,6 +179,7 @@ local DEFAULT_SHELTERS: { ShelterZone } = table.freeze({
 		CenterZ = -25,
 		InnerRadius = 120,
 		OuterRadius = 190,
+		DepressCove = true,
 	}),
 	table.freeze({
 		Id = "LanternHarbor",
@@ -183,6 +187,31 @@ local DEFAULT_SHELTERS: { ShelterZone } = table.freeze({
 		CenterZ = -495,
 		InnerRadius = 105,
 		OuterRadius = 160,
+		DepressCove = true,
+	}),
+	table.freeze({
+		Id = "DriftIsland",
+		CenterX = 0,
+		CenterZ = -1120,
+		InnerRadius = 88,
+		OuterRadius = 140,
+		DepressCove = false,
+	}),
+	table.freeze({
+		Id = "RiftRingIsland",
+		CenterX = -520,
+		CenterZ = -2700,
+		InnerRadius = 118,
+		OuterRadius = 180,
+		DepressCove = false,
+	}),
+	table.freeze({
+		Id = "SunkenIsland",
+		CenterX = 1450,
+		CenterZ = -3550,
+		InnerRadius = 110,
+		OuterRadius = 170,
+		DepressCove = false,
 	}),
 })
 
@@ -260,8 +289,36 @@ function OceanWaveMath.GetSpatialScale(worldX: number, worldZ: number, shelters:
 end
 
 function OceanWaveMath.GetCoveDepression(worldX: number, worldZ: number, shelters: { ShelterZone }?): number
-	local shelterFactor = OceanWaveMath.GetShelterFactor(worldX, worldZ, shelters)
-	return -COVE_DEPRESSION_STUDS * shelterFactor
+	local list = shelters or DEFAULT_SHELTERS
+	local maxCoveShelter = 0
+	for i = 1, #list do
+		local s = list[i]
+		if s.DepressCove == true then
+			local dx = worldX - s.CenterX
+			local dz = worldZ - s.CenterZ
+			local dist = math.sqrt(dx * dx + dz * dz)
+			local factor: number
+			if dist <= s.InnerRadius then
+				factor = 1
+			elseif dist >= s.OuterRadius then
+				factor = 0
+			else
+				local span = s.OuterRadius - s.InnerRadius
+				if span > 1e-4 then
+					factor = 1 - smoothstep01((dist - s.InnerRadius) / span)
+				else
+					factor = 0
+				end
+			end
+			if factor > maxCoveShelter then
+				maxCoveShelter = factor
+				if maxCoveShelter >= 1 then
+					return -COVE_DEPRESSION_STUDS
+				end
+			end
+		end
+	end
+	return -COVE_DEPRESSION_STUDS * maxCoveShelter
 end
 
 function OceanWaveMath.ResolveTargetProfile(

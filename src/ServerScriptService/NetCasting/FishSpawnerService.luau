@@ -17,6 +17,7 @@ local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
+local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 
 local WorldEventService = require(
 	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEventService")
@@ -35,7 +36,7 @@ export type FishShadowRemotes = {
 export type ShadowRecord = {
 	shadowId: string,
 	zoneId: string,
-	zonePart: BasePart,
+	zonePart: BasePart?,
 	rarity: string,
 	rarityRank: number,
 	sizeClass: "S" | "M" | "L",
@@ -58,7 +59,7 @@ export type ShadowRecord = {
 export type HotspotRecord = {
 	hotspotId: string,
 	zoneId: string,
-	zonePart: BasePart,
+	zonePart: BasePart?,
 	hotspotType: FishConfig.HotspotTypeId,
 	centerPos: Vector3,
 	radius: number,
@@ -82,8 +83,8 @@ export type PityRollOptions = {
 }
 
 type ZoneRecord = {
-	part: BasePart,
 	zoneId: string,
+	spec: ZoneMapConfig.ZoneSpec,
 	maxShadows: number,
 	nextSpawnAt: number,
 }
@@ -94,12 +95,16 @@ local SUBMERGE_DEPTH = 0.35
 local EDGE_MARGIN = 5.0
 local DOCK_CLEARANCE = 3.5
 local CROWDING_MIN_DIST = 6.0
+local OUTER_PLAYER_PROXIMITY_CHANCE = 0.60
+local OUTER_PLAYER_NEAR_MIN_RADIUS = 45
+local OUTER_PLAYER_NEAR_MAX_RADIUS = 240
+local OUTER_PLAYER_ZONE_SEARCH_RADIUS = 260
 
 local FishSpawnerService = {}
 
 local remotes: FishShadowRemotes
 local rng = Random.new()
-local zones: { [BasePart]: ZoneRecord } = {}
+local zones: { [string]: ZoneRecord } = {}
 local shadows: { [string]: ShadowRecord } = {}
 local hotspots: { [string]: HotspotRecord } = {}
 local lastSnapshotAt: { [Player]: number } = {}
@@ -226,11 +231,8 @@ local function probeWaterPoint(worldXZ: Vector3, refY: number, rayParams: Raycas
 	return true, centerHit.Position
 end
 
-local function isPointInsideZone(zonePart: BasePart, worldPos: Vector3, margin: number): boolean
-	local localPos = zonePart.CFrame:PointToObjectSpace(worldPos)
-	local halfX = math.max(1, zonePart.Size.X * 0.5 - margin)
-	local halfZ = math.max(1, zonePart.Size.Z * 0.5 - margin)
-	return math.abs(localPos.X) <= halfX and math.abs(localPos.Z) <= halfZ
+local function isPointInsideZone(zoneId: string, worldPos: Vector3, margin: number): boolean
+	return ZoneMapConfig.IsValidWaterPositionInZone(zoneId, worldPos.X, worldPos.Z, margin)
 end
 
 local function isCrowded(worldPos: Vector3, excludeShadowId: string?, serverTime: number): boolean
@@ -295,10 +297,10 @@ local function probeHotspotWaterPoint(
 	return true, centerHit.Position
 end
 
-local function countShadowsInZone(zonePart: BasePart): number
+local function countShadowsInZone(zoneId: string): number
 	local count = 0
 	for _, shadow in pairs(shadows) do
-		if shadow.zonePart == zonePart and shadow.hotspotId == nil and shadow.isTrophy ~= true then
+		if shadow.zoneId == zoneId and shadow.hotspotId == nil and shadow.isTrophy ~= true then
 			count += 1
 		end
 	end
@@ -323,27 +325,35 @@ local function countActiveTrophies(): number
 	return count
 end
 
-local function zoneHasActiveHotspot(zonePart: BasePart): boolean
+local function zoneHasActiveHotspot(zoneId: string): boolean
 	for _, hotspot in pairs(hotspots) do
-		if hotspot.zonePart == zonePart then
+		if hotspot.zoneId == zoneId then
 			return true
 		end
 	end
 	return false
 end
 
-local function zoneHasNearbyPlayer(zonePart: BasePart, radius: number): boolean
-	local pos = zonePart.Position
+local function getPlayersInOrNearZone(zoneId: string, nearRadius: number): { Vector3 }
+	local result: { Vector3 } = {}
+	local spec = ZoneMapConfig.GetZoneSpec(zoneId)
 	for _, plr in ipairs(Players:GetPlayers()) do
 		local char = plr.Character
 		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
 		if hrp and hrp:IsA("BasePart") then
-			if horizontalDistance(hrp.Position, pos) <= radius then
-				return true
+			local pos = hrp.Position
+			if ZoneMapConfig.GetZoneAtPosition(pos.X, pos.Z) == zoneId then
+				table.insert(result, pos)
+			elseif spec and horizontalDistance(pos, spec.AnchorPos) <= nearRadius then
+				table.insert(result, pos)
 			end
 		end
 	end
-	return false
+	return result
+end
+
+local function zoneHasNearbyPlayer(zoneId: string, radius: number): boolean
+	return #getPlayersInOrNearZone(zoneId, radius) > 0
 end
 
 local function pickSpawnRarityAndSize(
@@ -407,14 +417,28 @@ end
 
 local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 	local rayParams = buildWaterRaycastParams()
-	local halfX = math.max(1, zone.part.Size.X * 0.5 - EDGE_MARGIN)
-	local halfZ = math.max(1, zone.part.Size.Z * 0.5 - EDGE_MARGIN)
-	local topY = zone.part.Position.Y + zone.part.Size.Y * 0.5
+	local topY = ZoneMapConfig.WATER_SURFACE_Y
+	local nearPos: Vector3? = nil
+	if zone.spec.CoveBias == nil and rng:NextNumber() < OUTER_PLAYER_PROXIMITY_CHANCE then
+		local nearPlayers = getPlayersInOrNearZone(zone.zoneId, OUTER_PLAYER_ZONE_SEARCH_RADIUS)
+		if #nearPlayers > 0 then
+			nearPos = nearPlayers[rng:NextInteger(1, #nearPlayers)]
+		end
+	end
 
 	for _ = 1, 12 do
-		local lx = rng:NextNumber(-halfX, halfX)
-		local lz = rng:NextNumber(-halfZ, halfZ)
-		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
+		local sx, sz = ZoneMapConfig.SampleWaterPointInZone(
+			zone.zoneId,
+			rng,
+			EDGE_MARGIN,
+			nearPos,
+			OUTER_PLAYER_NEAR_MIN_RADIUS,
+			OUTER_PLAYER_NEAR_MAX_RADIUS
+		)
+		if sx == nil or sz == nil then
+			continue
+		end
+		local candidate = Vector3.new(sx, topY, sz)
 		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
 		if valid and waterPos and not isCrowded(waterPos, nil, now) then
 			local rarity, rarityRank, sizeClass, isResisting, shadowGroup = pickSpawnRarityAndSize(zone.zoneId)
@@ -430,7 +454,7 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 			local record: ShadowRecord = {
 				shadowId = shadowId,
 				zoneId = zone.zoneId,
-				zonePart = zone.part,
+				zonePart = nil,
 				rarity = rarity,
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
@@ -461,7 +485,7 @@ end
 
 local function spawnHotspotShadow(hotspot: HotspotRecord, spec: FishConfig.HotspotTypeSpec, now: number): boolean
 	local rayParams = buildWaterRaycastParams()
-	local topY = hotspot.zonePart.Position.Y + hotspot.zonePart.Size.Y * 0.5
+	local topY = hotspot.centerPos.Y
 
 	for _ = 1, 10 do
 		local angle = rng:NextNumber(0, math.pi * 2)
@@ -483,7 +507,7 @@ local function spawnHotspotShadow(hotspot: HotspotRecord, spec: FishConfig.Hotsp
 			local record: ShadowRecord = {
 				shadowId = shadowId,
 				zoneId = hotspot.zoneId,
-				zonePart = hotspot.zonePart,
+				zonePart = nil,
 				rarity = rarity,
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
@@ -525,12 +549,13 @@ local function pickZoneCandidate(
 		outerZoneWeightMult = mult
 	end
 
-	for _, zone in pairs(zones) do
-		if zone.part.Parent then
+	for _, spec in ipairs(ZoneMapConfig.ORDERED_ZONES) do
+		local zone = zones[spec.Id]
+		if zone then
 			local matchesForce = forcedZoneId == nil or string.lower(zone.zoneId) == string.lower(forcedZoneId)
-			local blockedByHotspot = excludeHotspotZones and zoneHasActiveHotspot(zone.part)
+			local blockedByHotspot = excludeHotspotZones and zoneHasActiveHotspot(zone.zoneId)
 			if matchesForce and not blockedByHotspot then
-				local w = if zoneHasNearbyPlayer(zone.part, FishConfig.HotspotSettings.PLAYER_NEAR_RADIUS)
+				local w = if zoneHasNearbyPlayer(zone.zoneId, FishConfig.HotspotSettings.PLAYER_NEAR_RADIUS)
 					then nearWeight
 					else FishConfig.HotspotSettings.BASE_ZONE_WEIGHT
 				if outerZoneWeightMult > 1 and WorldEventConfig.IsOuterZone(zone.zoneId) then
@@ -606,22 +631,31 @@ local function spawnHotspot(
 		else FishConfig.HotspotSettings.OUTER_RADIUS
 
 	local margin = radius + EDGE_MARGIN
-	local halfX = math.max(1, zone.part.Size.X * 0.5 - margin)
-	local halfZ = math.max(1, zone.part.Size.Z * 0.5 - margin)
-	local topY = zone.part.Position.Y + zone.part.Size.Y * 0.5
+	local topY = ZoneMapConfig.WATER_SURFACE_Y
 	local rayParams = buildWaterRaycastParams()
+	local nearPlayers = getPlayersInOrNearZone(zone.zoneId, OUTER_PLAYER_ZONE_SEARCH_RADIUS)
+	local nearPos: Vector3? = if #nearPlayers > 0 then nearPlayers[rng:NextInteger(1, #nearPlayers)] else nil
 
 	for _ = 1, 20 do
-		local lx = rng:NextNumber(-halfX, halfX)
-		local lz = rng:NextNumber(-halfZ, halfZ)
-		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
+		local sx, sz = ZoneMapConfig.SampleWaterPointInZone(
+			zone.zoneId,
+			rng,
+			margin,
+			nearPos,
+			OUTER_PLAYER_NEAR_MIN_RADIUS,
+			OUTER_PLAYER_NEAR_MAX_RADIUS
+		)
+		if sx == nil or sz == nil then
+			continue
+		end
+		local candidate = Vector3.new(sx, topY, sz)
 		local valid, waterPos = probeHotspotWaterPoint(candidate, topY, radius, rayParams)
 		if valid and waterPos then
 			local hotspotId = "Hotspot_" .. HttpService:GenerateGUID(false)
 			local record: HotspotRecord = {
 				hotspotId = hotspotId,
 				zoneId = zone.zoneId,
-				zonePart = zone.part,
+				zonePart = nil,
 				hotspotType = spec.Id,
 				centerPos = Vector3.new(waterPos.X, waterPos.Y, waterPos.Z),
 				radius = radius,
@@ -653,14 +687,23 @@ local function spawnTrophyShadow(now: number, forcedZoneId: string?): ShadowReco
 
 	local rayParams = buildWaterRaycastParams()
 	local margin = EDGE_MARGIN + 4
-	local halfX = math.max(1, zone.part.Size.X * 0.5 - margin)
-	local halfZ = math.max(1, zone.part.Size.Z * 0.5 - margin)
-	local topY = zone.part.Position.Y + zone.part.Size.Y * 0.5
+	local topY = ZoneMapConfig.WATER_SURFACE_Y
+	local nearPlayers = getPlayersInOrNearZone(zone.zoneId, OUTER_PLAYER_ZONE_SEARCH_RADIUS)
+	local nearPos: Vector3? = if #nearPlayers > 0 then nearPlayers[rng:NextInteger(1, #nearPlayers)] else nil
 
 	for _ = 1, 16 do
-		local lx = rng:NextNumber(-halfX, halfX)
-		local lz = rng:NextNumber(-halfZ, halfZ)
-		local candidate = zone.part.CFrame:PointToWorldSpace(Vector3.new(lx, zone.part.Size.Y * 0.5, lz))
+		local sx, sz = ZoneMapConfig.SampleWaterPointInZone(
+			zone.zoneId,
+			rng,
+			margin,
+			nearPos,
+			OUTER_PLAYER_NEAR_MIN_RADIUS,
+			OUTER_PLAYER_NEAR_MAX_RADIUS
+		)
+		if sx == nil or sz == nil then
+			continue
+		end
+		local candidate = Vector3.new(sx, topY, sz)
 		local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
 		if valid and waterPos and isClearOfAnchors(waterPos, 16) then
 			local rarity, rarityRank, sizeClass, isResisting, shadowGroup = pickSpawnRarityAndSize(zone.zoneId, nil, true)
@@ -670,7 +713,7 @@ local function spawnTrophyShadow(now: number, forcedZoneId: string?): ShadowReco
 			local record: ShadowRecord = {
 				shadowId = shadowId,
 				zoneId = zone.zoneId,
-				zonePart = zone.part,
+				zonePart = nil,
 				rarity = rarity,
 				rarityRank = rarityRank,
 				sizeClass = sizeClass,
@@ -700,13 +743,13 @@ local function spawnTrophyShadow(now: number, forcedZoneId: string?): ShadowReco
 end
 
 local function pickTrophyWaypoint(shadow: ShadowRecord, now: number)
-	if not shadow.zonePart.Parent or shadow.soakLocks > 0 then
+	if shadow.soakLocks > 0 then
 		return
 	end
 
 	local rayParams = buildWaterRaycastParams()
 	local currentPos = evaluateShadowPos(shadow, now)
-	local topY = shadow.zonePart.Position.Y + shadow.zonePart.Size.Y * 0.5
+	local topY = shadow.surfaceY
 	local margin = EDGE_MARGIN + 4
 
 	for _ = 1, 16 do
@@ -714,7 +757,7 @@ local function pickTrophyWaypoint(shadow: ShadowRecord, now: number)
 		local dist = rng:NextNumber(FishConfig.TrophySettings.LEG_MIN, FishConfig.TrophySettings.LEG_MAX)
 		local candidate = currentPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
 
-		if isPointInsideZone(shadow.zonePart, candidate, margin) then
+		if isPointInsideZone(shadow.zoneId, candidate, margin) then
 			local pathClear = true
 			local finalWaterPos: Vector3? = nil
 			for _, t in ipairs({ 0.25, 0.5, 0.75, 1.0 }) do
@@ -759,9 +802,6 @@ local function pickTrophyWaypoint(shadow: ShadowRecord, now: number)
 end
 
 local function pickNextWaypoint(shadow: ShadowRecord, now: number)
-	if not shadow.zonePart.Parent then
-		return
-	end
 	if shadow.isTrophy == true then
 		pickTrophyWaypoint(shadow, now)
 		return
@@ -769,7 +809,7 @@ local function pickNextWaypoint(shadow: ShadowRecord, now: number)
 
 	local rayParams = buildWaterRaycastParams()
 	local currentPos = evaluateShadowPos(shadow, now)
-	local topY = shadow.zonePart.Position.Y + shadow.zonePart.Size.Y * 0.5
+	local topY = shadow.surfaceY
 	local activeHotspot = if shadow.hotspotId then hotspots[shadow.hotspotId] else nil
 
 	for _ = 1, 10 do
@@ -784,7 +824,7 @@ local function pickNextWaypoint(shadow: ShadowRecord, now: number)
 			candidate = currentPos + Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
 		end
 
-		if isPointInsideZone(shadow.zonePart, candidate, EDGE_MARGIN) then
+		if isPointInsideZone(shadow.zoneId, candidate, EDGE_MARGIN) then
 			local valid, waterPos = probeWaterPoint(candidate, topY, rayParams)
 			if valid and waterPos then
 				local targetSubmerged = Vector3.new(waterPos.X, waterPos.Y - SUBMERGE_DEPTH, waterPos.Z)
@@ -838,7 +878,7 @@ local function despawnShadow(shadow: ShadowRecord, reason: string, now: number)
 			now + rng:NextNumber(FishConfig.TrophySettings.RESPAWN_MIN, FishConfig.TrophySettings.RESPAWN_MAX)
 		)
 	elseif shadow.hotspotId == nil then
-		local zone = zones[shadow.zonePart]
+		local zone = zones[shadow.zoneId]
 		if zone then
 			zone.nextSpawnAt = math.max(zone.nextSpawnAt, now + rng:NextNumber(1.5, 3.0))
 		end
@@ -873,47 +913,15 @@ local function despawnHotspot(hotspot: HotspotRecord, reason: string, now: numbe
 	})
 end
 
-local function registerZone(inst: Instance)
-	if not inst:IsA("BasePart") or zones[inst] then
-		return
-	end
-	local zoneAttr = inst:GetAttribute("ZoneId")
-	local maxAttr = inst:GetAttribute("MaxShadows")
-	local now = workspace:GetServerTimeNow()
-
-	zones[inst] = {
-		part = inst,
-		zoneId = if typeof(zoneAttr) == "string" and zoneAttr ~= "" then zoneAttr else CastingConstants.DEFAULT_ZONE_ID,
-		maxShadows = if typeof(maxAttr) == "number" and maxAttr >= 1 then math.floor(maxAttr) else 7,
-		nextSpawnAt = now + rng:NextNumber(1.2, 2.2),
-	}
-end
-
-local function unregisterZone(inst: Instance)
-	if not inst:IsA("BasePart") then
-		return
-	end
-	zones[inst] = nil
-
-	local now = workspace:GetServerTimeNow()
-	local hotspotsToRemove: { HotspotRecord } = {}
-	for _, hotspot in pairs(hotspots) do
-		if hotspot.zonePart == inst then
-			table.insert(hotspotsToRemove, hotspot)
-		end
-	end
-	for _, hotspot in ipairs(hotspotsToRemove) do
-		despawnHotspot(hotspot, "Expired", now)
-	end
-
-	local toRemove: { ShadowRecord } = {}
-	for _, shadow in pairs(shadows) do
-		if shadow.zonePart == inst then
-			table.insert(toRemove, shadow)
-		end
-	end
-	for _, shadow in ipairs(toRemove) do
-		despawnShadow(shadow, "Expired", now)
+local function initPolygonZones(now: number)
+	table.clear(zones)
+	for _, spec in ipairs(ZoneMapConfig.ORDERED_ZONES) do
+		zones[spec.Id] = {
+			zoneId = spec.Id,
+			spec = spec,
+			maxShadows = spec.MaxShadows,
+			nextSpawnAt = now + rng:NextNumber(1.2, 2.2),
+		}
 	end
 end
 
@@ -923,9 +931,10 @@ local function runSpawnerLoop()
 		local now = workspace:GetServerTimeNow()
 
 		-- 1. Staggered standard spawns (at most one per zone per staggered interval)
-		for _, zone in pairs(zones) do
-			if zone.part.Parent and now >= zone.nextSpawnAt then
-				if countShadowsInZone(zone.part) < zone.maxShadows then
+		for _, spec in ipairs(ZoneMapConfig.ORDERED_ZONES) do
+			local zone = zones[spec.Id]
+			if zone and now >= zone.nextSpawnAt then
+				if countShadowsInZone(zone.zoneId) < zone.maxShadows then
 					local spawned = spawnShadowInZone(zone, now)
 					if spawned then
 						zone.nextSpawnAt = now + rng:NextNumber(1.5, 3.0)
@@ -955,9 +964,7 @@ local function runSpawnerLoop()
 
 		local expiredHotspots: { HotspotRecord } = {}
 		for _, hotspot in pairs(hotspots) do
-			if not hotspot.zonePart.Parent then
-				table.insert(expiredHotspots, hotspot)
-			elseif now >= hotspot.expiresAt and not hasLockedHotspotShadow(hotspot.hotspotId) then
+			if now >= hotspot.expiresAt and not hasLockedHotspotShadow(hotspot.hotspotId) then
 				table.insert(expiredHotspots, hotspot)
 			end
 		end
@@ -978,9 +985,7 @@ local function runSpawnerLoop()
 		-- 4. Calm roaming, Trophy sweeping paths, & natural expiration
 		local expired: { ShadowRecord } = {}
 		for _, shadow in pairs(shadows) do
-			if not shadow.zonePart.Parent then
-				table.insert(expired, shadow)
-			elseif now >= shadow.despawnAt and shadow.soakLocks <= 0 then
+			if now >= shadow.despawnAt and shadow.soakLocks <= 0 then
 				table.insert(expired, shadow)
 			elseif shadow.moveDuration > 0 then
 				if now >= shadow.moveStartTime + shadow.moveDuration then
@@ -1793,11 +1798,7 @@ function FishSpawnerService.Init(fishShadowRemotes: FishShadowRemotes)
 		FishConfig.TrophySettings.INITIAL_SPAWN_MAX
 	)
 
-	for _, inst in ipairs(CollectionService:GetTagged(CastingConstants.WATER_TAG)) do
-		registerZone(inst)
-	end
-	CollectionService:GetInstanceAddedSignal(CastingConstants.WATER_TAG):Connect(registerZone)
-	CollectionService:GetInstanceRemovedSignal(CastingConstants.WATER_TAG):Connect(unregisterZone)
+	initPolygonZones(initNow)
 
 	remotes.RequestShadowSnapshot.OnServerEvent:Connect(function(player: Player)
 		local now = os.clock()

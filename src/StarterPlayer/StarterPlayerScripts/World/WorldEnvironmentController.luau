@@ -441,6 +441,10 @@ local function scanWorldLightsInFolder(folderName: string)
 	)
 end
 
+local function isShelteredCoveWaterPart(part: BasePart): boolean
+	return part.Name == "SunnyCoveWater" or part.Name == "LanternHarborWater"
+end
+
 local function registerWater(inst: Instance)
 	if not inst:IsA("BasePart") or trackedWaters[inst] then
 		return
@@ -463,6 +467,10 @@ local function registerWater(inst: Instance)
 		baseColor = baseColor,
 		baseTransparency = baseTransparency,
 	}
+
+	if outerWaterVisualsSuppressed and not isShelteredCoveWaterPart(inst) then
+		inst.Transparency = 1
+	end
 end
 
 local function unregisterWater(inst: Instance)
@@ -671,14 +679,11 @@ function WorldEnvironmentController.SetOuterWaterVisualsSuppressed(suppressed: b
 	end
 	outerWaterVisualsSuppressed = suppressed
 	for part, entry in pairs(trackedWaters) do
-		if part.Parent then
-			local zoneAttr = part:GetAttribute("ZoneId")
-			if typeof(zoneAttr) == "string" and WorldEventConfig.IsOuterZone(zoneAttr) then
-				if suppressed then
-					part.Transparency = 1
-				else
-					part.Transparency = entry.baseTransparency
-				end
+		if part.Parent and not isShelteredCoveWaterPart(part) then
+			if suppressed then
+				part.Transparency = 1
+			else
+				part.Transparency = entry.baseTransparency
 			end
 		end
 	end
@@ -1002,10 +1007,8 @@ local function onRenderStepped(dt: number)
 		if not part.Parent then
 			trackedWaters[part] = nil
 		else
-			local zoneAttr = part:GetAttribute("ZoneId")
 			local isSuppressedOuter = outerWaterVisualsSuppressed
-				and typeof(zoneAttr) == "string"
-				and WorldEventConfig.IsOuterZone(zoneAttr)
+				and not isShelteredCoveWaterPart(part)
 
 			local targetColor = entry.baseColor:Lerp(tideSpec.WaterTint, math.clamp(0.35 + shimmer, 0, 1))
 			if surgeBlend > 0.001 then

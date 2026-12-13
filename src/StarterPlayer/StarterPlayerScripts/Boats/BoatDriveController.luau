@@ -31,10 +31,65 @@ export type DriveState = {
 	distanceRemaining: number?,
 }
 
-local HARBOR_BLOCK_MIN_X = -92
-local HARBOR_BLOCK_MAX_X = 96
-local HARBOR_BLOCK_MIN_Z = -635
-local HARBOR_BLOCK_MAX_Z = -442
+type IslandObstacle = {
+	id: string,
+	minX: number,
+	maxX: number,
+	minZ: number,
+	maxZ: number,
+	bypassEastX: number,
+	bypassWestX: number,
+	southZ: number,
+	northZ: number,
+}
+
+-- Padded hull-clearance boxes around Lantern Harbor & outer greybox islands (+ adjacent Supply Rafts)
+local ISLAND_OBSTACLES: { IslandObstacle } = {
+	{
+		id = "LanternHarbor",
+		minX = -92,
+		maxX = 96,
+		minZ = -635,
+		maxZ = -442,
+		bypassEastX = 126,
+		bypassWestX = -118,
+		southZ = -408,
+		northZ = -655,
+	},
+	{
+		id = "DriftIsland",
+		minX = -88,
+		maxX = 126,
+		minZ = -1205,
+		maxZ = -1035,
+		bypassEastX = 158,
+		bypassWestX = -118,
+		southZ = -1005,
+		northZ = -1235,
+	},
+	{
+		id = "RiftRingIsland",
+		minX = -635,
+		maxX = -360,
+		minZ = -2815,
+		maxZ = -2585,
+		bypassEastX = -325,
+		bypassWestX = -665,
+		southZ = -2555,
+		northZ = -2845,
+	},
+	{
+		id = "SunkenIsland",
+		minX = 1290,
+		maxX = 1560,
+		minZ = -3650,
+		maxZ = -3450,
+		bypassEastX = 1595,
+		bypassWestX = 1255,
+		southZ = -3420,
+		northZ = -3680,
+	},
+}
 
 local UPRIGHT_STABILIZER_CF = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis)
 local MAX_PITCH_RAD = math.rad(5.0)
@@ -112,35 +167,61 @@ local function segmentIntersectsBoxXZ(
 end
 
 local function buildAutopilotRoute(startPos: Vector3, targetPos: Vector3): { Vector3 }
-	if
-		not segmentIntersectsBoxXZ(
-			startPos.X,
-			startPos.Z,
-			targetPos.X,
-			targetPos.Z,
-			HARBOR_BLOCK_MIN_X,
-			HARBOR_BLOCK_MAX_X,
-			HARBOR_BLOCK_MIN_Z,
-			HARBOR_BLOCK_MAX_Z
-		)
-	then
-		return { targetPos }
+	local legs: { Vector3 } = {}
+	local curPos = Vector3.new(startPos.X, 0, startPos.Z)
+	local goalPos = Vector3.new(targetPos.X, 0, targetPos.Z)
+	local visited: { [string]: boolean } = {}
+
+	for _ = 1, #ISLAND_OBSTACLES do
+		local hitObs: IslandObstacle? = nil
+		local bestDist = math.huge
+
+		for _, obs in ipairs(ISLAND_OBSTACLES) do
+			if
+				not visited[obs.id]
+				and segmentIntersectsBoxXZ(curPos.X, curPos.Z, goalPos.X, goalPos.Z, obs.minX, obs.maxX, obs.minZ, obs.maxZ)
+			then
+				local cx = (obs.minX + obs.maxX) * 0.5
+				local cz = (obs.minZ + obs.maxZ) * 0.5
+				local d = flatDistanceXZ(curPos, Vector3.new(cx, 0, cz))
+				if d < bestDist then
+					bestDist = d
+					hitObs = obs
+				end
+			end
+		end
+
+		if not hitObs then
+			break
+		end
+
+		visited[hitObs.id] = true
+		local eastCost = math.abs(curPos.X - hitObs.bypassEastX) + math.abs(goalPos.X - hitObs.bypassEastX)
+		local westCost = math.abs(curPos.X - hitObs.bypassWestX) + math.abs(goalPos.X - hitObs.bypassWestX)
+		local bypassX = if eastCost <= westCost then hitObs.bypassEastX else hitObs.bypassWestX
+
+		if curPos.Z > goalPos.Z then
+			-- Heading north (-Z): if starting inside Lantern Harbor cove, clear south of the breakwaters first
+			if hitObs.id == "LanternHarbor" and curPos.Z < -412 and curPos.X > -80 and curPos.X < 80 then
+				local exitLeg = Vector3.new(math.clamp(curPos.X, -36, 36), 0, hitObs.southZ)
+				table.insert(legs, exitLeg)
+				curPos = exitLeg
+			end
+			local leg1 = Vector3.new(bypassX, 0, hitObs.southZ)
+			local leg2 = Vector3.new(bypassX, 0, hitObs.northZ)
+			table.insert(legs, leg1)
+			table.insert(legs, leg2)
+			curPos = leg2
+		else
+			-- Heading south (+Z)
+			local leg1 = Vector3.new(bypassX, 0, hitObs.northZ)
+			local leg2 = Vector3.new(bypassX, 0, hitObs.southZ)
+			table.insert(legs, leg1)
+			table.insert(legs, leg2)
+			curPos = leg2
+		end
 	end
 
-	local legs: { Vector3 } = {}
-	local bypassX = if startPos.X >= 0 then 122 else -114
-	if startPos.Z > targetPos.Z then
-		-- Heading north: exit harbor cove south if currently inside harbor water
-		if startPos.Z < -412 and startPos.X > -80 and startPos.X < 80 then
-			table.insert(legs, Vector3.new(math.clamp(startPos.X, -36, 36), 0, -408))
-		end
-		table.insert(legs, Vector3.new(bypassX, 0, -408))
-		table.insert(legs, Vector3.new(bypassX, 0, -645))
-	elseif startPos.Z < targetPos.Z then
-		-- Heading south
-		table.insert(legs, Vector3.new(bypassX, 0, -645))
-		table.insert(legs, Vector3.new(bypassX, 0, -408))
-	end
 	table.insert(legs, targetPos)
 	return legs
 end

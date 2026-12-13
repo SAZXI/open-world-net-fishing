@@ -14,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
 local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
+local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local PlayerInventoryService = require(
 	ServerScriptService:WaitForChild("Economy"):WaitForChild("PlayerInventoryService")
 )
@@ -41,12 +42,12 @@ local BOAT_MOVEMENT_SAMPLE_SECONDS = 0.5
 local BOAT_MOVEMENT_SPEED_MULTIPLIER = 1.8
 local BOAT_MOVEMENT_SPEED_SLACK = 14
 local BOAT_VERTICAL_SPEED_LIMIT = 36
--- Playable ocean plane spans X[-600..600], Z[-1500..300] (playable fishing zones X[-120..120], Z[-1235..-27])
--- with no physical perimeter walls; keep boats 60 studs inside the ocean edge and near water level.
-local BOAT_WORLD_MIN_X = -540
-local BOAT_WORLD_MAX_X = 540
-local BOAT_WORLD_MIN_Z = -1440
-local BOAT_WORLD_MAX_Z = 240
+-- Playable 3,600 x 4,400 open-world ocean bounds from ZoneMapConfig (X[-1100..2500], Z[-4320..80])
+-- inside the 4,400 x 5,200 tiled OceanDeepBackdrop; keep boats within the playable sea and near water level.
+local BOAT_WORLD_MIN_X = ZoneMapConfig.WORLD_MIN_X
+local BOAT_WORLD_MAX_X = ZoneMapConfig.WORLD_MAX_X
+local BOAT_WORLD_MIN_Z = ZoneMapConfig.WORLD_MIN_Z
+local BOAT_WORLD_MAX_Z = ZoneMapConfig.WORLD_MAX_Z
 local BOAT_WORLD_MIN_Y = -20
 local BOAT_WORLD_MAX_Y = 30
 
