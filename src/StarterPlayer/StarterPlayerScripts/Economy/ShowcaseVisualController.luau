@@ -112,7 +112,7 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 	local tierScalar = FishConfig.GetSizeTierScalar(fish.sizeTier)
 	local folder = ensureVisualsFolder()
 
-	-- Prefer rigged 3D hero model when available (Common fish); fall back cleanly for unmodeled tiers
+	-- Prefer rigged 3D hero model resolved dynamically via FishConfig; fall back cleanly for unmodeled species
 	local rigScale = math.clamp(0.68 * tierSizeSpec.VisualScale, 0.48, 1.25)
 	local rigHandle = FishVisualRigUtil.CloneHeroFish(
 		fish.fishId,

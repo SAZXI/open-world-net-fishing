@@ -171,7 +171,7 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 				phase = i * 1.9,
 			})
 		else
-			-- Lightweight procedural fallback for unmodeled rarities (Uncommon..SuperRare)
+			-- Lightweight procedural fallback for unmodeled species resolved via FishConfig
 			local fallback = Instance.new("Part")
 			fallback.Name = "HaulFishFallback_" .. tostring(i)
 			fallback.Shape = Enum.PartType.Ball

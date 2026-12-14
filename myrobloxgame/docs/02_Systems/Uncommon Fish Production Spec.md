@@ -2,7 +2,7 @@
 title: Uncommon Fish Production Spec
 status: active
 area: systems
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 
 # Uncommon Fish Production Spec (10-Species Batch 2)
@@ -113,7 +113,7 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
 - **Scale & Coordinate Contract:** `1 BU = 1 stud`, Blender **`-Y` nose (front)** / `+Y` tail / `+Z` dorsal → FBX export with `axis_forward='-Z', axis_up='Y'` so Studio imports **nose directly at `-Z`**, tail at `+Z`, up at `+Y` (`MODEL_FORWARD_OFFSET = CFrame.identity`).
 
 ### 5 Blender Archetype Templates & 5 Shadow Proxies
-1. **Fusiform Cruisers** → `Trout`, `Mackerel`, `Mullet` *(paired with **`Shadow_Oval`**)*
+1. **Fusiform Cruisers** → `Mackerel`, `Mullet` *(paired with **`Shadow_Oval`**)* and `Trout` *(paired with **`Shadow_Slender`** in live `FishConfig`)*
 2. **Deep / Compressed** → `Bass`, `Snapper`, `Butterfish` *(explicitly **no pelvic fins** for accurate oval-disk anatomy)*, `SunCarp` *(paired with **`Shadow_Disky`**)*
 3. **Benthic Whiskered** → `Catfish` *(flat sandy belly, wide flattened head, 2–3 pairs of stylized downward mouth barbels; paired with **`Shadow_Bottom`**)*
 4. **Elongated Spear** → `Garfish` *(elongated needle-beak snout, rear-set dorsal & anal fins opposite each other; paired with new **`Shadow_Spear`** proxy)*
@@ -126,7 +126,7 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
 | **`Mullet`** | Fusiform Cruiser | `Shadow_Oval` | `3.2` | `#2F586E` | `#A8C4D4` | `#F0F6FA` | `#7494A6` | `#E6C46A` (golden iris ring) |
 | **`Butterfish`** | Deep / Compressed | `Shadow_Disky` | `2.8` | `#4A6B8C` | `#CEDEEB` | `#FAF8EE` | `#9AB5CC` | `#F5D678` (warm butter-gold sheen) |
 | **`Bass`** | Deep / Compressed | `Shadow_Disky` | `3.8` | `#2C4D2A` | `#6E9454` | `#EDEAD0` | `#537340` | `#1E331D` (bold dark lateral blotches) |
-| **`Trout`** | Fusiform Cruiser | `Shadow_Oval` | `3.6` | `#345E4C` | `#8FB8A4` | `#F2EDE0` | `#7C9C86` | `#E87684` (rosy lateral stripe & speckles) |
+| **`Trout`** | Fusiform Cruiser | `Shadow_Slender` *(live `FishConfig`)* | `3.6` | `#345E4C` | `#8FB8A4` | `#F2EDE0` | `#7C9C86` | `#E87684` (rosy lateral stripe & speckles) |
 | **`Catfish`** | Benthic Whiskered | `Shadow_Bottom` | `4.4` | `#3E4A59` | `#7A8A99` | `#DCE2E6` | `#586675` | `#C99D68` (warm whisker barbels) |
 | **`SunCarp`** | Deep / Compressed | `Shadow_Disky` | `4.3` | `#B85324` | `#F2A238` | `#FCE8A8` | `#E36F2D` | `#FFE066` (sunlit dorsal crest glint) |
 | **`Mackerel`** | Fusiform Cruiser | `Shadow_Oval` | `3.7` | `#1C4B75` | `#7DB8CC` | `#F0F7FC` | `#4E7E99` | `#143252` (crisp wavy tiger-back stripes) |
@@ -168,6 +168,16 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
   - `ModelStreamingMode = Enum.ModelStreamingMode.Atomic` on all Uncommon hero & `Shadow_Spear` templates; `CanCollide = false`, `CanQuery = false`, `CanTouch = false`, `CastShadow = false`.
   - Respect `MAX_VISIBLE_HERO_SWIMMERS = 6` + Showcase + active Haul cap.
   - Keep `Y = 0` `SmoothPlastic` water planes and `Y = -0.20` `OceanBackdrop` untouched; seat shadows flush at `SHADOW_SURFACE_Y = 0.015` (level `pitch = 0 / roll = 0`, zero detached XZ offset) with hero swimmers seated cleanly beneath (`heroY = -(heroHalfH + shadowHalfH) + bobY`).
+
+---
+
+## 6. Imported Studio Asset Paths & Verified Wiring Status (`2026-12-14`)
+
+Verified read-only in Roblox Studio Edit mode (`NET FISHING GAME DEV.rbxl`, `GameId = 0`, `PlaceId = 0`):
+- **Imported Hero Models (`10/10` Verified):** `ReplicatedStorage/Assets/FishModels/Uncommon/` → `Fish_Bass`, `Fish_Butterfish`, `Fish_Catfish`, `Fish_Garfish`, `Fish_LanternFish`, `Fish_Mackerel`, `Fish_Mullet`, `Fish_Snapper`, `Fish_SunCarp`, `Fish_Trout`.
+- **Imported Shadow Proxy (`1/1` Verified):** `ReplicatedStorage/Assets/ShadowModels/Shadow_Spear` (`Size = 0.68 × 0.18 × 4.61`).
+- **Shared Asset Integrity (`11/11` Pass):** Every model contains a single skinned `MeshPart` (`PrimaryPart = self`), embedded palette `TextureID = rbxassetid://92681502944653`, exact 4-bone chain (`Spine_Head → Spine_Mid → Spine_Tail → Tail_Fin`), `AnimationController` + `Animator`, `ModelStreamingMode = Atomic`, and `-Z` forward / `+Y` up identity rotation (`(0, 0, 0)`).
+- **Live Luau Wiring (`10/10` Resolution):** `FishConfig.luau` (`ShadowGroupId` includes `"Spear"`, `ArchetypeBehaviors.Spear`, all 10 entries under `HeroFolder = "Uncommon"` with `Trout → Shadow_Slender` and `Garfish → Shadow_Spear`) and `FishVisualRigUtil.luau` (dynamic `FishModels[HeroFolder]` cloning, `Color = (1, 1, 1)` + `SmoothPlastic` normalization, `Highlight` `FillTransparency = 0.92`, and `TURN_FLEX_PROFILES.Spear` ±22° `PreSimulation` curvature leaving `Spine_Head` rigid) are synced byte-for-byte with Studio and consumed automatically by `FishShadowVisualController`, `ShowcaseVisualController`, and `NetVisualController`.
 
 ## Related Docs
 - [[Fish_Roster]]

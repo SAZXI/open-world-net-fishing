@@ -2,7 +2,7 @@
 title: Unusual Fish Production Spec
 status: active
 area: tech
-updated: 2026-12-10
+updated: 2026-12-14
 ---
 
 # Unusual Fish Production Spec (9-Species Batch 3)
@@ -169,7 +169,7 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
 
 ### Studio Runtime Pipeline & Non-Negotiable Guardrails
 - **Flatfish Dorsoventral Pitch Override (`RunService.PreSimulation`):** Because `Flounder` and `Sole` rest horizontally in XZ (`+Y` ocular side up) and real flatfish undulate dorsoventrally perpendicular to their flattened plane, rigs flagged `Flatfish = true` damp local horizontal yaw from `Swim_Loop` inside `RunService.PreSimulation` (after `Animator` evaluates `PreAnimation`) and inject a proportional local pitch wave across `Spine_Mid`, `Spine_Tail`, and `Tail_Fin` (`Bone.Transform` remains client-local and non-replicated). Suspending the override in `Flop_Loop` restores normal multi-axis flopping.
-- **Dynamic Speed & Size Scaling (`FishVisualRigUtil.ComputeSwimSpeed`):** Drives `AnimationTrack:AdjustSpeed` from the `0.42` idle/hover floor up through cruise (`1.00`) and burst/dart (`1.95+` for `Pickerel`/`Grayling`), scaled by species `BaseAnimSpeed` (`Grayling 1.22`, `Shad 1.15`, `Whitefish 1.05`, `Tilapia 0.98`, `Crappie 0.92`, `Sole 0.92`, `Flounder 0.88`, `Cod 0.86`, `Pickerel 0.85` stalk / `2.10` dart) and inversely by size tier (`Small 1.14x` → `Colossal 0.74x`) and Trophy (`0.80x`).
+- **Dynamic Speed & Size Scaling (`FishVisualRigUtil.ComputeSwimSpeed`):** Drives `AnimationTrack:AdjustSpeed` from the `0.42` idle/hover floor up through cruise (`1.00`) and burst/dart (`1.95+` for `Pickerel`/`Grayling`), scaled by species `BaseAnimSpeed` (`Grayling 1.22`, `Shad 1.15`, `Whitefish 1.05`, `Tilapia 0.98`, `Crappie 0.92`, `Sole 0.92`, `Pickerel 0.90`, `Flounder 0.88`, `Cod 0.86`) and inversely by size tier (`Small 1.14x` → `Colossal 0.74x`) and Trophy (`0.80x`).
 - **Priority Crossfading (`AdjustWeight`):** `Swim_Loop` on `Movement`, `Flop_Loop` on `Action`; smooth `0.15–0.22s` crossfades when hauled fish clear `Y = 0`.
 - **Zero Bone-Fighting (`RunService.PreSimulation`):** All root `MeshPart` transforms batch through `workspace:BulkMoveTo` in `RenderStepped`; additive rotation-only turn curvature (`CFrame.Angles(0, 0, flexRad)`) runs strictly inside `RunService.PreSimulation` on `Spine_Mid`, `Spine_Tail`, and `Tail_Fin` (leaving `Spine_Head` locked `0°`, auto-damped to `0` in `Flop` mode).
 - **Streaming, Mobile Budgets & Water Rules:**
@@ -183,6 +183,16 @@ All values verified directly against `src/ReplicatedStorage/Shared/FishConfig.lu
 - **Hero FBXs (×9):** `assets/blender/unusual_fish/fbx/hero/Fish_<Id>.fbx` (`Fish_Tilapia`, `Fish_Crappie`, `Fish_Whitefish`, `Fish_Grayling`, `Fish_Pickerel`, `Fish_Shad`, `Fish_Flounder`, `Fish_Cod`, `Fish_Sole`)
 - **Shadow Proxy FBX (×1 new):** `assets/blender/unusual_fish/fbx/shadow/Shadow_Flat.fbx` *(reusing `Shadow_Oval`, `Shadow_Disky`, and `Shadow_Spear`)*
 - **Master Scene & QA Outputs:** `assets/blender/unusual_fish/unusual_fish_batch.blend`, `unusual_fish_manifest.json`, `renders/unusual_fish_contact_sheet.png`, `renders/unusual_fish_animation_qa.png`
+
+---
+
+## 6. Imported Studio Asset Paths & Verified Wiring Status (`2026-12-14`)
+
+Verified read-only in Roblox Studio Edit mode (`NET FISHING GAME DEV.rbxl`, `GameId = 0`, `PlaceId = 0`):
+- **Imported Hero Models (`9/9` Verified):** `ReplicatedStorage/Assets/FishModels/Unusual/` → `Fish_Cod`, `Fish_Crappie`, `Fish_Flounder`, `Fish_Grayling`, `Fish_Pickerel`, `Fish_Shad`, `Fish_Sole`, `Fish_Tilapia`, `Fish_Whitefish`.
+- **Imported Shadow Proxy (`1/1` Verified):** `ReplicatedStorage/Assets/ShadowModels/Shadow_Flat` (`Size = 1.88 × 0.18 × 3.85`).
+- **Shared Asset Integrity (`10/10` Pass):** Every model contains a single skinned `MeshPart` (`PrimaryPart = self`), embedded shared palette `TextureID = rbxassetid://122626301704957`, exact 4-bone chain (`Spine_Head → Spine_Mid → Spine_Tail → Tail_Fin`), `AnimationController` + `Animator`, `ModelStreamingMode = Atomic`, and `-Z` forward / `+Y` up identity rotation (`(0, 0, 0)`).
+- **Live Luau Wiring (`9/9` Resolution):** `FishConfig.luau` (`ShadowGroupId` includes `"Flat"`, `ShadowModelNames.Flat = "Shadow_Flat"`, `ArchetypeBehaviors.Flat`, and all 9 entries under `HeroFolder = "Unusual"`) and `FishVisualRigUtil.luau` (dynamic `FishModels[HeroFolder]` cloning, `Color = (1, 1, 1)` + `SmoothPlastic` normalization, `Highlight` `FillTransparency = 0.92`, and `TURN_FLEX_PROFILES.Flat` ±11° + `FLATFISH_PITCH_SCALE = 0.72` dorsoventral `PreSimulation` pitch remap leaving `Spine_Head` locked) are synced byte-for-byte with Studio and consumed automatically by `FishShadowVisualController`, `ShowcaseVisualController`, and `NetVisualController`.
 
 ## Related Docs
 - [[Fish_Roster]]

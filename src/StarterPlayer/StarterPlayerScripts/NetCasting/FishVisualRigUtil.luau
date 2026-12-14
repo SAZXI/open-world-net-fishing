@@ -1,8 +1,8 @@
 --!strict
 --[[
 	Shared client-side helper for cloning, scaling, animating, and cleaning up rigged 3D
-	fish hero models (`ReplicatedStorage.Assets.FishModels.Common.Fish_*`) and shadow
-	proxies (`ReplicatedStorage.Assets.ShadowModels.Shadow_*`).
+	fish hero models (resolved dynamically via `FishConfig` under `ReplicatedStorage.Assets.FishModels.<Tier>.Fish_*`)
+	and shadow proxies (`ReplicatedStorage.Assets.ShadowModels.Shadow_*`).
 	- Moves the skinned MeshPart directly (exact identity CFrame.Rotation: -Z forward, +Y up)
 	  so Model.WorldPivot FBX import offsets never pitch the fish vertically.
 	- Scales uniformly via Model:ScaleTo(...) so nested Bone offsets stay aligned.
