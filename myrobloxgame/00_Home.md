@@ -10,6 +10,7 @@
 - [[Sprint Board]]
 
 ### Systems (`02_Systems`)
+- [[ALL_MECHANICS_REFERENCE]] *(complete live `src/` master reference of all mechanics, formulas, 65 species, & 64 remotes)*
 - [[Net Casting System]]
 - [[Fish Spawner System]]
 - [[Fish_Roster]]
