@@ -36,8 +36,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from math import sin, cos, pi, radians
 import os
-import shutil
 import sys
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -81,18 +81,6 @@ FLOP_FRAMES = 24  # 0.8s exact 24-frame C-start flop cycle (frames 1..24, zero d
 
 HERO_TRI_HARD_CAP = 900
 SHADOW_TRI_HARD_CAP = 180
-
-# 14 longitudinal rings along the body (t in [0.04, 0.99]) placed so >= 3 evenly spaced
-# transverse edge loops straddle every spine seam:
-#   - Joint 1 (Head/Mid at y=-0.02L -> t ~ 0.54): rings 0.44, 0.51, 0.58
-#   - Joint 2 (Mid/Tail at y=+0.20L -> t ~ 0.82): rings 0.72, 0.79, 0.86
-#   - Joint 3 (Tail/Fin at y=+0.38L -> t ~ 1.00): rings 0.91, 0.96, 0.99 + caudal root/mid/tip
-BODY_RING_TS: Tuple[float, ...] = (
-    0.04, 0.10, 0.17, 0.25, 0.34,
-    0.44, 0.51, 0.58,
-    0.65, 0.72, 0.79, 0.86,
-    0.92, 0.985,
-)
 
 # Biomechanical BCF (subcarangiform / carangiform) Swim_Loop profiles per archetype.
 # Strictly horizontal yaw (pitch=0, roll=0) with steady head recoil, progressive amplitude,
@@ -640,10 +628,6 @@ def hex_to_srgb_rgba(hex_str: str, alpha: float = 1.0) -> Tuple[float, float, fl
     )
 
 
-def srgb_to_linear_channel(c: float) -> float:
-    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-
-
 class PaletteAtlas:
     """
     Shared 512x256 flat-swatch PNG atlas (16x8 grid of 32x32 px tiles).
@@ -697,15 +681,13 @@ class PaletteAtlas:
             pixels[o + 2] = 0.16
             pixels[o + 3] = 1.0
 
-        # Blender Image.pixels expects linear values when saving sRGB PNG (Blender encodes linear->sRGB on save)
+        # Byte-backed sRGB images accept encoded channel values directly.
         for idx, srgb in enumerate(self._idx_to_srgb):
             col = idx % ATLAS_COLS
             row = idx // ATLAS_COLS
             x0 = col * TILE_PX
             y0 = (ATLAS_ROWS - 1 - row) * TILE_PX
-            lr = srgb_to_linear_channel(srgb[0])
-            lg = srgb_to_linear_channel(srgb[1])
-            lb = srgb_to_linear_channel(srgb[2])
+            lr, lg, lb, _ = srgb
             for dy in range(TILE_PX):
                 row_off = (y0 + dy) * ATLAS_W
                 for dx in range(TILE_PX):
@@ -719,6 +701,7 @@ class PaletteAtlas:
         img.filepath_raw = out_path
         img.file_format = "PNG"
         img.save()
+        img.reload()
         img.pack()
         return img
 
@@ -858,233 +841,6 @@ def add_beveled_planar_fin(
     return created
 
 
-def add_segmented_medial_fin(
-    bm: bmesh.types.BMesh,
-    stations: Sequence[Tuple[float, float, float]],
-    root_half_thick: float,
-    tip_half_thick: float,
-    swatch_key: str,
-    face_swatches: Dict[bmesh.types.BMFace, str],
-    face_bone_lock: Dict[bmesh.types.BMFace, Optional[str]],
-) -> List[bmesh.types.BMFace]:
-    """
-    Build a watertight, beveled, longitudinally segmented medial fin (dorsal or anal)
-    from ordered `(y, z_root, z_tip)` stations along the spine.
-    Every longitudinal station carries vertices at both root and tip so the fin bends
-    smoothly along the spine in 100% sync with the body underneath (zero rigid plank
-    drift or clipping during Swim_Loop and Flop_Loop).
-    """
-    n = len(stations)
-    if n < 2:
-        return []
-
-    r_pos: List[bmesh.types.BMVert] = []
-    r_neg: List[bmesh.types.BMVert] = []
-    t_pos: List[bmesh.types.BMVert] = []
-    t_neg: List[bmesh.types.BMVert] = []
-
-    for i, (y, zr, zt) in enumerate(stations):
-        # Slightly pinch leading & trailing edge thickness for crisp low-poly fin bevels
-        end_scale = 0.72 if (i == 0 or i == n - 1) else 1.0
-        rh = root_half_thick * end_scale
-        th = tip_half_thick * end_scale
-        r_pos.append(bm.verts.new(Vector((+rh, y, zr))))
-        r_neg.append(bm.verts.new(Vector((-rh, y, zr))))
-        t_pos.append(bm.verts.new(Vector((+th, y, zt))))
-        t_neg.append(bm.verts.new(Vector((-th, y, zt))))
-
-    created: List[bmesh.types.BMFace] = []
-
-    def _add_tri(a: bmesh.types.BMVert, b: bmesh.types.BMVert, c: bmesh.types.BMVert) -> None:
-        try:
-            f = bm.faces.new((a, b, c))
-            f.smooth = False
-            face_swatches[f] = swatch_key
-            face_bone_lock[f] = None  # Use exact body spine weights at each vertex y
-            created.append(f)
-        except ValueError:
-            pass
-
-    for i in range(n - 1):
-        # +X side wall
-        _add_tri(r_pos[i], r_pos[i + 1], t_pos[i + 1])
-        _add_tri(r_pos[i], t_pos[i + 1], t_pos[i])
-        # -X side wall
-        _add_tri(r_neg[i], t_neg[i + 1], r_neg[i + 1])
-        _add_tri(r_neg[i], t_neg[i], t_neg[i + 1])
-        # Outer tip edge cap
-        _add_tri(t_pos[i], t_pos[i + 1], t_neg[i + 1])
-        _add_tri(t_pos[i], t_neg[i + 1], t_neg[i])
-        # Inner root edge cap (embedded inside body)
-        _add_tri(r_pos[i], r_neg[i + 1], r_pos[i + 1])
-        _add_tri(r_pos[i], r_neg[i], r_neg[i + 1])
-
-    # Front cap (station 0)
-    _add_tri(r_pos[0], t_pos[0], t_neg[0])
-    _add_tri(r_pos[0], t_neg[0], r_neg[0])
-    # Back cap (station n-1)
-    _add_tri(r_pos[n - 1], t_neg[n - 1], t_pos[n - 1])
-    _add_tri(r_pos[n - 1], r_neg[n - 1], t_neg[n - 1])
-
-    ensure_shell_outward_normals(bm, created)
-    return created
-
-
-def add_chibi_eye_with_catchlight(
-    bm: bmesh.types.BMesh,
-    center: Vector,
-    out_normal: Vector,
-    radius: float,
-    iris_swatch: str,
-    pupil_swatch: str,
-    catchlight_swatch: str,
-    face_swatches: Dict[bmesh.types.BMFace, str],
-    face_bone_lock: Dict[bmesh.types.BMFace, Optional[str]],
-    segments: int = 8,
-) -> List[bmesh.types.BMFace]:
-    """
-    Cute stylized glossy eye dome + crisp raised off-white catchlight gem.
-    - Embedded back ring sunk cleanly into the cheek (zero coplanar faces)
-    - Oversized glossy dark pupil dome with optional subtle outer rim
-    - Watertight mini catchlight gem sunk cleanly into the upper-front quadrant of the eye
-      so every fish reads as lively and adorable from 3/4, side, and front views.
-    All faces locked 1.0 to Spine_Head.
-    """
-    n_vec = out_normal.normalized()
-    # Local up aligns toward +Z (dorsal); local forward aligns toward -Y (nose)
-    world_up = Vector((0.0, 0.0, 1.0)) if abs(n_vec.z) < 0.92 else Vector((0.0, -1.0, 0.0))
-    tan_fwd = world_up.cross(n_vec).normalized()
-    # Ensure tan_fwd points roughly toward nose (-Y)
-    if tan_fwd.y > 0.0:
-        tan_fwd = -tan_fwd
-    tan_up = n_vec.cross(tan_fwd).normalized()
-    if tan_up.z < 0.0:
-        tan_up = -tan_up
-
-    r_back = radius * 1.00
-    r_rim = radius * 0.94
-    r_pupil = radius * 0.68
-    d_back = -radius * 0.42
-    d_rim = radius * 0.16
-    d_pupil = radius * 0.34
-
-    ring_back: List[bmesh.types.BMVert] = []
-    ring_rim: List[bmesh.types.BMVert] = []
-    ring_pupil: List[bmesh.types.BMVert] = []
-    for k in range(segments):
-        ang = (2.0 * math.pi * k) / segments
-        ca, sa = math.cos(ang), math.sin(ang)
-        rad_dir = tan_fwd * ca + tan_up * sa
-        ring_back.append(bm.verts.new(center + n_vec * d_back + rad_dir * r_back))
-        ring_rim.append(bm.verts.new(center + n_vec * d_rim + rad_dir * r_rim))
-        ring_pupil.append(bm.verts.new(center + n_vec * d_pupil + rad_dir * r_pupil))
-
-    v_back_c = bm.verts.new(center + n_vec * (d_back - radius * 0.14))
-    v_front_c = bm.verts.new(center + n_vec * (d_pupil + radius * 0.14))
-
-    eye_faces: List[bmesh.types.BMFace] = []
-
-    def add_tri(a: bmesh.types.BMVert, b: bmesh.types.BMVert, c: bmesh.types.BMVert, sw: str, bucket: List[bmesh.types.BMFace]) -> None:
-        try:
-            f = bm.faces.new((a, b, c))
-            f.smooth = False
-            face_swatches[f] = sw
-            face_bone_lock[f] = "Spine_Head"
-            bucket.append(f)
-        except ValueError:
-            pass
-
-    for k in range(segments):
-        kn = (k + 1) % segments
-        add_tri(v_back_c, ring_back[kn], ring_back[k], iris_swatch, eye_faces)
-        add_tri(ring_back[k], ring_back[kn], ring_rim[kn], iris_swatch, eye_faces)
-        add_tri(ring_back[k], ring_rim[kn], ring_rim[k], iris_swatch, eye_faces)
-        add_tri(ring_rim[k], ring_rim[kn], ring_pupil[kn], iris_swatch, eye_faces)
-        add_tri(ring_rim[k], ring_pupil[kn], ring_pupil[k], iris_swatch, eye_faces)
-        add_tri(v_front_c, ring_pupil[k], ring_pupil[kn], pupil_swatch, eye_faces)
-
-    ensure_shell_outward_normals(bm, eye_faces)
-
-    # Subtle crisp off-white catchlight facet embedded in upper-front quadrant of the glossy pupil
-    cl_center = center + n_vec * (d_pupil + radius * 0.05) + tan_fwd * (radius * 0.24) + tan_up * (radius * 0.26)
-    cl_r = radius * 0.22
-    cl_d_out = radius * 0.10
-    cl_d_in = -radius * 0.15
-    cl_ring = [
-        bm.verts.new(cl_center + tan_fwd * cl_r),
-        bm.verts.new(cl_center + tan_up * cl_r),
-        bm.verts.new(cl_center - tan_fwd * cl_r),
-        bm.verts.new(cl_center - tan_up * cl_r),
-    ]
-    cl_tip = bm.verts.new(cl_center + n_vec * cl_d_out)
-    cl_back = bm.verts.new(cl_center + n_vec * cl_d_in)
-
-    cl_faces: List[bmesh.types.BMFace] = []
-    for k in range(4):
-        kn = (k + 1) % 4
-        add_tri(cl_tip, cl_ring[k], cl_ring[kn], catchlight_swatch, cl_faces)
-        add_tri(cl_back, cl_ring[kn], cl_ring[k], catchlight_swatch, cl_faces)
-    ensure_shell_outward_normals(bm, cl_faces)
-
-    return eye_faces + cl_faces
-
-
-def add_barbel_cone(
-    bm: bmesh.types.BMesh,
-    base: Vector,
-    tip: Vector,
-    r_base: float,
-    r_tip: float,
-    swatch_key: str,
-    face_swatches: Dict[bmesh.types.BMFace, str],
-    face_bone_lock: Dict[bmesh.types.BMFace, Optional[str]],
-) -> List[bmesh.types.BMFace]:
-    axis = tip - base
-    if axis.length < 1e-5:
-        return []
-    a_dir = axis.normalized()
-    ref = Vector((0.0, 0.0, 1.0)) if abs(a_dir.z) < 0.9 else Vector((1.0, 0.0, 0.0))
-    tu = a_dir.cross(ref).normalized()
-    tv = a_dir.cross(tu).normalized()
-
-    segs = 4
-    ring0: List[bmesh.types.BMVert] = []
-    ring1: List[bmesh.types.BMVert] = []
-    for k in range(segs):
-        ang = (2.0 * math.pi * k) / segs
-        d = tu * math.cos(ang) + tv * math.sin(ang)
-        ring0.append(bm.verts.new(base + d * r_base))
-        ring1.append(bm.verts.new(tip + d * r_tip))
-    vc0 = bm.verts.new(base - a_dir * (r_base * 0.4))
-    vc1 = bm.verts.new(tip + a_dir * (r_tip * 0.7))
-
-    faces: List[bmesh.types.BMFace] = []
-
-    def add_tri(a: bmesh.types.BMVert, b: bmesh.types.BMVert, c: bmesh.types.BMVert) -> None:
-        try:
-            f = bm.faces.new((a, b, c))
-            f.smooth = False
-            face_swatches[f] = swatch_key
-            face_bone_lock[f] = "Spine_Head"
-            faces.append(f)
-        except ValueError:
-            pass
-
-    for k in range(segs):
-        kn = (k + 1) % segs
-        add_tri(vc0, ring0[kn], ring0[k])
-        add_tri(ring0[k], ring0[kn], ring1[kn])
-        add_tri(ring0[k], ring1[kn], ring1[k])
-        add_tri(vc1, ring1[k], ring1[kn])
-
-    ensure_shell_outward_normals(bm, faces)
-    return faces
-
-
-# ---------------------------------------------------------------------------
-# Body Lofting (Nose at Blender -Y, Tail at +Y, 14 Longitudinal Rings)
-# ---------------------------------------------------------------------------
-
 def _body_y_bounds(length: float, body_frac: float) -> Tuple[float, float, float]:
     """
     Blender Z-up space with front = -Y:
@@ -1096,139 +852,6 @@ def _body_y_bounds(length: float, body_frac: float) -> Tuple[float, float, float
     y_tail = 0.55 * length
     y_body_end = y_nose + body_frac * length
     return (y_nose, y_body_end, y_tail)
-
-
-def _interp_profile(spec: SpeciesSpec, t: float) -> Tuple[float, float, float]:
-    """Smooth Catmull/cosine interpolation of (height_mult, width_mult, z_shift_mult)."""
-    pts = spec.profile
-    if t <= pts[0][0]:
-        return (pts[0][1], pts[0][2], pts[0][3])
-    if t >= pts[-1][0]:
-        return (pts[-1][1], pts[-1][2], pts[-1][3])
-    for i in range(len(pts) - 1):
-        t0, h0, w0, z0 = pts[i]
-        t1, h1, w1, z1 = pts[i + 1]
-        if t0 <= t <= t1:
-            u = (t - t0) / max(1e-6, t1 - t0)
-            s = u * u * (3.0 - 2.0 * u)
-            return (
-                h0 + (h1 - h0) * s,
-                w0 + (w1 - w0) * s,
-                z0 + (z1 - z0) * s,
-            )
-    return (pts[-1][1], pts[-1][2], pts[-1][3])
-
-
-def _make_octa_ring_coords(
-    y: float,
-    half_w: float,
-    z_top: float,
-    z_bot: float,
-    flat_belly: float,
-    keel_sharp: float,
-) -> List[Vector]:
-    """
-    8-vertex softly rounded low-poly cross-section (index 0..7):
-      0: Dorsal ridge (0, y, z_top)
-      1: Right upper flank
-      2: Right mid flank
-      3: Right lower flank
-      4: Ventral ridge (0, y, z_bot)
-      5: Left lower flank
-      6: Left mid flank
-      7: Left upper flank
-    """
-    z_mid = 0.5 * (z_top + z_bot)
-    z_up = z_mid + (z_top - z_mid) * (0.64 - 0.14 * keel_sharp)
-    z_lo = z_mid - (z_mid - z_bot) * (0.64 + 0.24 * flat_belly - 0.12 * keel_sharp)
-    w_up = half_w * (0.74 - 0.14 * keel_sharp)
-    w_lo = half_w * (0.74 + 0.18 * flat_belly - 0.14 * keel_sharp)
-
-    return [
-        Vector((0.0, y, z_top)),
-        Vector((w_up, y, z_up)),
-        Vector((half_w, y, z_mid)),
-        Vector((w_lo, y, z_lo)),
-        Vector((0.0, y, z_bot)),
-        Vector((-w_lo, y, z_lo)),
-        Vector((-half_w, y, z_mid)),
-        Vector((-w_up, y, z_up)),
-    ]
-
-
-def _pick_body_swatch(spec: SpeciesSpec, band_idx: int, quad_idx: int) -> str:
-    """
-    Assign crisp 5-role cozy fantasy swatch per face on the 14-ring body:
-      quad_idx 0,7 = dorsal top | 1,6 = upper flank | 2,5 = lower flank | 3,4 = bright belly
-    """
-    sid = spec.species_id
-    dorsal = f"{sid}:dorsal"
-    flank = f"{sid}:flank"
-    belly = f"{sid}:belly"
-    accent = f"{sid}:accent"
-
-    if quad_idx in (3, 4):
-        return belly
-
-    if spec.pattern == "vertical_bars":
-        # Perch: bold crisp dark olive tiger bars across back and mid-flank
-        if band_idx in (4, 6, 8, 10) and quad_idx in (0, 7, 1, 6, 2, 5):
-            return accent
-        if quad_idx in (0, 7):
-            return dorsal
-        return flank
-
-    if spec.pattern == "lateral_stripe":
-        # Minnow / Anchovy / Smelt: clean accent stripe down the mid-flank
-        if quad_idx in (0, 7):
-            return dorsal
-        if quad_idx in (1, 6) and 2 <= band_idx <= 11:
-            return accent
-        return flank
-
-    if spec.pattern == "ear_spot":
-        # Sunfish: crisp cheeky coral ear-flap dot right behind the eye/gill
-        if band_idx == 3 and quad_idx in (1, 6):
-            return accent
-        if quad_idx in (0, 7):
-            return dorsal
-        return flank
-
-    if spec.pattern == "gill_flap":
-        # Bluegill: crisp navy gill-ear dot + warm golden-peach breast contrast
-        if band_idx == 3 and quad_idx in (1, 6):
-            return accent
-        if quad_idx in (0, 7):
-            return dorsal
-        if quad_idx in (2, 5) and band_idx <= 4:
-            return belly
-        return flank
-
-    if spec.pattern == "gill_glint":
-        # Sardine / Herring: subtle crisp focal accent at the operculum
-        if band_idx == 3 and quad_idx in (2, 5):
-            return accent
-        if quad_idx in (0, 7):
-            return dorsal
-        return flank
-
-    if spec.pattern == "pebble_saddles":
-        # Goby: cozy pebble saddles draped across the dorsal back
-        if band_idx in (2, 5, 8, 11) and quad_idx in (0, 7, 1, 6):
-            return accent
-        if quad_idx in (0, 7):
-            return dorsal
-        return flank
-
-    if spec.pattern == "carp_ridge":
-        # Carp: clean rich chestnut dorsal with warm golden lateral cheek glint
-        if quad_idx in (0, 7):
-            return dorsal
-        if band_idx in (3, 4) and quad_idx in (1, 6):
-            return accent
-        return flank
-
-    return dorsal if quad_idx in (0, 7) else flank
 
 
 def write_srgb_vertex_colors(
@@ -1254,500 +877,278 @@ def write_srgb_vertex_colors(
             break
 
 
-def build_hero_fish_mesh(
-    spec: SpeciesSpec,
-    atlas: PaletteAtlas,
-    mat: bpy.types.Material,
-) -> Tuple[bpy.types.Object, Dict[int, str]]:
-    """
-    Build a watertight, cute chibi flat-shaded hero fish mesh with nose at Blender -Y,
-    tail at +Y, dorsal at +Z, 14 body rings (>=3 edge loops per bone seam), beveled fins,
-    oversized lower-set glossy eyes with catchlights, palette UVs, and `.color_srgb` Col.
-    """
-    bm = bmesh.new()
-    face_swatches: Dict[bmesh.types.BMFace, str] = {}
-    face_bone_lock: Dict[bmesh.types.BMFace, Optional[str]] = {}
+class CommonHero:
+    """Approved benchmark loft and lens-section fins in fractions of stud length."""
 
-    L = spec.length
-    H = spec.max_height
-    W = spec.max_width
-    y_nose, y_body_end, y_tail = _body_y_bounds(L, spec.body_frac)
-    body_len = y_body_end - y_nose
+    def __init__(self, spec):
+        self.name = spec.species_id
+        self.length = spec.length
+        self.height = spec.max_height / spec.length / 2
+        self.width = spec.max_width / spec.length / 2
+        self.perch = self.name == "Perch"
+        self.spec = spec
+        self.points, self.faces, self.colors = [], [], []
+        self.lock = {}
+        self.torso()
+        for sign in (-1, 1):
+            self.face_details(sign)
+            self.paired_fins(sign)
+        self.crests()
+        self.tail()
 
-    def body_at(t: float) -> Tuple[float, float, float, float]:
-        hm, wm, zs = _interp_profile(spec, t)
-        y = y_nose + t * body_len
-        h_val = H * hm
-        hw = 0.5 * W * wm
-        z_center = H * zs
-        z_top = z_center + h_val * spec.dorsal_bias
-        z_bot = z_center - h_val * (1.0 - spec.dorsal_bias)
-        return (y, hw, z_top, z_bot)
+    def point(self, xyz, rigid=False):
+        index = len(self.points)
+        self.points.append(tuple(self.length * value for value in xyz))
+        if rigid:
+            self.lock[index] = "Spine_Head"
+        return index
 
-    # 1. Lofted 14-ring body shell (nose at -Y -> peduncle at +Y)
-    rings: List[List[bmesh.types.BMVert]] = []
-    for t in BODY_RING_TS:
-        y, hw, z_top, z_bot = body_at(t)
-        coords = _make_octa_ring_coords(y, hw, z_top, z_bot, spec.flat_belly, spec.keel_sharp)
-        rings.append([bm.verts.new(c) for c in coords])
+    def face(self, indices, color):
+        self.faces.append(indices)
+        self.colors.append(color if ":" in color else f"{self.name}:{color}")
 
-    # Cute soft rounded nose cap (never a needle tip)
-    _, _, zt0, zb0 = body_at(0.04)
-    z_nose = 0.5 * (zt0 + zb0) + spec.nose_droop * H
-    v_nose = bm.verts.new(Vector((0.0, y_nose - spec.overhang_snout * L, z_nose)))
+    def bridge(self, first, second, colors):
+        for i in range(len(first)):
+            self.face([first[i-1], first[i], second[i], second[i-1]], colors[i])
 
-    # Clean peduncle end cap
-    _, _, zt_e, zb_e = body_at(0.985)
-    v_ped_end = bm.verts.new(Vector((0.0, y_body_end + 0.015 * L, 0.5 * (zt_e + zb_e))))
+    def torso(self):
+        # Stations are in fractions of total length, measured from the rig pivot.
+        self.profile = [
+            (-.45,.105,.18,-.15),(-.432,.32,.41,-.12),(-.398,.54,.68,-.045),
+            (-.344,.755,.865,.035),(-.277,.91,.98,.07),(-.239,.96,1,.07),
+            (-.19,1,1,.085),(-.132,1,.98,.09),(-.076,.98,.95,.09),
+            (-.02,.93,.9,.08),(.029,.875,.84,.065),(.085,.79,.75,.05),
+            (.13,.68,.63,.04),(.17,.564,.53,.025),(.20,.47,.44,.02),
+            (.238,.36,.34,.015),(.29,.252,.27,.01),(.348,.20,.216,0),
+            (.38,.18,.18,0),(.407,.15,.135,0)]
+        previous = None
+        for i,(y,h,w,z) in enumerate(self.profile):
+            if self.name == "Goby":
+                z -= .29 * (1-h) * max(0,1-abs(y)/.34)
+            elif self.name == "Herring":
+                z -= .12 * h
+            elif self.name == "Bluegill" and 7 <= i <= 14:
+                h *= .94
+            ring = []
+            for j in range(8):
+                angle = j*pi/4
+                level = cos(angle)
+                shift = 0
+                if i in (4,5):
+                    shift = .025 * (1-abs(level)) - .009*level
+                    if i == 5:
+                        shift -= .021*(1-abs(level))
+                elif 6 <= i <= 15:
+                    shift = (.011 if i%2 == 0 else -.007) * (1-abs(level))
+                ring.append(self.point((self.width*w*sin(angle), y+shift, self.height*(z+h*level) + shift*(-.38 if y>0 else .08))))
+            shades = ["dorsal","dorsal","flank","flank","belly","belly","flank","flank"]
+            if i == 5:
+                shades[2] = shades[6] = "dorsal"
+                shades[3] = shades[5] = "belly"
+            if self.perch and i in (7,9,11,13,15):
+                for j in (0,1,2,6,7):
+                    shades[j] = "accent"
+            if i == 5 and self.name in ("Herring", "Sardine", "Carp", "Smelt"):
+                shades[2] = shades[6] = "accent"
+            if self.name == "Goby" and i in (6,9,12,15):
+                shades[0] = shades[1] = "accent"
+            if self.name in ("Minnow","Anchovy") and 6 <= i <= 16:
+                shades[2] = shades[6] = "accent"
+            if previous:
+                self.bridge(previous,ring,shades)
+            else:
+                self.face(ring,"dorsal")
+            previous = ring
+        self.face(previous,"fin")
 
-    body_faces: List[bmesh.types.BMFace] = []
-    sid = spec.species_id
-    dorsal_sw = f"{sid}:dorsal"
-    flank_sw = f"{sid}:flank"
-    belly_sw = f"{sid}:belly"
-    fin_sw = f"{sid}:fin"
-    acc_sw = f"{sid}:accent"
+    def bead(self, center, radii, color, rigid=False):
+        tips = []
+        for axis in range(3):
+            for sign in (-1,1):
+                pt = list(center)
+                pt[axis] += sign*radii[axis]
+                tips.append(self.point(pt,rigid))
+        for pole in tips[:2]:
+            rim = [tips[i] for i in (2,4,3,5)]
+            for i in range(4):
+                self.face([pole,rim[i-1],rim[i]],color)
 
-    def add_body_tri(
-        a: bmesh.types.BMVert,
-        b: bmesh.types.BMVert,
-        c: bmesh.types.BMVert,
-        sw: str,
-        lock: Optional[str] = None,
-    ) -> None:
-        f = bm.faces.new((a, b, c))
-        f.smooth = False
-        face_swatches[f] = sw
-        face_bone_lock[f] = lock
-        body_faces.append(f)
+    def face_details(self, sign):
+        radius = .033 if self.perch else min(.037, max(.026, self.height*.20))
+        origin = Vector((sign*self.width*.843,-.342,self.height*.145))
+        if self.name == "Goby":
+            origin = Vector((sign*self.width*.71,-.342,self.height*.41))
+        normal = Vector((sign,-.25,.55 if self.name=="Goby" else .12)).normalized()
+        tangent = Vector((sign*.25,1,0)).normalized()
+        up = normal.cross(tangent)*sign
 
-    # Nose cap (locked to Spine_Head so snout never distorts)
-    first_ring = rings[0]
-    for q in range(8):
-        qn = (q + 1) % 8
-        sw = dorsal_sw if q in (0, 7) else (belly_sw if q in (3, 4) else flank_sw)
-        add_body_tri(v_nose, first_ring[q], first_ring[qn], sw, lock="Spine_Head")
+        def eye_point(a,b,d):
+            return self.point(origin + radius*(a*tangent+b*up+d*normal),True)
 
-    # 13 bands between the 14 rings
-    for r_i in range(len(rings) - 1):
-        ra = rings[r_i]
-        rb = rings[r_i + 1]
-        # Rings ahead of j0 naturally get 1.0 Spine_Head from the continuous weight field
-        for q in range(8):
-            qn = (q + 1) % 8
-            sw = _pick_body_swatch(spec, r_i, q)
-            add_body_tri(ra[q], rb[q], rb[qn], sw, lock=None)
-            add_body_tri(ra[q], rb[qn], ra[qn], sw, lock=None)
+        rim = [eye_point(cos(i*pi/4),sin(i*pi/4),-.035) for i in range(8)]
+        iris = [eye_point(.805*cos(i*pi/4),.805*sin(i*pi/4),.222) for i in range(8)]
+        self.face(rim,"eye:pupil")
+        self.bridge(rim,iris,["eye:gold" if self.name=="Herring" else "belly"]*8)
+        pupil = eye_point(0,0,.363)
+        for i in range(8):
+            self.face([iris[i-1],iris[i],pupil],"eye:pupil")
+        self.bead(origin+radius*(normal*.314-tangent*.29+up*.334),
+                  (radius*.16,radius*.217,radius*.217),"eye:catchlight",True)
+        # A small upturned lip follows the cheek taper on each side.
+        mouth = [self.point((sign*self.width*w,y,z*self.height),True) for w,y,z in (
+            (.17,-.45,-.15),(.418,-.431,-.199),(.666,-.399,-.13),
+            (.411,-.431,-.246),(.35,-.431,-.20))]
+        for face in ((0,1,3),(1,2,3),(0,4,1),(1,4,2),(2,4,3),(3,4,0)):
+            self.face([mouth[k] for k in face],"eye:pupil")
+        if self.name in ("Sunfish", "Bluegill"):
+            self.bead((sign*self.width*.947,-.226,.065),(.014,.037,.039),"accent")
+        if self.spec.has_barbels:
+            root = Vector((sign*self.width*.5,-.418,-.032))
+            tip = self.point((sign*.07,-.385,-.116),True)
+            base = [self.point(root + Vector((.01*cos(i*pi/2),.01*sin(i*pi/2),0)),True)
+                    for i in range(4)]
+            self.face(base,"accent")
+            for i in range(4):
+                self.face([base[i-1],base[i],tip],"accent")
 
-    # Peduncle cap
-    last_ring = rings[-1]
-    for q in range(8):
-        qn = (q + 1) % 8
-        sw = dorsal_sw if q in (0, 7) else (belly_sw if q in (3, 4) else flank_sw)
-        add_body_tri(v_ped_end, last_ring[qn], last_ring[q], sw, lock=None)
+    def blade(self, stations, color="fin", edge=None, side=0):
+        # Lenticular cross sections taper toward both edges and the tip.
+        previous = None
+        for i,(y,low,high,depth) in enumerate(stations):
+            mid = low + (high-low)*.61
+            if side:
+                offsets = (.0,.056,.099,.115)
+                if self.name == "Goby":
+                    offsets = (.0,.106,.191,.206)
+                elif self.name == "Bluegill":
+                    offsets = (.0,.059,.115,.149)
+                x = side*(self.width*.73 + offsets[i])
+                coords = [(x,y,low),(x+side*depth,y,mid),(x,y,high),(x-side*depth,y,mid)]
+                if self.name == "Goby":
+                    # Fan the distal edge backward in plan view as well as down.
+                    sweep = (.01,.034,.06,.012)[i]
+                    coords[0] = (x,y+sweep,low)
+                    coords[2] = (x,y-sweep,high)
+            else:
+                coords = [(0,y,low),(depth,y,mid),(0,y,high),(-depth,y,mid)]
+            ring = [self.point(pt) for pt in coords]
+            if previous:
+                outer = edge if edge and i%2 else color
+                self.bridge(previous,ring,[color,color,outer,outer])
+            else:
+                self.face(ring,color)
+            previous = ring
+        self.face(previous,color)
 
-    ensure_shell_outward_normals(bm, body_faces)
+    def paired_fins(self, sign):
+        span = {"Perch":.155, "Bluegill":.283, "Goby":.208, "Sunfish":.165}.get(self.name,.19)
+        spread = 1.25 if self.name == "Goby" else 1
+        self.blade([(-.218,-.047,-.011,.012),(-.176,-.085*spread,-.024,.018),
+                    (-.106,-.109*spread,-.052,.014),(-.218+span,-.087,-.078,.004)],
+                   "fin","dorsal",sign)
+        if sign < 0:
+            return
+        self.blade([(-.067,-.79*self.height,-.56*self.height,.008),
+                    (.01,-1.16*self.height,-.82*self.height,.01),
+                    (.058,-1.2*self.height,-1.11*self.height,.004)],
+                   "fin")
 
-    # 2. Exaggerated Beveled Caudal (Tail) Fin (u = +Y backward, v = +Z up, n = +X right)
-    # Sunk 0.04*L into peduncle so root never floats or z-fights
-    tail_root_y = y_body_end - 0.04 * L
-    tail_len = y_tail - tail_root_y
-    ch = 0.5 * H * spec.caudal_height
-    _, _, zt_c, zb_c = body_at(0.95)
-    ped_half_h = max(0.06 * H, 0.42 * (zt_c - zb_c))
-    tail_origin = Vector((0.0, tail_root_y, 0.5 * (zt_c + zb_c)))
-
-    if spec.caudal_style == "deep_fork":
-        caudal_outline = [
-            (0.0, -ped_half_h),
-            (tail_len * 0.44, -ch * 0.62),
-            (tail_len * 0.96, -ch * 1.02),
-            (tail_len * 1.00, -ch * 0.78),
-            (tail_len * 0.56, 0.0),
-            (tail_len * 1.00, ch * 0.78),
-            (tail_len * 0.96, ch * 1.02),
-            (tail_len * 0.44, ch * 0.62),
-            (0.0, ped_half_h),
-        ]
-    elif spec.caudal_style == "soft_fork":
-        caudal_outline = [
-            (0.0, -ped_half_h),
-            (tail_len * 0.50, -ch * 0.74),
-            (tail_len * 0.96, -ch * 0.96),
-            (tail_len * 1.00, -ch * 0.62),
-            (tail_len * 0.70, 0.0),
-            (tail_len * 1.00, ch * 0.62),
-            (tail_len * 0.96, ch * 0.96),
-            (tail_len * 0.50, ch * 0.74),
-            (0.0, ped_half_h),
-        ]
-    elif spec.caudal_style == "notched":
-        caudal_outline = [
-            (0.0, -ped_half_h),
-            (tail_len * 0.52, -ch * 0.80),
-            (tail_len * 0.96, -ch * 0.94),
-            (tail_len * 1.00, -ch * 0.48),
-            (tail_len * 0.80, 0.0),
-            (tail_len * 1.00, ch * 0.48),
-            (tail_len * 0.96, ch * 0.94),
-            (tail_len * 0.52, ch * 0.80),
-            (0.0, ped_half_h),
-        ]
-    elif spec.caudal_style == "fan_carp":
-        caudal_outline = [
-            (0.0, -ped_half_h),
-            (tail_len * 0.48, -ch * 0.84),
-            (tail_len * 0.94, -ch * 0.96),
-            (tail_len * 1.00, -ch * 0.46),
-            (tail_len * 0.84, 0.0),
-            (tail_len * 1.00, ch * 0.46),
-            (tail_len * 0.94, ch * 0.96),
-            (tail_len * 0.48, ch * 0.84),
-            (0.0, ped_half_h),
-        ]
-    else:  # "paddle" (Goby broad rounded paddle tail)
-        caudal_outline = [
-            (0.0, -ped_half_h * 1.05),
-            (tail_len * 0.40, -ch * 0.88),
-            (tail_len * 0.84, -ch * 0.84),
-            (tail_len * 1.00, -ch * 0.38),
-            (tail_len * 1.00, ch * 0.38),
-            (tail_len * 0.84, ch * 0.84),
-            (tail_len * 0.40, ch * 0.88),
-            (0.0, ped_half_h * 1.05),
-        ]
-
-    add_beveled_planar_fin(
-        bm,
-        caudal_outline,
-        basis_origin=tail_origin,
-        basis_u=Vector((0.0, 1.0, 0.0)),
-        basis_v=Vector((0.0, 0.0, 1.0)),
-        basis_n=Vector((1.0, 0.0, 0.0)),
-        root_half_thick=max(0.024, 0.052 * W),
-        tip_half_thick=max(0.011, 0.020 * W),
-        swatch_key=fin_sw,
-        bone_lock=None,  # Smooth continuous spine weights match peduncle 100%
-        face_swatches=face_swatches,
-        face_bone_lock=face_bone_lock,
-    )
-
-    # 3. Sculpted Segmented Dorsal Fin(s) (each station weighted identically to body spine at y)
-    def dorsal_station(t_pos: float, extra_z: float) -> Tuple[float, float, float]:
-        y_p, _, zt_p, _ = body_at(t_pos)
-        zr = zt_p - 0.07 * H
-        return (y_p, zr, max(zr + 0.04 * H, zt_p - 0.03 * H + extra_z))
-
-    dh = H * spec.dorsal_height
-    fin_root_t = max(0.022, 0.048 * W)
-    fin_tip_t = max(0.010, 0.019 * W)
-
-    if spec.dorsal_style == "single":
-        stations = [
-            dorsal_station(0.34, 0.04 * dh),
-            dorsal_station(0.42, 0.94 * dh),
-            dorsal_station(0.51, 0.90 * dh),
-            dorsal_station(0.60, 0.62 * dh),
-            dorsal_station(0.67, 0.14 * dh),
-        ]
-        add_segmented_medial_fin(
-            bm, stations, fin_root_t, fin_tip_t, fin_sw, face_swatches, face_bone_lock,
-        )
-    elif spec.dorsal_style == "split_spiny":
-        # Perch signature: bold spiky front crest + rounded rear dorsal (segmented to curve with spine)
-        front_st = [
-            dorsal_station(0.24, 0.06 * dh),
-            dorsal_station(0.31, 1.02 * dh),
-            dorsal_station(0.38, 0.72 * dh),
-            dorsal_station(0.45, 0.96 * dh),
-            dorsal_station(0.53, 0.22 * dh),
-        ]
-        rear_st = [
-            dorsal_station(0.58, 0.08 * dh),
-            dorsal_station(0.65, 0.84 * dh),
-            dorsal_station(0.73, 0.74 * dh),
-            dorsal_station(0.80, 0.14 * dh),
-        ]
-        add_segmented_medial_fin(
-            bm, front_st, fin_root_t, fin_tip_t, dorsal_sw, face_swatches, face_bone_lock,
-        )
-        add_segmented_medial_fin(
-            bm, rear_st, fin_root_t, fin_tip_t, fin_sw, face_swatches, face_bone_lock,
-        )
-    elif spec.dorsal_style == "long_scallop":
-        # Carp: long graceful gently scalloped dorsal ridge (6 stations for silky S-wave flex)
-        stations = [
-            dorsal_station(0.32, 0.08 * dh),
-            dorsal_station(0.40, 1.04 * dh),
-            dorsal_station(0.50, 0.88 * dh),
-            dorsal_station(0.61, 0.84 * dh),
-            dorsal_station(0.72, 0.72 * dh),
-            dorsal_station(0.82, 0.18 * dh),
-        ]
-        add_segmented_medial_fin(
-            bm, stations, fin_root_t, fin_tip_t, fin_sw, face_swatches, face_bone_lock,
-        )
-    elif spec.dorsal_style == "rounded_cont":
-        # Sunfish & Bluegill: continuous rounded panfish fan crest (6 stations)
-        stations = [
-            dorsal_station(0.28, 0.08 * dh),
-            dorsal_station(0.38, 0.90 * dh),
-            dorsal_station(0.49, 1.04 * dh),
-            dorsal_station(0.60, 0.98 * dh),
-            dorsal_station(0.71, 0.82 * dh),
-            dorsal_station(0.80, 0.18 * dh),
-        ]
-        add_segmented_medial_fin(
-            bm, stations, fin_root_t, fin_tip_t, fin_sw, face_swatches, face_bone_lock,
-        )
-    elif spec.dorsal_style == "twin_goby":
-        # Goby: twin cute rounded dorsal sails
-        d1_st = [
-            dorsal_station(0.30, 0.08 * dh),
-            dorsal_station(0.37, 0.98 * dh),
-            dorsal_station(0.45, 0.86 * dh),
-            dorsal_station(0.50, 0.12 * dh),
-        ]
-        d2_st = [
-            dorsal_station(0.55, 0.08 * dh),
-            dorsal_station(0.63, 0.90 * dh),
-            dorsal_station(0.73, 0.80 * dh),
-            dorsal_station(0.80, 0.14 * dh),
-        ]
-        add_segmented_medial_fin(
-            bm, d1_st, fin_root_t, fin_tip_t, fin_sw, face_swatches, face_bone_lock,
-        )
-        add_segmented_medial_fin(
-            bm, d2_st, fin_root_t, fin_tip_t, fin_sw, face_swatches, face_bone_lock,
-        )
-
-    # Smelt signature adipose nub fin behind the main dorsal
-    if spec.has_adipose:
-        ad_h = dh * 0.44
-        ad_st = [
-            dorsal_station(0.75, 0.08 * ad_h),
-            dorsal_station(0.81, ad_h),
-            dorsal_station(0.87, 0.22 * ad_h),
-        ]
-        add_segmented_medial_fin(
-            bm, ad_st, max(0.018, 0.036 * W), max(0.010, 0.018 * W), acc_sw,
-            face_swatches, face_bone_lock,
-        )
-
-    # 4. Segmented Anal Fin (ventral rear, bends in 100% lockstep with spine)
-    def ventral_station(t_pos: float, extra_drop: float) -> Tuple[float, float, float]:
-        y_p, _, _, zb_p = body_at(t_pos)
-        zr = zb_p + 0.07 * H
-        return (y_p, zr, min(zr - 0.04 * H, zb_p + 0.03 * H - extra_drop))
-
-    if spec.anal_style == "small":
-        ah = H * 0.28
-        anal_st = [
-            ventral_station(0.66, 0.08 * ah),
-            ventral_station(0.74, 0.96 * ah),
-            ventral_station(0.83, 0.18 * ah),
-        ]
-    elif spec.anal_style == "long_low":
-        ah = H * 0.25
-        anal_st = [
-            ventral_station(0.58, 0.08 * ah),
-            ventral_station(0.67, 0.96 * ah),
-            ventral_station(0.77, 0.80 * ah),
-            ventral_station(0.86, 0.16 * ah),
-        ]
-    else:  # "rounded"
-        ah = H * 0.34
-        anal_st = [
-            ventral_station(0.58, 0.08 * ah),
-            ventral_station(0.66, 1.00 * ah),
-            ventral_station(0.76, 0.88 * ah),
-            ventral_station(0.84, 0.18 * ah),
-        ]
-
-    add_segmented_medial_fin(
-        bm, anal_st, max(0.020, 0.042 * W), max(0.010, 0.018 * W), fin_sw,
-        face_swatches, face_bone_lock,
-    )
-
-    # 5. Paired Pectoral Fins (attached cleanly at flank surface, weighted smoothly along y so
-    # roots stay 100% glued to body skin and blades flex parallel to the curving flank)
-    yp, hwp, ztp, zbp = body_at(0.28)
-    z_pec = zbp + 0.30 * (ztp - zbp)
-    p_len = L * spec.pectoral_size
-
-    for side in (1.0, -1.0):
-        origin = Vector((side * (hwp * 0.90), yp, z_pec))
-        if spec.pectoral_style == "broad_splay":
-            # Goby signature wide fan-wing pectorals
-            bu = Vector((side * 0.90, 0.40, -0.14)).normalized()
-            bv = Vector((0.0, 0.34, 0.94)).normalized()
-            bn = bu.cross(bv).normalized()
-            bv = bn.cross(bu).normalized()
-            chord = p_len * 0.68
-            p_outline = [
-                (-0.06 * p_len, -chord * 0.34),
-                (p_len * 0.45, -chord * 0.68),
-                (p_len * 0.92, -chord * 0.54),
-                (p_len * 1.02, 0.0),
-                (p_len * 0.88, chord * 0.52),
-                (p_len * 0.40, chord * 0.56),
-                (-0.06 * p_len, chord * 0.30),
-            ]
-        elif spec.pectoral_style == "pointed_long":
-            # Bluegill swept pointed pectorals (angled cleanly outward so blade clears concave bends)
-            bu = Vector((side * 0.68, 0.70, -0.22)).normalized()
-            bv = Vector((0.0, 0.25, 0.97)).normalized()
-            bn = bu.cross(bv).normalized()
-            bv = bn.cross(bu).normalized()
-            chord = p_len * 0.40
-            p_outline = [
-                (-0.06 * p_len, -chord * 0.32),
-                (p_len * 0.34, -chord * 0.46),
-                (p_len * 0.66, -chord * 0.44),
-                (p_len * 1.02, -chord * 0.06),
-                (p_len * 0.66, chord * 0.42),
-                (p_len * 0.32, chord * 0.40),
-                (-0.06 * p_len, chord * 0.34),
-            ]
-        elif spec.pectoral_style == "fan_med":
-            # Rounded stylized fan pectorals
-            bu = Vector((side * 0.74, 0.62, -0.24)).normalized()
-            bv = Vector((0.0, 0.26, 0.96)).normalized()
-            bn = bu.cross(bv).normalized()
-            bv = bn.cross(bu).normalized()
-            chord = p_len * 0.54
-            p_outline = [
-                (-0.06 * p_len, -chord * 0.30),
-                (p_len * 0.46, -chord * 0.56),
-                (p_len * 0.94, -chord * 0.34),
-                (p_len * 1.00, chord * 0.14),
-                (p_len * 0.62, chord * 0.50),
-                (-0.06 * p_len, chord * 0.32),
-            ]
-        else:  # "sleek"
-            bu = Vector((side * 0.68, 0.69, -0.24)).normalized()
-            bv = Vector((0.0, 0.24, 0.97)).normalized()
-            bn = bu.cross(bv).normalized()
-            bv = bn.cross(bu).normalized()
-            chord = p_len * 0.42
-            p_outline = [
-                (-0.06 * p_len, -chord * 0.28),
-                (p_len * 0.50, -chord * 0.44),
-                (p_len * 1.00, -chord * 0.04),
-                (p_len * 0.60, chord * 0.38),
-                (-0.06 * p_len, chord * 0.28),
-            ]
-
-        add_beveled_planar_fin(
-            bm, p_outline, origin, bu, bv, bn,
-            max(0.016, 0.034 * W), max(0.009, 0.015 * W), fin_sw, None,  # Synced to body spine field
-            face_swatches, face_bone_lock,
-        )
-
-    # 6. Paired Pelvic Fins (ventral mid, angled cleanly outward/downward & synced to body spine field)
-    yv, hwv, _, zbv = body_at(0.44)
-    v_len = L * spec.pelvic_size
-    for side in (1.0, -1.0):
-        origin = Vector((side * max(0.025, hwv * 0.46), yv, zbv + 0.04 * H))
-        bu = Vector((side * 0.48, 0.58, -0.66)).normalized()
-        bv = Vector((side * 0.78, -0.24, 0.58)).normalized()
-        bn = bu.cross(bv).normalized()
-        bv = bn.cross(bu).normalized()
-        chord = v_len * 0.50
-        v_outline = [
-            (-0.06 * v_len, -chord * 0.28),
-            (v_len * 0.54, -chord * 0.50),
-            (v_len * 1.00, 0.0),
-            (v_len * 0.60, chord * 0.44),
-            (-0.06 * v_len, chord * 0.28),
-        ]
-        add_beveled_planar_fin(
-            bm, v_outline, origin, bu, bv, bn,
-            max(0.015, 0.028 * W), max(0.009, 0.014 * W), fin_sw, None,  # Synced to body spine field
-            face_swatches, face_bone_lock,
-        )
-
-    # 7. Balanced Glossy Stylized Eyes with Subtle Off-White Catchlights
-    te, w_frac, z_frac = spec.eye_pos
-    ye, hwe, zte, zbe = body_at(te)
-    z_mid_e = 0.5 * (zte + zbe)
-    z_half_e = 0.5 * (zte - zbe)
-    z_eye = z_mid_e + z_half_e * z_frac
-    eye_r = max(0.055, H * spec.eye_radius)
-
-    if spec.eye_iris_style == "gold_ring":
-        iris_sw = "eye:gold"
-    elif spec.eye_iris_style == "cream_ring":
-        iris_sw = "eye:cream"
-    else:
-        iris_sw = "eye:pupil"
-
-    for side in (1.0, -1.0):
-        eye_center = Vector((side * hwe * w_frac, ye, z_eye))
-        if spec.group == "Bottom":
-            out_n = Vector((side * 0.68, -0.34, 0.64)).normalized()
+    def crests(self):
+        if self.perch:
+            self.blade([(-.267,.135,.157,.009),(-.221,.145,.26,.019),
+                        (-.194,.15,.234,.018),(-.153,.15,.295,.018),
+                        (-.117,.15,.244,.016),(-.068,.14,.282,.014),
+                        (-.02,.13,.213,.012),(.016,.12,.16,.006)],"dorsal","fin")
+            self.blade([(.031,.12,.138,.009),(.095,.094,.202,.017),
+                        (.154,.074,.19,.015),(.225,.045,.088,.007)],"fin","dorsal")
         else:
-            out_n = Vector((side * 0.90, -0.40, 0.08)).normalized()
-        add_chibi_eye_with_catchlight(
-            bm,
-            center=eye_center,
-            out_normal=out_n,
-            radius=eye_r,
-            iris_swatch=iris_sw,
-            pupil_swatch="eye:pupil",
-            catchlight_swatch="eye:catchlight",
-            face_swatches=face_swatches,
-            face_bone_lock=face_bone_lock,
-            segments=8,
-        )
+            # Root and crest heights are expressed in half-body heights.
+            profiles = {
+                "Goby": [(-.24,.78,.99),(-.18,.83,1.76),(-.115,.82,1.65),(-.065,.8,1.04)],
+                "Sunfish": [(-.24,.8,.99),(-.17,.87,1.29),(-.075,.88,1.41),
+                            (.035,.74,1.37),(.13,.49,1.2),(.203,.29,.86),(.24,.22,.49)],
+                "Bluegill": [(-.225,.8,1.04),(-.14,.8,1.39),(-.072,.78,1.21),
+                             (.03,.67,1.35),(.13,.5,1.24),(.204,.32,.94),(.24,.23,.5)],
+                "Carp": [(-.2,.88,1.03),(-.125,.89,1.72),(-.058,.84,1.37),
+                         (.012,.76,1.29),(.092,.62,1.16),(.17,.44,.95),(.212,.3,.52)],
+                "Minnow": [(-.11,.8,1.03),(-.035,.77,1.86),(.02,.72,1.91),(.114,.5,.82)],
+                "Anchovy": [(-.06,.8,1.03),(.018,.72,2.22),(.078,.58,1.46),(.13,.48,.78)],
+                "Smelt": [(-.15,.85,1.02),(-.06,.8,2.15),(.006,.73,1.78),(.095,.53,.9)],
+                "Herring": [(-.15,.75,.95),(-.045,.74,1.75),(.012,.64,1.64),(.092,.5,.8)],
+                "Sardine": [(-.12,.87,1.07),(-.05,.82,1.82),(.024,.72,1.5),(.084,.58,.92)],
+            }
+            def crest(rows):
+                self.blade([(y,low*self.height,high*self.height,.014 if 0<i<len(rows)-1 else .006)
+                            for i,(y,low,high) in enumerate(rows)],"fin","dorsal")
+            crest(profiles[self.name])
+            if self.name=="Goby":
+                crest([(-.03,.65,.96),(.045,.51,1.37),(.126,.32,1.14),(.216,.01,.58)])
+            if self.spec.has_adipose:
+                crest([(.213,.28,.51),(.26,.24,.95),(.31,.15,.64)])
+        if self.name in ("Sunfish","Bluegill","Anchovy"):
+            self.blade([(y,low*self.height,high*self.height,.011) for y,low,high in
+                        [(-.017,-.67,-.94),(.075,-.54,-1.18),(.155,-.36,-1.14),
+                         (.217,-.27,-.93),(.277,-.16,-.53)]])
+            return
+        self.blade([(.083,-.6*self.height,-.8*self.height,.009),
+                    (.165,-.44*self.height,-1.015*self.height,.013),
+                    (.247,-.27*self.height,-.77*self.height,.009),
+                    (.273,-.21*self.height,-.37*self.height,.005)],"fin")
 
-    # 8. Optional Carp Cute Downward Mouth Barbels
-    if spec.has_barbels:
-        yb_m, hwb, _, zbb = body_at(0.06)
-        for side in (1.0, -1.0):
-            base = Vector((side * hwb * 0.58, yb_m - 0.02 * L, zbb + 0.14 * H))
-            tip = Vector((side * (hwb * 0.96 + 0.07 * L), yb_m + 0.03 * L, zbb - 0.13 * H))
-            add_barbel_cone(
-                bm, base, tip, 0.038, 0.015, acc_sw, face_swatches, face_bone_lock,
-            )
+    def tail(self):
+        # Independent swept lobes meet inside the weighted peduncle.
+        tip = .143 if self.perch else self.height*self.spec.caudal_height
+        if self.name in ("Sunfish","Bluegill"):
+            # A shallow central notch and rounded outer corners suit the deep body.
+            for sign in (-1,1):
+                self.blade([(.32,-.004*sign,.028*sign,.009),
+                            (.39,-.002*sign,.46*tip*sign,.015),
+                            (.473,.01*tip*sign,.88*tip*sign,.014),
+                            (.526,.27*tip*sign,tip*sign,.011),
+                            (.55,.68*tip*sign,.9*tip*sign,.005)],"fin","dorsal")
+            return
+        if self.spec.caudal_style in ("paddle","fan_carp"):
+            depth = .65 if self.name=="Goby" else .88
+            self.blade([(.327,-.022,.022,.011),(.388,-.41*tip,.41*tip,.018),
+                        (.47,-tip,tip,.015),(.528,-depth*tip,depth*tip,.01),
+                        (.55,-.22*tip,.22*tip,.005)],"fin","dorsal")
+            return
+        for sign in (-1,1):
+            notch = {"deep_fork":.425,"soft_fork":.452,"notched":.47}[self.spec.caudal_style]
+            self.blade([(.327,-.004*sign,.019*sign,.009),
+                        (.38,-.002*sign,.054*sign,.014),
+                        (notch,.025*tip*sign,.69*tip*sign,.012),
+                        (.506,.56*tip*sign,.95*tip*sign,.009),
+                        (.55,.935*tip*sign,tip*sign,.003)],
+                       "fin","dorsal")
 
-    # 9. UV Mapping + Collect Face Colors for `.color_srgb` + Bone Locks
-    uv_layer = bm.loops.layers.uv.new("UVMap")
-    bm.faces.ensure_lookup_table()
-    bm.verts.index_update()
+    def build(self, atlas, material):
+        mesh = bpy.data.meshes.new(self.name)
+        mesh.from_pydata(self.points,[],self.faces)
+        mesh.update()
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        assert all(e.is_manifold and e.is_contiguous for e in bm.edges)
+        assert all(v.is_manifold for v in bm.verts)
+        assert all(f.calc_area()>1e-9 for f in bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new("Fish_"+self.name, mesh)
+        mesh.materials.append(material)
+        uv = mesh.uv_layers.new(name="UVMap")
+        write_srgb_vertex_colors(mesh, [atlas.get_srgb_rgba(key) for key in self.colors])
+        for poly,key in zip(mesh.polygons,self.colors,strict=True):
+            for loop in poly.loop_indices:
+                uv.data[loop].uv = atlas.get_uv(key)
+        for seam in (-.02,.2,.38):
+            assert sum(abs(y-seam)<.061 for y,*_ in self.profile) >= 3
+        return obj
 
-    poly_srgb: List[Tuple[float, float, float, float]] = []
-    vert_bone_lock: Dict[int, str] = {}
+def build_hero_fish_mesh(spec, atlas, mat):
+    hero = CommonHero(spec)
+    return hero.build(atlas, mat), hero.lock
 
-    for f in bm.faces:
-        sw = face_swatches.get(f, flank_sw)
-        u, v = atlas.get_uv(sw)
-        poly_srgb.append(atlas.get_srgb_rgba(sw))
-        f.material_index = 0
-        f.smooth = False
-        for loop in f.loops:
-            loop[uv_layer].uv = (u, v)
-        b_lock = face_bone_lock.get(f)
-        if b_lock is not None:
-            for vert in f.verts:
-                vert_bone_lock[vert.index] = b_lock
-
-    mesh = bpy.data.meshes.new(f"MESH_Fish_{sid}")
-    bm.to_mesh(mesh)
-    bm.free()
-    mesh.materials.append(mat)
-    mesh.update()
-
-    # Write `Col` strictly via `.color_srgb` (zero double-gamma darkening)
-    write_srgb_vertex_colors(mesh, poly_srgb)
-
-    obj = bpy.data.objects.new(f"Fish_{sid}", mesh)
-    return obj, vert_bone_lock
-
-
-# ---------------------------------------------------------------------------
-# Lightweight Shadow Proxy Builder (4 Silhouette Groups, Nose = -Y)
-# ---------------------------------------------------------------------------
 
 def build_shadow_proxy_mesh(
     gspec: ShadowGroupSpec,
@@ -1836,18 +1237,18 @@ def build_shadow_proxy_mesh(
 
     if gspec.caudal_style == "deep_fork":
         tail_outline = [
-            (0.0, -ped_w), (tail_len * 0.96, -half_span),
-            (tail_len * 0.56, 0.0), (tail_len * 0.96, half_span), (0.0, ped_w),
+            (0.0, -ped_w), (tail_len, -half_span),
+            (tail_len * 0.56, 0.0), (tail_len, half_span), (0.0, ped_w),
         ]
     elif gspec.caudal_style == "soft_fork":
         tail_outline = [
-            (0.0, -ped_w), (tail_len * 0.96, -half_span * 0.92),
-            (tail_len * 0.72, 0.0), (tail_len * 0.96, half_span * 0.92), (0.0, ped_w),
+            (0.0, -ped_w), (tail_len, -half_span * 0.92),
+            (tail_len * 0.72, 0.0), (tail_len, half_span * 0.92), (0.0, ped_w),
         ]
     elif gspec.caudal_style == "notched":
         tail_outline = [
-            (0.0, -ped_w), (tail_len * 0.94, -half_span * 0.90),
-            (tail_len * 0.80, 0.0), (tail_len * 0.94, half_span * 0.90), (0.0, ped_w),
+            (0.0, -ped_w), (tail_len, -half_span * 0.90),
+            (tail_len * 0.80, 0.0), (tail_len, half_span * 0.90), (0.0, ped_w),
         ]
     else:  # paddle
         tail_outline = [
@@ -1947,6 +1348,23 @@ def verify_mesh_hygiene(obj: bpy.types.Object, tri_cap: int) -> Dict[str, object
     zero_area = sum(1 for f in bm.faces if f.calc_area() < 1e-7)
     tri_count = len(bm.faces)
     vert_count = len(bm.verts)
+    # Check each disconnected shell so a large torso cannot mask an inverted fin.
+    pending = set(bm.faces)
+    volumes = []
+    while pending:
+        stack = [pending.pop()]
+        volume = 0.0
+        while stack:
+            face = stack.pop()
+            a, b, c = (v.co for v in face.verts)
+            volume += a.dot(b.cross(c))/6
+            for edge in face.edges:
+                for adjacent in edge.link_faces:
+                    if adjacent in pending:
+                        pending.remove(adjacent)
+                        stack.append(adjacent)
+        volumes.append(volume)
+    assert min(volumes)>0 and all(e.is_contiguous for e in bm.edges), obj.name
     signed_vol = bm.calc_volume(signed=True)
     bm.free()
 
@@ -1974,7 +1392,7 @@ def verify_mesh_hygiene(obj: bpy.types.Object, tri_cap: int) -> Dict[str, object
         raise RuntimeError(f"{obj.name}: zero-area degenerate faces detected ({zero_area})")
     if signed_vol <= 0.0:
         raise RuntimeError(f"{obj.name}: inverted/non-positive signed volume ({signed_vol:.5f})")
-    if tri_count > tri_cap:
+    if tri_count >= tri_cap:
         raise RuntimeError(f"{obj.name}: tri count {tri_count} exceeds cap {tri_cap}")
     if max_influences > 4:
         raise RuntimeError(f"{obj.name}: vertex exceeds max 4 bone influences ({max_influences})")
@@ -1987,6 +1405,7 @@ def verify_mesh_hygiene(obj: bpy.types.Object, tri_cap: int) -> Dict[str, object
         "non_manifold_edges": non_manifold,
         "loose_vertices": loose_verts,
         "zero_area_faces": zero_area,
+        "positive_volume_shells": len(volumes),
         "signed_volume": round(signed_vol, 6),
         "dimensions_xyz_studs": list(dims),
         "blender_y_bounds": [round(min(ys), 4), round(max(ys), 4)],
@@ -2681,91 +2100,99 @@ def _add_label(
     return lbl
 
 
-def render_contact_sheet(
-    hero_pairs: Sequence[Tuple[SpeciesSpec, bpy.types.Object, bpy.types.Object]],
-    shadow_pairs: Sequence[Tuple[ShadowGroupSpec, bpy.types.Object, bpy.types.Object]],
-    out_path: str,
-) -> None:
-    """
-    Render a crisp multi-view studio contact sheet:
-      - Rows 1 & 2: 3/4 Chibi Beauty Views (10 species — shows plump form, eyes & catchlights)
-      - Rows 3 & 4: Side Profile Views (10 species — shows dorsal/caudal silhouette)
-      - Rows 5 & 6: Top-Down Views (10 species) + Row 7: 4 Shadow Proxies
-    """
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    sheet_scene = bpy.data.scenes.new("ContactSheetScene")
-    _configure_workbench_scene(sheet_scene, 2400, 2200)
+def emission(name,color,strength=1):
+    mat = bpy.data.materials.new(name)
+    tree = mat.node_tree
+    node = tree.nodes.new("ShaderNodeEmission")
+    node.inputs[0].default_value = (*color,1)
+    node.inputs[1].default_value = strength
+    tree.links.new(node.outputs[0],tree.nodes.get("Material Output").inputs[0])
+    return mat
 
-    label_mat = bpy.data.materials.new("MAT_SheetLabel")
-    label_mat.diffuse_color = (0.94, 0.96, 0.99, 1.0)
 
-    col_spacing = 5.4
-    row_spacing = 3.9
+def render_contact_sheet(heroes, shadows, atlas, output):
+    scene = bpy.context.scene
+    models = heroes + shadows
+    # Use separate presentation objects after saving the native rigged asset file.
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 12
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 2
+    scene.view_settings.view_transform = "Standard"
+    scene.world = bpy.data.worlds.new("Soft fill")
+    scene.world.color = (.73,.81,1.0)
+    scene.render.resolution_x,scene.render.resolution_y = 3000,2100
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    camera = bpy.data.cameras.new("Board")
+    cam = bpy.data.objects.new("Board",camera)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    camera.type = "ORTHO"
+    camera.ortho_scale = 32
+    cam.location = (20,0,0)
+    cam.rotation_euler = Vector((-1,0,0)).to_track_quat("-Z","Y").to_euler()
+    navy = emission("Blue graphite",(.022,.047,.088))
+    ice = emission("Ice",(.8,.925,1))
+    teal = emission("Seafoam",(.215,.76,.71))
+    bpy.ops.mesh.primitive_plane_add(size=40,location=(-4,0,0),rotation=(0,pi/2,0))
+    bpy.context.object.data.materials.append(navy)
+    bpy.context.object.visible_diffuse = False
+    shadow_top = 8.67 - 3.03*(len(heroes)//2) + 1.46
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(-3,0,shadow_top-10),rotation=(0,pi/2,0))
+    panel = bpy.context.object
+    panel.scale = (10,17,1)
+    panel.data.materials.append(emission("Shadow field",(.145,.25,.345)))
+    panel.visible_diffuse = False
 
-    def place_clone(
-        mesh_obj: bpy.types.Object,
-        loc: Vector,
-        rot: Euler,
-        scale_factor: float = 1.0,
-    ) -> bpy.types.Object:
-        c = bpy.data.objects.new(f"SHEET_{mesh_obj.name}", mesh_obj.data)
-        c.location = loc
-        c.rotation_euler = rot
-        c.scale = Vector((scale_factor, scale_factor, scale_factor))
-        sheet_scene.collection.objects.link(c)
-        return c
+    def label(text,y,z,size,mat):
+        font = bpy.data.curves.new(text,"FONT")
+        font.body, font.size = text,size
+        font.align_y = "CENTER"
+        font.materials.append(mat)
+        obj = bpy.data.objects.new(text,font)
+        scene.collection.objects.link(obj)
+        obj.rotation_euler = cam.rotation_euler
+        obj.location = (4,y,z)
 
-    # Nose is at -Y, tail at +Y, dorsal at +Z, camera is on -Y looking toward +Y.
-    # - Side view facing RIGHT (+X): Euler((0, 0, +90 deg), 'XYZ') -> -Y maps to +X, +Z stays +Z.
-    # - 3/4 beauty view facing front-right toward camera: Euler((+12 deg, -8 deg, +58 deg), 'XYZ').
-    # - True Top-Down view (dorsal +Z facing camera -Y, nose -Y pointing right +X):
-    #   Euler((+90 deg, -90 deg, 0), 'XYZ'): Rx(+90) sends +Z -> -Y & -Y -> -Z; Ry(-90) sends -Z -> +X.
-    rot_3q = Euler((math.radians(12.0), math.radians(-8.0), math.radians(58.0)), "XYZ")
-    rot_side = Euler((0.0, 0.0, math.radians(90.0)), "XYZ")
-    rot_top = Euler((math.radians(90.0), math.radians(-90.0), 0.0), "XYZ")
+    for offset in (-8,8):
+        label("DRIFT ISLES    /    COMMON",offset-7.52,10.69,.235,teal)
+        label("PROFILE",offset-.92,10.69,.21,teal)
+        label("DORSAL VIEW",offset+4.36,10.69,.21,teal)
+    eye = bpy.data.materials.new("Lacquer")
+    shader = eye.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = (.004,.006,.018,1)
+    shader.inputs["Roughness"].default_value = .19
+    for index,(spec,rig,obj) in enumerate(models):
+        obj.hide_render = True
+        name = obj.name.removeprefix("Fish_")
+        offset = -8 if index%2==0 else 8
+        center = 8.67 - 3.03*(index//2)
+        label(name,offset-7.5,center+1.15,.31,ice)
+        if index<len(heroes):
+            label(f"{spec.group.upper()}   /   {spec.length:g} STUDS",offset-5.54,center+1.15,.16,teal)
+        obj.data.materials.append(eye)
+        for poly in obj.data.polygons:
+            if tuple(obj.data.uv_layers.active.data[poly.loop_start].uv)==atlas.get_uv("eye:pupil"):
+                poly.material_index = len(obj.data.materials)-1
+        for column,(angle,tilt) in enumerate([(41,21),(0,0),(0,90)]):
+            show = bpy.data.objects.new(name+" view",obj.data)
+            scene.collection.objects.link(show)
+            rotation = Matrix.Rotation(radians(tilt),3,"Y") @ Matrix.Rotation(radians(angle),3,"Z")
+            show.rotation_euler = rotation.to_euler()
+            points = [rotation @ v.co for v in obj.data.vertices]
+            low,high = [Vector([op(p[i] for p in points) for i in range(3)]) for op in (min,max)]
+            scale = min([4.6,4.42,4.15][column]/(high.y-low.y),2.32/(high.z-low.z))
+            show.scale = (scale,)*3
+            show.location = Vector((0,offset+[-5.15,.13,5.24][column],center-.19))-(low+high)*scale/2
 
-    for idx, (spec, _, mesh_obj) in enumerate(hero_pairs):
-        col = idx % 5
-        sub_row = idx // 5
-        x = (col - 2.0) * col_spacing
-
-        # Rows 0-1: 3/4 Beauty views
-        z_3q = (3.0 - sub_row) * row_spacing
-        place_clone(mesh_obj, Vector((x, 0.0, z_3q)), rot_3q)
-        _add_label(sheet_scene, f"{spec.species_id} 3/4", Vector((x, -1.6, z_3q - 1.55)), 0.36, label_mat)
-
-        # Rows 2-3: Side profile views
-        z_side = (1.0 - sub_row) * row_spacing
-        place_clone(mesh_obj, Vector((x, 0.0, z_side)), rot_side)
-        _add_label(sheet_scene, f"{spec.species_id} ({spec.group})", Vector((x, -1.6, z_side - 1.55)), 0.36, label_mat)
-
-        # Rows 4-5: Top-down views
-        z_top = (-1.0 - sub_row) * row_spacing
-        place_clone(mesh_obj, Vector((x, 0.0, z_top)), rot_top)
-        _add_label(sheet_scene, f"{spec.species_id} Top", Vector((x, -1.6, z_top - 1.45)), 0.34, label_mat)
-
-    # Row 6: 4 Shadow Proxies (top-down silhouettes)
-    z_shad = -3.05 * row_spacing
-    for s_idx, (gspec, _, smesh) in enumerate(shadow_pairs):
-        x = (s_idx - 1.5) * 6.2
-        place_clone(smesh, Vector((x, 0.0, z_shad)), rot_top)
-        _add_label(sheet_scene, f"Shadow_{gspec.group_id}", Vector((x, -1.6, z_shad - 1.45)), 0.38, label_mat)
-
-    cam_data = bpy.data.cameras.new("SheetCam")
-    cam_data.type = "ORTHO"
-    cam_data.ortho_scale = 29.5
-    cam_obj = bpy.data.objects.new("SheetCam", cam_data)
-    cam_obj.location = Vector((0.0, -24.0, -0.15))
-    cam_obj.rotation_euler = Euler((math.pi / 2.0, 0.0, 0.0), "XYZ")
-    sheet_scene.collection.objects.link(cam_obj)
-    sheet_scene.camera = cam_obj
-
-    sheet_scene.render.filepath = out_path
-    prev_scene = bpy.context.window.scene if bpy.context.window else bpy.context.scene
-    bpy.context.window.scene = sheet_scene
+    for direction,power,color in [((5,-4,7),2.45,(1,.93,.81)),((-3,1,5),2.3,(.59,.8,1)),((4,2,-2),.94,(.72,.84,1))]:
+        bpy.ops.object.light_add(type="SUN")
+        light = bpy.context.object
+        light.rotation_euler = (-Vector(direction)).to_track_quat("-Z","Y").to_euler()
+        light.data.energy,light.data.color,light.data.angle = power,color,.42
+    scene.render.filepath = output
     bpy.ops.render.render(write_still=True)
-    bpy.context.window.scene = prev_scene
-    bpy.data.scenes.remove(sheet_scene)
 
 
 def render_animation_qa_strip(fbx_path: str, out_path: str) -> None:
@@ -2891,9 +2318,14 @@ def main() -> None:
     args = parse_args()
     global_scale = 0.28 if args.meter_scale else 1.0
 
-    # Clean factory startup
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    if not bpy.app.background or bpy.data.filepath:
+        raise RuntimeError("Run in a fresh background session with --factory-startup")
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete()
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.context.preferences.filepaths.file_preview_type = "NONE"
     scene = bpy.context.scene
+    scene.frame_set(0)
     scene.render.fps = FPS
     scene.frame_start = 1
     scene.frame_end = SWIM_FRAMES
@@ -2932,7 +2364,7 @@ def main() -> None:
             "eyes": "balanced_glossy_with_subtle_catchlight",
             "shading": "flat_shaded_single_palette_closest",
             "vcol_space": "color_srgb_byte_color",
-            "body_rings": len(BODY_RING_TS),
+            "body_rings": 20,
             "edge_loops_per_joint": ">=3",
         },
         "bone_hierarchy": list(BONE_NAMES),
@@ -2956,7 +2388,7 @@ def main() -> None:
 
         fbx_out = os.path.join(HERO_FBX_DIR, f"Fish_{spec.species_id}.fbx")
         export_rigged_fbx(arm_obj, mesh_obj, fbx_out, global_scale)
-        rt_qa = verify_fbx_roundtrip(fbx_out)
+        assert abs(qa["dimensions_xyz_studs"][1]-spec.length)<1e-4
 
         hero_pairs.append((spec, arm_obj, mesh_obj))
         manifest["hero_fish"].append({  # type: ignore[union-attr]
@@ -2970,7 +2402,6 @@ def main() -> None:
             "rest_pose_identity": verify_pose_identity(arm_obj),
             "actions": actions_info,
             "qa": qa,
-            "fbx_roundtrip": rt_qa,
         })
         print(
             f"[HERO OK] {spec.species_id:8s} ({spec.group:7s}) "
@@ -2990,14 +2421,15 @@ def main() -> None:
 
         sactions = create_rotation_only_actions(sarm, gspec.group_id, 1.0)
         sqa = verify_mesh_hygiene(smesh, SHADOW_TRI_HARD_CAP)
+        assert abs(sqa["dimensions_xyz_studs"][1]-gspec.length)<1e-4
 
         sfbx = os.path.join(SHADOW_FBX_DIR, f"Shadow_{gspec.group_id}.fbx")
         export_rigged_fbx(sarm, smesh, sfbx, global_scale)
-        srt_qa = verify_fbx_roundtrip(sfbx)
 
         shadow_pairs.append((gspec, sarm, smesh))
         manifest["shadow_proxies"].append({  # type: ignore[union-attr]
             "id": f"Shadow_{gspec.group_id}",
+            "target_length_studs": gspec.length,
             "group": gspec.group_id,
             "fbx": f"fbx/shadow/Shadow_{gspec.group_id}.fbx",
             "fbx_bytes": os.path.getsize(sfbx),
@@ -3005,7 +2437,6 @@ def main() -> None:
             "rest_pose_identity": verify_pose_identity(sarm),
             "actions": sactions,
             "qa": sqa,
-            "fbx_roundtrip": srt_qa,
         })
         print(
             f"[SHAD OK] Shadow_{gspec.group_id:7s} "
@@ -3014,8 +2445,25 @@ def main() -> None:
             flush=True,
         )
 
+    # Keep imported FBX copies and render props out of the editable master.
+    layout_master_blend(hero_pairs, shadow_pairs)
+    for _, rig, obj in hero_pairs + shadow_pairs:
+        for track in rig.animation_data.nla_tracks:
+            strip = track.strips[0]
+            curves = _get_slot_fcurves(strip.action,strip.action_slot)
+            assert len(curves)==12 and all(c.data_path.endswith(".rotation_euler") for c in curves)
+            track.mute = track.name == "Flop_Loop"
+    scene.frame_set(0)
+    bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT_PATH)
+    for item in manifest["hero_fish"] + manifest["shadow_proxies"]:
+        result = verify_fbx_roundtrip(os.path.join(SCRIPT_DIR,item["fbx"]))
+        for clip,frames in (("Swim_Loop",30),("Flop_Loop",24)):
+            action = result["actions"][clip]
+            assert action["frame_range"] == [1,frames] and action["bone_rot_curves"]>0
+        item["fbx_roundtrip"] = result
+
     if not args.no_render and len(hero_pairs) > 0:
-        render_contact_sheet(hero_pairs, shadow_pairs, CONTACT_SHEET_PATH)
+        render_contact_sheet(hero_pairs, shadow_pairs, atlas, CONTACT_SHEET_PATH)
         print(f"[RENDER] {CONTACT_SHEET_PATH}", flush=True)
         # Render Swim_Loop vs Flop_Loop animation QA strip on Perch (bold colors & fins)
         qa_species = next((s.species_id for s, _, _ in hero_pairs if s.species_id == "Perch"), hero_pairs[0][0].species_id)
@@ -3023,9 +2471,6 @@ def main() -> None:
         render_animation_qa_strip(qa_fbx, ANIM_QA_PATH)
         print(f"[RENDER] {ANIM_QA_PATH}", flush=True)
 
-    # Save neatly laid-out master .blend and QA manifest
-    layout_master_blend(hero_pairs, shadow_pairs)
-    bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT_PATH)
     with open(MANIFEST_OUT_PATH, "w", encoding="utf-8") as fp:
         json.dump(manifest, fp, indent=2)
 

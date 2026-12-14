@@ -16,7 +16,7 @@
     "eyes": "balanced_glossy_with_subtle_catchlight",
     "shading": "flat_shaded_single_palette_closest",
     "vcol_space": "color_srgb_byte_color",
-    "body_rings": 14,
+    "body_rings": 20,
     "edge_loops_per_joint": ">=3"
   },
   "bone_hierarchy": [
@@ -33,7 +33,7 @@
       "size_class": "S",
       "target_length_studs": 2.6,
       "fbx": "fbx/hero/Fish_Sardine.fbx",
-      "fbx_bytes": 122716,
+      "fbx_bytes": 125852,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -68,16 +68,17 @@
         }
       },
       "qa": {
-        "triangles": 488,
-        "vertices": 268,
+        "triangles": 608,
+        "vertices": 332,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.195601,
+        "positive_volume_shells": 14,
+        "signed_volume": 0.226239,
         "dimensions_xyz_studs": [
-          0.9922,
+          0.8889,
           2.6,
-          1.0846
+          0.9966
         ],
         "blender_y_bounds": [
           -1.17,
@@ -132,7 +133,7 @@
       "size_class": "M",
       "target_length_studs": 3.5,
       "fbx": "fbx/hero/Fish_Herring.fbx",
-      "fbx_bytes": 123020,
+      "fbx_bytes": 125900,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -167,16 +168,17 @@
         }
       },
       "qa": {
-        "triangles": 496,
-        "vertices": 272,
+        "triangles": 608,
+        "vertices": 332,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.472691,
+        "positive_volume_shells": 14,
+        "signed_volume": 0.576327,
         "dimensions_xyz_studs": [
-          1.3101,
+          1.1834,
           3.5,
-          1.5372
+          1.416
         ],
         "blender_y_bounds": [
           -1.575,
@@ -231,7 +233,7 @@
       "size_class": "S",
       "target_length_studs": 2.2,
       "fbx": "fbx/hero/Fish_Minnow.fbx",
-      "fbx_bytes": 122876,
+      "fbx_bytes": 125996,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -266,16 +268,17 @@
         }
       },
       "qa": {
-        "triangles": 488,
-        "vertices": 268,
+        "triangles": 608,
+        "vertices": 332,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.114597,
+        "positive_volume_shells": 14,
+        "signed_volume": 0.121447,
         "dimensions_xyz_studs": [
-          0.827,
+          0.7572,
           2.2,
-          0.8484
+          0.7464
         ],
         "blender_y_bounds": [
           -0.99,
@@ -330,7 +333,7 @@
       "size_class": "S",
       "target_length_studs": 2.45,
       "fbx": "fbx/hero/Fish_Anchovy.fbx",
-      "fbx_bytes": 122924,
+      "fbx_bytes": 126204,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -365,23 +368,24 @@
         }
       },
       "qa": {
-        "triangles": 496,
-        "vertices": 272,
+        "triangles": 616,
+        "vertices": 336,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.0952,
+        "positive_volume_shells": 14,
+        "signed_volume": 0.109481,
         "dimensions_xyz_studs": [
-          0.8724,
-          2.5602,
-          0.8016
+          0.7802,
+          2.45,
+          0.7744
         ],
         "blender_y_bounds": [
-          -1.2127,
+          -1.1025,
           1.3475
         ],
         "roblox_z_bounds_expected": [
-          -1.2127,
+          -1.1025,
           1.3475
         ],
         "has_uv": true,
@@ -399,7 +403,7 @@
         "head_y": -0.637,
         "tail_y": 1.372,
         "nose_to_tail_y": [
-          -1.2127,
+          -1.1025,
           1.3475
         ],
         "roblox_nose_is_neg_z": true,
@@ -429,7 +433,7 @@
       "size_class": "S",
       "target_length_studs": 2.85,
       "fbx": "fbx/hero/Fish_Smelt.fbx",
-      "fbx_bytes": 123564,
+      "fbx_bytes": 126476,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -464,16 +468,17 @@
         }
       },
       "qa": {
-        "triangles": 508,
-        "vertices": 280,
+        "triangles": 628,
+        "vertices": 344,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.148567,
+        "positive_volume_shells": 15,
+        "signed_volume": 0.171424,
         "dimensions_xyz_studs": [
-          0.9776,
+          0.9119,
           2.85,
-          0.9328
+          0.8482
         ],
         "blender_y_bounds": [
           -1.2825,
@@ -528,7 +533,7 @@
       "size_class": "M",
       "target_length_studs": 3.6,
       "fbx": "fbx/hero/Fish_Perch.fbx",
-      "fbx_bytes": 124252,
+      "fbx_bytes": 127964,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -563,16 +568,17 @@
         }
       },
       "qa": {
-        "triangles": 532,
-        "vertices": 292,
+        "triangles": 668,
+        "vertices": 364,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.832839,
+        "positive_volume_shells": 15,
+        "signed_volume": 0.936909,
         "dimensions_xyz_studs": [
-          1.6273,
+          1.3094,
           3.6,
-          1.9231
+          1.77
         ],
         "blender_y_bounds": [
           -1.62,
@@ -627,7 +633,7 @@
       "size_class": "M",
       "target_length_studs": 4.2,
       "fbx": "fbx/hero/Fish_Carp.fbx",
-      "fbx_bytes": 124476,
+      "fbx_bytes": 126060,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -662,16 +668,17 @@
         }
       },
       "qa": {
-        "triangles": 544,
-        "vertices": 300,
+        "triangles": 608,
+        "vertices": 334,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 1.652963,
+        "positive_volume_shells": 15,
+        "signed_volume": 1.722626,
         "dimensions_xyz_studs": [
-          2.0615,
+          1.6128,
           4.2,
-          2.1759
+          2.0148
         ],
         "blender_y_bounds": [
           -1.89,
@@ -726,7 +733,7 @@
       "size_class": "S",
       "target_length_studs": 2.6,
       "fbx": "fbx/hero/Fish_Sunfish.fbx",
-      "fbx_bytes": 123340,
+      "fbx_bytes": 127324,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -761,16 +768,17 @@
         }
       },
       "qa": {
-        "triangles": 512,
-        "vertices": 280,
+        "triangles": 656,
+        "vertices": 360,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.523735,
+        "positive_volume_shells": 16,
+        "signed_volume": 0.582984,
         "dimensions_xyz_studs": [
-          1.2847,
+          0.9838,
           2.6,
-          1.9305
+          1.6443
         ],
         "blender_y_bounds": [
           -1.17,
@@ -825,7 +833,7 @@
       "size_class": "S",
       "target_length_studs": 2.7,
       "fbx": "fbx/hero/Fish_Bluegill.fbx",
-      "fbx_bytes": 123740,
+      "fbx_bytes": 127420,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -860,16 +868,17 @@
         }
       },
       "qa": {
-        "triangles": 520,
-        "vertices": 284,
+        "triangles": 656,
+        "vertices": 360,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.498082,
+        "positive_volume_shells": 16,
+        "signed_volume": 0.572901,
         "dimensions_xyz_studs": [
-          1.4497,
+          1.162,
           2.7,
-          2.0105
+          1.7094
         ],
         "blender_y_bounds": [
           -1.215,
@@ -924,7 +933,7 @@
       "size_class": "S",
       "target_length_studs": 2.7,
       "fbx": "fbx/hero/Fish_Goby.fbx",
-      "fbx_bytes": 124236,
+      "fbx_bytes": 126140,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -959,16 +968,17 @@
         }
       },
       "qa": {
-        "triangles": 528,
-        "vertices": 290,
+        "triangles": 600,
+        "vertices": 328,
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.444515,
+        "positive_volume_shells": 14,
+        "signed_volume": 0.435574,
         "dimensions_xyz_studs": [
-          2.1807,
+          1.6596,
           2.7,
-          1.1732
+          0.9472
         ],
         "blender_y_bounds": [
           -1.215,
@@ -1021,6 +1031,7 @@
   "shadow_proxies": [
     {
       "id": "Shadow_Oval",
+      "target_length_studs": 3.0,
       "group": "Oval",
       "fbx": "fbx/shadow/Shadow_Oval.fbx",
       "fbx_bytes": 110076,
@@ -1063,19 +1074,20 @@
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.107955,
+        "positive_volume_shells": 4,
+        "signed_volume": 0.108122,
         "dimensions_xyz_studs": [
           1.0072,
-          2.9676,
+          3.0,
           0.24
         ],
         "blender_y_bounds": [
           -1.35,
-          1.6176
+          1.65
         ],
         "roblox_z_bounds_expected": [
           -1.35,
-          1.6176
+          1.65
         ],
         "has_uv": true,
         "has_vcol": true,
@@ -1093,7 +1105,7 @@
         "tail_y": 1.68,
         "nose_to_tail_y": [
           -1.35,
-          1.6176
+          1.65
         ],
         "roblox_nose_is_neg_z": true,
         "actions": {
@@ -1118,9 +1130,10 @@
     },
     {
       "id": "Shadow_Slender",
+      "target_length_studs": 2.65,
       "group": "Slender",
       "fbx": "fbx/shadow/Shadow_Slender.fbx",
-      "fbx_bytes": 110092,
+      "fbx_bytes": 110060,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -1160,19 +1173,20 @@
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.058846,
+        "positive_volume_shells": 4,
+        "signed_volume": 0.058946,
         "dimensions_xyz_studs": [
           0.7784,
-          2.6224,
+          2.65,
           0.2
         ],
         "blender_y_bounds": [
           -1.1925,
-          1.4299
+          1.4575
         ],
         "roblox_z_bounds_expected": [
           -1.1925,
-          1.4299
+          1.4575
         ],
         "has_uv": true,
         "has_vcol": true,
@@ -1190,7 +1204,7 @@
         "tail_y": 1.484,
         "nose_to_tail_y": [
           -1.1925,
-          1.4299
+          1.4575
         ],
         "roblox_nose_is_neg_z": true,
         "actions": {
@@ -1215,9 +1229,10 @@
     },
     {
       "id": "Shadow_Disky",
+      "target_length_studs": 3.25,
       "group": "Disky",
       "fbx": "fbx/shadow/Shadow_Disky.fbx",
-      "fbx_bytes": 110076,
+      "fbx_bytes": 110028,
       "bones": [
         "Spine_Head",
         "Spine_Mid",
@@ -1257,19 +1272,20 @@
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
-        "signed_volume": 0.202453,
+        "positive_volume_shells": 4,
+        "signed_volume": 0.202831,
         "dimensions_xyz_studs": [
           1.2904,
-          3.1993,
+          3.25,
           0.28
         ],
         "blender_y_bounds": [
           -1.4625,
-          1.7368
+          1.7875
         ],
         "roblox_z_bounds_expected": [
           -1.4625,
-          1.7368
+          1.7875
         ],
         "has_uv": true,
         "has_vcol": true,
@@ -1287,7 +1303,7 @@
         "tail_y": 1.82,
         "nose_to_tail_y": [
           -1.4625,
-          1.7368
+          1.7875
         ],
         "roblox_nose_is_neg_z": true,
         "actions": {
@@ -1312,6 +1328,7 @@
     },
     {
       "id": "Shadow_Bottom",
+      "target_length_studs": 2.75,
       "group": "Bottom",
       "fbx": "fbx/shadow/Shadow_Bottom.fbx",
       "fbx_bytes": 110348,
@@ -1354,6 +1371,7 @@
         "non_manifold_edges": 0,
         "loose_vertices": 0,
         "zero_area_faces": 0,
+        "positive_volume_shells": 4,
         "signed_volume": 0.144407,
         "dimensions_xyz_studs": [
           2.0504,
