@@ -2,7 +2,7 @@
 title: Release Validation Phases
 status: active
 area: production
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # Release Validation Phases
@@ -24,7 +24,7 @@ This is the single status overview for the four stabilization and release-readin
 ### Remaining
 - [ ] Test a real lease conflict between **two independent live staging servers** with distinct `JobId`s.
 - [ ] Verify controlled real-player server shutdown and cloud flush ordering on the latest staging build.
-- [ ] Run the first GitHub Actions workflow and record its result; it requires the current workflow and source changes to be pushed.
+- [ ] Push the `.github/workflows/validate.yml` fix and record the first passing GitHub Actions run. Earlier runs (including run `49338816507` / job `151828004692` on `7fa996d`) passed Luau compilation but failed in `Build place with Argon` with exit code `127` because Argon 2.0.29 treated `$RUNNER_TEMP/argon/argon` (no `bin/` path segment) as unmanaged and self-deleted it during `--version`.
 - [ ] Decide whether to configure a meaningful Roblox-aware semantic Luau analysis toolchain; standalone analyzer output without Roblox definitions is not a valid substitute.
 - [ ] Reconstruct and verify Studio-only world/assets from a clean checkout, if clean-clone reconstruction is required for release.
 
@@ -100,7 +100,7 @@ This is the single status overview for the four stabilization and release-readin
 ## Current Next Task
 
 1. Fix the mobile `TouchGui`/modal UI overlap defects caught in Device Simulator (`JumpButton` vs `ShopPill`/`PhotoPill`, `FishBookModal` z-order vs top HUD pills & `StoryUnlockBanner`, `<44px` tap targets, `DeviceSafeInsets`), then re-verify in Device Simulator and on a physical touch device.
-2. Keep the Phase 1 live-server checks (two-server lease conflict, controlled real-player shutdown), deployed-server RNG telemetry, and first GitHub Actions CI run tracked as blockers until publishing/pushing is approved.
+2. Push the `.github/workflows/validate.yml` Argon `bin/` path fix to record the first passing GitHub Actions CI run, and keep the Phase 1 live-server checks (two-server lease conflict, controlled real-player shutdown) and deployed-server RNG telemetry tracked as blockers until publishing is approved.
 3. Review [[Phase 2 Fresh-Profile 45-Minute Progression Report]] to decide whether starter Weekly Task targets/rewards, `DriftshoreSupplyRaft` auto-sail clearance, Story modal z-order over shop/dock modals, and Lantern Harbor `PierDeck` water climb height warrant follow-up fixes.
 
 See [[Sprint Board]] for current ownership and task status. Post-launch expansions remain listed in [[Roadmap]].
