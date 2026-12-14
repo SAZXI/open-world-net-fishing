@@ -27,7 +27,7 @@ Outputs (strictly under assets/blender/common_fish/, ZERO binaries in myrobloxga
   - renders/common_fish_animation_qa.png
 
 Usage:
-  py .agents/skills/blender-lpm-skill/scripts/bl.py --script assets/blender/common_fish/generate_common_fish.py
+  ./.agents/skills/blender-lpm-skill/scripts/bl.ps1 --script assets/blender/common_fish/generate_common_fish.py
   blender --background --python assets/blender/common_fish/generate_common_fish.py
 """
 

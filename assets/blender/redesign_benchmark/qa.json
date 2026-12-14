@@ -1,0 +1,188 @@
+{
+  "Perch": {
+    "tris": 668,
+    "bones": [
+      "Spine_Head",
+      "Spine_Mid",
+      "Spine_Tail",
+      "Tail_Fin"
+    ],
+    "rig": "FishRig_Perch",
+    "manifold_edges": true,
+    "loops_per_seam": [
+      3,
+      3,
+      3
+    ],
+    "normalized": true,
+    "max_weights": 4,
+    "rigid_face": true,
+    "rotation_only": {
+      "Swim_Loop": [
+        1.0,
+        30.0
+      ],
+      "Flop_Loop": [
+        1.0,
+        24.0
+      ]
+    },
+    "fbx": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -0.936,
+      "tail_y": 2.016,
+      "nose_to_tail_y": [
+        -1.62,
+        1.98
+      ],
+      "roblox_nose_is_neg_z": true,
+      "actions": {
+        "Flop_Loop": {
+          "frame_range": [
+            1.0,
+            24.0
+          ],
+          "bone_rot_curves": 16,
+          "bone_loc_nonzero": 0
+        },
+        "Swim_Loop": {
+          "frame_range": [
+            1.0,
+            30.0
+          ],
+          "bone_rot_curves": 16,
+          "bone_loc_nonzero": 0
+        }
+      }
+    }
+  },
+  "LanternFish": {
+    "tris": 692,
+    "bones": [
+      "Spine_Head",
+      "Spine_Mid",
+      "Spine_Tail",
+      "Tail_Fin"
+    ],
+    "rig": "FishRig_LanternFish",
+    "manifold_edges": true,
+    "loops_per_seam": [
+      3,
+      3,
+      3
+    ],
+    "normalized": true,
+    "max_weights": 4,
+    "rigid_face": true,
+    "rotation_only": {
+      "Swim_Loop": [
+        1.0,
+        30.0
+      ],
+      "Flop_Loop": [
+        1.0,
+        24.0
+      ]
+    },
+    "fbx": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -0.806,
+      "tail_y": 1.736,
+      "nose_to_tail_y": [
+        -1.395,
+        1.705
+      ],
+      "roblox_nose_is_neg_z": true,
+      "actions": {
+        "Flop_Loop": {
+          "frame_range": [
+            1.0,
+            24.0
+          ],
+          "bone_rot_curves": 16,
+          "bone_loc_nonzero": 0
+        },
+        "Swim_Loop": {
+          "frame_range": [
+            1.0,
+            30.0
+          ],
+          "bone_rot_curves": 16,
+          "bone_loc_nonzero": 0
+        }
+      }
+    }
+  },
+  "Grayling": {
+    "tris": 668,
+    "bones": [
+      "Spine_Head",
+      "Spine_Mid",
+      "Spine_Tail",
+      "Tail_Fin"
+    ],
+    "rig": "FishRig_Grayling",
+    "manifold_edges": true,
+    "loops_per_seam": [
+      3,
+      3,
+      3
+    ],
+    "normalized": true,
+    "max_weights": 4,
+    "rigid_face": true,
+    "rotation_only": {
+      "Swim_Loop": [
+        1.0,
+        30.0
+      ],
+      "Flop_Loop": [
+        1.0,
+        24.0
+      ]
+    },
+    "fbx": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.014,
+      "tail_y": 2.184,
+      "nose_to_tail_y": [
+        -1.755,
+        2.145
+      ],
+      "roblox_nose_is_neg_z": true,
+      "actions": {
+        "Flop_Loop": {
+          "frame_range": [
+            1.0,
+            24.0
+          ],
+          "bone_rot_curves": 16,
+          "bone_loc_nonzero": 0
+        },
+        "Swim_Loop": {
+          "frame_range": [
+            1.0,
+            30.0
+          ],
+          "bone_rot_curves": 16,
+          "bone_loc_nonzero": 0
+        }
+      }
+    }
+  }
+}

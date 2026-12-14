@@ -31,7 +31,7 @@ Outputs (strictly under assets/blender/unusual_fish/, ZERO binaries in myrobloxg
   - renders/unusual_fish_animation_qa.png
 
 Usage:
-  py .agents/skills/blender-lpm-skill/scripts/bl.py --script assets/blender/unusual_fish/generate_unusual_fish.py
+  ./.agents/skills/blender-lpm-skill/scripts/bl.ps1 --script assets/blender/unusual_fish/generate_unusual_fish.py
 """
 
 from __future__ import annotations

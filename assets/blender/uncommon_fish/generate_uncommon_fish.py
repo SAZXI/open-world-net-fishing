@@ -28,7 +28,7 @@ Outputs (strictly under assets/blender/uncommon_fish/, ZERO binaries in myroblox
   - renders/uncommon_fish_animation_qa.png
 
 Usage:
-  py .agents/skills/blender-lpm-skill/scripts/bl.py --script assets/blender/uncommon_fish/generate_uncommon_fish.py
+  ./.agents/skills/blender-lpm-skill/scripts/bl.ps1 --script assets/blender/uncommon_fish/generate_uncommon_fish.py
   blender --background --python assets/blender/uncommon_fish/generate_uncommon_fish.py
 """
 

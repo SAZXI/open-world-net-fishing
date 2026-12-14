@@ -19,22 +19,22 @@ that turns a brief into a finished, exported, measured asset in one headless run
 3. **Recipe script.** Write a short Python recipe using `lpm` (copy the pattern from `examples/`): `box`, `prism`,
    `lathe`, `sweep`, `plate`, then `bend` / `taper` / `mirror_x` / `rotate` / `move`. Metres, Z up, front = −Y.
    Finish with `lpm.finish(name, parts, palette, budget)` and `lpm.export_unity(...)`.
-   Run: `python scripts/bl.py --script my_recipe.py -- --out _work/<asset>/<Name>`.
+   From this skill directory on Windows, run `./scripts/bl.ps1 --script my_recipe.py '--' --out ../../../assets/blender/<asset>/<Name>`.
 4. **Look at it.** Render five views + contact sheet:
-   `python scripts/bl.py --script scripts/render_views.py -- --input _work/<asset>/<Name>.blend --out _work/<asset>/views --ortho`
+   `./scripts/bl.ps1 --script scripts/render_views.py '--' --input ../../../assets/blender/<asset>/<Name>.blend --out ../../../assets/blender/<asset>/views --ortho`
    Read the sheet. Judge silhouette (front, side), proportion (compare against the brief's metres), read-ability of
    parts (do colours separate parts?), facet count (is any curve wasting triangles?). Fix the recipe, re-run.
    Three iterations is normal; more than five means the part list was wrong — redo step 2.
 5. **Reference overlay** when a concept exists: `scripts/compare_silhouette.py --ref concept.png --render views/front.png`
    → IoU ≥ 0.90, aspect diff ≤ 3 %, then argue about details.
-6. **Gates.** `python scripts/bl.py --script scripts/inspect_scene.py -- --input <Name>.blend --out <Name>.inspect.json`
-   then `python scripts/gate_report.py <Name>.inspect.json --class <static-prop|hard-surface|environment-module|character> --budget <n>`.
+6. **Gates.** `./scripts/bl.ps1 --script scripts/inspect_scene.py '--' --input ../../../assets/blender/<asset>/<Name>.blend --out ../../../assets/blender/<asset>/<Name>.inspect.json`
+   then `& $blenderPython scripts/gate_report.py ../../../assets/blender/<asset>/<Name>.inspect.json --class <static-prop|hard-surface|environment-module|character> --budget <n>`.
    PASS required: budget, transforms applied, base at z = 0, UVs present, no empty slots, no degenerate faces,
    no loose vertices.
 8. **Deliver**: `<Name>.blend`, `<Name>.fbx` (Unity axes −Z forward / Y up), `tex/<Name>_BaseColor.png`,
    `tex/<Name>_MaskMap.png` (R metallic · G AO · A smoothness), plus the contact sheet and the gate report.
    Bundle prompt + recipe + metrics + renders into one shareable file with
-   `python scripts/asset_card.py --name <Name> --prompt "<brief>" --recipe <recipe.py> --render <png> … --out <Name>_card.html`
+   `& $blenderPython scripts/asset_card.py --name <Name> --prompt "<brief>" --recipe <recipe.py> --render <png> … --out <Name>_card.html`
    (self-contained HTML with embedded images, Markdown twin next to it).
    Report triangles vs budget, dimensions, and any deliberate deviation from the reference.
 
@@ -101,7 +101,13 @@ screenshot/render tool instead of `render_views.py`. The procedure does not chan
 
 ## Local Workspace Notes
 
-- On this Windows workstation, invoke helper scripts with `py` (Python 3.13 launcher) rather than `python`.
-- `scripts/bl.py` is configured to auto-detect Steam Blender (`C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe`), or you can run recipes live via the connected `blender` / `blender_lab` MCP servers.
+- On Windows, `scripts/bl.ps1` runs `bl.py` with Steam Blender 5.3's bundled Python. From the repository root, check it with `./.agents/skills/blender-lpm-skill/scripts/bl.ps1 --expr 'import bpy; print(bpy.app.version_string)'`.
+- `bl.py` prefers Steam Blender and still honors `BLENDER_EXE` for an explicit Blender executable override. Direct `python scripts/bl.py` invocations remain available for environments with a working Python.
+- In PowerShell, quote the Blender-script argument separator as `'--'` so it reaches `bl.py`.
+- For standalone Python helpers on this workstation, set `$blenderPython` to the bundled interpreter before running the examples above.
+
+```powershell
+$blenderPython = 'C:\Program Files (x86)\Steam\steamapps\common\Blender\5.3\python\bin\python.exe'
+```
 - When building assets for this Roblox project, follow `blender-to-roblox` export conventions (scale, pivots, `.fbx`/`.glb` export) alongside this skill's low-poly modeling loop.
 

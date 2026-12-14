@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """
-bl.py - run Blender 5.2 headless from Claude Code on this workstation.
+bl.py - run Blender 5.3 headless.
+
+On Windows, use bl.ps1 with the same arguments to run this script with
+Steam Blender's bundled Python.
 
   python bl.py --script Pipeline/scan_assets.py -- --root Equipments
   python bl.py --blend GameReady/characters/archer.blend --expr "import bpy; print(bpy.data.objects.keys())"
   python bl.py --script inspect_scene.py -- --input Equipments/weapons/gladius.glb --out _work/i.json
 
-Resolution order for the Blender executable: $BLENDER_EXE, the Blender 5.2 default install
-path, then `blender` on PATH. Runs with --factory-startup unless --user-prefs is passed.
+Resolution order for the Blender executable: $BLENDER_EXE, Steam Blender,
+standalone Blender, then blender on PATH. Runs with --factory-startup unless
+--user-prefs is passed.
 Everything the inner script prints is echoed; lines starting with '##JSON##' are also
 collected and printed last as the machine-readable result. Exit code = Blender's exit code.
 """
@@ -20,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_WINDOWS = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+DEFAULT_WINDOWS = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 DEFAULT_STEAM_WINDOWS = r"C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe"
 DEFAULT_MAC = "/Applications/Blender.app/Contents/MacOS/Blender"
 
@@ -29,13 +33,13 @@ def find_blender() -> str:
     env = os.environ.get("BLENDER_EXE")
     if env and Path(env).exists():
         return env
-    for cand in (DEFAULT_WINDOWS, DEFAULT_STEAM_WINDOWS, DEFAULT_MAC):
+    for cand in (DEFAULT_STEAM_WINDOWS, DEFAULT_WINDOWS, DEFAULT_MAC):
         if Path(cand).exists():
             return cand
     on_path = shutil.which("blender")
     if on_path:
         return on_path
-    sys.exit("blender executable not found: set BLENDER_EXE or install Blender 5.2")
+    sys.exit("blender executable not found: set BLENDER_EXE or install Blender 5.3")
 
 
 def main() -> int:
