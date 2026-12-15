@@ -2,7 +2,7 @@
 title: Tides, Day-Night, and Weather
 status: active
 area: systems
-updated: 2026-12-14
+updated: 2026-12-16
 ---
 
 # Tides, Day-Night, and Weather
@@ -88,7 +88,7 @@ When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Ac
   - **`RiftRingIsland`:** Center `(-520, -2700)`, `InnerRadius = 118`, `OuterRadius = 180`, `DepressCove = false` *(sheltered atoll lagoon & raft flush at `Y = 0`)*.
   - **`SunkenIsland`:** Center `(1450, -3550)`, `InnerRadius = 110`, `OuterRadius = 170`, `DepressCove = false` *(sheltered west cliff & raft flush at `Y = 0`)*.
   - Inside any shelter's `InnerRadius` (`shelterFactor = 1`), `spatialScale` drops to **`0.04`**. Only `DepressCove = true` shelters (`SunnyIsland` & `LanternHarbor`) apply the **`-0.35 * shelterFactor`** visual `EditableMesh` depression so even peak `StormSurge` crests (`+0.12`) stay cleanly at `Y <= -0.23` under `SunnyCoveWater` and `LanternHarborWater` (`topY = 0`), while the 3 outer islands stay flush at `Y = 0`.
-- **Outer Backdrop Clearance:** `OceanDeepBackdropTiles` (`3 × 3`, `topY = -3.50`, `botY = -4.00`, visual-only `CanQuery = false`) spans `X ∈ [-1500, +2900]`, `Z ∈ [-4720, +480]` above `SeaFloorTiles` (`topY = -4.00`), clearing `StormSurge` troughs (`-2.87`) everywhere. All 12 `OceanWaterTiles` (every `"Water"`-tagged part except `SunnyCoveWater` and `LanternHarborWater`) are suppressed locally to `Transparency = 1` while the `EditableMesh` is active, and restored automatically on Low/Fallback (while legacy `TerrainBlockout.Water` stays `Transparency = 1` to avoid any `1200 × 1800` edge seam).
+- **Outer Backdrop & Underwater Environment Stack:** `SeaFloorShelves` (`-12 / -20 / -30 / -45 / -65`) and `SeaFloorTiles` (`-90`) sit beneath 3 translucent `OceanDepthHazeLayers` (`Y = -15.5 / -35.0 / -68.0`, hidden locally via `LocalTransparencyModifier = 1` when the camera dives below `Y = 0`). When submerged, `WorldEnvironmentController.SetCameraUnderwaterState` composably blends per-zone volumetric `Atmosphere` (`Density 0.54–0.84`, `Haze 2.6–6.6`, tinted color/decay) and suppresses above-water rain/breeze emitters, while `OceanWaveVisualController` drives crisp foreground `DepthOfField`, light `Blur` (`1.4–4.8`), gentle `Bloom` lift, drifting zone-tinted plankton motes, and daytime shallow sun-shaft `Beam`s (paired with `WaterSwimController` swim bubbles). All 12 `OceanWaterTiles` are suppressed locally while the `EditableMesh` is active and restored cleanly on Low/Fallback.
 
 ### Mobile 3-Tier LOD, Fallback & 4-Point Boat Coupling
 - **LOD Selection (`TouchEnabled` + Rolling 2s `dt` Frame-Time Monitor):**

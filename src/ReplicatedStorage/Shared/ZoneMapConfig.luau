@@ -42,6 +42,12 @@ export type ZoneDepthProfile = {
 	UnderwaterTint: Color3,
 	UnderwaterBrightness: number,
 	UnderwaterBlurSize: number,
+	UnderwaterAtmoDensity: number,
+	UnderwaterAtmoHaze: number,
+	UnderwaterAtmoColor: Color3,
+	UnderwaterAtmoDecay: Color3,
+	UnderwaterDofFarIntensity: number,
+	PlanktonColor: Color3,
 }
 
 export type ZoneSpec = {
@@ -294,9 +300,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		{
 			SeafloorY = -12,
 			SurfaceTint = Color3.fromRGB(42, 168, 218),
-			UnderwaterTint = Color3.fromRGB(130, 214, 232),
-			UnderwaterBrightness = -0.04,
-			UnderwaterBlurSize = 6,
+			UnderwaterTint = Color3.fromRGB(172, 234, 244),
+			UnderwaterBrightness = -0.01,
+			UnderwaterBlurSize = 0.8,
+			UnderwaterAtmoDensity = 0.42,
+			UnderwaterAtmoHaze = 2.0,
+			UnderwaterAtmoColor = Color3.fromRGB(78, 206, 232),
+			UnderwaterAtmoDecay = Color3.fromRGB(24, 118, 162),
+			UnderwaterDofFarIntensity = 0.18,
+			PlanktonColor = Color3.fromRGB(224, 252, 246),
 		}
 	),
 	LanternHarbor = buildZoneSpec(
@@ -317,9 +329,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		{
 			SeafloorY = -20,
 			SurfaceTint = Color3.fromRGB(34, 148, 202),
-			UnderwaterTint = Color3.fromRGB(108, 194, 218),
-			UnderwaterBrightness = -0.06,
-			UnderwaterBlurSize = 8,
+			UnderwaterTint = Color3.fromRGB(144, 218, 234),
+			UnderwaterBrightness = -0.03,
+			UnderwaterBlurSize = 1.1,
+			UnderwaterAtmoDensity = 0.48,
+			UnderwaterAtmoHaze = 2.6,
+			UnderwaterAtmoColor = Color3.fromRGB(52, 168, 202),
+			UnderwaterAtmoDecay = Color3.fromRGB(18, 84, 128),
+			UnderwaterDofFarIntensity = 0.22,
+			PlanktonColor = Color3.fromRGB(196, 242, 236),
 		}
 	),
 	Driftshore = buildZoneSpec(
@@ -334,9 +352,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		{
 			SeafloorY = -30,
 			SurfaceTint = Color3.fromRGB(28, 130, 188),
-			UnderwaterTint = Color3.fromRGB(90, 174, 208),
-			UnderwaterBrightness = -0.08,
-			UnderwaterBlurSize = 9,
+			UnderwaterTint = Color3.fromRGB(120, 200, 226),
+			UnderwaterBrightness = -0.04,
+			UnderwaterBlurSize = 1.4,
+			UnderwaterAtmoDensity = 0.54,
+			UnderwaterAtmoHaze = 3.2,
+			UnderwaterAtmoColor = Color3.fromRGB(36, 142, 188),
+			UnderwaterAtmoDecay = Color3.fromRGB(14, 66, 112),
+			UnderwaterDofFarIntensity = 0.25,
+			PlanktonColor = Color3.fromRGB(168, 230, 246),
 		}
 	),
 	Bluewide = buildZoneSpec(
@@ -351,9 +375,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		{
 			SeafloorY = -45,
 			SurfaceTint = Color3.fromRGB(22, 104, 176),
-			UnderwaterTint = Color3.fromRGB(74, 146, 198),
-			UnderwaterBrightness = -0.10,
-			UnderwaterBlurSize = 11,
+			UnderwaterTint = Color3.fromRGB(98, 176, 224),
+			UnderwaterBrightness = -0.06,
+			UnderwaterBlurSize = 1.8,
+			UnderwaterAtmoDensity = 0.60,
+			UnderwaterAtmoHaze = 3.9,
+			UnderwaterAtmoColor = Color3.fromRGB(24, 108, 178),
+			UnderwaterAtmoDecay = Color3.fromRGB(10, 48, 96),
+			UnderwaterDofFarIntensity = 0.28,
+			PlanktonColor = Color3.fromRGB(148, 214, 255),
 		}
 	),
 	DeepReef = buildZoneSpec(
@@ -368,9 +398,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		{
 			SeafloorY = -65,
 			SurfaceTint = Color3.fromRGB(18, 76, 148),
-			UnderwaterTint = Color3.fromRGB(56, 114, 178),
-			UnderwaterBrightness = -0.13,
-			UnderwaterBlurSize = 13,
+			UnderwaterTint = Color3.fromRGB(78, 148, 210),
+			UnderwaterBrightness = -0.08,
+			UnderwaterBlurSize = 2.2,
+			UnderwaterAtmoDensity = 0.68,
+			UnderwaterAtmoHaze = 4.6,
+			UnderwaterAtmoColor = Color3.fromRGB(18, 78, 148),
+			UnderwaterAtmoDecay = Color3.fromRGB(8, 32, 76),
+			UnderwaterDofFarIntensity = 0.32,
+			PlanktonColor = Color3.fromRGB(122, 238, 255),
 		}
 	),
 	SunkenReach = buildZoneSpec(
@@ -385,9 +421,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		{
 			SeafloorY = -90,
 			SurfaceTint = Color3.fromRGB(14, 52, 116),
-			UnderwaterTint = Color3.fromRGB(42, 84, 152),
-			UnderwaterBrightness = -0.16,
-			UnderwaterBlurSize = 15,
+			UnderwaterTint = Color3.fromRGB(62, 114, 186),
+			UnderwaterBrightness = -0.10,
+			UnderwaterBlurSize = 2.5,
+			UnderwaterAtmoDensity = 0.76,
+			UnderwaterAtmoHaze = 5.4,
+			UnderwaterAtmoColor = Color3.fromRGB(12, 44, 102),
+			UnderwaterAtmoDecay = Color3.fromRGB(4, 18, 46),
+			UnderwaterDofFarIntensity = 0.36,
+			PlanktonColor = Color3.fromRGB(154, 224, 255),
 		}
 	),
 })
