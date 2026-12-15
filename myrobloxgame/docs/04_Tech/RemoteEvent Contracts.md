@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: active
 area: tech
-updated: 2026-12-09
+updated: 2026-12-15
 ---
 
 # RemoteEvent Contracts
@@ -439,7 +439,8 @@ sequenceDiagram
 | `SpawnBoat` | `Client → Server` | Spawn an owned boat at `BoatSpawnMarker`. | `boatId?: string` |
 | `DespawnBoat` | `Client → Server` | Despawn the caller's active boat. | *(empty / optional `{}`)* |
 | `FastTravelDock` | `Client → Server` | Instantly travel from a nearby dock to another registered dock. | `dockId: string` |
-| `BoatActionResult` | `Server → Client` *(owner)* | Confirm boat/dock action result, active boat flag, or error code. | `action`, `ok`, `boatId?`, `dockId?`, `hasActiveBoat`, `errorCode?` |
+| `TeleportNearestShop` | `Client → Server` | Instantly teleport to the nearest island Sell or Gear shop (excludes Supply Rafts). | `shopType: "Sell" \| "Gear"` |
+| `BoatActionResult` | `Server → Client` *(owner)* | Confirm boat/dock/shop-teleport action result, active boat flag, or error code. | `action`, `ok`, `boatId?`, `dockId?`, `shopType?`, `shopId?`, `shopName?`, `cooldownRemaining?`, `hasActiveBoat`, `errorCode?` |
 
 ### Payload Schemas
 
@@ -457,13 +458,23 @@ sequenceDiagram
 - Enforces `1.5s` per-player debounce, alive player character, canonical dock validation (`INVALID_DOCK`), proximity `<= 16` studs to any registered boat dock (`TOO_FAR`), and rejects traveling to the dock the player is already standing at (`ALREADY_AT_DOCK`).
 - Cleanly unseats if seated, despawns any active boat owned by the player, zeroes character velocities, and safely teleports (`PivotTo`) the player to the destination dock's arrival pad.
 
+#### `TeleportNearestShop` (`Client → Server`)
+- `shopType`: `"Sell" | "Gear"` (strictly validated server-side; client cannot supply coordinates or shop IDs).
+- Resolves only registered **island** shops in `BoatConfig.SHOP_TELEPORT_TARGETS` (`SunnyIslandMarket` for both Sell & Gear; `LanternHarborFishBuyer` for Sell; `LanternHarborGearStall` for Gear), explicitly excluding all outer-sea Supply Rafts (`IsSupplyRaft == true` / `Workspace.OuterWaters`).
+- Enforces a `3.0s` per-player cooldown (`ON_COOLDOWN`, returning `cooldownRemaining`), alive character with finite coordinates, and rejects with `ALREADY_AT_SHOP` (without consuming cooldown) if already within `<= 12` studs XZ of the closest matching shop.
+- Cancels active net casts/auto-cast via `beforeFastTravelHook`, unseats & destroys `SeatWeld`, despawns the player's active boat, zeroes velocities, raycasts onto solid walkable ground in front of the stall, and pivots (`PivotTo`) the character facing the shop.
+
 #### `BoatActionResult` (`Server → Client`, owner only)
-- `action`: `"Buy" | "Equip" | "Spawn" | "Despawn" | "FastTravel"`
+- `action`: `"Buy" | "Equip" | "Spawn" | "Despawn" | "FastTravel" | "TeleportShop"`
 - `ok`: `boolean`
 - `boatId` *(optional)*: `string`
 - `dockId` *(optional)*: `string`
+- `shopType` *(optional)*: `"Sell" | "Gear"`
+- `shopId` *(optional)*: `"SunnyIslandMarket" | "LanternHarborFishBuyer" | "LanternHarborGearStall"`
+- `shopName` *(optional)*: `string`
+- `cooldownRemaining` *(optional)*: `number` (seconds remaining when `errorCode == "ON_COOLDOWN"`)
 - `hasActiveBoat`: `boolean`
-- `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "INVALID_BOAT" | "NO_ACTIVE_BOAT" | "INVALID_DOCK" | "ALREADY_AT_DOCK"`
+- `errorCode` *(optional)*: `"ALREADY_OWNED" | "INSUFFICIENT_COINS" | "NOT_OWNED" | "TOO_FAR" | "INVALID_BOAT" | "NO_ACTIVE_BOAT" | "INVALID_DOCK" | "ALREADY_AT_DOCK" | "INVALID_SHOP_TYPE" | "ALREADY_AT_SHOP" | "ON_COOLDOWN" | "NO_SHOP_AVAILABLE"`
 
 ```mermaid
 sequenceDiagram

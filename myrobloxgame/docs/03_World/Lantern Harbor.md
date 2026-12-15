@@ -2,7 +2,7 @@
 title: Lantern Harbor
 status: active
 area: world
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 # Lantern Harbor — Blockout & Hub Spec
@@ -36,11 +36,11 @@ All harbor geometry lives under `Workspace.LanternHarbor` (all structural parts 
 
 | Folder / Part | Role | Shape / Orientation | Size `(X, Y, Z)` | Center Position `(X, Y, Z)` | Key Properties / Attributes |
 | --- | --- | --- | --- | --- | --- |
-| `LanternHarborWater` | Castable harbor water zone | `Block` | `(116, 2, 84)` | `(0, -1, -463)` | Top at `Y = 0`, `Anchored = true`, `CanCollide = false`, `CanQuery = true`, `Material = SmoothPlastic`, `Color = RGB(40, 166, 218)`, `Transparency = 0.32` (matching `SunnyCoveWater`); CollectionService tag `"Water"`; Attributes: `ZoneId = "LanternHarbor"`, `MaxShadows = 10`, `RespawnDelay = 3` |
-| `HarborStoneQuay` | Main stone waterfront promenade | `Block` | `(110, 8, 56)` | `(0, 0, -533)` | Top at `Y = 4`, slate/cobble stone (`CanCollide = true`) |
+| `LanternHarborWater` | Castable harbor water zone | `Block` | `(116, 2, 84)` | `(0, -1, -463)` | Top at `Y = 0` (harbor basin floor at `Y = -20`), `Anchored = true`, `CanCollide = false`, `CanQuery = true`, `Material = SmoothPlastic`, `Color = RGB(40, 166, 218)`, `Transparency = 0.42`; CollectionService tag `"Water"`; Attributes: `ZoneId = "LanternHarbor"`, `MaxShadows = 10`, `RespawnDelay = 3` |
+| `HarborStoneQuay` | Main stone waterfront promenade | `Block` | `(110, 26, 56)` | `(0, -9, -533)` | Top at `Y = 4`, grounded `botY = -22` past harbor basin floor (`CanCollide = true`) |
 | `HarborHillCrown` | Elevated grassy headland behind quay | `Cylinder`, `Orientation = (0, 0, 90)` | `(4, 88, 88)` | `(0, 6, -578)` | Top at `Y = 8`, grass green (`CanCollide = true`) |
-| `WestBreakwater` | Western stone seawall sheltering the cove | `Block` | `(18, 7, 92)` | `(-68, 0.5, -478)` | Top at `Y = 4`, stone block framing `LanternHarborWater` |
-| `EastRockyHeadland` | Eastern rocky point & lighthouse bluff | `Block` | `(24, 9, 96)` | `(70, 1.5, -486)` | Top at `Y = 6`, supports `HarborLighthouse` |
+| `WestBreakwater` | Western stone seawall sheltering the cove | `Block` | `(18, 26, 92)` | `(-68, -9, -478)` | Top at `Y = 4`, grounded `botY = -22` framing `LanternHarborWater` |
+| `EastRockyHeadland` | Eastern rocky point & lighthouse bluff | `Block` | `(24, 28, 96)` | `(70, -8, -486)` | Top at `Y = 6`, grounded `botY = -22`, supports `HarborLighthouse` |
 | `HarborPier` | Wooden pier jutting into harbor water | `Block` | `(14, 1.5, 44)` | `(0, 2.75, -483)` | Top at `Y = 3.5`, wood plank ramp connecting down from `HarborStoneQuay` (`Y = 4`) |
 | `LanternArch` | Glowing wooden & iron lantern gateway on `HarborPier` | `Model` (2 posts + crossbeam + warm lantern parts) | `~ (16, 12, 3)` | `(0, 9.5, -468)` | Warm `Neon` lantern bulbs + `PointLight` (`Brightness = 2.5`, `Range = 40`, warm amber `255, 195, 110`) |
 | `HarborLighthouse` | Tall glowing coastal beacon visible from Sunny Island | `Model` (tapered tower + lantern room + beacon ring) | `~ (16, 56, 16)` | `(70, 34, -502)` | Tower reaches `Y ≈ 62`; warm glowing `Neon` beacon (`PointLight` + distant visual silhouette clear from Sunny Island's `MainDock`) |

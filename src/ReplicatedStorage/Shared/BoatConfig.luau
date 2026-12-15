@@ -47,12 +47,28 @@ export type DockSpec = {
 	ArrivalLookAt: Vector3,
 }
 
+export type ShopTeleportType = "Sell" | "Gear"
+
+export type ShopTeleportSpec = {
+	Id: string,
+	DisplayName: string,
+	ShortLabel: string,
+	IslandId: string,
+	SupportsSell: boolean,
+	SupportsGear: boolean,
+	PadPath: { string },
+	ArrivalOffset: Vector3,
+	ArrivalFallbackPos: Vector3,
+	ArrivalLookAt: Vector3,
+}
+
 local REMOTE_NAMES = table.freeze({
 	BuyBoat = "BuyBoat",
 	EquipBoat = "EquipBoat",
 	SpawnBoat = "SpawnBoat",
 	DespawnBoat = "DespawnBoat",
 	FastTravelDock = "FastTravelDock",
+	TeleportNearestShop = "TeleportNearestShop",
 	BoatActionResult = "BoatActionResult",
 })
 
@@ -177,6 +193,8 @@ BoatConfig.REMOTES_FOLDER = "Boats"
 BoatConfig.REMOTE_NAMES = REMOTE_NAMES
 BoatConfig.BOAT_DOCK_PROXIMITY_STUDS = 16
 BoatConfig.FAST_TRAVEL_DEBOUNCE_SECONDS = 1.5
+BoatConfig.SHOP_TELEPORT_COOLDOWN_SECONDS = 3.0
+BoatConfig.SHOP_TELEPORT_ALREADY_NEAR_STUDS = 12
 BoatConfig.AUTOPILOT_ARRIVAL_RADIUS = 14
 BoatConfig.AUTOPILOT_SLOWDOWN_RADIUS = 55
 BoatConfig.AUTOPILOT_LEG_RADIUS = 24
@@ -257,10 +275,58 @@ local FAST_TRAVEL_DOCKS: { [string]: DockSpec } = table.freeze({
 
 local FAST_TRAVEL_DOCK_ORDER = table.freeze({ "SunnyIsland", "LanternHarbor" })
 
+-- Island-only shop teleport destinations (Supply Rafts under OuterWaters are explicitly excluded).
+local SHOP_TELEPORT_TARGETS: { [string]: ShopTeleportSpec } = table.freeze({
+	SunnyIslandMarket = table.freeze({
+		Id = "SunnyIslandMarket",
+		DisplayName = "Sunny Island Market",
+		ShortLabel = "Sunny",
+		IslandId = "SunnyIsland",
+		SupportsSell = true,
+		SupportsGear = true,
+		PadPath = table.freeze({ "SunnyIsland", "ReservedPads", "SellingNpcPad" }),
+		ArrivalOffset = Vector3.new(-7, 0, 1.5),
+		ArrivalFallbackPos = Vector3.new(11, 5.5, -12),
+		ArrivalLookAt = Vector3.new(18, 5.5, -13.5),
+	}),
+	LanternHarborFishBuyer = table.freeze({
+		Id = "LanternHarborFishBuyer",
+		DisplayName = "Lantern Harbor Fish Buyer",
+		ShortLabel = "Harbor",
+		IslandId = "LanternHarbor",
+		SupportsSell = true,
+		SupportsGear = false,
+		PadPath = table.freeze({ "LanternHarbor", "ReservedPads", "HarborFishBuyerPad" }),
+		ArrivalOffset = Vector3.new(0, 0, 7.5),
+		ArrivalFallbackPos = Vector3.new(-28, 7.2, -522.5),
+		ArrivalLookAt = Vector3.new(-28, 7.2, -530),
+	}),
+	LanternHarborGearStall = table.freeze({
+		Id = "LanternHarborGearStall",
+		DisplayName = "Lantern Harbor Gear Stall",
+		ShortLabel = "Harbor",
+		IslandId = "LanternHarbor",
+		SupportsSell = false,
+		SupportsGear = true,
+		PadPath = table.freeze({ "LanternHarbor", "ReservedPads", "HarborGearStallPad" }),
+		ArrivalOffset = Vector3.new(0, 0, 7.5),
+		ArrivalFallbackPos = Vector3.new(28, 7.2, -522.5),
+		ArrivalLookAt = Vector3.new(28, 7.2, -530),
+	}),
+})
+
+local SHOP_TELEPORT_ORDER = table.freeze({
+	"SunnyIslandMarket",
+	"LanternHarborFishBuyer",
+	"LanternHarborGearStall",
+})
+
 BoatConfig.WAYPOINTS = WAYPOINTS
 BoatConfig.WAYPOINT_ORDER = WAYPOINT_ORDER
 BoatConfig.FAST_TRAVEL_DOCKS = FAST_TRAVEL_DOCKS
 BoatConfig.FAST_TRAVEL_DOCK_ORDER = FAST_TRAVEL_DOCK_ORDER
+BoatConfig.SHOP_TELEPORT_TARGETS = SHOP_TELEPORT_TARGETS
+BoatConfig.SHOP_TELEPORT_ORDER = SHOP_TELEPORT_ORDER
 
 function BoatConfig.Get(boatId: string?): BoatSpec?
 	if typeof(boatId) ~= "string" then
@@ -289,6 +355,17 @@ function BoatConfig.GetFastTravelDock(dockId: string?): DockSpec?
 		return nil
 	end
 	return BoatConfig.FAST_TRAVEL_DOCKS[dockId]
+end
+
+function BoatConfig.GetShopTeleportTarget(shopId: string?): ShopTeleportSpec?
+	if typeof(shopId) ~= "string" then
+		return nil
+	end
+	return BoatConfig.SHOP_TELEPORT_TARGETS[shopId]
+end
+
+function BoatConfig.IsValidShopTeleportType(shopType: any): boolean
+	return shopType == "Sell" or shopType == "Gear"
 end
 
 return table.freeze(BoatConfig)

@@ -114,6 +114,7 @@ local boatRemotes: BoatService.BoatRemotes = {
 	SpawnBoat = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.SpawnBoat),
 	DespawnBoat = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.DespawnBoat),
 	FastTravelDock = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.FastTravelDock),
+	TeleportNearestShop = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.TeleportNearestShop),
 	BoatActionResult = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.BoatActionResult),
 }
 

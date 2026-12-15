@@ -25,6 +25,7 @@ export type BoatUiRemotes = {
 	SpawnBoat: RemoteEvent,
 	DespawnBoat: RemoteEvent,
 	FastTravelDock: RemoteEvent,
+	TeleportNearestShop: RemoteEvent,
 	BuyBoatUpgrade: RemoteEvent,
 }
 
@@ -33,6 +34,10 @@ export type BoatActionResultPayload = {
 	ok: boolean,
 	boatId: string?,
 	dockId: string?,
+	shopType: string?,
+	shopId: string?,
+	shopName: string?,
+	cooldownRemaining: number?,
 	hasActiveBoat: boolean,
 	errorCode: string?,
 }
@@ -46,6 +51,10 @@ local ERROR_MESSAGES: { [string]: string } = {
 	NO_ACTIVE_BOAT = "No active boat to despawn",
 	INVALID_DOCK = "Unknown destination dock",
 	ALREADY_AT_DOCK = "Already at this dock",
+	INVALID_SHOP_TYPE = "Invalid shop destination",
+	ALREADY_AT_SHOP = "Already at the nearest shop",
+	ON_COOLDOWN = "Shop teleport recharging",
+	NO_SHOP_AVAILABLE = "No island shop available",
 	INVALID_UPGRADE = "Invalid upgrade",
 	TIER_CAPPED = "Tier cap reached — buy next boat!",
 	MAX_LEVEL = "Upgrade already maxed",
@@ -76,6 +85,18 @@ local toastFrame: Frame
 local toastLabel: TextLabel
 local toastExpiry = 0
 local dockAnchorPos: Vector3? = nil
+local sellTpBtn: TextButton
+local sellTpSubLabel: TextLabel
+local sellTpDot: Frame
+local gearTpBtn: TextButton
+local gearTpSubLabel: TextLabel
+local gearTpDot: Frame
+local shopTeleportCooldownUntil = 0
+local lastShopPreviewRefresh = 0
+
+local SELL_DOT_READY_COLOR = Color3.fromRGB(245, 200, 96)
+local GEAR_DOT_READY_COLOR = Color3.fromRGB(92, 214, 186)
+local TELEPORT_DOT_COOLDOWN_COLOR = Color3.fromRGB(168, 134, 84)
 
 local function formatNumber(n: number): string
 	local s = tostring(math.floor(n + 0.5))
@@ -878,6 +899,183 @@ local function buildGui()
 	cancelCourseBtn.MouseButton1Click:Connect(function()
 		BoatDriveController.CancelCourse("Cancelled")
 	end)
+
+	-- Side-by-side Nearest Sell & Gear Shop Teleport pills (directly under CoinPill, excluding Supply Rafts)
+	local tpCluster = Instance.new("Frame")
+	tpCluster.Name = "ShopTeleportCluster"
+	tpCluster.AnchorPoint = Vector2.new(1, 0)
+	tpCluster.Position = UDim2.new(1, -18, 0, 60)
+	tpCluster.Size = UDim2.fromOffset(172, 38)
+	tpCluster.BackgroundTransparency = 1
+	tpCluster.Parent = screenGui
+
+	local tpLayout = Instance.new("UIListLayout")
+	tpLayout.FillDirection = Enum.FillDirection.Horizontal
+	tpLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tpLayout.Padding = UDim.new(0, 6)
+	tpLayout.Parent = tpCluster
+
+	local function createShopTeleportPill(
+		name: string,
+		layoutOrder: number,
+		titleText: string,
+		dotColor: Color3,
+		shopType: BoatConfig.ShopTeleportType
+	): (TextButton, TextLabel, Frame)
+		local btn = Instance.new("TextButton")
+		btn.Name = name
+		btn.LayoutOrder = layoutOrder
+		btn.Size = UDim2.fromOffset(83, 38)
+		btn.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
+		btn.BackgroundTransparency = 0.18
+		btn.Text = ""
+		btn.AutoButtonColor = true
+		btn.Parent = tpCluster
+		createCorner(btn, UDim.new(0, 12))
+		createStroke(btn)
+
+		local dot = Instance.new("Frame")
+		dot.Name = "AccentDot"
+		dot.AnchorPoint = Vector2.new(0, 0.5)
+		dot.Position = UDim2.new(0, 9, 0, 12)
+		dot.Size = UDim2.fromOffset(7, 7)
+		dot.BackgroundColor3 = dotColor
+		dot.BorderSizePixel = 0
+		dot.Parent = btn
+		createCorner(dot, UDim.new(1, 0))
+
+		local title = Instance.new("TextLabel")
+		title.Name = "TitleLabel"
+		title.Position = UDim2.fromOffset(21, 4)
+		title.Size = UDim2.new(1, -26, 0, 15)
+		title.BackgroundTransparency = 1
+		title.Font = Enum.Font.GothamBold
+		title.TextSize = 12
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.TextColor3 = Color3.fromRGB(236, 244, 255)
+		title.Text = titleText
+		title.Parent = btn
+
+		local sub = Instance.new("TextLabel")
+		sub.Name = "SubLabel"
+		sub.Position = UDim2.fromOffset(8, 20)
+		sub.Size = UDim2.new(1, -14, 0, 13)
+		sub.BackgroundTransparency = 1
+		sub.Font = Enum.Font.GothamMedium
+		sub.TextSize = 9
+		sub.TextXAlignment = Enum.TextXAlignment.Left
+		sub.TextTruncate = Enum.TextTruncate.AtEnd
+		sub.TextColor3 = Color3.fromRGB(154, 194, 224)
+		sub.Text = "Nearest"
+		sub.Parent = btn
+
+		btn.MouseButton1Click:Connect(function()
+			local remaining = shopTeleportCooldownUntil - os.clock()
+			if remaining > 0.05 then
+				showToast(
+					string.format("Shop teleport ready in %.1fs", math.max(0.1, remaining)),
+					Color3.fromRGB(132, 46, 52)
+				)
+				return
+			end
+			remotes.TeleportNearestShop:FireServer({ shopType = shopType })
+		end)
+
+		return btn, sub, dot
+	end
+
+	sellTpBtn, sellTpSubLabel, sellTpDot =
+		createShopTeleportPill("SellTeleportPill", 1, "Sell", SELL_DOT_READY_COLOR, "Sell")
+	gearTpBtn, gearTpSubLabel, gearTpDot =
+		createShopTeleportPill("GearTeleportPill", 2, "Gear", GEAR_DOT_READY_COLOR, "Gear")
+end
+
+local function resolveClientShopPos(spec: BoatConfig.ShopTeleportSpec): Vector3
+	local cur: Instance = workspace
+	for _, seg in ipairs(spec.PadPath) do
+		local child = cur:FindFirstChild(seg)
+		if not child then
+			return spec.ArrivalLookAt
+		end
+		cur = child
+	end
+	if cur:GetAttribute("IsSupplyRaft") == true then
+		return spec.ArrivalLookAt
+	end
+	local anchor = cur:FindFirstChild("SellingNpcAnchor") or cur:FindFirstChild("StallAnchor", true)
+	if anchor and anchor:IsA("BasePart") then
+		return anchor.Position
+	end
+	if cur:IsA("BasePart") then
+		return cur.Position
+	elseif cur:IsA("Model") then
+		return cur:GetPivot().Position
+	end
+	return spec.ArrivalLookAt
+end
+
+local function formatShopDistanceSub(playerPos: Vector3, shopType: BoatConfig.ShopTeleportType): string
+	local bestLabel = "Island"
+	local bestDist = math.huge
+	for _, shopId in ipairs(BoatConfig.SHOP_TELEPORT_ORDER) do
+		local spec = BoatConfig.GetShopTeleportTarget(shopId)
+		if spec then
+			local eligible = if shopType == "Sell" then spec.SupportsSell else spec.SupportsGear
+			if eligible then
+				local targetPos = resolveClientShopPos(spec)
+				local dx = playerPos.X - targetPos.X
+				local dz = playerPos.Z - targetPos.Z
+				local dist = math.sqrt(dx * dx + dz * dz)
+				if dist < bestDist then
+					bestDist = dist
+					bestLabel = spec.ShortLabel
+				end
+			end
+		end
+	end
+	if bestDist == math.huge then
+		return "Island"
+	end
+	if bestDist <= BoatConfig.SHOP_TELEPORT_ALREADY_NEAR_STUDS then
+		return bestLabel .. " · Here"
+	elseif bestDist >= 1000 then
+		return string.format("%s · %.1fkm", bestLabel, bestDist / 1000)
+	else
+		return string.format("%s · %dm", bestLabel, math.floor(bestDist + 0.5))
+	end
+end
+
+local function refreshShopTeleportPills(now: number)
+	if not sellTpBtn or not gearTpBtn then
+		return
+	end
+	local remaining = shopTeleportCooldownUntil - now
+	if remaining > 0.05 then
+		local waitText = string.format("Wait %ds", math.ceil(remaining))
+		sellTpSubLabel.Text = waitText
+		gearTpSubLabel.Text = waitText
+		sellTpBtn.BackgroundTransparency = 0.36
+		gearTpBtn.BackgroundTransparency = 0.36
+		sellTpDot.BackgroundColor3 = TELEPORT_DOT_COOLDOWN_COLOR
+		gearTpDot.BackgroundColor3 = TELEPORT_DOT_COOLDOWN_COLOR
+		return
+	end
+
+	sellTpBtn.BackgroundTransparency = 0.18
+	gearTpBtn.BackgroundTransparency = 0.18
+	sellTpDot.BackgroundColor3 = SELL_DOT_READY_COLOR
+	gearTpDot.BackgroundColor3 = GEAR_DOT_READY_COLOR
+
+	local char = localPlayer.Character
+	local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+	if hrp and hrp:IsA("BasePart") then
+		local pos = hrp.Position
+		sellTpSubLabel.Text = formatShopDistanceSub(pos, "Sell")
+		gearTpSubLabel.Text = formatShopDistanceSub(pos, "Gear")
+	else
+		sellTpSubLabel.Text = "Nearest"
+		gearTpSubLabel.Text = "Nearest"
+	end
 end
 
 function BoatUiController.OpenBoatDockModal(anchorPos: Vector3, dockTitle: string?, dockId: string?)
@@ -911,10 +1109,34 @@ function BoatUiController.OnBoatActionResult(res: BoatActionResultPayload)
 			local destName = if destSpec then destSpec.DisplayName else "Dock"
 			showToast(string.format("Arrived at %s!", destName), Color3.fromRGB(32, 92, 68))
 			closeModal()
+		elseif res.action == "TeleportShop" then
+			local destSpec = BoatConfig.GetShopTeleportTarget(res.shopId)
+			local destName = if typeof(res.shopName) == "string" and #res.shopName > 0
+				then res.shopName
+				elseif destSpec then destSpec.DisplayName
+				else "Shop"
+			shopTeleportCooldownUntil = os.clock() + BoatConfig.SHOP_TELEPORT_COOLDOWN_SECONDS
+			refreshShopTeleportPills(os.clock())
+			showToast(string.format("Teleported to %s!", destName), Color3.fromRGB(32, 92, 68))
+			closeModal()
 		end
 	elseif res.errorCode then
-		local msg = ERROR_MESSAGES[res.errorCode] or res.errorCode
-		showToast(msg, Color3.fromRGB(132, 46, 52))
+		if res.action == "TeleportShop" and res.errorCode == "ON_COOLDOWN" then
+			local rem = if typeof(res.cooldownRemaining) == "number" then res.cooldownRemaining else 1.0
+			shopTeleportCooldownUntil = math.max(shopTeleportCooldownUntil, os.clock() + rem)
+			refreshShopTeleportPills(os.clock())
+			showToast(string.format("Shop teleport ready in %.1fs", math.max(0.1, rem)), Color3.fromRGB(132, 46, 52))
+		elseif res.action == "TeleportShop" and res.errorCode == "ALREADY_AT_SHOP" then
+			local destSpec = BoatConfig.GetShopTeleportTarget(res.shopId)
+			local destName = if typeof(res.shopName) == "string" and #res.shopName > 0
+				then res.shopName
+				elseif destSpec then destSpec.DisplayName
+				else "the nearest shop"
+			showToast(string.format("Already at %s", destName), Color3.fromRGB(46, 58, 76))
+		else
+			local msg = ERROR_MESSAGES[res.errorCode] or res.errorCode
+			showToast(msg, Color3.fromRGB(132, 46, 52))
+		end
 	end
 
 	refreshModal()
@@ -977,6 +1199,11 @@ function BoatUiController.Init(boatRemotes: BoatUiRemotes)
 		local now = os.clock()
 		if toastFrame and toastFrame.Visible and now >= toastExpiry then
 			toastFrame.Visible = false
+		end
+
+		if now - lastShopPreviewRefresh >= 0.4 then
+			lastShopPreviewRefresh = now
+			refreshShopTeleportPills(now)
 		end
 
 		if courseFrame and courseFrame.Visible then

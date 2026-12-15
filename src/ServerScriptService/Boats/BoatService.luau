@@ -25,6 +25,7 @@ export type BoatRemotes = {
 	SpawnBoat: RemoteEvent,
 	DespawnBoat: RemoteEvent,
 	FastTravelDock: RemoteEvent,
+	TeleportNearestShop: RemoteEvent,
 	BoatActionResult: RemoteEvent,
 }
 
@@ -67,6 +68,7 @@ local activeBoatsByPlayer: { [Player]: Model } = {}
 local lastBuyAt: { [Player]: number } = {}
 local lastSpawnAt: { [Player]: number } = {}
 local lastFastTravelAt: { [Player]: number } = {}
+local lastShopTeleportAt: { [Player]: number } = {}
 local boatAttrConnections: { [Player]: { RBXScriptConnection } } = {}
 local boatMovementSamples: { [Player]: BoatMovementSample } = {}
 local movementMonitorConnection: RBXScriptConnection? = nil
@@ -964,6 +966,155 @@ local function computeDockArrivalCFrame(targetDockId: string): CFrame?
 	return CFrame.lookAt(arrivalPos, arrivalPos + flatLook * 20)
 end
 
+local function isFiniteVector3(v: Vector3): boolean
+	return v.X == v.X
+		and math.abs(v.X) < math.huge
+		and v.Y == v.Y
+		and math.abs(v.Y) < math.huge
+		and v.Z == v.Z
+		and math.abs(v.Z) < math.huge
+end
+
+local function isSupplyRaftInstance(inst: Instance): boolean
+	local cur: Instance? = inst
+	while cur and cur ~= workspace and cur ~= game do
+		if cur:GetAttribute("IsSupplyRaft") == true then
+			return true
+		end
+		if cur.Name == "OuterWaters" or string.find(cur.Name, "SupplyRaft", 1, true) ~= nil then
+			return true
+		end
+		cur = cur.Parent
+	end
+	return false
+end
+
+local function resolveShopPadInstance(spec: BoatConfig.ShopTeleportSpec): Instance?
+	local cur: Instance = workspace
+	for _, seg in ipairs(spec.PadPath) do
+		local child = cur:FindFirstChild(seg)
+		if not child then
+			return nil
+		end
+		cur = child
+	end
+	if isSupplyRaftInstance(cur) then
+		return nil
+	end
+	return cur
+end
+
+local function resolveShopAnchorPart(inst: Instance?): BasePart?
+	if not inst or isSupplyRaftInstance(inst) then
+		return nil
+	end
+	if inst:IsA("BasePart") then
+		local stallAnchor = inst:FindFirstChild("StallAnchor", true)
+		if stallAnchor and stallAnchor:IsA("BasePart") then
+			return stallAnchor
+		end
+		return inst
+	end
+	if inst:IsA("Model") or inst:IsA("Folder") then
+		local sellingAnchor = inst:FindFirstChild("SellingNpcAnchor")
+		if sellingAnchor and sellingAnchor:IsA("BasePart") then
+			return sellingAnchor
+		end
+		local stallAnchor = inst:FindFirstChild("StallAnchor", true)
+		if stallAnchor and stallAnchor:IsA("BasePart") then
+			return stallAnchor
+		end
+		local npc = inst:FindFirstChild("FishmongerNPC")
+		if npc and npc:IsA("Model") and npc.PrimaryPart then
+			return npc.PrimaryPart
+		end
+		if inst:IsA("Model") and inst.PrimaryPart then
+			return inst.PrimaryPart
+		end
+		local firstPart = inst:FindFirstChildWhichIsA("BasePart", true)
+		if firstPart then
+			return firstPart
+		end
+	end
+	return nil
+end
+
+local function findNearestShopTarget(
+	playerPos: Vector3,
+	shopType: BoatConfig.ShopTeleportType
+): (BoatConfig.ShopTeleportSpec?, BasePart?, number)
+	local bestSpec: BoatConfig.ShopTeleportSpec? = nil
+	local bestAnchor: BasePart? = nil
+	local bestDist = math.huge
+
+	for _, shopId in ipairs(BoatConfig.SHOP_TELEPORT_ORDER) do
+		local spec = BoatConfig.GetShopTeleportTarget(shopId)
+		if spec then
+			local eligible = if shopType == "Sell" then spec.SupportsSell else spec.SupportsGear
+			if eligible then
+				local padInst = resolveShopPadInstance(spec)
+				local anchorPart = resolveShopAnchorPart(padInst)
+				local refPos = if anchorPart then anchorPart.Position else spec.ArrivalLookAt
+				local dx = playerPos.X - refPos.X
+				local dz = playerPos.Z - refPos.Z
+				local dist = math.sqrt(dx * dx + dz * dz)
+				if dist < bestDist then
+					bestDist = dist
+					bestSpec = spec
+					bestAnchor = anchorPart
+				end
+			end
+		end
+	end
+
+	return bestSpec, bestAnchor, bestDist
+end
+
+local function computeShopArrivalCFrame(spec: BoatConfig.ShopTeleportSpec, anchorPart: BasePart?): CFrame
+	local basePos = if anchorPart then anchorPart.Position + spec.ArrivalOffset else spec.ArrivalFallbackPos
+	local lookTarget = if anchorPart then anchorPart.Position else spec.ArrivalLookAt
+
+	local exclude: { Instance } = { ensureActiveBoatsFolder() }
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.Character then
+			table.insert(exclude, plr.Character)
+		end
+	end
+	for _, waterPart in ipairs(CollectionService:GetTagged("Water")) do
+		table.insert(exclude, waterPart)
+	end
+
+	local landingY = math.max(basePos.Y, spec.ArrivalFallbackPos.Y)
+	local rayOrigin = Vector3.new(basePos.X, basePos.Y + 12, basePos.Z)
+	local rayDir = Vector3.new(0, -32, 0)
+
+	for _ = 1, 6 do
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.FilterDescendantsInstances = exclude
+		local result = workspace:Raycast(rayOrigin, rayDir, params)
+		if not result then
+			break
+		end
+		local hitPart = result.Instance
+		if hitPart and hitPart:IsA("BasePart") and hitPart.CanCollide and hitPart.Name ~= "Water" then
+			landingY = result.Position.Y + 3.2
+			break
+		end
+		table.insert(exclude, hitPart)
+	end
+
+	local arrivalPos = Vector3.new(basePos.X, landingY, basePos.Z)
+	local flatLook = Vector3.new(lookTarget.X - arrivalPos.X, 0, lookTarget.Z - arrivalPos.Z)
+	if flatLook.Magnitude < 1e-3 then
+		flatLook = Vector3.new(0, 0, -1)
+	else
+		flatLook = flatLook.Unit
+	end
+
+	return CFrame.lookAt(arrivalPos, arrivalPos + flatLook * 20)
+end
+
 function BoatService.GetActiveBoat(player: Player): Model?
 	local boat = activeBoatsByPlayer[player]
 	if boat and boat.Parent then
@@ -1257,6 +1408,99 @@ local function onFastTravelDock(player: Player, payload: any)
 	})
 end
 
+local function onTeleportNearestShop(player: Player, payload: any)
+	if typeof(payload) ~= "table" or not BoatConfig.IsValidShopTeleportType(payload.shopType) then
+		remotes.BoatActionResult:FireClient(player, {
+			action = "TeleportShop",
+			ok = false,
+			hasActiveBoat = hasActiveBoat(player),
+			errorCode = "INVALID_SHOP_TYPE",
+		})
+		return
+	end
+
+	local shopType: BoatConfig.ShopTeleportType = payload.shopType
+	local char = player.Character
+	local humanoid = if char then char:FindFirstChildOfClass("Humanoid") else nil
+	local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
+	if not char or not humanoid or humanoid.Health <= 0 or not hrp or not hrp:IsA("BasePart") then
+		return
+	end
+	if not isFiniteVector3(hrp.Position) then
+		return
+	end
+
+	local now = os.clock()
+	local lastAt = lastShopTeleportAt[player]
+	if lastAt and now - lastAt < BoatConfig.SHOP_TELEPORT_COOLDOWN_SECONDS then
+		local remaining = math.max(0.1, BoatConfig.SHOP_TELEPORT_COOLDOWN_SECONDS - (now - lastAt))
+		remotes.BoatActionResult:FireClient(player, {
+			action = "TeleportShop",
+			ok = false,
+			shopType = shopType,
+			cooldownRemaining = math.round(remaining * 10) / 10,
+			hasActiveBoat = hasActiveBoat(player),
+			errorCode = "ON_COOLDOWN",
+		})
+		return
+	end
+
+	local targetSpec, anchorPart, dist = findNearestShopTarget(hrp.Position, shopType)
+	if not targetSpec then
+		remotes.BoatActionResult:FireClient(player, {
+			action = "TeleportShop",
+			ok = false,
+			shopType = shopType,
+			hasActiveBoat = hasActiveBoat(player),
+			errorCode = "NO_SHOP_AVAILABLE",
+		})
+		return
+	end
+
+	if dist <= BoatConfig.SHOP_TELEPORT_ALREADY_NEAR_STUDS then
+		remotes.BoatActionResult:FireClient(player, {
+			action = "TeleportShop",
+			ok = false,
+			shopType = shopType,
+			shopId = targetSpec.Id,
+			shopName = targetSpec.DisplayName,
+			hasActiveBoat = hasActiveBoat(player),
+			errorCode = "ALREADY_AT_SHOP",
+		})
+		return
+	end
+
+	lastShopTeleportAt[player] = now
+
+	if beforeFastTravelHook then
+		beforeFastTravelHook(player)
+	end
+
+	local seatPart = humanoid.SeatPart
+	if seatPart then
+		humanoid.Sit = false
+		local seatWeld = seatPart:FindFirstChild("SeatWeld")
+		if seatWeld and seatWeld:IsA("Weld") then
+			seatWeld:Destroy()
+		end
+	end
+	despawnPlayerBoat(player)
+
+	local arrivalCF = computeShopArrivalCFrame(targetSpec, anchorPart)
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+	char:PivotTo(arrivalCF)
+
+	remotes.BoatActionResult:FireClient(player, {
+		action = "TeleportShop",
+		ok = true,
+		shopType = shopType,
+		shopId = targetSpec.Id,
+		shopName = targetSpec.DisplayName,
+		hasActiveBoat = false,
+	})
+end
+
 function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
 	if movementMonitorConnection then
 		movementMonitorConnection:Disconnect()
@@ -1273,6 +1517,7 @@ function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
 	remotes.SpawnBoat.OnServerEvent:Connect(onSpawnBoat)
 	remotes.DespawnBoat.OnServerEvent:Connect(onDespawnBoat)
 	remotes.FastTravelDock.OnServerEvent:Connect(onFastTravelDock)
+	remotes.TeleportNearestShop.OnServerEvent:Connect(onTeleportNearestShop)
 
 	local movementSampleElapsed = 0
 	movementMonitorConnection = RunService.Heartbeat:Connect(function(deltaTime: number)
@@ -1331,6 +1576,7 @@ function BoatService.Init(boatRemotes: BoatRemotes, hooks: BoatServiceHooks?)
 		lastBuyAt[player] = nil
 		lastSpawnAt[player] = nil
 		lastFastTravelAt[player] = nil
+		lastShopTeleportAt[player] = nil
 		boatMovementSamples[player] = nil
 		disconnectAttrWatchers(player)
 	end)

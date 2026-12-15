@@ -29,6 +29,7 @@ local EquipBoat = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.EquipBoat) ::
 local SpawnBoat = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.SpawnBoat) :: RemoteEvent
 local DespawnBoat = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.DespawnBoat) :: RemoteEvent
 local FastTravelDock = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.FastTravelDock) :: RemoteEvent
+local TeleportNearestShop = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.TeleportNearestShop) :: RemoteEvent
 local BoatActionResult = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.BoatActionResult) :: RemoteEvent
 local BuyBoatUpgrade = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyBoatUpgrade) :: RemoteEvent
 
@@ -40,6 +41,7 @@ BoatUiController.Init({
 	SpawnBoat = SpawnBoat,
 	DespawnBoat = DespawnBoat,
 	FastTravelDock = FastTravelDock,
+	TeleportNearestShop = TeleportNearestShop,
 	BuyBoatUpgrade = BuyBoatUpgrade,
 })
 

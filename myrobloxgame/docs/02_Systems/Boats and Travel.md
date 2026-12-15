@@ -2,7 +2,7 @@
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Boats and Travel
@@ -95,6 +95,10 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
 - **Fast-Travel Docks (`FastTravelDock`):**
   - Inside `BoatDockModal` (accessible when within `<= 16` studs of `Sunny Island Marina` or `Lantern Harbor Dock`), a **Fast Travel** footer button sends `FastTravelDock { dockId }` to `BoatService`.
   - The server enforces a `1.5s` debounce, alive character status, `<= 16` stud dock proximity, and distinct destination dock, cancels any active net cast/soak/haul/auto-cast cleanly via `NetCastingService.CancelPlayerCast`, unseats & destroys active `SeatWeld`s before despawning any active boat, and teleports (`PivotTo`) them safely to the destination dock's arrival pad.
+- **Nearest Sell & Gear Shop Teleports (`TeleportNearestShop`):**
+  - Two side-by-side frosted HUD pills (`ShopTeleportCluster`: **Sell** & **Gear**) sit directly beneath `CoinPill` inside `BoatHUD`, displaying live nearest-island distances and firing `TeleportNearestShop { shopType = "Sell" | "Gear" }`.
+  - Only **island** shops in `BoatConfig.SHOP_TELEPORT_TARGETS` are eligible (`SunnyIslandMarket` for both Sell & Gear; `LanternHarborFishBuyer` for Sell; `LanternHarborGearStall` for Gear); all 4 outer-sea Supply Rafts (`Workspace.OuterWaters` / `IsSupplyRaft == true`) are strictly excluded.
+  - Enforces a `3.0s` server-authoritative cooldown (`ON_COOLDOWN`) and `<= 12` stud `ALREADY_AT_SHOP` check (no cooldown consumed), cancels active casts/auto-cast, unseats & despawns any active boat, and raycasts onto solid walkable ground facing the shop counter.
 
 ---
 

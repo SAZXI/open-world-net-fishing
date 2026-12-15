@@ -24,6 +24,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local OceanWaveMath = require(Shared:WaitForChild("OceanWaveMath"))
+local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
 
@@ -91,6 +92,9 @@ local TIER_SPECS: { [QualityTier]: TierSpec } = table.freeze({
 })
 
 local BASE_OCEAN_COLOR = Color3.fromRGB(28, 128, 184)
+local OPEN_WATER_MESH_TRANSPARENCY = 0.24
+local HORIZON_SKIRT_TRANSPARENCY = 0.20
+local DEEP_ABYSS_TINT = Color3.fromRGB(24, 52, 108)
 local TRANSITION_TAU_SECONDS = 1.2 -- ~3.5s to reach ~95% of target
 local UV_TILE_STUDS = 48
 local HORIZON_EXTENT_STUDS = 900
@@ -228,15 +232,9 @@ local function createOceanSurfaceAppearance(parentMesh: MeshPart): SurfaceAppear
 		end
 	end
 
-	-- Runtime-safe fallback SurfaceAppearance (never writes restricted texture ID properties directly)
-	local sa = Instance.new("SurfaceAppearance")
-	pcall(function()
-		sa.AlphaMode = Enum.AlphaMode.Opaque
-	end)
-	sa.Color = liveOceanColor
-	trySetSurfaceEmissive(sa, liveEmissiveStrength, liveEmissiveTint)
-	sa.Parent = parentMesh
-	return sa
+	-- When no custom PBR maps are assigned yet, omit opaque SurfaceAppearance so MeshPart.Transparency
+	-- lets players see the deepened seafloor shelves, island cliffs, and depth-haze layers below.
+	return nil
 end
 
 local function destroyEditableTile()
@@ -287,7 +285,7 @@ local function ensureHorizonSkirt(folder: Folder)
 		skirt.Name = "OceanHorizonSkirt_" .. tostring(i)
 		skirt.Material = Enum.Material.SmoothPlastic
 		skirt.Color = liveOceanColor
-		skirt.Transparency = 0
+		skirt.Transparency = HORIZON_SKIRT_TRANSPARENCY
 		skirt.TopSurface = Enum.SurfaceType.Smooth
 		skirt.BottomSurface = Enum.SurfaceType.Smooth
 		configureVisualOnlyPart(skirt)
@@ -572,7 +570,6 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 	meshPart.Name = "OceanWaveMesh_" .. tier
 	meshPart.Material = Enum.Material.SmoothPlastic
 	meshPart.Color = liveOceanColor
-	meshPart.Transparency = 0
 	configureVisualOnlyPart(meshPart)
 	-- Match MeshSize 1:1 so local EditableMesh displacements render in exact studs
 	if meshPart.MeshSize.Magnitude > 1e-3 then
@@ -580,6 +577,7 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 	end
 
 	local sa = createOceanSurfaceAppearance(meshPart)
+	meshPart.Transparency = if sa then 0 else OPEN_WATER_MESH_TRANSPARENCY
 	meshPart.Parent = ensureVisualFolder()
 
 	return {
@@ -691,7 +689,12 @@ local function updateOceanVisuals(dt: number)
 		liveEmissiveTint = liveEmissiveTint:Lerp(targetProfile.EmissiveTint, blendAlpha)
 	end
 
-	local targetColor = BASE_OCEAN_COLOR:Lerp(env.tideWaterTint, 0.35)
+	local cam = workspace.CurrentCamera
+	local camPos = if cam then cam.CFrame.Position else Vector3.new(0, 12, -50)
+	local serverTime = workspace:GetServerTimeNow()
+	local zoneDepth = ZoneMapConfig.GetDepthProfileAtPosition(camPos.X, camPos.Z)
+
+	local targetColor = zoneDepth.SurfaceTint:Lerp(env.tideWaterTint, 0.30)
 	if env.surgeBlend > 0.001 and env.activeEventSpec then
 		targetColor = targetColor:Lerp(env.activeEventSpec.WaterTint, math.clamp(0.45 * env.surgeBlend, 0, 0.58))
 	end
@@ -701,10 +704,6 @@ local function updateOceanVisuals(dt: number)
 	local scrollDelta = liveUvScrollSpeed * dt
 	uvAccumU = (uvAccumU + OceanWaveMath.PRIMARY_WIND_DIR_X * scrollDelta) % 1
 	uvAccumV = (uvAccumV + OceanWaveMath.PRIMARY_WIND_DIR_Z * scrollDelta) % 1
-
-	local cam = workspace.CurrentCamera
-	local camPos = if cam then cam.CFrame.Position else Vector3.new(0, 12, -50)
-	local serverTime = workspace:GetServerTimeNow()
 
 	-- 1. Active EditableMesh (High / Medium LOD) or Low/Fallback scrolling plane
 	local tile = activeTile
@@ -789,7 +788,7 @@ local function updateOceanVisuals(dt: number)
 		end
 	end
 
-	-- 3. Lightweight underwater camera ColorCorrection + Blur toggle
+	-- 3. Depth- & zone-aware underwater camera ColorCorrection + Blur
 	local camSpatial = OceanWaveMath.GetSpatialScale(camPos.X, camPos.Z)
 	local surfaceY = OceanWaveMath.SampleHeight(camPos.X, camPos.Z, serverTime, liveAmplitude, camSpatial)
 		+ OceanWaveMath.GetCoveDepression(camPos.X, camPos.Z)
@@ -801,6 +800,20 @@ local function updateOceanVisuals(dt: number)
 		end
 		if underwaterBlur then
 			underwaterBlur.Enabled = isUnderwater
+		end
+	end
+	if nowUnderwater then
+		local depthBelow = math.max(0, surfaceY - camPos.Y)
+		local depthAlpha = math.clamp(depthBelow / 70, 0, 1)
+		if underwaterColorCorrection then
+			local targetUwTint = zoneDepth.UnderwaterTint:Lerp(DEEP_ABYSS_TINT, depthAlpha * 0.65)
+			local targetUwBright = zoneDepth.UnderwaterBrightness - depthAlpha * 0.14
+			underwaterColorCorrection.TintColor = underwaterColorCorrection.TintColor:Lerp(targetUwTint, blendAlpha)
+			underwaterColorCorrection.Brightness += (targetUwBright - underwaterColorCorrection.Brightness) * blendAlpha
+		end
+		if underwaterBlur then
+			local targetBlur = zoneDepth.UnderwaterBlurSize + depthAlpha * 6
+			underwaterBlur.Size += (targetBlur - underwaterBlur.Size) * blendAlpha
 		end
 	end
 end

@@ -22,9 +22,11 @@ local WorldEventStateChanged = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE
 
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
 local OceanWaveVisualController = require(script.Parent:WaitForChild("OceanWaveVisualController"))
+local WaterSwimController = require(script.Parent:WaitForChild("WaterSwimController"))
 local WorldStatusUiController = require(script.Parent:WaitForChild("WorldStatusUiController"))
 
 WorldEnvironmentController.Init()
+WaterSwimController.Init()
 WorldStatusUiController.Init()
 
 WorldStateChanged.OnClientEvent:Connect(function(payload: any)

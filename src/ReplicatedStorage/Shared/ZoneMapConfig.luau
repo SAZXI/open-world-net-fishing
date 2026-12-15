@@ -36,6 +36,14 @@ export type CoveBiasBox = {
 	Chance: number,
 }
 
+export type ZoneDepthProfile = {
+	SeafloorY: number,
+	SurfaceTint: Color3,
+	UnderwaterTint: Color3,
+	UnderwaterBrightness: number,
+	UnderwaterBlurSize: number,
+}
+
 export type ZoneSpec = {
 	Id: string,
 	DisplayName: string,
@@ -49,6 +57,7 @@ export type ZoneSpec = {
 	MaxZ: number,
 	Polygon: { Point2D },
 	CoveBias: CoveBiasBox?,
+	Depth: ZoneDepthProfile,
 }
 
 export type SeamSpec = {
@@ -213,7 +222,8 @@ local function buildZoneSpec(
 	guideColor: Color3,
 	anchorPos: Vector3,
 	poly: { Point2D },
-	coveBias: CoveBiasBox?
+	coveBias: CoveBiasBox?,
+	depth: ZoneDepthProfile
 ): ZoneSpec
 	-- Remove duplicate closing vertex if equal to first vertex
 	if #poly > 1 and poly[#poly].X == poly[1].X and poly[#poly].Z == poly[1].Z then
@@ -233,6 +243,7 @@ local function buildZoneSpec(
 		MaxZ = maxZ,
 		Polygon = table.freeze(poly),
 		CoveBias = if coveBias then table.freeze(coveBias) else nil,
+		Depth = table.freeze(depth),
 	})
 end
 
@@ -279,6 +290,13 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			MinZ = -112,
 			MaxZ = -32,
 			Chance = 0.70,
+		},
+		{
+			SeafloorY = -12,
+			SurfaceTint = Color3.fromRGB(42, 168, 218),
+			UnderwaterTint = Color3.fromRGB(130, 214, 232),
+			UnderwaterBrightness = -0.04,
+			UnderwaterBlurSize = 6,
 		}
 	),
 	LanternHarbor = buildZoneSpec(
@@ -295,6 +313,13 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			MinZ = -500,
 			MaxZ = -426,
 			Chance = 0.70,
+		},
+		{
+			SeafloorY = -20,
+			SurfaceTint = Color3.fromRGB(34, 148, 202),
+			UnderwaterTint = Color3.fromRGB(108, 194, 218),
+			UnderwaterBrightness = -0.06,
+			UnderwaterBlurSize = 8,
 		}
 	),
 	Driftshore = buildZoneSpec(
@@ -305,7 +330,14 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		Color3.fromRGB(48, 174, 214),
 		Vector3.new(180, 0, -1120),
 		driftPoly,
-		nil
+		nil,
+		{
+			SeafloorY = -30,
+			SurfaceTint = Color3.fromRGB(28, 130, 188),
+			UnderwaterTint = Color3.fromRGB(90, 174, 208),
+			UnderwaterBrightness = -0.08,
+			UnderwaterBlurSize = 9,
+		}
 	),
 	Bluewide = buildZoneSpec(
 		"Bluewide",
@@ -315,7 +347,14 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		Color3.fromRGB(28, 122, 196),
 		Vector3.new(1620, 0, -1240),
 		bluewidePoly,
-		nil
+		nil,
+		{
+			SeafloorY = -45,
+			SurfaceTint = Color3.fromRGB(22, 104, 176),
+			UnderwaterTint = Color3.fromRGB(74, 146, 198),
+			UnderwaterBrightness = -0.10,
+			UnderwaterBlurSize = 11,
+		}
 	),
 	DeepReef = buildZoneSpec(
 		"DeepReef",
@@ -325,7 +364,14 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		Color3.fromRGB(36, 92, 172),
 		Vector3.new(-260, 0, -2700),
 		deepReefPoly,
-		nil
+		nil,
+		{
+			SeafloorY = -65,
+			SurfaceTint = Color3.fromRGB(18, 76, 148),
+			UnderwaterTint = Color3.fromRGB(56, 114, 178),
+			UnderwaterBrightness = -0.13,
+			UnderwaterBlurSize = 13,
+		}
 	),
 	SunkenReach = buildZoneSpec(
 		"SunkenReach",
@@ -335,7 +381,14 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		Color3.fromRGB(24, 58, 128),
 		Vector3.new(1180, 0, -3550),
 		sunkenPoly,
-		nil
+		nil,
+		{
+			SeafloorY = -90,
+			SurfaceTint = Color3.fromRGB(14, 52, 116),
+			UnderwaterTint = Color3.fromRGB(42, 84, 152),
+			UnderwaterBrightness = -0.16,
+			UnderwaterBlurSize = 15,
+		}
 	),
 })
 
@@ -478,6 +531,15 @@ ZoneMapConfig.SEAMS = SEAMS
 
 function ZoneMapConfig.GetZoneSpec(zoneId: string): ZoneSpec?
 	return ZONES_BY_ID[zoneId]
+end
+
+function ZoneMapConfig.GetDepthProfileAtPosition(x: number, z: number): ZoneDepthProfile
+	local zoneId = ZoneMapConfig.GetZoneAtPosition(x, z)
+	local spec = ZONES_BY_ID[zoneId]
+	if spec then
+		return spec.Depth
+	end
+	return ZONES_BY_ID.SunnyIsland.Depth
 end
 
 function ZoneMapConfig.GetSeamPolylines(): { SeamSpec }

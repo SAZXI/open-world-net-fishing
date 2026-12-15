@@ -2,7 +2,7 @@
 title: Sunny Island
 status: active
 area: world
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 # Sunny Island
@@ -48,8 +48,8 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 | Object / Folder | Class | Verified Position | Verified Size (studs) | Notes | Tags & Attributes |
 |---|---|---|---|---|---|
 | `TerrainBlockout.Water` | `Part` | `(0, -2.2, -600)` | `1200 × 4 × 1800` | Sea backdrop (top `Y = -0.2`, `CanCollide = false`, `CanQuery = true`) | `Name = "Water"` (allows off-shore casting without spawning shadows) |
-| `TerrainBlockout.SunnyCoveWater` | `Part` | `(0, -1, -72)` | `140 × 2 × 90` | Calm starter cove (top `Y = 0`, `CanCollide = false`, `CanQuery = true`) | Tag: `"Water"`; `ZoneId = "SunnyIsland"` (legacy attr; runtime zone resolves via `ZoneMapConfig`) |
-| `TerrainBlockout.SandyBeach` | `Part` (Cylinder) | `(0, -1, 20)` | `6 × 104 × 104` (`Orientation = (0, 0, 90)`) | Walkable shore ring (`top Y = 2.0`) | Collidable shore geometry |
+| `TerrainBlockout.SunnyCoveWater` | `Part` | `(0, -1, -72)` | `140 × 2 × 90` | Calm starter cove (top `Y = 0`, `Transparency = 0.42`, cove seafloor at `Y = -12`, `CanCollide = false`, `CanQuery = true`) | Tag: `"Water"`; `ZoneId = "SunnyIsland"` (legacy attr; runtime zone & depth resolve via `ZoneMapConfig`) |
+| `TerrainBlockout.SandyBeach` | `Part` (Cylinder) | `(0, -6, 20)` | `16 × 104 × 104` (`Orientation = (0, 0, 90)`) | Walkable shore ring (`top Y = 2.0`, grounded `botY = -14.0` past `-12` shelf) | Collidable shore geometry |
 | `TerrainBlockout.GrassCrown` | `Part` (Cylinder) | `(0, 2.25, 28)` | `2.5 × 74 × 74` (`Orientation = (0, 0, 90)`) | Island crown (`top Y = 3.5`) | Walkable upland geometry |
 | `SpawnLocation` | `SpawnLocation` | `(0, 3.6, 18)` | `10 × 0.5 × 10` | Facing `-Z` toward `MainDock` & cove | Player spawn |
 | `MainDock` | `Model` | Pier `(0, 2.5, -41)` + T-tip `(0, 2.5, -64)` | Pier `12 × 1 × 34` + Tip `24 × 1 × 12` | Deck top `Y = 3.0`, pilings, bollards, starter lantern post | Approach ramp from `SandyBeach` |
