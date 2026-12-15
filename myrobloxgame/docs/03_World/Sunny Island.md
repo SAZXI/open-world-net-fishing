@@ -2,7 +2,7 @@
 title: Sunny Island
 status: active
 area: world
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Sunny Island
@@ -69,19 +69,4 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 ---
 
 ## 4b. Connected Open-World Sea (`Workspace.OuterWaters`)
-A unified **`3,600 × 4,400`** seamless ocean surface (`X ∈ [-1100, +2500]`, `Z ∈ [-4320, +80]`) built from `12` flush `<= 1800`-stud `"Water"`-tagged `OceanWaterTiles` (`topY = 0`, `SmoothPlastic`, `CanCollide = false`, `CanQuery = true`, `0` coplanar overlap with `SunnyCoveWater` or `LanternHarborWater`), backed by `3 × 3` tiled `OceanDeepBackdropTiles` (`topY = -3.50`) and `SeaFloorTiles` (`topY = -4.00`) plus visual-only `WorldBorderMarkers` and `ZoneBorderGuides`. Zone membership, fish shadow spawning (`MaxShadows = 82` total), hotspots, and trophies resolve via `ZoneMapConfig.luau` 2D irregular polygons ([[Island Blockout and Map Spec]], [[MAP LAYOUT DRAWING]]), paired with 3 scaled, grounded greybox islands (`botY <= -4.5`) and 4 Floating Supply Rafts (`NetShopAnchor`, `MaxBuyDistance = 36`, `RequiresLineOfSight = false`):
-
-| Outer Zone (`ZoneId`) | Polygon Region (`ZoneMapConfig`) | `MaxShadows` | Paired Scaled Island & Supply Raft |
-|---|---|---|---|
-| `Driftshore` | Sweeping west dome between `S2` & `S3` | `13` | `DriftIsland` `(0, 0, -1120)` (`~130×115`); Raft: `DriftshoreSupplyRaft` `(98, 1.6, -1110)` (`Iron`, `BubbleNet`, `MagnetNet`) |
-| `Bluewide` | Curved east flank (`+X` to `+2500`) + north bridge over `Driftshore` (`S3` to `S4`) | `15` | Open curved sea; Raft: `BluewideSupplyRaft` `(1560, 1.6, -1100)` (`Steel`, `StormNet`) |
-| `DeepReef` | Full-width wavy upper band (`S4` to `S5`, `Z ≈ -2200..-3260`) | `13` | `RiftRingIsland` `(-520, 0, -2700)` (`~180×180`); Raft: `DeepReefSupplyRaft` `(-390, 1.6, -2700)` (`NightNet`, `ChainNet`) |
-| `SunkenReach` | Full-width far-north wavy band (`S5` to `Z = -4320`) | `13` | `SunkenIsland` `(+1450, 0, -3550)` (`~170×150`); Raft: `SunkenReachSupplyRaft` `(1320, 1.6, -3550)` (`Silver`, `GoldenNet`) |
-
----
-
-## 5. Retiring Temporary `DevTestWater`
-`Workspace.SunnyIsland` replaces the temporary `DevTestWater` setup:
-- `FishSpawnerService` automatically discovers `SunnyCoveWater` via its `"Water"` tag (`ZoneId = "SunnyIsland"`).
-- `NetCastingService` and `NetAimPreview` recognize both `SunnyCoveWater` (`"Water"` tag) and `OceanBackdrop` (`Name = "Water"`).
-- `DevTestWater.luau` and `DEV_SPAWN_TEST_WATER` have been retired.
+Sunny Island connects seamlessly to the `3,600 × 4,400` open-world sea (`Workspace.OuterWaters`), outer zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), Supply Rafts, and low-poly underwater seabed; see [[Island Blockout and Map Spec]] and [[MAP LAYOUT DRAWING]] for the canonical spatial layout and zone polygons.
