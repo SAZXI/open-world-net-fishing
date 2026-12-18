@@ -10,7 +10,6 @@ Follow the [UI/UX Study Curriculum](UI%20UX%20Study%20Curriculum.md) for a seque
 
 The [competency practice](UI%20UX%20Competency%20Practice.md) applies the full workflow to a library reservation service. Try each question before reading the worked answer.
 
-For an integrated example, read the [appointment booking capstone](UI%20UX%20Capstone%20-%20Appointment%20Booking.md). It connects research questions, alternatives, interaction states, accessibility and evaluation.
 
 Choose a route and follow the linked sections in order. Use the numbered headings to find the related exercises.
 
@@ -38,7 +37,6 @@ Choose a route after the foundations. Each link opens a worked section or exerci
   - [[#24. Standalone practice prototype]]
   - [[#30. Critique and iteration practice]]
 - **Input and content**
-  - [[#119. Design a data import workflow]]
   - [[#90. Design collaborative editing]]
   - [[#88. Design asynchronous autocomplete]]
   - [[#86. Design adaptive list-detail navigation]]
@@ -77,7 +75,6 @@ Choose a route after the foundations. Each link opens a worked section or exerci
   - [[#111. Design mixed-direction content]]
   - [[#112. Review a record board]]
   - [[#113. Iterate a record board]]
-  - [[#114. Transfer design reasoning to a civic service]]
   - [[#115. Critique signifiers and mental models]]
   - [[#116. Choose tabs or a sidebar]]
 - **Access and focus**
@@ -110,13 +107,11 @@ Choose a route after the foundations. Each link opens a worked section or exerci
   - [[#67. Plan an experiment’s sample size]]
   - [[#70. Interpret longitudinal research]]
   - [[#71. Evaluate alert thresholds]]
-  - [[#72. Practice an appointment booking flow]]
   - [[#73. Reason about choice complexity]]
   - [[#77. Compare rates across different user groups]]
   - [[#80. Compare paired usability outcomes]]
   - [[#81. Design and interpret UX surveys]]
   - [[#82. Review navigation mode awareness]]
-  - [[#79. Study time-sensitive journey planning]]
 - **Delivery decisions**
   - [[#94. Trace design-token changes]]
   - [[#96. Exchange typed design tokens]]
@@ -155,7 +150,6 @@ Choose a route after the foundations. Each link opens a worked section or exerci
   - [[#146. Study HUD update timing]]
 ### Check your understanding
 
-Use the [UI/UX Portfolio Assessment](UI%20UX%20Portfolio%20Assessment.md) to review actual design work against evidence levels. Its worked transit review records a revision and the questions that still need participant feedback.
 
 The [Season Rank UI Study](Season%20Rank%20UI%20Study.md) applies source review and task-based evaluation to a game interface. Separate its code observations from the hypotheses that require runtime testing.
 
@@ -553,7 +547,6 @@ Desktop Chrome review verified the initial chart, entry of a 25-unit estimate, f
 
 ## 22. Service design
 
-The [Appointment Service Blueprint](Appointment%20Service%20Blueprint.md) applies the method to booking, including operational ownership and failure recovery.
 
 The [Nielsen Norman Group service blueprint guide](https://www.nngroup.com/articles/service-blueprints-definition/) connects a specific user journey to visible interactions, backstage actions and supporting processes. Map the journey across columns and the different responsibilities across rows.
 
@@ -1443,14 +1436,6 @@ Run `node assets/ui_ux_study/research/signal-detection.cjs` to compare three pre
 
 The white marker uses the 10% example. Changing costs or prevalence changes the selected point. The score distributions, costs and event labels need validation with real data. Human attention, interruption and accessibility vary by context. Review missed events and repeated alerts with people before adopting a threshold.
 
-## 72. Practice an appointment booking flow
-
-The [booking prototype](../../../assets/ui_ux_study/booking.html) implements the fictional [appointment capstone](UI%20UX%20Capstone%20-%20Appointment%20Booking.md). Select a time, review the details, change the choice and confirm. Check the displayed date and Manila time zone at each step.
-
-Use the practice response controls to simulate a slot being taken or a lost confirmation. For a lost response, check booking status before managing the appointment. Review cancellation and try keeping the booking. Observe where focus moves when each screen changes.
-
-The [model tests](../../../assets/ui_ux_study/booking-model.test.cjs) and [interface tests](../../../assets/ui_ux_study/booking-ui.test.cjs) check the simulated transitions. The initial screen was inspected in Edge. The interactive browser review was interrupted, so the full rendered flow and assistive-technology behavior remain unverified.
-
 ## 73. Reason about choice complexity
 
 Hick–Hyman models relate choice reaction time to information under particular experimental conditions. For alternatives with probabilities (p_i), Shannon entropy is `−Σ pᵢ log₂(pᵢ)` bits. Equally likely alternatives give `log₂(n)` bits. A time model such as `a + bH` needs calibration for the task and population.
@@ -1529,12 +1514,6 @@ These cues interact. A border can group items that are far apart, and a strongly
 For practice, sketch a casting HUD with status, range, bag capacity and Cast. First use spacing alone to group status and range. Add a shared region, then compare the two against a busy scene. Ask players what belongs together and what they would act on first. Include a version without color cues and check readability at the intended size.
 
 Regenerate the illustration with `node assets/ui_ux_study/research/perception-sheet.cjs`. It is a schematic study, not a measurement of perception or a substitute for testing.
-
-## 79. Study time-sensitive journey planning
-
-The [Transit Journey UX Case Study](Transit%20Journey%20UX%20Case%20Study.md) applies research, interaction design and accessibility to a fictional journey planner. Its [prototype](../../../assets/ui_ux_study/transit-study.html) distinguishes live estimates, scheduled times and unknown access. Try a disrupted transfer and a search with no feasible result.
-
-Ask a participant to choose a journey and explain the confidence in its arrival time. Observe whether they understand the access filter and recover from an empty result. The fixture is not a real travel planner, and its static accessibility listings cannot establish current lift availability.
 
 ## 80. Compare paired usability outcomes
 
@@ -1808,12 +1787,6 @@ Use the [record board usability study](Record%20Board%20Usability%20Study.md) fo
 
 Run `node --test assets/ui_ux_study/record-board-study.test.cjs` to check state transitions. Verify layout, focus and disclosure behavior in the target interface before adopting the design.
 
-## 114. Transfer design reasoning to a civic service
-
-The [civic service transfer exercise](Civic%20Service%20UX%20Transfer%20Exercise.md) asks you to design a missed-collection reporting flow with unreliable route data. Compare access, privacy, operational effort and uncertainty. Work through the paired study results and define what would change your decision.
-
-The open-reference diagnostic review scored 40/40 on the existing multiple-choice questions. The questions cover recognition across 20 domains and often have easy distractors. Use the transfer exercise and external feedback to assess reasoning in a less familiar setting.
-
 ## 115. Critique signifiers and mental models
 
 Don Norman’s [Signifiers, not affordances](https://jnd.org/signifiers-not-affordances/) discusses the cues people interpret, including incidental and social cues. An affordance concerns actions possible in the relationship between a person and an environment. A signifier gives perceptible information about what something means or how to act. A cue can suggest an action that the interface cannot perform.
@@ -1872,16 +1845,6 @@ Participatory design gives people affected by a design an opportunity to shape t
 Use the [market workshop practice](Participatory%20Design%20Workshop%20Practice.md) to facilitate a fictional session. Compare the needs behind a request for frequent confirmation and a request for fast repeat sales. Develop alternatives together, record disagreement and explain the final decision to participants.
 
 Evaluate the resulting design with people who did not create it. Workshop agreement can help select ideas for testing, while task observation helps reveal whether those ideas work in context. Review whose perspectives are missing and how that limits the decision.
-
-## 119. Design a data import workflow
-
-An import combines structured input, validation, review and a potentially consequential write. Make column mapping explicit and identify the source record in each error. Explain whether the operation adds, updates or skips existing records.
-
-Use the [data import study](../../../assets/ui_ux_study/import-study.html) and [case study](Data%20Import%20UX%20Case%20Study.md). Test duplicate codes, invalid quantities, reordered columns and a change between review and commit. Check how the user learns what happened and whether undo is still safe.
-
-Compare all-or-nothing and partial imports. A partial result needs a precise receipt and a safe retry path for remaining records. Test the operator’s ability to reconcile the result with the source spreadsheet.
-
-The study uses fictional data and an in-memory revision check. Real services need authorization, server-side validation and atomic writes. Test keyboard access and error recovery with representative operators before adopting the flow.
 
 ## 120. Project spatial labels into a view
 

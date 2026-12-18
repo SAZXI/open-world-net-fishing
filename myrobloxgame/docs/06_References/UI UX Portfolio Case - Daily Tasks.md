@@ -1,6 +1,7 @@
 # UI/UX Portfolio Case · Daily Tasks
 
-This case applies the [portfolio assessment](UI%20UX%20Portfolio%20Assessment.md) to the [Daily Tasks review](Daily%20Tasks%20UI%20Design%20Review.md) and [responsive prototype](../../../assets/ui_ux_study/task-panel.html). The prototype uses fictional rewards. No player study has been conducted.
+
+This case uses the [Daily Tasks review](Daily%20Tasks%20UI%20Design%20Review.md) and [responsive prototype](../../../assets/ui_ux_study/task-panel.html). The prototype uses fictional rewards. No player study has been conducted.
 
 ## Problem and evidence
 

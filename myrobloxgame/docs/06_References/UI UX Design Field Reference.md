@@ -32,4 +32,4 @@ A player wants to sell small fish while keeping a rare one. Show the selected fi
 
 ## Study further
 
-Use the [curriculum](UI%20UX%20Study%20Curriculum.md) for a sequence, the [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md) for concepts, and the [portfolio assessment](UI%20UX%20Portfolio%20Assessment.md) for evidence review. The [License HUD decision memo](License%20HUD%20Design%20Decision%20Memo.md) shows how to apply the questions to a concrete interface.
+Use the [curriculum](UI%20UX%20Study%20Curriculum.md) for a sequence and the [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md) for concepts. The [License HUD decision memo](License%20HUD%20Design%20Decision%20Memo.md) applies the questions to a game interface.

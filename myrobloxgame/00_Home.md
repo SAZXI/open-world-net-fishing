@@ -60,6 +60,8 @@ updated: 2026-12-17
 - [[Phase 2 Fresh-Profile 45-Minute Progression Report]] *(real-time 45-minute fresh-profile balance playthrough)*
 
 ### References (`06_References`)
+
+- [[Reference Index]] — Browse art, gameplay interfaces and design methods.
 - [[VFX Learning Reference]] *(VFX principles, Roblox tools, production workflows and practice lab)*
 - [[Design and Game Research Reference]] *(visual fundamentals, cast-net construction & Roblox low-poly guidance)*
 - [[Net Design Collection]] *(all 15 net silhouettes, palettes, fittings & Luau visual profiles)*

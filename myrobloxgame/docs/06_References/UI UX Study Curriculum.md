@@ -20,7 +20,6 @@ Explain the difference between a user goal, a business goal and a proposed inter
 
 Sections · 15, 16, 30, 34, 35, 37, 52, 58, 62, 63, 65, 81, 82, 84, 118
 
-Plan a neutral task, recruit relevant participants and distinguish observations from interpretations. Practice a heuristic review and cognitive walkthrough. Use the [transit case](Transit%20Journey%20UX%20Case%20Study.md) to compare their findings.
 
 **Evidence** · A study plan, coded observations or clearly labeled practice data, and a revision linked to a finding. State what remains untested.
 
@@ -66,21 +65,17 @@ Define success and its denominator before comparing designs. Practice missing ou
 
 ## 7. Service design, systems and delivery
 
-Sections · 9, 22, 23, 27, 32, 33, 56, 72, 89, 94, 96, 98
+Sections · 9, 22, 23, 27, 32, 33, 56, 89, 94, 96, 98
 
-Map the visible experience to supporting systems and teams. Specify reusable components, ownership and informed choices. Review the [appointment capstone](UI%20UX%20Capstone%20-%20Appointment%20Booking.md).
 
 **Evidence** · A service blueprint, component specification and handoff notes with acceptance criteria. Identify who owns failures and future changes.
 
 ## Capstone review
 
-Try the [museum exchange transfer assessment](UI%20UX%20Transfer%20Assessment%20-%20Museum%20Exchanges.md) before opening its worked response. It combines interaction, content, accessibility, service recovery and research interpretation.
 
-Choose a real task or a clearly labeled fictional case. Submit the artifacts from the modules together with a revision history. Use the [portfolio assessment](UI%20UX%20Portfolio%20Assessment.md) to review evidence by criterion. Seek feedback from relevant users and practitioners when feasible. Record remaining gaps and repeat the affected work.
 
 The [Daily Tasks portfolio case](UI%20UX%20Portfolio%20Case%20-%20Daily%20Tasks.md) demonstrates how to connect a Studio observation, a design decision, a prototype and a proposed evaluation.
 
-The [Data Import portfolio case](UI%20UX%20Portfolio%20Case%20-%20Data%20Import.md) offers a second review in a different domain. Challenge its evidence levels before reading the worked responses.
 
 For a practical self-review, run `node assets/ui_ux_study/research/practical-assessment.cjs`. Create each requested artifact before revealing the worked approach. Rate the evidence for each criterion, then ask a reviewer to inspect the actual work. The script saves no answers and does not certify proficiency.
 
@@ -98,4 +93,4 @@ For a continuous practice project, use the fish-market task throughout the seque
 6. Define independent success, mistaken sales and assistance before comparing the flows. Keep missing outcomes visible in the analysis.
 7. Write the component and service handoff. Record who validates a sale and who owns recovery when its outcome is unknown.
 
-Finish by revisiting the original assumption. Name one finding that would change the design, one tradeoff you accepted and one question that remains open. Use the portfolio rubric to distinguish a proposal from a tested decision.
+Finish by revisiting the original assumption. Name one finding that would change the design, one tradeoff you accepted and one question that remains open. Distinguish a proposal from a tested decision.
