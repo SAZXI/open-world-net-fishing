@@ -1,0 +1,13 @@
+{
+  "environment": "Roblox Studio desktop Play Solo, temporary TextLabels",
+  "textSize": 12,
+  "width": 261,
+  "original": "Sil 2k • Gol 6k • Pla 12k • Dia 20k • Mas 32k • Leg 52k • NM 80k",
+  "expanded": "Silver 2,000 RP • Gold 6,000 RP • Platinum 12,000 RP • Diamond 20,000 RP • Master 32,000 RP • Legend 52,000 RP • Netmaster 80,000 RP",
+  "samples": [
+    { "text": "original", "height": 38, "bounds": [260, 24], "fits": true },
+    { "text": "original", "height": 20, "bounds": [260, 12], "fits": false },
+    { "text": "expanded", "height": 38, "bounds": [236, 36], "fits": false },
+    { "text": "expanded", "height": 100, "bounds": [236, 48], "fits": true }
+  ]
+}

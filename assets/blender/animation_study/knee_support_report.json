@@ -1,0 +1,32 @@
+{
+  "reach": {
+    "keyed_endpoint_error": 4.1260514295520794e-07,
+    "max_length_error": 2.507394039619193e-07,
+    "subframe_endpoint_error": 0.0019219161084701552,
+    "keyed_limit_violation_degrees": 28.574113392430917,
+    "subframe_limit_violation_degrees": 28.574113392430917,
+    "keyed_min_flex_degrees": [
+      52.593686043148786,
+      9.999948482674146
+    ],
+    "keyed_max_flex_degrees": [
+      148.57411339243092,
+      141.89872362976732
+    ]
+  },
+  "limited": {
+    "keyed_endpoint_error": 2.982862360058307e-07,
+    "max_length_error": 1.9389888961107715e-07,
+    "subframe_endpoint_error": 0.0019219161084701552,
+    "keyed_limit_violation_degrees": 5.15173258541779e-05,
+    "subframe_limit_violation_degrees": 5.15173258541779e-05,
+    "keyed_min_flex_degrees": [
+      52.593686043148786,
+      9.999948482674146
+    ],
+    "keyed_max_flex_degrees": [
+      120.00001699968256,
+      120.00001699968256
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "samples": 1890,
+  "knee_flexion_degrees": [
+    5.8451206185788465,
+    79.91311265754447
+  ],
+  "samples_outside_by_more_than_0_001_deg": 0,
+  "max_limit_violation_degrees": 0,
+  "worst_violations": [],
+  "scope": "Quarter-frame samples adjacent to corrected keys. Continuous time is not proven."
+}

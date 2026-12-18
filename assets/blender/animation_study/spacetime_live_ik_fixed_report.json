@@ -1,0 +1,10 @@
+{
+  "case": "fixed",
+  "samples": 481,
+  "max_target_error": 3.3816404761639225e-07,
+  "min_endpoint_height": -2.384185791015625e-07,
+  "max_bone_length_error": 1.341104327590159e-07,
+  "max_knee_plane_error": 1.969814823509278e-17,
+  "min_knee_forward": 0.24735569953918457,
+  "max_contact_height_error": 1.7881393432617188e-07
+}

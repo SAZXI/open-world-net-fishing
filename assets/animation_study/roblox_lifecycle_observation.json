@@ -1,0 +1,156 @@
+{
+  "mode": "Studio Play Solo client",
+  "results": {
+    "seek": [
+      {
+        "kind": "afterSeekPaused",
+        "weight": 1,
+        "elapsed": 0.18263289999595145,
+        "angle": 60.00000166965211,
+        "position": 0.6000000238418579,
+        "playing": true
+      },
+      {
+        "kind": "Beat:late",
+        "weight": 1,
+        "elapsed": 0.3332905999996001,
+        "angle": 60.00000166965211,
+        "position": 0.7541665434837341,
+        "playing": true
+      },
+      {
+        "kind": "afterResume",
+        "weight": 1,
+        "elapsed": 0.4343942999985302,
+        "angle": 60.00000166965211,
+        "position": 0.8541664481163025,
+        "playing": true
+      },
+      {
+        "kind": "Stopped",
+        "weight": 1,
+        "elapsed": 0.4345554999963497,
+        "angle": 60.00000166965211,
+        "position": 0.8541664481163025,
+        "playing": false
+      },
+      {
+        "kind": "Ended",
+        "weight": 1,
+        "elapsed": 0.4515765999967698,
+        "angle": 60.00000166965211,
+        "position": 0.8541664481163025,
+        "playing": false
+      }
+    ],
+    "stop": [
+      {
+        "kind": "Beat:early",
+        "weight": 1,
+        "elapsed": 0.24008429999958025,
+        "angle": 60.00000166965211,
+        "position": 0.25416669249534607,
+        "playing": true
+      },
+      {
+        "kind": "beforeStop",
+        "weight": 1,
+        "elapsed": 0.37280330000066897,
+        "angle": 60.00000166965211,
+        "position": 0.3875001072883606,
+        "playing": true
+      },
+      {
+        "kind": "afterStop",
+        "weight": 1,
+        "elapsed": 0.3728244000012637,
+        "angle": 60.00000166965211,
+        "position": 0.3875001072883606,
+        "playing": false
+      },
+      {
+        "kind": "Stopped",
+        "weight": 1,
+        "elapsed": 0.37299609999899985,
+        "angle": 60.00000166965211,
+        "position": 0.3875001072883606,
+        "playing": false
+      },
+      {
+        "kind": "duringFade",
+        "weight": 0.5729164481163025,
+        "elapsed": 0.5403203000023495,
+        "angle": 34.47548228847691,
+        "position": 0.5583334565162659,
+        "playing": false
+      },
+      {
+        "kind": "Ended",
+        "weight": 0,
+        "elapsed": 0.7895948000004864,
+        "angle": 0,
+        "position": 0.7874999046325684,
+        "playing": false
+      },
+      {
+        "kind": "afterFade",
+        "weight": 0,
+        "elapsed": 0.940553499996895,
+        "angle": 0,
+        "position": 0.7874999046325684,
+        "playing": false
+      }
+    ],
+    "natural": [
+      {
+        "kind": "Beat:early",
+        "weight": 1,
+        "elapsed": 0.13296879999688827,
+        "angle": 60.00000166965211,
+        "position": 0.2666666805744171,
+        "playing": true
+      },
+      {
+        "kind": "Beat:late",
+        "weight": 1,
+        "elapsed": 0.3829279999990831,
+        "angle": 60.00000166965211,
+        "position": 0.7750002145767212,
+        "playing": true
+      },
+      {
+        "kind": "Stopped",
+        "weight": 1,
+        "elapsed": 0.49871539999730885,
+        "angle": 60.00000166965211,
+        "position": 1,
+        "playing": false
+      },
+      {
+        "kind": "duringNaturalFade",
+        "weight": 0.1111111268401146,
+        "elapsed": 0.7657218000022112,
+        "angle": 6.455561404887191,
+        "position": 1,
+        "playing": false
+      },
+      {
+        "kind": "Ended",
+        "weight": 0,
+        "elapsed": 0.815870200000063,
+        "angle": 0,
+        "position": 1,
+        "playing": false
+      },
+      {
+        "kind": "afterNaturalEnd",
+        "weight": 0,
+        "elapsed": 1.1660332000028575,
+        "angle": 0,
+        "position": 1,
+        "playing": false
+      }
+    ]
+  },
+  "limitations": "One local rig and one run. Event times include scheduler timing. No replication tested."
+}

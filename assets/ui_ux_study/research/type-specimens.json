@@ -1,0 +1,44 @@
+[
+  {
+    "family": "Segoe UI",
+    "size": 16,
+    "width": 160,
+    "naturalWidth": 219.08333333333334,
+    "wrappedHeight": 42.56
+  },
+  {
+    "family": "Segoe UI",
+    "size": 16,
+    "width": 260,
+    "naturalWidth": 219.08333333333334,
+    "wrappedHeight": 21.28
+  },
+  {
+    "family": "Arial",
+    "size": 16,
+    "width": 160,
+    "naturalWidth": 224.20000000000002,
+    "wrappedHeight": 36.800000000000004
+  },
+  {
+    "family": "Arial",
+    "size": 16,
+    "width": 260,
+    "naturalWidth": 224.20000000000002,
+    "wrappedHeight": 18.400000000000002
+  },
+  {
+    "family": "Georgia",
+    "size": 16,
+    "width": 160,
+    "naturalWidth": 217.39666666666668,
+    "wrappedHeight": 36.36
+  },
+  {
+    "family": "Georgia",
+    "size": 16,
+    "width": 260,
+    "naturalWidth": 217.39666666666668,
+    "wrappedHeight": 18.18
+  }
+]

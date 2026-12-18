@@ -1,0 +1,33 @@
+{
+  "fictional": true,
+  "cards": ["Invoices", "Payment methods", "Profile", "Notifications", "Team members", "Access roles"],
+  "sorts": [
+    {"participant":"S1","groups":[["Invoices","Payment methods"],["Profile","Notifications"],["Team members","Access roles"]]},
+    {"participant":"S2","groups":[["Invoices","Payment methods"],["Profile"],["Notifications","Team members","Access roles"]]},
+    {"participant":"S3","groups":[["Invoices","Payment methods"],["Profile","Notifications"],["Team members","Access roles"]]},
+    {"participant":"S4","groups":[["Invoices"],["Payment methods","Profile","Notifications"],["Team members","Access roles"]]}
+  ],
+  "trees": {
+    "A": {"Billing":["Invoices","Payment methods"],"Account":["Profile","Notifications"],"Team":["Team members","Access roles"]},
+    "B": {"Settings":["Profile","Notifications","Payment methods"],"Workspace":["Team members","Access roles","Invoices"]}
+  },
+  "tasks": {
+    "invoice": "Find past invoices.",
+    "roles": "Find where to change a team member's access."
+  },
+  "targets": {"invoice":"Invoices","roles":"Access roles"},
+  "attempts": [
+    {"participant":"A1","tree":"A","task":"invoice","first":"Billing","final":"Invoices"},
+    {"participant":"A2","tree":"A","task":"invoice","first":"Account","final":"Invoices"},
+    {"participant":"A3","tree":"A","task":"invoice","first":"Account","final":null},
+    {"participant":"A1","tree":"A","task":"roles","first":"Team","final":"Access roles"},
+    {"participant":"A2","tree":"A","task":"roles","first":"Team","final":"Access roles"},
+    {"participant":"A3","tree":"A","task":"roles","first":"Team","final":"Team members"},
+    {"participant":"B1","tree":"B","task":"invoice","first":"Workspace","final":"Invoices"},
+    {"participant":"B2","tree":"B","task":"invoice","first":"Settings","final":"Invoices"},
+    {"participant":"B3","tree":"B","task":"invoice","first":"Workspace","final":"Invoices"},
+    {"participant":"B1","tree":"B","task":"roles","first":"Workspace","final":"Access roles"},
+    {"participant":"B2","tree":"B","task":"roles","first":"Settings","final":null},
+    {"participant":"B3","tree":"B","task":"roles","first":"Workspace","final":"Team members"}
+  ]
+}

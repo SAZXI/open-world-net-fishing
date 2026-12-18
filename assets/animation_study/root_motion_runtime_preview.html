@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root motion and collision</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:950px;margin:auto;padding:22px}
+a{color:#81dfd2}canvas{width:100%;display:block;background:#192d3d;border-radius:8px}
+section{background:#203547;padding:14px;border-radius:8px;margin:12px 0}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label{display:grid;gap:4px;flex:1;min-width:110px}input{accent-color:#64d8c5}input[type=range]{width:100%}
+button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Root motion and collision</h1>
+<p>The recorded walk supplies a planar trajectory. The simulation applies each local root delta to a gameplay pose and clips movement against a wall.</p>
+<canvas id="view" width="900" height="330" aria-label="Top-down root motion paths"></canvas>
+<section><div class="row"><button id="play">Play</button>
+<label>Collision <input id="wall" type="checkbox" checked></label>
+<label>Wall distance <output id="distanceValue"></output><input id="distance" type="range" min=".5" max="3.5" step=".05" value="1.5"></label>
+<label>Update rate<select id="fps"><option>24</option><option>30</option><option selected>60</option><option>120</option><option>144</option></select></label>
+</div><label>Time <output id="timeValue"></output><input id="time" type="range" min="0" max="2.625" step=".001" value="0"></label></section>
+<p id="status"></p>
+<p>Teal shows the authored path. Amber shows the gameplay root. The circle represents the collision radius. Disable collision to compare the two paths.</p>
+<small>This example uses one infinite wall and a circular root. It does not solve foot contacts or general scene collisions. A blocked character may need a different animation or contact correction.</small>
+</main>
+<script src="walk_root_track.js"></script><script src="root_motion_runtime.js"></script><script>
+const R=RootMotionRuntime,track=R.prepare(WalkRootTrack),el=id=>document.getElementById(id),c=el('view').getContext('2d');
+let simulation,playing=false,start=0,base=0;
+el('time').max=track.duration;
+const screen=p=>[95-p.y*220,165+p.x*220];
+function line(points,color,width,dash=[]){
+ c.beginPath();points.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));
+ c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function rebuild(){
+ simulation=R.simulate(track,{fps:+el('fps').value,wall:el('wall').checked,wallY:-el('distance').value});
+ draw();
+}
+function draw(){
+ const t=+el('time').value,frames=simulation.frames;
+ const index=t>=track.duration?frames.length-1:Math.min(frames.length-1,Math.floor(t*(+el('fps').value)));
+ const f=frames[index],wall=+el('distance').value;
+ c.clearRect(0,0,900,330);
+ for(let x=100;x<900;x+=55)line([[x,0],[x,330]],'#263d4d',1);
+ if(el('wall').checked){const x=95+wall*220;line([[x,0],[x,330]],'#e17b7b',5);}
+ line(track.samples.map(screen),'#58d4b6',3,[7,5]);
+ line(frames.slice(0,index+1).map(v=>screen(v.pose)),'#f1b562',4);
+ const [x,y]=screen(f.pose);
+ c.beginPath();c.arc(x,y,.18*220,0,2*Math.PI);c.strokeStyle='#f1b562';c.lineWidth=3;c.stroke();
+ line([[x,y],[x+30*Math.cos(f.pose.yaw),y+30*Math.sin(f.pose.yaw)]],'#f1b562',4);
+ c.fillStyle='#e8f0f6';c.font='16px system-ui';c.fillText('Travel direction →',18,25);
+ el('timeValue').value=t.toFixed(3)+' s';el('distanceValue').value=wall.toFixed(2);
+ el('status').textContent='Sample '+index+' · '+(f.hit?'Wall contact':'Free step')+
+  ' · Root y '+f.pose.y.toFixed(3)+' · Full-clip clipped distance '+simulation.discarded.toFixed(3);
+}
+function stop(){playing=false;el('play').textContent='Play';}
+function tick(now){if(!playing)return;const t=Math.min(track.duration,base+(now-start)/1000);
+ el('time').value=t;draw();if(t>=track.duration){stop();return;}requestAnimationFrame(tick);}
+el('play').onclick=()=>{if(playing){stop();return;}if(+el('time').value>=track.duration)el('time').value=0;
+ base=+el('time').value;start=performance.now();playing=true;el('play').textContent='Pause';requestAnimationFrame(tick);};
+for(const id of ['wall','distance','fps'])el(id).oninput=()=>{stop();rebuild();};
+el('time').oninput=()=>{stop();draw();};rebuild();
+</script></html>

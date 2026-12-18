@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme change study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="theme-study.css">
+  <script defer src="color-model.js"></script>
+  <script defer src="theme-study.js"></script>
+</head>
+<body>
+  <main class="market theme-study">
+    <nav><a href="components.html">Component reference</a></nav>
+    <h1>Theme change study</h1>
+    <p>Compare how shared color roles affect controls and text.</p>
+    <fieldset>
+      <legend>Theme settings</legend>
+      <div class="theme-controls">
+        <label>Theme
+          <select id="theme-choice">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+        <label><input id="accent-change" type="checkbox"> Preview an accent change</label>
+      </div>
+    </fieldset>
+    <section class="theme-preview" aria-label="Component preview">
+      <h2>Component preview</h2>
+      <p>Read the <a href="components.html">component reference</a> for details.</p>
+      <div class="theme-actions">
+        <button id="preview-action" type="button">Primary action</button>
+        <button id="preview-secondary" type="button" class="secondary">Secondary action</button>
+        <button type="button" disabled>Unavailable</button>
+      </div>
+      <p id="preview-status" role="status"></p>
+    </section>
+    <section>
+      <h2>Color pair review</h2>
+      <p>These checks use the current opaque token colors. Inspect the rendered controls and their focus states as well.</p>
+      <table>
+        <thead><tr><th scope="col">Use</th><th scope="col">Ratio</th><th scope="col">Reference threshold</th></tr></thead>
+        <tbody id="pair-results"></tbody>
+      </table>
+      <p id="theme-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

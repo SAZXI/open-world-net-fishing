@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline editing study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="sync.css">
+  <script defer src="sync-model.js"></script>
+  <script defer src="sync-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Offline editing study</h1>
+    <p id="field-hint">Edit a fictional fishing note on two devices. Both fields are required and allow up to 160 characters. Save each draft before synchronizing.</p>
+    <div class="sync-devices">
+      <form id="local-form" aria-labelledby="local-heading" novalidate>
+        <h2 id="local-heading">This device</h2>
+        <div class="sync-field"><label for="local-title">Title</label><input id="local-title" name="title" required maxlength="160" aria-describedby="field-hint local-title-error"><p id="local-title-error" class="field-error"></p></div>
+        <div class="sync-field"><label for="local-notes">Notes</label><textarea id="local-notes" name="notes" required maxlength="160" aria-describedby="field-hint local-notes-error"></textarea><p id="local-notes-error" class="field-error"></p></div>
+        <button>Save local draft</button>
+      </form>
+      <form id="remote-form" aria-labelledby="remote-heading" novalidate>
+        <h2 id="remote-heading">Other device</h2>
+        <p id="version"></p>
+        <div class="sync-field"><label for="remote-title">Title</label><input id="remote-title" name="title" required maxlength="160" aria-describedby="field-hint remote-title-error"><p id="remote-title-error" class="field-error"></p></div>
+        <div class="sync-field"><label for="remote-notes">Notes</label><textarea id="remote-notes" name="notes" required maxlength="160" aria-describedby="field-hint remote-notes-error"></textarea><p id="remote-notes-error" class="field-error"></p></div>
+        <button>Save to server</button>
+      </form>
+    </div>
+    <button id="sync" type="button">Sync this device</button>
+    <p id="status" role="status"></p>
+    <form id="resolve-form" hidden>
+      <h2 id="resolve-title" tabindex="-1">Resolve differences</h2>
+      <div id="conflicts"></div>
+      <button>Apply choices</button>
+    </form>
+    <button id="reset" class="secondary" type="button">Reset study</button>
+  </main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interface motion study</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:720px;margin:24px auto;padding:0 16px}button,select{font:inherit;padding:9px 14px;border:1px solid #698592;border-radius:8px;background:#29404e;color:inherit}button:focus-visible,select:focus-visible{outline:3px solid #65d4b5;outline-offset:3px}label{display:inline-block;margin:8px}#stage{margin-top:24px;padding:20px;background:#22343f;border-radius:12px;min-height:250px}#panel{margin-top:16px;background:#34505e;padding:18px;border-radius:10px;transform-origin:top}#panel h2{margin-top:0}small{color:#b9d0dc}
+</style>
+<h1>Interface motion</h1>
+<p>Open and close the panel rapidly. Compare a restarted tween with a velocity-preserving spring.</p>
+<label>Motion <select id="mode"><option value="spring">Spring</option><option value="tween">Tween</option></select></label>
+<label>Motion preference <select id="pref"><option value="system">System</option><option value="reduce">Reduce</option><option value="full">Full</option></select></label>
+<div id="stage">
+  <button id="toggle" aria-expanded="false" aria-controls="panel">Open inventory</button>
+  <section id="panel" hidden inert aria-labelledby="title"><h2 id="title">Inventory</h2><p>Fishing net · 1</p><button id="close">Close inventory</button></section>
+</div>
+<p><small id="readout"></small></p>
+<script src="ui_motion.js"></script>
+<script>
+const el=id=>document.getElementById(id), now=()=>performance.now()/1000;
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced=()=>el('pref').value==='reduce'||(el('pref').value==='system'&&media.matches);
+const channel=new UIMotion.Channel({reduced:reduced()});
+let open=false, raf=0;
+function render(){
+  raf=0;
+  const s=channel.sample(now()), p=Math.max(0,Math.min(1,s.x));
+  el('panel').style.opacity=p;
+  el('panel').style.transform=`translateY(${(1-p)*24}px)`;
+  el('panel').hidden=!open&&s.done;
+  el('readout').textContent=`${channel.reduced?'Reduced motion':channel.mode} · progress ${s.x.toFixed(3)} · velocity ${s.v.toFixed(3)}`;
+  if(!s.done)raf=requestAnimationFrame(render);
+}
+function refresh(){if(raf)cancelAnimationFrame(raf);render()}
+function setOpen(value){
+  if(value===open)return;
+  open=value;
+  if(!open&&el('panel').contains(document.activeElement))el('toggle').focus();
+  el('toggle').setAttribute('aria-expanded',String(open));
+  el('toggle').textContent=open?'Close inventory':'Open inventory';
+  el('panel').inert=!open;
+  if(open)el('panel').hidden=false;
+  channel.retarget(open?1:0,now());refresh();
+}
+el('toggle').onclick=()=>setOpen(!open);el('close').onclick=()=>setOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open)setOpen(false)});
+el('mode').onchange=()=>{channel.setMode(el('mode').value,now());refresh()};
+function updatePreference(){channel.setReduced(reduced(),now());refresh()}
+el('pref').onchange=updatePreference;media.addEventListener('change',updatePreference);render();
+</script>
+</html>

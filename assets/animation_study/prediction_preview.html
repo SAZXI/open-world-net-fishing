@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation prediction and reconciliation</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:24px}
+a{color:#81dfd2}section{background:#1c3042;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+label{display:grid;gap:4px}input{accent-color:#65d8c5}input[type=range]{width:100%}button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.track{height:15px;background:#344b5d;border-radius:8px;overflow:hidden}.fill{height:100%;background:#65d8c5}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid #40576b}.rejected{color:#ffad86}.pending{color:#ffce78}.confirmed{color:#65d8c5}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Prediction and reconciliation</h1>
+<p>Scrub a delayed fishing cast. The client predicts visual cues immediately. The server decides which actions are valid.</p>
+<section class="row">
+<label>One-way delay (ticks)<input id="lag" type="range" min="0" max="12" value="4"><output id="lagValue"></output></label>
+<label><span>Reject first cast on server</span><input id="deny" type="checkbox" checked></label>
+<label><span>Cancel first cast before release</span><input id="cancel" type="checkbox"></label>
+</section>
+<section>
+<label>Wall tick <output id="tickValue"></output><input id="tick" type="range" min="1" max="68" value="10"></label>
+<div class="row"><button id="back">Previous tick</button><button id="forward">Next tick</button><button id="play">Play</button></div>
+</section>
+<section><h2>Client prediction</h2><p id="client"></p><div class="track"><div class="fill" id="clientBar"></div></div>
+<h2>Server authority</h2><p id="server"></p><div class="track"><div class="fill" id="serverBar"></div></div></section>
+<section><h2>Visual cue ledger</h2><p>Pending cues may be corrected. Confirmed cues can trigger a deduplicated sound. Rejected cues represent predicted visuals that need correction.</p>
+<table><thead><tr><th>Cue</th><th>Action tick</th><th>Status</th></tr></thead><tbody id="ledger"></tbody></table>
+<p id="audio"></p></section>
+<small>This fixed-tick model uses constant symmetric latency and complete snapshots. Real transports can lose, reorder or duplicate packets.</small>
+</main>
+<script src="cast_prediction.js"></script>
+<script>
+const P=CastPrediction,el=id=>document.getElementById(id);
+let run,timer=null;
+function rebuild(){
+ const lag=+el('lag').value;
+ run=P.simulate(P.scenario(el('cancel').checked),lag,el('deny').checked);
+ el('tick').max=run.frames.length;el('lagValue').textContent=lag;
+ draw();
+}
+function draw(){
+ const tick=Math.min(+el('tick').value,run.frames.length),f=run.frames[tick-1];
+ el('tickValue').textContent=tick;
+ for(const name of ['client','server']){
+   const s=f[name],phase=P.phase(s),age=s.action?s.tick-s.action.start:0;
+   el(name).textContent='Tick '+s.tick+' · '+phase+(s.action?' · cast '+s.action.seq:'');
+   el(name+'Bar').style.width=(s.action?Math.min(100,(age+1)/P.END*100):0)+'%';
+ }
+ el('ledger').replaceChildren();
+ for(const cue of f.cues){
+   const row=document.createElement('tr');row.className=cue.status;
+   for(const value of [cue.id,cue.tick,cue.status]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
+   el('ledger').append(row);
+ }
+ el('audio').textContent='Confirmed cue IDs available for one-time sound: '+f.cues.filter(c=>c.status==='confirmed').length;
+}
+function stop(){if(timer!==null)clearInterval(timer);timer=null;el('play').textContent='Play';}
+for(const id of ['lag','deny','cancel'])el(id).oninput=rebuild;
+el('tick').oninput=draw;
+el('back').onclick=()=>{stop();el('tick').value=+el('tick').value-1;draw();};
+el('forward').onclick=()=>{stop();el('tick').value=+el('tick').value+1;draw();};
+el('play').onclick=()=>{
+ if(timer!==null){stop();return;}
+ if(+el('tick').value>=run.frames.length)el('tick').value=1;
+ el('play').textContent='Pause';
+ timer=setInterval(()=>{if(+el('tick').value>=run.frames.length){stop();return;}el('tick').value=+el('tick').value+1;draw();},140);
+};
+rebuild();
+</script>
+</html>

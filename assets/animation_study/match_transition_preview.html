@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Motion match transition and contact</title>
+<style>
+body{background:#17212b;color:#e9f1f5;font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px}
+fieldset{display:flex;flex-wrap:wrap;gap:16px;border:1px solid #536576;border-radius:8px}
+label{display:grid;gap:5px}input{accent-color:#69d8c0}button{padding:8px 18px}
+canvas{width:100%;background:#202e3a;border-radius:8px;margin-top:12px}pre{white-space:pre-wrap;color:#a5e9d9}
+</style>
+<h1>Transitioning a planted foot</h1>
+<p>Compare a hard cut, an inertial correction and a contact-aware correction during a walk-to-run change. The teal marker follows the support anchor.</p>
+<fieldset>
+<label>Time <output id="tv"></output><input id="time" type="range" min="0" max="1" step=".001" value=".15"></label>
+<label>Decay rate <input id="rate" type="range" min="3" max="20" step=".5" value="10"></label>
+<label>Moving support <input id="moving" type="checkbox"></label>
+</fieldset>
+<p><button id="play">Play</button> <button id="reset">Reset</button></p>
+<canvas id="view" width="960" height="410"></canvas>
+<pre id="status"></pre>
+<script src="motion_matching.js"></script>
+<script src="inertial_transition.js"></script>
+<script src="blend_contact.js"></script>
+<script src="match_transition.js"></script>
+<script>
+const M=MatchTransition,el=id=>document.getElementById(id),ctx=el('view').getContext('2d');
+let playing=false,last=0;
+function line(points,color,width=3){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+}
+function dot(p,color,r=5){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);ctx.fill();}
+function label(s,x,y){ctx.fillStyle='#e9f1f5';ctx.font='15px system-ui';ctx.fillText(s,x,y);}
+function draw(){
+  const t=+el('time').value,opts={rate:+el('rate').value,moving:el('moving').checked};
+  el('tv').value=t.toFixed(3)+' s';ctx.clearRect(0,0,960,410);
+  const reports=[];
+  ['hard','inertial','contact'].forEach((mode,i)=>{
+    const s=M.sample(t,mode,opts),x0=i*320;
+    const map=p=>[x0+105+(p[0]-s.root.p[0])*175,325-p[1]*260];
+    if(i)line([[x0,10],[x0,395]],'#536576',1);
+    label(['Hard cut','Inertial only','Contact and pelvis'][i],x0+12,25);
+    line([[x0+6,325],[x0+314,325]],'#8296a6',2);
+    const colors=['#f3bd58','#94a8bd'];
+    s.feet.forEach((f,j)=>{
+      const l=f.leg;
+      line([map(l.hip),map(l.knee),map(l.foot)],colors[j],5);
+      [l.hip,l.knee,l.foot].forEach(p=>dot(map(p),colors[j]));
+    });
+    dot(map(s.feet[0].anchor),'#69d8c0',8);
+    const slip=Math.hypot(...s.feet[0].leg.foot.map((x,k)=>x-s.feet[0].anchor[k]));
+    const shift=Math.hypot(...s.pelvisCorrection);
+    label('Anchor distance '+slip.toFixed(3),x0+12,355);
+    label('Pelvis shift '+shift.toFixed(3),x0+12,380);
+    reports.push(mode+' '+slip.toFixed(3));
+  });
+  el('status').textContent=t<.28?'Planted interval. Anchor distances: '+reports.join(' · '):
+    t<.42?'Contact releases over 0.14 s.':'Release complete. The anchor remains visible for reference.';
+}
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play';last=0;};
+el('reset').onclick=()=>{el('time').value=0;draw();};
+document.querySelectorAll('input').forEach(e=>e.oninput=draw);
+function tick(now){
+  if(playing){if(last)el('time').value=(+el('time').value+Math.min(.05,(now-last)/1000))%1;draw();last=now;}
+  requestAnimationFrame(tick);
+}
+draw();requestAnimationFrame(tick);
+</script>

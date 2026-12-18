@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing HUD visual study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="hud-study.css">
+  <script defer src="hud-study.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Fishing HUD visual study</h1>
+    <p>Compare three HUD arrangements. Layout C adds optional range details. The casting action is a preview.</p>
+    <label for="phase">Fishing state</label>
+    <select id="phase">
+      <option value="ready">Ready to cast</option>
+      <option value="casting">Cast in progress</option>
+      <option value="caught">Catch received</option>
+    </select>
+    <div class="comparison">
+      <section>
+        <h2>Layout A</h2>
+        <div class="scene">
+          <svg class="water" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#60b6c3" d="M0 0H400V250H0Z"/>
+            <path fill="#4495ad" d="M0 70L110 48 210 77 315 43 400 67V250H0Z"/>
+            <path fill="#347d9a" d="M0 124L82 85 168 132 250 91 342 120 400 93V250H0Z"/>
+            <path fill="#286783" d="M0 181L95 134 173 185 265 133 353 166 400 142V250H0Z"/>
+            <path fill="#205771" d="M0 224L86 193 190 219 290 178 400 215V250H0Z"/>
+          </svg>
+          <div class="hud loose" aria-label="Layout A preview">
+            <span class="tile state">Ready to cast</span>
+            <span class="tile range">Range 18 m</span>
+            <span class="tile capacity">Bag 4/20</span>
+            <span class="tile action">Cast net</span>
+          </div>
+        </div>
+        <p>Equal emphasis and uneven spacing make the action compete with background information.</p>
+      </section>
+      <section>
+        <h2>Layout B</h2>
+        <div class="scene">
+          <svg class="water" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#60b6c3" d="M0 0H400V250H0Z"/>
+            <path fill="#4495ad" d="M0 70L110 48 210 77 315 43 400 67V250H0Z"/>
+            <path fill="#347d9a" d="M0 124L82 85 168 132 250 91 342 120 400 93V250H0Z"/>
+            <path fill="#286783" d="M0 181L95 134 173 185 265 133 353 166 400 142V250H0Z"/>
+            <path fill="#205771" d="M0 224L86 193 190 219 290 178 400 215V250H0Z"/>
+          </svg>
+          <div class="hud grouped" aria-label="Layout B preview">
+            <div class="metrics"><span class="tile range">Range 18 m</span><span class="tile capacity">Bag 4/20</span></div>
+            <div class="primary"><span class="tile state">Ready to cast</span><span class="tile action">Cast net</span></div>
+          </div>
+        </div>
+        <p>Related metrics share a group. The action and its state sit together near the bottom edge.</p>
+      </section>
+      <section>
+        <h2>Layout C</h2>
+        <div class="scene">
+          <svg class="water" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
+            <path fill="#60b6c3" d="M0 0H400V250H0Z"/>
+            <path fill="#4495ad" d="M0 70L110 48 210 77 315 43 400 67V250H0Z"/>
+            <path fill="#347d9a" d="M0 124L82 85 168 132 250 91 342 120 400 93V250H0Z"/>
+            <path fill="#286783" d="M0 181L95 134 173 185 265 133 353 166 400 142V250H0Z"/>
+            <path fill="#205771" d="M0 224L86 193 190 219 290 178 400 215V250H0Z"/>
+          </svg>
+          <div class="hud disclosure" aria-label="Layout C preview">
+            <div class="metrics"><span class="tile range">Range 18 m</span><span class="tile capacity">Bag 4/20</span></div>
+            <details class="range-details">
+              <summary>Range details</summary>
+              <p>Base 12 m + net bonus 6 m</p>
+            </details>
+            <div class="primary"><span class="tile state">Ready to cast</span><span class="tile action">Cast net</span></div>
+          </div>
+        </div>
+        <p>The range stays visible. Open its breakdown when needed and check for overlap.</p>
+      </section>
+    </div>
+    <p id="announcement" role="status" class="sr-only"></p>
+    <section>
+      <h2>Critique the layouts</h2>
+      <ol>
+        <li>Find the casting action in each preview. Describe what first attracts your attention.</li>
+        <li>Switch states. Check whether the action and status still make sense together.</li>
+        <li>Cover the colors or view in grayscale. Check whether labels and grouping carry the meaning.</li>
+        <li>Sketch a landscape and a narrow-screen version. Test both against a busy game scene.</li>
+      </ol>
+      <p>These layouts are hypotheses. A player study can establish whether the proposed hierarchy helps.</p>
+    </section>
+  </main>
+</body>
+</html>

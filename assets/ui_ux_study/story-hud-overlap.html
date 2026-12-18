@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story and fishing HUD overlap</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="story-hud-overlap.js"></script>
+  <script defer src="story-hud-overlap-ui.js"></script>
+  <style>
+    .compare { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:1rem }
+    .compare svg { width:100%; height:auto; border:1px solid #70869a }
+    .settings { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0 }
+    .settings label { display:grid; gap:4px }
+    .settings select { min-height:44px; padding:6px; font:inherit; color:inherit; background:var(--background) }
+  </style>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Story and fishing HUD</h1>
+    <p>Compare bottom-anchored story panels with a proposed placement above the fishing controls.</p>
+    <div class="settings">
+      <label>Viewport <select id="device"><option value="desktop">Desktop</option><option value="compact">Compact phone</option><option value="small">Small viewport</option></select></label>
+      <label>Story <select id="story"><option value="dialogue">Dialogue</option><option value="banner">Unlock banner</option></select></label>
+      <label>Fishing <select id="phase"><option value="idle">Idle</option><option value="soaking">Soaking</option><option value="challenge">Challenge</option></select></label>
+      <label>Context <select id="context"><option value="play">Play</option><option value="market">Market Sell</option><option value="marketGear">Market gear</option><option value="dock">Boat dock</option></select></label>
+    </div>
+    <div class="compare">
+      <section><h2>Source estimate</h2><svg id="current" role="img" aria-label="Source overlap diagram"></svg><p id="current-info"></p></section>
+      <section><h2>Proposed placement</h2><svg id="proposed" role="img" aria-label="Proposed overlap diagram"></svg><p id="proposed-info"></p></section>
+    </div>
+    <p>Blue marks the story panel, gold marks fishing controls, red marks overlapping bounds, purple marks an open menu and gray marks the assumed top inset. The proposal defers story while a menu is open or space is insufficient.</p>
+    <p id="status" role="status"></p>
+    <p id="coverage"></p>
+    <section>
+      <h2>Practice input ownership</h2>
+      <p>Unlock, Watch, open the dock, then try Next. The source model assumes the Next handler receives the input. The proposal preserves the line until the menu closes.</p>
+      <div class="settings" id="actions">
+        <button type="button" data-action="unlock">Unlock</button>
+        <button type="button" data-action="watch">Watch</button>
+        <button type="button" data-action="dock">Open dock</button>
+        <button type="button" data-action="market">Open market</button>
+        <button type="button" data-action="next">Next</button>
+        <button type="button" data-action="close">Close menu</button>
+        <button type="button" data-action="reset">Reset</button>
+      </div>
+      <p id="source-state"></p>
+      <p id="exclusive-state"></p>
+      <p id="trace" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

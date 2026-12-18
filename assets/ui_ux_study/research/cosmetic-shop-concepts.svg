@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" role="img" aria-labelledby="title description">
+  <title id="title">Cosmetic shop affordability concepts</title>
+  <desc id="description">Two proposed shop layouts show Coral Weave Net costing 12,500 coins with a fictional balance of 9,000. Both explain the 3,500 coin shortfall.</desc>
+  <rect width="960" height="460" rx="16" fill="#e9eff4"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172d3c">
+    <text x="24" y="36" font-size="23" font-weight="700">Cosmetic shop · affordability concepts</text>
+    <text x="24" y="62" font-size="15" fill="#40566a">Fictional balance · 9,000 coins</text>
+    <g transform="translate(24 85)">
+      <text y="18" font-size="18" font-weight="700">A · Inline explanation</text>
+      <rect y="32" width="444" height="280" rx="12" fill="#182b3c"/>
+      <text x="16" y="62" font-size="20" font-weight="700" fill="#f1f5f9">Net skins</text>
+      <text x="426" y="62" text-anchor="end" font-size="14" fill="#b9d2de">9,000 coins</text>
+      <rect x="16" y="80" width="412" height="132" rx="8" fill="#294556"/>
+      <rect x="28" y="94" width="40" height="40" rx="8" fill="#f68676"/>
+      <text x="80" y="108" font-size="16" font-weight="700" fill="#f1f5f9">Coral Weave Net</text>
+      <text x="80" y="130" font-size="14" fill="#b9d2de">12,500 coins</text>
+      <text x="28" y="160" font-size="14" fill="#ffe1a4">Need 3,500 more coins</text>
+      <rect x="28" y="173" width="144" height="28" rx="5" fill="#40596a"/>
+      <text x="100" y="192" text-anchor="middle" font-size="13" fill="#e0edf1">Purchase unavailable</text>
+      <text x="16" y="246" font-size="14" fill="#e0edf1">The shortfall stays beside the price.</text>
+      <text x="16" y="270" font-size="14" fill="#b9d2de">No purchase request is needed here.</text>
+      <text y="341" font-size="14" fill="#40566a">Fast comparison · more space per card</text>
+    </g>
+    <g transform="translate(492 85)">
+      <text y="18" font-size="18" font-weight="700">B · Item details</text>
+      <rect y="32" width="444" height="280" rx="12" fill="#182b3c"/>
+      <text x="16" y="62" font-size="20" font-weight="700" fill="#f1f5f9">Coral Weave Net</text>
+      <rect x="16" y="80" width="112" height="112" rx="8" fill="#294556"/>
+      <circle cx="72" cy="136" r="36" fill="none" stroke="#f68676" stroke-width="9"/>
+      <circle cx="72" cy="136" r="25" fill="none" stroke="#ffcec2" stroke-width="2"/>
+      <text x="144" y="101" font-size="14" fill="#b9d2de">Cosmetic net appearance</text>
+      <text x="144" y="129" font-size="16" font-weight="700" fill="#f1f5f9">Price · 12,500 coins</text>
+      <text x="144" y="151" font-size="14" fill="#e0edf1">Balance · 9,000 coins</text>
+      <text x="144" y="177" font-size="14" fill="#ffe1a4">Need 3,500 more coins</text>
+      <path d="M16 211 H428" stroke="#496779"/>
+      <text x="16" y="242" font-size="14" fill="#e0edf1">Return to list</text>
+      <text x="16" y="266" font-size="13" fill="#b9d2de">Preview is schematic.</text>
+      <text y="341" font-size="14" fill="#40566a">More room for detail · extra navigation</text>
+    </g>
+    <text x="24" y="451" font-size="13" fill="#40566a">Proposed layouts · prices require server verification at purchase time</text>
+  </g>
+</svg>

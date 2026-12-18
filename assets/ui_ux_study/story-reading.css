@@ -1,0 +1,59 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #f3f5ef;
+  background: #10232e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(12px, 4vw, 40px); }
+main { max-width: 900px; margin: auto; }
+h1, h2, h3, p { margin: 0 0 .75em; }
+.eyebrow { color: #a8d4d5; font-size: .85rem; font-weight: 700; letter-spacing: .06em; }
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  border: 1px solid #54717b;
+  border-radius: 12px;
+  margin: 20px 0;
+  padding: 12px;
+}
+.settings label { display: grid; gap: 5px; min-width: 0; }
+button, select {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #78939b;
+  border-radius: 8px;
+  background: #203b48;
+  color: inherit;
+}
+button { cursor: pointer; }
+button:disabled { opacity: .65; cursor: default; }
+:focus-visible { outline: 3px solid #f4c86b; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.scene {
+  padding: clamp(12px, 4vw, 32px);
+  border-radius: 16px;
+  background: linear-gradient(#10232e55, #10232e88), url("boat-scene.svg") center / cover;
+}
+.panel {
+  max-width: 480px;
+  margin: auto;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #54717b;
+  border-radius: 16px;
+  background: #142936;
+}
+.scene[data-layout="reading"] .panel { max-width: 720px; }
+#progress, #role, .note { color: #c7d9db; }
+#reading { border-top: 1px solid #45616c; padding-top: 16px; }
+#speaker { color: #f4c86b; margin-bottom: 2px; }
+.dialogue { line-height: 1.55; overflow-wrap: anywhere; }
+.scene[data-size="large"] .dialogue { font-size: 1.35rem; }
+.scene[data-size="larger"] .dialogue { font-size: 1.75rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.primary { background: #f4c86b; color: #142936; font-weight: 700; flex: 1 1 100px; }
+.note { margin-top: 16px; font-size: .875rem; }
+@media (max-width: 420px) {
+  .actions button { flex: 1 1 100%; }
+}

@@ -1,0 +1,287 @@
+[
+  {
+    "id": "Twine",
+    "style": "Cork",
+    "colors": [
+      "B98543",
+      "C99A56",
+      "D8B575",
+      "E1C38A",
+      "68492C"
+    ],
+    "lines": 4,
+    "angle": 45,
+    "depth": 0.12,
+    "thread": 0.018,
+    "spokes": 4,
+    "floats": 4,
+    "material": "Wood",
+    "braid": true
+  },
+  {
+    "id": "Rope",
+    "style": "Spool",
+    "colors": [
+      "28688A",
+      "C99A56",
+      "77AEB7",
+      "E1C38A",
+      "263F50"
+    ],
+    "lines": 5,
+    "angle": 45,
+    "depth": 0.15,
+    "thread": 0.017,
+    "spokes": 4,
+    "floats": 6,
+    "material": "Fabric",
+    "braid": true
+  },
+  {
+    "id": "Reed",
+    "style": "Reed",
+    "colors": [
+      "5D9C59",
+      "C99A56",
+      "9CC783",
+      "E1C38A",
+      "345D41"
+    ],
+    "lines": 5,
+    "angle": 38,
+    "depth": 0.16,
+    "thread": 0.017,
+    "spokes": 6,
+    "floats": 6,
+    "material": "Wood",
+    "braid": true
+  },
+  {
+    "id": "Bamboo",
+    "style": "Bamboo",
+    "colors": [
+      "8AAE4B",
+      "C99A56",
+      "B8D48B",
+      "E1C38A",
+      "456338"
+    ],
+    "lines": 6,
+    "angle": 45,
+    "depth": 0.17,
+    "thread": 0.016,
+    "spokes": 6,
+    "floats": 6,
+    "material": "Wood",
+    "braid": true
+  },
+  {
+    "id": "Iron",
+    "style": "Iron",
+    "colors": [
+      "505E69",
+      "C99A56",
+      "8B9CA1",
+      "E1C38A",
+      "303942"
+    ],
+    "lines": 5,
+    "angle": 45,
+    "depth": 0.19,
+    "thread": 0.019,
+    "spokes": 4,
+    "floats": 6,
+    "material": "Metal",
+    "braid": false
+  },
+  {
+    "id": "Steel",
+    "style": "Steel",
+    "colors": [
+      "507DA2",
+      "C99A56",
+      "91B5CA",
+      "E1C38A",
+      "304C68"
+    ],
+    "lines": 6,
+    "angle": 45,
+    "depth": 0.18,
+    "thread": 0.016,
+    "spokes": 6,
+    "floats": 8,
+    "material": "Metal",
+    "braid": false
+  },
+  {
+    "id": "Silver",
+    "style": "Pearl",
+    "colors": [
+      "AABCCD",
+      "C99A56",
+      "C0DCE9",
+      "E1C38A",
+      "53677B"
+    ],
+    "lines": 7,
+    "angle": 45,
+    "depth": 0.16,
+    "thread": 0.014,
+    "spokes": 6,
+    "floats": 8,
+    "material": "Metal",
+    "braid": true
+  },
+  {
+    "id": "LanternNet",
+    "style": "Lantern",
+    "colors": [
+      "A76C37",
+      "C99A56",
+      "DBA568",
+      "E1C38A",
+      "593D2B"
+    ],
+    "lines": 5,
+    "angle": 40,
+    "depth": 0.18,
+    "thread": 0.017,
+    "spokes": 4,
+    "floats": 4,
+    "material": "Metal",
+    "braid": true
+  },
+  {
+    "id": "NightNet",
+    "style": "Moon",
+    "colors": [
+      "4B508C",
+      "C99A56",
+      "828AC8",
+      "E1C38A",
+      "282B56"
+    ],
+    "lines": 6,
+    "angle": 50,
+    "depth": 0.2,
+    "thread": 0.016,
+    "spokes": 6,
+    "floats": 6,
+    "material": "SmoothPlastic",
+    "braid": true
+  },
+  {
+    "id": "TideNet",
+    "style": "Wave",
+    "colors": [
+      "278F9C",
+      "C99A56",
+      "62BFC6",
+      "E1C38A",
+      "195665"
+    ],
+    "lines": 6,
+    "angle": 35,
+    "depth": 0.2,
+    "thread": 0.016,
+    "spokes": 6,
+    "floats": 6,
+    "material": "SmoothPlastic",
+    "braid": true
+  },
+  {
+    "id": "BubbleNet",
+    "style": "Bubble",
+    "colors": [
+      "4ABBC8",
+      "C99A56",
+      "83CFD9",
+      "E1C38A",
+      "337784"
+    ],
+    "lines": 6,
+    "angle": 45,
+    "depth": 0.18,
+    "thread": 0.015,
+    "spokes": 4,
+    "floats": 6,
+    "material": "SmoothPlastic",
+    "braid": true
+  },
+  {
+    "id": "MagnetNet",
+    "style": "Magnet",
+    "colors": [
+      "A84353",
+      "C99A56",
+      "C5797B",
+      "E1C38A",
+      "5C3040"
+    ],
+    "lines": 5,
+    "angle": 40,
+    "depth": 0.2,
+    "thread": 0.018,
+    "spokes": 4,
+    "floats": 4,
+    "material": "Metal",
+    "braid": false
+  },
+  {
+    "id": "StormNet",
+    "style": "Bolt",
+    "colors": [
+      "355B9B",
+      "C99A56",
+      "6B91D0",
+      "E1C38A",
+      "263B65"
+    ],
+    "lines": 6,
+    "angle": 45,
+    "depth": 0.22,
+    "thread": 0.016,
+    "spokes": 6,
+    "floats": 6,
+    "material": "Metal",
+    "braid": false
+  },
+  {
+    "id": "ChainNet",
+    "style": "Chain",
+    "colors": [
+      "746855",
+      "C99A56",
+      "A89C83",
+      "E1C38A",
+      "403E40"
+    ],
+    "lines": 5,
+    "angle": 45,
+    "depth": 0.21,
+    "thread": 0.019,
+    "spokes": 4,
+    "floats": 6,
+    "material": "Metal",
+    "braid": false
+  },
+  {
+    "id": "GoldenNet",
+    "style": "Crown",
+    "colors": [
+      "C18A2D",
+      "C99A56",
+      "E5BD63",
+      "E1C38A",
+      "78521E"
+    ],
+    "lines": 7,
+    "angle": 45,
+    "depth": 0.16,
+    "thread": 0.014,
+    "spokes": 8,
+    "floats": 8,
+    "material": "Metal",
+    "braid": true
+  }
+]

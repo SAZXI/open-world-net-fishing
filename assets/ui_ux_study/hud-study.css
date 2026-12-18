@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+:root { font-family: system-ui, sans-serif; color: var(--text); background: var(--background); }
+body { margin: 0; padding: clamp(12px, 4vw, 40px); }
+main { max-width: 1100px; margin: auto; }
+a { color: var(--accent); }
+h1, h2, p { margin: 0 0 12px; }
+nav { margin-bottom: 20px; }
+select { display: block; min-height: 44px; margin: 8px 0 20px; padding: 8px; font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 20px; }
+.scene { position: relative; aspect-ratio: 8 / 5; overflow: hidden; border: 1px solid #7392a3; border-radius: 12px; margin-bottom: 12px; }
+.water { position: absolute; width: 100%; height: 100%; }
+.hud { position: absolute; inset: 0; font-size: clamp(10px, 1.6vw, 16px); }
+.tile { display: inline-block; padding: .45em .65em; border-radius: .4em; background: var(--surface); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+.loose .tile { position: absolute; font-weight: 650; }
+.loose .state { top: 8%; left: 7%; }
+.loose .range { top: 24%; right: 5%; }
+.loose .capacity { bottom: 8%; left: 7%; }
+.loose .action { bottom: 14%; right: 7%; }
+.metrics, .primary { position: absolute; display: flex; gap: .4em; align-items: center; }
+.metrics { top: 6%; left: 5%; }
+.primary { bottom: 7%; right: 5%; flex-direction: column; align-items: flex-end; }
+.grouped .state, .disclosure .state { border-color: transparent; }
+.grouped .action, .disclosure .action { background: var(--accent); color: var(--background); border-color: var(--accent); font-weight: 750; padding: .65em 1.1em; }
+.range-details { position: absolute; top: 27%; left: 5%; max-width: 45%; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: .4em; padding: .35em; }
+.range-details summary { cursor: pointer; }
+.range-details p { margin: .35em 0 0; overflow-wrap: anywhere; }
+main > section { margin-top: 24px; }
+li { margin-bottom: 8px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

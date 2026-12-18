@@ -28,7 +28,6 @@ type ListenerFn = (WorldEnvironmentConfig.WorldStatePayload) -> ()
 type EventListenerFn = (WorldEventConfig.WorldEventStatePayload) -> ()
 
 export type OceanEnvironmentSnapshot = {
-	timePhase: WorldEnvironmentConfig.TimePhaseId,
 	weather: WorldEnvironmentConfig.WeatherId,
 	tide: WorldEnvironmentConfig.TideId,
 	tideWaterTint: Color3,
@@ -672,7 +671,6 @@ function WorldEnvironmentController.GetOceanSnapshot(): OceanEnvironmentSnapshot
 		then WorldEventConfig.GetSpec(currentEventState.eventId)
 		else nil
 	return {
-		timePhase = currentState.timePhase,
 		weather = currentState.weather,
 		tide = currentState.tide,
 		tideWaterTint = tideSpec.WaterTint,
@@ -681,16 +679,6 @@ function WorldEnvironmentController.GetOceanSnapshot(): OceanEnvironmentSnapshot
 		surgeBlend = surgeBlend,
 		activeEventSpec = eventSpec,
 	}
-end
-
-function WorldEnvironmentController.SetCameraUnderwaterState(
-	underwater: boolean,
-	depthBelowSurface: number,
-	zoneDepth: ZoneMapConfig.ZoneDepthProfile?
-)
-	cameraUnderwater = underwater
-	cameraUnderwaterDepth = if underwater and isFinite(depthBelowSurface) then math.max(0, depthBelowSurface) else 0
-	cameraUnderwaterZoneDepth = if underwater then zoneDepth else nil
 end
 
 function WorldEnvironmentController.SetOuterWaterVisualsSuppressed(suppressed: boolean)
@@ -707,6 +695,16 @@ function WorldEnvironmentController.SetOuterWaterVisualsSuppressed(suppressed: b
 			end
 		end
 	end
+end
+
+function WorldEnvironmentController.SetCameraUnderwaterState(
+	isUnderwater: boolean,
+	depthBelow: number,
+	zoneDepth: ZoneMapConfig.ZoneDepthProfile?
+)
+	cameraUnderwater = isUnderwater == true
+	cameraUnderwaterDepth = if isFinite(depthBelow) then math.max(0, depthBelow) else 0
+	cameraUnderwaterZoneDepth = zoneDepth
 end
 
 function WorldEnvironmentController.SubscribeEvent(fn: EventListenerFn): () -> ()
@@ -903,40 +901,42 @@ local function onRenderStepped(dt: number)
 	local targetAtmoDecay = baseAtmoDecay
 	local targetAtmoOffset = baseAtmoOffset
 
-	-- Composable volumetric underwater Atmosphere & Lighting blend (zero conflict with Day/Night/Weather)
+	-- Composable depth-aware underwater Atmosphere & Lighting blend (with Dusk/Night readability floor)
 	local uwTarget = if cameraUnderwater then 1.0 else 0.0
-	local uwStepAlpha = math.clamp(1 - math.exp(-dt * 8.0), 0, 1)
-	underwaterBlend = underwaterBlend + (uwTarget - underwaterBlend) * uwStepAlpha
+	local uwStepAlpha = math.clamp(1 - math.exp(-dt * 8.5), 0, 1)
+	underwaterBlend += (uwTarget - underwaterBlend) * uwStepAlpha
 
 	if underwaterBlend > 0.001 then
 		local zDepth = cameraUnderwaterZoneDepth or ZoneMapConfig.ZONES.SunnyIsland.Depth
 		local depthAlpha = math.clamp(cameraUnderwaterDepth / 75, 0, 1)
-		local uwColor = zDepth.UnderwaterAtmoColor:Lerp(Color3.fromRGB(6, 22, 56), depthAlpha * 0.55)
-		local uwDecay = zDepth.UnderwaterAtmoDecay:Lerp(Color3.fromRGB(2, 8, 24), depthAlpha * 0.60)
-		if livePhase == "Night" then
-			uwColor = uwColor:Lerp(Color3.fromRGB(8, 24, 52), 0.35)
+		local uwColor = zDepth.UnderwaterAtmoColor:Lerp(Color3.fromRGB(14, 42, 86), depthAlpha * 0.45)
+		local uwDecay = zDepth.UnderwaterAtmoDecay:Lerp(Color3.fromRGB(6, 20, 48), depthAlpha * 0.50)
+		local uwDensity = math.clamp(zDepth.UnderwaterAtmoDensity + depthAlpha * 0.06, 0, 0.80)
+		local uwHaze = math.clamp(zDepth.UnderwaterAtmoHaze + depthAlpha * 1.5, 0, 10)
+		-- Balanced water-column scatter fill so both Day and Dusk/Night keep terrain facets & fish legible
+		local isLowSun = (livePhase == "Dusk" or livePhase == "Night")
+		local minUwBrightness = (if isLowSun then 1.15 else 1.0) - depthAlpha * 0.28
+		local uwBrightness = math.max(minUwBrightness, targetBrightness * (0.96 - depthAlpha * 0.30))
+		local ambientFill = Color3.fromRGB(78, 142, 172):Lerp(Color3.fromRGB(48, 94, 132), depthAlpha)
+		local outdoorFill = Color3.fromRGB(104, 172, 200):Lerp(Color3.fromRGB(66, 118, 158), depthAlpha)
+		if isLowSun then
+			ambientFill = ambientFill:Lerp(Color3.fromRGB(92, 154, 186), 0.28 * (1 - depthAlpha * 0.5))
+			outdoorFill = outdoorFill:Lerp(Color3.fromRGB(116, 182, 212), 0.28 * (1 - depthAlpha * 0.5))
 		end
-		if surgeBlend > 0.001 then
-			uwColor = uwColor:Lerp(activeEventSpec.AtmosphereTint, 0.22 * surgeBlend)
-		end
+		local uwAmbient = uwColor:Lerp(ambientFill, 0.72)
+		local uwOutdoorAmbient = uwColor:Lerp(outdoorFill, 0.74)
 
-		local uwDensity = math.clamp(zDepth.UnderwaterAtmoDensity + depthAlpha * 0.08, 0, 0.92)
-		local uwHaze = math.clamp(zDepth.UnderwaterAtmoHaze + depthAlpha * 2.2, 0, 10)
-		local uwBrightness = targetBrightness * (0.96 - depthAlpha * 0.44)
-		local uwAmbient = uwColor:Lerp(Color3.fromRGB(16, 48, 72), 0.62)
-		local uwOutdoorAmbient = uwColor:Lerp(Color3.fromRGB(28, 76, 104), 0.55)
-
-		targetDensity = targetDensity + (uwDensity - targetDensity) * underwaterBlend
-		targetHaze = targetHaze + (uwHaze - targetHaze) * underwaterBlend
+		targetBrightness += (uwBrightness - targetBrightness) * underwaterBlend
+		targetAmbient = targetAmbient:Lerp(uwAmbient, underwaterBlend)
+		targetOutdoorAmbient = targetOutdoorAmbient:Lerp(uwOutdoorAmbient, underwaterBlend)
 		targetAtmoColor = targetAtmoColor:Lerp(uwColor, underwaterBlend)
 		targetAtmoDecay = targetAtmoDecay:Lerp(uwDecay, underwaterBlend)
-		targetAtmoOffset = targetAtmoOffset + (0.08 - targetAtmoOffset) * underwaterBlend
-		targetBrightness = targetBrightness + (uwBrightness - targetBrightness) * underwaterBlend
-		targetAmbient = targetAmbient:Lerp(uwAmbient, underwaterBlend * 0.78)
-		targetOutdoorAmbient = targetOutdoorAmbient:Lerp(uwOutdoorAmbient, underwaterBlend * 0.72)
+		targetDensity += (uwDensity - targetDensity) * underwaterBlend
+		targetHaze += (uwHaze - targetHaze) * underwaterBlend
+		targetAtmoOffset += (0 - targetAtmoOffset) * underwaterBlend
 	end
 
-	local envAlpha = if underwaterBlend > 0.001 or cameraUnderwater
+	local envAlpha = if cameraUnderwater or underwaterBlend > 0.001
 		then math.max(alpha, uwStepAlpha)
 		else alpha
 
@@ -946,9 +946,9 @@ local function onRenderStepped(dt: number)
 
 	atmo.Color = atmo.Color:Lerp(targetAtmoColor, envAlpha)
 	atmo.Decay = atmo.Decay:Lerp(targetAtmoDecay, envAlpha)
-	atmo.Offset = atmo.Offset + (targetAtmoOffset - atmo.Offset) * envAlpha
 	atmo.Density = atmo.Density + (targetDensity - atmo.Density) * envAlpha
 	atmo.Haze = atmo.Haze + (targetHaze - atmo.Haze) * envAlpha
+	atmo.Offset = atmo.Offset + (targetAtmoOffset - atmo.Offset) * envAlpha
 
 	local harborStormWarmth = if isSquall then (1 + 0.25 * (1 - outerStorm)) else 1.0
 
@@ -1122,19 +1122,19 @@ local function onRenderStepped(dt: number)
 		end
 	end
 	if rainEmitter then
-		rainEmitter.Enabled = (not cameraUnderwater) and ((currentState.weather == "LightRain") or (isSquall and outerStorm < 0.35))
+		rainEmitter.Enabled = (currentState.weather == "LightRain") or (isSquall and outerStorm < 0.35)
 		if rainEmitter.Enabled then
 			rainEmitter.Rate = if isSquall then 110 else 95
 		end
 	end
 	if stormRainEmitter then
-		stormRainEmitter.Enabled = (not cameraUnderwater) and (isSquall and outerStorm >= 0.35)
+		stormRainEmitter.Enabled = isSquall and outerStorm >= 0.35
 		if stormRainEmitter.Enabled then
 			stormRainEmitter.Rate = math.floor(140 + 140 * outerStorm)
 		end
 	end
 	if breezeEmitter then
-		breezeEmitter.Enabled = (not cameraUnderwater) and (currentState.weather == "Breezy")
+		breezeEmitter.Enabled = (currentState.weather == "Breezy")
 	end
 end
 

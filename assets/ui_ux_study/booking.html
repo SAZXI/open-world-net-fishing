@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appointment booking practice</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="booking.css">
+  <script defer src="booking-model.js"></script>
+  <script defer src="booking-ui.js"></script>
+</head>
+<body>
+  <main class="market booking">
+    <nav><a href="index.html">Study home</a></nav>
+    <h1>Book a consultation</h1>
+    <p>Practice service · All times are Manila time (UTC+8).</p>
+    <p id="booking-status" role="status" aria-atomic="true"></p>
+    <section data-screen="choose">
+      <h2 tabindex="-1">Choose a time</h2>
+      <label for="day-filter">Show dates</label>
+      <select id="day-filter">
+        <option value="all">All dates</option>
+        <option value="2027-01-12">12 January 2027</option>
+        <option value="2027-01-13">13 January 2027</option>
+      </select>
+      <fieldset>
+        <legend>Available times</legend>
+        <div id="slot-list"></div>
+        <p id="no-slots" hidden>No times are available for this date. Choose another date.</p>
+      </fieldset>
+      <button id="review" type="button" disabled>Review appointment</button>
+    </section>
+    <section data-screen="review" hidden>
+      <h2 tabindex="-1">Review appointment</h2>
+      <p id="review-details"></p>
+      <p>Confirming reserves this time in the practice service.</p>
+      <div class="booking-actions">
+        <button id="change" type="button" class="secondary">Change time</button>
+        <button id="confirm" type="button">Confirm appointment</button>
+      </div>
+    </section>
+    <section data-screen="pending" hidden><h2 tabindex="-1">Confirming appointment</h2><p>Please wait for the result.</p></section>
+    <section data-screen="unknown" hidden>
+      <h2 tabindex="-1">Result not yet verified</h2>
+      <p>Check the booking status before making another reservation.</p>
+      <button id="check" type="button">Check booking status</button>
+    </section>
+    <section data-screen="confirmed" hidden>
+      <h2 tabindex="-1">Appointment confirmed</h2>
+      <p id="confirmed-details"></p>
+      <button id="manage" type="button" class="secondary">Cancel appointment</button>
+    </section>
+    <section data-screen="cancelReview" hidden>
+      <h2 tabindex="-1">Cancel this appointment?</h2>
+      <p id="cancel-details"></p>
+      <p>This releases the reserved time.</p>
+      <div class="booking-actions">
+        <button id="keep" type="button" class="secondary">Keep appointment</button>
+        <button id="cancel" type="button">Confirm cancellation</button>
+      </div>
+    </section>
+    <section data-screen="canceled" hidden>
+      <h2 tabindex="-1">Appointment canceled</h2>
+      <button id="restart" type="button">Choose another time</button>
+    </section>
+    <aside class="practice-controls">
+      <label for="simulation">Practice response</label>
+      <select id="simulation">
+        <option value="ok">Confirmed</option>
+        <option value="unavailable">Slot taken before confirmation</option>
+        <option value="unknown">Confirmation response lost</option>
+      </select>
+      <button id="reset" type="button" class="secondary">Reset practice</button>
+    </aside>
+  </main>
+</body>
+</html>

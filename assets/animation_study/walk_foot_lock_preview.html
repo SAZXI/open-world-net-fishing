@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foot locking after root collision</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:950px;margin:auto;padding:22px}
+a{color:#81dfd2}canvas{width:100%;display:block;background:#192d3d;border-radius:8px}
+section{background:#203547;padding:14px;border-radius:8px;margin:12px 0}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label{display:grid;gap:4px;flex:1;min-width:110px}input{accent-color:#64d8c5}input[type=range]{width:100%}
+button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Foot locking after root collision</h1>
+<p>Inspect the recorded walk from above. Candidate toe contacts are anchored horizontally, then a two-link leg solver tries to reach each anchor.</p>
+<canvas id="view" width="900" height="340" aria-label="Top-down foot contact comparison"></canvas>
+<section><div class="row">
+<button id="play">Play</button>
+<label>Wall <input id="wall" type="checkbox" checked></label>
+<label>Foot lock <input id="lock" type="checkbox" checked></label>
+<label>12-frame release <input id="release" type="checkbox"></label>
+<label>Knee limits <input id="limits" type="checkbox"></label>
+<label>Wall distance <output id="distanceValue"></output><input id="distance" type="range" min=".5" max="2.5" step=".05" value=".5"></label>
+<label>Playback speed<select id="speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Normal</option></select></label>
+</div><label>Frame <output id="frameValue"></output><input id="frame" type="range" min="0" max="315" step="1" value="45"></label></section>
+<p id="status"></p>
+<p>Teal and amber mark the left and right legs. White marks a contact anchor. A red line shows the requested horizontal correction. The view omits height.</p>
+<small>Contacts are candidates based on toe height below 0.025 units for at least five samples. Optional release fades the ankle correction over 12 frames. Optional knee limits range from 5° to 150° of flexion.</small>
+</main>
+<script src="walk_root_track.js"></script><script src="walk_feet_samples.js"></script>
+<script src="root_motion_runtime.js"></script><script src="walk_foot_contacts.js"></script><script>
+const R=RootMotionRuntime,F=WalkFootContacts,track=R.prepare(WalkRootTrack),feet=WalkFeetSamples;
+const el=id=>document.getElementById(id),c=el('view').getContext('2d');
+let study,playing=false,start=0,base=0;
+const screen=p=>[145-p[1]*190,170+p[0]*190];
+function line(points,color,width,dash=[]){
+ c.beginPath();points.map(screen).forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));
+ c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+}
+function dot(p,color,r=6){const [x,y]=screen(p);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
+function rebuild(){
+ study=F.analyze(track,feet,{wall:el('wall').checked,wallY:-el('distance').value,
+  releaseFrames:el('release').checked?12:0,kneeLimits:el('limits').checked?[5,150]:null});draw();
+}
+function draw(){
+ const i=+el('frame').value,f=study.frames[i],root=study.simulation.frames[i].pose;
+ c.clearRect(0,0,900,340);
+ if(el('wall').checked)line([[-.8,-el('distance').value],[.8,-el('distance').value]],'#e17b7b',4);
+ line(study.simulation.frames.map(s=>[s.pose.x,s.pose.y]),'#657e8e',2,[5,5]);
+ for(const side of ['l','r']){
+  const p=f[side],color=side==='l'?'#58d4b6':'#f1b562',locked=el('lock').checked&&(p.contact||p.recovering);
+  const knee=locked?p.lockedKnee:p.knee,ankle=locked?p.lockedAnkle:p.ankle,toe=locked?p.lockedToe:p.toe;
+  line([p.hip,knee,ankle,toe],color,7);dot(knee,color,5);dot(toe,color);
+  if(p.contact){line([p.toe,p.anchor],'#f77d80',2,[4,3]);dot(p.anchor,'#ffffff',4);}
+ }
+ dot([root.x,root.y],'#8ebeff',7);
+ const contacts=['l','r'].filter(s=>f[s].contact);
+ const corrected=['l','r'].filter(s=>f[s].contact||f[s].recovering);
+ const error=corrected.length?Math.max(...corrected.map(s=>f[s].reachError)):0;
+ const raw=Math.max(...study.windows.map(w=>w.rawDrift)),locked=Math.max(...study.windows.map(w=>w.lockedDrift));
+ el('frameValue').value=(i+1)+' / '+study.frames.length;
+ el('distanceValue').value=(+el('distance').value).toFixed(2);
+ el('status').textContent='Candidate contact '+(contacts.join(', ')||'none')+
+  ' · Current reach error '+error.toFixed(3)+' · Max raw drift '+raw.toFixed(3)+' · Max locked drift '+locked.toFixed(3)+
+  ' · Max release jump '+F.releaseJump(study).toFixed(3);
+}
+function stop(){playing=false;el('play').textContent='Play';}
+function tick(now){
+ if(!playing)return;const frame=Math.min(study.frames.length-1,base+Math.floor((now-start)/1000*feet.fps*(+el('speed').value)));
+ el('frame').value=frame;draw();if(frame===study.frames.length-1){stop();return;}requestAnimationFrame(tick);
+}
+el('play').onclick=()=>{if(playing){stop();return;}if(+el('frame').value===study.frames.length-1)el('frame').value=0;
+ base=+el('frame').value;start=performance.now();playing=true;el('play').textContent='Pause';requestAnimationFrame(tick);};
+for(const id of ['wall','distance','release','limits'])el(id).oninput=()=>{stop();rebuild();};
+for(const id of ['frame','lock','speed'])el(id).oninput=()=>{stop();draw();};
+rebuild();
+</script></html>

@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),F=require('./frame_rates');
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,`${a} != ${b}`);
+assert.deepEqual(Array.from({length:10},(_,i)=>F.sourceFrame(i,24,30).index),[0,0,1,2,3,4,4,5,6,7]);
+assert.deepEqual(Array.from({length:10},(_,i)=>F.sourceFrame(i,24,60).index),[0,0,0,1,1,2,2,2,3,3]);
+for(let i=0;i<1000;i++)assert.deepEqual(F.sourceFrame(i,[24000,1001],[30000,1001]),F.sourceFrame(i,24,30));
+near(F.alias(2,12,24).apparentRps,0);near(F.alias(2,12,30).apparentRps,-.5);
+near(F.interpolate(0,1.5*Math.PI,.5,true),-Math.PI/4);
+near(F.interpolate(0,1.5*Math.PI,.5,false),.75*Math.PI);
+assert.throws(()=>F.sourceFrame(-1,24,30));assert.throws(()=>F.sourceFrame(1,0,30));
+console.log('Frame-rate conversion tests passed.');

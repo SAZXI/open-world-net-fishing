@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interaction Patterns UX Practice</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="pattern-model.js"></script>
+  <script defer src="pattern-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav aria-label="Practice pages"><a href="index.html">Market practice</a> · <a href="collection.html">Collection practice</a></nav>
+    <h1>Interaction patterns</h1>
+    <p>Explore the tabs with arrow keys. Open the review dialog and try Escape.</p>
+    <div class="pattern-tabs" role="tablist" aria-label="Fish options" aria-orientation="horizontal">
+      <button type="button" id="tab-sell" role="tab" aria-selected="true" aria-controls="panel-sell" tabindex="0">Sell</button>
+      <button type="button" id="tab-keep" role="tab" aria-selected="false" aria-controls="panel-keep" tabindex="-1">Keep</button>
+      <button type="button" id="tab-showcase" role="tab" aria-selected="false" aria-controls="panel-showcase" tabindex="-1">Showcase</button>
+    </div>
+    <section id="panel-sell" role="tabpanel" aria-labelledby="tab-sell" tabindex="0">
+      <p>Sell the selected fish for 120 coins.</p>
+      <button id="review" type="button">Review sale</button>
+      <button id="review-details" type="button">Review sale details</button>
+    </section>
+    <section id="panel-keep" role="tabpanel" aria-labelledby="tab-keep" tabindex="0" hidden>
+      <p>Keep the fish in your bag for later.</p>
+    </section>
+    <section id="panel-showcase" role="tabpanel" aria-labelledby="tab-showcase" tabindex="0" hidden>
+      <p>Place a fish in a showcase to display it.</p>
+    </section>
+    <p id="pattern-status" role="status" aria-live="polite"></p>
+    <dialog id="sale-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <h2 id="dialog-title">Review sale</h2>
+      <p id="dialog-description">Sell one Silver Minnow for 120 coins?</p>
+      <form method="dialog" class="dialog-actions">
+        <button class="secondary" value="cancel" autofocus>Cancel</button>
+        <button value="confirm">Confirm sale</button>
+      </form>
+    </dialog>
+    <dialog id="details-dialog" aria-labelledby="details-title">
+      <h2 id="details-title" tabindex="-1" autofocus>Sale details</h2>
+      <p>Review the fish and payment before continuing.</p>
+      <dl><dt>Fish</dt><dd>Silver Minnow, 0.4 kg</dd><dt>Payment</dt><dd>120 coins</dd></dl>
+      <form method="dialog" class="dialog-actions">
+        <button class="secondary" value="cancel">Keep fish</button>
+        <button value="confirm">Confirm sale</button>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

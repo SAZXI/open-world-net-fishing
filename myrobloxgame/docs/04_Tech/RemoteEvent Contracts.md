@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: active
 area: tech
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
 # RemoteEvent Contracts
@@ -20,7 +20,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
   - `ReplicatedStorage/Remotes/Boats/` — Boat purchasing, equipping, and spawn/despawn
   - `ReplicatedStorage/Remotes/World/` — Day/Night clock, Tide, and Weather state sync
   - `ReplicatedStorage/Remotes/Story/` — Season 1 story episode sync, completion, and Journal replay
-  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WeeklyTasksConfig`, `WorldEnvironmentConfig`, `WorldEventConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `EnchantsConfig`, `BaitConfig`, `StoryEpisodesConfig`)
+  - `ReplicatedStorage/Shared/` — Shared read-only config tables (`NetConfig`, `CastingConstants`, `FishConfig`, `EconomyConstants`, `BoatConfig`, `DailyTasksConfig`, `WeeklyTasksConfig`, `WorldEnvironmentConfig`, `WorldEventConfig`, `NpcQuestsConfig`, `CosmeticsConfig`, `UpgradesConfig`, `EnchantsConfig`, `BaitConfig`, `StoryEpisodesConfig`, `SeasonRankConfig`, `SeasonThemesConfig`)
 
 ---
 
@@ -29,12 +29,12 @@ Architecture and client/server networking contracts for the codebase. Per projec
 | RemoteEvent | Direction | Purpose | Key Payload Fields |
 |---|---|---|---|
 | `RequestCast` | `Client → Server` | Request a new net cast from dock or boat. | `mode: "Easy" \| "Challenge"`, `targetPos: Vector3?`, `suggestedShadowId: string?`, `aimDirection: Vector3?` |
-| `RequestCancelCast` | `Client → Server` | Cancel an active `Casting` or `Soaking` session. | `reason: "PlayerCancel" \| "Unequip"?` |
+| `RequestCancelCast` | `Client → Server` | Cancel an active `Casting` or `Soaking` session. | `reason: "PlayerCancel" \| "Unequip" \| "PhotoMode"?` |
 | `SetAutoCast` | `Client → Server` | Toggle the AFK auto-recast loop on or off. | `enabled: boolean` |
 | `SubmitChallengeTiming` | `Client → Server` | Submit timing-bar release during a `Challenge` cast. | `cycleId: number` |
 | `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
 | `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
-| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?`, `previewCatches?` |
+| `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?`, `previewCatches?`, `castMode?` |
 
 ### Payload Schemas
 
@@ -48,7 +48,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `cycleId`: Finite integer matching the player's active `Challenge` cast cycle. Evaluated server-side against `workspace:GetServerTimeNow()` to grade `"Perfect" | "Good" | "Miss"` once per cast.
 
 #### `RequestCancelCast` (`Client → Server`)
-- `reason` *(optional)*: `"PlayerCancel"` or `"Unequip"`. Valid only during `Casting` or `Soaking`.
+- `reason` *(optional)*: `"PlayerCancel"`, `"Unequip"`, or `"PhotoMode"`. Valid only during `Casting` or `Soaking` (`"PhotoMode"` cancels cleanly with zero Seasonal Ranked RP penalty).
 
 #### `SetAutoCast` (`Client → Server`)
 - `enabled`: `boolean`. Server updates player session flag and emits `CastStateChanged` with the current state and updated `autoCastEnabled`.
@@ -79,12 +79,13 @@ Architecture and client/server networking contracts for the codebase. Per projec
 
 #### `NetVisualSync` (`Server → AllClients`)
 - `playerId`: `number` (`Player.UserId`)
-- `action`: `"Cast" | "Splash" | "Haul" | "Cancel"`
+- `action`: `"Cast" | "Splash" | "Bite" | "Haul" | "Cancel"`. `Bite` carries `targetPos` and triggers a brief surface pulse for nearby clients when the server records a catch.
 - `netId`: `string` (`"Twine" | "Rope" | "Reed"`, extensible to all 7 launch nets in [[Concept_Summary]])
 - `originPos` *(optional)*: `Vector3`
 - `targetPos` *(optional)*: `Vector3`
 - `duration` *(optional)*: `number`
-- `previewCatches` *(optional, included on `action == "Haul"`)*: array of up to `3` `{ fishId: string, sizeTier?: string, mutations?: string[] }` entries used by `NetVisualController` to render 3D caught fish crossfading `Swim_Loop → Flop_Loop` as the net rises above `Y = 0`.
+- `castMode` *(optional, on Cast)*: `"Easy" | "Challenge"`. Selects the character's visual anticipation. Gameplay timing remains server owned.
+- `previewCatches` *(optional, included on `action == "Haul"`)*: array of up to `3` `{ fishId: string, sizeTier?: string, mutations?: string[] }` entries. The server selects the highest rarity from the full haul first, breaking ties by mutation count and then catch order. `NetVisualController` renders the previews as the net rises. Selection does not change awarded catches.
 
 ---
 
@@ -208,6 +209,11 @@ sequenceDiagram
 | `RebirthResult` | `Server → Client` *(owner)* | Confirm Rebirth completion or validation error. | `ok`, `rebirths?`, `highestLicenseLevel?`, `rebirthLuckBonus?`, `extraUpgradeLevels?`, `bagCapacity?`, `requiredLicenseLevel?`, `requiredTotalCatches?`, `errorCode?` |
 | `RequestRecordBoardSync` | `Client → Server` | Request latest live server Career Record Board snapshot (`2.0s` debounce). | *(empty / optional `{}`)* |
 | `RecordBoardUpdated` | `Server → Client` *(owner / all)* | Push cached 4 Server Crowns + Top-5 standings snapshot (throttled `>= 2.0s` on updates). | `totalSpecies`, `updatedAt`, `crowns: { heaviest?, bestValue?, perfectChallenges?, fishBook? }`, `standings: ServerStandingEntry[]` |
+| `RequestSeasonRankSync` | `Client → Server` | Request current personal Seasonal Rank state + cached Global Top 100 snapshot (`2.0s` debounce). | *(empty / optional `{}`)* |
+| `AcknowledgeSeasonRecap` | `Client → Server` | Dismiss and clear persisted `pendingResetRecap` after viewing the New Season Recap modal (`0.5s` debounce). | *(empty / optional `{}`)* |
+| `SeasonRankStateChanged` | `Server → Client` *(owner)* | Push authoritative monthly rank, theme, `rpScale`, scaled thresholds, shield charges, Auto-freeze/Gold-cap flags, `netmasterSeasons`, and optional `pendingResetRecap`. | `seasonKey`, `seasonName`, `rpScale`, `rp`, `divisionId`, `tierId`, `division?`, `displayName`, `colorRGB`, `minRankRp`, `nextRankRp?`, `goldCapRp`, `platinumFloorRp`, `netmasterMinRp`, `tierThresholds`, `peakDivisionId`, `peakDivisionName`, `careerBestDivisionId`, `careerBestDivisionName`, `netmasterSeasons`, `missStreak`, `shieldCharges`, `maxShieldCharges`, `isAutoFrozen`, `isGoldClamped`, `globalRank?`, `top100CutoffRp`, `claimedDivisions`, `pendingResetRecap?` |
+| `SeasonRankLeaderboardUpdated` | `Server → Client` *(owner / all)* | Broadcast cached Global Top 100 leaderboard + live `#100 Cutoff` refreshed every `105s`. | `seasonKey`, `updatedAt`, `cutoffRp`, `entries: SeasonRankLeaderboardEntry[]` |
+| `SeasonRankFeedback` | `Server → Client` *(owner)* | Deliver compact RP gain/loss, shield absorb, promotion, demotion, Gold-cap, Auto-freeze, and soft-reset toast notifications. | `kind`, `deltaRp`, `newRp`, `rankName`, `message`, `reason?` |
 
 ### Payload Schemas
 
@@ -288,6 +294,16 @@ sequenceDiagram
 - `ServerCrownEntry`: `{ userId: number, displayName: string, valueText: string, numericValue: number }`
 - `ServerStandingEntry`: `{ userId: number, displayName: string, rankTitle: string, licenseLevel: number, rebirths: number, discoveredCount: number, totalCatches: number, heaviestWeightKg: number, bestValueCoins: number, perfectChallenges: number }`
 - `RecordBoardUpdated`: `{ totalSpecies: number, updatedAt: number, crowns: { heaviest: ServerCrownEntry?, bestValue: ServerCrownEntry?, perfectChallenges: ServerCrownEntry?, fishBook: ServerCrownEntry? }, standings: ServerStandingEntry[] }` *(aggregated purely in memory from active players, throttled `>= 2.0s` on broadcasts, `2.0s` per-player debounce on `RequestRecordBoardSync`)*.
+
+#### `RequestSeasonRankSync`, `AcknowledgeSeasonRecap` (`Client → Server`), & `SeasonRankStateChanged`, `SeasonRankLeaderboardUpdated`, `SeasonRankFeedback` (`Server → Client`)
+- `RequestSeasonRankSync`: Debounced `2.0s` per player; server responds with `SeasonRankStateChanged` and the cached `SeasonRankLeaderboardUpdated` snapshot (see [[Seasonal Ranked Fishing]]).
+- `AcknowledgeSeasonRecap`: Debounced `0.5s` per player; clears `seasonRank.pendingResetRecap` on the server once dismissed and emits updated `SeasonRankStateChanged`.
+- `SeasonRankStateChanged` *(owner only; also mirrors `SeasonRankId` and `SeasonRankRp` attributes on `Player`)*:
+  - `seasonKey`: `string` (`YYYY-MM` UTC), `seasonName`: `string`, `rpScale`: `number` (`1.00` baseline, locked per month), `rp`: `number`, `divisionId`: `string` (`"Bronze1"`..`"Legend4"` or `"Netmaster"`), `tierId`: `string`, `division`: `number?` (`1..4` or `nil` for Netmaster), `displayName`: `string`, `colorRGB`: `{ number, number, number }`, `minRankRp`: `number`, `nextRankRp`: `number?`, `goldCapRp`: `number`, `platinumFloorRp`: `number`, `netmasterMinRp`: `number`, `tierThresholds`: `{ { tierId: string, minRp: number } }`, `peakDivisionId`: `string`, `peakDivisionName`: `string`, `careerBestDivisionId`: `string`, `careerBestDivisionName`: `string`, `netmasterSeasons`: `number`, `missStreak`: `number`, `shieldCharges`: `number`, `maxShieldCharges`: `number` (`3` on Platinum 1 / Diamond 1 / Master 1, `0` elsewhere), `isAutoFrozen`: `boolean`, `isGoldClamped`: `boolean`, `globalRank`: `number?` (`1..100` when in Top 100 at `>= netmasterMinRp`), `top100CutoffRp`: `number`, `claimedDivisions`: `{ [divisionId: string]: boolean }`, `pendingResetRecap`: `{ prevSeasonKey, prevSeasonName, prevPeakDivisionId, prevPeakDivisionName, prevFinalRp, prevGlobalRank?, newSeasonKey, newSeasonName, newStartDivisionId, newStartDivisionName, newStartRp, newRpScale, awardedNetmasterCrown, crownCoinsAwarded }?`.
+- `SeasonRankLeaderboardUpdated` *(owner / all, refreshed every `105s` from `SeasonRank_<YYYY-MM>` `OrderedDataStore`)*:
+  - `seasonKey`: `string`, `updatedAt`: `number`, `cutoffRp`: `number`, `entries`: array of `{ rank: number, userId: number, displayName: string, rp: number }`.
+- `SeasonRankFeedback` *(owner only)*:
+  - `kind`: `"Gain" | "Loss" | "Promote" | "Demote" | "Shield" | "GoldCap" | "AutoFrozen" | "SoftReset" | "Milestone" | "Top100Reward"`, `deltaRp`: `number`, `newRp`: `number`, `rankName`: `string`, `message`: `string`, `reason`: `string?`.
 
 #### `LicenseLevelUp` (`Server → Client`, owner only)
 - `oldLevel`: `number`

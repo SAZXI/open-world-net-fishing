@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFX family studies</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #10212c; color: #e4f2f5; font: 16px/1.5 system-ui, sans-serif }
+main { max-width: 980px; margin: auto; padding: 24px }
+canvas { width: 100%; display: block; border-radius: 12px }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; margin: 18px 0 }
+label { display: block; padding: 12px; background: #1b3443; border: 1px solid #335466; border-radius: 8px }
+input[type=range], select { width: 100%; accent-color: #66d6d2 }
+button, select { padding: 8px; background: #23495a; border: 1px solid #527585; border-radius: 6px; color: inherit; font: inherit }
+button { cursor: pointer }
+output, a { color: #8ee7dc }
+</style>
+<main>
+<h1>VFX family studies</h1>
+<p>Compare simplified sprite motion, color and blending. <a href="index.html">Water impact lab</a></p>
+<canvas id="scene" width="900" height="430" aria-label="Animated effect study"></canvas>
+<p id="stats"></p>
+<button id="play">Pause</button> <button id="reset">Reset settings</button>
+<div class="controls">
+<label>Effect<select id="family"><option value="smoke">Smoke</option><option value="fire">Fire</option><option value="rain">Rain</option><option value="magic">Magic</option></select></label>
+<label>Emission rate <output id="rateOut"></output><input id="rate" type="range" min="5" max="180" value="60"></label>
+<label>Lifetime <output id="lifeOut"></output><input id="life" type="range" min=".4" max="3" step=".1" value="1.6"></label>
+<label>Sprite size <output id="sizeOut"></output><input id="size" type="range" min=".4" max="2" step=".1" value="1"></label>
+<label>Wind <output id="windOut"></output><input id="wind" type="range" min="-1" max="1" step=".1" value=".2"></label>
+<label>Blend<select id="blend"><option value="normal">Normal alpha</option><option value="add">Additive</option></select></label>
+<label>Background<select id="bg"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Compare smoke at small and large sprite sizes. Notice how coverage changes.</li>
+<li>Switch fire to additive on a light background. Compare the core and edge.</li>
+<li>Increase rain lifetime while holding emission rate fixed. Observe the live count.</li>
+<li>Move wind in both directions for magic and inspect the direction of travel.</li>
+</ol>
+<p>This 2D study approximates motion and blending. It does not simulate fluid dynamics or measure GPU cost.</p>
+</main>
+<script src="families.js"></script>
+</html>

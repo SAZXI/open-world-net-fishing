@@ -1,0 +1,17 @@
+{
+  "text": "Seasonal net upgrade available",
+  "textSize": 16,
+  "labelHeight": 64,
+  "environment": "Roblox Studio desktop Play Solo, temporary client labels",
+  "samples": [
+    { "font": "Gotham", "width": 250, "wrapped": false, "bounds": [217, 16], "fits": true },
+    { "font": "Gotham", "width": 160, "wrapped": true, "bounds": [152, 32], "fits": true },
+    { "font": "Gotham", "width": 260, "wrapped": true, "bounds": [217, 16], "fits": true },
+    { "font": "GothamMedium", "width": 250, "wrapped": false, "bounds": [220, 16], "fits": true },
+    { "font": "GothamMedium", "width": 160, "wrapped": true, "bounds": [154, 32], "fits": true },
+    { "font": "GothamMedium", "width": 260, "wrapped": true, "bounds": [220, 16], "fits": true },
+    { "font": "GothamBold", "width": 250, "wrapped": false, "bounds": [228, 16], "fits": true },
+    { "font": "GothamBold", "width": 160, "wrapped": true, "bounds": [159, 32], "fits": true },
+    { "font": "GothamBold", "width": 260, "wrapped": true, "bounds": [228, 16], "fits": true }
+  ]
+}

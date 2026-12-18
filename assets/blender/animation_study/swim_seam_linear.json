@@ -1,0 +1,26 @@
+{
+  "mode": "linear",
+  "step_frames": 0.02,
+  "results": {
+    "Eel-like": {
+      "max_pose_gap": 0.0,
+      "max_key_pose_error": 6.143906154658885e-08,
+      "rms_velocity_jump_per_frame": 0.041417414309565026,
+      "max_analytic_vertex_error": 0.01914319631677094
+    },
+    "Carangiform": {
+      "max_pose_gap": 0.0,
+      "max_key_pose_error": 5.960464477539063e-08,
+      "rms_velocity_jump_per_frame": 0.014690159411774996,
+      "max_analytic_vertex_error": 0.02532029588536932
+    },
+    "Thunniform": {
+      "max_pose_gap": 0.0,
+      "max_key_pose_error": 5.960464477539063e-08,
+      "rms_velocity_jump_per_frame": 0.004345210241919892,
+      "max_analytic_vertex_error": 0.019446143854608966
+    }
+  },
+  "units": "scene units and scene units per frame",
+  "scope": "Local evaluated vertices at the seam, authored poses and quarter-frame samples against the analytic swim."
+}

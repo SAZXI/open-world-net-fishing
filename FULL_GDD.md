@@ -24,7 +24,7 @@
 18. `myrobloxgame/docs/02_Systems/Rarity_Tiers.md`
 19. `myrobloxgame/docs/02_Systems/Story System.md`
 20. `myrobloxgame/docs/02_Systems/Tides, Day-Night, and Weather.md`
-21. `myrobloxgame/docs/02_Systems/Uncommon Fish Production Spec.md`
+21. `myrobloxgame/docs/04_Tech/Uncommon Fish Production Spec.md`
 22. `myrobloxgame/docs/02_Systems/Upgrades.md`
 23. `myrobloxgame/docs/02_Systems/World Events.md`
 24. `myrobloxgame/docs/03_World/Island Blockout and Map Spec.md`
@@ -2193,7 +2193,7 @@ When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Ac
 
 ---
 
-<!-- SOURCE: myrobloxgame/docs/02_Systems/Uncommon Fish Production Spec.md -->
+<!-- SOURCE: myrobloxgame/docs/04_Tech/Uncommon Fish Production Spec.md -->
 
 ---
 title: Uncommon Fish Production Spec

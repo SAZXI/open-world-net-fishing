@@ -1,0 +1,35 @@
+{
+  "source": "common_fish_batch.blend",
+  "mesh": "Fish_Bluegill",
+  "fps": 30,
+  "clips": {
+    "Flop 100%": {
+      "frames": [
+        1,
+        5,
+        12,
+        19
+      ],
+      "max_vertex_displacement_from_first": {
+        "1": 0.0,
+        "5": 2.1187035879042364,
+        "12": 2.4404215543503804,
+        "19": 1.2371566912772094
+      }
+    },
+    "Flop 70%": {
+      "frames": [
+        1,
+        5,
+        12,
+        19
+      ],
+      "max_vertex_displacement_from_first": {
+        "1": 0.0,
+        "5": 1.5990689730704244,
+        "12": 1.9885890475130834,
+        "19": 0.9013924001058539
+      }
+    }
+  }
+}

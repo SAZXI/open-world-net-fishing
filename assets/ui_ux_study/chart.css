@@ -1,0 +1,15 @@
+.chart-page { max-width: 820px; }
+figure { margin: 20px 0; }
+.chart-visual { display: grid; gap: 12px; padding-block: 12px; }
+.bar-row, .axis { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(100px, 2fr) 42px; gap: 10px; align-items: center; }
+.track { height: 24px; background: var(--background); border-inline-end: 1px solid var(--border); }
+.bar { height: 100%; background: var(--accent); }
+.axis > div { display: flex; justify-content: space-between; font-size: .75rem; }
+.table-scroll { overflow-x: auto; }
+.chart-page table { width: 100%; border-collapse: collapse; }
+.chart-page caption { text-align: start; font-weight: 700; padding-block: 8px; }
+.chart-page th, .chart-page td { text-align: start; padding: 8px; border-bottom: 1px solid var(--border); }
+.chart-page section { margin-block: 24px; }
+@media (max-width: 420px) {
+  .bar-row, .axis { grid-template-columns: minmax(74px, 1fr) minmax(75px, 1.5fr) 38px; gap: 6px; }
+}

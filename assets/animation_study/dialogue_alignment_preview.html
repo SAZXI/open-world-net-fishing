@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dialogue timing editor</title>
+<style>
+body{background:#132131;color:#e8f0f6;font:16px/1.5 system-ui;margin:0}main{max-width:900px;margin:auto;padding:22px}
+a{color:#81dfd2}section{background:#203547;padding:14px;border-radius:8px;margin:12px 0}
+canvas{display:block;width:100%;background:#192d3d;border-radius:8px;touch-action:manipulation}
+button,select,input{font:inherit;accent-color:#64d8c5}button,select,input[type=number]{background:#294254;color:inherit;border:1px solid #526779;border-radius:6px;padding:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{display:grid;gap:3px}input[type=range]{width:100%}small{color:#b6cbd9}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Dialogue timing editor</h1>
+<p>Align the mouth cues for “Bring the net back.” with the recorded waveform. Select a cue on the timeline or from the list, then adjust its time.</p>
+<audio id="audio" src="dialogue_take.wav" preload="auto"></audio>
+<section>
+<canvas id="wave" width="860" height="220" aria-label="Waveform and editable viseme markers"></canvas>
+<div class="row"><button id="play">Play audio</button><label style="flex:1">Playhead <output id="clock"></output><input id="time" type="range" min="0" max="2019" step="1" value="0"></label></div>
+<small>Green shows peak amplitude. Amber markers show cue times. Click near a marker to select it.</small>
+</section>
+<section><div class="row">
+<label>Cue<select id="cue"></select></label>
+<label>Time in milliseconds<input id="cueTime" type="number" step="1"></label>
+<button id="earlier">− 5 ms</button><button id="later">+ 5 ms</button>
+<button id="seek">Seek to cue</button>
+</div><p id="change"></p>
+<div class="row"><button id="reset">Reset timing</button><button id="export">Export take JSON</button></div>
+</section>
+<canvas id="mouth" width="860" height="190" aria-label="Mouth shape at playhead"></canvas>
+<p id="shape"></p>
+<small>Amplitude helps locate energy changes. It cannot identify phonemes or determine the correct lip closure by itself. Listen and inspect the shape at normal speed.</small>
+</main>
+<script src="dialogue_data.js"></script><script src="dialogue_waveform.js"></script>
+<script src="dialogue_motion.js"></script><script src="dialogue_alignment.js"></script>
+<script>
+const D=DialogueData,W=DialogueWaveform,M=DialogueMotion,A=DialogueAlignment,el=id=>document.getElementById(id);
+const audio=el('audio'),wave=el('wave'),c=wave.getContext('2d'),mouth=el('mouth').getContext('2d');
+let take=structuredClone({text:D.text,audio:D.audio,cues:D.cues}),selected=0,ms=0;
+A.validate(take,W.durationMs);
+take.cues.forEach((cue,i)=>{const option=document.createElement('option');option.value=i;
+ option.textContent=(i+1)+' · viseme '+cue.viseme;el('cue').append(option);});
+el('time').max=Math.floor(W.durationMs);
+const x=t=>18+t/W.durationMs*824;
+function draw(){
+ c.clearRect(0,0,860,220);c.fillStyle='#64bfb0';
+ for(let i=0;i<W.peaks.length;i++){
+  const a=x(i*W.binMs),b=x(Math.min(W.durationMs,(i+1)*W.binMs)),h=W.peaks[i]*75;
+  c.fillRect(a,87-h,Math.max(1,b-a-1),Math.max(1,2*h));
+ }
+ c.font='13px system-ui';c.textAlign='center';
+ take.cues.forEach((cue,i)=>{
+  const px=x(cue.timeMs);c.strokeStyle=i===selected?'#ffffff':'#f1b562';c.lineWidth=i===selected?3:1;
+  c.beginPath();c.moveTo(px,12);c.lineTo(px,174);c.stroke();
+  c.fillStyle=i===selected?'#ffffff':'#f1b562';c.fillText(String(i+1),px,184+(i%2)*15);
+ });
+ c.fillStyle='#f77d80';c.fillRect(x(ms),0,2,174);
+ const weights=M.weightsAt(take.cues,D.shapes.mapping,ms),dim=M.dimensions(weights,D.shapes.shapes);
+ mouth.clearRect(0,0,860,190);mouth.fillStyle='#d69b76';mouth.beginPath();
+ mouth.ellipse(430,92,135,85,0,0,2*Math.PI);mouth.fill();
+ mouth.fillStyle='#402a30';mouth.beginPath();mouth.ellipse(430,110,dim.width*125,Math.max(1,dim.height*125),0,0,2*Math.PI);mouth.fill();
+ el('clock').value=Math.round(ms)+' ms';el('time').value=Math.round(ms);
+ el('shape').textContent='Mouth weights · '+Object.entries(weights).map(([k,v])=>k+' '+v.toFixed(2)).join(' / ');
+}
+function select(i){
+ selected=i;el('cue').value=i;const cue=take.cues[i];el('cueTime').value=Math.round(cue.timeMs);
+ const delta=cue.timeMs-D.cues[i].timeMs;
+ el('change').textContent='Original '+D.cues[i].timeMs.toFixed(1)+' ms · Shift '+(delta>=0?'+':'')+delta.toFixed(1)+' ms';
+ draw();
+}
+function edit(time){try{take=A.moveCue(take,selected,time,W.durationMs);select(selected);}
+ catch(e){el('change').textContent=e.message;}}
+function seek(t){ms=Math.max(0,Math.min(W.durationMs,t));audio.currentTime=ms/1000;draw();}
+el('cue').onchange=()=>select(+el('cue').value);
+el('cueTime').onchange=()=>edit(+el('cueTime').value);
+el('earlier').onclick=()=>edit(take.cues[selected].timeMs-5);
+el('later').onclick=()=>edit(take.cues[selected].timeMs+5);
+el('seek').onclick=()=>seek(take.cues[selected].timeMs);
+el('reset').onclick=()=>{take=structuredClone({text:D.text,audio:D.audio,cues:D.cues});select(0);};
+el('time').oninput=()=>seek(+el('time').value);
+wave.onclick=e=>{
+ const rect=wave.getBoundingClientRect(),px=(e.clientX-rect.left)*860/rect.width;
+ let best=0;take.cues.forEach((cue,i)=>{if(Math.abs(x(cue.timeMs)-px)<Math.abs(x(take.cues[best].timeMs)-px))best=i;});
+ select(best);seek(take.cues[best].timeMs);
+};
+el('play').onclick=async()=>{if(audio.paused){if(audio.ended)audio.currentTime=0;await audio.play();}else audio.pause();};
+audio.onplay=()=>el('play').textContent='Pause';audio.onpause=()=>el('play').textContent='Play audio';
+el('export').onclick=()=>{
+ const data=A.exportTake(take,W.durationMs),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='dialogue_aligned.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function tick(){if(!audio.paused){ms=audio.currentTime*1000;draw();}requestAnimationFrame(tick);}
+select(0);requestAnimationFrame(tick);
+</script></html>

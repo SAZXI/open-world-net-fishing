@@ -1,0 +1,140 @@
+{
+  "resolution": [
+    480,
+    300
+  ],
+  "frames": [
+    16,
+    22,
+    27
+  ],
+  "rows": [
+    {
+      "frame": 16,
+      "view": "original",
+      "hand": {
+        "visible_pixels": 131,
+        "isolated_pixels": 178,
+        "visible_fraction": 0.7359550561797753
+      },
+      "net": {
+        "visible_pixels": 22,
+        "isolated_pixels": 85,
+        "visible_fraction": 0.25882352941176473
+      }
+    },
+    {
+      "frame": 16,
+      "view": "side",
+      "hand": {
+        "visible_pixels": 147,
+        "isolated_pixels": 190,
+        "visible_fraction": 0.7736842105263158
+      },
+      "net": {
+        "visible_pixels": 12,
+        "isolated_pixels": 41,
+        "visible_fraction": 0.2926829268292683
+      }
+    },
+    {
+      "frame": 16,
+      "view": "front",
+      "hand": {
+        "visible_pixels": 49,
+        "isolated_pixels": 146,
+        "visible_fraction": 0.3356164383561644
+      },
+      "net": {
+        "visible_pixels": 11,
+        "isolated_pixels": 73,
+        "visible_fraction": 0.1506849315068493
+      }
+    },
+    {
+      "frame": 22,
+      "view": "original",
+      "hand": {
+        "visible_pixels": 154,
+        "isolated_pixels": 162,
+        "visible_fraction": 0.9506172839506173
+      },
+      "net": {
+        "visible_pixels": 30,
+        "isolated_pixels": 89,
+        "visible_fraction": 0.33707865168539325
+      }
+    },
+    {
+      "frame": 22,
+      "view": "side",
+      "hand": {
+        "visible_pixels": 124,
+        "isolated_pixels": 125,
+        "visible_fraction": 0.992
+      },
+      "net": {
+        "visible_pixels": 20,
+        "isolated_pixels": 57,
+        "visible_fraction": 0.3508771929824561
+      }
+    },
+    {
+      "frame": 22,
+      "view": "front",
+      "hand": {
+        "visible_pixels": 155,
+        "isolated_pixels": 188,
+        "visible_fraction": 0.824468085106383
+      },
+      "net": {
+        "visible_pixels": 17,
+        "isolated_pixels": 65,
+        "visible_fraction": 0.26153846153846155
+      }
+    },
+    {
+      "frame": 27,
+      "view": "original",
+      "hand": {
+        "visible_pixels": 93,
+        "isolated_pixels": 160,
+        "visible_fraction": 0.58125
+      },
+      "net": {
+        "visible_pixels": 681,
+        "isolated_pixels": 681,
+        "visible_fraction": 1.0
+      }
+    },
+    {
+      "frame": 27,
+      "view": "side",
+      "hand": {
+        "visible_pixels": 93,
+        "isolated_pixels": 158,
+        "visible_fraction": 0.5886075949367089
+      },
+      "net": {
+        "visible_pixels": 425,
+        "isolated_pixels": 425,
+        "visible_fraction": 1.0
+      }
+    },
+    {
+      "frame": 27,
+      "view": "front",
+      "hand": {
+        "visible_pixels": 157,
+        "isolated_pixels": 186,
+        "visible_fraction": 0.8440860215053764
+      },
+      "net": {
+        "visible_pixels": 576,
+        "isolated_pixels": 576,
+        "visible_fraction": 1.0
+      }
+    }
+  ],
+  "limitations": "Counts are in-frame raster pixels with antialiasing disabled. The net includes all strands. Clipped portions are excluded from the isolated denominator. Visibility does not measure acting quality."
+}

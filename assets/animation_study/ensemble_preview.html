@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ensemble blocking</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}button{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Ensemble blocking</h1>
+<p>Six characters cross the stage. Compare their paths from above with the audience view.</p>
+<canvas id="view" width="840" height="520" aria-label="Overhead and audience views of six moving characters"></canvas>
+<section><label>Opposing group delay (s) <input id="delay" type="range" min="0" max="1" step=".01" value=".35"></label>
+<label>Use side paths <input id="lanes" type="checkbox" checked></label>
+<label>Camera angle <input id="camera" type="range" min="-60" max="60" value="0"></label>
+<label>Time <input id="time" type="range" min="0" max="3" step=".005" value="1.2"></label><button id="play">Play</button></section>
+<p id="status" aria-live="polite"></p><p>Blue and green identify travel direction. Red outlines mark overlapping actor footprints in the overhead view. A clear overhead path can still overlap in the audience view.</p></main>
+<script src="ensemble.js"></script><script>
+const E=EnsembleStudy,c=document.querySelector('#view').getContext('2d'),el=id=>document.getElementById(id);
+let playing=false,last=0,review;
+const options=()=>({delay:+el('delay').value,lanes:el('lanes').checked});
+function circle(x,y,r,col){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=col;c.fill()}
+function line(x,y,u,v,col,w=2){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function draw(){
+ const o=options(),t=+el('time').value,points=E.actors.map(a=>E.pose(a,t,o));
+ c.clearRect(0,0,840,520);c.font='17px system-ui';c.fillStyle='#e8f0f6';c.fillText('Overhead',20,25);c.fillText('Audience view',20,280);
+ const top=p=>[420+p[0]*80,140-p[1]*43];
+ line(20,255,820,255,'#40576b');
+ E.actors.forEach(a=>{
+   let prev=top(E.pose(a,0,o));for(let i=1;i<=80;i++){const next=top(E.pose(a,(2+o.delay)*i/80,o));line(...prev,...next,'#30495c',1);prev=next;}
+ });
+ points.forEach((p,i)=>{const [x,y]=top(p);circle(x,y,10,E.actors[i].dir>0?'#66aaff':'#65d8c5');
+   if(points.some((q,j)=>j!==i&&Math.hypot(p[0]-q[0],p[1]-q[1])<.45)){
+     c.beginPath();c.arc(x,y,13,0,2*Math.PI);c.strokeStyle='#ff695e';c.lineWidth=3;c.stroke();
+   }c.fillStyle='#132131';c.font='12px system-ui';c.textAlign='center';c.fillText(String(i+1),x,y+4);c.textAlign='left';
+ });
+ const angle=+el('camera').value*Math.PI/180;
+ const projected=points.map(([x,y],i)=>({x:x*Math.cos(angle)+y*Math.sin(angle),depth:-x*Math.sin(angle)+y*Math.cos(angle),i}));
+ projected.sort((a,b)=>b.depth-a.depth);
+ line(20,480,820,480,'#40576b');
+ for(const p of projected){const k=1/(1+p.depth*.045),x=420+p.x*75*k,y=465-p.depth*5,h=68*k,col=E.actors[p.i].dir>0?'#66aaff':'#65d8c5';
+   circle(x,y-h,9*k,col);line(x,y-h+10*k,x,y-22*k,col,12*k);line(x,y-22*k,x-8*k,y,col,5*k);line(x,y-22*k,x+8*k,y,col,5*k);
+ }
+ el('status').textContent=`Minimum sampled separation ${review.min.toFixed(3)} units · ${review.overlapSamples} overlap samples · Closest at ${review.at.toFixed(2)} s`;
+}
+function update(){review=E.review(options());draw()}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',e.id==='delay'||e.id==='lanes'?update:draw));
+function tick(now){if(!playing)return;if(last){el('time').value=(+el('time').value+(now-last)/1000)%3;draw()}last=now;requestAnimationFrame(tick)}
+el('play').onclick=()=>{playing=!playing;last=0;el('play').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)};update();
+</script></html>

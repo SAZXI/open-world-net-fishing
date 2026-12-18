@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fish acting sound synchronization</title>
+<style>
+body{background:#17212b;color:#e9f1f5;font:16px system-ui;max-width:820px;margin:24px auto;padding:0 16px}
+video{width:100%;display:block;border-radius:8px;background:#202e3a}
+fieldset{border:1px solid #536576;border-radius:8px;display:flex;flex-wrap:wrap;gap:16px}
+label{display:grid;gap:5px}input{accent-color:#69d8c0}button{padding:7px 13px;cursor:pointer}
+#frame{width:100%}table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid #40576b;text-align:left}
+pre{white-space:pre-wrap;color:#a5e9d9}a{color:#81dfd2}
+</style>
+<h1>Review sound synchronization</h1>
+<p>Compare the picture with its separate sound pass. A positive delay moves sound later. A negative delay moves it earlier.</p>
+<video id="picture" src="../blender/animation_study/fish_lure_revised.mp4" muted playsinline preload="auto"></video>
+<audio id="sound" src="../blender/animation_study/fish_lure_revised_foley.wav" preload="auto"></audio>
+<p><button id="play">Play</button> <button id="back">−1 frame</button> <button id="next">+1 frame</button></p>
+<label>Frame <output id="frameValue">1</output> / 48<input id="frame" type="range" min="1" max="48" value="1"></label>
+<fieldset>
+<label>Sound delay <output id="delayValue">0 ms</output><input id="delay" type="range" min="-250" max="250" step="10" value="0"></label>
+<label>Volume <input id="volume" type="range" min="0" max="1" step=".05" value="1"></label>
+<label>Mute <input id="mute" type="checkbox"></label>
+</fieldset>
+<p><button id="early">Early −100 ms</button> <button id="sync">In sync</button> <button id="late">Late +100 ms</button></p>
+<table><thead><tr><th>Cue</th><th>Picture frame</th><th>Sound onset</th><th>Seek</th></tr></thead><tbody id="cues"></tbody></table>
+<pre id="status" role="status"></pre>
+<p><a href="fish_lure_performance.html">Return to the exposure editor</a></p>
+<script src="cue_sync.js"></script>
+<script src="fish_lure_performance.js"></script>
+<script>
+const S=CueSync,M=FishLurePerformance,el=id=>document.getElementById(id);
+const video=el('picture'),audio=el('sound'),rows=M.exposures('revised');
+const cues=[['Recognize',5],['Turn',8],['Dart',10],['Settle',12]];
+let playing=false,lastRendered='';
+function syncAudio(force=false){
+  const s=S.state(video.currentTime,+el('delay').value);
+  audio.volume=+el('volume').value;audio.muted=el('mute').checked;
+  if(!playing||!s.active){audio.pause();if(force)audio.currentTime=s.time;return;}
+  if(force||Math.abs(audio.currentTime-s.time)>.045)audio.currentTime=s.time;
+  if(audio.paused)audio.play().catch(()=>{el('status').textContent='Audio playback was unavailable.';});
+}
+function render(){
+  const delay=+el('delay').value;
+  const frame=Math.min(48,Math.floor(video.currentTime*24+1e-6)+1);
+  const key=frame+':'+delay;
+  if(key===lastRendered)return;
+  lastRendered=key;
+  el('delayValue').value=(delay>0?'+':'')+delay+' ms';
+  el('frame').value=frame;el('frameValue').value=frame;
+  el('cues').replaceChildren();
+  for(const [name,i] of cues){
+    const f=rows[i].start,tr=document.createElement('tr');
+    for(const text of [name,f,S.cueTime(f,delay).toFixed(3)+' s']){
+      const td=document.createElement('td');td.textContent=text;tr.append(td);
+    }
+    const td=document.createElement('td'),button=document.createElement('button');
+    button.textContent='Frame '+f;button.onclick=()=>seek(f);td.append(button);tr.append(td);el('cues').append(tr);
+  }
+  el('status').textContent='Picture frame '+frame+' · sound '+(delay===0?'in sync':Math.abs(delay)+' ms '+(delay>0?'late':'early'));
+}
+function stop(){playing=false;video.pause();audio.pause();el('play').textContent='Play';}
+function seek(frame){
+  stop();video.currentTime=S.frameSeekTime(Math.max(1,Math.min(48,frame)));
+  syncAudio(true);render();
+}
+function setDelay(ms){el('delay').value=ms;syncAudio(true);render();}
+el('play').onclick=async()=>{
+  if(playing){stop();return;}
+  if(video.currentTime>=1.96)video.currentTime=0;
+  try{await video.play();playing=true;el('play').textContent='Pause';syncAudio(true);}
+  catch(e){el('status').textContent='Video playback was unavailable.';stop();}
+};
+el('back').onclick=()=>seek(+el('frame').value-1);
+el('next').onclick=()=>seek(+el('frame').value+1);
+el('frame').oninput=()=>seek(+el('frame').value);
+el('delay').oninput=()=>{syncAudio(true);render();};
+el('volume').oninput=el('mute').oninput=()=>syncAudio();
+el('early').onclick=()=>setDelay(-100);el('sync').onclick=()=>setDelay(0);el('late').onclick=()=>setDelay(100);
+video.onended=()=>{stop();render();};
+video.onloadedmetadata=render;
+video.onseeked=()=>{syncAudio(true);render();};
+function tick(){if(playing){syncAudio();render();}requestAnimationFrame(tick);}
+render();requestAnimationFrame(tick);
+</script>

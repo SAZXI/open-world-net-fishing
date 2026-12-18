@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Client-side net visuals driven by NetVisualSync:
-	- Hollow ring net assembly (12 rim segments, 4 bobbers, faint inner mesh disc, tether beam).
+	- Tier-specific woven net assemblies and tether beam.
 	- Parabolic throw arc with bloom & flight tilt.
 	- Staggered expanding water impact ripples, splash droplets, and catch pulse.
 	- Gentle soak bobbing & rocking.
@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
@@ -19,6 +20,13 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 
 local FishVisualRigUtil = require(script.Parent:WaitForChild("FishVisualRigUtil"))
+local FishingVfx = require(script.Parent:WaitForChild("FishingVfx"))
+local NetThemeVfx = require(script.Parent:WaitForChild("NetThemeVfx"))
+local NetNetModel = require(script.Parent:WaitForChild("NetNetModel"))
+local NetDeformation = require(script.Parent:WaitForChild("NetDeformation"))
+local CastMotion = require(script.Parent:WaitForChild("NetCastMotion"))
+local NetWaterSurface = require(script.Parent:WaitForChild("NetWaterSurface"))
+local NetVisualGeometry = require(script.Parent:WaitForChild("NetNamedVisualGeometry"))
 
 type HaulFishVisual = {
 	rigHandle: FishVisualRigUtil.RiggedFishHandle?,
@@ -26,6 +34,7 @@ type HaulFishVisual = {
 	localOffset: Vector3,
 	yawOffset: number,
 	phase: number,
+	accents: { ParticleEmitter },
 }
 
 type VisualEntry = {
@@ -33,12 +42,12 @@ type VisualEntry = {
 	netId: string,
 	baseRadius: number,
 	color: Color3,
+	themeTint: Color3,
 	model: Model,
 	centerPart: Part,
-	rimSegments: { Part },
-	bobbers: { Part },
-	discPart: Part,
+	assembly: NetNetModel.Handle,
 	beam: Beam,
+	fishingVfx: FishingVfx.Handle,
 	originAnchorPart: Part,
 	originAttachment: Attachment,
 	netAttachment: Attachment,
@@ -47,16 +56,47 @@ type VisualEntry = {
 	startedAt: number,
 	duration: number,
 	originPos: Vector3,
+	gripFrame: CFrame?,
+	gripAt: number,
+	gripVelocity: Vector3,
+	launchFrame: CFrame?,
+	launchAt: number,
 	targetPos: Vector3,
+	waterBase: number,
+	waterTarget: Vector3,
+	surfaceUp: Vector3,
+	nextSurfaceAt: number,
+	heading: Vector3,
+	lastFrame: CFrame,
+	lastShape: NetDeformation.Shape,
+	transitionFrame: CFrame?,
+	transitionShape: NetDeformation.Shape?,
+	nextPoseAt: number,
+	released: boolean,
 	catchPulseAt: number?,
+	nextSoakRippleAt: number,
+	lastWakePos: Vector3?,
 	conn: RBXScriptConnection?,
 }
 
 local VISUALS_FOLDER_NAME = "NetCastingVisuals"
-local RIM_SEGMENTS = 12
-local RIM_THICKNESS = 0.16
-local RIM_HEIGHT = 0.16
 local RIPPLE_SEGMENTS = 16
+local activeRipples = 0
+local activeHaulFish = 0
+local FLAT_SHAPE: NetDeformation.Shape = { scale = 1, lag = 0, sag = 0, ripple = 0, drag = 0, phase = 0 }
+
+local function reducedMotion(): boolean
+	return Players.LocalPlayer:GetAttribute("NauticalReducedMotion") == true
+end
+
+local function isTouchDevice(): boolean
+	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+end
+
+local function cameraDistance(position: Vector3): number
+	local camera = workspace.CurrentCamera
+	return if camera then (camera.CFrame.Position - position).Magnitude else math.huge
+end
 
 local NetVisualController = {}
 local activeVisuals: { [number]: VisualEntry } = {}
@@ -72,6 +112,60 @@ local function easeInOutQuad(t: number): number
 		return 2 * t * t
 	end
 	return 1 - ((-2 * t + 2) ^ 2) / 2
+end
+
+local function smooth(t: number): number
+	local x = math.clamp(t, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+
+local function blendShape(a: NetDeformation.Shape, b: NetDeformation.Shape, t: number): NetDeformation.Shape
+	return {
+		scale = a.scale + (b.scale - a.scale) * t,
+		lag = a.lag + (b.lag - a.lag) * t,
+		sag = a.sag + (b.sag - a.sag) * t,
+		ripple = a.ripple + (b.ripple - a.ripple) * t,
+		drag = a.drag + (b.drag - a.drag) * t,
+		phase = b.phase,
+	}
+end
+
+local function heading(origin: Vector3, target: Vector3): Vector3
+	local delta = Vector3.new(target.X - origin.X, 0, target.Z - origin.Z)
+	return if delta.Magnitude > 0.001 then delta.Unit else Vector3.new(0, 0, -1)
+end
+
+local function refreshSurface(entry: VisualEntry, now: number)
+	if now >= entry.nextSurfaceAt then
+		entry.waterTarget = NetWaterSurface.Point(entry.targetPos, entry.waterBase)
+		local x = NetWaterSurface.Point(entry.targetPos + Vector3.xAxis, entry.waterBase).Y - entry.waterTarget.Y
+		local z = NetWaterSurface.Point(entry.targetPos + Vector3.zAxis, entry.waterBase).Y - entry.waterTarget.Y
+		entry.surfaceUp = Vector3.new(-x, 1, -z).Unit
+		entry.nextSurfaceAt = now + 0.1
+	end
+end
+
+local function beginTransition(entry: VisualEntry)
+	entry.transitionFrame = entry.lastFrame
+	entry.transitionShape = entry.lastShape
+	entry.nextPoseAt = 0
+end
+
+local function updateGrip(entry: VisualEntry, now: number): CFrame
+	local player = Players:GetPlayerByUserId(entry.playerId)
+	local hand = if player and player.Character then
+		(player.Character:FindFirstChild("RightHand") or player.Character:FindFirstChild("Right Arm")) else nil
+	local fallback = entry.originPos + Vector3.new(0, 1.4, 0)
+	local frame = if hand and hand:IsA("BasePart") then CastMotion.GripFrame(hand)
+		else CFrame.lookAt(fallback, fallback + entry.heading)
+	if entry.gripFrame and now > entry.gripAt then
+		local dt = now - entry.gripAt
+		local velocity = (frame.Position - entry.gripFrame.Position) / math.max(dt, 0.001)
+		if velocity.Magnitude > 90 then velocity = velocity.Unit * 90 end
+		entry.gripVelocity = entry.gripVelocity:Lerp(velocity, 1 - math.exp(-dt * 28))
+	end
+	entry.gripFrame, entry.gripAt = frame, now
+	return frame
 end
 
 local function ensureVisualsFolder(): Folder
@@ -90,6 +184,13 @@ local function ensureVisualsFolder(): Folder
 	return folder
 end
 
+local function themeAccent(entry: VisualEntry, phase: NetThemeVfx.Phase, position: Vector3)
+	if reducedMotion() then return end
+	if cameraDistance(position) < 120 then
+		NetThemeVfx.Emit(ensureVisualsFolder(), entry.netId, phase, position, entry.baseRadius, entry.themeTint)
+	end
+end
+
 local function findPlayerRoot(playerId: number): BasePart?
 	local player = Players:GetPlayerByUserId(playerId)
 	if not player or not player.Character then
@@ -103,6 +204,7 @@ local function findPlayerRoot(playerId: number): BasePart?
 end
 
 local function clearHaulFish(entry: VisualEntry)
+	activeHaulFish -= #entry.haulFish
 	for _, hf in ipairs(entry.haulFish) do
 		if hf.rigHandle then
 			FishVisualRigUtil.DestroyHandle(hf.rigHandle)
@@ -114,12 +216,70 @@ local function clearHaulFish(entry: VisualEntry)
 	table.clear(entry.haulFish)
 end
 
+-- Some species have no imported hero mesh yet. Keep their silhouette readable
+-- with a small welded body, tail, fins and eyes during the haul.
+local function makeFallbackFish(parent: Model, index: number, scale: number, color: Color3, outline: Color3?): Part
+	local body = Instance.new("Part")
+	body.Name = "HaulFishFallback_" .. tostring(index)
+	body.Shape = Enum.PartType.Ball
+	body.Anchored = true
+	body.CanCollide = false
+	body.CanQuery = false
+	body.CanTouch = false
+	body.CastShadow = false
+	body.Material = Enum.Material.SmoothPlastic
+	body.Color = color
+	body.Size = Vector3.new(1.15, 0.8, 2.35) * scale
+	body.Parent = parent
+	local function detail(name: string, size: Vector3, offset: Vector3, rotation: CFrame, tint: Color3)
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Shape = Enum.PartType.Ball
+		part.Size = size * scale
+		part.CFrame = body.CFrame * CFrame.new(offset * scale) * rotation
+		part.Color = tint
+		part.Material = Enum.Material.SmoothPlastic
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Massless = true
+		part.Parent = body
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = body
+		weld.Part1 = part
+		weld.Parent = part
+	end
+	local fin = color:Lerp(Color3.fromRGB(175, 224, 232), 0.25)
+	for _, side in { -1, 1 } do
+		detail("TailFin", Vector3.new(0.18, 0.65, 0.72), Vector3.new(0, side * 0.25, 1.19), CFrame.Angles(side * 0.4, 0, 0), fin)
+		detail("Eye", Vector3.new(0.16, 0.19, 0.19), Vector3.new(side * 0.46, 0.12, -0.73), CFrame.identity, Color3.fromRGB(24, 35, 42))
+	end
+	detail("DorsalFin", Vector3.new(0.16, 0.48, 0.8), Vector3.new(0, 0.4, 0.05), CFrame.Angles(-0.3, 0, 0), fin)
+	if outline then
+		local highlight = Instance.new("Highlight")
+		highlight.Name = "MutationHighlight"
+		highlight.Adornee = body
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		highlight.FillTransparency = 1
+		highlight.OutlineColor = outline
+		highlight.OutlineTransparency = 0.25
+		highlight.Parent = body
+	end
+	return body
+end
+
 local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 	clearHaulFish(entry)
 	if typeof(previewCatches) ~= "table" then
 		return
 	end
-	local count = math.min(3, #previewCatches)
+	-- Reserve three slots for the local player's haul during busy scenes.
+	local budget = if isTouchDevice() then 6 else 12
+	local localHaul = entry.playerId == Players.LocalPlayer.UserId
+	local available = math.max(0, budget - (if localHaul then 0 else 3) - activeHaulFish)
+	local distanceLimit = if cameraDistance(entry.targetPos) > 70 and not localHaul then 1 else 3
+	local count = math.min(distanceLimit, #previewCatches, available)
 	if count <= 0 then
 		return
 	end
@@ -159,6 +319,13 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 		)
 		if handle then
 			FishVisualRigUtil.ApplyMutationVisuals(handle, mutations)
+			local colors: { Color3 } = {}
+			for _, mutation in mutations or {} do
+				local color = FishVisualRigUtil.GetMutationColor(mutation)
+				if color then table.insert(colors, color) end
+			end
+			local spec = FishConfig.Get(item.fishId)
+			local accents = FishingVfx.HaulFish(handle.rootPart, if spec then spec.RarityRank else 1, colors, mutations or {})
 			FishVisualRigUtil.AttachSoftFillLight(handle, 0.50, 6.5)
 			local visualSpec = FishConfig.GetVisualSpec(item.fishId)
 			FishVisualRigUtil.SetSwimSpeed(handle, if visualSpec then visualSpec.BaseAnimSpeed * 1.15 else 1.15)
@@ -169,28 +336,30 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 				localOffset = localOffset,
 				yawOffset = angle + math.pi * 0.5,
 				phase = i * 1.9,
+				accents = accents,
 			})
+			activeHaulFish += 1
 		else
 			-- Lightweight procedural fallback for unmodeled species resolved via FishConfig
-			local fallback = Instance.new("Part")
-			fallback.Name = "HaulFishFallback_" .. tostring(i)
-			fallback.Shape = Enum.PartType.Ball
-			fallback.Anchored = true
-			fallback.CanCollide = false
-			fallback.CanQuery = false
-			fallback.CanTouch = false
-			fallback.CastShadow = false
-			fallback.Material = Enum.Material.SmoothPlastic
-			fallback.Color = Color3.fromRGB(98, 175, 212)
-			fallback.Size = Vector3.new(0.42 * fishScale, 0.36 * fishScale, 1.15 * fishScale)
-			fallback.Parent = entry.model
+			local colors: { Color3 } = {}
+			for _, mutation in mutations or {} do
+				local color = FishVisualRigUtil.GetMutationColor(mutation)
+				if color then table.insert(colors, color) end
+			end
+			local color = Color3.fromRGB(98, 175, 212)
+			if colors[1] then color = color:Lerp(colors[1], 0.45) end
+			local fallback = makeFallbackFish(entry.model, i, fishScale, color, colors[2] or colors[1])
+			local spec = FishConfig.Get(item.fishId)
+			local accents = FishingVfx.HaulFish(fallback, if spec then spec.RarityRank else 1, colors, mutations or {})
 			table.insert(entry.haulFish, {
 				rigHandle = nil,
 				fallbackPart = fallback,
 				localOffset = localOffset,
 				yawOffset = angle + math.pi * 0.5,
 				phase = i * 1.9,
+				accents = accents,
 			})
+			activeHaulFish += 1
 		end
 	end
 end
@@ -206,6 +375,10 @@ local function updateHaulFishPoses(entry: VisualEntry, netCF: CFrame, netScale: 
 			* CFrame.new(pocketOffset)
 			* CFrame.Angles(0, hf.yawOffset + math.sin(now * 3.0 + hf.phase) * 0.18, 0)
 		local worldY = fishCF.Position.Y
+		for _, emitter in hf.accents do
+			local enabled = not reducedMotion() and worldY > 0.05 and cameraDistance(fishCF.Position) < 70
+			if emitter.Enabled ~= enabled then emitter.Enabled = enabled end
+		end
 
 		if hf.rigHandle and hf.rigHandle.model.Parent then
 			-- Crossfade Swim_Loop -> Flop_Loop smoothly once lifted above water surface Y = 0
@@ -245,36 +418,38 @@ local function destroyVisual(playerId: number)
 	end
 end
 
-local function poseNetAssembly(entry: VisualEntry, centerCF: CFrame, radiusScale: number)
-	local r = math.max(0.45, entry.baseRadius * radiusScale)
-	local segLen = 2 * r * math.sin(math.pi / RIM_SEGMENTS) * 1.06
-
-	entry.centerPart.CFrame = centerCF
-
-	for i, seg in ipairs(entry.rimSegments) do
-		local angle = ((i - 1) / RIM_SEGMENTS) * math.pi * 2
-		local localPos = Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
-		local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
-		local localCF = CFrame.lookAt(localPos, localPos + tangent) * CFrame.Angles(0, math.rad(90), 0)
-		seg.Size = Vector3.new(segLen, RIM_HEIGHT, RIM_THICKNESS)
-		seg.CFrame = centerCF * localCF
+local function poseNetAssembly(entry: VisualEntry, centerCF: CFrame, shape: NetDeformation.Shape, force: boolean?)
+	local now = os.clock()
+	local distance = cameraDistance(centerCF.Position)
+	-- Nearby throws are brief, so evaluate them on every render.
+	local smoothCast = entry.phase == "Cast" and (entry.playerId == Players.LocalPlayer.UserId or distance < 70)
+	if not force and not smoothCast and now < entry.nextPoseAt then return end
+	entry.nextPoseAt = now + (if distance < 55 then 1 / 30 else 1 / 12)
+	if reducedMotion() then
+		shape = {
+			scale = shape.scale, lag = shape.lag * 0.4, sag = shape.sag * 0.55,
+			ripple = 0, drag = 0, phase = 0,
+		}
 	end
-
-	local bobberScale = math.clamp(0.45 + 0.55 * radiusScale, 0.4, 1)
-	local bobberDiam = 0.34 * bobberScale
-	for i, bobber in ipairs(entry.bobbers) do
-		local angle = ((i - 1) / 4) * math.pi * 2
-		local localPos = Vector3.new(math.cos(angle) * r, 0.07 * bobberScale, math.sin(angle) * r)
-		bobber.Size = Vector3.new(bobberDiam, bobberDiam, bobberDiam)
-		bobber.CFrame = centerCF * CFrame.new(localPos)
+	NetNetModel.Pose(entry.assembly, centerCF, shape)
+	if entry.phase == "Haul" or entry.phase == "Cancel" then
+		for i, source in entry.fishingVfx.haulSources do
+			local angle = (i - 1) * math.pi * 2 / #entry.fishingVfx.haulSources
+			local rest = Vector3.new(math.cos(angle), 0, math.sin(angle)) * entry.baseRadius * 0.9
+			local worldPoint = centerCF:PointToWorldSpace(NetDeformation.Map(rest, entry.baseRadius, shape))
+			source.Position = entry.centerPart.CFrame:PointToObjectSpace(worldPoint)
+		end
 	end
-
-	local discDiam = r * 1.92
-	entry.discPart.Size = Vector3.new(0.06, discDiam, discDiam)
-	entry.discPart.CFrame = centerCF * CFrame.Angles(0, 0, math.rad(90))
+	entry.lastFrame = centerCF
+	entry.lastShape = shape
 end
 
-local function spawnHollowRipple(centerPos: Vector3, color: Color3, startRadius: number, endRadius: number, duration: number, delaySeconds: number?)
+local function spawnHollowRipple(centerPos: Vector3, baseHeight: number, color: Color3, startRadius: number, endRadius: number, duration: number, delaySeconds: number?)
+	local distance = cameraDistance(centerPos)
+	if distance > 180 or (distance > 90 and delaySeconds and delaySeconds > 0) then
+		return
+	end
+	local segmentCount = if distance > 60 then 8 else RIPPLE_SEGMENTS
 	local folder = ensureVisualsFolder()
 	local delayTime = delaySeconds or 0
 
@@ -282,13 +457,19 @@ local function spawnHollowRipple(centerPos: Vector3, color: Color3, startRadius:
 		if not folder.Parent then
 			return
 		end
+		local limit = if isTouchDevice() then 12 else 24
+		if activeRipples >= limit or (activeRipples >= limit / 2 and delayTime > 0) then
+			return
+		end
+		activeRipples += 1
 
 		local rippleModel = Instance.new("Model")
 		rippleModel.Name = "WaterRipple"
 		rippleModel.Parent = folder
 
-		local segments: { Part } = table.create(RIPPLE_SEGMENTS)
-		for i = 1, RIPPLE_SEGMENTS do
+		local count = if isTouchDevice() then math.min(segmentCount, 8) else segmentCount
+		local segments: { Part } = table.create(count)
+		for i = 1, count do
 			local seg = Instance.new("Part")
 			seg.Name = "RippleSeg_" .. tostring(i)
 			seg.Shape = Enum.PartType.Block
@@ -296,7 +477,7 @@ local function spawnHollowRipple(centerPos: Vector3, color: Color3, startRadius:
 			seg.CanCollide = false
 			seg.CanQuery = false
 			seg.CastShadow = false
-			seg.Material = Enum.Material.Neon
+			seg.Material = Enum.Material.SmoothPlastic
 			seg.Color = color
 			seg.Transparency = 0.25
 			seg.Size = Vector3.new(0.5, 0.06, 0.1)
@@ -305,105 +486,105 @@ local function spawnHollowRipple(centerPos: Vector3, color: Color3, startRadius:
 		end
 
 		local started = os.clock()
+		local surface = NetWaterSurface.Point(centerPos, baseHeight)
+		local slopeX, slopeZ = 0, 0
+		local nextSample = 0
 		local conn: RBXScriptConnection
 		conn = RunService.Heartbeat:Connect(function()
 			if not rippleModel.Parent then
 				conn:Disconnect()
+				activeRipples -= 1
 				return
 			end
 
 			local alpha = math.clamp((os.clock() - started) / duration, 0, 1)
 			local eased = easeOutCubic(alpha)
 			local r = startRadius + (endRadius - startRadius) * eased
-			local segLen = 2 * r * math.sin(math.pi / RIPPLE_SEGMENTS) * 1.05
-			local trans = 0.25 + eased * 0.75
-			local basePos = centerPos + Vector3.new(0, 0.07, 0)
+			local segLen = 2 * r * math.sin(math.pi / count) * 1.05
+			local trans = 0.38 + eased * 0.62
+			local now = os.clock()
+			if now >= nextSample then
+				surface = NetWaterSurface.Point(centerPos, baseHeight)
+				slopeX = NetWaterSurface.Point(centerPos + Vector3.xAxis, baseHeight).Y - surface.Y
+				slopeZ = NetWaterSurface.Point(centerPos + Vector3.zAxis, baseHeight).Y - surface.Y
+				nextSample = now + 0.1
+			end
+			local basePos = surface + Vector3.new(0, 0.08, 0)
 
 			for i, seg in ipairs(segments) do
-				local angle = ((i - 1) / RIPPLE_SEGMENTS) * math.pi * 2
-				local segPos = basePos + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
-				local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
-				seg.Size = Vector3.new(segLen, 0.06, 0.1)
+				local angle = ((i - 1) / count) * math.pi * 2
+				local unevenRadius = r * (1 + 0.025 * math.sin(angle * 3 + 0.8))
+				local dx, dz = math.cos(angle) * unevenRadius, math.sin(angle) * unevenRadius
+				local segPos = basePos + Vector3.new(dx, slopeX * dx + slopeZ * dz, dz)
+				local tx, tz = -math.sin(angle), math.cos(angle)
+				local tangent = Vector3.new(tx, slopeX * tx + slopeZ * tz, tz)
+				seg.Size = Vector3.new(segLen, 0.035, 0.075)
 				seg.CFrame = CFrame.lookAt(segPos, segPos + tangent) * CFrame.Angles(0, math.rad(90), 0)
-				seg.Transparency = trans
+				local breakUp = math.max(0, math.sin(angle * 3 + 0.7)) ^ 8 * eased * 0.65
+				seg.Transparency = math.clamp(trans + breakUp, 0, 1)
 			end
 
 			if alpha >= 1 then
 				conn:Disconnect()
+				activeRipples -= 1
 				rippleModel:Destroy()
 			end
 		end)
 	end)
 end
 
-local function spawnSplashDroplets(centerPos: Vector3, baseRadius: number)
-	local folder = ensureVisualsFolder()
-	local dropletColor = Color3.fromRGB(220, 245, 255)
-
-	for i = 1, 4 do
-		local angle = ((i - 1) / 4) * math.pi * 2 + 0.35
-		local dir = Vector3.new(math.cos(angle), 0, math.sin(angle))
-		local startPos = centerPos + dir * (baseRadius * 0.45) + Vector3.new(0, 0.15, 0)
-		local endPos = centerPos + dir * (baseRadius * 0.95) + Vector3.new(0, 0.05, 0)
-
-		local drop = Instance.new("Part")
-		drop.Name = "SplashDroplet"
-		drop.Shape = Enum.PartType.Ball
-		drop.Anchored = true
-		drop.CanCollide = false
-		drop.CanQuery = false
-		drop.CastShadow = false
-		drop.Material = Enum.Material.SmoothPlastic
-		drop.Color = dropletColor
-		drop.Transparency = 0.2
-		drop.Size = Vector3.new(0.22, 0.22, 0.22)
-		drop.Position = startPos
-		drop.Parent = folder
-
-		local started = os.clock()
-		local life = 0.42
-		local conn: RBXScriptConnection
-		conn = RunService.Heartbeat:Connect(function()
-			if not drop.Parent then
-				conn:Disconnect()
-				return
-			end
-			local alpha = math.clamp((os.clock() - started) / life, 0, 1)
-			local arcY = 4 * alpha * (1 - alpha) * 1.65
-			drop.Position = startPos:Lerp(endPos, alpha) + Vector3.new(0, arcY, 0)
-			drop.Transparency = 0.2 + alpha * 0.8
-			if alpha >= 1 then
-				conn:Disconnect()
-				drop:Destroy()
-			end
-		end)
-	end
-end
-
 local function updateTetherAttachment(entry: VisualEntry, fallbackPos: Vector3)
 	local hrp = findPlayerRoot(entry.playerId)
-	if hrp then
-		if entry.originAttachment.Parent ~= hrp then
-			entry.originAttachment.Parent = hrp
-			entry.originAttachment.Position = Vector3.zero
+	local player = Players:GetPlayerByUserId(entry.playerId)
+	local hand = if player and player.Character then
+		(player.Character:FindFirstChild("RightHand") or player.Character:FindFirstChild("Right Arm")) else nil
+	local origin = if hrp then hrp.CFrame:PointToWorldSpace(Vector3.new(0.45, 0.15, -0.35)) else fallbackPos
+	if hrp and hand and hand:IsA("BasePart") then
+		local grip = hand.CFrame:PointToWorldSpace(Vector3.new(0, -hand.Size.Y * 0.35, 0))
+		if entry.phase == "Haul" and player and player.Character then
+			local left = player.Character:FindFirstChild("LeftHand")
+			if left and left:IsA("BasePart") then
+				local phase = math.clamp((os.clock() - entry.startedAt) / math.max(entry.duration, 0.05), 0, 1)
+				local transfer = math.clamp(1 - math.abs(phase - 0.52) / 0.25, 0, 1)
+				transfer = transfer * transfer * (3 - 2 * transfer)
+				grip = grip:Lerp(left.CFrame:PointToWorldSpace(Vector3.new(0, -left.Size.Y * 0.35, 0)), transfer)
+			end
 		end
-	else
-		entry.originAnchorPart.Position = fallbackPos
-		if entry.originAttachment.Parent ~= entry.originAnchorPart then
-			entry.originAttachment.Parent = entry.originAnchorPart
-			entry.originAttachment.Position = Vector3.zero
-		end
+		origin = grip
 	end
+	-- Beam curves follow each attachment's X axis. Orient both ends along
+	-- the rope so avatar rotation cannot bend it sideways.
+	local finish = entry.centerPart.Position
+	local delta = finish - origin
+	local distance = delta.Magnitude
+	local direction = if distance > 0.001 then delta / distance else Vector3.zAxis
+	local sag = math.min(distance * 0.16, 1.8)
+	local bend = if distance > 0.001 then math.min(sag * 3, distance * 0.45) else 0
+	local function ropeFrame(position: Vector3, tangent: Vector3): CFrame
+		local right = tangent.Unit
+		local back = right:Cross(Vector3.yAxis)
+		if back.Magnitude < 0.001 then back = right:Cross(Vector3.zAxis) end
+		back = back.Unit
+		return CFrame.fromMatrix(position, right, back:Cross(right), back)
+	end
+	entry.originAnchorPart.CFrame = ropeFrame(origin, direction - Vector3.yAxis * 0.35)
+	entry.originAttachment.CFrame = CFrame.identity
+	entry.netAttachment.CFrame = entry.centerPart.CFrame:ToObjectSpace(
+		ropeFrame(finish, direction + Vector3.yAxis * 0.35))
+	entry.beam.CurveSize0 = bend
+	entry.beam.CurveSize1 = bend
 end
 
 local function createVisualEntry(playerId: number, netId: string, originPos: Vector3, targetPos: Vector3): VisualEntry
 	destroyVisual(playerId)
 
 	local netSpec = NetConfig.Get(netId)
-	local color = if netSpec then netSpec.Color else Color3.fromRGB(235, 198, 128)
+	local design = NetVisualGeometry[netId] or NetVisualGeometry.Twine
+	local color = design.colors.rim
 	local baseRadius = (if netSpec then netSpec.RingDiameter else 6.5) * 0.5
-	local bobberColor = color:Lerp(Color3.new(1, 1, 1), 0.35)
-	local rimMaterial = Enum.Material.SmoothPlastic
+	local skinPrimary: Color3? = nil
+	local skinAccent: Color3? = nil
+	local skinNeon = false
 
 	local ownerPlayer = Players:GetPlayerByUserId(playerId)
 	if ownerPlayer then
@@ -411,10 +592,9 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 		local skinSpec = if typeof(skinId) == "string" then CosmeticsConfig.Get(skinId) else nil
 		if skinSpec and skinSpec.Slot == "netSkin" then
 			color = skinSpec.PrimaryColor
-			bobberColor = skinSpec.AccentColor or color:Lerp(Color3.new(1, 1, 1), 0.35)
-			if skinSpec.UseNeonRim then
-				rimMaterial = Enum.Material.Neon
-			end
+			skinPrimary = skinSpec.PrimaryColor
+			skinAccent = skinSpec.AccentColor
+			skinNeon = skinSpec.UseNeonRim == true
 		end
 	end
 
@@ -423,60 +603,14 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 	model.Name = "NetVisual_" .. tostring(playerId)
 	model.Parent = folder
 
-	local centerPart = Instance.new("Part")
-	centerPart.Name = "NetCenter"
-	centerPart.Anchored = true
-	centerPart.CanCollide = false
-	centerPart.CanQuery = false
-	centerPart.CastShadow = false
-	centerPart.Transparency = 1
-	centerPart.Size = Vector3.new(0.2, 0.2, 0.2)
-	centerPart.Position = targetPos
-	centerPart.Parent = model
-
-	local rimSegments: { Part } = table.create(RIM_SEGMENTS)
-	for i = 1, RIM_SEGMENTS do
-		local seg = Instance.new("Part")
-		seg.Name = "NetRim_" .. tostring(i)
-		seg.Shape = Enum.PartType.Block
-		seg.Anchored = true
-		seg.CanCollide = false
-		seg.CanQuery = false
-		seg.CastShadow = false
-		seg.Material = rimMaterial
-		seg.Color = color
-		seg.Transparency = 0.08
-		seg.Parent = model
-		rimSegments[i] = seg
-	end
-
-	local bobbers: { Part } = table.create(4)
-	for i = 1, 4 do
-		local bobber = Instance.new("Part")
-		bobber.Name = "NetBobber_" .. tostring(i)
-		bobber.Shape = Enum.PartType.Ball
-		bobber.Anchored = true
-		bobber.CanCollide = false
-		bobber.CanQuery = false
-		bobber.CastShadow = false
-		bobber.Material = Enum.Material.Neon
-		bobber.Color = bobberColor
-		bobber.Transparency = 0.1
-		bobber.Parent = model
-		bobbers[i] = bobber
-	end
-
-	local discPart = Instance.new("Part")
-	discPart.Name = "NetMeshDisc"
-	discPart.Shape = Enum.PartType.Cylinder
-	discPart.Anchored = true
-	discPart.CanCollide = false
-	discPart.CanQuery = false
-	discPart.CastShadow = false
-	discPart.Material = Enum.Material.ForceField
-	discPart.Color = color
-	discPart.Transparency = 0.82
-	discPart.Parent = model
+	local lowDetail = playerId ~= Players.LocalPlayer.UserId
+		and (isTouchDevice() or cameraDistance(targetPos) > 40)
+	local assembly = NetNetModel.Build(model, netId, baseRadius, skinPrimary, skinAccent, skinNeon, lowDetail)
+	local centerPart = assembly.center
+	local waterBase = NetWaterSurface.BaseHeight(targetPos)
+	local waterTarget = NetWaterSurface.Point(targetPos, waterBase)
+	local initialFrame = CFrame.new(waterTarget)
+	NetNetModel.Pose(assembly, initialFrame, FLAT_SHAPE)
 
 	local light = Instance.new("PointLight")
 	light.Color = color
@@ -497,8 +631,7 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 
 	local originAttachment = Instance.new("Attachment")
 	originAttachment.Name = "TetherOrigin"
-	local hrp = findPlayerRoot(playerId)
-	originAttachment.Parent = hrp or originAnchorPart
+	originAttachment.Parent = originAnchorPart
 
 	local netAttachment = Instance.new("Attachment")
 	netAttachment.Name = "TetherNet"
@@ -508,27 +641,27 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 	beam.Name = "TetherLine"
 	beam.Attachment0 = originAttachment
 	beam.Attachment1 = netAttachment
-	beam.Color = ColorSequence.new(color)
-	beam.Transparency = NumberSequence.new(0.45)
-	beam.Width0 = 0.07
-	beam.Width1 = 0.07
+	beam.Color = ColorSequence.new(color:Lerp(Color3.fromRGB(225, 205, 158), 0.55))
+	beam.Transparency = NumberSequence.new(0.12)
+	beam.Width0 = 0.10
+	beam.Width1 = 0.09
 	beam.FaceCamera = true
 	beam.Segments = 8
-	beam.CurveSize0 = -2.0
-	beam.CurveSize1 = -1.2
-	beam.Parent = centerPart
+	beam.CurveSize0 = 0
+	beam.CurveSize1 = 0
+	beam.Parent = model
 
 	local entry: VisualEntry = {
 		playerId = playerId,
 		netId = netId,
 		baseRadius = baseRadius,
 		color = color,
+		themeTint = skinAccent or design.colors.accent or color,
 		model = model,
 		centerPart = centerPart,
-		rimSegments = rimSegments,
-		bobbers = bobbers,
-		discPart = discPart,
+		assembly = assembly,
 		beam = beam,
+		fishingVfx = FishingVfx.Attach(centerPart, netId, color),
 		originAnchorPart = originAnchorPart,
 		originAttachment = originAttachment,
 		netAttachment = netAttachment,
@@ -537,41 +670,96 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 		startedAt = os.clock(),
 		duration = 0.5,
 		originPos = originPos,
+		gripFrame = nil,
+		gripAt = 0,
+		gripVelocity = Vector3.zero,
+		launchFrame = nil,
+		launchAt = 0,
 		targetPos = targetPos,
+		waterBase = waterBase,
+		waterTarget = waterTarget,
+		surfaceUp = Vector3.yAxis,
+		nextSurfaceAt = 0,
+		heading = heading(originPos, targetPos),
+		lastFrame = initialFrame,
+		lastShape = FLAT_SHAPE,
+		transitionFrame = nil,
+		transitionShape = nil,
+		nextPoseAt = 0,
+		released = true,
 		catchPulseAt = nil,
+		nextSoakRippleAt = os.clock() + 2.4,
+		lastWakePos = nil,
 		conn = nil,
 	}
 
-	entry.conn = RunService.Heartbeat:Connect(function()
+	entry.conn = RunService.PreRender:Connect(function()
 		if not entry.model.Parent then
 			destroyVisual(playerId)
 			return
 		end
 
 		local now = os.clock()
-		updateTetherAttachment(entry, entry.originPos)
+		local nearby = cameraDistance(entry.centerPart.Position) < 70
+		local castTrail = entry.phase == "Cast" and nearby and not reducedMotion()
+		if entry.fishingVfx.trail.Enabled ~= castTrail then
+			entry.fishingVfx.trail.Enabled = castTrail
+		end
+		if entry.fishingVfx.sparks.Enabled ~= castTrail then
+			entry.fishingVfx.sparks.Enabled = castTrail
+		end
+		if entry.phase ~= "Haul" and entry.fishingVfx.drips.Enabled then
+			entry.fishingVfx.drips.Enabled = false
+		end
 
 		if entry.phase == "Cast" then
-			local alpha = math.clamp((now - entry.startedAt) / math.max(entry.duration, 0.05), 0, 1)
-			local launchPos = entry.originPos + Vector3.new(0, 1.4, 0)
-			local dist = (entry.targetPos - launchPos).Magnitude
-			local arcPeak = math.clamp(dist * 0.28, 4.5, 11)
-			local arcY = 4 * alpha * (1 - alpha) * arcPeak
-			local pos = launchPos:Lerp(entry.targetPos, alpha) + Vector3.new(0, arcY, 0)
-
-			local horiz = Vector3.new(entry.targetPos.X - launchPos.X, 0, entry.targetPos.Z - launchPos.Z)
-			local forwardDir = if horiz.Magnitude > 1e-4 then horiz.Unit else Vector3.new(0, 0, -1)
-			local levelBlend = (1 - alpha) * (1 - alpha)
-			local pitch = math.rad(28 * (1 - 2 * alpha)) * levelBlend
-			local cf = CFrame.lookAt(pos, pos + forwardDir) * CFrame.Angles(pitch, 0, 0)
-
-			local scale = 0.25 + 0.75 * easeOutCubic(alpha)
-			entry.beam.CurveSize0 = -2.2
-			entry.beam.CurveSize1 = -1.2
-			poseNetAssembly(entry, cf, scale)
+			local releaseDelay = entry.duration * CastMotion.ReleaseFraction
+			local released = now - entry.startedAt >= releaseDelay
+			if entry.released ~= released then
+				entry.released = released
+				for _, part in entry.assembly.moveParts do
+					part.LocalTransparencyModifier = if released then 0 else 1
+				end
+			end
+			entry.beam.Enabled = released
+			if not entry.launchFrame then
+				local grip = updateGrip(entry, now)
+				if released then
+					entry.launchFrame = grip
+					entry.launchAt = now
+				end
+			end
+			if not released then return end
+			entry.waterTarget = NetWaterSurface.Point(entry.targetPos, entry.waterBase)
+			local flightDuration = math.max(entry.startedAt + entry.duration - entry.launchAt, 0.05)
+			local alpha = math.clamp((now - entry.launchAt) / flightDuration, 0, 1)
+			local launch = entry.launchFrame or CFrame.new(entry.originPos + Vector3.new(0, 1.4, 0))
+			local pos = CastMotion.FlightPosition(launch.Position, entry.waterTarget + Vector3.new(0, 0.06, 0),
+				entry.gripVelocity, alpha, flightDuration)
+			local pitch = math.rad(26) * math.sin(math.pi * alpha) * (1 - alpha)
+			local flight = CFrame.lookAt(pos, pos + entry.heading) * CFrame.Angles(pitch, 0, 0)
+			local rotation = launch.Rotation:Lerp(flight.Rotation, smooth(alpha / 0.48))
+			local cf = CFrame.new(pos) * rotation
+			local open = smooth((alpha - 0.03) / 0.94)
+			local held = CastMotion.HeldShape(entry.baseRadius)
+			local shape: NetDeformation.Shape = {
+				scale = held.scale + (1 - held.scale) * open,
+				lag = 0.22 * math.sin(alpha * math.pi) ^ 2,
+				sag = held.sag * (1 - open) + 0.16 * math.sin(alpha * math.pi) ^ 2,
+				ripple = 0.02 * math.sin(alpha * math.pi) ^ 2,
+				drag = -0.08 * math.sin(alpha * math.pi) ^ 2,
+				phase = alpha * 4,
+			}
+			poseNetAssembly(entry, cf, shape)
 		elseif entry.phase == "Splash" then
+			entry.beam.Enabled = true
+			refreshSurface(entry, now)
 			local t = now - entry.startedAt
-			local bobY = math.sin(t * 2.1) * 0.12
+			if nearby and not reducedMotion() and now >= entry.nextSoakRippleAt then
+				entry.nextSoakRippleAt = now + 2.4
+				spawnHollowRipple(entry.waterTarget, entry.waterBase, Color3.fromRGB(170, 221, 231), entry.baseRadius * 0.75, entry.baseRadius * 1.25, 1.1, 0)
+			end
+			local bobY = if reducedMotion() then 0 else math.sin(t * 2.1) * 0.07
 
 			local catchDip = 0
 			if entry.catchPulseAt then
@@ -583,43 +771,86 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 				end
 			end
 
-			local pitchRock = math.rad(2.5) * math.sin(t * 1.7)
-			local rollRock = math.rad(2.2) * math.cos(t * 1.4)
-			local pos = entry.targetPos + Vector3.new(0, 0.06 + bobY + catchDip, 0)
-			local cf = CFrame.new(pos) * CFrame.Angles(pitchRock, t * 0.12, rollRock)
-			local pulseScale = 1 + math.sin(t * 2.8) * 0.03
-
-			entry.beam.CurveSize0 = -1.6
-			entry.beam.CurveSize1 = -1.0
-			poseNetAssembly(entry, cf, pulseScale)
-		elseif entry.phase == "Haul" then
+			local impact = math.exp(-t * 6) * math.sin(t * 19)
+			local pos = entry.waterTarget + Vector3.new(0, 0.06 + bobY + catchDip - impact * 0.12, 0)
+			local up = Vector3.yAxis:Lerp(entry.surfaceUp, smooth(t / 0.2)).Unit
+			local cf = CFrame.lookAt(pos, pos + entry.heading, up)
+				* CFrame.Angles(math.rad(1.2) * math.sin(t * 1.7), 0, math.rad(1.0) * math.sin(t * 1.4))
+			local shape: NetDeformation.Shape = {
+				scale = 1, lag = 0, sag = 0.14 * smooth(t / 0.35) + impact * 0.11 - catchDip * 0.2,
+				ripple = 0.012 + math.abs(impact) * 0.045, drag = 0, phase = t * 2,
+			}
+			if entry.transitionFrame and entry.transitionShape then
+				local blend = smooth(t / 0.12)
+				cf = entry.transitionFrame:Lerp(cf, blend)
+				shape = blendShape(entry.transitionShape, shape, blend)
+				if blend >= 1 then entry.transitionFrame, entry.transitionShape = nil, nil end
+			end
+			poseNetAssembly(entry, cf, shape)
+		elseif entry.phase == "Haul" or entry.phase == "Cancel" then
+			if entry.phase == "Haul" then refreshSurface(entry, now) end
 			local alpha = math.clamp((now - entry.startedAt) / math.max(entry.duration, 0.05), 0, 1)
+			local dripping = nearby and not reducedMotion() and alpha > 0.25 and alpha < 0.85
+			FishingVfx.SetHaulDrips(entry.fishingVfx, dripping)
 			local hrpNow = findPlayerRoot(entry.playerId)
-			local dest = (if hrpNow then hrpNow.Position else entry.originPos) + Vector3.new(0, 1.0, 0)
+			local dest = (if hrpNow then hrpNow.Position else entry.originPos) + Vector3.new(0, 1.3, 0)
+			local owner = Players:GetPlayerByUserId(entry.playerId)
+			local hand = if owner and owner.Character then owner.Character:FindFirstChild("RightHand") else nil
+			if hand and hand:IsA("BasePart") then
+				local lift = math.clamp((alpha - 0.65) / 0.35, 0, 1)
+				dest = dest:Lerp(hand.Position, lift * lift * (3 - 2 * lift))
+			end
 
-			local skimAlpha = easeInOutQuad(alpha)
+			-- Two pulls move the net in bursts, with a brief pause between strokes.
+			local stroke = math.clamp(alpha - math.sin(alpha * math.pi * 4) * 0.045, 0, 1)
+			local skimAlpha = easeInOutQuad(stroke)
 			local liftAlpha = math.pow(alpha, 1.6)
-			local x = entry.targetPos.X + (dest.X - entry.targetPos.X) * skimAlpha
-			local z = entry.targetPos.Z + (dest.Z - entry.targetPos.Z) * skimAlpha
-			local y = entry.targetPos.Y + (dest.Y - entry.targetPos.Y) * liftAlpha
+			local start = if entry.phase == "Cancel" and entry.transitionFrame then entry.transitionFrame.Position else entry.waterTarget
+			local x = start.X + (dest.X - start.X) * skimAlpha
+			local z = start.Z + (dest.Z - start.Z) * skimAlpha
+			local y = start.Y + (dest.Y - start.Y) * liftAlpha
 			local pos = Vector3.new(x, y + 0.08, z)
 
-			local cinchAlpha = math.clamp(alpha / 0.35, 0, 1)
-			local scale = 1.0 - 0.68 * easeOutCubic(cinchAlpha)
+			local cinchAlpha = smooth(alpha / 0.48)
+			local scale = 1.0 - 0.68 * cinchAlpha
 
-			local toDest = Vector3.new(dest.X - pos.X, 0, dest.Z - pos.Z)
-			local cf = if toDest.Magnitude > 1e-4
-				then CFrame.lookAt(pos, pos + toDest.Unit) * CFrame.Angles(math.rad(-10 * liftAlpha), 0, 0)
-				else CFrame.new(pos)
+			local pullDirection = entry.heading
+			local cf = CFrame.lookAt(pos, pos + pullDirection) * CFrame.Angles(math.rad(-10 * liftAlpha), 0, 0)
+			if entry.phase == "Haul" and nearby and not reducedMotion() and alpha < 0.65
+				and now >= entry.nextSoakRippleAt then
+				local water = NetWaterSurface.Point(pos, entry.waterBase)
+				local previous = entry.lastWakePos or entry.waterTarget
+				if (Vector3.new(water.X, 0, water.Z) - Vector3.new(previous.X, 0, previous.Z)).Magnitude > entry.baseRadius * 0.45
+					and pos.Y - water.Y < 1.2 then
+					spawnHollowRipple(water, entry.waterBase, Color3.fromRGB(181, 225, 234),
+						entry.baseRadius * 0.35, entry.baseRadius * 0.8, 0.65, 0)
+					entry.lastWakePos = water
+				end
+				entry.nextSoakRippleAt = now + 0.25
+			end
 
-			entry.beam.CurveSize0 = -1.6 * (1 - alpha)
-			entry.beam.CurveSize1 = -1.0 * (1 - alpha)
-			poseNetAssembly(entry, cf, scale)
+			-- The center rises first, with the weighted rim trailing into a bag.
+			local shape: NetDeformation.Shape = {
+				scale = scale, lag = 0.08 * math.sin(alpha * math.pi),
+				sag = -0.72 * cinchAlpha,
+				ripple = 0.025 * (1 - alpha),
+				drag = 0.28 * math.sin(alpha * math.pi), phase = alpha * 4,
+			}
+			if entry.transitionFrame and entry.transitionShape then
+				local blend = smooth(alpha / 0.18)
+				cf = entry.transitionFrame:Lerp(cf, blend)
+				shape = blendShape(entry.transitionShape, shape, blend)
+				if blend >= 1 and entry.phase ~= "Cancel" then entry.transitionFrame, entry.transitionShape = nil, nil end
+			end
+			poseNetAssembly(entry, cf, shape)
 			updateHaulFishPoses(entry, cf, scale, now)
 
 			if alpha >= 1 then
 				destroyVisual(playerId)
 			end
+		end
+		if entry.model.Parent then
+			updateTetherAttachment(entry, entry.originPos)
 		end
 	end)
 
@@ -633,8 +864,11 @@ function NetVisualController.TriggerCatchPulse(playerId: number)
 		return
 	end
 	entry.catchPulseAt = os.clock()
+	themeAccent(entry, "Bite", entry.targetPos + Vector3.new(0, 0.12, 0))
+	if not reducedMotion() then FishingVfx.Bite(entry.fishingVfx) end
 	spawnHollowRipple(
-		entry.targetPos,
+		entry.waterTarget,
+		entry.waterBase,
 		entry.color:Lerp(Color3.new(1, 1, 1), 0.5),
 		entry.baseRadius * 0.45,
 		entry.baseRadius * 1.3,
@@ -656,6 +890,23 @@ local function onVisualSync(payload: any)
 	local netId = if typeof(payload.netId) == "string" then payload.netId else NetConfig.DefaultNetId
 
 	if action == CastingConstants.VISUAL_ACTIONS.Cancel then
+		local entry = activeVisuals[playerId]
+		if entry then
+			clearHaulFish(entry)
+			beginTransition(entry)
+			entry.beam.Enabled = true
+			for _, part in entry.assembly.moveParts do
+				part.LocalTransparencyModifier = 0
+			end
+			entry.phase = "Cancel"
+			entry.startedAt = os.clock()
+			entry.duration = 0.65
+		end
+		return
+	end
+
+	-- Distant clients can reconstruct the net when a later phase arrives nearby.
+	if typeof(payload.targetPos) == "Vector3" and cameraDistance(payload.targetPos) > 200 then
 		destroyVisual(playerId)
 		return
 	end
@@ -669,7 +920,12 @@ local function onVisualSync(payload: any)
 		entry.phase = "Cast"
 		entry.startedAt = os.clock()
 		entry.duration = duration
-		poseNetAssembly(entry, CFrame.new(payload.originPos + Vector3.new(0, 1.4, 0)), 0.25)
+		local launch = payload.originPos + Vector3.new(0, 1.4, 0)
+		poseNetAssembly(entry, CFrame.lookAt(launch, launch + entry.heading),
+			{ scale = 0.25, lag = 0.5, sag = 0.3, ripple = 0, drag = 0, phase = 0 }, true)
+		themeAccent(entry, "Cast", payload.originPos + Vector3.new(0, 1.4, 0))
+	elseif action == CastingConstants.VISUAL_ACTIONS.Bite then
+		NetVisualController.TriggerCatchPulse(playerId)
 	elseif action == CastingConstants.VISUAL_ACTIONS.Splash then
 		if typeof(payload.targetPos) ~= "Vector3" then
 			return
@@ -680,15 +936,24 @@ local function onVisualSync(payload: any)
 			local fallbackOrigin = if hrp then hrp.Position else payload.targetPos
 			entry = createVisualEntry(playerId, netId, fallbackOrigin, payload.targetPos)
 		end
+		beginTransition(entry)
 		entry.phase = "Splash"
 		entry.startedAt = os.clock()
 		entry.targetPos = payload.targetPos
-		poseNetAssembly(entry, CFrame.new(payload.targetPos + Vector3.new(0, 0.06, 0)), 1.0)
+		entry.waterBase = NetWaterSurface.BaseHeight(payload.targetPos)
+		entry.heading = heading(entry.originPos, payload.targetPos)
+		entry.nextSurfaceAt = 0
+		refreshSurface(entry, os.clock())
+		themeAccent(entry, "Impact", entry.waterTarget + Vector3.new(0, 0.12, 0))
 
-		local rippleColor = entry.color:Lerp(Color3.new(1, 1, 1), 0.6)
-		spawnHollowRipple(payload.targetPos, rippleColor, entry.baseRadius * 0.6, entry.baseRadius * 1.85, 0.65, 0)
-		spawnHollowRipple(payload.targetPos, Color3.fromRGB(225, 248, 255), entry.baseRadius * 0.5, entry.baseRadius * 1.65, 0.6, 0.14)
-		spawnSplashDroplets(payload.targetPos, entry.baseRadius)
+		local rippleColor = Color3.fromRGB(189, 232, 239)
+		spawnHollowRipple(entry.waterTarget, entry.waterBase, rippleColor, entry.baseRadius * 0.6, entry.baseRadius * 1.85, if reducedMotion() then 0.25 else 0.8, 0)
+		if not reducedMotion() then
+			spawnHollowRipple(entry.waterTarget, entry.waterBase, Color3.fromRGB(225, 248, 255), entry.baseRadius * 0.5, entry.baseRadius * 1.65, 0.75, 0.14)
+		end
+		if not reducedMotion() and cameraDistance(entry.waterTarget) < 90 then
+			FishingVfx.Impact(ensureVisualsFolder(), entry.waterTarget, entry.baseRadius)
+		end
 	elseif action == CastingConstants.VISUAL_ACTIONS.Haul then
 		if typeof(payload.targetPos) ~= "Vector3" then
 			destroyVisual(playerId)
@@ -703,12 +968,19 @@ local function onVisualSync(payload: any)
 			entry.originPos = payload.originPos
 		end
 		entry.targetPos = payload.targetPos
+		beginTransition(entry)
 		entry.phase = "Haul"
 		entry.startedAt = os.clock()
 		entry.duration = if typeof(payload.duration) == "number" then payload.duration else 1.2
+		entry.lastWakePos = nil
+		entry.nextSoakRippleAt = os.clock() + 0.18
+		entry.waterBase = NetWaterSurface.BaseHeight(payload.targetPos)
+		entry.nextSurfaceAt = 0
+		refreshSurface(entry, os.clock())
+		themeAccent(entry, "Haul", entry.waterTarget + Vector3.new(0, 0.16, 0))
 		spawnHaulFishVisuals(entry, payload.previewCatches)
 
-		spawnHollowRipple(payload.targetPos, Color3.fromRGB(220, 245, 255), entry.baseRadius * 0.85, entry.baseRadius * 1.45, 0.45, 0)
+		spawnHollowRipple(entry.waterTarget, entry.waterBase, Color3.fromRGB(220, 245, 255), entry.baseRadius * 0.85, entry.baseRadius * 1.45, 0.45, 0)
 	end
 end
 

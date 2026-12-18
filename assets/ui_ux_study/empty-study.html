@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collection empty-state study</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="empty-study.js"></script>
+  <script defer src="empty-study-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>Fish collection</h1>
+    <p>Practice distinguishing an empty collection, a search with no matches and a failed request.</p>
+    <fieldset>
+      <legend>Simulated response</legend>
+      <label for="scenario">Next load</label>
+      <select id="scenario">
+        <option value="success">Collection with fish</option>
+        <option value="empty">Empty collection</option>
+        <option value="error">Network error</option>
+        <option value="forbidden">Access denied</option>
+      </select>
+      <button type="button" id="load">Load collection</button>
+    </fieldset>
+    <p><label for="query">Search collection</label></p>
+    <input id="query" type="search" style="width:100%; height:auto; padding:10px; font:inherit">
+    <section aria-label="Collection results">
+      <p id="message" role="status"></p>
+      <ul id="items"></ul>
+      <button type="button" id="recover" hidden>Load collection</button>
+      <p id="access-help" tabindex="-1" hidden>Ask the collection owner to grant you access.</p>
+    </section>
+  </main>
+</body>
+</html>

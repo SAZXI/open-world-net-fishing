@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishing splash effects</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:850px;margin:24px auto;padding:0 14px}canvas{width:100%;border-radius:10px}button,input{accent-color:#66d4b4}button{padding:8px 14px}label{display:inline-block;margin:10px}#time{width:95%}small{color:#aec8d3}
+</style>
+<h1>Fishing splash</h1>
+<p>Compare the initial burst, trailing spray and surface ripples.</p>
+<canvas id="view" width="850" height="440"></canvas>
+<div><button id="play">Pause</button><button id="seed">New seed</button><label>Strength <input id="strength" type="range" min="0.5" max="2" step="0.05" value="1"></label></div>
+<input id="time" type="range" min="0" max="2.8" step="0.001" value="0"><small id="status"></small>
+<script src="splash.js"></script>
+<script>
+const el=id=>document.getElementById(id), c=el('view').getContext('2d');
+let seed=42, particles=SplashStudy.build(seed,1), time=0, last=0, playing=true;
+function rebuild(){particles=SplashStudy.build(seed,+el('strength').value);draw()}
+const project=p=>[425+120*(p[0]+.35*p[2]),310-120*(p[1]+.38*p[2])];
+function draw(){
+  const bg=c.createLinearGradient(0,0,0,440);bg.addColorStop(0,'#173344');bg.addColorStop(.5,'#376273');bg.addColorStop(1,'#244956');c.fillStyle=bg;c.fillRect(0,0,850,440);
+  const s=SplashStudy.sample(particles,time);
+  for(const ring of s.ripples){
+    c.beginPath();for(let i=0;i<=64;i++){
+      const a=i*Math.PI/32,p=ring.position,r=ring.radius,q=project([p[0]+r*Math.cos(a),0,p[2]+r*Math.sin(a)]);
+      i?c.lineTo(...q):c.moveTo(...q);
+    }
+    c.strokeStyle=`rgba(150,226,230,${ring.alpha})`;c.lineWidth=2;c.stroke();
+  }
+  const crown=SplashStudy.crown(time,+el('strength').value);
+  crown.sort((a,b)=>b.points[2][2]-a.points[2][2]);
+  for(const panel of crown){
+    c.beginPath();panel.points.forEach((p,i)=>{const q=project(p);i?c.lineTo(...q):c.moveTo(...q)});c.closePath();
+    c.fillStyle=`rgba(111,208,221,${panel.alpha})`;c.fill();
+    c.beginPath();c.moveTo(...project(panel.points[2]));c.lineTo(...project(panel.points[3]));
+    c.strokeStyle=`rgba(191,244,249,${panel.alpha*1.8})`;c.lineWidth=1.7;c.stroke();
+  }
+  const drops=s.drops.slice().sort((a,b)=>b.position[2]-a.position[2]);
+  for(const d of drops){
+    const p=project(d.position),r=Math.max(1.5,d.size*85);
+    c.beginPath();c.ellipse(p[0],p[1],r*.75,r*1.4,0,0,Math.PI*2);
+    c.fillStyle=`rgba(175,235,244,${d.alpha*.95})`;c.fill();
+  }
+  el('status').textContent=`Time ${time.toFixed(3)} s · ${drops.length} drops · ${s.ripples.length} ripples · seed ${seed}`;
+}
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play'};
+el('seed').onclick=()=>{seed++;rebuild()};el('strength').oninput=rebuild;
+el('time').oninput=()=>{time=+el('time').value;draw()};
+function tick(now){if(last&&playing){time=(time+Math.min((now-last)/1000,.1))%2.8;el('time').value=time;draw()}last=now;requestAnimationFrame(tick)}
+draw();requestAnimationFrame(tick);
+</script>
+</html>

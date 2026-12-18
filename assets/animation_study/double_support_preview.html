@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Double support and pelvis reach</title>
+<style>
+body{background:#17212b;color:#e9f1f5;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 16px}
+fieldset{display:flex;flex-wrap:wrap;gap:18px;border:1px solid #536576;border-radius:8px}
+label{display:grid;gap:5px}input{accent-color:#69d8c0}button{padding:8px 18px}
+canvas{width:100%;background:#202e3a;border-radius:8px;margin-top:12px}pre{white-space:pre-wrap;color:#a5e9d9}
+</style>
+<h1>Double support</h1>
+<p>The circles show reachable pelvis positions for each fixed foot. The legs have different reach limits in this example.</p>
+<fieldset>
+<label>Foot separation <output id="sv"></output><input id="sep" type="range" min=".3" max="2.6" step=".01" value="1.5"></label>
+<label>Motion phase <output id="tv"></output><input id="time" type="range" min="0" max="1" step=".001" value=".19"></label>
+<label>Permit equal stretch <input id="stretch" type="checkbox"></label>
+</fieldset>
+<p><button id="play">Play</button></p>
+<canvas id="view" width="900" height="480"></canvas>
+<pre id="status"></pre>
+<script src="double_support.js"></script>
+<script>
+const M=DoubleSupport,el=id=>document.getElementById(id),ctx=el('view').getContext('2d');
+const map=p=>[450+p[0]*160,285-p[1]*160];
+function circle(p,r,color,fill=false){
+  ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();if(fill){ctx.fillStyle=color;ctx.fill();}
+}
+function label(s,x,y,c='#e9f1f5'){ctx.fillStyle=c;ctx.font='15px system-ui';ctx.fillText(s,x,y);}
+function line(a,b,c){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=c;ctx.stroke();}
+function draw(){
+  const t=+el('time').value,sep=+el('sep').value,allow=el('stretch').checked;
+  const e=M.example(t,sep),r=M.project(e.desired,e.centers,e.radii,allow);
+  const seq=M.sequential(e.desired,e.centers,e.radii),rev=M.sequential(e.desired,e.centers,e.radii,[1,0]);
+  el('sv').value=sep.toFixed(2)+' units';el('tv').value=t.toFixed(3);
+  ctx.clearRect(0,0,900,480);
+  const colors=['#69d8c0','#7ba7f4'];
+  e.centers.forEach((c,i)=>{
+    circle(map(c),e.radii[i]*160,colors[i]);
+    circle(map(c),4,colors[i],true);
+    label('Reach '+(i+1),15,25+i*21,colors[i]);
+    if(r.stretch>0)circle(map(c),(e.radii[i]+r.stretch)*160,'#f3bd58');
+  });
+  const marks=[['Desired',e.desired,'#ffffff'],['Sequential',seq,'#ff8c80'],
+    ['Reverse',rev,'#bd99f7'],['Projected',r.position,'#f3bd58']];
+  marks.forEach(([name,p,c],i)=>{
+    if(p){line(map(e.desired),map(p),c);circle(map(p),5,c,true);}
+    label(name,725,30+i*22,c);
+  });
+  const violation=p=>Math.max(0,...e.centers.map((c,i)=>M.norm(M.sub(p,c))-e.radii[i]));
+  el('status').textContent=(r.feasible?'Both contacts feasible.': 'Contacts conflict. Minimum equal stretch '+r.minimumStretch.toFixed(3)+' units per leg.')+
+    '\nSequential maximum reach violation '+violation(seq).toFixed(4)+
+    ' · Reverse '+violation(rev).toFixed(4)+
+    (r.position?'\nProjection '+r.active+' · Original reach violation '+violation(r.position).toFixed(4):'\nNo feasible pelvis position at the original reach limits.');
+}
+let playing=false,last=0;
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play';last=0;};
+document.querySelectorAll('input').forEach(e=>e.oninput=draw);
+function tick(t){if(playing){if(last)el('time').value=(+el('time').value+(t-last)/4000)%1;draw();last=t;}requestAnimationFrame(tick);}
+draw();requestAnimationFrame(tick);
+</script>

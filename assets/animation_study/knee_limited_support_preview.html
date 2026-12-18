@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Knee limits in double support</title>
+<style>
+body{background:#17212b;color:#e9f1f5;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 16px}
+fieldset{display:flex;flex-wrap:wrap;gap:18px;border:1px solid #536576;border-radius:8px}
+label{display:grid;gap:5px}input{accent-color:#69d8c0}canvas{width:100%;background:#202e3a;border-radius:8px;margin-top:12px}
+pre{white-space:pre-wrap;color:#a5e9d9}
+</style>
+<h1>Knee limits in double support</h1>
+<p>Solid circles mark maximum reach. Dashed circles mark minimum reach imposed by knee flexion. The gold point respects both limits when a solution exists.</p>
+<fieldset>
+<label>Foot separation <input id="sep" type="range" min=".25" max="2.5" step=".01" value=".65"></label>
+<label>Desired pelvis height <input id="height" type="range" min=".1" max="1.25" step=".01" value=".3"></label>
+<label>Horizontal position <input id="shift" type="range" min="-.8" max=".8" step=".01" value=".1"></label>
+<label>Maximum knee flexion <input id="flex" type="range" min="60" max="150" step="1" value="120"></label>
+</fieldset>
+<canvas id="view" width="900" height="480"></canvas>
+<pre id="status"></pre>
+<script src="double_support.js"></script>
+<script src="knee_limited_support.js"></script>
+<script>
+const M=DoubleSupport,K=KneeLimitedSupport,el=id=>document.getElementById(id),ctx=el('view').getContext('2d');
+const map=p=>[450+p[0]*165,290-p[1]*165],rad=d=>d*Math.PI/180;
+function circle(p,r,color,dashed=false,fill=false){
+  ctx.setLineDash(dashed?[6,5]:[]);ctx.beginPath();ctx.arc(...p,r,0,Math.PI*2);
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+  if(fill){ctx.fillStyle=color;ctx.fill();}
+}
+function label(s,x,y,c='#e9f1f5'){ctx.fillStyle=c;ctx.font='15px system-ui';ctx.fillText(s,x,y);}
+function draw(){
+  const v=id=>+el(id).value,e=M.example(0,v('sep')),p=[v('shift'),v('height'),0];
+  const legs=[[.48,.46,15],[.4,.38,10]];
+  const ranges=legs.map(([a,b,min])=>K.range(a,b,rad(min),rad(v('flex'))));
+  const outer=M.project(p,e.centers,ranges.map(r=>r[1]));
+  const result=K.project(p,e.centers,ranges);
+  ctx.clearRect(0,0,900,480);
+  e.centers.forEach((c,i)=>{
+    const color=['#69d8c0','#7ba7f4'][i];
+    circle(map(c),ranges[i][1]*165,color);
+    circle(map(c),ranges[i][0]*165,color,true);
+    circle(map(c),4,color,false,true);
+    label('Leg '+(i+1),15,25+i*22,color);
+  });
+  const marks=[['Desired',p,'#fff'],['Reach only',outer.position,'#ff8c80'],['Knee limited',result.position,'#f3bd58']];
+  marks.forEach(([name,q,c],i)=>{
+    if(q){ctx.beginPath();ctx.moveTo(...map(p));ctx.lineTo(...map(q));ctx.strokeStyle=c;ctx.stroke();circle(map(q),6,c,false,true);}
+    label(name,765,25+i*22,c);
+  });
+  const angles=q=>q?e.centers.map((c,i)=>{
+    const d=M.norm(M.sub(q,c)),[a,b]=legs[i];
+    return d>a+b+1e-8||d<Math.abs(a-b)-1e-8?'unreachable':
+      (K.flex(d,a,b)*180/Math.PI).toFixed(1)+'°';
+  }).join(' / '):'unavailable';
+  el('status').textContent='Desired knee flexion '+angles(p)+'\nReach-only flexion '+angles(outer.position)+
+    '\nKnee-limited flexion '+angles(result.position)+(result.feasible?'':'\nNo pelvis position satisfies both knee ranges.');
+}
+document.querySelectorAll('input').forEach(e=>e.oninput=draw);draw();
+</script>

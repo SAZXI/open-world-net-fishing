@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game panel scaling study</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    .panel-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+    .panel-comparison svg { width: 100%; height: auto; border: 1px solid #70869a; }
+    .panel-controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+  </style>
+  <script defer src="responsive-panels.js"></script>
+  <script defer src="responsive-panels-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Game panel scaling</h1>
+    <p>Compare fixed panels under the viewport scaler with a proposed safe-area layout. The insets are assumptions you can change.</p>
+    <div class="panel-controls">
+      <label>Panel <select id="panel"><option value="fishBook">Fish Book</option><option value="daily">Daily Tasks</option><option value="quest">NPC Quest</option></select></label>
+      <label>Viewport <select id="viewport"><option value="625,360">Modern phone</option><option value="666,374">Compact phone</option><option value="1524,764">Desktop</option><option value="320,240">Small viewport</option></select></label>
+      <label>Top inset <input id="top" type="number" min="0" max="80" value="36"></label>
+      <label>Bottom inset <input id="bottom" type="number" min="0" max="80" value="0"></label>
+    </div>
+    <div class="panel-comparison">
+      <section><h2>Source estimate</h2><svg id="current" role="img" aria-label="Source panel geometry"></svg><p id="current-info"></p></section>
+      <section><h2>Proposed layout</h2><svg id="proposed" role="img" aria-label="Proposed panel geometry"></svg><p id="proposed-info"></p></section>
+    </div>
+    <p id="panel-status" role="status"></p>
+    <p>The shaded edges represent the assumed insets. The close control is highlighted. The proposed body can scroll when space is limited.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velocity through a handoff</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 14px}
+canvas{width:100%;background:#e2f1f1;border-radius:8px}button,input{font:inherit}button{background:#29404e;color:inherit;border:1px solid #698592;border-radius:6px;padding:7px}
+label{display:inline-block;margin:8px}input{accent-color:#66d4b4}#time{width:95%}small{color:#aec8d3}
+</style>
+<h1>Velocity through a handoff</h1>
+<p>At one second, the net changes from one moving target to another. Compare a hard switch, a crossfade and a decaying pose offset.</p>
+<canvas id="view" width="900" height="480"></canvas>
+<div><button id="play">Pause</button><label>Decay rate <input id="rate" type="range" min="3" max="18" step=".5" value="7"></label></div>
+<input id="time" type="range" min="0" max="2.4" step=".005" value=".85">
+<p><small id="status"></small></p>
+<script src="inertial_transition.js"></script>
+<script>
+const M=InertialTransition,el=id=>document.getElementById(id),c=el('view').getContext('2d');
+const modes=['hard','crossfade','inertial'],colors=['#b54c69','#d57a38','#168b89'];
+let playing=true,start=performance.now(),base=.85;
+const xy=(q,i)=>[i*300+150+q[0]*49,150-q[1]*49];
+function line(points,color,width=2){
+  if(!points.length)return;c.beginPath();c.moveTo(...points[0]);
+  for(const p of points.slice(1))c.lineTo(...p);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+}
+function render(){
+  const t=Number(el('time').value),w=Number(el('rate').value);
+  c.clearRect(0,0,900,480);c.font='bold 16px system-ui';c.textAlign='center';
+  for(let i=0;i<3;i++){
+    const mode=modes[i],x=i*300;
+    c.fillStyle='#183344';c.fillText(['Hard switch','Crossfade','Inertial offset'][i],x+150,24);
+    if(i)line([[x,0],[x,235]],'#91b2bb',1);
+    const path=[];
+    for(let k=0;k<=240;k++){
+      const u=k/100;if(mode==='hard'&&k===100){line(path,colors[i]);path.length=0;}
+      path.push(xy(M.sample(u,mode,w).q,i));
+    }
+    line(path,colors[i]);
+    const q=M.sample(t,mode,w).q,p=xy(q,i);
+    c.save();c.translate(...p);c.rotate(-q[2]);c.strokeStyle=colors[i];c.lineWidth=4;
+    c.beginPath();c.arc(12,0,11,0,2*Math.PI);c.moveTo(-13,0);c.lineTo(1,0);c.stroke();c.restore();
+    c.fillStyle='#183344';c.font='13px system-ui';c.fillText('Speed '+Math.hypot(...M.sample(t,mode,w).v.slice(0,2)).toFixed(2),x+150,224);
+    c.font='bold 16px system-ui';
+  }
+  const left=55,right=870,top=270,bottom=441,sy=v=>bottom-v*20,sx=t=>left+t/2.4*(right-left);
+  line([[left,top],[left,bottom],[right,bottom]],'#789ba5',1);
+  c.font='13px system-ui';c.textAlign='left';c.fillStyle='#183344';c.fillText('Speed',8,260);
+  for(let v=0;v<=8;v++){line([[left,sy(v)],[right,sy(v)]],'#c1d8dc',1);c.fillText(String(v),30,sy(v)+4);}
+  for(let i=0;i<3;i++){
+    let p=[];
+    for(let k=0;k<=240;k++){
+      const u=k/100;if(i===0&&k===100){line(p,colors[i]);p=[];}
+      p.push([sx(u),sy(Math.hypot(...M.sample(u,modes[i],w).v.slice(0,2)))]);
+    }line(p,colors[i]);
+  }
+  line([[sx(1),top],[sx(1),bottom]],'#183344',1);
+  line([[sx(t),top],[sx(t),bottom]],'#456e7a',2);
+  c.fillText('1 s switch',sx(1)+5,263);c.fillText('Time (s)',right-50,465);
+  el('status').textContent='Time '+t.toFixed(3)+' s · decay rate '+w+' /s · chart shows translational speed';
+}
+el('time').oninput=()=>{playing=false;el('play').textContent='Play';render();};
+el('rate').oninput=render;
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play';
+  if(playing){base=Number(el('time').value);start=performance.now();}};
+function tick(now){if(playing){el('time').value=(base+(now-start)/1000)%2.4;render();}requestAnimationFrame(tick);}
+render();requestAnimationFrame(tick);
+</script></html>

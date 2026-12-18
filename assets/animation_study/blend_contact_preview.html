@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact locking in a blend space</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e6edf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}
+.box{background:#1a2b37;border:1px solid #354c59;border-radius:12px;padding:14px;margin:12px 0}
+.row,.views{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.views .box{flex:1;min-width:275px}
+label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+canvas{display:block;width:100%;background:#101f29;border-radius:8px}
+button,select{font:inherit;color:inherit;background:#294351;border:1px solid #607c8b;border-radius:6px;padding:7px 12px}
+input{accent-color:#60d8c4}.timeline{width:100%}.timeline input{flex:1}.stat{color:#83e4d2}small{color:#aec2cf}
+</style>
+<main>
+<h1>Contact locking in a blend space</h1>
+<p>Compare the blended pose with a support-space foot lock. Switch to world space on a moving deck to see the difference.</p>
+<div class="box row">
+<label>Strafe <input id="vx" type="range" min="-1" max="1" step=".05" value=".4"></label>
+<label>Forward <input id="vz" type="range" min="-1" max="2" step=".05" value="1"></label>
+<label>Lock space <select id="space"><option value="support">Support</option><option value="world">World</option></select></label>
+<label>Blend time <input id="blend" type="range" min=".02" max=".3" step=".01" value=".1"><output id="blendVal"></output></label>
+<label><input id="moving" type="checkbox" checked> Moving deck</label>
+<label><input id="stride" type="checkbox"> Match stride</label>
+</div>
+<div class="views">
+<section class="box"><h2>Blended pose</h2><canvas id="raw" width="480" height="330"></canvas><p class="stat" id="rawStat"></p></section>
+<section class="box"><h2>Contact correction</h2><canvas id="corrected" width="480" height="330"></canvas><p class="stat" id="correctedStat"></p></section>
+</div>
+<div class="box">
+<div class="row"><button id="play">Play</button><label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></label></div>
+<label class="timeline">Time <input id="time" type="range" min="0" max="720" value="0"><output id="clock"></output></label>
+<p class="stat" id="summary"></p>
+<small>Summary uses consecutive fully weighted, reachable lock samples. Speeds are measured in deck space. Red marks an unreachable target.</small>
+</div>
+<p><small>Views follow the root in deck coordinates. Teal and gold mark the legs. A white foot indicates full lock influence. Crosses mark captured anchors. The model constrains ankle position and preserves leg lengths.</small></p>
+</main>
+<script src="blend_space.js"></script><script src="blend_contact.js"></script>
+<script>
+const C=BlendContact,$=id=>document.getElementById(id);
+let frames=[],frame=0,playing=false,last=null,position=0;
+function rebuild(){
+  frames=C.bake([+$('vx').value,+$('vz').value],{space:$('space').value,moving:$('moving').checked,
+    matchStride:$('stride').checked,blendTime:+$('blend').value});
+  $('blendVal').textContent=(+$('blend').value).toFixed(2)+' s';
+  let n=0,raw=0,corrected=0,unreachable=0;
+  for(let i=1;i<frames.length;i++)for(let k=0;k<2;k++){
+    const a=frames[i-1].legs[k],b=frames[i].legs[k];
+    if(b.weight>.999&&!b.corrected.reachable)unreachable++;
+    if(a.weight===1&&b.weight===1&&a.corrected.reachable&&b.corrected.reachable){
+      n++;raw+=C.slip(frames,i,k,'raw');corrected+=C.slip(frames,i,k,'corrected');
+    }
+  }
+  $('summary').textContent=n?'Full-lock mean speed · raw '+(raw/n).toFixed(3)+' m/s · corrected '+(corrected/n).toFixed(3)+' m/s · '+unreachable+' unreachable samples':'No fully locked reachable sample pairs.';
+  render();
+}
+function draw(id,f,kind){
+  const c=$(id).getContext('2d');c.clearRect(0,0,480,330);
+  const local=p=>C.local(p,f.platform),root=f.root;
+  const xy=p=>[240+100*((p[0]-root[0])+.5*(p[2]-root[2])),287-165*p[1]+38*(p[2]-root[2])-18*(p[0]-root[0])];
+  function line(a,b,color,w=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+  function dot(p,r,color){c.beginPath();c.arc(...p,r,0,2*Math.PI);c.fillStyle=color;c.fill()}
+  for(let i=-5;i<=5;i++){
+    const x=Math.floor(root[0]*2)/2+i*.5,z=Math.floor(root[2]*2)/2+i*.5;
+    line(xy([x,0,root[2]-3]),xy([x,0,root[2]+3]),'#263d49');
+    line(xy([root[0]-3,0,z]),xy([root[0]+3,0,z]),'#263d49');
+  }
+  const legs=f.legs.map(l=>l[kind]),hip=local(legs[0].hip).map((v,i)=>(v+local(legs[1].hip)[i])/2);
+  const shoulder=[hip[0],hip[1]+.43,hip[2]],head=[hip[0],hip[1]+.65,hip[2]];
+  line(xy(local(legs[0].hip)),xy(local(legs[1].hip)),'#d6e4eb',6);
+  line(xy(hip),xy(shoulder),'#d6e4eb',7);line(xy(shoulder),xy(head),'#d6e4eb',5);dot(xy(head),16,'#d6e4eb');
+  f.legs.forEach((l,i)=>{
+    const leg=l[kind],color=i?'#ffb65e':'#60d8c4',foot=xy(local(leg.foot));
+    line(xy(local(leg.hip)),xy(local(leg.knee)),color,6);line(xy(local(leg.knee)),foot,color,5);
+    dot(foot,kind==='corrected'&&l.weight>.999?6:4,kind==='corrected'&&!l.corrected.reachable?'#ff6666':color);
+    if(kind==='corrected'&&l.anchor&&l.weight>0){
+      const [x,y]=xy(local(l.anchor));line([x-5,y],[x+5,y],'#fff',1.5);line([x,y-5],[x,y+5],'#fff',1.5);
+    }
+  });
+}
+function render(){
+  if(!frames.length)return;
+  const f=frames[frame];draw('raw',f,'raw');draw('corrected',f,'corrected');
+  const speed=kind=>[0,1].map(k=>C.slip(frames,frame,k,kind).toFixed(2)).join(' / ');
+  $('rawStat').textContent='Deck speed '+speed('raw')+' m/s';
+  $('correctedStat').textContent='Deck speed '+speed('corrected')+' m/s · lock '+f.legs.map(l=>l.weight.toFixed(2)).join(' / ');
+  $('time').value=frame;$('clock').textContent=f.time.toFixed(2)+' s';
+}
+for(const id of ['vx','vz','space','blend','moving','stride'])$(id).onchange=rebuild;
+$('time').oninput=()=>{position=frame=+$('time').value;render()};
+$('play').onclick=()=>{playing=!playing;last=null;$('play').textContent=playing?'Pause':'Play'};
+function tick(now){if(playing){if(last!==null){position=(position+Math.min(now-last,100)*.12*(+$('speed').value))%721;
+  frame=Math.floor(position);render()}last=now}requestAnimationFrame(tick)}
+rebuild();requestAnimationFrame(tick);
+</script>
+</html>

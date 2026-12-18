@@ -1,0 +1,10 @@
+{
+  "case": "moving",
+  "samples": 481,
+  "max_target_error": 3.1194718801168085e-07,
+  "min_endpoint_height": -2.384185791015625e-07,
+  "max_bone_length_error": 1.415610113575383e-07,
+  "max_knee_plane_error": 2.3421660403469606e-17,
+  "min_knee_forward": 0.2675814628601074,
+  "max_contact_height_error": 1.4901161193847656e-07
+}

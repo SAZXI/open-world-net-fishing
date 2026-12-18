@@ -1,0 +1,6 @@
+.cvd-colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px; margin-block: 12px 20px; }
+.cvd-chip { min-height: 64px; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.cvd-shape { display: inline-block; width: 16px; height: 16px; background: currentColor; flex: none; }
+.cvd-shape.ready { border-radius: 50%; }
+.cvd-shape.waiting { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cvd-shape.failed { border-radius: 2px; }

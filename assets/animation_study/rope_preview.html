@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fishing line and tension</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e5edf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px}h1,h2,p{margin:0 0 12px}
+.box{background:#1a2b37;border:1px solid #354c59;border-radius:12px;padding:14px;margin:12px 0}
+.controls,.views{display:flex;gap:12px;flex-wrap:wrap}.views .box{flex:1;min-width:280px}
+label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:#294351;border:1px solid #607c8b;border-radius:6px;padding:7px 12px;cursor:pointer}
+input{accent-color:#60d8c4}canvas{width:100%;display:block;background:#101f29;border-radius:8px}
+small{color:#aec2cf}.stat{color:#83e4d2}.timeline{width:100%}.timeline input{flex:1}
+</style>
+<main>
+<h1>Fishing line and tension</h1>
+<p>Compare a reference rope with a configurable solver. Both have moving endpoints and the same physical settings.</p>
+<div class="box controls">
+<label>Substeps <input id="sub" type="range" min="1" max="8" value="1"><output id="subVal"></output></label>
+<label>Iterations <input id="iter" type="range" min="1" max="24" value="2"><output id="iterVal"></output></label>
+<label>Axial rigidity <input id="stiff" type="range" min="500" max="10000" step="500" value="5000"><output id="stiffVal"></output></label>
+<label>Wind <input id="wind" type="range" min="0" max="5" step=".5" value="0"><output id="windVal"></output></label>
+<label><input id="obstacle" type="checkbox" checked> Buoy collision</label>
+<button id="reset">Reset settings</button>
+</div>
+<div class="views">
+<section class="box"><h2>Reference</h2><small>4 substeps · 12 iterations</small>
+<canvas id="reference" width="480" height="300"></canvas><p class="stat" id="refStat"></p></section>
+<section class="box"><h2>Selected solver</h2><small>Adjust the solver above</small>
+<canvas id="selected" width="480" height="300"></canvas><p class="stat" id="selStat"></p></section>
+</div>
+<div class="box">
+<div class="controls"><button id="play">Play</button><label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></label></div>
+<label class="timeline">Time <input id="time" type="range" min="0" max="360" value="0"><output id="clock"></output></label>
+<canvas id="graph" width="900" height="180"></canvas>
+<small>Graph · maximum segment stretch at each frame. Teal is the reference and gold is the selected solver.</small>
+</div>
+<p><small>Line color runs from teal toward orange as estimated axial tension rises to 20 N. The estimate comes from the final substep’s constraint multiplier. The model uses point collisions and omits bending and friction. The six-second simulation restarts at the end.</small></p>
+</main>
+<script src="rope.js"></script>
+<script>
+const R=RopeStudy,$=id=>document.getElementById(id);
+let ref=[],sel=[],frame=0,playing=false,last=null;
+function rebuild(){
+  const physical={stiffness:+$('stiff').value,wind:+$('wind').value,obstacle:$('obstacle').checked};
+  const selected={substeps:+$('sub').value,iterations:+$('iter').value};
+  $('subVal').textContent=selected.substeps;$('iterVal').textContent=selected.iterations;
+  $('stiffVal').textContent=physical.stiffness+' N';$('windVal').textContent=physical.wind+' m/s²';
+  ref=R.bake(physical);sel=R.bake({...physical,...selected});render();
+}
+function drawRope(id,entry){
+  const c=$(id).getContext('2d'),w=480,h=300,s=91;
+  const xy=p=>[40+p[0]*s,271-p[1]*s];
+  function line(a,b,color,width){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke()}
+  function dot(p,r,color){c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+  c.clearRect(0,0,w,h);
+  for(let x=0;x<=4;x++){line(xy([x,0]),xy([x,2.8]),'#253946',1)}
+  for(let y=0;y<=2.5;y+=.5)line(xy([-.3,y]),xy([4.5,y]),'#253946',1);
+  line(xy([-.3,0]),xy([4.5,0]),'#627e8a',2);
+  if($('obstacle').checked){const o=R.obstacle;dot(xy([o.x,o.y]),o.radius*s,'#405f70')}
+  for(let i=0;i<entry.points.length-1;i++){
+    const t=Math.min(1,entry.tension[i]/20),r=Math.round(70+185*t),g=Math.round(210-70*t),b=Math.round(190-140*t);
+    line(xy(entry.points[i]),xy(entry.points[i+1]),'rgb('+r+','+g+','+b+')',4);
+  }
+  for(const p of [entry.points[0],entry.points.at(-1)])dot(xy(p),6,'#e4edf2');
+}
+function graph(){
+  const c=$('graph').getContext('2d'),w=900,h=180,p=28;
+  const max=Math.max(.01,...ref.map(f=>f.maxStretch),...sel.map(f=>f.maxStretch));
+  const x=i=>p+(w-2*p)*i/(ref.length-1),y=v=>h-p-(h-2*p)*v/max;
+  c.clearRect(0,0,w,h);c.font='13px system-ui';c.fillStyle='#aec2cf';
+  c.fillText((max*100).toFixed(1)+'%',4,18);c.fillText('0',8,h-p+5);
+  for(const [seq,col] of [[ref,'#60d8c4'],[sel,'#ffb65e']]){
+    c.beginPath();seq.forEach((f,i)=>i?c.lineTo(x(i),y(f.maxStretch)):c.moveTo(x(i),y(f.maxStretch)));
+    c.strokeStyle=col;c.lineWidth=2;c.stroke();
+  }
+  c.beginPath();c.moveTo(x(frame),p);c.lineTo(x(frame),h-p);c.strokeStyle='#e5edf2';c.stroke();
+}
+function render(){
+  if(!ref.length)return;
+  drawRope('reference',ref[frame]);drawRope('selected',sel[frame]);graph();
+  for(const [id,f] of [['refStat',ref[frame]],['selStat',sel[frame]]])
+    $(id).textContent='Stretch '+(100*f.maxStretch).toFixed(2)+'% · peak tension '+Math.max(...f.tension).toFixed(2)+' N';
+  $('time').value=frame;$('clock').textContent=(frame/60).toFixed(2)+' s';
+}
+for(const id of ['sub','iter','stiff','wind','obstacle'])$(id).onchange=rebuild;
+$('reset').onclick=()=>{$('sub').value=1;$('iter').value=2;$('stiff').value=5000;$('wind').value=0;$('obstacle').checked=true;rebuild()};
+$('time').oninput=()=>{frame=+$('time').value;render()};
+$('play').onclick=()=>{playing=!playing;last=null;$('play').textContent=playing?'Pause':'Play'};
+let position=0;
+$('time').addEventListener('input',()=>{position=frame});
+function tick(now){
+  if(playing){if(last!==null){position=(position+Math.min(now-last,100)*.06*(+$('speed').value))%361;
+    frame=Math.floor(position);render()}last=now}requestAnimationFrame(tick);
+}
+rebuild();requestAnimationFrame(tick);
+</script>
+</html>

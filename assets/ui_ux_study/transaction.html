@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recovering an uncertain sale</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="transaction-model.js"></script>
+  <script defer src="transaction-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Recovering an uncertain sale</h1>
+    <p>This fictional server lets you simulate a lost request or response. No real inventory changes.</p>
+    <fieldset id="selection">
+      <legend>Fish to sell</legend>
+      <label class="option"><input type="checkbox" value="minnow"> Silver Minnow · 120 coins</label>
+      <label class="option"><input type="checkbox" value="ray"> Spotted Ray · 920 coins</label>
+    </fieldset>
+    <label for="delivery">Simulated delivery</label>
+    <select id="delivery">
+      <option value="response_lost">Response lost after sale</option>
+      <option value="request_lost">Request lost before sale</option>
+      <option value="request_delayed">Request delayed before reaching server</option>
+      <option value="too_far">Rejected because buyer is too far away</option>
+      <option value="success">Successful response</option>
+    </select>
+    <p id="transaction-status" role="status" tabindex="-1"></p>
+    <button id="begin-sale" type="button">Start sale</button>
+    <button id="deliver-sale" type="button" hidden>Deliver simulated request</button>
+    <button id="check-sale" type="button" hidden>Check sale status</button>
+    <button id="retry-sale" type="button" hidden>Retry same sale</button>
+    <button id="continue-sale" type="button" hidden>Return to selection</button>
+    <button id="late-sale" type="button" hidden>Simulate delayed request arriving</button>
+    <p id="simulation-status" role="status"></p>
+    <button id="reset-sale" type="button">Reset exercise</button>
+    <details>
+      <summary>Inspect simulated server</summary>
+      <p id="server-view"></p>
+    </details>
+  </main>
+</body>
+</html>

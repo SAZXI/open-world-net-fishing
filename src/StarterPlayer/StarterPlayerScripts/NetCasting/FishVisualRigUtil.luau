@@ -198,6 +198,10 @@ local MUTATION_COLORS: { [string]: Color3 } = {
 
 local FishVisualRigUtil = {}
 
+function FishVisualRigUtil.GetMutationColor(mutation: string): Color3?
+	return MUTATION_COLORS[mutation]
+end
+
 -- Imported Studio FBX meshes are authored with Spine_Head at -Z and Tail_Fin at +Z,
 -- matching Roblox CFrame.lookAt (-Z forward, +Y up) directly with zero rotation offset.
 local MODEL_FORWARD_OFFSET = CFrame.identity

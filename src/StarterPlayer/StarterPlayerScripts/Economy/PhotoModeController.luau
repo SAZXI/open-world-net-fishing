@@ -129,6 +129,14 @@ local function enterPhotoMode()
 	isBarHidden = false
 	localPlayer:SetAttribute("PhotoModeActive", true)
 
+	-- Zero-penalty safe cancel if player opens Photo Mode during an active cast
+	local remotesRoot = game:GetService("ReplicatedStorage"):FindFirstChild("Remotes")
+	local netFolder = remotesRoot and remotesRoot:FindFirstChild("NetCasting")
+	local cancelRemote = netFolder and netFolder:FindFirstChild("RequestCancelCast")
+	if cancelRemote and cancelRemote:IsA("RemoteEvent") then
+		cancelRemote:FireServer({ reason = "PhotoMode" })
+	end
+
 	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
 	table.clear(savedGuiEnabled)
 	if playerGui then

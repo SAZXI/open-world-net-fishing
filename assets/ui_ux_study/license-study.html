@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>License HUD layout study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="license-study.css">
+  <script defer src="license-study-model.js"></script>
+  <script defer src="license-study-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>License HUD layout study</h1>
+    <p>Compare two proposed layouts using fictional progress. Actions stay in this page.</p>
+    <fieldset class="settings">
+      <legend>Study settings</legend>
+      <label>Layout <select id="layout"><option value="lines">Two lines</option><option value="compact">Compact</option></select></label>
+      <label><input id="long" type="checkbox"> Long rank name</label>
+      <label><input id="locked" type="checkbox"> Requirements unmet</label>
+      <label>Scene width <select id="width"><option value="wide">Wide</option><option value="phone">Phone</option></select></label>
+      <button id="reset" type="button">Reset practice</button>
+    </fieldset>
+    <section class="scene" id="scene" aria-label="Simulated game screen">
+      <button id="pill" class="pill" type="button" aria-label="License details" aria-expanded="false" aria-controls="panel">
+        <span id="level"></span><span id="rank"></span><span id="xp"></span>
+        <span class="track" aria-hidden="true"><span id="fill"></span></span>
+      </button>
+      <section id="panel" class="panel" aria-labelledby="panel-title" hidden>
+        <header><h2 id="panel-title">License details</h2><button id="close" type="button">Close</button></header>
+        <p id="full-rank"></p><p id="next-rank"></p>
+        <h3>Perks</h3><p>Bag capacity · 100</p><p>Luck bonus · 0%</p>
+        <h3>Rebirth</h3><p id="requirements"></p><p id="coins"></p>
+        <p>Rebirth resets coins and license level.</p>
+        <button id="rebirth" type="button">Review rebirth</button>
+      </section>
+    </section>
+    <p id="status" role="status" aria-atomic="true"></p>
+    <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+      <h2 id="confirm-title">Confirm rebirth?</h2>
+      <p id="confirm-description"></p>
+      <div class="actions"><button id="cancel" type="button" autofocus>Keep progress</button><button id="accept" type="button">Confirm reset</button></div>
+    </dialog>
+    <h2>Practice tasks</h2>
+    <ol>
+      <li>Find the rank and XP in each layout. Repeat with a long rank.</li>
+      <li>Open the panel and explain the reset before confirming.</li>
+      <li>Use Tab, Shift+Tab and Escape. Check focus after closing the dialog.</li>
+      <li>Try a narrow window and enlarged text. Check for hidden actions.</li>
+    </ol>
+    <p>This web study cannot establish Roblox touch size, controller focus or in-game rendering.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Typography reading study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="type-study.css">
+  <script defer src="type-study.js"></script>
+</head>
+<body>
+  <main class="market type-study">
+    <nav><a href="index.html">Study home</a></nav>
+    <h1>Typography reading study</h1>
+    <p>Compare the same text at different reading settings.</p>
+    <fieldset>
+      <legend>Adjust the second sample</legend>
+      <div class="type-controls">
+        <label for="type-face">Typeface</label>
+        <select id="type-face">
+          <option value="sans">System sans serif</option>
+          <option value="serif">Serif</option>
+          <option value="mono">Monospace</option>
+        </select>
+        <label for="type-size">Text size <span id="size-value">18 px</span></label>
+        <input id="type-size" type="range" min="14" max="32" step="1" value="18">
+        <label for="type-width">Line length <span id="width-value">60 ch</span></label>
+        <input id="type-width" type="range" min="25" max="85" step="1" value="60">
+        <label for="type-leading">Line height <span id="leading-value">1.5</span></label>
+        <input id="type-leading" type="range" min="1.1" max="2" step="0.1" value="1.5">
+        <button id="type-reset" type="button" class="secondary">Reset settings</button>
+      </div>
+    </fieldset>
+    <div class="type-samples">
+      <section>
+        <h2>Reference</h2>
+        <p>16 px · 75 ch · 1.2 line height</p>
+        <div class="type-copy reference-copy">
+          <h3>Reading a fishing report</h3>
+          <p>Harbor Perch are often found near the sheltered docks. Check the water around the pier before casting. If your bag is full, visit the market and choose which fish to sell.</p>
+          <p>Keep an eye on similar characters and numbers such as 1, I and l, or 0 and O.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Adjustable sample</h2>
+        <p id="sample-settings">18 px · 60 ch · 1.5 line height</p>
+        <div class="type-copy adjustable-copy" id="adjustable-copy">
+          <h3>Reading a fishing report</h3>
+          <p>Harbor Perch are often found near the sheltered docks. Check the water around the pier before casting. If your bag is full, visit the market and choose which fish to sell.</p>
+          <p>Keep an eye on similar characters and numbers such as 1, I and l, or 0 and O.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

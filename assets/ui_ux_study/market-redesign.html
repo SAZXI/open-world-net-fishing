@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market layout study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="market-redesign.css">
+  <script defer src="market-model.js"></script>
+  <script defer src="market-redesign.js"></script>
+</head>
+<body>
+  <main class="market redesign-study">
+    <nav><a href="index.html">Original market exercise</a></nav>
+    <h1>Market layout study</h1>
+    <p>Compare this proposed layout with the original exercise. All sales are simulated.</p>
+    <button id="open-market" type="button" hidden>Open market</button>
+    <section id="market-panel" aria-label="Fish market">
+      <header class="redesign-header">
+        <div><h2>Fish market</h2><p id="balance">Coins 500</p></div>
+        <button id="close-market" class="secondary" type="button">Close</button>
+      </header>
+      <p id="bag-count"></p>
+      <fieldset>
+        <legend>Choose fish to sell</legend>
+        <div id="redesign-list"></div>
+        <p id="redesign-empty" hidden>Your bag is empty.</p>
+      </fieldset>
+      <footer class="redesign-footer">
+        <p id="selection-total" role="status" aria-atomic="true"></p>
+        <div class="redesign-actions">
+          <button id="sell-selected" type="button">Sell selected</button>
+          <button id="sell-all" class="secondary" type="button">Sell all</button>
+        </div>
+      </footer>
+    </section>
+    <p id="redesign-status" role="status" tabindex="-1"></p>
+    <label class="option"><input id="reject-sale" type="checkbox"> Simulate a rejected sale</label>
+    <button id="reset-study" class="secondary" type="button">Reset exercise</button>
+    <dialog id="confirm-all" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+      <h2 id="confirm-title">Sell all fish?</h2>
+      <p id="confirm-description"></p>
+      <form method="dialog" class="dialog-actions">
+        <button class="secondary" value="cancel" autofocus>Keep fish</button>
+        <button value="confirm">Sell all</button>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

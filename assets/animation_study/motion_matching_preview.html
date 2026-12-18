@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Motion matching study</title>
+<style>
+body{background:#17212b;color:#e9f1f5;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 16px}
+fieldset{border:1px solid #536576;border-radius:8px;display:flex;flex-wrap:wrap;gap:16px}
+label{display:grid;gap:4px;min-width:135px}input,button{accent-color:#69d8c0}canvas{width:100%;background:#202e3a;border-radius:8px;margin-top:16px}
+button{padding:8px 18px}pre{white-space:pre-wrap;color:#a5e9d9}
+</style>
+<h1>Motion matching</h1>
+<p>Choose a desired trajectory. Teal shows the request, gold the selected database frame. The lower panel shows the current pose used as the search query.</p>
+<fieldset>
+<label>Forward speed <output id="sv"></output><input id="speed" type="range" min="0" max="4" step=".1" value="1.4"></label>
+<label>Left speed <output id="lv"></output><input id="side" type="range" min="-2" max="2" step=".1" value="0"></label>
+<label>Turn rate <output id="tv"></output><input id="turn" type="range" min="-2" max="2" step=".1" value="0"></label>
+<label>Trajectory weight <input id="tw" type="range" min="0" max="5" step=".1" value="2"></label>
+<label>Pose weight <input id="pw" type="range" min="0" max="5" step=".1" value="1"></label>
+<label>Contact weight <input id="cw" type="range" min="0" max="5" step=".1" value="2"></label>
+<label>Switch penalty <input id="sw" type="range" min="0" max="5" step=".1" value=".5"></label>
+<label>Continuity weight <input id="ct" type="range" min="0" max="5" step=".1" value="1"></label>
+</fieldset>
+<p><button id="play">Play</button> <button id="step">Step</button> <button id="reset">Reset pose</button></p>
+<canvas id="view" width="900" height="420"></canvas>
+<pre id="readout"></pre>
+<script src="motion_matching.js"></script>
+<script>
+const M=MotionMatching,rows=M.database(),scale=M.scales(rows),el=id=>document.getElementById(id),val=id=>+el(id).value;
+let current=rows[0],playing=false,last=0;
+const ctx=el('view').getContext('2d');
+function line(points,color,width=3){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+}
+function dot(x,y,c,r=5){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function label(s,x,y){ctx.fillStyle='#e9f1f5';ctx.font='16px system-ui';ctx.fillText(s,x,y);}
+function update(advance){
+  const desired={speed:val('speed'),side:val('side'),turn:val('turn')};
+  const query={...current.feature,trajectory:M.horizons.flatMap(t=>{
+    const [x,y,a]=M.trajectory(desired,t);return [x,y,Math.cos(a),Math.sin(a)];
+  })};
+  const result=M.search(rows,query,scale,{current,weights:{trajectory:val('tw'),position:val('pw'),velocity:val('pw'),contact:val('cw')},switchPenalty:val('sw'),continuationWeight:val('ct')});
+  const selected=result.row;
+  el('sv').value=desired.speed.toFixed(1)+' m/s';el('lv').value=desired.side.toFixed(1)+' m/s';el('tv').value=desired.turn.toFixed(1)+' rad/s';
+  ctx.clearRect(0,0,900,420);line([[460,15],[460,405]],'#536576',1);
+  label('Future path · top view',20,30);label('Feet · side view',485,30);
+  const map=([x,y])=>[115+x*72,220-y*72];
+  function path(c,color){const pts=Array.from({length:31},(_,i)=>map(M.trajectory(c,i/30)));line(pts,color);for(const t of M.horizons){const p=map(M.trajectory(c,t));dot(...p,color);}}
+  path(desired,'#69d8c0');path(M.clips[selected.clip],'#f3bd58');
+  label('Teal: requested   Gold: selected',20,390);
+  line([[495,300],[875,300]],'#8296a6',2);
+  function foot(f,color,offset){for(const p of [f.position.slice(0,3),f.position.slice(3)]){
+    dot(680+p[0]*430,300-p[2]*430+offset,color,10);
+  }}
+  foot(query,'#69d8c0',0);foot(selected.feature,'#f3bd58',-3);
+  label('Dots show foot positions relative to root',485,390);
+  el('readout').textContent='Selected '+M.clips[selected.clip].name+' · frame '+selected.frame+'\n'+
+    Object.entries(result.parts).map(([k,v])=>k+' '+v.toFixed(3)).join(' | ')+' | transition '+result.penalty.toFixed(3)+' | total '+result.total.toFixed(3);
+  if(advance)current=rows.find(r=>r.clip===selected.clip&&r.frame===(selected.frame+1)%60);
+}
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play';};
+el('step').onclick=()=>update(true);
+el('reset').onclick=()=>{current=rows[0];update(false);};
+document.querySelectorAll('input').forEach(e=>e.oninput=()=>update(false));
+function tick(t){if(playing&&t-last>=1000/30){update(true);last=t;}requestAnimationFrame(tick);}
+update(false);requestAnimationFrame(tick);
+</script>

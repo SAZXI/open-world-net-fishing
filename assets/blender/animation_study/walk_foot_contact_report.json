@@ -1,0 +1,95 @@
+{
+  "fps": 120,
+  "threshold": 0.025,
+  "minFrames": 5,
+  "wallY": -0.5,
+  "radius": 0.18,
+  "free": [
+    {
+      "side": "l",
+      "startFrame": 1,
+      "endFrame": 13,
+      "rawDrift": 0.03628166813947846,
+      "lockedDrift": 5.551115123125783e-17,
+      "unreachable": 0
+    },
+    {
+      "side": "r",
+      "startFrame": 5,
+      "endFrame": 77,
+      "rawDrift": 0.05962071871530681,
+      "lockedDrift": 0.005471344311435985,
+      "unreachable": 21
+    },
+    {
+      "side": "r",
+      "startFrame": 197,
+      "endFrame": 202,
+      "rawDrift": 0.012688030537934394,
+      "lockedDrift": 0,
+      "unreachable": 0
+    }
+  ],
+  "blocked": [
+    {
+      "side": "l",
+      "startFrame": 1,
+      "endFrame": 13,
+      "rawDrift": 0.03628166813947846,
+      "lockedDrift": 5.551115123125783e-17,
+      "unreachable": 0
+    },
+    {
+      "side": "r",
+      "startFrame": 5,
+      "endFrame": 77,
+      "rawDrift": 0.4024815312727756,
+      "lockedDrift": 1.3877787807814457e-17,
+      "unreachable": 0
+    },
+    {
+      "side": "r",
+      "startFrame": 197,
+      "endFrame": 202,
+      "rawDrift": 0.04575641028424239,
+      "lockedDrift": 0,
+      "unreachable": 0
+    }
+  ],
+  "limitations": "Toe height identifies candidate contacts. The optional release fades the ankle correction over 12 frames. Knee limits can leave residual contact error.",
+  "releaseComparison": {
+    "releaseFrames": 12,
+    "kneeLimitsDegrees": [
+      5,
+      150
+    ],
+    "hardMaxReleaseJump": 0.40233578248384194,
+    "smoothMaxReleaseJump": 0.006775796063678708,
+    "smooth": [
+      {
+        "side": "l",
+        "startFrame": 1,
+        "endFrame": 13,
+        "rawDrift": 0.03628166813947846,
+        "lockedDrift": 0.00033580523423765857,
+        "unreachable": 2
+      },
+      {
+        "side": "r",
+        "startFrame": 5,
+        "endFrame": 77,
+        "rawDrift": 0.4024815312727756,
+        "lockedDrift": 1.3877787807814457e-17,
+        "unreachable": 0
+      },
+      {
+        "side": "r",
+        "startFrame": 197,
+        "endFrame": 202,
+        "rawDrift": 0.04575641028424239,
+        "lockedDrift": 0.0003540391696529855,
+        "unreachable": 1
+      }
+    ]
+  }
+}

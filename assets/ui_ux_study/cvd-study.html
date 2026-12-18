@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color vision and status cues</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="cvd-study.css">
+  <script defer src="color-model.js"></script>
+  <script defer src="cvd-model.js"></script>
+  <script defer src="cvd-study-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>Color vision and status cues</h1>
+    <p>Compare a palette of fictional fishing statuses under a color-vision simulation.</p>
+    <label for="cvd-type">Simulation</label>
+    <select id="cvd-type">
+      <option value="original">Original colors</option>
+      <option value="protan">Protanopia model</option>
+      <option value="deutan">Deuteranopia model</option>
+      <option value="tritan">Tritanopia model</option>
+    </select>
+    <h2>Color samples</h2>
+    <div id="cvd-colors" class="cvd-colors" aria-label="Status color samples"></div>
+    <h2>Labels and shapes</h2>
+    <div id="cvd-labels" class="cvd-colors"></div>
+    <p>These previews use a model of color vision. Ask people with relevant access needs to review the actual interface.</p>
+  </main>
+</body>
+</html>

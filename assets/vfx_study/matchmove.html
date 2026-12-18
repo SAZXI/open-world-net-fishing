@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera matchmove study</title>
+<style>
+body { margin: 0; background: #10212c; color: #e4f2f5; font: 16px/1.5 system-ui,sans-serif }
+main { max-width: 850px; margin: auto; padding: 24px }
+canvas { width: 100%; display: block; border-radius: 10px }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; margin: 16px 0 }
+label { background: #1b3443; border-radius: 8px; padding: 12px }
+input[type=range] { width: 100%; accent-color: #66d6d2 }
+a,output { color: #8ee7dc }
+</style>
+<main>
+<h1>Camera matchmove study</h1>
+<p>Fit a camera pose to known 3D points and their synthetic image tracks. <a href="index.html">Water lab</a></p>
+<canvas id="tracks" width="800" height="450" aria-label="Observed and projected tracks"></canvas>
+<p>Green circles show observations. Orange crosses show fitted projections.</p>
+<p id="error"></p>
+<div class="controls">
+<label>Track noise <output id="noiseOut"></output><input id="noise" type="range" min="0" max="8" step=".5" value="1"></label>
+<label>Assumed focal length <output id="focalOut"></output><input id="focal" type="range" min="300" max="550" step="5" value="420"></label>
+<label><input id="flat" type="checkbox"> Put all points at one depth</label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Set noise to zero and focal length to 420 px. Inspect the residual.</li>
+<li>Change the focal length. Compare the fit with points spread in depth and with a flat scene.</li>
+<li>Increase noise. Observe how a low average error can still hide individual track errors.</li>
+</ol>
+<p>This fits six pose parameters using known 3D geometry. A full matchmove also estimates scene structure, lens distortion and motion across frames.</p>
+</main>
+<script src="matchmove.js"></script>
+<script src="matchmove_view.js"></script>
+</html>

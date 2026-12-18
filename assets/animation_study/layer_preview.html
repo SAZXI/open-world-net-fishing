@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Animation layers</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 12px}canvas{width:100%;background:#22343f;border-radius:8px}label,button,select{margin:8px}input{accent-color:#66d4b4}p{color:#b9d0dc}
+</style>
+<h1>Animation layers</h1>
+<p>Compare a base pose with a masked additive layer. The right arm casts while the upper body aims.</p>
+<canvas id="view" width="920" height="440"></canvas>
+<div><button id="play">Pause</button><label>Aim <input id="aim" type="range" min="-1.2" max="1.2" step="0.01" value="0.8"></label><label>Layer weight <input id="weight" type="range" min="0" max="1" step="0.01" value="1"></label></div>
+<div><label>Mask <select id="mask"><option value="all">Aim and cast</option><option value="aim">Aim only</option><option value="cast">Cast only</option></select></label><label><input id="reverse" type="checkbox"> Reverse rotation order</label></div>
+<p id="status"></p>
+<script src="motion_math.js"></script><script src="pose_layers.js"></script>
+<script>
+const el=id=>document.getElementById(id), c=el('view').getContext('2d'), P=PoseLayers;
+let time=0,last=0,playing=true;
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play'};
+function draw(){
+  const weight=+el('weight').value, e=P.example(time,+el('aim').value);
+  const mask={...e.mask};
+  if(el('mask').value==='aim'){delete mask.armR;delete mask.forearmR}
+  if(el('mask').value==='cast'){delete mask.torso;delete mask.neck;delete mask.head}
+  const result=P.apply(e.base,e.layer,e.reference,mask,weight,el('reverse').checked);
+  c.clearRect(0,0,920,440);
+  function figure(pose,cx,title){
+    const joints=P.forward(pose);
+    const depth=p=>.57*p[0]+.82*p[1];
+    const project=p=>[cx+230*(.82*p[0]-.57*p[1]),365-230*(p[2]+.18*depth(p))];
+    function line(a,b,color,width){const x=project(a),y=project(b);c.beginPath();c.moveTo(...x);c.lineTo(...y);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke()}
+    function dot(p,r,color){c.beginPath();c.arc(...project(p),r,0,2*Math.PI);c.fillStyle=color;c.fill()}
+    c.fillStyle='#e7eff2';c.font='bold 18px system-ui';c.fillText(title,cx-90,30);
+    const hip=joints.torso.origin;
+    line(hip,[0,0,-.34],'#607c8b',19);
+    line(joints.torso.origin,joints.torso.tip,'#8caebe',34);
+    line(joints.neck.origin,joints.neck.tip,'#b6cbd3',13);
+    dot(joints.head.tip,25,'#c6dce5');
+    const arms=P.rig.filter(j=>j.name.startsWith('arm')||j.name.startsWith('forearm')||j.name.startsWith('hand'));
+    arms.sort((a,b)=>depth(joints[a.name].origin)-depth(joints[b.name].origin));
+    for(const j of arms){const s=joints[j.name],color=j.name.endsWith('R')?'#f5b65c':'#54d6b0';line(s.origin,s.tip,color,j.name.startsWith('arm')?16:12);dot(s.origin,5,'#e7eff2')}
+  }
+  figure(e.base,230,'Base pose');figure(result,690,'Layered pose');
+  c.strokeStyle='#49616e';c.beginPath();c.moveTo(460,12);c.lineTo(460,420);c.stroke();
+  el('status').textContent=`Weight ${weight.toFixed(2)} · ${el('reverse').checked?'Delta × base':'Base × delta'}`;
+}
+function tick(now){if(last&&playing)time+=Math.min((now-last)/1000,.05);last=now;draw();requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script>

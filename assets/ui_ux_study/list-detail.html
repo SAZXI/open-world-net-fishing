@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaptive fish collection</title>
+  <link rel="stylesheet" href="list-detail.css">
+  <script defer src="list-detail.js"></script>
+  <script defer src="list-detail-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Fish collection</h1>
+    <p>Choose a species to see its details. Resize the window while viewing a species.</p>
+    <div id="panes" class="panes">
+      <section id="list-pane" aria-labelledby="list-title">
+        <h2 id="list-title">Species</h2>
+        <ul id="species-list"></ul>
+      </section>
+      <section id="detail-pane" aria-labelledby="detail-title" hidden>
+        <button id="back-list" type="button" hidden>Back to species</button>
+        <h2 id="detail-title" tabindex="-1">Species details</h2>
+        <p id="detail-zone"></p>
+        <p id="detail-note">Choose a species from the list.</p>
+        <p id="detail-value"></p>
+      </section>
+    </div>
+    <noscript>This interactive study requires JavaScript.</noscript>
+  </main>
+</body>
+</html>

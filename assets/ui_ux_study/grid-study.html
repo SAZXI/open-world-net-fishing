@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editable grid keyboard study</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    .grid-study table { border-collapse: collapse; width: 100%; margin-block: 16px; }
+    .grid-study th, .grid-study td { border: 1px solid var(--border); padding: 12px; text-align: start; }
+    .grid-study td:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+    .grid-study input { width: 100%; height: 36px; font: inherit; color: var(--text); background: var(--background); }
+  </style>
+  <script defer src="grid-study.js"></script>
+  <script defer src="grid-study-ui.js"></script>
+</head>
+<body>
+  <main class="market grid-study">
+    <nav><a href="harbor-comparison.html">Grouped table study</a></nav>
+    <h1>Editable fish grid</h1>
+    <p id="grid-help">Tab into the grid. Use arrow keys to move, Home and End within a row, or Control with Home and End across the grid. Press Enter or F2 to edit a quantity. Enter or Save commits the edit. Escape or Cancel discards it. Tab moves to the next control. You can also select a quantity and use Edit selected quantity.</p>
+    <table role="grid" aria-label="Fish quantities" aria-describedby="grid-help">
+      <thead><tr><th scope="col">Fish</th><th scope="col">Quantity</th></tr></thead>
+      <tbody id="grid-body"></tbody>
+    </table>
+    <button type="button" id="grid-edit" disabled>Edit selected quantity</button>
+    <div id="grid-edit-actions" hidden>
+      <button type="button" id="grid-save">Save quantity</button>
+      <button type="button" id="grid-cancel" class="secondary">Cancel edit</button>
+    </div>
+    <button type="button" id="grid-reset" class="secondary">Reset quantities</button>
+    <p id="grid-status" role="status"></p>
+  </main>
+</body>
+</html>

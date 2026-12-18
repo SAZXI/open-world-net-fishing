@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fish Collection UX Practice</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="collection-model.js"></script>
+  <script defer src="collection-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav aria-label="Practice pages"><a href="index.html">Market practice</a></nav>
+    <header>
+      <p class="eyebrow">Interface practice</p>
+      <h1>Fish collection</h1>
+      <p>Find species by name, zone or rarity. Filters combine to narrow the results.</p>
+    </header>
+    <form id="filters" class="filters">
+      <label>Species name <input id="query" type="search" placeholder="Search names"></label>
+      <label>Zone
+        <select id="zone">
+          <option>All</option><option>Sunny Island</option><option>Lantern Harbor</option>
+          <option>Driftshore</option><option>Bluewide</option><option>Deep Reef</option><option>Sunken Reach</option>
+        </select>
+      </label>
+      <label>Rarity
+        <select id="rarity"><option>All</option><option>Common</option><option>Uncommon</option><option>Rare</option></select>
+      </label>
+      <label>Discovery
+        <select id="discovery"><option>All</option><option>Discovered</option><option>Undiscovered</option></select>
+      </label>
+      <button id="clear-filters" type="reset">Clear filters</button>
+    </form>
+    <p id="result-count" role="status" aria-live="polite"></p>
+    <ul id="collection-list" class="collection-list" aria-label="Species results"></ul>
+    <section id="no-results" hidden>
+      <p>No matching species. Clear the filters or try a different name.</p>
+      <button id="recover-filters" type="button">Clear all filters</button>
+    </section>
+  </main>
+</body>
+</html>

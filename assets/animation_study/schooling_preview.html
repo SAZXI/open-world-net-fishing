@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schooling and crowd motion</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:940px;margin:auto;padding:24px}
+a{color:#81dfd2}section{background:#1c3042;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+canvas{width:100%;display:block;background:#183b51;border-radius:10px;touch-action:none}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}label{display:grid;gap:4px}
+input{accent-color:#65d8c5}button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Schooling and crowd motion</h1>
+<p>Watch local steering form a school. Drag the obstacle to redirect the group. The world wraps at its edges.</p>
+<canvas id="view" width="800" height="440" aria-label="Top-down fish school simulation"></canvas>
+<section>
+<div class="row"><button id="play">Play</button><button id="step">Step</button><button id="reset">Reset</button>
+<label>Fish count<select id="count"><option>24</option><option selected>72</option><option>150</option><option>300</option></select></label>
+<label>Neighbor search<select id="search"><option value="grid">Spatial grid</option><option value="brute">All pairs</option></select></label></div>
+<div class="row">
+<label>Separation<input id="separation" type="checkbox" checked></label>
+<label>Alignment<input id="alignment" type="checkbox" checked></label>
+<label>Cohesion<input id="cohesion" type="checkbox" checked></label>
+<label>Obstacle avoidance<input id="obstacle" type="checkbox" checked></label>
+<label>Show neighbor radius<input id="radius" type="checkbox"></label>
+</div>
+<p id="status"></p>
+</section>
+<small>Each fish steers from the previous tick’s positions and velocities. The obstacle produces a repulsive force. It does not guarantee collision-free motion.</small>
+</main><script src="schooling.js"></script><script>
+const S=Schooling,el=id=>document.getElementById(id),c=el('view').getContext('2d');
+let fish=S.initial(),obstacle={x:400,y:220},tick=0,timer=null,last=0,acc=0,stats={checks:0,neighbors:0};
+function advance(){
+ const options={obstacleX:obstacle.x,obstacleY:obstacle.y};
+ for(const k of ['separation','alignment','cohesion','obstacle'])options[k]=el(k).checked;
+ const result=S.step(fish,options,S.DT,el('search').value);
+ fish=result.fish;stats=result;tick++;
+}
+function draw(){
+ c.clearRect(0,0,800,440);
+ c.strokeStyle='#244b61';c.lineWidth=1;
+ for(let x=0;x<=800;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,440);c.stroke();}
+ for(let y=0;y<=440;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(800,y);c.stroke();}
+ if(el('obstacle').checked){
+   for(const dx of [-800,0,800])for(const dy of [-440,0,440]){
+     const x=obstacle.x+dx,y=obstacle.y+dy;
+     c.fillStyle='#40566a';c.beginPath();c.arc(x,y,42,0,Math.PI*2);c.fill();
+     c.strokeStyle='#c4a36c';c.setLineDash([5,5]);c.beginPath();c.arc(x,y,105,0,Math.PI*2);c.stroke();c.setLineDash([]);
+   }
+ }
+ if(el('radius').checked&&fish.length){
+   c.strokeStyle='#f5b567';c.beginPath();c.arc(fish[0].x,fish[0].y,S.R,0,Math.PI*2);c.stroke();
+ }
+ for(const f of fish){
+   c.save();c.translate(f.x,f.y);c.rotate(Math.atan2(f.vy,f.vx));
+   const tail=4*Math.sin(tick*S.DT*8+f.phase);
+   c.fillStyle=f.id===0?'#ffc16c':'#65d8c5';
+   c.beginPath();c.moveTo(11,0);c.quadraticCurveTo(3,-5,-6,-2);
+   c.lineTo(-12,tail-5);c.lineTo(-10,tail);c.lineTo(-12,tail+5);c.lineTo(-6,2);
+   c.quadraticCurveTo(3,5,11,0);c.fill();
+   c.fillStyle='#173244';c.beginPath();c.arc(7,-1,1.4,0,Math.PI*2);c.fill();c.restore();
+ }
+ el('status').textContent='Time '+(tick*S.DT).toFixed(2)+' s · Polarization '+S.polarization(fish).toFixed(3)+
+   ' · Candidate checks '+stats.checks+' / '+(fish.length*(fish.length-1))+' · Neighbor links '+stats.neighbors;
+}
+function stop(){if(timer!==null)cancelAnimationFrame(timer);timer=null;el('play').textContent='Play';}
+function reset(){stop();fish=S.initial(+el('count').value,42);tick=0;acc=0;stats={checks:0,neighbors:0};obstacle={x:400,y:220};draw();}
+el('play').onclick=()=>{
+ if(timer!==null){stop();return;}last=performance.now();el('play').textContent='Pause';
+ function frame(now){acc+=Math.min(.1,(now-last)/1000);last=now;
+   while(acc>=S.DT){advance();acc-=S.DT;}draw();timer=requestAnimationFrame(frame);}
+ timer=requestAnimationFrame(frame);
+};
+el('step').onclick=()=>{stop();advance();draw();};el('reset').onclick=reset;el('count').onchange=reset;
+for(const id of ['separation','alignment','cohesion','obstacle','radius','search'])el(id).onchange=draw;
+let dragging=false;
+function move(e){const r=el('view').getBoundingClientRect();
+ obstacle={x:Math.max(0,Math.min(800,(e.clientX-r.left)/r.width*800)),y:Math.max(0,Math.min(440,(e.clientY-r.top)/r.height*440))};draw();}
+el('view').onpointerdown=e=>{dragging=true;el('view').setPointerCapture(e.pointerId);move(e);};
+el('view').onpointermove=e=>{if(dragging)move(e);};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])el('view').addEventListener(event,()=>dragging=false);
+reset();
+</script></html>

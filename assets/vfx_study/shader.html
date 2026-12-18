@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Procedural shader study</title>
+<style>
+body { margin: 0; background: #10212c; color: #e4f2f5; font: 16px/1.5 system-ui,sans-serif }
+main { max-width: 850px; margin: auto; padding: 24px }
+canvas { width: 100%; image-rendering: auto; border-radius: 10px; display: block }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; margin: 16px 0 }
+label { background: #1b3443; border-radius: 8px; padding: 12px }
+input[type=range],select { width: 100%; accent-color: #66d6d2 }
+button,select { background: #23495a; color: inherit; padding: 8px 14px; border: 1px solid #527585; border-radius: 6px }
+a,output { color: #8ee7dc }
+</style>
+<main>
+<h1>Procedural shader study</h1>
+<p>Inspect tileable noise, dissolve masks, water caustics and rings. <a href="index.html">Water lab</a></p>
+<canvas id="shader" width="320" height="240" aria-label="Procedural texture preview"></canvas>
+<button id="play">Pause</button>
+<div class="controls">
+<label>Pattern<select id="mode"><option value="noise">Fractal noise</option><option value="dissolve">Dissolve</option><option value="caustics">Caustics</option><option value="ring">Ring mask</option><option value="flow">Flowing mask</option></select></label>
+<label>Threshold / radius <output id="thresholdOut"></output><input id="threshold" type="range" min=".05" max=".95" step=".01" value=".5"></label>
+<label>Edge width <output id="widthOut"></output><input id="width" type="range" min=".02" max=".3" step=".01" value=".08"></label>
+<label>Warp strength <output id="warpOut"></output><input id="warp" type="range" min="0" max="1" step=".05" value=".25"></label>
+<label>Tiles <output id="tilesOut"></output><input id="tiles" type="range" min="1" max="4" step="1" value="2"></label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Set tiles to four and inspect the noise at the boundaries.</li>
+<li>Move the dissolve threshold. Compare the bright edge with the remaining mask.</li>
+<li>Compare caustics with zero and high warp strength.</li>
+<li>Change the ring radius and edge width. Observe how a distance field defines its edge.</li>
+</ol>
+<p>This CPU preview evaluates simplified shader math. The colored dissolve edge is an illustration of an emission mask.</p>
+</main>
+<script src="shader.js"></script>
+<script src="shader_view.js"></script>
+</html>

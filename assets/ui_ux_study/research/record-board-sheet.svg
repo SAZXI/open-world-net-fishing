@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 490" role="img" aria-labelledby="title desc"><title id="title">Record board layout critique</title><desc id="desc">An illustrative truncated threshold row beside expanded and compact proposals.</desc><g font-family="Segoe UI, sans-serif">
+<rect x="0" y="0" width="1220" height="490" rx="0" fill="#102432" stroke="none"/>
+<text x="20" y="39" font-size="24" font-weight="700" fill="#f1f5f9">Record board · layout critique</text>
+<text x="20" y="62" font-size="14" font-weight="400" fill="#b0c4d0">Illustrative layouts at equal drawing scale</text>
+<text x="20" y="100" font-size="18" font-weight="700" fill="#f1f5f9">Observed pattern</text>
+<text x="20" y="120" font-size="12" font-weight="400" fill="#b0c4d0">Desktop source and Studio observation</text>
+<rect x="20" y="136" width="400" height="326" rx="12" fill="#193646" stroke="#7392a3"/>
+<text x="32" y="163" font-size="17" font-weight="700" fill="#f1f5f9">Career records</text>
+<rect x="32" y="176" width="120" height="30" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="40" y="195" font-size="13" font-weight="400" fill="#b0c4d0">Mine</text>
+<rect x="160" y="176" width="120" height="30" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="168" y="195" font-size="13" font-weight="400" fill="#b0c4d0">Server</text>
+<rect x="288" y="176" width="120" height="30" rx="5" fill="#315d60" stroke="#89e3cf"/>
+<text x="296" y="195" font-size="13" font-weight="700" fill="#89e3cf">Season</text>
+<rect x="32" y="216" width="376" height="78" rx="6" fill="#102432" stroke="#7392a3"/>
+<text x="42" y="240" font-size="16" font-weight="700" fill="#89e3cf">Bronze 1</text>
+<text x="42" y="260" font-size="13" font-weight="400" fill="#e6eef5">240 / 500 RP</text>
+<rect x="42" y="274" width="356" height="6" rx="3" fill="#193646" stroke="none"/>
+<rect x="42" y="274" width="170.88" height="6" rx="3" fill="#89e3cf" stroke="none"/>
+<rect x="32" y="306" width="376" height="42" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="40" y="325" font-size="13" font-weight="400" fill="#b0c4d0">Month thresholds</text>
+<text x="40" y="340" font-size="12" font-weight="400" fill="#e6eef5">Sil 2k · Gol 6k · Pla 12k · Dia 20k · …</text>
+<text x="32" y="379" font-size="13" font-weight="400" fill="#b0c4d0">Later thresholds are hidden.</text>
+<text x="440" y="100" font-size="18" font-weight="700" fill="#f1f5f9">Proposed disclosure</text>
+<text x="440" y="120" font-size="12" font-weight="400" fill="#b0c4d0">Expanded to show all thresholds</text>
+<rect x="440" y="136" width="400" height="326" rx="12" fill="#193646" stroke="#7392a3"/>
+<text x="452" y="163" font-size="17" font-weight="700" fill="#f1f5f9">Career records</text>
+<rect x="452" y="176" width="120" height="30" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="460" y="195" font-size="13" font-weight="400" fill="#b0c4d0">Mine</text>
+<rect x="580" y="176" width="120" height="30" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="588" y="195" font-size="13" font-weight="400" fill="#b0c4d0">Server</text>
+<rect x="708" y="176" width="120" height="30" rx="5" fill="#315d60" stroke="#89e3cf"/>
+<text x="716" y="195" font-size="13" font-weight="700" fill="#89e3cf">Season</text>
+<rect x="452" y="216" width="376" height="78" rx="6" fill="#102432" stroke="#7392a3"/>
+<text x="462" y="240" font-size="16" font-weight="700" fill="#89e3cf">Bronze 1</text>
+<text x="462" y="260" font-size="13" font-weight="400" fill="#e6eef5">240 / 500 RP</text>
+<rect x="462" y="274" width="356" height="6" rx="3" fill="#193646" stroke="none"/>
+<rect x="462" y="274" width="170.88" height="6" rx="3" fill="#89e3cf" stroke="none"/>
+<rect x="452" y="306" width="376" height="32" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="460" y="324" font-size="13" font-weight="700" fill="#89e3cf">−  Monthly rank thresholds</text>
+<text x="462" y="355" font-size="13" font-weight="400" fill="#e6eef5">Silver · 2,000 RP</text>
+<text x="462" y="377" font-size="13" font-weight="400" fill="#e6eef5">Gold · 6,000 RP</text>
+<text x="462" y="399" font-size="13" font-weight="400" fill="#e6eef5">Platinum · 12,000 RP</text>
+<text x="462" y="421" font-size="13" font-weight="400" fill="#e6eef5">Diamond · 20,000 RP</text>
+<text x="462" y="443" font-size="13" font-weight="400" fill="#e6eef5">Master · 32,000 RP</text>
+<text x="860" y="100" font-size="18" font-weight="700" fill="#f1f5f9">Compact proposal</text>
+<text x="860" y="120" font-size="12" font-weight="400" fill="#b0c4d0">Stack labels and values</text>
+<rect x="860" y="136" width="340" height="326" rx="12" fill="#193646" stroke="#7392a3"/>
+<text x="872" y="163" font-size="17" font-weight="700" fill="#f1f5f9">Career records</text>
+<rect x="872" y="176" width="100" height="30" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="880" y="195" font-size="13" font-weight="400" fill="#b0c4d0">Mine</text>
+<rect x="980" y="176" width="100" height="30" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="988" y="195" font-size="13" font-weight="400" fill="#b0c4d0">Server</text>
+<rect x="1088" y="176" width="100" height="30" rx="5" fill="#315d60" stroke="#89e3cf"/>
+<text x="1096" y="195" font-size="13" font-weight="700" fill="#89e3cf">Season</text>
+<rect x="872" y="216" width="316" height="78" rx="6" fill="#102432" stroke="#7392a3"/>
+<text x="882" y="240" font-size="16" font-weight="700" fill="#89e3cf">Bronze 1</text>
+<text x="882" y="260" font-size="13" font-weight="400" fill="#e6eef5">240 / 500 RP</text>
+<rect x="882" y="274" width="296" height="6" rx="3" fill="#193646" stroke="none"/>
+<rect x="882" y="274" width="142.07999999999998" height="6" rx="3" fill="#89e3cf" stroke="none"/>
+<rect x="872" y="306" width="316" height="32" rx="5" fill="#102432" stroke="#7392a3"/>
+<text x="880" y="324" font-size="13" font-weight="700" fill="#89e3cf">−  Monthly rank thresholds</text>
+<text x="882" y="356" font-size="12" font-weight="400" fill="#b0c4d0">Silver</text>
+<text x="882" y="370" font-size="13" font-weight="700" fill="#e6eef5">2,000 RP</text>
+<text x="882" y="390" font-size="12" font-weight="400" fill="#b0c4d0">Gold</text>
+<text x="882" y="404" font-size="13" font-weight="700" fill="#e6eef5">6,000 RP</text>
+<text x="882" y="424" font-size="12" font-weight="400" fill="#b0c4d0">Platinum</text>
+<text x="882" y="438" font-size="13" font-weight="700" fill="#e6eef5">12,000 RP</text>
+<text x="882" y="459" font-size="12" font-weight="400" fill="#b0c4d0">More rows below ↓</text>
+</g></svg>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light transport study</title>
+<style>
+body { margin:0; background:#10212c; color:#e4f2f5; font:16px/1.5 system-ui,sans-serif }
+main { max-width:850px; margin:auto; padding:24px }
+canvas { width:100%; border-radius:10px; display:block; background:#183344 }
+.controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:16px 0 }
+label { background:#1b3443; border-radius:8px; padding:12px }
+input[type=range],select { width:100%; accent-color:#66d6d2 }
+button,select { background:#23495a; color:inherit; padding:8px 14px; border:1px solid #527585; border-radius:6px }
+a { color:#8ee7dc }
+</style>
+<main>
+<h1>Light transport study</h1>
+<p>A progressive CPU path tracer renders a diffuse, glass and mirror sphere. <a href="index.html">Water lab</a></p>
+<canvas id="trace" width="240" height="140" aria-label="Progressively rendered spheres"></canvas>
+<p id="stats"></p>
+<button id="play">Pause</button> <button id="reset">Restart</button>
+<div class="controls">
+<label>Maximum bounces<input id="bounces" type="range" min="1" max="8" value="5"></label>
+<label>Sample limit<select id="limit"><option>8</option><option>16</option><option selected>32</option><option>64</option><option>128</option></select></label>
+<label><input id="direct" type="checkbox" checked> Sample the area light directly</label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Compare 8 and 128 samples. Observe noise in the shadow and reflections.</li>
+<li>Disable direct light sampling. The random paths rarely hit the small light.</li>
+<li>Reduce bounces to one. Compare the mirror and glass with the longer paths.</li>
+</ol>
+<p>This fixed teaching scene uses simplified materials and a sky gradient. It omits participating media, caustic sampling and production color management.</p>
+</main>
+<script src="pathtrace.js"></script>
+<script src="pathtrace_view.js"></script>
+</html>

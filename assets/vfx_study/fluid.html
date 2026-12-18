@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluid motion study</title>
+<style>
+body { margin: 0; background: #10212c; color: #e4f2f5; font: 16px/1.5 system-ui,sans-serif }
+main { max-width: 850px; margin: auto; padding: 24px }
+canvas { width: 100%; max-height: 550px; background: #142637; border-radius: 10px; touch-action: none }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; margin: 16px 0 }
+label { background: #1b3443; border-radius: 8px; padding: 12px }
+input[type=range] { width: 100%; accent-color: #66d6d2 }
+button { background: #23495a; color: inherit; padding: 8px 14px; border: 1px solid #527585; border-radius: 6px }
+a, output { color: #8ee7dc }
+</style>
+<main>
+<h1>Fluid motion study</h1>
+<p>A 2D grid carries smoke density through a velocity field. Drag across the canvas to add motion. <a href="index.html">Water lab</a></p>
+<canvas id="fluid" width="512" height="512" aria-label="Interactive fluid density field"></canvas>
+<p id="stats"></p>
+<button id="play">Pause</button> <button id="reset">Reset</button>
+<div class="controls">
+<label>Viscosity <output id="viscOut"></output><input id="visc" type="range" min="0" max="20" step=".5" value="2"></label>
+<label>Density diffusion <output id="diffOut"></output><input id="diff" type="range" min="0" max="10" step=".1" value=".5"></label>
+<label>Buoyancy <output id="buoyOut"></output><input id="buoy" type="range" min="0" max="50" value="18"></label>
+<label>Wind <output id="windOut"></output><input id="wind" type="range" min="-20" max="20" step="1" value="3"></label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Set buoyancy to zero and compare with a rising plume.</li>
+<li>Increase viscosity and watch the velocity smooth out.</li>
+<li>Drag across the plume, then change wind direction.</li>
+</ol>
+<p>The solver uses semi-Lagrangian advection, diffusion and pressure projection with closed boundaries. It is a coarse educational approximation.</p>
+</main>
+<script src="fluid.js"></script>
+<script src="fluid_view.js"></script>
+</html>

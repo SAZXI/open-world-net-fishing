@@ -7,6 +7,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -18,6 +19,7 @@ local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
 local StoryUiController = require(script.Parent.Parent:WaitForChild("Story"):WaitForChild("StoryUiController"))
+local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 
 export type FishBookRemotes = {
 	ClaimFishBookReward: RemoteEvent,
@@ -54,19 +56,6 @@ local RARITY_LABELS: { [string]: string } = {
 	SuperRare = "Super Rare",
 }
 
-local MUTATION_PIPS = {
-	{ Id = "Gold", Short = "G", Color = Color3.fromRGB(255, 206, 68) },
-	{ Id = "Bubble", Short = "B", Color = Color3.fromRGB(115, 224, 255) },
-	{ Id = "Moss", Short = "M", Color = Color3.fromRGB(108, 214, 128) },
-	{ Id = "Frost", Short = "F", Color = Color3.fromRGB(168, 232, 255) },
-	{ Id = "Lantern", Short = "L", Color = Color3.fromRGB(255, 190, 88) },
-	{ Id = "Coral", Short = "C", Color = Color3.fromRGB(255, 132, 148) },
-	{ Id = "Storm", Short = "St", Color = Color3.fromRGB(128, 166, 255) },
-	{ Id = "Star", Short = "★", Color = Color3.fromRGB(255, 240, 148) },
-	{ Id = "Shadow", Short = "Sh", Color = Color3.fromRGB(152, 118, 224) },
-	{ Id = "Rainbow", Short = "R", Color = Color3.fromRGB(255, 168, 236) },
-}
-
 local FishBookUiController = {}
 
 local localPlayer = Players.LocalPlayer
@@ -84,13 +73,17 @@ local claimAllBtn: TextButton
 local fishTabBtn: TextButton
 local journalTabBtn: TextButton
 local journalTabDot: Frame
-local zoneFilterRow: Frame
-local tierFilterRow: Frame
-local milestonesRow: Frame
+local zoneFilterRow: ScrollingFrame
+local tierFilterRow: ScrollingFrame
+local milestonesRow: ScrollingFrame
 local speciesGrid: ScrollingFrame
 local journalScroll: ScrollingFrame
 
 local activeTab: "Fish" | "Journal" = "Fish"
+local compactLayout = false
+local showingRewards = false
+local rewardsTab: TextButton
+local detailPage: Frame? = nil
 local zoneFilter = "All"
 local rarityFilter = "All"
 local zoneFilterButtons: { [string]: TextButton } = {}
@@ -260,6 +253,92 @@ local function computeSummary(fishBook: EconomyStateStore.FishBookState): (numbe
 	return discovered, total, claimableCoins
 end
 
+local function inspectSpecimen(spec: FishConfig.FishSpec, entry: any, rarityColor: Color3, opener: GuiButton)
+	local page = Instance.new("Frame")
+	page.Name = "SpecimenDetail"
+	page.Size = UDim2.fromScale(1, 1)
+	page.BackgroundColor3 = Color3.fromRGB(16, 41, 56)
+	page.BorderSizePixel = 0
+	page.Active = true
+	page.ZIndex = 30
+	page.Parent = modalFrame
+	detailPage = page
+	local visibility: RBXScriptConnection? = nil
+	visibility = modalFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not modalFrame.Visible then page:Destroy() end
+	end)
+	page.Destroying:Connect(function()
+		if visibility then visibility:Disconnect() end
+		detailPage = nil
+		if opener.Parent and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			GuiService.SelectedObject = opener
+		end
+	end)
+	createCorner(page, UDim.new(0, 14))
+	createStroke(page, Color3.fromRGB(224, 164, 76), 0.25)
+
+	local function label(parent: GuiObject, text: string, pos: UDim2, size: UDim2, font: Enum.Font, textSize: number, color: Color3): TextLabel
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Position = pos
+		l.Size = size
+		l.Font = font
+		l.TextSize = textSize
+		l.TextColor3 = color
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextWrapped = true
+		l.Text = text
+		l.ZIndex = parent.ZIndex + 1
+		l.Parent = parent
+		return l
+	end
+	label(page, "Field journal", UDim2.fromOffset(16, 8), UDim2.new(1, -90, 0, 36), Enum.Font.Garamond, 24, Color3.fromRGB(246, 225, 175))
+	local back = Instance.new("TextButton")
+	back.Name = "BackToBook"
+	back.AnchorPoint = Vector2.new(1, 0)
+	back.Position = UDim2.new(1, -10, 0, 6)
+	back.Size = UDim2.fromOffset(68, 44)
+	back.BackgroundColor3 = Color3.fromRGB(37, 76, 87)
+	back.TextColor3 = Color3.fromRGB(246, 225, 175)
+	back.Font = Enum.Font.GothamBold
+	back.TextSize = 14
+	back.Text = "Back"
+	back.ZIndex = 32
+	back.Parent = page
+	createCorner(back, UDim.new(0, 9))
+	back.Activated:Connect(function() page:Destroy() end)
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = back
+	end
+
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name = "SpecimenPage"
+	scroll.Position = UDim2.fromOffset(12, 56)
+	scroll.Size = UDim2.new(1, -24, 1, -68)
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.ScrollBarThickness = 4
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.CanvasSize = UDim2.new()
+	scroll.ZIndex = 31
+	scroll.Parent = page
+	local plate = Instance.new("Frame")
+	plate.Size = UDim2.new(1, -8, 0, 176)
+	plate.BackgroundColor3 = Color3.fromRGB(34, 71, 83)
+	plate.BorderSizePixel = 0
+	plate.ZIndex = 32
+	plate.Parent = scroll
+	createCorner(plate, UDim.new(0, 12))
+	createStroke(plate, rarityColor, 0.35)
+	-- Reserved for the approved fish artwork.
+	label(scroll, spec.DisplayName, UDim2.fromOffset(4, 184), UDim2.new(1, -12, 0, 32), Enum.Font.Garamond, 24, Color3.fromRGB(246, 225, 175))
+	label(scroll, (RARITY_LABELS[spec.Rarity] or spec.Rarity) .. "  •  " .. getZoneTag(spec), UDim2.fromOffset(4, 218), UDim2.new(1, -12, 0, 24), Enum.Font.GothamMedium, 14, rarityColor)
+	label(scroll, string.format("Caught: %d     Best: %.2f kg", entry.count, entry.bestWeight), UDim2.fromOffset(4, 248), UDim2.new(1, -12, 0, 28), Enum.Font.GothamBold, 15, Color3.fromRGB(244, 241, 223))
+	label(scroll, spec.Flavor or "", UDim2.fromOffset(4, 280), UDim2.new(1, -12, 0, 54), Enum.Font.Gotham, 14, Color3.fromRGB(184, 204, 210))
+	local mutations = if #entry.mutations > 0 then table.concat(entry.mutations, ", ") else "None recorded"
+	label(scroll, "Mutations  •  " .. mutations, UDim2.fromOffset(4, 338), UDim2.new(1, -12, 0, 48), Enum.Font.GothamMedium, 13, Color3.fromRGB(184, 204, 210))
+end
+
 local function updateFilterButtonStyles()
 	for id, btn in pairs(zoneFilterButtons) do
 		local active = id == zoneFilter
@@ -284,6 +363,9 @@ local function updateTabStyles(storyState: StoryEpisodesConfig.StoryState)
 	local journalActive = activeTab == "Journal"
 	journalTabBtn.BackgroundColor3 = if journalActive then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
 	journalTabBtn.TextColor3 = if journalActive then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+	if rewardsTab then
+		rewardsTab.BackgroundColor3 = if showingRewards then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
+	end
 
 	local completedCount = #storyState.completedIds
 	local totalCount = #StoryEpisodesConfig.Order
@@ -296,6 +378,7 @@ local function updateTabStyles(storyState: StoryEpisodesConfig.StoryState)
 	if journalTabDot then
 		journalTabDot.Visible = pendingCount > 0
 	end
+	if compactLayout then journalTabBtn.Text = "Journal" end
 end
 
 local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
@@ -360,6 +443,7 @@ local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
 					else Color3.fromRGB(90, 115, 145),
 				if isPending or isCompleted then 0.32 else 0.78
 			)
+
 
 			local titleLbl = Instance.new("TextLabel")
 			titleLbl.Position = UDim2.fromOffset(12, 8)
@@ -459,16 +543,16 @@ local function refreshAll()
 	updateTabStyles(storyState)
 	local isFishTab = activeTab == "Fish"
 	if zoneFilterRow then
-		zoneFilterRow.Visible = isFishTab
+		zoneFilterRow.Visible = isFishTab and not showingRewards
 	end
 	if tierFilterRow then
-		tierFilterRow.Visible = isFishTab
+		tierFilterRow.Visible = isFishTab and not showingRewards
 	end
 	if milestonesRow then
-		milestonesRow.Visible = isFishTab
+		milestonesRow.Visible = isFishTab and (not compactLayout or showingRewards)
 	end
 	if speciesGrid then
-		speciesGrid.Visible = isFishTab
+		speciesGrid.Visible = isFishTab and not showingRewards
 	end
 	if journalScroll then
 		journalScroll.Visible = not isFishTab
@@ -482,9 +566,10 @@ local function refreshAll()
 	end
 
 	discoveredLabel.Text = string.format("%d / %d Discovered", discovered, total)
-	claimAllBtn.Visible = claimableCoins > 0
+	claimAllBtn.Visible = claimableCoins > 0 and (not compactLayout or showingRewards)
+	fishTabBtn.Text = if compactLayout then string.format("Fish %d/%d", discovered, total) else "Fish"
 	if claimableCoins > 0 then
-		claimAllBtn.Text = string.format("Claim All (+%s C)", formatNumber(claimableCoins))
+		claimAllBtn.Text = if compactLayout then "Claim All" else string.format("Claim All (+%s C)", formatNumber(claimableCoins))
 	end
 
 	updateFilterButtonStyles()
@@ -500,7 +585,7 @@ local function refreshAll()
 			local mCard = Instance.new("Frame")
 			mCard.Name = "MilestoneCard_" .. mId
 			mCard.LayoutOrder = i
-			mCard.Size = UDim2.new(1 / 3, -6, 1, 0)
+			mCard.Size = if compactLayout then UDim2.new(1, -8, 0, 124) else UDim2.new(1 / 3, -6, 1, 0)
 			mCard.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
 			mCard.BackgroundTransparency = 0.1
 			mCard.Parent = milestonesRow
@@ -560,7 +645,7 @@ local function refreshAll()
 			local mBtn = Instance.new("TextButton")
 			mBtn.AnchorPoint = Vector2.new(0.5, 1)
 			mBtn.Position = UDim2.new(0.5, 0, 1, -6)
-			mBtn.Size = UDim2.new(1, -16, 0, 22)
+				mBtn.Size = UDim2.new(1, -16, 0, if compactLayout then 44 else 22)
 			mBtn.Font = Enum.Font.GothamBold
 			mBtn.TextSize = 11
 			mBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -620,35 +705,77 @@ local function refreshAll()
 				if isDiscovered then 0.48 else 0.84
 			)
 
+			local artPlate = Instance.new("Frame")
+			artPlate.Name = "SpecimenPlate"
+			artPlate.Position = UDim2.fromOffset(7, 6)
+			artPlate.Size = UDim2.new(1, -14, 0, 76)
+			artPlate.BackgroundColor3 = if isDiscovered then Color3.fromRGB(39, 75, 86) else Color3.fromRGB(29, 49, 60)
+			artPlate.BorderSizePixel = 0
+			artPlate.Parent = card
+			createCorner(artPlate, UDim.new(0, 9))
+			-- The specimen image area stays blank until artwork is supplied.
+			-- The seal stays separate from the specimen art.
+			local seal = Instance.new("Frame")
+			seal.Name = "SpecimenSeal"
+			seal.AnchorPoint = Vector2.new(1, 0)
+			seal.Position = UDim2.new(1, -10, 0, 86)
+			seal.Size = UDim2.fromOffset(24, 24)
+			seal.Visible = isDiscovered
+			seal.BackgroundColor3 = Color3.fromRGB(24, 55, 73)
+			seal.BorderSizePixel = 0
+			seal.Parent = card
+			createCorner(seal, UDim.new(1, 0))
+			createStroke(seal, if isDiscovered then rarityColor else Color3.fromRGB(75, 98, 112), 0.4)
+			if isDiscovered then
+				local mark = Instance.new("Frame")
+				mark.AnchorPoint = Vector2.new(0.5, 0.5)
+				mark.Position = UDim2.fromScale(0.5, 0.5)
+				mark.Size = UDim2.fromOffset(10, 10)
+				mark.BackgroundColor3 = rarityColor
+				mark.BorderSizePixel = 0
+				mark.Parent = seal
+				createCorner(mark, UDim.new(1, 0))
+			else
+				local unknown = Instance.new("TextLabel")
+				unknown.Size = UDim2.fromScale(1, 1)
+				unknown.BackgroundTransparency = 1
+				unknown.Font = Enum.Font.Garamond
+				unknown.TextSize = 21
+				unknown.TextColor3 = Color3.fromRGB(139, 159, 171)
+				unknown.Text = "?"
+				unknown.Parent = seal
+			end
+
 			local nameLbl = Instance.new("TextLabel")
-			nameLbl.Position = UDim2.fromOffset(10, 8)
-			nameLbl.Size = UDim2.new(1, -20, 0, 18)
+			nameLbl.Position = UDim2.fromOffset(10, 86)
+			nameLbl.Size = UDim2.new(1, -44, 0, 23)
 			nameLbl.BackgroundTransparency = 1
-			nameLbl.Font = Enum.Font.GothamBold
-			nameLbl.TextSize = 13
+			nameLbl.Font = Enum.Font.Garamond
+			nameLbl.TextSize = 19
 			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
-			nameLbl.TextColor3 = if isDiscovered then Color3.fromRGB(242, 247, 255) else Color3.fromRGB(122, 134, 152)
-			nameLbl.Text = if isDiscovered then spec.DisplayName else "???"
+			nameLbl.TextColor3 = if isDiscovered then Color3.fromRGB(242, 247, 255) else Color3.fromRGB(185, 202, 210)
+			nameLbl.Text = if isDiscovered then spec.DisplayName else "Unrecorded"
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			nameLbl.Parent = card
 
 			local metaLbl = Instance.new("TextLabel")
-			metaLbl.Position = UDim2.fromOffset(10, 26)
-			metaLbl.Size = UDim2.new(1, -20, 0, 14)
+			metaLbl.Position = UDim2.fromOffset(10, 109)
+			metaLbl.Size = UDim2.new(1, -20, 0, 16)
+			metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			metaLbl.BackgroundTransparency = 1
 			metaLbl.Font = Enum.Font.GothamMedium
-			metaLbl.TextSize = 10
+			metaLbl.TextSize = 12
 			metaLbl.TextXAlignment = Enum.TextXAlignment.Left
 			metaLbl.TextColor3 = rarityColor
 			metaLbl.Text = string.format("%s  •  %s", RARITY_LABELS[spec.Rarity] or spec.Rarity, getZoneTag(spec))
 			metaLbl.Parent = card
 
 			local statsLbl = Instance.new("TextLabel")
-			statsLbl.Position = UDim2.fromOffset(10, 41)
-			statsLbl.Size = UDim2.new(1, -20, 0, 14)
+			statsLbl.Position = UDim2.fromOffset(10, 125)
+			statsLbl.Size = UDim2.new(1, -20, 0, 18)
 			statsLbl.BackgroundTransparency = 1
 			statsLbl.Font = Enum.Font.Gotham
-			statsLbl.TextSize = 10
+			statsLbl.TextSize = 13
 			statsLbl.TextXAlignment = Enum.TextXAlignment.Left
 			statsLbl.TextColor3 = if isDiscovered then Color3.fromRGB(190, 206, 226) else Color3.fromRGB(108, 120, 138)
 			statsLbl.Text = if isDiscovered
@@ -658,60 +785,22 @@ local function refreshAll()
 				else "Not yet caught"
 			statsLbl.Parent = card
 
-			local flavorLbl = Instance.new("TextLabel")
-			flavorLbl.Name = "SpeciesFlavorLabel"
-			flavorLbl.Position = UDim2.fromOffset(10, 57)
-			flavorLbl.Size = UDim2.new(1, -20, 0, 26)
-			flavorLbl.BackgroundTransparency = 1
-			flavorLbl.Font = Enum.Font.Gotham
-			flavorLbl.TextSize = 9
-			flavorLbl.TextWrapped = true
-			flavorLbl.TextTruncate = Enum.TextTruncate.AtEnd
-			flavorLbl.TextXAlignment = Enum.TextXAlignment.Left
-			flavorLbl.TextYAlignment = Enum.TextYAlignment.Top
 			if isDiscovered then
-				flavorLbl.TextColor3 = Color3.fromRGB(198, 218, 236)
-				flavorLbl.Text = spec.Flavor or ""
-			else
-				flavorLbl.TextColor3 = Color3.fromRGB(98, 112, 130)
-				flavorLbl.Text = "Catch this fish to record it in your Fish Book."
-			end
-			flavorLbl.Parent = card
-
-			-- Mutation pips (bottom-left)
-			local discoveredMuts: { [string]: boolean } = {}
-			if isDiscovered then
-				for _, m in ipairs(entry.mutations) do
-					discoveredMuts[m] = true
-				end
-			end
-
-			local pipsRow = Instance.new("Frame")
-			pipsRow.AnchorPoint = Vector2.new(0, 1)
-			pipsRow.Position = UDim2.new(0, 10, 1, -6)
-			pipsRow.Size = UDim2.fromOffset(88, 32)
-			pipsRow.BackgroundTransparency = 1
-			pipsRow.Parent = card
-
-			local pipLayout = Instance.new("UIGridLayout")
-			pipLayout.CellSize = UDim2.fromOffset(14, 14)
-			pipLayout.CellPadding = UDim2.fromOffset(3, 3)
-			pipLayout.SortOrder = Enum.SortOrder.LayoutOrder
-			pipLayout.Parent = pipsRow
-
-			for idx, pipInfo in ipairs(MUTATION_PIPS) do
-				local hasMut = discoveredMuts[pipInfo.Id] == true
-				local pip = Instance.new("TextLabel")
-				pip.LayoutOrder = idx
-				pip.Size = UDim2.fromOffset(14, 14)
-				pip.BackgroundColor3 = if hasMut then pipInfo.Color else Color3.fromRGB(36, 44, 58)
-				pip.BackgroundTransparency = if hasMut then 0.15 else 0.35
-				pip.Font = Enum.Font.GothamBold
-				pip.TextSize = 8
-				pip.TextColor3 = if hasMut then Color3.fromRGB(18, 24, 34) else Color3.fromRGB(115, 128, 148)
-				pip.Text = pipInfo.Short
-				pip.Parent = pipsRow
-				createCorner(pip, UDim.new(1, 0))
+				local inspect = Instance.new("TextButton")
+				inspect.Name = "InspectSpecimen"
+				inspect.AnchorPoint = Vector2.new(0, 1)
+				inspect.Position = UDim2.new(0, 10, 1, -8)
+				inspect.Size = UDim2.fromOffset(76, 44)
+				inspect.BackgroundColor3 = Color3.fromRGB(37, 76, 87)
+				inspect.TextColor3 = Color3.fromRGB(246, 225, 175)
+				inspect.Font = Enum.Font.GothamBold
+				inspect.TextSize = 13
+				inspect.Text = "Inspect"
+				inspect.Parent = card
+				createCorner(inspect, UDim.new(0, 8))
+				inspect.Activated:Connect(function()
+					inspectSpecimen(spec, entry, rarityColor, inspect)
+				end)
 			end
 
 			-- Claim / Claimed / Undiscovered badge (bottom-right)
@@ -720,7 +809,7 @@ local function refreshAll()
 					local claimedLbl = Instance.new("TextLabel")
 					claimedLbl.AnchorPoint = Vector2.new(1, 1)
 					claimedLbl.Position = UDim2.new(1, -10, 1, -8)
-					claimedLbl.Size = UDim2.fromOffset(74, 22)
+					claimedLbl.Size = UDim2.fromOffset(74, 28)
 					claimedLbl.BackgroundColor3 = Color3.fromRGB(34, 118, 82)
 					claimedLbl.BackgroundTransparency = 0.2
 					claimedLbl.Font = Enum.Font.GothamBold
@@ -733,10 +822,10 @@ local function refreshAll()
 					local claimBtn = Instance.new("TextButton")
 					claimBtn.AnchorPoint = Vector2.new(1, 1)
 					claimBtn.Position = UDim2.new(1, -10, 1, -8)
-					claimBtn.Size = UDim2.fromOffset(96, 22)
+					claimBtn.Size = UDim2.fromOffset(104, 44)
 					claimBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
 					claimBtn.Font = Enum.Font.GothamBold
-					claimBtn.TextSize = 10
+					claimBtn.TextSize = 12
 					claimBtn.TextColor3 = Color3.new(1, 1, 1)
 					claimBtn.Text = string.format("Claim +%s C", formatNumber(rewardAmt))
 					claimBtn.Parent = card
@@ -805,7 +894,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "FishBookHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 40
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -877,6 +967,18 @@ local function buildGui()
 	toastLabel.Parent = toastFrame
 
 	-- Main Fish Book Modal
+	local backdrop = Instance.new("TextButton")
+	backdrop.Name = "FishBookBackdrop"
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.BackgroundColor3 = Color3.fromRGB(12, 28, 39)
+	backdrop.BackgroundTransparency = 0.58
+	backdrop.BorderSizePixel = 0
+	backdrop.Text = ""
+	backdrop.AutoButtonColor = false
+	backdrop.Visible = false
+	backdrop.ZIndex = 2
+	backdrop.Parent = screenGui
+
 	modalFrame = Instance.new("Frame")
 	modalFrame.Name = "FishBookModal"
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -886,7 +988,12 @@ local function buildGui()
 	modalFrame.BackgroundTransparency = 0.08
 	modalFrame.Active = true
 	modalFrame.Visible = false
+	modalFrame.ZIndex = 3
 	modalFrame.Parent = screenGui
+	modalFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+		backdrop.Visible = modalFrame.Visible
+	end)
+	backdrop.Activated:Connect(closeModal)
 	createCorner(modalFrame, UDim.new(0, 16))
 	createStroke(modalFrame)
 
@@ -900,6 +1007,7 @@ local function buildGui()
 	titleLbl.TextColor3 = Color3.fromRGB(242, 247, 255)
 	titleLbl.Text = "Fish Book"
 	titleLbl.Parent = modalFrame
+	Art.Draw(modalFrame, "Book", UDim2.fromOffset(8, 5), Vector2.new(42, 42))
 
 	discoveredLabel = Instance.new("TextLabel")
 	discoveredLabel.Position = UDim2.fromOffset(134, 15)
@@ -964,6 +1072,7 @@ local function buildGui()
 	createCorner(fishTabBtn, UDim.new(1, 0))
 	fishTabBtn.MouseButton1Click:Connect(function()
 		activeTab = "Fish"
+		showingRewards = false
 		refreshAll()
 	end)
 
@@ -981,6 +1090,25 @@ local function buildGui()
 	createCorner(journalTabBtn, UDim.new(1, 0))
 	journalTabBtn.MouseButton1Click:Connect(function()
 		activeTab = "Journal"
+		showingRewards = false
+		refreshAll()
+	end)
+
+	rewardsTab = Instance.new("TextButton")
+	rewardsTab.Name = "RewardsTab"
+	rewardsTab.Position = UDim2.fromOffset(176, 0)
+	rewardsTab.Size = UDim2.fromOffset(82, 44)
+	rewardsTab.BackgroundColor3 = Color3.fromRGB(28, 36, 50)
+	rewardsTab.TextColor3 = Color3.fromRGB(244, 241, 223)
+	rewardsTab.Font = Enum.Font.GothamBold
+	rewardsTab.TextSize = 12
+	rewardsTab.Text = "Rewards"
+	rewardsTab.Visible = false
+	rewardsTab.Parent = tabRow
+	createCorner(rewardsTab, UDim.new(0, 9))
+	rewardsTab.Activated:Connect(function()
+		activeTab = "Fish"
+		showingRewards = true
 		refreshAll()
 	end)
 
@@ -996,11 +1124,16 @@ local function buildGui()
 	createCorner(journalTabDot, UDim.new(1, 0))
 
 	-- Zone filter row
-	zoneFilterRow = Instance.new("Frame")
+	zoneFilterRow = Instance.new("ScrollingFrame")
 	zoneFilterRow.Name = "ZoneFilterRow"
 	zoneFilterRow.Position = UDim2.fromOffset(16, 76)
 	zoneFilterRow.Size = UDim2.new(1, -32, 0, 24)
 	zoneFilterRow.BackgroundTransparency = 1
+	zoneFilterRow.BorderSizePixel = 0
+	zoneFilterRow.ScrollingDirection = Enum.ScrollingDirection.X
+	zoneFilterRow.AutomaticCanvasSize = Enum.AutomaticSize.X
+	zoneFilterRow.CanvasSize = UDim2.new()
+	zoneFilterRow.ScrollBarThickness = 2
 	zoneFilterRow.Parent = modalFrame
 
 	local zoneFilterLayout = Instance.new("UIListLayout")
@@ -1038,11 +1171,16 @@ local function buildGui()
 	end)
 
 	-- Tier filter row
-	tierFilterRow = Instance.new("Frame")
+	tierFilterRow = Instance.new("ScrollingFrame")
 	tierFilterRow.Name = "TierFilterRow"
 	tierFilterRow.Position = UDim2.fromOffset(16, 104)
 	tierFilterRow.Size = UDim2.new(1, -32, 0, 24)
 	tierFilterRow.BackgroundTransparency = 1
+	tierFilterRow.BorderSizePixel = 0
+	tierFilterRow.ScrollingDirection = Enum.ScrollingDirection.X
+	tierFilterRow.AutomaticCanvasSize = Enum.AutomaticSize.X
+	tierFilterRow.CanvasSize = UDim2.new()
+	tierFilterRow.ScrollBarThickness = 2
 	tierFilterRow.Parent = modalFrame
 
 	local tierFilterLayout = Instance.new("UIListLayout")
@@ -1084,11 +1222,14 @@ local function buildGui()
 	end)
 
 	-- Milestones strip
-	milestonesRow = Instance.new("Frame")
+	milestonesRow = Instance.new("ScrollingFrame")
 	milestonesRow.Name = "MilestonesRow"
 	milestonesRow.Position = UDim2.fromOffset(16, 136)
 	milestonesRow.Size = UDim2.new(1, -32, 0, 94)
 	milestonesRow.BackgroundTransparency = 1
+	milestonesRow.BorderSizePixel = 0
+	milestonesRow.ScrollBarThickness = 3
+	milestonesRow.CanvasSize = UDim2.new()
 	milestonesRow.Parent = modalFrame
 
 	local mLayout = Instance.new("UIListLayout")
@@ -1110,7 +1251,7 @@ local function buildGui()
 	speciesGrid.Parent = modalFrame
 
 	local gridLayout = Instance.new("UIGridLayout")
-	gridLayout.CellSize = UDim2.fromOffset(226, 124)
+	gridLayout.CellSize = UDim2.fromOffset(226, 210)
 	gridLayout.CellPadding = UDim2.fromOffset(10, 10)
 	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	gridLayout.Parent = speciesGrid
@@ -1134,6 +1275,66 @@ local function buildGui()
 	journalLayout.Padding = UDim.new(0, 8)
 	journalLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	journalLayout.Parent = journalScroll
+
+	-- Use the available desktop space for a three-column field journal.
+	local function arrangeForViewport()
+		local camera = workspace.CurrentCamera
+		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
+		local wide = viewport.X >= 620 and viewport.Y >= 540 and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
+		local previousCompact = compactLayout
+		compactLayout = not wide
+		if wide then showingRewards = false end
+		local width = math.max(240, math.min(720, viewport.X - 24))
+		local height = math.max(220, math.min(600, viewport.Y - 72))
+		modalFrame.Size = UDim2.fromOffset(width, height)
+		titleLbl.Position = UDim2.fromOffset(50, 12)
+		titleLbl.Size = if wide then UDim2.fromOffset(160, 30) else UDim2.fromOffset(110, 24)
+		titleLbl.TextSize = if wide then 24 else 18
+		discoveredLabel.Visible = wide
+		discoveredLabel.Position = UDim2.fromOffset(214, 18)
+		closeBtn.Size = UDim2.fromOffset(44, 44)
+		closeBtn.Position = UDim2.new(1, -10, 0, 6)
+		claimAllBtn.Position = UDim2.new(1, -60, 0, 8)
+		claimAllBtn.Size = if wide then UDim2.fromOffset(136, 36) else UDim2.fromOffset(96, 44)
+		claimAllBtn.TextSize = if wide then 12 else 11
+		tabRow.Position = UDim2.fromOffset(16, if wide then 54 else 44)
+		tabRow.Size = UDim2.new(1, -32, 0, if wide then 34 else 44)
+		local tabWidth = math.floor((width - 44) / 3)
+		fishTabBtn.Size = if wide then UDim2.fromOffset(112, 34) else UDim2.fromOffset(tabWidth, 44)
+		journalTabBtn.Position = UDim2.fromOffset(if wide then 120 else tabWidth + 6, 0)
+		journalTabBtn.Size = if wide then UDim2.fromOffset(188, 34) else UDim2.fromOffset(tabWidth, 44)
+		rewardsTab.Visible = not wide
+		rewardsTab.Position = UDim2.fromOffset(2 * (tabWidth + 6), 0)
+		rewardsTab.Size = UDim2.fromOffset(tabWidth, 44)
+		zoneFilterRow.Position = UDim2.fromOffset(16, if wide then 96 else 94)
+		tierFilterRow.Position = UDim2.fromOffset(16, if wide then 132 else 140)
+		for _, row in ipairs({ zoneFilterRow, tierFilterRow }) do
+			row.Size = UDim2.new(1, -32, 0, if wide then 32 else 44)
+			for _, child in ipairs(row:GetChildren()) do
+				if child:IsA("TextButton") then
+					child.Size = UDim2.fromOffset(math.max(44, child.Size.X.Offset), if wide then 32 else 44)
+					child.TextSize = 12
+				end
+			end
+		end
+		milestonesRow.Position = UDim2.fromOffset(16, if wide then 170 else 94)
+		milestonesRow.Size = if wide then UDim2.new(1, -32, 0, 94) else UDim2.new(1, -32, 1, -106)
+		milestonesRow.ScrollingEnabled = not wide
+		milestonesRow.AutomaticCanvasSize = if wide then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
+		mLayout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		local gridTop = if wide then 270 else 190
+		speciesGrid.Position = UDim2.fromOffset(16, gridTop)
+		speciesGrid.Size = UDim2.new(1, -32, 1, -(gridTop + 14))
+		local columns = math.max(1, math.floor((width - 32 + 10) / 230))
+		gridLayout.CellSize = UDim2.fromOffset(math.floor((width - 36 - (columns - 1) * 10) / columns), if wide then 210 else 222)
+		journalScroll.Position = UDim2.fromOffset(16, if wide then 76 else 94)
+		journalScroll.Size = UDim2.new(1, -32, 1, if wide then -90 else -106)
+		if previousCompact ~= compactLayout and modalFrame.Visible then refreshAll() end
+	end
+	arrangeForViewport()
+	local camera = workspace.CurrentCamera
+	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(arrangeForViewport) end
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrangeForViewport)
 end
 
 function FishBookUiController.OpenModal()
@@ -1226,8 +1427,8 @@ function FishBookUiController.Init(bookRemotes: FishBookRemotes)
 		end
 		if input.KeyCode == Enum.KeyCode.B then
 			toggleModal()
-		elseif input.KeyCode == Enum.KeyCode.Escape then
-			closeModal()
+		elseif input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
+			if detailPage then detailPage:Destroy() else closeModal() end
 		end
 	end)
 

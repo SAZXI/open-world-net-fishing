@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fish and lure acting study</title>
+<style>
+body{background:#17212b;color:#e9f1f5;font:16px system-ui;max-width:1050px;margin:24px auto;padding:0 16px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stage svg{width:100%;display:block;border-radius:8px}
+button,input{accent-color:#69d8c0}button{padding:7px 14px;cursor:pointer}input[type=range]{width:100%}
+table{border-collapse:collapse;width:100%}td,th{padding:5px;text-align:left;border-bottom:1px solid #40576b}
+a{color:#81dfd2}.active{background:#285348}label{margin-left:10px}
+textarea{width:100%;min-height:60px}button:disabled{opacity:.45;cursor:default}
+@media(max-width:700px){.shots{grid-template-columns:1fr}}
+</style>
+<h1>Fish notices a lure</h1>
+<p>Compare two timing plans using the same 13 authored drawings. Both play for 48 frames at 24 fps.</p>
+<div class="shots">
+<section><h2>Even timing</h2><div class="stage" id="uniform"></div><p id="uBeat"></p></section>
+<section><h2>Revised timing</h2><div class="stage" id="revised"></div><p id="rBeat"></p></section>
+<section><h2>Your timing</h2><div class="stage" id="custom"></div><p id="cBeat"></p></section>
+</div>
+<p><button id="play">Play</button> <button id="back">−1 frame</button> <button id="next">+1 frame</button>
+<label><input id="onion" type="checkbox"> Previous drawing</label></p>
+<label for="frame">Frame <output id="number">1</output> / 48</label>
+<input id="frame" type="range" min="1" max="48" value="1">
+<p><a href="fish_lure_pose_sheet.svg">Pose sheet</a></p>
+<h2>Edit the exposure sheet</h2>
+<p>Each change transfers one frame between the selected drawing and its next neighbor. The last drawing uses the previous neighbor. The shot stays 48 frames long.</p>
+<p><button id="undo">Undo</button> <button id="redo">Redo</button> <button id="reset">Reset to revised</button>
+<button id="export">Export timing</button> <button id="import">Import timing</button>
+<button id="exportShot">Export animated SVG</button>
+<input id="file" type="file" accept=".json,application/json" hidden></p>
+<label>Revision notes<textarea id="note" maxlength="4000" placeholder="Describe the change and its intended effect."></textarea></label>
+<p id="message" role="status"></p>
+<table><thead><tr><th>Drawing</th><th>Beat</th><th>Even</th><th>Revised</th><th>Your frames</th><th>Hold length</th></tr></thead><tbody id="rows"></tbody></table>
+<script src="fish_lure_performance.js"></script>
+<script>
+const M=FishLurePerformance,el=id=>document.getElementById(id);
+const a=M.exposures('uniform'),b=M.exposures('revised');
+const storageKey='fish-lure-timing-v1';
+let timing=M.validateTiming(M.schedules.revised),undo=[],redo=[],playing=false,last=0,remainder=0;
+try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+  if(saved&&saved.version===1){timing=M.validateTiming(saved.timing);el('note').value=String(saved.note||'').slice(0,4000);}
+}catch(e){}
+const range=r=>r.start===r.end?String(r.start):r.start+'–'+r.end;
+function message(s){el('message').textContent=s;}
+function save(){
+  try{localStorage.setItem(storageKey,JSON.stringify({version:1,timing,note:el('note').value}));}
+  catch(e){message('Local storage unavailable. Export timing to keep your work.');}
+}
+function setTiming(next,remember=true){
+  next=M.validateTiming(next);
+  if(remember){undo.push(timing.slice());redo=[];}
+  timing=next;stop();table();draw();save();
+}
+function adjust(i,delta){
+  const neighbor=i===timing.length-1?i-1:i+1;
+  try{
+    setTiming(delta>0?M.transfer(timing,neighbor,i):M.transfer(timing,i,neighbor));
+    message('Exposure updated.');
+  }catch(e){message(e.message);}
+}
+function table(){
+  const custom=M.exposures(timing);el('rows').replaceChildren();
+  for(let i=0;i<a.length;i++){
+    const tr=document.createElement('tr');
+    for(const s of [i+1,a[i].beat,range(a[i]),range(b[i]),range(custom[i])]){
+      const td=document.createElement('td');td.textContent=s;tr.append(td);
+    }
+    const controls=document.createElement('td'),neighbor=i===timing.length-1?i-1:i+1;
+    for(const [label,delta] of [['−',-1],['+',1]]){
+      const button=document.createElement('button');button.textContent=label;
+      button.setAttribute('aria-label','Drawing '+(i+1)+' '+(delta>0?'add':'remove')+' one frame');
+      button.disabled=timing[delta>0?neighbor:i]<=1;
+      button.onclick=event=>{event.stopPropagation();adjust(i,delta);};controls.append(button);
+    }
+    tr.append(controls);tr.onclick=()=>{stop();el('frame').value=custom[i].start;draw();};
+    el('rows').append(tr);
+  }
+  el('undo').disabled=!undo.length;el('redo').disabled=!redo.length;
+}
+function draw(){
+  const f=+el('frame').value;el('number').value=f;
+  for(const [mode,beat] of [['uniform','uBeat'],['revised','rBeat'],[timing,'cBeat']]){
+    const i=M.drawing(f,mode);
+    el(Array.isArray(mode)?'custom':mode).innerHTML=M.svg(i,el('onion').checked&&i>0?i-1:null);
+    el(beat).textContent='Drawing '+(i+1)+' · '+M.poses[i].beat;
+  }
+  [...el('rows').children].forEach((r,i)=>r.className=i===M.drawing(f,timing)?'active':'');
+}
+function stop(){playing=false;el('play').textContent='Play';last=0;remainder=0;}
+function step(n){stop();el('frame').value=Math.max(1,Math.min(48,+el('frame').value+n));draw();}
+el('play').onclick=()=>{if(playing)stop();else{playing=true;el('play').textContent='Pause';}};
+el('back').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('frame').oninput=()=>{stop();draw();};el('onion').oninput=draw;
+el('undo').onclick=()=>{if(undo.length){redo.push(timing.slice());setTiming(undo.pop(),false);message('Undone.');}};
+el('redo').onclick=()=>{if(redo.length){undo.push(timing.slice());setTiming(redo.pop(),false);message('Redone.');}};
+el('reset').onclick=()=>{setTiming(M.schedules.revised);message('Reset to revised timing.');};
+el('note').oninput=save;
+function download(content,type,name){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+el('export').onclick=()=>{
+  download(JSON.stringify(M.timingDocument(timing,el('note').value),null,2),'application/json','fish-lure-timing.json');
+};
+el('exportShot').onclick=()=>{
+  download(M.animatedSvg(timing,el('note').value),'image/svg+xml','fish-lure-performance.svg');
+};
+el('import').onclick=()=>el('file').click();
+el('file').onchange=async()=>{
+  const file=el('file').files[0];if(!file)return;
+  try{
+    const doc=M.readTimingDocument(JSON.parse(await file.text()));
+    el('note').value=doc.note;setTiming(doc.timing);message('Timing imported.');
+  }catch(e){message('Import failed. '+e.message);}
+  el('file').value='';
+};
+function tick(t){
+  if(playing){
+    if(last){remainder+=(t-last)*24/1000;const n=Math.floor(remainder);remainder-=n;
+      if(n){el('frame').value=(+el('frame').value-1+n)%48+1;draw();}}
+    last=t;
+  }
+  requestAnimationFrame(tick);
+}
+table();draw();requestAnimationFrame(tick);
+</script>

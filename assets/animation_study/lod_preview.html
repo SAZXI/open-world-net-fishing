@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation level of detail</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}button{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Animation level of detail</h1>
+<p>Compare a 60 Hz tail with a distance-based update rate. The drawing uses the same projected scale in both panels.</p>
+<canvas id="view" width="840" height="330" aria-label="Full-rate and reduced-rate fish tail motion"></canvas>
+<section><label>Depth <input id="depth" type="range" min="3" max="100" value="35"></label>
+<label>Interpolate <input id="interp" type="checkbox" checked></label>
+<label>Time in frames <input id="time" type="range" min="0" max="119" value="10"></label><button id="play">Play</button></section>
+<p id="status" aria-live="polite"></p><small>Interpolation uses future samples of a known clip. Live procedural motion may need prediction or a delayed blend.</small></main>
+<script src="animation_lod.js"></script><script>
+const L=AnimationLOD,c=document.querySelector('#view').getContext('2d'),el=id=>document.getElementById(id);
+let playing=false,last=0,acc=0;
+function draw(){
+ const depth=+el('depth').value,frame=+el('time').value,tier=L.tier(depth),rate=L.rates[tier];
+ const full=L.angle(frame/60),approx=L.sample(frame,rate,0,el('interp').checked),scale=700/depth;
+ c.clearRect(0,0,840,330);c.strokeStyle='#40576b';c.beginPath();c.moveTo(420,20);c.lineTo(420,310);c.stroke();
+ function fish(cx,theta,title,color){
+  const len=.8*scale, y=170, head=cx+len*.58, joint=cx+len*.35;
+  c.fillStyle='#e8f0f6';c.font='18px system-ui';c.textAlign='center';c.fillText(title,cx,32);
+  c.beginPath();c.ellipse(cx+len*.5,y,Math.max(2,len*.2),Math.max(2,len*.16),0,0,2*Math.PI);c.fillStyle=color;c.fill();
+  c.beginPath();c.moveTo(joint,y);c.lineTo(joint-len*Math.cos(theta),y+len*Math.sin(theta));c.strokeStyle='#ffb65c';c.lineWidth=Math.max(2,len*.05);c.stroke();
+  c.beginPath();c.arc(head,y,Math.max(1,len*.035),0,2*Math.PI);c.fillStyle='#132131';c.fill();
+ }
+ fish(210,full,'60 Hz','#66aaff');fish(630,approx,`${rate} Hz`,'#65d8c5');
+ const error=Math.abs(L.pixels(full,depth)-L.pixels(approx,depth));
+ el('status').textContent=`Depth ${depth} · Update rate ${rate} Hz · Vertical tip error ${error.toFixed(2)} px`;
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',draw));
+function tick(now){if(!playing)return;if(last){acc+=now-last;while(acc>=1000/60){el('time').value=(+el('time').value+1)%120;acc-=1000/60;}draw()}last=now;requestAnimationFrame(tick)}
+el('play').onclick=()=>{playing=!playing;last=0;acc=0;el('play').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)};draw();
+</script></html>

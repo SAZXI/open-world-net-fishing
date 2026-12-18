@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boat course HUD prototype</title>
+  <link rel="stylesheet" href="boat-hud.css">
+  <script defer src="boat-mode.js"></script>
+  <script defer src="boat-hud.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Boat course HUD</h1>
+    <p>Responsive design prototype with a static scene. The simulator controls change the example state.</p>
+    <section class="scene" aria-label="Boat navigation preview">
+      <div class="scene-art" aria-hidden="true"></div>
+      <div class="hud">
+        <p class="eyebrow">Navigation</p>
+        <h2 id="mode-title">Manual helm</h2>
+        <p id="mode-detail">Choose a destination to set a course.</p>
+        <div id="course-controls">
+          <label for="hud-destination">Destination</label>
+          <select id="hud-destination">
+            <option>Sunny Island</option><option>Lantern Harbor</option><option>Deep Reef</option>
+          </select>
+          <button id="set-course" type="button">Set course</button>
+        </div>
+        <button id="cancel-course" type="button" hidden>Cancel course</button>
+        <p id="hud-status" class="feedback" role="status"></p>
+      </div>
+    </section>
+    <section class="simulator" aria-labelledby="sim-title">
+      <h2 id="sim-title">Simulation controls</h2>
+      <p>These controls represent events outside the HUD.</p>
+      <div class="actions">
+        <button id="simulate-steer" type="button">Steer manually</button>
+        <button id="simulate-arrive" type="button">Arrive</button>
+        <button id="simulate-exit" type="button">Leave seat</button>
+        <button id="simulate-board" type="button">Board</button>
+        <button id="simulate-reset" type="button">Reset</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

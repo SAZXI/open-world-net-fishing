@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible chart practice</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="chart.css">
+</head>
+<body>
+  <main class="market chart-page">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Task completion study</h1>
+    <p>Fictional usability results for three service tasks.</p>
+    <figure>
+      <figcaption>
+        <h2>Independent completion</h2>
+        <p>Report export has the lowest observed completion rate at 60%. Profile editing has the highest at 85%.</p>
+      </figcaption>
+      <div class="chart-visual" aria-hidden="true">
+        <div class="bar-row"><span>Invoice search</span><div class="track"><div class="bar" style="width:75%"></div></div><span>75%</span></div>
+        <div class="bar-row"><span>Report export</span><div class="track"><div class="bar" style="width:60%"></div></div><span>60%</span></div>
+        <div class="bar-row"><span>Profile editing</span><div class="track"><div class="bar" style="width:85%"></div></div><span>85%</span></div>
+        <div class="axis"><span></span><div><span>0%</span><span>50%</span><span>100%</span></div><span></span></div>
+      </div>
+      <p><a href="#values">Read values and uncertainty</a></p>
+    </figure>
+    <section id="values">
+      <h2>Values and uncertainty</h2>
+      <p>Each task has 40 fictional attempts. Intervals are 95% Wilson intervals for each task rate.</p>
+      <div class="table-scroll">
+        <table>
+          <caption>Independent task completion</caption>
+          <thead><tr><th scope="col">Task</th><th scope="col">Completed</th><th scope="col">Rate</th><th scope="col">95% interval</th></tr></thead>
+          <tbody>
+            <tr data-success="30" data-total="40"><th scope="row">Invoice search</th><td>30 / 40</td><td>75%</td><td>59.8%–85.8%</td></tr>
+            <tr data-success="24" data-total="40"><th scope="row">Report export</th><td>24 / 40</td><td>60%</td><td>44.6%–73.7%</td></tr>
+            <tr data-success="34" data-total="40"><th scope="row">Profile editing</th><td>34 / 40</td><td>85%</td><td>70.9%–92.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These intervals describe uncertainty in each rate under a binomial model. They do not directly test differences between tasks. The data are invented for practice.</p>
+    </section>
+    <section>
+      <h2>Critique the chart</h2>
+      <p>Check the shared zero baseline, units and direct labels. Explain what the chart reveals and what the intervals leave uncertain. Ask whether the task groups are comparable before making a design decision.</p>
+      <p>Try the <a href="chart-perception.html">chart perception practice</a> to compare plot heights and gridline spacing.</p>
+    </section>
+  </main>
+</body>
+</html>

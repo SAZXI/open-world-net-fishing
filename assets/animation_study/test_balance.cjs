@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'), B=require('./balance');
+const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t,`${a} != ${b}`);
+const vec=(a,b)=>a.forEach((x,i)=>near(x,b[i]));
+const support=B.hull([...B.foot([0,-.1],.12,.05),...B.foot([.2,.1],.12,.05)]);
+assert.ok(B.margin([.1,0],support)>0);assert.ok(B.margin([2,0],support)<0);
+const state={p:[0,0],v:[.6,.1]}, h=1, p=[0,0];
+const future=B.advance(state,p,.3,h), xi=B.capture(state,h), w=B.frequency(h);
+vec(B.capture(future,h),B.add(p,B.scale(B.sub(xi,p),Math.exp(w*.3))));
+const captured=B.advance(state,xi,2,h);
+vec(B.capture(captured,h),xi);
+assert.ok(Math.hypot(...captured.v)<Math.hypot(...state.v)/100);
+const energy=s=>.5*s.v.reduce((a,v)=>a+v*v,0)-.5*w*w*s.p.reduce((a,v)=>a+v*v,0);
+near(energy(state),energy(future));
+vec(B.advance(state,p,0,h).p,state.p);vec(B.advance(state,p,0,h).v,state.v);
+assert.throws(()=>B.frequency(0));assert.throws(()=>B.advance(state,p,-1,h));
+console.log('Balance and capture-point tests passed.');

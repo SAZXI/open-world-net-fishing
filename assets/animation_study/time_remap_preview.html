@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation speed ramps</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:920px;margin:auto;padding:24px}
+a{color:#81dfd2}section{background:#1c3042;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+canvas{width:100%;display:block;background:#172a3c;border-radius:8px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+label{display:grid;gap:4px;flex:1;min-width:90px}input{accent-color:#65d8c5;width:100%}
+button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px;border-bottom:1px solid #40576b}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Animation speed ramps</h1>
+<p>Remap a four-second cast onto a new duration. Edit the relative speed at each point of the output timeline.</p>
+<section><div class="row">
+<label>Output seconds<input id="duration" type="range" min="2" max="8" step=".1" value="4"></label>
+<label>Output fps<select id="fps"><option>12</option><option selected>24</option><option>30</option><option>60</option></select></label>
+</div><div class="row" id="speeds"></div>
+<div class="row"><button id="constant">Constant</button><button id="ramp">Speed ramp</button><button id="hold">Pause in middle</button></div></section>
+<section><canvas id="graph" width="800" height="300" aria-label="Source time mapped against output time"></canvas>
+<label>Output time <output id="timeValue"></output><input id="time" type="range" min="0" max="4" step=".01" value="2"></label>
+<button id="play">Play</button><p id="status"></p></section>
+<section><canvas id="cast" width="800" height="270" aria-label="Cast pose and net trajectory"></canvas>
+<h2>Event alignment</h2><table><thead><tr><th>Cue</th><th>Source time</th><th>Remapped time</th><th>First output frame</th></tr></thead><tbody id="events"></tbody></table>
+<p id="sync"></p><small>Sound cue onsets can follow the remapped event times. Sustained audio needs separate editing or time stretching. The preview is silent.</small></section>
+</main><script src="time_remap.js"></script><script>
+const R=TimeRemap,el=id=>document.getElementById(id),values=[1,1,1,1,1];
+const cues=[['Release',1.75],['Impact',2.75]];
+let map,timer=null,origin=0,start=0;
+values.forEach((v,i)=>{
+ const label=document.createElement('label');label.textContent=(i*25)+'%';
+ const input=document.createElement('input');input.type='range';input.min=0;input.max=3;input.step=.1;input.value=v;
+ const out=document.createElement('output');out.textContent=v.toFixed(1);input.id='speed'+i;
+ input.oninput=()=>{stop();values[i]=+input.value;out.textContent=values[i].toFixed(1);rebuild();};
+ label.append(input,out);el('speeds').append(label);
+});
+function rebuild(){
+ const duration=+el('duration').value;
+ el('time').max=duration;el('time').value=Math.min(+el('time').value,duration);
+ try{map=R.make(values.map((v,i)=>({u:i/4,v})),duration,4);}
+ catch(e){
+   map=null;el('status').textContent=e.message;el('events').replaceChildren();el('play').disabled=true;
+   for(const id of ['graph','cast']){const c=el(id);c.getContext('2d').clearRect(0,0,c.width,c.height);}
+   return;
+ }
+ el('play').disabled=false;
+ const fps=+el('fps').value;el('events').replaceChildren();
+ for(const [name,t] of cues){
+   const out=R.outputAt(map,t),tr=document.createElement('tr');
+   for(const v of [name,t.toFixed(2)+' s',out.toFixed(3)+' s',R.firstFrameAt(out,fps)]){
+     const td=document.createElement('td');td.textContent=v;tr.append(td);
+   }el('events').append(tr);
+ }
+ draw();
+}
+function draw(){
+ if(!map)return;
+ const t=+el('time').value,s=R.sourceAt(map,t),dur=map.duration;
+ el('timeValue').textContent=t.toFixed(2)+' s';
+ el('status').textContent='Source '+s.toFixed(3)+' s · Instantaneous speed '+R.speedAt(map,t).toFixed(2)+'×';
+ const c=el('graph').getContext('2d'),X=u=>58+u*708,Y=v=>252-v/4*218;
+ c.clearRect(0,0,800,300);c.font='15px system-ui';c.fillStyle='#bcd0df';c.strokeStyle='#40576b';
+ for(let i=0;i<=4;i++){c.beginPath();c.moveTo(X(0),Y(i));c.lineTo(X(1),Y(i));c.stroke();c.fillText(i+'s',12,Y(i)+5);}
+ c.fillText('Output time',350,291);
+ c.beginPath();for(let i=0;i<=200;i++){const u=i/200,x=X(u),y=Y(R.sourceAt(map,u*dur));i?c.lineTo(x,y):c.moveTo(x,y);}
+ c.strokeStyle='#65d8c5';c.lineWidth=3;c.stroke();
+ for(const [name,source] of cues){
+   const x=X(R.outputAt(map,source)/dur),y=Y(source);
+   c.fillStyle='#ffbb70';c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fill();
+   c.fillText(name,Math.min(x+8,700),y-8);
+ }
+ c.strokeStyle='#fa8f86';c.beginPath();c.moveTo(X(t/dur),Y(0));c.lineTo(X(t/dur),Y(4));c.stroke();
+ drawCast(s);
+}
+function smooth(a,b,t){const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);}
+function drawCast(s){
+ const c=el('cast').getContext('2d');c.clearRect(0,0,800,270);
+ c.fillStyle='#3785a1';c.fillRect(0,206,800,64);
+ c.save();c.scale(1.8,1);
+ function line(x,y,a,b,color,width){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();}
+ const angle=-.2-1.8*smooth(0,.85,s)+2.15*smooth(.85,1.75,s)+.55*smooth(1.75,2.6,s);
+ const hx=145+60*Math.cos(angle),hy=105+60*Math.sin(angle);
+ c.fillStyle='#efbd91';c.beginPath();c.arc(145,77,18,0,Math.PI*2);c.fill();
+ line(145,99,145,163,'#62c9bc',15);line(145,163,119,211,'#b3c4d5',10);
+ line(145,163,173,211,'#b3c4d5',10);line(145,105,hx,hy,'#efbd91',9);
+ let nx=hx,ny=hy;
+ if(s>=1.75){
+   const u=Math.min(1,(s-1.75)/(2.75-1.75)),rx=145+60*Math.cos(.15),ry=105+60*Math.sin(.15);
+   nx=(1-u)*(1-u)*rx+2*(1-u)*u*300+u*u*410;
+   ny=(1-u)*(1-u)*ry+2*(1-u)*u*10+u*u*206;
+ }
+ c.strokeStyle='#ffbd70';c.lineWidth=3;c.beginPath();c.ellipse(nx,ny,13,7,0,0,Math.PI*2);c.stroke();
+ c.restore();
+}
+function stop(){if(timer!==null)cancelAnimationFrame(timer);timer=null;el('play').textContent='Play';}
+function preset(v){stop();v.forEach((x,i)=>{values[i]=x;el('speed'+i).value=x;el('speed'+i).nextElementSibling.textContent=x.toFixed(1);});rebuild();}
+el('constant').onclick=()=>preset([1,1,1,1,1]);
+el('ramp').onclick=()=>preset([.5,.7,2.8,1.5,.5]);
+el('hold').onclick=()=>preset([2,0,0,1,2]);
+el('duration').oninput=el('fps').onchange=()=>{stop();rebuild();};
+el('time').oninput=()=>{stop();draw();};
+el('play').onclick=()=>{
+ if(timer!==null){stop();return;}if(!map)return;
+ if(+el('time').value>=map.duration)el('time').value=0;
+ origin=performance.now();start=+el('time').value;el('play').textContent='Pause';
+ function tick(now){el('time').value=Math.min(map.duration,start+(now-origin)/1000);draw();
+   if(+el('time').value>=map.duration){stop();return;}timer=requestAnimationFrame(tick);}
+ timer=requestAnimationFrame(tick);
+};
+rebuild();
+</script></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Root motion warping</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}small{color:#b6c9d8}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Root motion warping</h1>
+<p>Compare the original root path with a path corrected toward a target. The foot marker stays planted while the leg can reach it.</p>
+<canvas id="view" width="840" height="410" aria-label="Original and warped paths with a planted foot"></canvas>
+<section><label>Target X <input id="x" type="range" min="1" max="4" step=".05" value="3"></label>
+<label>Target Y <input id="y" type="range" min="-1" max="2" step=".05" value="1"></label>
+<label>Warp start <input id="start" type="range" min="0" max=".9" step=".01" value=".2"></label>
+<label>Time <input id="time" type="range" min="0" max="1" step=".001" value=".7"></label></section>
+<p id="status" aria-live="polite"></p><small>Blue shows the source path. Green shows the warped path. Orange marks the fixed contact and the two-link leg. The planar example ignores collisions and joint limits.</small></main>
+<script src="motion_math.js"></script><script src="root_warp.js"></script>
+<script>
+const W=RootWarp, c=document.querySelector('#view').getContext('2d');
+const el=id=>document.getElementById(id), val=id=>Number(el(id).value);
+const screen=p=>[85+p[0]*155,235-p[1]*95];
+function line(points,color,width=3){c.beginPath();points.forEach((p,i)=>{const [x,y]=screen(p);i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function dot(p,color,r=6){const [x,y]=screen(p);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+function draw(){
+ const target={p:[val('x'),val('y')],yaw:Math.PI/3}, f=W.warp(W.source,target,val('start')), t=val('time');
+ c.clearRect(0,0,840,410);
+ for(let x=0;x<=4;x++)line([[x,-1.5],[x,2.3]],'#294054',1);
+ for(let y=-1;y<=2;y++)line([[-.4,y],[4.5,y]],'#294054',1);
+ const samples=fn=>Array.from({length:101},(_,i)=>fn(i/100).p);
+ line(samples(W.source),'#66aaff');line(samples(f),'#65d8c5');dot(target.p,'#e8f0f6',8);
+ const root=f(t), foot=[1.1,-.65], ik=W.lockPoint(root,foot,.65,.65,-1);
+ const jointLocal=[.65*Math.cos(ik.angles[0]),.65*Math.sin(ik.angles[0])];
+ const joint=W.add(root.p,W.rotate(jointLocal,root.yaw));
+ line([root.p,joint,ik.world],'#ffb65c',5);dot(foot,'#ffb65c');dot(root.p,'#65d8c5',8);
+ line([root.p,W.add(root.p,W.rotate([.28,0],root.yaw))],'#e8f0f6',3);
+ el('status').textContent=`Contact ${ik.reachable?'reachable':'out of reach'} · Root (${root.p.map(n=>n.toFixed(2)).join(', ')}) · Contact error ${Math.hypot(...W.sub(ik.world,foot)).toFixed(3)}`;
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',draw));draw();
+</script></html>

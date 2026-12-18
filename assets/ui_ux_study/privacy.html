@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy settings practice</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="privacy-model.js"></script>
+  <script defer src="privacy-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Privacy settings</h1>
+    <p>This fictional game keeps optional usage analytics and diagnostics separate. No data is collected by this exercise.</p>
+    <fieldset id="privacy-choices">
+      <legend>Optional data</legend>
+      <label class="option"><input id="analytics" type="checkbox"> Usage analytics</label>
+      <p>Share feature interaction counts to improve navigation.</p>
+      <label class="option"><input id="diagnostics" type="checkbox"> Diagnostics</label>
+      <p>Share crash details to investigate reliability issues.</p>
+    </fieldset>
+    <p>Essential game functions remain available when both options are off. Turning an option off pauses its local collection immediately in this simulation.</p>
+    <button id="save-privacy" type="button">Save preferences</button>
+    <p id="privacy-status" role="status" tabindex="-1"></p>
+    <details>
+      <summary>Simulation controls</summary>
+      <label for="privacy-delivery">Save response</label>
+      <select id="privacy-delivery">
+        <option value="success">Success</option><option value="lost_request">Request lost</option><option value="lost_response">Response lost</option>
+      </select>
+      <button id="deliver-privacy" type="button">Deliver save</button>
+      <button id="check-privacy" type="button">Check status</button>
+      <button id="retry-privacy" type="button">Retry same save</button>
+      <button id="reset-privacy" type="button">Reset</button>
+      <p id="privacy-debug"></p>
+    </details>
+  </main>
+</body>
+</html>

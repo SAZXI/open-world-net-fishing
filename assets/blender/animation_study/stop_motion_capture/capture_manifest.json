@@ -1,0 +1,206 @@
+[
+  {
+    "capture": 1,
+    "sourceFrame": 1,
+    "exposureFrames": 2,
+    "shift": [
+      -2,
+      -3
+    ],
+    "gain": 1.038719592500666,
+    "estimatedGain": 1.034130640849168,
+    "meanAbsoluteError": 0.26767437534606864
+  },
+  {
+    "capture": 2,
+    "sourceFrame": 3,
+    "exposureFrames": 2,
+    "shift": [
+      -2,
+      0
+    ],
+    "gain": 1.0171738102548318,
+    "estimatedGain": 1.0169817989555094,
+    "meanAbsoluteError": 0.0
+  },
+  {
+    "capture": 3,
+    "sourceFrame": 5,
+    "exposureFrames": 2,
+    "shift": [
+      -3,
+      -1
+    ],
+    "gain": 1.0476506766109583,
+    "estimatedGain": 1.05144699187827,
+    "meanAbsoluteError": 0.006191384620708749
+  },
+  {
+    "capture": 4,
+    "sourceFrame": 7,
+    "exposureFrames": 2,
+    "shift": [
+      2,
+      -3
+    ],
+    "gain": 0.9517045683634038,
+    "estimatedGain": 0.9500521692579549,
+    "meanAbsoluteError": 0.002620388635105205
+  },
+  {
+    "capture": 5,
+    "sourceFrame": 9,
+    "exposureFrames": 2,
+    "shift": [
+      2,
+      3
+    ],
+    "gain": 0.9505327864232552,
+    "estimatedGain": 0.9500521692579549,
+    "meanAbsoluteError": 0.0010382059800664453
+  },
+  {
+    "capture": 6,
+    "sourceFrame": 11,
+    "exposureFrames": 2,
+    "shift": [
+      2,
+      0
+    ],
+    "gain": 0.8433560067347549,
+    "estimatedGain": 0.8392653781227623,
+    "meanAbsoluteError": 0.5187417808693244
+  },
+  {
+    "capture": 7,
+    "sourceFrame": 13,
+    "exposureFrames": 2,
+    "shift": [
+      0,
+      -2
+    ],
+    "gain": 1.0268940852259507,
+    "estimatedGain": 1.034130640849168,
+    "meanAbsoluteError": 0.010006791597452935
+  },
+  {
+    "capture": 8,
+    "sourceFrame": 15,
+    "exposureFrames": 2,
+    "shift": [
+      3,
+      3
+    ],
+    "gain": 1.083250908101702,
+    "estimatedGain": 1.0865840764625492,
+    "meanAbsoluteError": 0.26116936600221485
+  },
+  {
+    "capture": 9,
+    "sourceFrame": 17,
+    "exposureFrames": 2,
+    "shift": [
+      0,
+      0
+    ],
+    "gain": 0.8953048629063128,
+    "estimatedGain": 0.9015907511512541,
+    "meanAbsoluteError": 0.5201909433831672
+  },
+  {
+    "capture": 10,
+    "sourceFrame": 19,
+    "exposureFrames": 2,
+    "shift": [
+      -2,
+      0
+    ],
+    "gain": 1.027696861890653,
+    "estimatedGain": 1.034130640849168,
+    "meanAbsoluteError": 0.01028797238372093
+  },
+  {
+    "capture": 11,
+    "sourceFrame": 21,
+    "exposureFrames": 2,
+    "shift": [
+      0,
+      -2
+    ],
+    "gain": 0.9905818066551746,
+    "estimatedGain": 0.9831847758254578,
+    "meanAbsoluteError": 0.8033162029346622
+  },
+  {
+    "capture": 12,
+    "sourceFrame": 23,
+    "exposureFrames": 2,
+    "shift": [
+      -3,
+      -2
+    ],
+    "gain": 1.0132195494819547,
+    "estimatedGain": 1.0169817989555094,
+    "meanAbsoluteError": 0.27872045438815063
+  },
+  {
+    "capture": 13,
+    "sourceFrame": 25,
+    "exposureFrames": 2,
+    "shift": [
+      0,
+      -2
+    ],
+    "gain": 0.8480802820003099,
+    "estimatedGain": 0.8546028310093895,
+    "meanAbsoluteError": 0.2751235032530454
+  },
+  {
+    "capture": 14,
+    "sourceFrame": 27,
+    "exposureFrames": 2,
+    "shift": [
+      0,
+      0
+    ],
+    "gain": 1.011649384887813,
+    "estimatedGain": 1.0169817989555094,
+    "meanAbsoluteError": 0.792288508790144
+  },
+  {
+    "capture": 15,
+    "sourceFrame": 29,
+    "exposureFrames": 2,
+    "shift": [
+      0,
+      3
+    ],
+    "gain": 1.1256011934345493,
+    "estimatedGain": 1.1223967439050435,
+    "meanAbsoluteError": 0.004550802879291251
+  },
+  {
+    "capture": 16,
+    "sourceFrame": 31,
+    "exposureFrames": 2,
+    "shift": [
+      1,
+      -1
+    ],
+    "gain": 0.977104155123343,
+    "estimatedGain": 0.9831847758254578,
+    "meanAbsoluteError": 0.18393657426633445
+  },
+  {
+    "capture": 17,
+    "sourceFrame": 33,
+    "exposureFrames": 2,
+    "shift": [
+      -3,
+      1
+    ],
+    "gain": 0.9267553552736696,
+    "estimatedGain": 0.9337338405500103,
+    "meanAbsoluteError": 0.01913327104097453
+  }
+]

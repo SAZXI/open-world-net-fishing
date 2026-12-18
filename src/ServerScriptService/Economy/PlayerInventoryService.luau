@@ -21,6 +21,7 @@ local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local NpcQuestsConfig = require(Shared:WaitForChild("NpcQuestsConfig"))
+local SeasonRankConfig = require(Shared:WaitForChild("SeasonRankConfig"))
 local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
@@ -132,6 +133,12 @@ export type StoryPersistenceState = {
 	completedIds: { string },
 }
 
+export type SeasonRankHooks = {
+	onProfileLoaded: ((Player) -> ())?,
+	onProfileFlushed: ((Player, boolean) -> ())?,
+	onTaskCompleted: ((Player, "Daily" | "Weekly", boolean) -> ())?,
+}
+
 export type CareerBoardSummary = {
 	userId: number,
 	playerName: string,
@@ -187,6 +194,7 @@ type PlayerProfile = {
 	records: CareerRecordsState,
 	pity: PityState,
 	story: StoryPersistenceState,
+	seasonRank: SeasonRankConfig.SeasonRankPersistenceState,
 	loaded: boolean,
 	loadFailed: boolean,
 	dirty: boolean,
@@ -204,6 +212,7 @@ local profiles: { [Player]: PlayerProfile } = {}
 local stateChangedRemote: RemoteEvent? = nil
 local licenseLevelUpRemote: RemoteEvent? = nil
 local storyEventSink: ((Player, string) -> ())? = nil
+local seasonRankHooks: SeasonRankHooks? = nil
 local recordsChangedListeners: { (Player) -> () } = {}
 local accrualThread: thread? = nil
 local enchantRng = Random.new()
@@ -1280,6 +1289,20 @@ local function buildSaveSnapshot(profile: PlayerProfile): { [string]: any }
 			unlockedIds = table.clone(profile.story.unlockedIds),
 			completedIds = table.clone(profile.story.completedIds),
 		},
+		seasonRank = {
+			seasonKey = profile.seasonRank.seasonKey,
+			rp = profile.seasonRank.rp,
+			peakDivisionId = profile.seasonRank.peakDivisionId,
+			missStreak = profile.seasonRank.missStreak,
+			shieldCharges = profile.seasonRank.shieldCharges,
+			claimedDivisions = table.clone(profile.seasonRank.claimedDivisions),
+			careerBestDivisionId = profile.seasonRank.careerBestDivisionId,
+			netmasterSeasons = profile.seasonRank.netmasterSeasons,
+			lastRewardedSeasonKey = profile.seasonRank.lastRewardedSeasonKey,
+			pendingResetRecap = if profile.seasonRank.pendingResetRecap
+				then table.clone(profile.seasonRank.pendingResetRecap)
+				else nil,
+		},
 		savedAt = nowUnix,
 	}
 end
@@ -1947,6 +1970,93 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 		completedIds = cleanCompleted,
 	}
 
+	-- Additive PlayerProfile_v1.seasonRank hydration (defaults cleanly for legacy profiles)
+	local srDefault = SeasonRankConfig.CreateDefaultState()
+	if typeof(rawData.seasonRank) == "table" then
+		local rawSr = rawData.seasonRank
+		if typeof(rawSr.seasonKey) == "string" and string.match(rawSr.seasonKey, "^%d%d%d%d%-%d%d$") then
+			srDefault.seasonKey = rawSr.seasonKey
+		end
+		if typeof(rawSr.rp) == "number" and rawSr.rp == rawSr.rp and math.abs(rawSr.rp) < math.huge then
+			srDefault.rp = math.max(0, math.floor(rawSr.rp))
+		end
+		local savedScale = SeasonRankConfig.ResolveSeasonRpScale(srDefault.seasonKey)
+		local rawPeak = rawSr.peakDivisionId or rawSr.peakRankId
+		if typeof(rawPeak) == "string" and SeasonRankConfig.RANKS_BY_ID[rawPeak] then
+			srDefault.peakDivisionId = rawPeak
+		else
+			srDefault.peakDivisionId = SeasonRankConfig.ResolveRankFromRp(srDefault.rp, nil, savedScale).Id
+		end
+		if typeof(rawSr.missStreak) == "number" and rawSr.missStreak == rawSr.missStreak and math.abs(rawSr.missStreak) < math.huge then
+			srDefault.missStreak = math.clamp(math.floor(rawSr.missStreak), 0, 99)
+		end
+		if typeof(rawSr.shieldCharges) == "number" and rawSr.shieldCharges == rawSr.shieldCharges and math.abs(rawSr.shieldCharges) < math.huge then
+			srDefault.shieldCharges = math.clamp(math.floor(rawSr.shieldCharges), 0, SeasonRankConfig.SHIELD_CHARGES_ON_PROMOTE)
+		end
+		local cleanClaimed: { [string]: boolean } = {}
+		if typeof(rawSr.claimedDivisions) == "table" then
+			for divKey, flag in pairs(rawSr.claimedDivisions) do
+				if typeof(divKey) == "string" and flag == true and SeasonRankConfig.DIVISION_REWARDS[divKey] then
+					cleanClaimed[divKey] = true
+				end
+			end
+		elseif typeof(rawSr.claimedTiers) == "table" then
+			-- Migrate v1 tier keys (e.g., "Silver" -> "Silver1")
+			for tierKey, flag in pairs(rawSr.claimedTiers) do
+				if typeof(tierKey) == "string" and flag == true then
+					local div1 = tierKey .. "1"
+					if SeasonRankConfig.DIVISION_REWARDS[div1] then
+						cleanClaimed[div1] = true
+						migrated = true
+					end
+				end
+			end
+		end
+		srDefault.claimedDivisions = cleanClaimed
+
+		local rawCareer = rawSr.careerBestDivisionId or rawSr.careerBestRankId
+		if typeof(rawCareer) == "string" and SeasonRankConfig.RANKS_BY_ID[rawCareer] then
+			srDefault.careerBestDivisionId = rawCareer
+		else
+			srDefault.careerBestDivisionId = srDefault.peakDivisionId
+		end
+		if
+			typeof(rawSr.netmasterSeasons) == "number"
+			and rawSr.netmasterSeasons == rawSr.netmasterSeasons
+			and math.abs(rawSr.netmasterSeasons) < math.huge
+		then
+			srDefault.netmasterSeasons = math.clamp(math.floor(rawSr.netmasterSeasons), 0, 999)
+		end
+		if typeof(rawSr.lastRewardedSeasonKey) == "string" and string.match(rawSr.lastRewardedSeasonKey, "^%d%d%d%d%-%d%d$") then
+			srDefault.lastRewardedSeasonKey = rawSr.lastRewardedSeasonKey
+		end
+		if typeof(rawSr.pendingResetRecap) == "table" then
+			local r = rawSr.pendingResetRecap
+			if
+				typeof(r.prevSeasonKey) == "string"
+				and typeof(r.newSeasonKey) == "string"
+				and typeof(r.prevPeakDivisionId) == "string"
+				and typeof(r.newStartDivisionId) == "string"
+				and typeof(r.prevFinalRp) == "number"
+				and typeof(r.newStartRp) == "number"
+			then
+				srDefault.pendingResetRecap = {
+					prevSeasonKey = r.prevSeasonKey,
+					prevPeakDivisionId = SeasonRankConfig.GetRankSpec(r.prevPeakDivisionId).Id,
+					prevFinalRp = math.max(0, math.floor(r.prevFinalRp)),
+					prevGlobalRank = if typeof(r.prevGlobalRank) == "number" then math.max(1, math.floor(r.prevGlobalRank)) else nil,
+					newSeasonKey = r.newSeasonKey,
+					newStartDivisionId = SeasonRankConfig.GetRankSpec(r.newStartDivisionId).Id,
+					newStartRp = math.max(0, math.floor(r.newStartRp)),
+					newRpScale = if typeof(r.newRpScale) == "number" and r.newRpScale > 0 then r.newRpScale else 1.00,
+					awardedNetmasterCrown = r.awardedNetmasterCrown == true,
+					crownCoinsAwarded = if typeof(r.crownCoinsAwarded) == "number" then math.max(0, math.floor(r.crownCoinsAwarded)) else 0,
+				}
+			end
+		end
+	end
+	profile.seasonRank = srDefault
+
 	profile.loaded = true
 	profile.dirty = migrated
 end
@@ -2024,6 +2134,7 @@ local function createProfile(player: Player): PlayerProfile
 			unlockedIds = {},
 			completedIds = {},
 		},
+		seasonRank = SeasonRankConfig.CreateDefaultState(),
 		loaded = false,
 		loadFailed = false,
 		dirty = false,
@@ -2061,6 +2172,9 @@ local function setupPlayer(player: Player)
 
 		emitEconomyState(profile, true, true, true, true, true, true, true, true, true, true, true, true, true, true)
 		notifyStoryEvent(player, "ProfileLoaded")
+		if seasonRankHooks and seasonRankHooks.onProfileLoaded then
+			task.spawn(seasonRankHooks.onProfileLoaded, player)
+		end
 		notifyRecordsChanged(player)
 	end)
 end
@@ -2100,11 +2214,17 @@ function PlayerInventoryService.FlushPlayer(player: Player, waitIfBusy: boolean)
 		profile.dirty = true
 	end
 	profile.isSaving = false
+	if saved and seasonRankHooks and seasonRankHooks.onProfileFlushed then
+		task.spawn(seasonRankHooks.onProfileFlushed, player, false)
+	end
 	return saved
 end
 
 local function cleanupPlayer(player: Player)
 	local started = os.clock()
+	if seasonRankHooks and seasonRankHooks.onProfileFlushed then
+		pcall(seasonRankHooks.onProfileFlushed, player, true)
+	end
 	local flushed = PlayerInventoryService.FlushPlayer(player, true)
 	local released = false
 	if flushed then
@@ -2293,6 +2413,15 @@ local function incrementDailyTasks(
 	matchAndDelta: (DailyTasksConfig.DailyTaskSpec) -> number
 ): boolean
 	local changed = ensureDailyTasksCurrent(profile)
+	local completedCountNow = 0
+	local wasAllDone = true
+	for _, entry in ipairs(profile.dailyTasks.tasks) do
+		local spec = DailyTasksConfig.Get(entry.id)
+		if not spec or entry.progress < spec.Target then
+			wasAllDone = false
+			break
+		end
+	end
 	for _, entry in ipairs(profile.dailyTasks.tasks) do
 		local spec = DailyTasksConfig.Get(entry.id)
 		if spec and entry.progress < spec.Target then
@@ -2302,7 +2431,30 @@ local function incrementDailyTasks(
 				if nextProgress ~= entry.progress then
 					entry.progress = nextProgress
 					changed = true
+					if nextProgress >= spec.Target then
+						completedCountNow += 1
+					end
 				end
+			end
+		end
+	end
+	if completedCountNow > 0 and seasonRankHooks and seasonRankHooks.onTaskCompleted then
+		for _ = 1, completedCountNow do
+			task.spawn(seasonRankHooks.onTaskCompleted, profile.player, "Daily", false)
+		end
+		if not wasAllDone then
+			local nowAllDone = #profile.dailyTasks.tasks >= DailyTasksConfig.DAILY_TASK_COUNT
+			if nowAllDone then
+				for _, entry in ipairs(profile.dailyTasks.tasks) do
+					local spec = DailyTasksConfig.Get(entry.id)
+					if not spec or entry.progress < spec.Target then
+						nowAllDone = false
+						break
+					end
+				end
+			end
+			if nowAllDone then
+				task.spawn(seasonRankHooks.onTaskCompleted, profile.player, "Daily", true)
 			end
 		end
 	end
@@ -2314,6 +2466,15 @@ local function incrementWeeklyTasks(
 	matchAndDelta: (WeeklyTasksConfig.WeeklyTaskSpec) -> number
 ): boolean
 	local changed = ensureWeeklyTasksCurrent(profile)
+	local completedCountNow = 0
+	local wasAllDone = true
+	for _, entry in ipairs(profile.weeklyTasks.tasks) do
+		local spec = WeeklyTasksConfig.Get(entry.id)
+		if not spec or entry.progress < spec.Target then
+			wasAllDone = false
+			break
+		end
+	end
 	for _, entry in ipairs(profile.weeklyTasks.tasks) do
 		local spec = WeeklyTasksConfig.Get(entry.id)
 		if spec and entry.progress < spec.Target then
@@ -2323,7 +2484,30 @@ local function incrementWeeklyTasks(
 				if nextProgress ~= entry.progress then
 					entry.progress = nextProgress
 					changed = true
+					if nextProgress >= spec.Target then
+						completedCountNow += 1
+					end
 				end
+			end
+		end
+	end
+	if completedCountNow > 0 and seasonRankHooks and seasonRankHooks.onTaskCompleted then
+		for _ = 1, completedCountNow do
+			task.spawn(seasonRankHooks.onTaskCompleted, profile.player, "Weekly", false)
+		end
+		if not wasAllDone then
+			local nowAllDone = #profile.weeklyTasks.tasks >= WeeklyTasksConfig.WEEKLY_TASK_COUNT
+			if nowAllDone then
+				for _, entry in ipairs(profile.weeklyTasks.tasks) do
+					local spec = WeeklyTasksConfig.Get(entry.id)
+					if not spec or entry.progress < spec.Target then
+						nowAllDone = false
+						break
+					end
+				end
+			end
+			if nowAllDone then
+				task.spawn(seasonRankHooks.onTaskCompleted, profile.player, "Weekly", true)
 			end
 		end
 	end
@@ -3972,6 +4156,7 @@ local function setupStudioDebugHook()
 				records = createDefaultRecords(),
 				pity = { rarityDryStreak = 0, mutationDryStreak = 0 },
 				story = { unlockedIds = {}, completedIds = {} },
+				seasonRank = SeasonRankConfig.CreateDefaultState(),
 				loaded = false,
 				loadFailed = false,
 				dirty = false,
@@ -4050,6 +4235,125 @@ end
 
 function PlayerInventoryService.SetStoryEventSink(sink: ((Player, string) -> ())?)
 	storyEventSink = sink
+end
+
+function PlayerInventoryService.SetSeasonRankHooks(hooks: SeasonRankHooks?)
+	seasonRankHooks = hooks
+end
+
+function PlayerInventoryService.GetSeasonRankState(player: Player): SeasonRankConfig.SeasonRankPersistenceState?
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return nil
+	end
+	local sr = profile.seasonRank
+	return {
+		seasonKey = sr.seasonKey,
+		rp = sr.rp,
+		peakDivisionId = sr.peakDivisionId,
+		missStreak = sr.missStreak,
+		shieldCharges = sr.shieldCharges,
+		claimedDivisions = table.clone(sr.claimedDivisions),
+		careerBestDivisionId = sr.careerBestDivisionId,
+		netmasterSeasons = sr.netmasterSeasons,
+		lastRewardedSeasonKey = sr.lastRewardedSeasonKey,
+		pendingResetRecap = if sr.pendingResetRecap then table.clone(sr.pendingResetRecap) else nil,
+	}
+end
+
+function PlayerInventoryService.SetSeasonRankState(
+	player: Player,
+	nextState: SeasonRankConfig.SeasonRankPersistenceState
+): boolean
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return false
+	end
+	profile.seasonRank = {
+		seasonKey = nextState.seasonKey,
+		rp = math.max(0, math.floor(nextState.rp)),
+		peakDivisionId = nextState.peakDivisionId,
+		missStreak = math.max(0, math.floor(nextState.missStreak)),
+		shieldCharges = math.clamp(math.floor(nextState.shieldCharges), 0, SeasonRankConfig.SHIELD_CHARGES_ON_PROMOTE),
+		claimedDivisions = table.clone(nextState.claimedDivisions),
+		careerBestDivisionId = nextState.careerBestDivisionId,
+		netmasterSeasons = math.max(0, math.floor(nextState.netmasterSeasons)),
+		lastRewardedSeasonKey = nextState.lastRewardedSeasonKey,
+		pendingResetRecap = if nextState.pendingResetRecap then table.clone(nextState.pendingResetRecap) else nil,
+	}
+	profile.dirty = true
+	return true
+end
+
+function PlayerInventoryService.GrantSeasonMilestoneRewards(
+	player: Player,
+	coins: number,
+	baitGrants: { SeasonRankConfig.BaitGrant }?,
+	cosmeticIds: { string }?
+): boolean
+	local profile = profiles[player]
+	if not profile or not profile.loaded then
+		return false
+	end
+	local changedCoins = false
+	local changedBait = false
+	local changedCosmetics = false
+
+	if typeof(coins) == "number" and coins > 0 and coins == coins and math.abs(coins) < math.huge then
+		updateCoins(profile, profile.coins + math.floor(coins))
+		changedCoins = true
+	end
+
+	if typeof(baitGrants) == "table" then
+		for _, grant in ipairs(baitGrants) do
+			if typeof(grant) == "table" and typeof(grant.baitId) == "string" and typeof(grant.charges) == "number" and grant.charges > 0 then
+				local baitSpec = BaitConfig.Get(grant.baitId)
+				if baitSpec then
+					local cur = profile.baitCharges[baitSpec.Id] or 0
+					local nextCharges = math.min(baitSpec.MaxStack, cur + math.floor(grant.charges))
+					if nextCharges ~= cur then
+						profile.baitCharges[baitSpec.Id] = nextCharges
+						changedBait = true
+					end
+				end
+			end
+		end
+	end
+
+	if typeof(cosmeticIds) == "table" then
+		for _, cid in ipairs(cosmeticIds) do
+			local cSpec = CosmeticsConfig.Get(cid)
+			if cSpec and not profile.cosmetics.ownedCosmetics[cSpec.Id] then
+				profile.cosmetics.ownedCosmetics[cSpec.Id] = true
+				changedCosmetics = true
+			end
+		end
+		if changedCosmetics then
+			syncCosmeticAttributes(profile)
+		end
+	end
+
+	if changedCoins or changedBait or changedCosmetics then
+		profile.dirty = true
+		emitEconomyState(
+			profile,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+			false,
+			changedCosmetics,
+			false,
+			changedBait,
+			false,
+			false,
+			false
+		)
+	end
+	return true
 end
 
 function PlayerInventoryService.GetStoryState(player: Player): StoryPersistenceState?

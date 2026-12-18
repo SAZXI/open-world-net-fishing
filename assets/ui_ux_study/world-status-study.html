@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World status HUD study</title>
+  <style>
+    * { box-sizing:border-box } body { margin:0; background:#102432; color:#edf5f8; font:16px/1.5 system-ui,sans-serif }
+    main { max-width:1100px; margin:auto; padding:20px } a { color:#8ce5ce }
+    fieldset { display:flex; flex-wrap:wrap; gap:12px; border:1px solid #526c7b; border-radius:10px; margin:16px 0 }
+    label { display:grid; gap:4px } button,select { font:inherit; color:inherit; background:#203746; border:1px solid #7895a5; border-radius:8px; padding:8px 12px }
+    button { cursor:pointer } :focus-visible { outline:3px solid #8ce5ce; outline-offset:3px }
+    .scroll { overflow:auto; padding:5px } .scene { position:relative; height:373px; overflow:hidden; background:linear-gradient(#6b9db7 0 45%,#398da5 45% 70%,#557c6a 70%); border-radius:10px }
+    .level,.pill,.panel,.notice { background:#142b3a; color:#edf5f8; border:1px solid #456575 }
+    .level { position:absolute; left:8px; top:10px; width:130px; height:22px; border-radius:12px; font-size:10px; text-align:center }
+    .pill { position:absolute; left:144px; top:10px; padding:3px 9px; border-radius:12px; display:grid; align-content:center; text-align:left; overflow:hidden; line-height:1.15 }
+    .pill span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .pill small { color:#bad0db }
+    .panel { position:absolute; left:144px; width:272px; min-height:166px; border-radius:10px; padding:12px; overflow-wrap:anywhere; overflow-y:auto; scroll-padding:8px }
+    .panel p { margin:3px 0 } .panel button { margin-top:6px; padding:3px 8px; min-height:44px }
+    .notice { position:absolute; top:62px; border-radius:12px; padding:6px 12px; min-height:34px; text-align:center; line-height:1.3; overflow-wrap:anywhere }
+    .large .pill,.large .panel,.large .notice { font-size:1.5em } .large .pill small { font-size:.8em }
+    .note { color:#bad0db } [hidden] { display:none !important }
+  </style>
+  <script defer src="world-status-study.js"></script>
+  <script defer src="world-status-study-ui.js"></script>
+</head>
+<body><main>
+  <nav><a href="index.html">Study index</a></nav>
+  <h1>World status HUD study</h1>
+  <p>Compare the measured compact control with two proposals. This browser simulation uses illustrative dimensions and event text.</p>
+  <fieldset><legend>Study settings</legend>
+    <label>Layout <select id="layout"><option value="current">Current</option><option value="lines" selected>Two lines</option><option value="compact">Details on demand</option></select></label>
+    <label>Scene width <select id="width"><option value="625">625 units</option><option value="665" selected>665 units</option><option value="1020">1020 units</option></select></label>
+    <label>Event <select id="event"><option value="glowtide">Glowtide Surge</option><option value="storm">Storm Surge</option><option value="deep">Deep Frenzy</option></select></label>
+    <label>Phase <select id="phase"><option value="idle">Calm</option><option value="warning">Warning</option><option value="active">Active</option></select></label>
+    <label><span><input id="large" type="checkbox"> Enlarge text</span></label>
+    <button id="replay" type="button">Replay notice</button><button id="reset" type="button">Reset</button>
+  </fieldset>
+  <div class="scroll"><section id="scene" class="scene" aria-label="Simulated HUD scene">
+    <div class="level">Lv. 1 · Deckhand</div>
+    <button id="pill" class="pill" type="button" aria-label="World status: Day, Clear, High tide" aria-expanded="false" aria-controls="panel"><span id="headline">Day · Clear</span><small id="detail">High tide ›</small></button>
+    <section id="panel" class="panel" hidden aria-labelledby="panel-title">
+      <strong id="panel-title">World conditions</strong><p>Day · Clear · High tide</p><p id="event-detail"></p><p id="modifiers"></p>
+      <button id="close" type="button">Close</button>
+    </section>
+    <div id="notice" class="notice" aria-hidden="true" hidden></div>
+  </section></div>
+  <p id="announcement" role="status"></p><p id="collision" class="note"></p>
+  <h2>Practice tasks</h2>
+  <ol><li>Open each layout and locate the weather and tide.</li><li>Trigger a warning and open the panel while the notice is visible. Compare overlap.</li><li>Try Storm Surge and enlarged text. Check which information remains readable.</li><li>Use Tab and Escape to open and close the panel. Record what needs real device testing.</li></ol>
+  <p class="note">The proposed layouts suppress the transient notice while details are open. This study cannot establish Roblox rendering, touch behavior or usability.</p>
+</main></body></html>

@@ -1,0 +1,21 @@
+.perception-page { max-width: 760px; }
+.perception-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
+.perception-controls label, #estimate-form { display: grid; gap: 8px; }
+.perception-controls select, #estimate {
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#estimate { width: 100%; }
+.perception-page figure { margin: 20px 0; }
+.perception-page figcaption { font-weight: 700; }
+#perception-plot { display: block; width: 320px; max-width: 100%; height: auto; }
+#perception-plot text { fill: var(--text); font: 12px system-ui, sans-serif; }
+#perception-plot .gridline { stroke: var(--border); stroke-width: 1; opacity: .65; }
+#perception-plot .plot-bar { fill: var(--accent); }
+#estimate-form { margin-block: 16px; }
+#estimate-feedback { min-height: 1.5em; }

@@ -1,0 +1,11 @@
+{
+  "frameRate": 24,
+  "frames": 96,
+  "focalPixels": 500,
+  "planes": {
+    "background": 12,
+    "fish": 7,
+    "foreground": 4
+  },
+  "overscan": 128
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angular velocity through a 3D transition</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 14px}
+canvas{width:100%;background:#e2f1f1;border-radius:8px}button{font:inherit;background:#29404e;color:inherit;border:1px solid #698592;border-radius:6px;padding:7px}
+label{display:inline-block;margin:8px}input{accent-color:#66d4b4}#time{width:95%}small{color:#aec8d3}
+</style>
+<h1>Angular velocity through a 3D transition</h1>
+<p>Compare a hard switch, a naive rotation-vector correction and a correction that matches world angular velocity. Colored axes show the object orientation. Gold shows angular velocity.</p>
+<canvas id="view" width="900" height="470"></canvas>
+<div><button id="play">Pause</button><label>Decay rate <input id="rate" type="range" min="3" max="18" step=".5" value="7"></label>
+<label>View angle <input id="yaw" type="range" min="-180" max="180" value="35"></label></div>
+<input id="time" type="range" min="-.5" max="1.5" step=".005" value="0">
+<p><small id="status"></small></p>
+<script src="rotation_inertia.js"></script>
+<script>
+const R=RotationInertia,el=id=>document.getElementById(id),c=el('view').getContext('2d');
+const modes=['hard','naive','exact'],colors=['#b54c69','#d57a38','#168b89'];
+let playing=false,start=0,base=0;
+function line(a,b,color,width=2){
+  c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+}
+function project(v,i){
+  const a=Number(el('yaw').value)*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
+  const x=co*v[0]-si*v[1],depth=si*v[0]+co*v[1];
+  return [i*300+150+x*65,132-(.8*v[2]-.6*depth)*65];
+}
+function render(){
+  const t=Number(el('time').value),rate=Number(el('rate').value);
+  c.clearRect(0,0,900,470);c.font='bold 16px system-ui';c.textAlign='center';
+  for(let i=0;i<3;i++){
+    const s=R.sample(t,modes[i],rate);
+    c.fillStyle='#183344';c.fillText(['Hard switch','Naive correction','World-space correction'][i],i*300+150,24);
+    if(i)line([i*300,0],[i*300,238],'#91b2bb',1);
+    const origin=project([0,0,0],i);
+    for(const [axis,color] of [[[1,0,0],'#b54c69'],[[0,1,0],'#168b89'],[[0,0,1],'#6b60b6']]){
+      const end=project(R.rotate(s.q,axis),i);line(origin,end,color,5);
+      c.beginPath();c.arc(...end,4,0,2*Math.PI);c.fillStyle=color;c.fill();
+    }
+    line(origin,project(R.scale(s.omega,.08),i),'#d78a16',3);
+    c.font='13px system-ui';c.fillStyle='#183344';
+    c.fillText('Angular speed '+R.norm(s.omega).toFixed(2)+' rad/s',i*300+150,226);
+    c.font='bold 16px system-ui';
+  }
+  const left=55,right=870,top=270,bottom=435,sx=t=>left+(t+.5)/2*(right-left),sy=v=>bottom-v*13;
+  line([left,top],[left,bottom],'#789ba5',1);line([left,bottom],[right,bottom],'#789ba5',1);
+  c.font='13px system-ui';c.textAlign='left';c.fillStyle='#183344';c.fillText('rad/s',5,260);
+  for(let v=0;v<=12;v+=2){line([left,sy(v)],[right,sy(v)],'#c1d8dc',1);c.fillText(String(v),30,sy(v)+4);}
+  for(let i=0;i<3;i++){
+    let prev=null;
+    for(let k=0;k<=400;k++){
+      const u=-.5+k/200,p=[sx(u),sy(R.norm(R.sample(u,modes[i],rate).omega))];
+      if(prev&&!(i===0&&k===100))line(prev,p,colors[i],2);
+      prev=p;
+    }
+  }
+  line([sx(0),top],[sx(0),bottom],'#183344',1);line([sx(t),top],[sx(t),bottom],'#456e7a',2);
+  c.fillText('Switch',sx(0)+4,265);c.fillText('Time (s)',right-50,459);
+  const old=R.motion(0,'old');
+  const gap=m=>R.norm(R.sub(R.sample(0,m,rate).omega,old.omega)).toFixed(2);
+  el('status').textContent='Time '+t.toFixed(3)+' s · angular velocity jump at switch: hard '+gap('hard')+
+    ', naive '+gap('naive')+', corrected '+gap('exact')+' rad/s';
+}
+el('time').oninput=()=>{playing=false;el('play').textContent='Play';render();};
+for(const id of ['rate','yaw'])el(id).oninput=render;
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play';
+  if(playing){base=Number(el('time').value);start=performance.now();}};
+function tick(now){if(playing){el('time').value=((base+.5+(now-start)/1000)%2)-.5;render();}requestAnimationFrame(tick);}
+el('play').textContent='Play';render();requestAnimationFrame(tick);
+</script></html>

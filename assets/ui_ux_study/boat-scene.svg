@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#73bed0"/><stop offset="1" stop-color="#d5e6d9"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#59a8bc"/><stop offset="1" stop-color="#205771"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1000V205H0Z"/>
+  <circle cx="735" cy="68" r="28" fill="#f9e5ad"/>
+  <path fill="#769caa" d="M0 178L100 126 158 145 240 104 321 150 395 126 490 182 570 153 665 174 760 129 839 158 910 119 1000 166V224H0Z"/>
+  <path fill="#427b89" d="M0 192L100 151 158 165 240 122 212 180 321 150 395 126 462 186 570 153 645 195 760 129 811 180 910 119 1000 166V232H0Z"/>
+  <path fill="url(#sea)" d="M0 199H1000V540H0Z"/>
+  <g opacity=".48">
+    <path fill="#4696ad" d="M0 244L146 216 268 256 388 218 505 249 640 217 771 245 906 211 1000 240V309L865 273 711 302 575 269 430 300 300 274 147 307 0 279Z"/>
+    <path fill="#317e9a" d="M0 331L134 294 258 338 396 290 540 326 671 289 820 328 935 285 1000 310V398L852 355 711 402 562 359 407 400 254 365 105 394 0 376Z"/>
+    <path fill="#235f7c" d="M0 451L142 401 296 452 423 402 586 457 735 409 880 444 1000 405V540H0Z"/>
+  </g>
+  <g fill="none" stroke="#a1d8dc" stroke-width="3" opacity=".65" stroke-linecap="round">
+    <path d="M70 236l45 -7m212 29 55 -9m179 -19 45 -5m224 30 57 -9M40 355l78 -13m174 31 73 -13m300 -26 70 -11M117 483l92 -17m300 28 87 -18"/>
+  </g>
+  <g transform="translate(315 337)">
+    <path fill="#173b4c" d="M-65 17L-37 35 52 31 78 10 32 15Z"/>
+    <path fill="#b7794c" d="M-65 11L-35 23 49 20 78 6 38 8Z"/>
+    <path fill="#e0ac70" d="M-35 23L49 20 78 6 51 27 -30 30Z"/>
+    <path fill="#80543e" d="M-12 8V-13L18 -17 31 -4V9Z"/>
+    <path fill="#b7895e" d="M-12 -13L18 -17 31 -4 0 0Z"/>
+    <path fill="#5e9ca9" d="M2 0L25 -3 25 4 2 7Z"/>
+    <path fill="none" stroke="#d9e8df" stroke-width="3" d="M-2 -15V-46"/>
+    <path fill="#e8aa63" d="M0 -45L23 -39 0 -33Z"/>
+  </g>
+  <path fill="none" stroke="#b0e0e0" stroke-width="3" opacity=".8" d="M235 372q32 10 63 8m30 -1q40 0 71 -12"/>
+</svg>

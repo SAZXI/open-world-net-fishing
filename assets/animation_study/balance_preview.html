@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamic balance</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}button{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Dynamic balance</h1>
+<p>A simplified body moves at constant height. Compare holding the original support with taking a step toward the predicted capture point.</p>
+<canvas id="view" width="840" height="370" aria-label="Center of mass and capture point over a support foot"></canvas>
+<section><label>Initial speed (m/s) <input id="speed" type="range" min="0" max="1.2" step=".01" value=".45"></label>
+<label>Step at (s) <input id="stepTime" type="range" min=".1" max=".5" step=".01" value=".25"></label>
+<label>Take a step <input id="step" type="checkbox" checked></label>
+<label>Time (s) <input id="time" type="range" min="0" max="1" step=".001" value=".4"></label>
+<button id="play">Play</button></section><p id="status" aria-live="polite"></p>
+<p>Green marks the center of mass. Orange marks the capture point. The bar on the ground shows the available support. The step changes support instantly in this model.</p></main>
+<script src="balance.js"></script><script>
+const B=BalanceStudy,c=document.querySelector('#view').getContext('2d'),el=id=>document.getElementById(id),v=id=>Number(el(id).value);
+let playing=false,last=0;
+function draw(){
+ const t=v('time'),s=v('stepTime'),initial={p:[0,0],v:[v('speed'),0]},at=B.advance(initial,[0,0],s,1);
+ const next=B.capture(at,1),stepped=el('step').checked&&t>=s;
+ const state=stepped?B.advance(at,next,t-s,1):B.advance(initial,[0,0],t,1);
+ const pressure=stepped?next:[0,0],xi=B.capture(state,1);
+ const scale=540/Math.max(2,Math.abs(state.p[0])+1,Math.abs(xi[0])+1,Math.abs(next[0])+1),sx=x=>110+x*scale;
+ c.clearRect(0,0,840,370);c.strokeStyle='#526779';c.lineWidth=2;c.beginPath();c.moveTo(20,295);c.lineTo(820,295);c.stroke();
+ function line(x,y,u,w,col,width){c.beginPath();c.moveTo(x,y);c.lineTo(u,w);c.strokeStyle=col;c.lineWidth=width;c.stroke()}
+ function dot(x,y,col){c.beginPath();c.arc(x,y,9,0,2*Math.PI);c.fillStyle=col;c.fill()}
+ line(sx(pressure[0]-.12),295,sx(pressure[0]+.12),295,'#66aaff',12);
+ line(sx(state.p[0]),200,sx(state.p[0]),295,'#65d8c5',2);dot(sx(state.p[0]),200,'#65d8c5');
+ line(sx(xi[0]),245,sx(xi[0]),295,'#ffb65c',2);dot(sx(xi[0]),245,'#ffb65c');
+ c.fillStyle='#e8f0f6';c.font='17px system-ui';c.fillText('Center of mass',24,35);c.fillStyle='#ffb65c';c.fillText('Capture point',24,60);
+ const margin=.12-Math.abs(state.p[0]-pressure[0]),captureMargin=.12-Math.abs(xi[0]-pressure[0]);
+ el('status').textContent=`COM support margin ${margin.toFixed(3)} m · Capture margin ${captureMargin.toFixed(3)} m · Step target ${next[0].toFixed(3)} m`;
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',draw));
+function tick(now){if(!playing)return;if(last){el('time').value=Math.min(1,v('time')+(now-last)/1000);draw()}last=now;if(v('time')>=1){playing=false;el('play').textContent='Play';last=0}else requestAnimationFrame(tick)}
+el('play').onclick=()=>{playing=!playing;last=0;el('play').textContent=playing?'Pause':'Play';if(playing){if(v('time')>=1)el('time').value=0;requestAnimationFrame(tick)}};draw();
+</script></html>

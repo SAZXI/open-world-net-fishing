@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shutter and temporal sampling study</title>
+<style>
+body { margin: 0; background:#10212c; color:#e4f2f5; font:16px/1.5 system-ui,sans-serif }
+main { max-width:850px; margin:auto; padding:24px }
+canvas { width:100%; border-radius:10px; display:block }
+.controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:16px 0 }
+label { background:#1b3443; border-radius:8px; padding:12px }
+input[type=range] { width:100%; accent-color:#66d6d2 }
+button { background:#23495a; color:inherit; padding:8px 14px; border:1px solid #527585; border-radius:6px }
+a,output { color:#8ee7dc }
+</style>
+<main>
+<h1>Shutter and temporal sampling</h1>
+<p>Left shows a single instant. Right averages samples across a shutter interval. <a href="index.html">Water lab</a></p>
+<canvas id="shutter" width="620" height="300" aria-label="Sharp and motion blurred rotors"></canvas>
+<button id="play">Pause</button> <button id="step">Step one frame</button>
+<div class="controls">
+<label>Frame rate <output id="fpsOut"></output><input id="fps" type="range" min="12" max="60" value="24"></label>
+<label>Rotation RPM <output id="rpmOut"></output><input id="rpm" type="range" min="60" max="1200" step="10" value="480"></label>
+<label>Shutter angle <output id="angleOut"></output><input id="angle" type="range" min="0" max="360" step="15" value="180"></label>
+<label>Exposure samples <output id="samplesOut"></output><input id="samples" type="range" min="1" max="32" value="16"></label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>At 24 fps and 480 RPM, the three-blade pattern repeats each frame. Step through it.</li>
+<li>Increase the shutter angle. Compare a single exposure sample with 32 samples.</li>
+<li>Change RPM slightly and observe apparent rotation in the sampled frames.</li>
+</ol>
+<p>Playback is slowed fourfold. The preview averages display-space canvas samples. Production rendering may integrate scene-linear light and use different shutter weighting.</p>
+</main>
+<script src="shutter.js"></script>
+</html>

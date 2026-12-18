@@ -1,0 +1,18 @@
+{
+  "mode": "Play Solo client",
+  "frames": 90,
+  "targets": 1,
+  "results": [
+    {
+      "meanFormulaError": 2.410784044671195e-7,
+      "maxAbsPostZ": 0,
+      "throttled": 0,
+      "consecutivePairs": 89,
+      "samples": 90,
+      "previousPostMatchesPreSimWithinPoint1Deg": 0,
+      "maxFormulaError": 9.90377429779071e-7
+    }
+  ],
+  "units": "degrees except counts",
+  "limitations": "Callback ordering and other writers are not isolated. No throttled frames were observed. A matching formula does not establish a visible defect."
+}

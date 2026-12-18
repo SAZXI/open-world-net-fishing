@@ -1,0 +1,52 @@
+local rs=game:GetService("RunService")
+local targets={}
+local deadline=os.clock()+15
+repeat
+ local root=workspace:FindFirstChild("FishShadows")
+ if root then
+  for _,m in ipairs(root:GetChildren()) do
+   if m:GetAttribute("ShadowGroup")=="Flat" then
+    local b=m:FindFirstChild("Spine_Tail",true)
+    local a=m:FindFirstChildWhichIsA("Animator",true)
+    if b and b:IsA("Bone") and a then
+     table.insert(targets,{m=m,b=b,a=a,n=0,throttle=0,maxError=0,sumError=0,maxZ=0,previousMatch=0,pairs=0})
+    end
+   end
+  end
+ end
+ if #targets==0 then task.wait(.2) end
+until #targets>0 or os.clock()>deadline
+local function wrap(x) return math.atan2(math.sin(x),math.cos(x)) end
+for frame=1,90 do
+ rs.PreAnimation:Wait()
+ rs.PreSimulation:Wait()
+ for _,t in ipairs(targets) do
+  if t.b.Parent then
+   t.sim=t.b.Transform
+   local _,_,z=t.sim:ToEulerAnglesXYZ()
+   t.simZ=z
+   if t.last then
+    t.pairs+=1
+    local _,r=t.last:ToObjectSpace(t.sim):ToAxisAngle()
+    if math.abs(math.deg(r))<.1 then t.previousMatch+=1 end
+   end
+  end
+ end
+ rs.PostSimulation:Wait()
+ for _,t in ipairs(targets) do
+  if t.m.Parent and t.b.Parent and t.simZ then
+   local post=t.b.Transform
+   local x,_,z=post:ToEulerAnglesXYZ()
+   local err=math.abs(math.deg(wrap(x-.72*t.simZ)))
+   t.n+=1;t.maxError=math.max(t.maxError,err);t.sumError+=err
+   t.maxZ=math.max(t.maxZ,math.abs(math.deg(z)))
+   if t.a.EvaluationThrottled then t.throttle+=1 end
+   t.last=post
+  end
+ end
+end
+local results={}
+for _,t in ipairs(targets) do
+ table.insert(results,{samples=t.n,throttled=t.throttle,maxFormulaError=t.maxError,meanFormulaError=if t.n>0 then t.sumError/t.n else 0,maxAbsPostZ=t.maxZ,previousPostMatchesPreSimWithinPoint1Deg=t.previousMatch,consecutivePairs=t.pairs})
+end
+return {targets=#targets,results=results}

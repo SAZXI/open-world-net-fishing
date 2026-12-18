@@ -1,0 +1,17 @@
+{
+  "Twine": {"weave":"plain","scale":[1.0,1.0],"lobes":4,"amplitude":0.008,"polygon":0,"dome":0.13},
+  "Rope": {"weave":"approved"},
+  "Reed": {"weave":"fan","scale":[1.10,0.90],"lobes":3,"amplitude":0.025,"polygon":0,"dome":0.19},
+  "Bamboo": {"weave":"trellis","scale":[1.0,1.0],"lobes":4,"amplitude":0.045,"polygon":4,"dome":0.17},
+  "Iron": {"weave":"square","scale":[1.0,1.0],"lobes":0,"amplitude":0.0,"polygon":8,"dome":0.20},
+  "Steel": {"weave":"chevron","scale":[1.0,1.0],"lobes":0,"amplitude":0.0,"polygon":6,"dome":0.19},
+  "Silver": {"weave":"pearl","scale":[1.04,0.96],"lobes":2,"amplitude":0.018,"polygon":0,"dome":0.23},
+  "LanternNet": {"weave":"lantern","scale":[1.0,1.0],"lobes":0,"amplitude":0.0,"polygon":6,"dome":0.34},
+  "NightNet": {"weave":"spiral","scale":[1.02,0.98],"lobes":1,"amplitude":0.075,"polygon":0,"dome":0.25},
+  "TideNet": {"weave":"wave","scale":[1.10,0.90],"lobes":4,"amplitude":0.035,"polygon":0,"dome":0.20},
+  "BubbleNet": {"weave":"honeycomb","scale":[1.0,1.0],"lobes":8,"amplitude":0.025,"polygon":0,"dome":0.26},
+  "MagnetNet": {"weave":"poles","scale":[1.04,0.96],"lobes":4,"amplitude":0.055,"polygon":4,"dome":0.20},
+  "StormNet": {"weave":"zigzag","scale":[1.0,1.0],"lobes":6,"amplitude":0.03,"polygon":6,"dome":0.25},
+  "ChainNet": {"weave":"links","scale":[1.08,0.92],"lobes":8,"amplitude":0.025,"polygon":8,"dome":0.21},
+  "GoldenNet": {"weave":"crown","scale":[1.0,1.0],"lobes":8,"amplitude":0.028,"polygon":8,"dome":0.27}
+}

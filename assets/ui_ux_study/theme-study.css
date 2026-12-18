@@ -1,0 +1,28 @@
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f0f5f7;
+  --text: #102432;
+  --border: #567485;
+  --accent: #00675c;
+  --focus: #754800;
+  --inactive-surface: #dae3e8;
+  --inactive-text: #425565;
+}
+:root[data-theme="dark"][data-change="preview"] { --accent: #36566a; }
+:root[data-theme="light"][data-change="preview"] { --accent: #c1dfd9; }
+.theme-study { max-width: 820px; }
+.theme-controls, .theme-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.theme-controls label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.theme-controls select {
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.theme-preview { margin-block: 20px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.theme-study table { width: 100%; border-collapse: collapse; }
+.theme-study th, .theme-study td { text-align: start; padding: 8px; border-bottom: 1px solid var(--border); }

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Localization practice</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    #measurement-input { width: 9rem; height: auto; min-height: 44px; font: inherit; }
+  </style>
+  <script defer src="localization-model.js"></script>
+  <script defer src="localization-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <div lang="en" dir="ltr">
+      <nav aria-label="Practice pages"><a href="index.html">Market practice</a></nav>
+      <h1>Localization practice</h1>
+      <label for="locale">Preview language</label>
+      <select id="locale">
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+        <option value="ar" lang="ar">العربية</option>
+      </select>
+      <p>Change the language and quantity to inspect the preview.</p>
+    </div>
+    <section id="preview" class="locale-preview" lang="en" dir="ltr">
+      <h2 id="preview-title">Fish market</h2>
+      <label id="quantity-label" for="quantity">Choose a quantity</label>
+      <select id="quantity">
+        <option value="0">0</option><option value="1">1</option>
+        <option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option>
+        <option value="10">10</option><option value="11">11</option>
+        <option value="21">21</option><option value="99">99</option>
+        <option value="100">100</option><option value="101">101</option>
+        <option value="102">102</option><option value="103">103</option>
+        <option value="1000">1000</option><option value="10000">10000</option>
+      </select>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="selection">No fish selected.</p>
+        <p id="sale-value">Sale value: 0 coins</p>
+      </div>
+      <button id="review" type="button" disabled>Review sale</button>
+    </section>
+    <p lang="en" dir="ltr">Study detail <output id="plural-category"></output></p>
+    <section aria-labelledby="measurement-title" lang="en" dir="ltr">
+      <h2 id="measurement-title">Measured quantities</h2>
+      <label for="measurement-input">Weight in kilograms</label>
+      <input id="measurement-input" type="number" min="0" max="10000" step="any" value="1.04">
+      <label for="precision">Displayed decimal places</label>
+      <select id="precision">
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option>
+      </select>
+      <p id="measurement-value" aria-live="polite" aria-atomic="true"></p>
+      <p id="measurement-detail"></p>
+    </section>
+    <p lang="en" dir="ltr">The review button is a visual sample. No sale occurs.</p>
+  </main>
+</body>
+</html>

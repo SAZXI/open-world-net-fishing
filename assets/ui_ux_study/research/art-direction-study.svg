@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="title desc">
+  <title id="title">Three license HUD art directions</title>
+  <desc id="desc">A modular grid, an editorial treatment and a nautical frame present the same level, experience and details action.</desc>
+  <rect width="960" height="360" rx="16" fill="#e9eff4"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172d3c">
+    <text x="22" y="35" font-size="23" font-weight="700">License HUD · art direction study</text>
+    <g transform="translate(22 62)">
+      <text y="18" font-size="17" font-weight="700">01 · Modular</text>
+      <rect y="32" width="288" height="218" rx="8" fill="#fff" stroke="#a3b6c4"/>
+      <rect x="16" y="48" width="256" height="4" fill="#145d72"/>
+      <text x="16" y="79" font-size="14">License</text>
+      <text x="16" y="113" font-size="28" font-weight="700">Level 10</text>
+      <text x="16" y="139" font-size="15">120 / 240 XP</text>
+      <rect x="16" y="149" width="256" height="5" fill="#cfdae2"/>
+      <rect x="16" y="149" width="128" height="5" fill="#145d72"/>
+      <rect x="16" y="173" width="112" height="36" rx="4" fill="#145d72"/>
+      <text x="72" y="196" text-anchor="middle" font-size="14" fill="#fff">Details</text>
+      <text y="277" font-size="14">Aligned roles and compact spacing.</text>
+    </g>
+    <g transform="translate(336 62)">
+      <text y="18" font-size="17" font-weight="700">02 · Editorial</text>
+      <rect y="32" width="288" height="218" rx="8" fill="#faf4e7" stroke="#baac91"/>
+      <text x="18" y="77" font-family="Georgia, serif" font-size="25" font-weight="700">Fishing License</text>
+      <path d="M18 88 H270" stroke="#8c7454"/>
+      <text x="18" y="121" font-size="20" font-weight="700">Level 10</text>
+      <text x="18" y="147" font-size="15">120 / 240 XP</text>
+      <rect x="18" y="157" width="252" height="5" fill="#d8cbb2"/>
+      <rect x="18" y="157" width="126" height="5" fill="#76502b"/>
+      <text x="18" y="196" font-size="15" text-decoration="underline" fill="#603e20">Details</text>
+      <text y="277" font-size="14">A title with a distinct type role.</text>
+    </g>
+    <g transform="translate(650 62)">
+      <text y="18" font-size="17" font-weight="700">03 · Nautical</text>
+      <rect y="32" width="288" height="218" rx="14" fill="#173849" stroke="#688fa0"/>
+      <rect x="8" y="40" width="272" height="202" rx="10" fill="none" stroke="#8bb5c1"/>
+      <text x="22" y="75" font-size="15" fill="#c3dce4">Fishing License</text>
+      <text x="22" y="110" font-size="27" font-weight="700" fill="#fff">Level 10</text>
+      <text x="22" y="137" font-size="15" fill="#e0edf1">120 / 240 XP</text>
+      <rect x="22" y="148" width="244" height="6" rx="3" fill="#496a79"/>
+      <rect x="22" y="148" width="122" height="6" rx="3" fill="#89e3cf"/>
+      <rect x="22" y="173" width="112" height="36" rx="8" fill="#89e3cf"/>
+      <text x="78" y="196" text-anchor="middle" font-size="14" fill="#102432">Details</text>
+      <text y="277" font-size="14">A themed frame around the task.</text>
+    </g>
+  </g>
+</svg>

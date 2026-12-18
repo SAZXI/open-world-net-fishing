@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 46rem; margin: auto; padding: 1.25rem; }
+a { color: var(--accent); }
+.shop, fieldset { border: 1px solid var(--border); border-radius: .75rem; padding: 1rem; margin-block: 1rem; }
+.shop { background: var(--surface); }
+fieldset { display: flex; flex-wrap: wrap; gap: .75rem; }
+button, select { min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); color: var(--text); font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .65; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
+#shortfall { color: #ffe1a4; }

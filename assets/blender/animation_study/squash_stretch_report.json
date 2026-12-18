@@ -1,0 +1,32 @@
+{
+  "blender": "5.3.1",
+  "frames": 121,
+  "fps": 60,
+  "variants": {
+    "Rigid": {
+      "min_volume_ratio": 1.0,
+      "max_volume_ratio": 1.0,
+      "min_ground_z": 0.0,
+      "max_ground_z": 1.899999976158142,
+      "min_vertical_scale": 1.0,
+      "max_vertical_scale": 1.0
+    },
+    "Scale only": {
+      "min_volume_ratio": 0.5799999833106995,
+      "max_volume_ratio": 1.2799999713897705,
+      "min_ground_z": 0.0,
+      "max_ground_z": 1.899999976158142,
+      "min_vertical_scale": 0.5799999833106995,
+      "max_vertical_scale": 1.2799999713897705
+    },
+    "Volume preserved": {
+      "min_volume_ratio": 0.9999999403953552,
+      "max_volume_ratio": 1.0000001192092896,
+      "min_ground_z": 0.0,
+      "max_ground_z": 1.899999976158142,
+      "min_vertical_scale": 0.5799999833106995,
+      "max_vertical_scale": 1.2799999713897705
+    }
+  },
+  "scope": "Keyed frames only. The study uses stylized motion with ground contact."
+}

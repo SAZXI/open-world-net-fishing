@@ -1,0 +1,8 @@
+.market.wide-study { max-width: 1000px; }
+.editors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-block: 20px; }
+.editors section { min-width: 0; display: grid; gap: 8px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; }
+.editors input { width: 100%; min-width: 0; min-height: 44px; padding: 8px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--border); border-radius: 8px; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.editor-actions button { max-width: 100%; }
+.editor-status, #shared-values { overflow-wrap: anywhere; }
+#activity-log { padding-inline-start: 24px; }

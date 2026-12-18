@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heel and toe contact</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}button{font:inherit;color:inherit;background:#294254;border:1px solid #597489;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Heel and toe contact</h1>
+<p>Scrub through one foot cycle. The corrected foot rotates around its contact point during heel strike and toe-off.</p>
+<canvas id="view" width="840" height="320" aria-label="Comparison of ankle locking and heel and toe pivots"></canvas>
+<section><label>Cycle <input id="time" type="range" min="0" max="1" step=".001" value=".62"></label><button id="play">Play</button></section>
+<p id="status" aria-live="polite"></p></main>
+<script src="foot_roll.js"></script><script>
+const F=FootRoll,c=document.querySelector('#view').getContext('2d'),time=document.querySelector('#time'),button=document.querySelector('#play');
+let playing=false,last=0;
+function draw(){
+ const t=+time.value,p=F.sample(t),u=Math.max(0,(t-.68)/.32),w=u*u*(3-2*u);
+ const naive={ankle:[1.2*w,.1+.18*Math.sin(Math.PI*u)**2],angle:p.angle};
+ c.clearRect(0,0,840,320);
+ function panel(pose,origin,title,color){
+   const xy=p=>[origin+55+p[0]*220,245-p[1]*220];
+   function line(a,b,col,width){const [x,y]=xy(a),[u,v]=xy(b);c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=width;c.stroke()}
+   function dot(p,col){const [x,y]=xy(p);c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle=col;c.fill()}
+   c.fillStyle='#e8f0f6';c.font='18px system-ui';c.fillText(title,origin+15,30);
+   line([-.2,0],[1.55,0],'#526779',3);
+   const h=F.point(pose,F.heel),toe=F.point(pose,F.toe);
+   line(h,toe,color,13);line(pose.ankle,F.point(pose,[0,.16]),color,9);
+   dot(h,h[1]<-1e-5?'#ff695e':'#ffb65c');dot(toe,toe[1]<-1e-5?'#ff695e':'#ffb65c');
+ }
+ panel(naive,0,'Ankle path only','#66aaff');panel(p,420,'Contact pivots','#65d8c5');
+ c.strokeStyle='#40576b';c.beginPath();c.moveTo(420,10);c.lineTo(420,310);c.stroke();
+ document.querySelector('#status').textContent=`Phase ${p.contact} · Foot angle ${(p.angle*180/Math.PI).toFixed(1)}°`;
+}
+time.oninput=draw;function tick(now){if(!playing)return;if(last){time.value=(+time.value+(now-last)/1600)%1;draw()}last=now;requestAnimationFrame(tick)}
+button.onclick=()=>{playing=!playing;last=0;button.textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)};draw();
+</script></html>

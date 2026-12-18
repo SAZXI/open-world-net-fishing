@@ -30,11 +30,25 @@ local remotes: InputRemotes
 local currentState = CastingConstants.STATES.Idle
 local autoCastEnabled = false
 local activeChallengeCycleId: number? = nil
+local touchAimArmed = false
+local aimingTouch: InputObject? = nil
+local aimRejected: ((string) -> ())? = nil
+
+function NetInputController.SetTouchAimArmed(armed: boolean)
+	touchAimArmed = armed
+	if not armed then
+		aimingTouch = nil
+		NetAimPreview.SetTouchPoint(nil)
+	end
+end
 
 function NetInputController.SetState(state: string, autoEnabled: boolean, challengeCycleId: number?)
 	currentState = state
 	autoCastEnabled = autoEnabled
 	activeChallengeCycleId = challengeCycleId
+	if state ~= CastingConstants.STATES.Idle or autoEnabled then
+		NetInputController.SetTouchAimArmed(false)
+	end
 end
 
 function NetInputController.RequestChallengeCast()
@@ -69,6 +83,29 @@ function NetInputController.RequestToggleAutoCast()
 	})
 end
 
+-- Controller players aim with the camera and cast at the center of the view.
+function NetInputController.RequestCastAtCenter(): (boolean, string?)
+	local camera = workspace.CurrentCamera
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	if not remotes or not camera or currentState ~= CastingConstants.STATES.Idle or autoCastEnabled
+		or localPlayer:GetAttribute("PhotoModeActive") == true
+		or (playerGui and playerGui:GetAttribute("NauticalModalOpen") == true) then
+		return false, nil
+	end
+	local center = camera.ViewportSize / 2
+	local target = NetAimPreview.EvaluateScreenPoint(Vector3.new(center.X, center.Y, 0))
+	if not target.isValid or not target.targetPos then
+		return false, target.invalidReason or "Aim at water"
+	end
+	remotes.RequestCast:FireServer({
+		mode = CastingConstants.MODES.Easy,
+		targetPos = target.targetPos,
+		aimDirection = target.aimDirection,
+		suggestedShadowId = target.suggestedShadowId,
+	})
+	return true, nil
+end
+
 function NetInputController.RequestCancel()
 	if not remotes then
 		return
@@ -80,11 +117,16 @@ function NetInputController.RequestCancel()
 	end
 end
 
-function NetInputController.Init(inputRemotes: InputRemotes)
+function NetInputController.Init(inputRemotes: InputRemotes, onAimRejected: (string) -> ())
 	remotes = inputRemotes
+	aimRejected = onAimRejected
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessedEvent: boolean)
 		if gameProcessedEvent or localPlayer:GetAttribute("PhotoModeActive") == true then
+			return
+		end
+		local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+		if playerGui and playerGui:GetAttribute("NauticalModalOpen") == true then
 			return
 		end
 
@@ -95,7 +137,7 @@ function NetInputController.Init(inputRemotes: InputRemotes)
 			end
 			if currentState == CastingConstants.STATES.Idle and not autoCastEnabled then
 				local target = NetAimPreview.GetCurrentTarget()
-				if target.targetPos then
+				if target.isValid and target.targetPos then
 					remotes.RequestCast:FireServer({
 						mode = CastingConstants.MODES.Easy,
 						targetPos = target.targetPos,
@@ -109,16 +151,16 @@ function NetInputController.Init(inputRemotes: InputRemotes)
 				NetInputController.RequestChallengeCast()
 				return
 			end
-			if currentState == CastingConstants.STATES.Idle and not autoCastEnabled then
-				local target = NetAimPreview.EvaluateScreenPoint(input.Position)
-				if target.targetPos then
-					remotes.RequestCast:FireServer({
-						mode = CastingConstants.MODES.Easy,
-						targetPos = target.targetPos,
-						aimDirection = target.aimDirection,
-						suggestedShadowId = target.suggestedShadowId,
-					})
-				end
+			if currentState == CastingConstants.STATES.Idle and not autoCastEnabled and touchAimArmed and not aimingTouch then
+				aimingTouch = input
+				NetAimPreview.SetTouchPoint(Vector2.new(input.Position.X, input.Position.Y))
+			end
+		elseif input.KeyCode == Enum.KeyCode.ButtonR2 then
+			if activeChallengeCycleId ~= nil then
+				NetInputController.RequestChallengeCast()
+			else
+				local ok, reason = NetInputController.RequestCastAtCenter()
+				if not ok and reason and aimRejected then aimRejected(reason) end
 			end
 		elseif input.KeyCode == Enum.KeyCode.Q then
 			NetInputController.RequestChallengeCast()
@@ -126,6 +168,33 @@ function NetInputController.Init(inputRemotes: InputRemotes)
 			NetInputController.RequestToggleAutoCast()
 		elseif input.KeyCode == Enum.KeyCode.X then
 			NetInputController.RequestCancel()
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input: InputObject)
+		if input == aimingTouch then
+			NetAimPreview.SetTouchPoint(Vector2.new(input.Position.X, input.Position.Y))
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input: InputObject)
+		if input ~= aimingTouch then return end
+		aimingTouch = nil
+		NetAimPreview.SetTouchPoint(nil)
+		local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+		if not touchAimArmed or currentState ~= CastingConstants.STATES.Idle or autoCastEnabled
+			or localPlayer:GetAttribute("PhotoModeActive") == true
+			or (playerGui and playerGui:GetAttribute("NauticalModalOpen") == true) then return end
+		local target = NetAimPreview.EvaluateScreenPoint(input.Position)
+		if target.isValid and target.targetPos then
+			NetInputController.SetTouchAimArmed(false)
+			remotes.RequestCast:FireServer({
+				mode = CastingConstants.MODES.Easy,
+				targetPos = target.targetPos,
+				aimDirection = target.aimDirection,
+				suggestedShadowId = target.suggestedShadowId,
+			})
+		elseif aimRejected then
+			aimRejected(target.invalidReason or "Aim at water")
 		end
 	end)
 end

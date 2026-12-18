@@ -19,8 +19,12 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
+local HaulPreviewSelection = require(script.Parent:WaitForChild("HaulPreviewSelection"))
 local PlayerInventoryService = require(
 	ServerScriptService:WaitForChild("Economy"):WaitForChild("PlayerInventoryService")
+)
+local SeasonRankService = require(
+	ServerScriptService:WaitForChild("Economy"):WaitForChild("SeasonRankService")
 )
 local WorldEnvironmentService = require(
 	ServerScriptService:WaitForChild("World"):WaitForChild("WorldEnvironmentService")
@@ -360,7 +364,8 @@ local function broadcastVisual(
 	originPos: Vector3?,
 	targetPos: Vector3?,
 	duration: number?,
-	previewCatches: { HaulPreviewCatch }?
+	previewCatches: { HaulPreviewCatch }?,
+	castMode: string?
 )
 	remotes.NetVisualSync:FireAllClients({
 		playerId = player.UserId,
@@ -370,6 +375,7 @@ local function broadcastVisual(
 		targetPos = targetPos,
 		duration = duration,
 		previewCatches = previewCatches,
+		castMode = castMode,
 	})
 end
 
@@ -570,6 +576,7 @@ local function cancelSession(session: PlayerSession, reason: string?, disableAut
 
 	if disableAutoCast then
 		session.autoCastEnabled = false
+		SeasonRankService.SetPlayerAutoCastState(session.player, false)
 	end
 
 	if wasActive then
@@ -861,7 +868,9 @@ local function runCastCycle(
 		netData.Id,
 		initialOrigin,
 		initialTargetPos,
-		CastingConstants.CAST_DURATION
+		CastingConstants.CAST_DURATION,
+		nil,
+		castMode
 	)
 
 	local castElapsed = 0
@@ -1123,6 +1132,7 @@ local function runCastCycle(
 							table.insert(session.pendingCatches, chainEntry)
 						end
 					end
+					broadcastVisual(player, CastingConstants.VISUAL_ACTIONS.Bite, session.netId, nil, initialTargetPos, nil, nil)
 
 					emitState(session, {
 						mode = castMode,
@@ -1274,8 +1284,7 @@ local function runCastCycle(
 	})
 	refreshBoatmatesCoopStatus(getSeatedBoatModel(player) or session.lastBoatModel, player)
 	local previewCatches: { HaulPreviewCatch } = {}
-	for i = 1, math.min(3, #session.pendingCatches) do
-		local entry = session.pendingCatches[i]
+	for _, entry in HaulPreviewSelection.Select(session.pendingCatches, 3) do
 		table.insert(previewCatches, {
 			fishId = entry.fishId,
 			sizeTier = entry.sizeTier,
@@ -1321,6 +1330,36 @@ local function runCastCycle(
 	local _, _, storyTimePhase, _, storyWeather = WorldEnvironmentService.GetFishingContext()
 	StoryService.NotifyHaulCompleted(player, initialZoneId, committedRaw, castMode, storyWeather, storyTimePhase)
 
+	local completedGrade = if castMode == CastingConstants.MODES.Challenge then session.challengeGrade else nil
+	local isTrophyCast = initialShadow ~= nil and initialShadow.isTrophy == true
+	local isResistingCast = session.challengeIsResisting == true
+	if castMode == CastingConstants.MODES.Challenge and completedGrade == CastingConstants.CHALLENGE_GRADES.Miss then
+		local isEmptyOpenWaterSoak = usedPity and not isResistingCast and not isTrophyCast
+		if not isEmptyOpenWaterSoak then
+			SeasonRankService.NotifyChallengeMiss(player, isResistingCast or isTrophyCast, nil)
+		end
+	else
+		local rankCatches = table.create(#committedRaw)
+		for i, c in ipairs(committedRaw) do
+			rankCatches[i] = {
+				fishId = c.fishId,
+				rarity = c.rarity,
+				sizeTier = c.sizeTier,
+				mutations = c.mutations,
+			}
+		end
+		local activeSpotNow = initialHotspot
+			or FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
+		SeasonRankService.NotifyHaulCompleted(player, rankCatches, {
+			castMode = castMode,
+			challengeGrade = completedGrade,
+			isResisting = isResistingCast,
+			isHotspot = activeSpotNow ~= nil,
+			isTrophy = isTrophyCast,
+			isGlowtideSurge = WorldEventService.IsEventActive("GlowtideSurge"),
+		})
+	end
+
 	local haulCatches = table.create(#added)
 	for i, fish in ipairs(added) do
 		haulCatches[i] = {
@@ -1335,7 +1374,6 @@ local function runCastCycle(
 		}
 	end
 
-	local completedGrade = if castMode == CastingConstants.MODES.Challenge then session.challengeGrade else nil
 	remotes.HaulCompleted:FireClient(player, {
 		catches = haulCatches,
 		usedPity = usedPity,
@@ -1349,6 +1387,7 @@ local function runCastCycle(
 	local pausedForFullBag = session.autoCastEnabled and isInventoryFull(session)
 	if pausedForFullBag then
 		session.autoCastEnabled = false
+		SeasonRankService.SetPlayerAutoCastState(player, false)
 	end
 
 	-- Phase 4: Cooldown
@@ -1757,7 +1796,7 @@ local function onRequestCancelCast(player: Player, payload: any)
 		if typeof(payload.reason) ~= "string" then
 			return
 		end
-		if payload.reason == "PlayerCancel" or payload.reason == "Unequip" then
+		if payload.reason == "PlayerCancel" or payload.reason == "Unequip" or payload.reason == "PhotoMode" then
 			reason = payload.reason
 		end
 	end
@@ -1791,6 +1830,7 @@ local function onSetAutoCast(player: Player, payload: any)
 	end
 
 	session.autoCastEnabled = payload.enabled
+	SeasonRankService.SetPlayerAutoCastState(player, session.autoCastEnabled)
 	emitState(session)
 
 	if session.autoCastEnabled and session.state == CastingConstants.STATES.Idle then

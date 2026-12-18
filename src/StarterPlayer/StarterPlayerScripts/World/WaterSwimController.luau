@@ -68,7 +68,6 @@ local activeHrp: BasePart? = nil
 local swimAttachment: Attachment? = nil
 local swimVelocity: LinearVelocity? = nil
 local swimOrientation: AlignOrientation? = nil
-local swimBubblesEmitter: ParticleEmitter? = nil
 
 local swimTrack: AnimationTrack? = nil
 local swimIdleTrack: AnimationTrack? = nil
@@ -231,9 +230,6 @@ local function disableSwimConstraint(keepUprightReset: boolean)
 	if swimOrientation and swimOrientation.Parent then
 		swimOrientation.Enabled = false
 	end
-	if swimBubblesEmitter and swimBubblesEmitter.Parent then
-		swimBubblesEmitter.Enabled = false
-	end
 	stopSwimAnimations(0.18)
 
 	if wasSwimming and keepUprightReset and activeHrp and activeHrp.Parent then
@@ -265,10 +261,6 @@ local function cleanupCharacterObjects()
 		swimOrientation:Destroy()
 		swimOrientation = nil
 	end
-	if swimBubblesEmitter then
-		swimBubblesEmitter:Destroy()
-		swimBubblesEmitter = nil
-	end
 	if swimAttachment then
 		swimAttachment:Destroy()
 		swimAttachment = nil
@@ -298,10 +290,6 @@ local function ensureSwimConstraints(hrp: BasePart): (LinearVelocity, AlignOrien
 		swimOrientation:Destroy()
 		swimOrientation = nil
 	end
-	if swimBubblesEmitter then
-		swimBubblesEmitter:Destroy()
-		swimBubblesEmitter = nil
-	end
 	if swimAttachment then
 		swimAttachment:Destroy()
 		swimAttachment = nil
@@ -311,32 +299,6 @@ local function ensureSwimConstraints(hrp: BasePart): (LinearVelocity, AlignOrien
 	att.Name = "WaterSwimAttachment"
 	att.Parent = hrp
 	swimAttachment = att
-
-	local bubbles = Instance.new("ParticleEmitter")
-	bubbles.Name = "SwimBubbles"
-	bubbles.Enabled = false
-	bubbles.LockedToPart = false
-	bubbles.EmissionDirection = Enum.NormalId.Top
-	bubbles.Speed = NumberRange.new(1.0, 2.4)
-	bubbles.SpreadAngle = Vector2.new(35, 35)
-	bubbles.Acceleration = Vector3.new(0, 3.2, 0)
-	bubbles.Drag = 2.0
-	bubbles.Lifetime = NumberRange.new(0.8, 1.5)
-	bubbles.Rate = 10
-	bubbles.LightEmission = 0.25
-	bubbles.Color = ColorSequence.new(Color3.fromRGB(220, 248, 255))
-	bubbles.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.08),
-		NumberSequenceKeypoint.new(0.5, 0.16),
-		NumberSequenceKeypoint.new(1, 0.04),
-	})
-	bubbles.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.30),
-		NumberSequenceKeypoint.new(0.75, 0.55),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	bubbles.Parent = att
-	swimBubblesEmitter = bubbles
 
 	local lv = Instance.new("LinearVelocity")
 	lv.Name = "WaterSwimVelocity"
@@ -403,7 +365,7 @@ local function raycastSolidGroundBelow(pos: Vector3, maxDist: number): RaycastRe
 			return nil
 		end
 		local part = hit.Instance
-		if part and part:IsA("BasePart") and part.CanCollide and part.Name ~= "Water" then
+		if part and part:IsA("BasePart") and part.CanCollide and part.Name ~= "Water" and hit.Material ~= Enum.Material.Water then
 			return hit
 		end
 		table.insert(exclude, part)
@@ -672,13 +634,6 @@ local function onHeartbeat(dt: number)
 	updateSwimAnimation(animSpeed, isMovingActively)
 
 	local nowDiving = submerged or diveKeyHeld or pitchDiving
-	if swimBubblesEmitter and swimBubblesEmitter.Parent then
-		local showBubbles = isMovingActively or submerged
-		swimBubblesEmitter.Enabled = showBubbles
-		if showBubbles then
-			swimBubblesEmitter.Rate = if isMovingActively then 14 else 5
-		end
-	end
 	setSwimmingState(true, nowDiving)
 end
 

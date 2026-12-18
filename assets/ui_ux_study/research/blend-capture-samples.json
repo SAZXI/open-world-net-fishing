@@ -1,0 +1,73 @@
+{
+  "source": "Roblox Studio client screen_capture, temporary ScreenGui swatches",
+  "date": "2026-12-18",
+  "capture": "TemporaryBlendSwatches",
+  "viewport": [
+    1524,
+    764
+  ],
+  "format": "JPEG",
+  "method": "Mean RGB over a 40 x 40 pixel patch at each swatch center. No world geometry or lighting.",
+  "cases": [
+    {
+      "panel": "#000000",
+      "background": "#ffffff",
+      "alpha": 0.5,
+      "observed": [
+        127,
+        127,
+        127
+      ]
+    },
+    {
+      "panel": "#18202c",
+      "background": "#ffffff",
+      "alpha": 0.88,
+      "observed": [
+        51,
+        57,
+        69
+      ]
+    },
+    {
+      "panel": "#26a872",
+      "background": "#ffffff",
+      "alpha": 0.92,
+      "observed": [
+        54,
+        175,
+        124
+      ]
+    },
+    {
+      "panel": "#18202c",
+      "background": "#000000",
+      "alpha": 0.88,
+      "observed": [
+        21,
+        27,
+        39
+      ]
+    },
+    {
+      "panel": "#18202c",
+      "background": "#000000",
+      "alpha": 1,
+      "observed": [
+        24,
+        32,
+        43
+      ]
+    },
+    {
+      "panel": "#ffffff",
+      "background": "#ffffff",
+      "alpha": 1,
+      "observed": [
+        255,
+        255,
+        255
+      ]
+    }
+  ]
+}

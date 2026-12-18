@@ -1,0 +1,21 @@
+[
+  {
+    "id": "GoldenNet",
+    "style": "Crown",
+    "colors": [
+      "C18A2D",
+      "FFE09A",
+      "E5BD63",
+      "F4F0C5",
+      "78521E"
+    ],
+    "lines": 7,
+    "angle": 45,
+    "depth": 0.16,
+    "thread": 0.014,
+    "spokes": 8,
+    "floats": 8,
+    "material": "Metal",
+    "braid": true
+  }
+]

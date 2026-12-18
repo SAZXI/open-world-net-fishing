@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUD contrast over scenery</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="scrim-study.css">
+  <script defer src="color-model.js"></script>
+  <script defer src="scrim-model.js"></script>
+  <script defer src="scrim-study-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>HUD contrast over scenery</h1>
+    <p>Compare opaque text over a translucent panel and several fictional scene colors.</p>
+    <div class="scrim-controls">
+      <label>Text color <input id="scrim-text" type="color" value="#ffffff"></label>
+      <label>Panel color <input id="scrim-color" type="color" value="#102432"></label>
+      <label>Panel opacity <input id="scrim-opacity" type="range" min="0" max="255" value="128"></label>
+      <label>Target contrast
+        <select id="scrim-threshold">
+          <option value="4.5">4.5:1</option>
+          <option value="3">3:1</option>
+          <option value="7">7:1</option>
+        </select>
+      </label>
+      <label>Blend assumption
+        <select id="scrim-space">
+          <option value="encoded">Encoded sRGB</option>
+          <option value="linear">Linear light</option>
+        </select>
+      </label>
+    </div>
+    <div id="scrim-scenes" class="scrim-scenes"></div>
+    <p id="scrim-result" role="status"></p>
+    <button id="scrim-suggest" type="button">Use minimum passing opacity</button>
+    <p>Previews show predicted 8-bit surface colors. Results cover these samples. Check actual rendered scenes, text size and motion separately.</p>
+  </main>
+</body>
+</html>

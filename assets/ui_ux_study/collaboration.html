@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared trip planning practice</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="collaboration.css">
+  <script defer src="collaboration.js"></script>
+  <script defer src="collaboration-ui.js"></script>
+</head>
+<body>
+  <main class="market wide-study">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Shared trip plan</h1>
+    <p>Two fictional editors share a plan. Make changes in both drafts before saving to explore conflicts.</p>
+    <section aria-labelledby="shared-title">
+      <h2 id="shared-title">Current shared plan</h2>
+      <p id="shared-values" role="status"></p>
+      <p>Editors shown for this simulation · Ari and Bo</p>
+      <ol id="activity-log" aria-label="Change history"></ol>
+    </section>
+    <div class="editors">
+      <section aria-labelledby="ari-title" data-actor="Ari">
+        <h2 id="ari-title">Ari’s draft</h2>
+        <label for="ari-destination">Destination</label><input id="ari-destination" maxlength="40" data-field="destination">
+        <label for="ari-time">Meeting time</label><input id="ari-time" maxlength="40" data-field="time">
+        <div class="editor-actions"><button data-action="save">Save</button><button data-action="reload">Discard and reload</button><button data-action="undo">Undo own change</button><button data-action="rebase" hidden>Keep my edits against current plan</button></div>
+        <p role="status" class="editor-status"></p>
+      </section>
+      <section aria-labelledby="bo-title" data-actor="Bo">
+        <h2 id="bo-title">Bo’s draft</h2>
+        <label for="bo-destination">Destination</label><input id="bo-destination" maxlength="40" data-field="destination">
+        <label for="bo-time">Meeting time</label><input id="bo-time" maxlength="40" data-field="time">
+        <div class="editor-actions"><button data-action="save">Save</button><button data-action="reload">Discard and reload</button><button data-action="undo">Undo own change</button><button data-action="rebase" hidden>Keep my edits against current plan</button></div>
+        <p role="status" class="editor-status"></p>
+      </section>
+    </div>
+    <button id="reset-collaboration" type="button">Reset exercise</button>
+  </main>
+</body>
+</html>

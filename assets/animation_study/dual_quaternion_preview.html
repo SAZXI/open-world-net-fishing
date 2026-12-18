@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dual-quaternion skinning</title>
+<style>
+body{background:#132131;color:#e8f0f6;font:16px/1.5 system-ui;margin:0}main{max-width:900px;margin:auto;padding:22px}
+a{color:#81dfd2}section{background:#203547;padding:14px;border-radius:8px;margin:12px 0}
+label{display:grid;margin:10px 0}input{accent-color:#64d8c5;width:100%}
+canvas{display:block;width:100%;background:#192d3d;border-radius:8px}small{color:#b6cbd9}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Dual-quaternion skinning</h1>
+<p>Compare a circular cross-section influenced by two rigid bones. One bone stays at rest while the other rotates and translates.</p>
+<section>
+<label>Rotation <output id="angleValue"></output><input id="angle" type="range" min="0" max="179" value="140"></label>
+<label>Translation <output id="shiftValue"></output><input id="shift" type="range" min="0" max="1.5" step=".01" value=".6"></label>
+<label>Second bone weight <output id="weightValue"></output><input id="weight" type="range" min="0" max="1" step=".01" value=".5"></label>
+</section>
+<canvas id="view" width="900" height="340" aria-label="Linear and dual quaternion cross sections"></canvas>
+<p id="status"></p>
+<p>At equal weights and a large twist, linear blending shrinks the section. Rigid dual-quaternion blending retains its radius. Translation changes the blended center.</p>
+<small>The example uses rigid transforms. Scale, shear and the choice of rotation hemisphere near 180° require additional care.</small>
+</main>
+<script src="rotation_inertia.js"></script><script src="dual_quaternion_skin.js"></script>
+<script>
+const Q=RotationInertia,D=DualQuaternionSkin,el=id=>document.getElementById(id),c=el('view').getContext('2d');
+function draw(){
+ const angle=+el('angle').value,shift=+el('shift').value,w=+el('weight').value;
+ const ts=[D.rigid([0,0,0,1],[0,0,0]),D.rigid(Q.exp([0,0,angle*Math.PI/180]),[shift,0,0])];
+ const dual=D.blend(ts,[1-w,w]),linear=p=>D.linear(ts,[1-w,w],p),dq=p=>D.transform(dual,p);
+ c.clearRect(0,0,900,340);
+ const radius=.65,scale=92;
+ function panel(center,title,fn,color){
+  const screen=p=>[center+(p[0]-.4)*scale,185-p[1]*scale];
+  function circle(transform,stroke,dash){
+   c.beginPath();
+   for(let i=0;i<=64;i++){
+    const a=i/64*2*Math.PI,p=screen(transform([radius*Math.cos(a),radius*Math.sin(a),0]));
+    i?c.lineTo(...p):c.moveTo(...p);
+   }
+   c.strokeStyle=stroke;c.lineWidth=3;c.setLineDash(dash);c.stroke();c.setLineDash([]);
+  }
+  c.fillStyle='#e8f0f6';c.font='20px system-ui';c.textAlign='center';c.fillText(title,center,32);
+  circle(p=>p,'#688395',[5,5]);circle(fn,color,[]);
+  const o=screen(fn([0,0,0])),tip=screen(fn([radius,0,0]));
+  c.strokeStyle=color;c.beginPath();c.moveTo(...o);c.lineTo(...tip);c.stroke();
+  c.fillStyle=color;c.beginPath();c.arc(...o,5,0,Math.PI*2);c.fill();
+ }
+ panel(225,'Linear blend',linear,'#f1b562');panel(675,'Dual quaternion',dq,'#58d4b6');
+ const center=linear([0,0,0]),edge=linear([radius,0,0]);
+ const ratio=Math.hypot(edge[0]-center[0],edge[1]-center[1])/radius;
+ el('angleValue').value=angle+'°';el('shiftValue').value=shift.toFixed(2);el('weightValue').value=w.toFixed(2);
+ el('status').textContent='Linear radius ratio '+ratio.toFixed(3)+' · Dual-quaternion radius ratio 1.000';
+}
+for(const id of ['angle','shift','weight'])el(id).oninput=draw;
+draw();
+</script></html>

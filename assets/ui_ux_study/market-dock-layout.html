@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market and dock layout study</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="market-dock-layout.js"></script>
+  <script defer src="market-dock-layout-ui.js"></script>
+  <style>
+    .comparison { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:1rem }
+    .comparison svg { width:100%; height:auto; border:1px solid #70869a }
+    .controls { display:flex; flex-wrap:wrap; gap:1rem; margin:1rem 0 }
+    .controls label { display:grid; gap:4px }
+    .controls select, .controls input { min-height:44px; padding:6px; font:inherit; color:inherit; background:var(--background); border:1px solid var(--border); border-radius:6px }
+    .controls input { width:90px; height:44px }
+  </style>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Market and dock layout</h1>
+    <p>Compare the source-sized panels with a proposed layout that reserves space for larger controls and a scrolling body. The diagrams are geometry studies.</p>
+    <div class="controls">
+      <label>Screen <select id="screen"><option value="sell">Market · Sell</option><option value="nets">Market · Nets</option><option value="upgrades">Market · Upgrades</option><option value="boats">Boat dock</option></select></label>
+      <label>Viewport <select id="viewport"><option value="666,374,58">Compact phone</option><option value="750,381,58">Modern phone</option><option value="1524,764,58">Desktop</option><option value="300,250,36">Small viewport</option></select></label>
+      <label>Top inset <input id="top" type="number" min="0" max="100" value="58"></label>
+    </div>
+    <div class="comparison">
+      <section><h2>Source estimate</h2><svg id="source" role="img" aria-label="Source panel geometry"></svg><p id="source-info"></p></section>
+      <section><h2>Proposed layout</h2><svg id="proposal" role="img" aria-label="Proposed panel geometry"></svg><p id="proposal-info"></p></section>
+    </div>
+    <p>Gold marks close and tab targets. Teal marks the proposed scrolling content. Gray marks the assumed top inset. The proposal uses 44-unit targets and needs device testing.</p>
+    <p id="layout-status" role="status"></p>
+  </main>
+</body>
+</html>

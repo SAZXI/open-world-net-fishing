@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four-legged creature motion</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:950px;margin:auto;padding:22px}
+a{color:#81dfd2}canvas{display:block;width:100%;background:#192d3d;border-radius:8px;margin:10px 0}
+section{background:#203547;padding:12px;border-radius:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label{display:grid;gap:3px}input{accent-color:#64d8c5}button,select{font:inherit;background:#294254;color:inherit;border:1px solid #526779;border-radius:6px;padding:6px 10px}
+#time{width:100%}small{color:#b6cbd9}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Four-legged creature motion</h1>
+<p>Compare footfall patterns, planted feet and the body projection. The side view uses two-link legs with a fixed reach.</p>
+<section><button id="play">Play</button>
+<label>Gait<select id="gait"><option>walk</option><option>trot</option><option>pace</option><option>gallop</option></select></label>
+<label>Speed <output id="speedValue"></output><input id="speed" type="range" min="0" max="3.5" step=".05" value="1.2"></label>
+<label>Cycle duration <output id="periodValue"></output><input id="period" type="range" min=".45" max="1.2" step=".01" value=".7"></label></section>
+<canvas id="side" width="900" height="310" aria-label="Side view of creature legs"></canvas>
+<canvas id="top" width="900" height="240" aria-label="Top view of foot support"></canvas>
+<label>Time <output id="timeValue"></output><input id="time" type="range" min="0" max="2.8" step=".001" value=".12"></label>
+<p id="status"></p>
+<p><small>Left legs are teal and right legs amber. Filled foot markers indicate ground contact. The blue dot marks the body's projected origin. The shaded polygon joins planted feet. Two contacts form a line and one contact forms a point.</small></p>
+<p>Try the walk and trot at the same speed. Increase speed or cycle duration until a leg cannot reach its target. The red marker shows the requested foot position.</p>
+<small>The support display uses a point-foot, static approximation. Dynamic gaits can be balanced outside the support polygon. The model omits forces, lateral leg motion and spine flexibility.</small>
+</main>
+<script src="quadruped.js"></script><script>
+const Q=Quadruped,el=id=>document.getElementById(id);
+const side=el('side').getContext('2d'),topCtx=el('top').getContext('2d');
+let playing=false,last=0;
+const colors={LH:'#58d4b6',LF:'#58d4b6',RH:'#f1b562',RF:'#f1b562'};
+function line(c,pts,color,width){
+ c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();
+}
+function dot(c,p,r,color,fill=true){
+ c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fillStyle=c.strokeStyle=color;c.lineWidth=2;fill?c.fill():c.stroke();
+}
+function draw(){
+ const t=+el('time').value,speed=+el('speed').value,period=+el('period').value,gait=el('gait').value;
+ const p=Q.sample(t,{gait,speed,period}),cx=p.root[0];
+ const s=v=>[450+(v[0]-cx)*235,275-v[1]*235];
+ const q=v=>[450+(v[0]-cx)*210,120-v[1]*210];
+ side.clearRect(0,0,900,310);topCtx.clearRect(0,0,900,240);
+ line(side,[[0,275],[900,275]],'#7490a1',3);
+ for(let x=Math.floor((cx-2)*4)/4;x<cx+2;x+=.25){
+  const a=s([x,0]);line(side,[a,[a[0],285]],'#506b7c',2);
+ }
+ const order=[2,3,0,1]; // right side behind left side
+ for(const i of order){
+  const l=p.legs[i],color=colors[l.id];
+  line(side,[s(l.hip),s(l.knee),s(l.end)],color,12);
+  dot(side,s(l.knee),6,color);
+  dot(side,s(l.end),8,color,l.planted&&l.error<1e-6);
+  if(l.error>.005)dot(side,s(l.foot),7,'#ff6161',false);
+ }
+ side.save();side.translate(...s([cx,p.z]));side.rotate(-p.pitch);
+ side.fillStyle='#708fa2';side.beginPath();side.ellipse(0,0,135,40,0,0,Math.PI*2);side.fill();
+ side.beginPath();side.ellipse(132,-13,35,27,0,0,Math.PI*2);side.fill();dot(side,[145,-18],4,'#182b3a');
+ side.restore();
+ if(p.support.length>1){
+  const pts=p.support.map(q);
+  if(pts.length>=3){topCtx.beginPath();pts.forEach((v,i)=>i?topCtx.lineTo(...v):topCtx.moveTo(...v));topCtx.closePath();topCtx.fillStyle='#245a65';topCtx.fill();}
+  line(topCtx,pts.length>=3?pts.concat([pts[0]]):pts,'#64d8c5',3);
+ }
+ topCtx.save();topCtx.translate(...q(p.root));topCtx.fillStyle='#708fa2';topCtx.beginPath();topCtx.ellipse(0,0,120,42,0,0,Math.PI*2);topCtx.fill();topCtx.restore();
+ for(const l of p.legs){
+  dot(topCtx,q([l.end[0],l.y]),8,colors[l.id],l.planted&&l.error<1e-6);
+  if(l.error>.005)dot(topCtx,q([l.foot[0],l.y]),6,'#ff6161',false);
+ }
+ dot(topCtx,q(p.root),6,'#8ebeff');
+ el('speedValue').value=speed.toFixed(2)+' units/s';el('periodValue').value=period.toFixed(2)+' s';
+ el('timeValue').value=t.toFixed(3)+' s';
+ const count=p.legs.filter(l=>l.planted&&l.error<1e-6).length,err=Math.max(...p.legs.map(l=>l.error));
+ el('status').textContent=count+' planted feet · '+(count===0?'Flight':p.insideSupport?'Origin inside support polygon':'Origin outside polygon or fewer than three contacts')+' · Max reach error '+err.toFixed(3);
+}
+function stop(){playing=false;el('play').textContent='Play';}
+function tick(now){if(!playing)return;const dt=Math.min(.1,(now-last)/1000);last=now;
+ el('time').value=(+el('time').value+dt)%2.8;draw();requestAnimationFrame(tick);}
+el('play').onclick=()=>{if(playing){stop();return;}playing=true;last=performance.now();el('play').textContent='Pause';requestAnimationFrame(tick);};
+for(const id of ['gait','speed','period','time'])el(id).oninput=()=>{stop();draw();};
+draw();
+</script></html>

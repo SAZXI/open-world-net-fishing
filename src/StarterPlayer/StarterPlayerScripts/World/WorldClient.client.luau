@@ -24,8 +24,16 @@ local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvi
 local OceanWaveVisualController = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 local WaterSwimController = require(script.Parent:WaitForChild("WaterSwimController"))
 local WorldStatusUiController = require(script.Parent:WaitForChild("WorldStatusUiController"))
+local OceanSurfaceVfx = require(script.Parent:WaitForChild("OceanSurfaceVfx"))
+local UnderwaterDetailVfx = require(script.Parent:WaitForChild("UnderwaterDetailVfx"))
+local DistantLandmarkVfx = require(script.Parent:WaitForChild("DistantLandmarkVfx"))
+local ShorelineVfx = require(script.Parent:WaitForChild("ShorelineVfx"))
 
 WorldEnvironmentController.Init()
+OceanSurfaceVfx.Init()
+UnderwaterDetailVfx.Init()
+DistantLandmarkVfx.Init()
+ShorelineVfx.Init()
 WaterSwimController.Init()
 WorldStatusUiController.Init()
 

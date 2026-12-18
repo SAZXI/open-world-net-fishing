@@ -1,0 +1,21 @@
+[
+  {
+    "id": "Rope",
+    "style": "Spool",
+    "colors": [
+      "28688A",
+      "C99A56",
+      "77AEB7",
+      "E1C38A",
+      "263F50"
+    ],
+    "lines": 5,
+    "angle": 45,
+    "depth": 0.15,
+    "thread": 0.017,
+    "spokes": 4,
+    "floats": 6,
+    "material": "Fabric",
+    "braid": true
+  }
+]

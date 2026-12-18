@@ -1,0 +1,8 @@
+body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.55 system-ui, sans-serif; }
+main { max-width: 44rem; margin: auto; padding: 1.25rem; }
+fieldset, article, details { border: 1px solid var(--border); border-radius: .6rem; padding: 1rem; margin: 1rem 0; min-width: 0; }
+label { display: block; margin: .6rem 0; }
+select, button, summary { font: inherit; min-height: 44px; max-width: 100%; }
+button, select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: .4rem; padding: .4rem; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

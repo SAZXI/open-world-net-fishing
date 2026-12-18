@@ -1,0 +1,50 @@
+local A=game:GetService("AssetService")
+local folder=workspace.PolyDesign_StudioStudy["07_Blender_Practice"]
+assert(not folder:FindFirstChild("Plank_Bake_Comparison"))
+local image=A:CreateEditableImage({Size=Vector2.new(d.size,d.size)})
+assert(image,"Could not create editable normal map")
+local bytes=game:GetService("EncodingService"):Base64Decode(buffer.fromstring(d.normal))
+image:WritePixelsBuffer(Vector2.zero,Vector2.new(d.size,d.size),bytes)
+local status,normal=A:CreateDataModelContentAsync(Content.fromObject(image))
+assert(status==Enum.CreateContentResult.Success,tostring(status))
+local model=Instance.new("Model"); model.Name="Plank_Bake_Comparison"
+local ok,err=pcall(function()
+ for index,src in d.parts do
+  local low=Vector3.new(math.huge,math.huge,math.huge)
+  local high=-low
+  for _,v in src.vertices do
+   local p=Vector3.new(v[1],v[2],v[3]); low=low:Min(p); high=high:Max(p)
+  end
+  local center=(low+high)/2
+  local e=A:CreateEditableMesh()
+  local verts={}
+  for i,v in src.vertices do verts[i]=e:AddVertex(Vector3.new(v[1],v[2],v[3])-center) end
+  for _,f in src.faces do
+   local id=e:AddTriangle(verts[f[1]+1],verts[f[2]+1],verts[f[3]+1])
+   local uv={e:AddUV(Vector2.new(f[4],f[5])),e:AddUV(Vector2.new(f[6],f[7])),e:AddUV(Vector2.new(f[8],f[9]))}
+   e:SetFaceUVs(id,uv)
+   local a,b,c=src.vertices[f[1]+1],src.vertices[f[2]+1],src.vertices[f[3]+1]
+   local n=(Vector3.new(b[1],b[2],b[3])-Vector3.new(a[1],a[2],a[3])):Cross(Vector3.new(c[1],c[2],c[3])-Vector3.new(a[1],a[2],a[3])).Unit
+   local normalId=e:AddNormal(n); e:SetFaceNormals(id,{normalId,normalId,normalId})
+  end
+  local s,content=A:CreateDataModelContentAsync(Content.fromObject(e))
+  assert(s==Enum.CreateContentResult.Success)
+  local p=A:CreateMeshPartAsync(content,{CollisionFidelity=Enum.CollisionFidelity.Box})
+  e:Destroy()
+  p.Name=index==1 and "Baked_Normal" or "Plain"
+  p.Anchored=true; p.CanCollide=false; p.CanTouch=false; p.CanQuery=false
+  p.Color=Color3.fromRGB(184,137,93); p.Material=Enum.Material.SmoothPlastic
+  p.CFrame=CFrame.new(Vector3.new(135,1350.9365,76)+center)
+  if index==1 then
+   local appearance=A:CreateSurfaceAppearanceAsync({NormalMap=Content.fromObject(image)})
+   appearance.Parent=p
+  end
+  p.Parent=model
+ end
+end)
+if not ok then image:Destroy(); model:Destroy(); error(err) end
+model.Parent=folder
+local old=folder:FindFirstChild("Plank_Bake_Shape")
+if old then old:Destroy() end
+game:GetService("ChangeHistoryService"):SetWaypoint("Add baked normal comparison")
+print("Added",model.Name)

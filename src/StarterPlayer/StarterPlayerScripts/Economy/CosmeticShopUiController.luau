@@ -98,12 +98,13 @@ local function updateCharacterTitleTag(player: Player, char: Model?)
 		end
 
 		local billboard: BillboardGui
+		local displayText = if spec.HasGlowingCrown then "👑 " .. spec.TitleText else spec.TitleText
 		if existing and existing:IsA("BillboardGui") then
 			billboard = existing
 		else
 			billboard = Instance.new("BillboardGui")
 			billboard.Name = "AnglerTitleTag"
-			billboard.Size = UDim2.fromOffset(170, 28)
+			billboard.Size = UDim2.fromOffset(186, 30)
 			billboard.StudsOffset = Vector3.new(0, 2.35, 0)
 			billboard.MaxDistance = 75
 			billboard.AlwaysOnTop = false
@@ -114,34 +115,54 @@ local function updateCharacterTitleTag(player: Player, char: Model?)
 			bg.Name = "TagPill"
 			bg.AnchorPoint = Vector2.new(0.5, 0.5)
 			bg.Position = UDim2.fromScale(0.5, 0.5)
-			bg.Size = UDim2.fromOffset(152, 22)
+			bg.Size = UDim2.fromOffset(168, 24)
 			bg.BackgroundColor3 = Color3.fromRGB(14, 20, 30)
-			bg.BackgroundTransparency = 0.25
+			bg.BackgroundTransparency = if spec.HasGlowingCrown then 0.12 else 0.25
 			bg.Parent = billboard
 			createCorner(bg, UDim.new(1, 0))
-			createStroke(bg, spec.PrimaryColor, 0.45, 1)
+			createStroke(bg, spec.PrimaryColor, if spec.HasGlowingCrown then 0.15 else 0.45, if spec.HasGlowingCrown then 1.8 else 1)
 
 			local lbl = Instance.new("TextLabel")
 			lbl.Name = "TitleLabel"
 			lbl.Size = UDim2.fromScale(1, 1)
 			lbl.BackgroundTransparency = 1
 			lbl.Font = Enum.Font.GothamBold
-			lbl.TextSize = 11
+			lbl.TextSize = if spec.HasGlowingCrown then 12 else 11
 			lbl.TextColor3 = spec.PrimaryColor
-			lbl.Text = spec.TitleText
+			lbl.Text = displayText
 			lbl.Parent = bg
-			return
 		end
 
 		local bg = billboard:FindFirstChild("TagPill")
 		local lbl = bg and bg:FindFirstChild("TitleLabel")
 		local stroke = bg and bg:FindFirstChildOfClass("UIStroke")
+		if bg and bg:IsA("Frame") then
+			bg.BackgroundTransparency = if spec.HasGlowingCrown then 0.12 else 0.25
+		end
 		if lbl and lbl:IsA("TextLabel") then
-			lbl.Text = spec.TitleText
+			lbl.Text = displayText
 			lbl.TextColor3 = spec.PrimaryColor
+			lbl.TextSize = if spec.HasGlowingCrown then 12 else 11
 		end
 		if stroke then
 			stroke.Color = spec.PrimaryColor
+			stroke.Transparency = if spec.HasGlowingCrown then 0.15 else 0.45
+			stroke.Thickness = if spec.HasGlowingCrown then 1.8 else 1
+		end
+
+		-- Optional Glowing Netmaster Crown halo above head
+		local existingCrown = head:FindFirstChild("NetmasterCrownGlow")
+		if spec.HasGlowingCrown then
+			if not existingCrown then
+				local glow = Instance.new("PointLight")
+				glow.Name = "NetmasterCrownGlow"
+				glow.Color = spec.PrimaryColor
+				glow.Brightness = 1.2
+				glow.Range = 7
+				glow.Parent = head
+			end
+		elseif existingCrown then
+			existingCrown:Destroy()
 		end
 	end)
 end
@@ -264,6 +285,9 @@ local function refreshModal()
 		if owned then
 			priceLabel.TextColor3 = Color3.fromRGB(124, 230, 174)
 			priceLabel.Text = if equipped then "Equipped" else "Owned"
+		elseif spec.Currency == "Reward" then
+			priceLabel.TextColor3 = Color3.fromRGB(255, 212, 118)
+			priceLabel.Text = "Seasonal Rank Reward"
 		elseif spec.Currency == "Coins" then
 			priceLabel.TextColor3 = Color3.fromRGB(255, 218, 102)
 			priceLabel.Text = string.format("%s Coins", formatNumber(spec.CoinPrice))
@@ -301,6 +325,12 @@ local function refreshModal()
 			cta.MouseButton1Click:Connect(function()
 				remotes.EquipCosmetic:FireServer({ slot = spec.Slot, cosmeticId = spec.Id })
 			end)
+		elseif spec.Currency == "Reward" then
+			cta.Text = "Rank Reward"
+			cta.AutoButtonColor = false
+			cta.Active = false
+			cta.BackgroundColor3 = Color3.fromRGB(40, 48, 62)
+			cta.TextColor3 = Color3.fromRGB(168, 182, 202)
 		else
 			local canAffordCoins = spec.Currency ~= "Coins" or state.coins >= spec.CoinPrice
 			cta.Text = if spec.Currency == "Robux" then string.format("%d R$", spec.RobuxPrice) else "Buy"

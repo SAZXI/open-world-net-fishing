@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing aim feedback study</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    #aim-scene { display: block; width: 100%; height: auto; border: 2px solid #70869a; border-radius: .5rem; touch-action: none; }
+    .aim-controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
+  </style>
+  <script defer src="aim-feedback.js"></script>
+  <script defer src="aim-feedback-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Fishing aim feedback</h1>
+    <p>Move across water and land. Watch the ring follow the target. Click the scene to record the last evaluated target and the visible ring position. You can also focus the scene, use the arrow keys to aim and press Enter to record.</p>
+    <canvas id="aim-scene" width="800" height="480" tabindex="0" aria-label="Schematic water and land aim scene. Use arrow keys to aim and Enter to record."></canvas>
+    <div class="aim-controls">
+      <label><input id="snap" type="checkbox" checked> Snap near fish</label>
+      <label><input id="show-target" type="checkbox" checked> Show target marker</label>
+      <button id="reset" type="button">Reset preview</button>
+    </div>
+    <p id="aim-status">Move over the scene to begin.</p>
+    <p id="aim-click" role="status">No target recorded.</p>
+    <p>This top-down diagram uses illustrative distances and a single fish. It does not simulate Roblox camera rays or server validation.</p>
+  </main>
+</body>
+</html>

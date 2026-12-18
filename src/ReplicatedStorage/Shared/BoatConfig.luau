@@ -203,6 +203,13 @@ BoatConfig.Boats = table.freeze(Boats)
 BoatConfig.Order = table.freeze({ "Rowboat", "Dinghy", "Sailboat", "FishingSkiff", "Trawler", "LanternGalleon" })
 
 local WAYPOINTS: { [string]: WaypointSpec } = table.freeze({
+	RiftGate = table.freeze({
+		Id = "RiftGate",
+		DisplayName = "Rift Gate",
+		ZoneLabel = "Pearl dive",
+		Position = Vector3.new(-947, 0, -1006),
+		Order = 7,
+	}),
 	SunnyIsland = table.freeze({
 		Id = "SunnyIsland",
 		DisplayName = "Sunny Island",
@@ -254,6 +261,7 @@ local WAYPOINT_ORDER = table.freeze({
 	"Bluewide",
 	"DeepReef",
 	"SunkenReach",
+	"RiftGate",
 })
 
 local FAST_TRAVEL_DOCKS: { [string]: DockSpec } = table.freeze({

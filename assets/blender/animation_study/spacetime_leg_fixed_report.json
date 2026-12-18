@@ -1,0 +1,26 @@
+{
+  "case": "fixed",
+  "rigs": {
+    "original": {
+      "max_sample_error": 2.6566894369043275e-07,
+      "max_contact_error": 0.11663163999922613,
+      "max_bone_length_error": 1.1175869685242645e-07,
+      "min_sample_height": 2.4646520614624023e-05,
+      "min_half_frame_height": -1.8030405044555664e-05
+    },
+    "smooth": {
+      "max_sample_error": 2.7121112087036467e-07,
+      "max_contact_error": 2.0365262896843318e-07,
+      "max_bone_length_error": 1.0430811758777025e-07,
+      "min_sample_height": -0.0074198246002197266,
+      "min_half_frame_height": -0.007405877113342285
+    },
+    "ground": {
+      "max_sample_error": 2.663544732445087e-07,
+      "max_contact_error": 2.633858644206405e-07,
+      "max_bone_length_error": 1.2665985438253813e-07,
+      "min_sample_height": -5.960464477539063e-08,
+      "min_half_frame_height": -2.136826515197754e-05
+    }
+  }
+}

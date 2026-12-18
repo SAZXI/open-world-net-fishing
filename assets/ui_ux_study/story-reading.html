@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Story dialogue reading study</title>
+  <link rel="stylesheet" href="story-reading.css">
+  <script defer src="story-reading.js"></script>
+  <script defer src="story-reading-ui.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Drift Isles · Design study</p>
+      <h1>Story dialogue</h1>
+      <p>Compare two reading layouts using episode 15. Progress stays in this page.</p>
+    </header>
+    <fieldset class="settings">
+      <legend>Preview settings</legend>
+      <label>Layout
+        <select id="layout"><option value="compact">Compact panel</option><option value="reading">Reading panel</option></select>
+      </label>
+      <label>Text size
+        <select id="size"><option value="normal">Normal</option><option value="large">Large</option><option value="larger">Extra large</option></select>
+      </label>
+    </fieldset>
+    <section id="scene" class="scene" data-layout="compact" data-size="normal" aria-labelledby="episode">
+      <div class="panel">
+        <p class="eyebrow">Chapter 6 · Episode 15</p>
+        <h2 id="episode">Cold Shoulder</h2>
+        <p id="progress"></p>
+        <div id="reading">
+          <h3 id="speaker" tabindex="-1"></h3>
+          <p id="role"></p>
+          <p id="dialogue" class="dialogue"></p>
+          <div class="actions">
+            <button id="previous" type="button">Previous</button>
+            <button id="skip" type="button">Skip episode</button>
+            <button id="next" class="primary" type="button">Next</button>
+          </div>
+        </div>
+        <div id="confirmation" hidden>
+          <h3 id="skip-title" tabindex="-1">Skip this episode?</h3>
+          <p>Return to the dialogue or end this preview.</p>
+          <div class="actions">
+            <button id="cancel" type="button">Keep reading</button>
+            <button id="confirm-skip" type="button">Skip episode</button>
+          </div>
+        </div>
+        <div id="result" hidden>
+          <h3 id="result-title" tabindex="-1"></h3>
+          <button id="replay" type="button">Replay episode</button>
+        </div>
+      </div>
+    </section>
+    <p class="note">This browser study uses a fixed scene and sample dialogue. It does not change game progress.</p>
+  </main>
+</body>
+</html>

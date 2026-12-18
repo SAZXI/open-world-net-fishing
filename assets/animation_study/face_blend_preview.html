@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facial blendshapes and corrective poses</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:920px;margin:auto;padding:24px}
+a{color:#81dfd2}section,article{background:#1c3042;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+.faces,.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}article{text-align:center;margin:0}
+svg{width:100%;max-height:360px;background:#253a4d;border-radius:8px}label{display:grid;gap:4px}input{accent-color:#65d8c5;width:100%}
+button{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:520px){main{padding:12px}.faces,.controls{gap:6px}article{padding:6px}}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Facial blendshapes</h1>
+<p>Combine independent controls and compare a linear blend with an authored jaw-and-smile correction. Left and right controls refer to the image.</p>
+<div class="faces"><article><h2>Linear blend</h2><svg id="linear" viewBox="35 35 250 275" role="img" aria-label="Linear facial blend"></svg></article>
+<article><h2>Corrective blend</h2><svg id="corrected" viewBox="35 35 250 275" role="img" aria-label="Corrected facial blend"></svg></article></div>
+<section><h2>Expression controls</h2><div class="row">
+<button id="neutral">Neutral</button><button id="smile">Smile</button><button id="open">Open jaw</button>
+<button id="combined">Jaw and smile</button><button id="wink">Wink</button></div>
+<div id="controls" class="controls"></div><p id="status"></p></section>
+<small>The controls move a stylized 2D landmark drawing. The correction offsets are authored for this example. Facial action units describe movements and do not uniquely identify emotions.</small>
+</main>
+<script src="face_blend.js"></script><script>
+const F=FaceBlend,el=id=>document.getElementById(id);
+const labels={jaw:'Jaw open',smileL:'Smile left',smileR:'Smile right',blinkL:'Blink left',blinkR:'Blink right',browL:'Brow raise left',browR:'Brow raise right'};
+for(const name of F.names){
+ const label=document.createElement('label');label.textContent=labels[name];
+ const input=document.createElement('input');input.type='range';input.min=0;input.max=1;input.step=.01;input.value=0;input.id=name;
+ const out=document.createElement('output');out.id=name+'Value';label.append(input,out);el('controls').append(label);input.oninput=draw;
+}
+function face(target,w,correct){
+ const p=F.paths(F.evaluate(w,correct)),id=target+'-';
+ const eyes=p.eyes.map((d,i)=>'<clipPath id="'+id+'eye'+i+'"><path d="'+d+'"/></clipPath>').join('');
+ const pupils=p.eyes.map((d,i)=>'<path d="'+d+'" fill="#fff4df"/><g clip-path="url(#'+id+'eye'+i+')">'+
+   '<circle cx="'+(i?213:107)+'" cy="145" r="8" fill="#538780"/><circle cx="'+(i?213:107)+'" cy="145" r="4" fill="#1c3341"/></g>'+
+   '<path d="'+d+'" fill="none" stroke="#543b3b" stroke-width="2.5"/>').join('');
+ el(target).innerHTML='<defs>'+eyes+'<clipPath id="'+id+'mouth"><path d="'+p.mouth+'"/></clipPath></defs>'+
+   '<path d="'+p.face+'" fill="#e8af87" stroke="#704c43" stroke-width="3"/>'+
+   '<path d="M68 122 Q63 55 160 48 Q257 55 252 122 Q233 88 205 84 Q142 99 68 122Z" fill="#4c393b"/>'+
+   pupils+p.brows.map(d=>'<path d="'+d+'" stroke="#69463b" stroke-width="6" stroke-linecap="round" fill="none"/>').join('')+
+   '<path d="M160 151 Q153 175 146 187 Q160 196 174 187" fill="none" stroke="#a46750" stroke-width="3" stroke-linecap="round"/>'+
+   '<path d="'+p.mouth+'" fill="#683b43" stroke="#a05c53" stroke-width="3"/>'+
+   '<g clip-path="url(#'+id+'mouth)" opacity="'+Math.min(1,w.jaw*4)+'"><path d="M105 215 Q160 221 215 215 L215 227 Q160 234 105 227Z" fill="#fff0d8"/></g>';
+}
+function draw(){
+ const w={};for(const name of F.names){w[name]=+el(name).value;el(name+'Value').textContent=w[name].toFixed(2);}
+ face('linear',w,false);face('corrected',w,true);
+ el('status').textContent='Left correction weight '+(w.jaw*w.smileL).toFixed(2)+' · Right correction weight '+(w.jaw*w.smileR).toFixed(2);
+}
+function preset(w){for(const name of F.names)el(name).value=w[name]||0;draw();}
+el('neutral').onclick=()=>preset({});
+el('smile').onclick=()=>preset({smileL:1,smileR:1});
+el('open').onclick=()=>preset({jaw:1});
+el('combined').onclick=()=>preset({jaw:1,smileL:1,smileR:1});
+el('wink').onclick=()=>preset({blinkL:1,browR:.4});
+draw();
+</script></html>

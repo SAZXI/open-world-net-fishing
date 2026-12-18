@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D cutout rig</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}button{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>2D cutout rig</h1>
+<p>Compare a pinned elbow with an offset pivot. The hand switches between two replacement drawings.</p>
+<canvas id="view" width="840" height="400" aria-label="Two articulated cutout characters"></canvas>
+<section><label>Cycle <input id="time" type="range" min="0" max="1" step=".001" value=".35"></label>
+<label>Show joints <input id="pins" type="checkbox" checked></label><button id="play">Play</button></section>
+<p id="status" aria-live="polite"></p></main>
+<script src="cutout_rig.js"></script><script>
+const R=CutoutRig,c=document.querySelector('#view').getContext('2d'),el=id=>document.getElementById(id);
+let playing=false,last=0;
+function ellipse(x,y,rx,ry,color){c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);c.fillStyle=color;c.fill()}
+function segment(length,width,color){c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(length,0);c.strokeStyle='#102333';c.lineWidth=width+4;c.stroke();c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function at(m,fn){c.save();c.transform(...m);fn();c.restore()}
+function puppet(p){
+ const arm=()=>{
+   at(p.upper,()=>segment(62,19,'#4bb5be'));
+   at(p.lower,()=>segment(51,15,'#e6a766'));
+   at(p.hand,()=>{
+     if(p.handDrawing==='fist'){ellipse(8,0,12,10,'#f3bd83');ellipse(5,-6,7,5,'#e6a766');}
+     else{ellipse(7,0,11,8,'#f3bd83');for(let i=0;i<4;i++){
+       c.beginPath();c.moveTo(10,-6+i*4);c.lineTo(21+(i===1?3:0),-8+i*5);c.strokeStyle='#f3bd83';c.lineWidth=3;c.stroke();}}
+   });
+ };
+ if(!p.front)arm();
+ ellipse(0,5,25,48,'#287f94');ellipse(0,-62,24,29,'#f3bd83');
+ ellipse(-7,-67,3,4,'#183145');ellipse(8,-67,3,4,'#183145');
+ ellipse(1,-51,7,2,'#a65e46');
+ at(R.multiply(R.translate(-23,-53),R.rotate(1.65)),()=>{segment(58,18,'#368da1');
+   at(R.translate(58,0),()=>{segment(48,14,'#d39560');ellipse(55,0,10,8,'#e6a766');});});
+ if(p.front)arm();
+ if(el('pins').checked)for(const m of [p.upper,p.joint,p.hand]){
+   const [x,y]=R.point(m);ellipse(x,y,4,4,'#ffda69');ellipse(x,y,1.5,1.5,'#263545');
+ }
+}
+function draw(){
+ const t=+el('time').value,good=R.pose(t),bad=R.pose(t,true);
+ c.clearRect(0,0,840,400);
+ for(const [origin,p,title] of [[210,good,'Pinned elbow'],[630,bad,'Offset pivot']]){
+   c.save();c.translate(origin,235);puppet(p);c.restore();
+   c.fillStyle='#e8f0f6';c.font='18px system-ui';c.textAlign='center';c.fillText(title,origin,28);
+ }
+ c.strokeStyle='#40576b';c.beginPath();c.moveTo(420,10);c.lineTo(420,390);c.stroke();
+ el('status').textContent=`Hand drawing ${good.handDrawing} · Offset pivot gap ${bad.gap.toFixed(1)} units · Arm ${good.front?'in front of':'behind'} torso`;
+}
+for(const id of ['time','pins'])el(id).oninput=draw;
+function tick(now){if(!playing)return;if(last){el('time').value=(+el('time').value+(now-last)/2000)%1;draw()}last=now;requestAnimationFrame(tick)}
+el('play').onclick=()=>{playing=!playing;last=0;el('play').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)};draw();
+</script></html>

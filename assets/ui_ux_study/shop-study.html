@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cosmetic shop interaction study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="shop-study.css">
+  <script defer src="shop-study-model.js"></script>
+  <script defer src="shop-study-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Cosmetic shop interaction study</h1>
+    <p>Explore fictional purchases and recovery. No real coins or Robux are used.</p>
+    <section class="shop" aria-labelledby="shop-title">
+      <h2 id="shop-title">Net skins</h2>
+      <p id="balance"></p>
+      <label>Item <select id="item"><option value="coral">Coral Weave Net</option><option value="gold">Lantern Gold Net</option></select></label>
+      <h3 id="name"></h3>
+      <p id="price"></p>
+      <p id="shortfall"></p>
+      <p id="ownership"></p>
+      <button id="buy" type="button">Buy</button>
+      <button id="equip" type="button" hidden>Equip</button>
+      <button id="check" type="button" hidden>Check ownership</button>
+      <p id="status" role="status" aria-atomic="true" tabindex="-1"></p>
+    </section>
+    <fieldset>
+      <legend>Simulation controls</legend>
+      <button id="earn" type="button">Add 4,000 practice coins</button>
+      <button id="success" type="button" disabled>Deliver success</button>
+      <button id="reject" type="button" disabled>Deliver rejection</button>
+      <button id="lost" type="button" disabled>Lose response</button>
+      <button id="cancel" type="button" disabled>Cancel prompt</button>
+      <button id="complete" type="button" disabled>Complete prompt</button>
+      <button id="reset" type="button">Reset study</button>
+    </fieldset>
+    <h2>Practice tasks</h2>
+    <ol>
+      <li>Explain the shortfall before adding practice coins.</li>
+      <li>Buy the coin item and lose the response. Check ownership before trying again.</li>
+      <li>Select the Robux item. Compare cancelling the simulated prompt with completing it and checking ownership.</li>
+    </ol>
+    <p>The service and prompt are simulations. The exercise does not validate a real platform purchase.</p>
+  </main>
+</body>
+</html>

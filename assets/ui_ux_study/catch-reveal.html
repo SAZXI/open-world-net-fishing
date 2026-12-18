@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catch result comparison</title>
+  <link rel="stylesheet" href="catch-reveal.css">
+  <script defer src="catch-reveal.js"></script>
+  <script defer src="catch-reveal-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Catch result comparison</h1>
+    <p>Compare how long catch information stays available. This fictional preview awards no fish.</p>
+    <fieldset>
+      <legend>Study settings</legend>
+      <label>Result design <select id="mode"><option value="transient">Timed label</option><option value="persistent">Dismissible result</option><option value="history">Result with history</option></select></label>
+      <label>Preview width <select id="width"><option value="666">Compact phone</option><option value="750">Modern phone</option><option value="1280">Desktop</option></select></label>
+      <label><input id="reduce" type="checkbox"> Reduce animation</label>
+      <p id="preference"></p>
+    </fieldset>
+    <div class="controls">
+      <label>Sample fish <select id="sample"><option value="0">Perch</option><option value="1">Bioluminescent Ribbonfish</option><option value="2">Long fictional translation</option></select></label>
+      <button id="catch" type="button">Simulate catch</button>
+      <button id="reset" type="button">Reset study</button>
+    </div>
+    <p id="measure"></p>
+    <div class="viewport">
+      <section id="scene" class="scene" aria-label="Game preview">
+        <div class="hud" aria-hidden="true"><span>Deckhand</span><span>Tasks · 0/3</span></div>
+        <div id="result" class="result" hidden>
+          <div><strong id="result-name"></strong><span id="result-rarity"></span></div>
+          <button id="dismiss" type="button" hidden>Dismiss</button>
+        </div>
+        <p class="scene-caption" aria-hidden="true">Sunny Cove</p>
+      </section>
+    </div>
+    <p id="status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="history" hidden aria-labelledby="history-title">
+      <h2 id="history-title">Recent catches</h2>
+      <p id="history-empty">No catches yet.</p>
+      <ol id="history-list"></ol>
+    </section>
+    <p>Try a long name and several quick catches. Consider what happens if the player misses a result. The timed label lasts 1.75 seconds in this study.</p>
+  </main>
+</body>
+</html>

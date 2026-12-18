@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation study lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c29;color:#e8f0f6;font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:24px}h1{margin:0;font-size:2rem}p{margin:.5rem 0 1rem}
+canvas{display:block;width:100%;background:#182a3b;border:1px solid #40576b;border-radius:12px}
+section{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:14px 0}
+label{display:grid;gap:4px;color:#c5d6e3}button,select{font:inherit;background:#243a4e;color:inherit;border:1px solid #597489;border-radius:7px;padding:8px 12px}
+input{accent-color:#64d8c5}input[type=range]{width:180px}small{color:#a9c2d4}#notes{background:#203347;padding:14px;border-radius:9px}a{color:#81dfd2}
+</style>
+<main>
+<h1>Animation study lab</h1>
+<p><a href="walk_foot_lock_preview.html">Foot locking after root collision</a></p>
+<p><a href="root_motion_runtime_preview.html">Root motion and collision</a></p>
+<p><a href="camera_shake_preview.html">Camera shake and reduced motion</a></p>
+<p><a href="dialogue_alignment_preview.html">Audio waveform and dialogue timing editor</a></p>
+<p><a href="dual_quaternion_preview.html">Dual-quaternion skinning with translation</a></p>
+<p><a href="quadruped_preview.html">Four-legged creature motion</a></p>
+<p><a href="cast_visibility_review.html">Fishing cast camera visibility review</a></p>
+<p><a href="fast_motion_preview.html">Fast motion, smear poses and shutter sampling</a></p>
+<p><a href="spacetime_edit_preview.html">Editing motion with planted contacts</a></p>
+<p><a href="rotation_inertia_preview.html">Angular velocity through a 3D transition</a></p>
+<p><a href="inertial_transition_preview.html">Velocity through a handoff</a></p>
+<p><a href="path_orientation_preview.html">Orientation along a 3D path</a></p>
+<p><a href="flipbook_preview.html">Draw and export a flipbook</a></p>
+<p><a href="learning_path.html">Study path and evidence journal</a></p>
+<p><a href="prediction_preview.html">Prediction and reconciliation</a></p>
+<p><a href="kinetic_type_preview.html">Kinetic typography</a></p>
+<p><a href="exposure_sheet.html">Hand-drawn exposure sheet</a></p>
+<p><a href="face_blend_preview.html">Facial blendshapes</a></p>
+<p><a href="time_remap_preview.html">Animation speed ramps</a></p>
+<p><a href="alpha_composite_preview.html">Alpha and color compositing</a></p>
+<p><a href="schooling_preview.html">Schooling and crowd motion</a></p>
+<p><a href="cmu_walk_preview.html">Recorded motion capture and filtering</a></p>
+<p><a href="assessment.html">Practice assessment</a></p>
+<p><a href="diagnostic.html">Applied animation diagnostic</a></p>
+<p><a href="rope_preview.html">Fishing line and tension</a></p>
+<p><a href="blend_space_preview.html">Directional locomotion blend space</a></p>
+<p><a href="blend_contact_preview.html">Contact locking in a blend space</a></p>
+<p><a href="sole_contact_preview.html">Heel and toe contact on a moving support</a></p>
+<p><a href="acting_choices_preview.html">Acting choices in a net handoff</a></p>
+<p><a href="curve_editor_preview.html">Animation curve editor</a></p>
+<p><a href="rotation_gimbal_preview.html">Euler rotation and gimbal lock</a></p>
+<p><a href="ensemble_preview.html">Ensemble blocking</a></p>
+<p><a href="foot_roll_preview.html">Heel and toe contact</a></p>
+<p><a href="cutout_preview.html">2D cutout rig</a></p>
+<p><a href="frame_rates_preview.html">Frame rates and apparent rotation</a></p>
+<p><a href="root_warp_preview.html">Root motion warping</a></p>
+<p><a href="joint_limits_preview.html">Swing and twist limits</a></p>
+<p><a href="balance_preview.html">Dynamic balance</a></p>
+<p><a href="lod_preview.html">Animation level of detail</a></p>
+<p>Scrub time, change a parameter, and observe how the motion changes.</p>
+<p><a href="gait_preview.html">Gait study</a> · <a href="layer_preview.html">Animation layers</a> · <a href="ui_preview.html">Interface motion</a> · <a href="splash_preview.html">Splash effects</a> · <a href="exposure_preview.html">Shutter study</a> · <a href="spin_preview.html">Rigid-body spin</a> · <a href="fish_drawings_preview.html">2D fish drawings</a> · <a href="cloth_preview.html">Cloth simulation</a> · <a href="dialogue_preview.html">Dialogue study</a> · <a href="float_sprite_preview.html">Sprite study</a></p>
+<section>
+<label>Experiment<select id="mode">
+<option value="bounce">Weight and contact</option><option value="ease">Interpolation</option>
+<option value="ik">Forward and inverse kinematics</option><option value="wave">Fish and phase lag</option>
+<option value="arc">Arcs and spacing</option><option value="overlap">Overlap and follow-through</option>
+<option value="gait">Walk contacts</option><option value="face">Facial shapes</option>
+<option value="camera">Camera parallax</option>
+<option value="curve">Bezier timing handles</option><option value="spring">Spring simulation</option>
+<option value="retarget">Retargeting joint rotations</option><option value="sprite">Sprite timing</option>
+<option value="skin">Skinning and twisting</option><option value="path">Path speed</option>
+<option value="contact">Foot locking</option>
+<option value="blend">Interrupted clip blends</option>
+<option value="matching">Motion matching</option>
+<option value="compress">Keyframe reduction</option>
+<option value="filter">Motion capture cleanup</option>
+</select></label>
+<label>Interpolation<select id="ease"><option value="smooth">Smooth</option><option value="linear">Linear</option><option value="hold">Hold</option></select></label>
+<label>Variation <input id="variation" type="range" min="0" max="100" value="55"></label>
+</section>
+<canvas id="view" width="840" height="410" aria-label="Animated diagram of the selected motion experiment"></canvas>
+<section>
+<button id="play">Play</button><button id="reset">Reset</button>
+<label>Time <input id="time" type="range" min="0" max="1000" value="0"></label>
+<output id="clock">0%</output>
+<label>Speed<select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+</section>
+<p id="notes"></p>
+<small>Diagrams are simplified teaching models. The motion runs locally in your browser.</small>
+</main>
+<script src="motion_math.js"></script>
+<script>
+const M=MotionMath, canvas=document.querySelector('#view'), c=canvas.getContext('2d');
+const el=id=>document.getElementById(id);
+const notes={
+ bounce:'Contact compresses the ball and flight follows a parabolic arc. Variation changes the apparent bounce height. Compare the contact duration with the flight.',
+ ease:'Three balls share the same endpoints. The selected interpolation controls the top ball. The lower balls show linear and smooth interpolation for comparison. Variation changes the distance traveled.',
+ ik:'The target travels around the arm. Inverse kinematics solves the two joint angles to reach it. Red indicates an unreachable target. Variation changes the target radius.',
+ wave:'A wave travels from head to tail. Variation changes the phase delay between segments. Compare the moving body with its straight rest line.',
+ arc:'A point follows a curved path. The selected interpolation controls its progress along the curve. Dots mark equal time intervals. Variation changes the arc height.',
+ overlap:'A chain follows a moving base. Variation changes the delay along the chain. Notice how the tip reverses after the base.',
+ gait:'A simplified walk uses two-bone legs. During stance the foot moves backward relative to the body. During swing it lifts and returns. Variation changes the stride length.',
+ face:'A neutral face blends toward a smile or frown. Variation changes expression strength. Facial shape animation can combine several controls with different timing.',
+ camera:'Near objects cross the screen faster than distant objects when a camera translates. Variation changes the camera travel. Compare the layers while scrubbing.',
+ curve:'A Bezier timing curve maps horizontal time to vertical progress. Variation moves the first time handle. The moving point shows progress at the current time.',
+ spring:'The exact damped spring is teal. Explicit Euler is gold and semi-implicit Euler is red, both sampled at 30 Hz. Variation increases stiffness. Large time steps can destabilize a simulation.',
+ retarget:'The two chains have different rest angles and lengths. Each target joint receives the source joint’s rotation relative to its rest pose. Matching angles alone does not preserve end contacts.',
+ sprite:'Six drawings form a sprite cycle. Variation changes the hold time of the first drawing. The timeline shows each drawing’s share of the cycle.',
+ skin:'Two rotations share equal weights on a circular cross section. Linear blending shrinks the section as the twist increases. Quaternion rotation interpolation preserves its radius in this rotation-only example.',
+ path:'The gold marker uses the spline parameter directly. The teal marker uses a sampled arc-length table for approximately constant speed. Variation changes the path shape.',
+ contact:'The gold leg keeps its joint angles as the root moves, causing the foot to slide. The teal leg solves for a fixed world-space foot target. Variation changes root travel.',
+ blend:'Three clips crossfade as the state changes. A transition starts from the current weights, even when another fade is unfinished. Variation increases fade duration. Markers indicate presentation cues.',
+ matching:'A small synthetic motion database is searched for a pose matching desired speed, turn and foot features. Variation changes the desired speed. A penalty discourages switching away from the current walk clip.',
+ compress:'The gold line is a sampled rotation. Teal shows the reduced track. Variation changes the permitted position and rotation error. The middle key is always retained.',
+ filter:'A synthetic capture signal contains high-frequency noise. Gold is raw data, teal is a causal filter, red is a centered offline average, and gray is the clean reference. Variation increases smoothing.'
+};
+const ink='#e8f0f6', teal='#64d8c5', gold='#ffc76b', muted='#668399', red='#ff7777';
+function line(points,color=muted,w=2){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill()}
+function label(s,x,y,color=ink){c.fillStyle=color;c.font='15px system-ui';c.fillText(s,x,y)}
+function draw(t){
+ const mode=el('mode').value, v=+el('variation').value/100, easing=el('ease').value;
+ c.clearRect(0,0,840,410);
+ for(let x=20;x<840;x+=40)line([[x,0],[x,410]],'#203547',1);
+ for(let y=10;y<410;y+=40)line([[0,y],[840,y]],'#203547',1);
+ if(mode==='bounce'){
+   const b=M.bounce(t), ground=340, x=100+640*t, r=28, ry=r*b.squash;
+   line([[35,ground],[805,ground]],muted,3);
+   // Height is scaled independently of horizontal travel.
+   const lift=b.height*(85+190*v);
+   c.beginPath();c.ellipse(x,ground-ry-lift,r/Math.sqrt(b.squash),ry,0,0,2*Math.PI);c.fillStyle=teal;c.fill();
+   label('Ground contact',38,365);label('Ballistic flight and compression',30,30);
+ } else if(mode==='ease'){
+   const modes=[easing,'linear','smooth'], names=['Selected: '+easing,'Linear','Smooth'];
+   modes.forEach((m,i)=>{let y=95+i*110, end=270+480*v;line([[100,y],[end,y]]);dot(100,y,4,muted);dot(end,y,4,muted);dot(M.mix(100,end,M.ease(t,m)),y,16,i===0?teal:gold);label(names[i],30,y-28)});
+ } else if(mode==='ik'){
+   const ox=380,oy=220,a=120,b=95, radius=65+210*v, ang=2*Math.PI*t;
+   const x=radius*Math.cos(ang),y=radius*Math.sin(ang),s=M.twoBone(x,y,a,b,1);
+   const screen=([x,y])=>[ox+x,oy-y];
+   c.beginPath();c.arc(ox,oy,a+b,0,2*Math.PI);c.strokeStyle=muted;c.stroke();
+   line([[ox,oy],screen(s.joint),screen(s.end)],teal,12);
+   dot(ox,oy,9,gold);dot(...screen(s.joint),8,gold);dot(...screen(s.end),8,gold);
+   dot(ox+x,oy-y,10,s.reachable?gold:red);label(s.reachable?'Target reachable':'Target beyond reach',30,35,s.reachable?ink:red);
+   label('IK solves angles from the target',30,385);
+ } else if(mode==='wave'){
+   const pts=[];for(let i=0;i<=60;i++){let u=i/60;pts.push([100+620*u,205+M.wave(t,u,0.3+v*9,8+65*u)])}
+   line([[100,205],[720,205]],muted,1);line(pts,teal,8);
+   for(let i=0;i<=60;i+=15)dot(...pts[i],8,gold);
+   label('Head',65,120);label('Tail',710,120);label('Traveling wave',30,35);
+ } else if(mode==='arc'){
+   const path=u=>[90+660*u,335-(70+240*v)*4*u*(1-u)];
+   const pts=Array.from({length:101},(_,i)=>path(i/100));line(pts,teal,3);
+   for(let i=0;i<=12;i++)dot(...path(M.ease(i/12,easing)),4,gold);
+   dot(...path(M.ease(t,easing)),14,ink);label('Equal time intervals',30,35);
+ } else if(mode==='overlap'){
+   let x=100,y=205+55*Math.sin(2*Math.PI*t),pts=[[x,y]];
+   for(let i=1;i<=8;i++){let phase=2*Math.PI*t-i*v*.35;pts.push([100+i*78,205+55*Math.sin(phase)])}
+   line(pts,teal,8);pts.forEach(([x,y],i)=>dot(x,y,i?7:12,i?gold:teal));label('Delayed response along the chain',30,35);
+ } else if(mode==='gait'){
+   const hip=[420,205], stride=30+28*v, ground=328;
+   line([[90,ground],[750,ground]],muted,3);
+   for(let i=0;i<2;i++){
+     const p=(t+i*.5)%1, stance=p<.5, q=stance?p*2:(p-.5)*2;
+     const dx=stance?M.mix(stride,-stride,q):M.mix(-stride,stride,M.ease(q,'smooth'));
+     const lift=stance?0:34*Math.sin(Math.PI*q);
+     const foot=[hip[0]+dx,ground-lift];
+     const s=M.twoBone(dx,hip[1]-foot[1],70,70,-1);
+     const knee=[hip[0]+s.joint[0],hip[1]-s.joint[1]];
+     const col=i?gold:teal;
+     line([hip,knee,foot,[foot[0]+20,foot[1]]],col,9);dot(...knee,6,ink);
+   }
+   line([hip,[410,139]],ink,12);dot(408,116,20,ink);
+   for(let i=0;i<2;i++){const a=2*Math.PI*(t+i*.5);line([[410,147],[410+38*Math.cos(a),180],[410+48*Math.cos(a),198]],i?gold:teal,7)}
+   label('Stance and swing',30,35);
+ } else if(mode==='face'){
+   const amount=Math.sin(2*Math.PI*t)*v, cx=420,cy=205;
+   c.beginPath();c.ellipse(cx,cy,105,130,0,0,2*Math.PI);c.fillStyle='#b98d70';c.fill();
+   const blink=Math.max(.08,1-12*Math.exp(-Math.pow((t-.5)/.025,2)));
+   for(const x of [cx-40,cx+40]){
+     c.beginPath();c.ellipse(x,cy-27,13,12*blink,0,0,2*Math.PI);c.fillStyle='#263443';c.fill();
+     line([[x-18,cy-48-amount*10],[x+18,cy-48+amount*5]],'#493529',5);
+   }
+   c.beginPath();c.moveTo(cx-42,cy+42);c.quadraticCurveTo(cx,cy+42+amount*65,cx+42,cy+42);c.strokeStyle='#493529';c.lineWidth=6;c.stroke();
+   label('Expression blend',30,35);
+ } else if(mode==='camera'){
+   const travel=(t-.5)*(100+500*v);
+   for(let i=0;i<3;i++){
+     let y=125+i*105,rate=[.2,.55,1][i],col=[muted,gold,teal][i];
+     line([[20,y+28],[820,y+28]],muted,1);
+     c.save();c.beginPath();c.rect(20,y-38,800,70);c.clip();
+     for(let j=-8;j<15;j++){let x=100+j*130-travel*rate;c.fillStyle=col;c.fillRect(x,y-20,38+i*10,48)}
+     c.restore();label(['Far','Middle','Near'][i],30,y-26);
+   }
+   label('Translation at different depths',30,35);
+ } else if(mode==='curve'){
+   const ox=100,oy=335,w=620,h=265,x1=.05+.8*v,y1=.05,x2=.8,y2=.95;
+   const screen=(x,y)=>[ox+w*x,oy-h*y];
+   line([screen(0,1),screen(0,0),screen(1,0)],muted);
+   line([screen(0,0),screen(1,1)],muted,1);
+   line([screen(0,0),screen(x1,y1)],gold,2);
+   line([screen(1,1),screen(x2,y2)],gold,2);
+   const pts=Array.from({length:101},(_,i)=>{let u=i/100,z=1-u;return screen(3*z*z*u*x1+3*z*u*u*x2+u**3,3*z*z*u*y1+3*z*u*u*y2+u**3)});
+   line(pts,teal,4);dot(...screen(x1,y1),7,gold);dot(...screen(x2,y2),7,gold);
+   dot(...screen(t,M.bezierTime(t,x1,y1,x2,y2)),9,ink);
+   label('Progress',25,65);label('Time',730,360);
+ } else if(mode==='spring'){
+   const k=8+180*v, damping=1.2, duration=2, n=60, ox=75,oy=205,w=690,scale=100;
+   line([[ox,oy],[ox+w,oy]],muted,1);
+   c.save();c.beginPath();c.rect(55,48,745,310);c.clip();
+   const px=s=>ox+w*s/duration,py=x=>oy-scale*x;
+   const exact=Array.from({length:n+1},(_,i)=>[px(i/30),py(M.springExact(i/30,1,0,1,k,damping).x)]);
+   line(exact,teal,4);
+   for(const [method,col] of [['explicit',gold],['semi',red]]){
+     let state={x:1,v:0},pts=[[px(0),py(1)]];
+     for(let i=1;i<=n;i++){state=M.springStep(state,1/30,1,k,damping,method);pts.push([px(i/30),py(state.x)])}
+     line(pts,col,2);
+   }
+   const at=px(t*duration);line([[at,48],[at,358]],ink,1);c.restore();
+   label('Exact',75,385,teal);label('Explicit Euler',180,385,gold);label('Semi-implicit Euler',335,385,red);
+   label('Displacement over 2 seconds',30,30);
+ } else if(mode==='retarget'){
+   const sr=[-1.8,.55],tr=[-1.3,.3],phase=2*Math.PI*t;
+   const pose=[sr[0]+(.2+.7*v)*Math.sin(phase),sr[1]+(.2+.7*v)*Math.cos(phase)];
+   const target=M.retargetAngles(pose,sr,tr);
+   for(const [ox,lengths,angles,col] of [[245,[85,65],pose,teal],[585,[105,80],target,gold]]){
+     const points=M.forwardChain(lengths,angles).map(([x,y])=>[ox+x,105-y]);
+     line(points,col,10);points.forEach(([x,y])=>dot(x,y,7,ink));
+   }
+   label('Source rig',165,65,teal);label('Target rig',510,65,gold);
+   label('Rest-relative rotation transfer',30,35);
+ } else if(mode==='sprite'){
+   const durations=[1+3*v,1,1,1,1,1],total=durations.reduce((a,b)=>a+b,0);
+   const frame=M.spriteFrame(t*total,durations);
+   function float(x,y,s,i){
+     c.save();c.translate(x,y);c.scale(s,s);
+     const h=[0,-10,-18,-12,0,7][i],tilt=[0,-.08,-.14,.06,.1,.04][i];
+     line([[-55,25],[55,25]],muted,2);
+     c.translate(0,h);c.rotate(tilt);
+     c.beginPath();c.ellipse(0,0,24,36,0,0,2*Math.PI);c.fillStyle=teal;c.fill();
+     line([[0,-35],[0,-48]],gold,5);c.restore();
+   }
+   float(420,140,1.35,frame);
+   let x=60;
+   durations.forEach((d,i)=>{
+     const width=720*d/total;
+     c.strokeStyle=i===frame?gold:muted;c.lineWidth=i===frame?3:1;c.strokeRect(x,250,width,95);
+     float(x+width/2,294,Math.min(.55,width/65),i);
+     label(String(i+1),x+5,338);x+=width;
+   });
+   label('Discrete drawings and exposure times',30,30);
+ } else if(mode==='skin'){
+   const angle=Math.PI*t*v, q=[0,0,Math.sin(angle/2),Math.cos(angle/2)];
+   const identity=[0,0,0,1], mid=M.quatSlerp(identity,q,.5);
+   for(const [cx,kind] of [[230,'linear'],[610,'rotation']]){
+     const cy=210,r=105;
+     c.beginPath();c.arc(cx,cy,r,0,2*Math.PI);c.strokeStyle=muted;c.stroke();
+     for(let i=0;i<16;i++){
+       const a=2*Math.PI*i/16,p=[r*Math.cos(a),r*Math.sin(a),0],rot=M.quatRotate(q,p);
+       const out=kind==='linear'?p.map((x,j)=>M.mix(x,rot[j],.5)):M.quatRotate(mid,p);
+       line([[cx,cy],[cx+out[0],cy-out[1]]],kind==='linear'?gold:teal,3);
+       dot(cx+out[0],cy-out[1],4,ink);
+     }
+   }
+   label('Linear blend',170,65,gold);label('Rotation interpolation',530,65,teal);
+   label('Equal influence from two bones',30,385);
+ } else if(mode==='path'){
+   const pts=[[70,270],[200,80+90*v],[330,290],[490,75],[610,200+100*v],[765,100]];
+   const table=M.arcLengthTable(pts);
+   const path=Array.from({length:301},(_,i)=>M.catmullRom(pts,i/300));
+   line(path,muted,4);
+   for(let i=0;i<=20;i++)dot(...M.catmullRom(pts,M.distanceParameter(table,i/20)),3,teal);
+   pts.forEach(p=>dot(...p,5,muted));
+   dot(...M.catmullRom(pts,t),12,gold);
+   dot(...M.catmullRom(pts,M.distanceParameter(table,t)),7,teal);
+   label('Parameter speed',30,35,gold);label('Distance speed',210,35,teal);
+ } else if(mode==='contact'){
+   const pose=M.footContact(t,.3+.9*v);
+   for(const [i,key,col] of [[0,'sliding',gold],[1,'planted',teal]]){
+     const ground=190+i*190,scale=95,screen=([x,y])=>[420+x*scale,ground-y*scale];
+     line([[100,ground],[750,ground]],muted,2);
+     line([[420,ground-10],[420,ground+9]],ink,2);
+     const [knee,foot]=pose[key];
+     line([screen(pose.root),screen(knee),screen(foot)],col,9);
+     dot(...screen(pose.root),8,ink);dot(...screen(foot),8,col);
+     label(i?'Planted foot':'Sliding foot',30,ground-130,col);
+   }
+ } else if(mode==='blend'){
+   const changes=[{at:0,state:0},{at:.2,state:1},{at:.45,state:2},{at:.58,state:1},{at:.75,state:0}];
+   const weights=M.blendSequence(t,changes,.03+.2*v,3), colors=[muted,teal,gold], names=['Idle','Swim','Flop'];
+   const pts=[];
+   for(let i=0;i<=60;i++){
+     const u=i/60;
+     const y=155+weights[0]*4*Math.sin(2*Math.PI*t)+weights[1]*(8+30*u)*Math.sin(4*Math.PI*t-u*4)
+       +weights[2]*(14+42*u)*Math.sin(8*Math.PI*t-u*3);
+     pts.push([100+620*u,y]);
+   }
+   line(pts,teal,8);dot(...pts[0],8,ink);dot(...pts[60],8,gold);
+   let x=100;
+   weights.forEach((w,i)=>{c.fillStyle=colors[i];c.fillRect(x,250,620*w,25);x+=620*w;
+     label(names[i]+' '+Math.round(w*100)+'%',100+i*210,300,colors[i])});
+   line([[100,350],[720,350]],muted,2);
+   const markers=[{time:.25,name:'Stroke'},{time:.65,name:'Splash'}];
+   markers.forEach(m=>{const mx=100+620*m.time;dot(mx,350,5,gold);label(m.name,mx-20,375,gold)});
+   const crossed=M.markerCrossings(t-.08,t,1,markers);
+   dot(100+620*t,350,7,ink);
+   label(crossed.length?'Recent cue: '+crossed.map(m=>m.name).join(', '):'Clip weights and markers',30,35);
+ } else if(mode==='matching'){
+   const speed=.5+3.5*v, result=M.locomotionStudy(t,speed), pose=result.pose;
+   const drawFigure=(cx,phase,stride,col)=>{
+     const hip=[cx,205];
+     for(let i=0;i<2;i++){
+       const p=phase+i*Math.PI, dx=50*stride/.72*Math.sin(p),lift=25*Math.max(0,Math.cos(p));
+       const foot=[cx+dx,325-lift],ik=M.twoBone(dx,hip[1]-foot[1],70,70,-1);
+       line([hip,[cx+ik.joint[0],hip[1]-ik.joint[1]],foot,[foot[0]+14,foot[1]]],col,8);
+     }
+     line([hip,[cx-8,140]],ink,10);dot(cx-8,119,18,ink);
+     line([[cx-8,150],[cx+30*Math.sin(phase),187]],col,7);
+     line([[cx-8,150],[cx-30*Math.sin(phase),187]],col,7);
+   };
+   line([[70,325],[770,325]],muted,2);
+   drawFigure(225,2*Math.PI*t,.45,teal);
+   const stride=pose.clip==='Run'?.72:pose.clip==='Turn'?.28:.45;
+   drawFigure(595,pose.phase,stride,gold);
+   label('Current walk',155,65,teal);label('Selected: '+pose.clip,515,65,gold);
+   label('Desired speed '+speed.toFixed(2)+'  ·  Search cost '+result.cost.toFixed(2),30,385);
+ } else if(mode==='compress'){
+   const keys=M.compressionStudy(), reduced=M.reduceTrack(keys,.002+.05*v,.005+.1*v,[30]);
+   const angle=q=>2*Math.atan2(q[2],q[3]);
+   const screen=(t,a)=>[75+690*t,205-160*a];
+   line([[75,205],[765,205]],muted,1);
+   line(keys.map(k=>screen(k.time,angle(k.rotation))),gold,3);
+   const curve=Array.from({length:121},(_,i)=>{const k=M.sampleTrack(reduced,i/120);return screen(i/120,angle(k.rotation))});
+   line(curve,teal,2);
+   reduced.forEach(k=>dot(...screen(k.time,angle(k.rotation)),4,teal));
+   const k=M.sampleTrack(reduced,t);dot(...screen(t,angle(k.rotation)),8,ink);
+   const max=keys.reduce((m,k)=>{const e=M.poseError(k,M.sampleTrack(reduced,k.time));return Math.max(m,e.rotation)},0);
+   label(reduced.length+' / '+keys.length+' keys',30,35,teal);
+   label('Max sampled angle error '+(max*180/Math.PI).toFixed(2)+'°',30,385);
+ } else if(mode==='filter'){
+   const radius=1+Math.round(v*7), data=M.mocapStudy(radius);
+   const screen=(i,x)=>[70+700*i/120,205-120*x];
+   line([[70,205],[770,205]],muted,1);
+   for(const [key,col,w] of [['clean',muted,5],['raw',gold,1],['causal',teal,3],['offline',red,2]]){
+     line(data[key].map((x,i)=>screen(i,x)),col,w);
+   }
+   const i=Math.round(t*120);dot(...screen(i,data.offline[i]),7,ink);
+   label('Noise and filter response',30,35);
+   label('Raw',70,385,gold);label('Causal',180,385,teal);label('Offline',310,385,red);label('Reference',440,385,muted);
+ }
+}
+let playing=false,t=0,last=null;
+function render(){el('time').value=Math.round(t*1000);el('clock').textContent=Math.round(t*100)+'%';draw(t)}
+function describe(){el('notes').textContent=notes[el('mode').value];render()}
+el('mode').onchange=describe;el('ease').onchange=render;el('variation').oninput=render;
+el('time').oninput=()=>{t=+el('time').value/1000;render()};
+el('play').onclick=()=>{playing=!playing;last=null;el('play').textContent=playing?'Pause':'Play'};
+el('reset').onclick=()=>{t=0;render()};
+function tick(now){if(playing){if(last!==null){t=(t+Math.min(now-last,100)*.00025*(+el('speed').value))%1;render()}last=now}requestAnimationFrame(tick)}
+describe();requestAnimationFrame(tick);
+</script>
+</html>

@@ -16,6 +16,7 @@ local DailyTasksConfig = require(Shared:WaitForChild("DailyTasksConfig"))
 local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 
 export type DailyTasksRemotes = {
 	ClaimDailyTaskReward: RemoteEvent,
@@ -442,8 +443,9 @@ local function buildGui()
 	createStroke(modalFrame)
 
 	modalTitleLabel = Instance.new("TextLabel")
-	modalTitleLabel.Position = UDim2.fromOffset(18, 12)
-	modalTitleLabel.Size = UDim2.fromOffset(124, 24)
+	Art.Draw(modalFrame, "Tasks", UDim2.fromOffset(10, 5), Vector2.new(36, 34))
+	modalTitleLabel.Position = UDim2.fromOffset(48, 12)
+	modalTitleLabel.Size = UDim2.fromOffset(92, 24)
 	modalTitleLabel.BackgroundTransparency = 1
 	modalTitleLabel.Font = Enum.Font.GothamBold
 	modalTitleLabel.TextSize = 16

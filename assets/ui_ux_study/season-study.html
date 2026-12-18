@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Season rank design study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="season-study.css">
+  <script defer src="season-study.js"></script>
+  <script defer src="season-study-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Practice home</a></nav>
+    <h1>Season rank design study</h1>
+    <p>Compare loading, rank rules and reset feedback using fictional data. No game account is connected.</p>
+    <fieldset>
+      <legend>Simulation controls</legend>
+      <label>Scenario <select id="scenario"><option value="silver">Silver 2</option><option value="gold">Gold cap</option><option value="platinum">Platinum and reset recap</option></select></label>
+      <button id="restart">Start scenario</button>
+      <button id="load-ok">Load successfully</button>
+      <button id="load-fail">Fail loading</button>
+      <button id="board-empty">Empty standings</button>
+      <button id="board-full">Populated standings</button>
+      <button id="board-fail">Unavailable standings</button>
+    </fieldset>
+    <section aria-labelledby="rank-title">
+      <h2 id="rank-title">Season rank</h2>
+      <p id="rank-status" role="status"></p>
+      <button id="retry" hidden>Retry loading</button>
+      <div id="rank-details" hidden>
+        <h3 id="division"></h3>
+        <p id="rp"></p>
+        <progress id="progress" max="1" aria-label="Progress through current division"></progress>
+        <p id="rule"></p>
+        <h3>Global standings</h3>
+        <p id="board-status" role="status"></p>
+      </div>
+    </section>
+    <section id="recap" aria-labelledby="recap-title" hidden>
+      <h2 id="recap-title">Monthly reset recap</h2>
+      <p id="recap-details"></p>
+      <p>License, nets and other permanent progress remain unchanged.</p>
+      <button id="ack">Continue</button>
+      <button id="ack-ok" hidden>Simulate acknowledgement success</button>
+      <button id="ack-fail" hidden>Simulate acknowledgement failure</button>
+      <p id="ack-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

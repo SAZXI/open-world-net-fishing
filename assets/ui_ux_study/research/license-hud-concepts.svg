@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" role="img" aria-labelledby="title description">
+  <title id="title">License HUD layout concepts</title>
+  <desc id="description">Three schematic designs compare the current pill with a two-line rank and a compact pill. Proposed controls have more vertical space.</desc>
+  <rect width="900" height="390" rx="14" fill="#edf3f8"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#182b3c">
+    <text x="22" y="34" font-size="23" font-weight="700">License HUD · layout concepts</text>
+    <g transform="translate(22 58)">
+      <text y="18" font-size="17" font-weight="700">Current structure</text>
+      <rect y="34" width="274" height="262" rx="10" fill="#dce7ef"/>
+      <rect x="18" y="52" width="204" height="42" rx="12" fill="#182b3c"/>
+      <g fill="#f2f7ff" font-size="12">
+        <text x="30" y="72">Lv. 1</text><text x="72" y="72">Deckhand</text>
+        <text x="210" y="72" text-anchor="end">0/240</text>
+      </g>
+      <rect x="30" y="82" width="180" height="4" rx="2" fill="#7997ae"/>
+      <text x="18" y="126" font-size="14">One row shares space.</text>
+      <text x="18" y="148" font-size="14">Rank and XP boxes overlap</text>
+      <text x="18" y="170" font-size="14">by 12 offset units.</text>
+      <text x="18" y="265" font-size="13" fill="#40566a">Default text shown schematically.</text>
+    </g>
+    <g transform="translate(313 58)">
+      <text y="18" font-size="17" font-weight="700">A · Two lines</text>
+      <rect y="34" width="274" height="262" rx="10" fill="#dce7ef"/>
+      <rect x="18" y="52" width="230" height="68" rx="12" fill="#182b3c"/>
+      <g fill="#f2f7ff" font-size="14">
+        <text x="30" y="73" font-weight="700">Lv. 1</text><text x="236" y="73" text-anchor="end">0/240 XP</text>
+        <text x="30" y="94">Deckhand</text>
+      </g>
+      <rect x="30" y="105" width="206" height="4" rx="2" fill="#7997ae"/>
+      <text x="18" y="148" font-size="14">Rank gets its own row.</text>
+      <text x="18" y="170" font-size="14">Check neighboring HUDs</text>
+      <text x="18" y="192" font-size="14">for vertical clearance.</text>
+    </g>
+    <g transform="translate(604 58)">
+      <text y="18" font-size="17" font-weight="700">B · Compact</text>
+      <rect y="34" width="274" height="262" rx="10" fill="#dce7ef"/>
+      <rect x="18" y="52" width="230" height="48" rx="12" fill="#182b3c"/>
+      <g fill="#f2f7ff" font-size="14">
+        <text x="30" y="76" font-weight="700">Lv. 1</text><text x="236" y="76" text-anchor="end">0/240 XP</text>
+      </g>
+      <rect x="30" y="86" width="206" height="4" rx="2" fill="#7997ae"/>
+      <text x="18" y="132" font-size="14">Full rank appears in the</text>
+      <text x="18" y="154" font-size="14">opened license panel.</text>
+      <text x="18" y="176" font-size="14">Test rank discoverability.</text>
+    </g>
+    <text x="22" y="375" font-size="13" fill="#40566a">Concept sketches · Dimensions and typography require device verification.</text>
+  </g>
+</svg>

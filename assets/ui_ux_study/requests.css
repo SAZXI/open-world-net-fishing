@@ -1,0 +1,12 @@
+.requests { max-width: 900px; }
+#filter { display: block; min-height: var(--target-min); margin-block: 8px 16px; font: inherit; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: start; }
+caption { text-align: start; font-weight: 700; padding-block: 12px; }
+th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: start; }
+th button { background: var(--surface); color: var(--text); border-color: var(--border); }
+th[aria-sort="ascending"] button::after { content: " ↑"; }
+th[aria-sort="descending"] button::after { content: " ↓"; }
+tr:has(input:checked) { background: var(--background); }
+label:has(input) { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target-min); cursor: pointer; }
+.sample-actions { display: flex; flex-wrap: wrap; gap: var(--space-small); margin-block: var(--space-medium); }

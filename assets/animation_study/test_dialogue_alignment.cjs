@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const A=require('./dialogue_alignment.js');
+const take=JSON.parse(fs.readFileSync(path.join(__dirname,'dialogue_take.json'),'utf8').replace(/^\uFEFF/,''));
+const context={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'dialogue_waveform.js'),'utf8'),context);
+const wave=context.DialogueWaveform;
+assert.equal(wave.peaks.length,wave.rms.length);
+assert.ok(wave.peaks.every((v,i)=>v>=wave.rms[i]-1e-5&&v<=1));
+assert.ok(Math.abs(wave.peaks.length*wave.binMs-wave.durationMs)<wave.binMs);
+A.validate(take,wave.durationMs);
+const edited=A.moveCue(take,1,take.cues[1].timeMs+12,wave.durationMs);
+assert.notEqual(edited.cues[1].timeMs,take.cues[1].timeMs);
+assert.equal(A.moveCue(take,1,1e6,wave.durationMs).cues[1].timeMs,Math.floor(take.cues[2].timeMs-1));
+assert.equal(A.moveCue(take,1,-100,wave.durationMs).cues[1].timeMs,Math.ceil(take.cues[0].timeMs+1));
+assert.throws(()=>A.moveCue(take,99,0,wave.durationMs));
+const exported=A.exportTake(edited,wave.durationMs);
+assert.equal(exported.cues[1].next,exported.cues[2].viseme);
+assert.ok(Math.abs(exported.cues.at(-1).durationMs+exported.cues.at(-1).timeMs-wave.durationMs)<1e-8);
+if(process.argv.includes('--example'))
+  fs.writeFileSync(path.join(__dirname,'dialogue_alignment_example.json'),JSON.stringify(exported,null,2));
+console.log('Dialogue alignment checks passed.');

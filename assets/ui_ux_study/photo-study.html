@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo toolbar study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="photo-study.css">
+  <script defer src="photo-study.js"></script>
+  <script defer src="photo-study-ui.js"></script>
+</head>
+<body>
+  <main class="market photo-study">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Photo toolbar study</h1>
+    <p>Compare a fixed toolbar with a wrapping proposal. The scene and camera zoom are simulations.</p>
+    <label for="layout">Toolbar layout</label>
+    <select id="layout"><option value="proposal">Wrapping proposal</option><option value="source">Fixed source dimensions</option></select>
+    <label for="input-mode">Simulated preferred input</label>
+    <select id="input-mode"><option value="touch">Touch</option><option value="keyboard">Keyboard and mouse</option><option value="gamepad">Gamepad</option></select>
+    <div id="scene" class="photo-scene" data-layout="proposal">
+      <img id="scene-image" src="boat-scene.svg" alt="Illustration of a boat on the water near distant islands">
+      <div id="toolbar" class="photo-toolbar" hidden>
+        <button type="button" id="minus" aria-label="Decrease field of view">FOV −</button>
+        <button type="button" id="reset-fov" aria-label="Reset field of view">Reset FOV</button>
+        <button type="button" id="plus" aria-label="Increase field of view">FOV +</button>
+        <button type="button" id="hide">Hide bar</button>
+        <button type="button" id="exit" aria-label="Exit photo mode">Exit</button>
+      </div>
+    </div>
+    <div class="photo-actions">
+      <button type="button" id="enter">Enter photo mode</button>
+      <button type="button" id="restore" hidden>Restore controls</button>
+      <button type="button" id="reset" class="secondary">Reset study</button>
+    </div>
+    <p id="photo-status" role="status"></p>
+    <p>Change the simulated input before entering and while the toolbar is open. H hides or restores controls, P toggles photo mode, and Escape exits. In the fixed layout, a click on the scene also restores the bar. Gamepad navigation is not simulated.</p>
+  </main>
+</body>
+</html>

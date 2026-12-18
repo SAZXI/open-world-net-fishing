@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frame rates and apparent rotation</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Frame rates and apparent rotation</h1>
+<p>Compare held source frames with two ways of interpolating the wheel's angle.</p>
+<canvas id="view" width="840" height="330" aria-label="Three wheel resampling methods"></canvas>
+<section><label>Source fps <select id="source"><option>12</option><option selected>24</option><option>30</option><option>60</option></select></label>
+<label>Output fps <select id="output"><option>24</option><option selected>30</option><option>60</option></select></label>
+<label>Rotation (rev/s) <input id="speed" type="range" min="-18" max="18" step=".1" value="2"></label>
+<label>Spokes <input id="spokes" type="range" min="2" max="16" value="12"></label>
+<label>Mark one spoke <input id="mark" type="checkbox"></label>
+<label>Time <input id="time" type="range" min="0" max="3" step=".001" value="0"></label><button id="play">Play</button></section>
+<p id="status" aria-live="polite"></p><small>Unwrapped interpolation needs the true rotation between source frames. Identical spokes can still appear to reverse at the output frame rate.</small></main>
+<script src="frame_rates.js"></script><script>
+const F=FrameRates,c=document.querySelector('#view').getContext('2d'),el=id=>document.getElementById(id);
+let playing=false,last=0;
+function draw(){
+ const src=+el('source').value,dst=+el('output').value,speed=+el('speed').value,n=+el('spokes').value;
+ const frame=Math.floor(+el('time').value*dst),pos=F.sourceFrame(frame,src,dst),a=2*Math.PI*speed*pos.index/src,b=2*Math.PI*speed*(pos.index+1)/src;
+ const angles=[a,F.interpolate(a,b,pos.fraction,true),F.interpolate(a,b,pos.fraction,false)];
+ c.clearRect(0,0,840,330);
+ function wheel(x,angle,label){
+   c.fillStyle='#e8f0f6';c.font='18px system-ui';c.textAlign='center';c.fillText(label,x,34);
+   c.beginPath();c.arc(x,175,88,0,Math.PI*2);c.strokeStyle='#70899a';c.lineWidth=5;c.stroke();
+   for(let i=0;i<n;i++){const t=angle+2*Math.PI*i/n;c.beginPath();c.moveTo(x+12*Math.cos(t),175+12*Math.sin(t));
+     c.lineTo(x+85*Math.cos(t),175+85*Math.sin(t));c.strokeStyle=el('mark').checked&&i===0?'#ffb65c':'#65d8c5';c.lineWidth=5;c.stroke();}
+   c.beginPath();c.arc(x,175,10,0,Math.PI*2);c.fillStyle='#66aaff';c.fill();
+ }
+ wheel(140,angles[0],'Held');wheel(420,angles[1],'Shortest arc');wheel(700,angles[2],'Unwrapped');
+ const alias=F.alias(speed,n,dst);
+ el('status').textContent=`Output frame ${frame} · Source ${pos.index} + ${pos.fraction.toFixed(2)} · Identical-spoke apparent speed ${alias.apparentRps.toFixed(2)} rev/s at output rate`;
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',draw));
+function tick(now){if(!playing)return;if(last){el('time').value=(+el('time').value+(now-last)/1000)%3;draw()}last=now;requestAnimationFrame(tick)}
+el('play').onclick=()=>{playing=!playing;last=0;el('play').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(tick)};draw();
+</script></html>

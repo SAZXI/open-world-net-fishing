@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu input ownership study</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    .ownership-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+    .ownership-card { background: #193445; color: #edf5f8; border-radius: .75rem; padding: 1rem; }
+    .ownership-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+    .ownership-card li { margin: .3rem 0; }
+  </style>
+  <script defer src="menu-ownership.js"></script>
+  <script defer src="menu-ownership-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Menu input ownership</h1>
+    <p>Send the same shortcut to both models. Try B, T, Escape, then B, P, T, P. The source model covers selected client handlers. The exclusive policy is a proposal.</p>
+    <div class="ownership-actions">
+      <button type="button" data-key="B">B · Book</button>
+      <button type="button" data-key="T">T · Tasks</button>
+      <button type="button" data-key="Escape">Escape</button>
+      <button type="button" data-key="P">P · Photo</button>
+      <button type="button" data-key="F">F · Auto</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <label><input id="processed" type="checkbox"> Input already processed</label>
+    <div class="ownership-grid">
+      <section class="ownership-card"><h2>Source path estimate</h2><p id="source-state"></p><ol id="source-log"></ol></section>
+      <section class="ownership-card"><h2>Exclusive menu proposal</h2><p id="exclusive-state"></p><ol id="exclusive-log"></ol></section>
+    </div>
+    <p>The model omits Roblox input dispatch, other menus, server responses and proximity rules. Actual reachability requires a playtest.</p>
+  </main>
+</body>
+</html>

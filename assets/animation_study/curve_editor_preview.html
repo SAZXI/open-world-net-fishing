@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation curve editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e6edf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}
+.box{background:#1a2b37;border:1px solid #354c59;border-radius:12px;padding:14px;margin:12px 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}label{display:flex;gap:8px;align-items:center}
+canvas{display:block;width:100%;background:#101f29;border-radius:8px}#graph{touch-action:none;cursor:crosshair}
+button,select,input{font:inherit;color:inherit;background:#294351;border:1px solid #607c8b;border-radius:6px;padding:7px 10px}
+input[type=checkbox],input[type=range]{accent-color:#60d8c4}input[type=number]{width:88px}
+.stat{color:#83e4d2}small{color:#aec2cf}.timeline{width:100%}.timeline input{flex:1}
+</style>
+<main>
+<h1>Animation curve editor</h1>
+<p>Drag keys and handles to change the height curve of a floating marker. Compare the edited curve with a clamped reference.</p>
+<div class="box row">
+<label>Interpolation <select id="mode"><option value="bezier">Bézier</option><option value="linear">Linear</option><option value="constant">Constant</option></select></label>
+<label><input id="linked" type="checkbox"> Link handle slopes</label>
+<button id="overshoot">Overshoot preset</button><button id="clamped">Clamped preset</button>
+</div>
+<div class="box">
+<canvas id="graph" width="900" height="410" aria-label="Editable height curve"></canvas>
+<p><small>Teal is the edited curve. Grey is the clamped reference. Drag a square key or circular handle. Time is in seconds and height is in meters.</small></p>
+<div class="row">
+<label>Key <select id="key"></select></label>
+<label>Time <input id="keyTime" type="number" step=".01"></label>
+<label>Height <input id="keyValue" type="number" step=".01"></label>
+</div>
+</div>
+<div class="box">
+<div class="row"><button id="play">Play</button><output id="clock"></output></div>
+<label class="timeline">Time <input id="time" type="range" min="0" max="1.8" step=".001" value=".85"></label>
+<canvas id="stage" width="900" height="155"></canvas>
+<p id="stat" class="stat"></p>
+</div>
+</main>
+<script src="curve_editor.js"></script>
+<script>
+const C=CurveStudy,$=id=>document.getElementById(id);
+let keys=C.preset(),selected=1,time=.85,drag=null,playing=false,last=null;
+const X=t=>65+t*425,Y=v=>340-v*155,invX=x=>(x-65)/425,invY=y=>(340-y)/155;
+const mode=()=>$('mode').value;
+function xy(p){return [X(p[0]),Y(p[1])]}
+function line(c,a,b,col,w=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function dot(c,p,r,col){c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+function square(c,p,r,col){c.fillStyle=col;c.fillRect(p[0]-r,p[1]-r,2*r,2*r)}
+function graph(){
+  const c=$('graph').getContext('2d');c.clearRect(0,0,900,410);c.font='13px system-ui';
+  for(let t=0;t<=1.8+.001;t+=.2){line(c,xy([t,-.3]),xy([t,1.95]),'#263d49');c.fillStyle='#a9bfcd';c.fillText(t.toFixed(1),X(t)-10,372)}
+  for(let v=0;v<=1.8+.001;v+=.2){line(c,xy([0,v]),xy([1.8,v]),'#263d49');c.fillStyle='#a9bfcd';c.fillText(v.toFixed(1),28,Y(v)+4)}
+  line(c,xy([0,0]),xy([1.8,0]),'#78909c',2);
+  function curve(ks,m,col,width){
+    c.beginPath();
+    for(let i=0;i<=600;i++){const t=1.8*i/600,p=xy([t,C.sample(ks,t,m).value]);i?c.lineTo(...p):c.moveTo(...p)}
+    c.strokeStyle=col;c.lineWidth=width;c.stroke();
+  }
+  curve(C.preset('clamped'),'bezier','#647c88',3);curve(keys,mode(),'#60d8c4',3);
+  if(mode()==='bezier')keys.forEach((k,i)=>{
+    for(const side of ['left','right']){
+      if((side==='left'&&i===0)||(side==='right'&&i===keys.length-1))continue;
+      line(c,xy([k.t,k.v]),xy(k[side]),'#7c99a5');dot(c,xy(k[side]),5,'#ffb65e');
+    }
+  });
+  keys.forEach((k,i)=>square(c,xy([k.t,k.v]),i===selected?7:5,i===selected?'#f4e6aa':'#d6e4eb'));
+  const s=C.sample(keys,time,mode());line(c,xy([time,-.3]),xy([time,1.95]),'#e6edf2',1);
+  dot(c,xy([time,s.value]),6,'#f4e6aa');
+}
+function stage(){
+  const c=$('stage').getContext('2d');c.clearRect(0,0,900,155);
+  const floor=135,at=v=>floor-65*v;
+  line(c,[20,floor],[880,floor],'#78909c',2);
+  for(const [x,ks,m,col] of [[260,C.preset('clamped'),'bezier','#78909c'],[640,keys,mode(),'#60d8c4']]){
+    const v=C.sample(ks,time,m).value;
+    line(c,[x,12],[x,floor],'#344b59');dot(c,[x,at(v)],12,v<0?'#ff6666':col);
+  }
+  c.fillStyle='#aec2cf';c.font='14px system-ui';c.fillText('Clamped reference',150,151);c.fillText('Edited curve',570,151);
+}
+function fields(){
+  $('key').value=selected;$('keyTime').value=keys[selected].t.toFixed(3);$('keyValue').value=keys[selected].v.toFixed(3);
+  $('keyTime').disabled=selected===0||selected===keys.length-1;
+}
+function render(){
+  graph();stage();fields();
+  const s=C.sample(keys,time,mode()),e=C.extrema(keys,mode());
+  $('time').value=time;$('clock').textContent=time.toFixed(3)+' s';
+  $('stat').textContent='Height '+s.value.toFixed(3)+' m · velocity '+s.velocity.toFixed(3)+' m/s · peak '+e.max.toFixed(3)+' m · overshoot '+e.overshoot.toFixed(3)+' m';
+}
+function moveKey(i,t,v){
+  const k=keys[i],oldT=k.t,oldV=k.v;
+  t=i===0||i===keys.length-1?oldT:Math.max(keys[i-1].t+.06,Math.min(keys[i+1].t-.06,t));
+  v=Math.max(-.25,Math.min(1.95,v));
+  for(const side of ['left','right']){k[side][0]+=t-oldT;k[side][1]+=v-oldV}
+  k.t=t;k.v=v;
+  for(let j=0;j<keys.length-1;j++){
+    const a=keys[j],b=keys[j+1];a.right[0]=Math.max(a.t+.001,Math.min(b.t-.001,a.right[0]));
+    b.left[0]=Math.max(a.t+.001,Math.min(b.t-.001,b.left[0]));
+    if(a.right[0]>b.left[0])a.right[0]=b.left[0]=(a.right[0]+b.left[0])/2;
+  }
+}
+function pointer(e){
+  const r=$('graph').getBoundingClientRect();return [(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*410/r.height];
+}
+$('graph').onpointerdown=e=>{
+  const p=pointer(e);let best=13;drag=null;
+  keys.forEach((k,i)=>{
+    const candidates=[['key',[k.t,k.v]]];
+    if(mode()==='bezier'){if(i>0)candidates.push(['left',k.left]);if(i<keys.length-1)candidates.push(['right',k.right]);}
+    for(const [side,q] of candidates){const d=Math.hypot(X(q[0])-p[0],Y(q[1])-p[1]);if(d<best){best=d;drag={i,side};}}
+  });
+  if(drag){selected=drag.i;$('graph').setPointerCapture(e.pointerId);render();}
+};
+$('graph').onpointermove=e=>{
+  if(!drag)return;
+  const [x,y]=pointer(e),t=invX(x),v=invY(y),k=keys[drag.i];
+  if(drag.side==='key')moveKey(drag.i,t,v);
+  else{
+    const side=drag.side,other=side==='left'?'right':'left';
+    const lo=side==='left'?keys[drag.i-1].right[0]:k.t+.001;
+    const hi=side==='left'?k.t-.001:keys[drag.i+1].left[0];
+    k[side]=[Math.max(lo,Math.min(hi,t)),Math.max(-.3,Math.min(2,v))];
+    if($('linked').checked&&((side==='left'&&drag.i<keys.length-1)||(side==='right'&&drag.i>0))){
+      const dx=k[side][0]-k.t,slope=(k[side][1]-k.v)/dx,otherDx=k[other][0]-k.t;
+      k[other][1]=Math.max(-.3,Math.min(2,k.v+slope*otherDx));
+    }
+  }
+  render();
+};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('graph').addEventListener(event,()=>drag=null);
+keys.forEach((_,i)=>$('key').add(new Option(String(i+1),String(i))));
+$('key').onchange=()=>{selected=+$('key').value;render()};
+$('keyTime').onchange=$('keyValue').onchange=()=>{
+  const t=+$('keyTime').value,v=+$('keyValue').value;if(Number.isFinite(t)&&Number.isFinite(v))moveKey(selected,t,v);render();
+};
+$('overshoot').onclick=()=>{keys=C.preset('overshoot');$('mode').value='bezier';render()};
+$('clamped').onclick=()=>{keys=C.auto(keys);$('mode').value='bezier';render()};
+$('mode').onchange=render;
+$('time').oninput=()=>{time=+$('time').value;render()};
+$('play').onclick=()=>{playing=!playing;last=null;$('play').textContent=playing?'Pause':'Play'};
+function tick(now){if(playing){if(last!==null){time=(time+Math.min(now-last,100)/1000)%1.8;render()}last=now}requestAnimationFrame(tick)}
+render();requestAnimationFrame(tick);
+</script>
+</html>

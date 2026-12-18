@@ -1,0 +1,29 @@
+local root=workspace.PolyDesign_StudioStudy
+assert(root:GetAttribute("StudyOwner")=="Codex temporary poly study")
+local f=root:FindFirstChild("07_Blender_Practice")
+assert(f and not f:FindFirstChild("Display_Stands"))
+local stands=Instance.new("Folder"); stands.Name="Display_Stands"; stands.Parent=f
+local locs={{"Rock_Forms","Rock forms",85,30},{"Crate","Fishing crate",110,30},{"Buoy","Buoy",135,30},{"Palm","Palm",160,30},{"Dock_Kit","Dock kit",85,53},{"Fish","Fish",110,53},{"Net_Comparison","Net comparison",135,53},{"Rowboat","Rowboat",160,53},{"Palette_Buoy","Palette study",85,76},{"Lighting_Buoy","Lighting study",110,76},{"Plank_Bake_Shape","Plank bake shapes",135,76},{"Fish_Swim_Poses","Swim poses",160,76}}
+local function label(parent,title,x,y,z)
+ local anchor=Instance.new("Part")
+ anchor.Name="Label"; anchor.Size=Vector3.new(0.2,0.2,0.2)
+ anchor.Anchored=true; anchor.Transparency=1; anchor.CanCollide=false; anchor.CanTouch=false; anchor.CanQuery=false
+ anchor.Position=Vector3.new(x,y,z); anchor.Parent=parent
+ local gui=Instance.new("BillboardGui"); gui.Size=UDim2.fromOffset(160,28)
+ gui.AlwaysOnTop=true; gui.MaxDistance=85; gui.Parent=anchor
+ local t=Instance.new("TextLabel"); t.Size=UDim2.fromScale(1,1); t.BackgroundColor3=Color3.fromRGB(29,48,58)
+ t.BackgroundTransparency=0.12; t.TextColor3=Color3.fromRGB(245,232,202)
+ t.Text=title; t.TextSize=16; t.Font=Enum.Font.GothamMedium; t.Parent=gui
+end
+for _,l in locs do
+ local s=Instance.new("Folder"); s.Name=l[1]; s.Parent=stands
+ local p=Instance.new("Part"); p.Name="Platform"; p.Anchored=true
+ p.Size=Vector3.new(18,0.5,18); p.Position=Vector3.new(l[3],1350.25,l[4])
+ p.Material=Enum.Material.Slate; p.Color=Color3.fromRGB(83,101,107)
+ p.CanTouch=false; p.Parent=s
+ label(s,l[2],l[3],1351.7,l[4]+8.4)
+end
+label(stands,"Blender cove - clear",110,1352,7)
+label(stands,"Blender cove - crowded",172,1352,7)
+game:GetService("ChangeHistoryService"):SetWaypoint("Label Blender practice displays")
+print("Display stands added")

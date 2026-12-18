@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service request table practice</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="requests.css">
+  <script defer src="requests-model.js"></script>
+  <script defer src="requests-ui.js"></script>
+</head>
+<body>
+  <main class="market requests">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Service requests</h1>
+    <p>Review fictional requests and resolve selected open items.</p>
+    <label for="filter">Status filter</label>
+    <select id="filter"><option>All</option><option>Open</option><option>Resolved</option></select>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Service request table">
+      <table>
+        <caption>Requests</caption>
+        <thead><tr>
+          <th scope="col"><label><input id="all" type="checkbox"> Select open</label></th>
+          <th scope="col" aria-sort="ascending" id="head-subject"><button type="button" data-sort="subject">Subject</button></th>
+          <th scope="col" id="head-priority"><button type="button" data-sort="priority">Priority</button></th>
+          <th scope="col" id="head-status"><button type="button" data-sort="status">Status</button></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="selection"></p>
+    <div class="sample-actions">
+      <button type="button" id="resolve" disabled>Resolve selected</button>
+      <button type="button" id="undo" disabled>Undo last resolution</button>
+    </div>
+    <p id="request-status" role="status" tabindex="-1"></p>
+  </main>
+</body>
+</html>

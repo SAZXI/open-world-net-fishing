@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation practice assessment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.55 system-ui}main{max-width:760px;margin:auto;padding:24px}a{color:#81dfd2}h1,h2{line-height:1.2}section,fieldset{background:#192e41;border:1px solid #40576b;border-radius:10px;padding:18px;margin:16px 0}fieldset label{display:block;padding:9px;cursor:pointer}input{accent-color:#65d8c5}button,select{font:inherit;color:inherit;background:#294254;border:1px solid #597489;border-radius:7px;padding:8px 12px}button:disabled{opacity:.5}progress{width:100%;accent-color:#65d8c5}.good{color:#81dfd2}.bad{color:#ffb65c}small{color:#b6c9d8}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Animation practice assessment</h1>
+<p>Check your understanding, review explanations and choose a practical exercise. Answers stay in this page until you restart or close it.</p>
+<section><label>Practice area <select id="area"></select></label> <button id="restart">Start new round</button></section>
+<div id="round" aria-live="polite"></div>
+<section id="results" hidden></section></main>
+<script src="assessment.js"></script><script>
+const A=AnimationAssessment,el=id=>document.getElementById(id);
+el('area').add(new Option('All areas','all'));
+A.domains.forEach((d,i)=>el('area').add(new Option(d.name,String(i))));
+let queue=[],answers=[],index=0,answered=false;
+function start(ids=null){
+ const area=el('area').value;
+ queue=A.shuffled(ids?ids.map(i=>A.questions[i]):A.questions.filter(q=>area==='all'||q.domain===Number(area)));
+ answers=[];index=0;answered=false;el('results').hidden=true;render();
+}
+function render(){
+ if(index>=queue.length){finish();return}
+ const q=queue[index],root=el('round');answered=false;
+ root.innerHTML=`<p>${A.domains[q.domain].name} · Question ${index+1} of ${queue.length}</p><progress max="${queue.length}" value="${index}"></progress><h2>${q.prompt}</h2><form><fieldset><legend>Choose one answer</legend></fieldset><button id="check" disabled>Check answer</button></form><p id="feedback"></p><button id="next" hidden>Next</button>`;
+ const field=root.querySelector('fieldset');
+ A.shuffled([0,1,2,3]).forEach(i=>{
+   const label=document.createElement('label'),input=document.createElement('input');
+   input.type='radio';input.name='choice';input.value=i;input.onchange=()=>el('check').disabled=false;
+   label.append(input,document.createTextNode(' '+q.choices[i]));field.append(label);
+ });
+ root.querySelector('form').onsubmit=e=>{
+   e.preventDefault();if(answered)return;
+   const selected=root.querySelector('input:checked');if(!selected)return;
+   answered=true;const choice=Number(selected.value);answers.push([q.id,choice]);
+   field.disabled=true;el('check').disabled=true;
+   el('feedback').className=choice===0?'good':'bad';
+   el('feedback').textContent=(choice===0?'Correct. ':'Review. Correct answer: '+q.choices[0]+'. ')+q.explanation;
+   el('next').hidden=false;el('next').textContent=index+1===queue.length?'View results':'Next';el('next').focus();
+ };
+ el('next').onclick=()=>{index++;render()};
+}
+function finish(){
+ const correct=answers.filter(a=>a[1]===0).length,stats=A.score(answers);
+ el('round').innerHTML=`<h2>Round complete</h2><p>${correct} of ${answers.length} correct.</p>`;
+ const out=el('results');out.hidden=false;out.innerHTML='<h2>Review and practice</h2>';
+ stats.forEach((s,i)=>{if(!s.total)return;const p=document.createElement('p');
+   p.textContent=`${A.domains[i].name} · ${s.correct}/${s.total}. ${A.domains[i].task} Guide sections ${A.domains[i].sections}.`;out.append(p);
+ });
+ const missed=answers.filter(a=>a[1]!==0).map(a=>a[0]);
+ if(missed.length){const b=document.createElement('button');b.textContent='Retry missed questions';b.onclick=()=>start(missed);out.append(b);}
+ out.scrollIntoView({block:'nearest'});
+}
+el('restart').onclick=()=>start();start();
+</script></html>

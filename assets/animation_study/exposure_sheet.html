@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hand-drawn exposure sheet</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:1000px;margin:auto;padding:24px}
+a{color:#81dfd2}section{background:#1c3042;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}label{display:grid;gap:4px}
+button,select{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+input{accent-color:#65d8c5}input[type=range]{width:100%}svg{width:100%;display:block;border-radius:8px}
+input[type=number]{width:80px}#handles circle{cursor:grab;fill:#fff;stroke:#19384c;stroke-width:2}
+.sheet{max-height:350px;overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px;border-bottom:1px solid #40576b}
+tr.active{background:#34536a}th{position:sticky;top:0;background:#1c3042}small{color:#b7cddd}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Hand-drawn exposure sheet</h1>
+<p>Assign drawings to film frames. Compare the same eight drawings on ones, twos, threes and fours.</p>
+<svg id="stage" viewBox="0 0 760 300" role="img" aria-label="Fish leap drawing preview">
+<rect width="760" height="300" fill="#cce9f4"/><path d="M0 225H760V300H0Z" fill="#69b4cb"/>
+<g id="ghosts"></g><g id="current"></g><g id="handles"></g></svg>
+<section>
+<div class="row">
+<label>Exposure preset<select id="hold"><option value="1">On ones</option><option value="2">On twos</option><option value="3" selected>On threes</option><option value="4">On fours</option></select></label>
+<button id="preset">Apply preset</button>
+<label>Frames per second<select id="fps"><option>12</option><option selected>24</option><option>30</option></select></label>
+<label>Onion skin<select id="onion"><option value="off">Off</option><option value="distinct" selected>Adjacent drawings</option><option value="frame">Adjacent frames</option></select></label>
+<label>Loop playback<input id="loop" type="checkbox"></label>
+</div>
+<label>Frame <output id="position"></output><input id="frame" type="range" min="1" max="24" value="1"></label>
+<div class="row"><button id="back">Previous</button><button id="play">Play</button><button id="next">Next</button></div>
+<p id="status" aria-live="polite"></p>
+<small>Blue outlines show the previous drawing. Orange outlines show the next drawing. Applying a preset replaces edits.</small>
+</section>
+<section><h2>Drawing editor</h2>
+<div class="row">
+<label>Show drawing handles<input id="edit" type="checkbox"></label>
+<label>Point<select id="point"><option value="0">Head</option><option value="1">Neck</option><option value="2">Front body</option><option value="3">Rear body</option><option value="4">Tail base</option><option value="5">Tail tip</option></select></label>
+<label>Local X<input id="pointX" type="number" step="1"></label>
+<label>Local Y<input id="pointY" type="number" step="1"></label>
+<button id="resetDrawing">Reset this drawing</button>
+</div>
+<small>Select a drawing on the sheet. Drag its handles or change the point coordinates.</small>
+</section>
+<section><h2>Exposure sheet</h2>
+<div class="row"><button id="insert">Duplicate current frame</button><button id="remove">Delete current frame</button>
+<button id="csv">Export CSV</button><button id="svg">Export animated SVG</button></div>
+<div class="row"><button id="saveProject">Export editable project</button><button id="loadProject">Import project</button>
+<input id="projectFile" type="file" accept=".json,application/json" hidden></div>
+<p id="fileStatus" role="status">Edits remain in this page until you export a project.</p>
+<div class="sheet"><table><thead><tr><th>Frame</th><th>Drawing</th><th>Role</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section></main>
+<script src="fish_drawings.js"></script><script src="exposure_sheet.js"></script>
+<script>
+const S=ExposureSheet,F=FishDrawings,el=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+let frames=S.preset(3),timer=null,origin=0,originFrame=0;
+let poses=S.drawings.map((_,i)=>F.drawing(i)),drag=null;
+function transform(id){const d=S.drawings[id];return 'translate('+d.x+' '+d.y+') rotate('+d.angle+') scale(-0.8 0.8)';}
+function drawing(id,color,ghost=false){
+ const p=F.parts(poses[id]),g=document.createElementNS(ns,'g');
+ g.setAttribute('transform',transform(id));
+ for(const shape of [p.body,p.tail]){
+   const path=document.createElementNS(ns,'path');path.setAttribute('d',shape);
+   path.setAttribute('fill',ghost?'none':shape===p.body?'#42b9b0':'#e7a85a');
+   path.setAttribute('stroke',color);path.setAttribute('stroke-width',ghost?'3':'2');g.append(path);
+ }
+ if(!ghost){const eye=document.createElementNS(ns,'circle');eye.setAttribute('cx',p.eye[0]);eye.setAttribute('cy',p.eye[1]);eye.setAttribute('r',3);eye.setAttribute('fill','#102333');g.append(eye);}
+ else g.setAttribute('opacity','.65');
+ return g;
+}
+function draw(){
+ const i=+el('frame').value-1,id=frames[i],mode=el('onion').value;
+ el('ghosts').replaceChildren();el('current').replaceChildren();
+ if(mode!=='off')for(const dir of [-1,1]){
+   const n=S.neighbor(frames,i,dir,mode==='distinct');
+   if(n!==null)el('ghosts').append(drawing(frames[n],dir<0?'#2474d2':'#e47721',true));
+ }
+ if(id!==null)el('current').append(drawing(id,'#183c53'));
+ el('handles').replaceChildren();
+ const editing=el('edit').checked&&id!==null;
+ el('stage').style.touchAction=editing?'none':'auto';
+ for(const k of ['point','pointX','pointY','resetDrawing'])el(k).disabled=id===null;
+ if(id!==null){
+   const selected=+el('point').value,p=poses[id][selected];
+   el('pointX').value=Math.round(p[0]);el('pointY').value=Math.round(p[1]);
+ }
+ if(editing){
+   const g=document.createElementNS(ns,'g');g.setAttribute('transform',transform(id));
+   poses[id].forEach(([x,y],i)=>{
+     const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',i===+el('point').value?7:5);c.dataset.point=i;g.append(c);
+   });
+   el('handles').append(g);
+ }
+ el('position').textContent=(i+1)+' / '+frames.length;
+ const fps=+el('fps').value;
+ el('status').textContent=(id===null?'Blank':'D'+(id+1)+' · '+S.drawings[id].role)+' · '+frames.length+' frames · '+(frames.length/fps).toFixed(2)+' s · '+S.runs(frames).length+' exposure runs';
+ for(const row of el('rows').children)row.classList.toggle('active',+row.dataset.index===i);
+ el('remove').disabled=frames.length<=1;el('insert').disabled=frames.length>=96;
+}
+function rows(){
+ el('rows').replaceChildren();
+ frames.forEach((id,i)=>{
+   const tr=document.createElement('tr');tr.dataset.index=i;
+   const n=document.createElement('td'),cell=document.createElement('td'),role=document.createElement('td'),sel=document.createElement('select');
+   n.textContent=i+1;n.onclick=()=>{stop();el('frame').value=i+1;draw();};
+   for(let j=-1;j<S.drawings.length;j++){const o=document.createElement('option');o.value=j;o.textContent=j<0?'Blank':'D'+(j+1);sel.append(o);}
+   sel.value=id===null?-1:id;sel.setAttribute('aria-label','Drawing for frame '+(i+1));
+   role.textContent=id===null?'Blank':S.drawings[id].role;
+   sel.onchange=()=>{stop();frames[i]=+sel.value<0?null:+sel.value;role.textContent=frames[i]===null?'Blank':S.drawings[frames[i]].role;el('frame').value=i+1;draw();};
+   cell.append(sel);tr.append(n,cell,role);el('rows').append(tr);
+ });
+}
+function refresh(i){el('frame').max=frames.length;el('frame').value=Math.max(1,Math.min(i,frames.length));rows();draw();}
+function stop(){if(timer!==null)cancelAnimationFrame(timer);timer=null;el('play').textContent='Play';}
+function seek(i){stop();el('frame').value=Math.max(1,Math.min(i,frames.length));draw();}
+el('preset').onclick=()=>{stop();frames=S.preset(+el('hold').value);refresh(1);};
+el('frame').oninput=()=>{stop();draw();};el('onion').onchange=draw;el('fps').onchange=()=>{stop();draw();};
+el('back').onclick=()=>seek(+el('frame').value-1);el('next').onclick=()=>seek(+el('frame').value+1);
+el('insert').onclick=()=>{stop();const i=+el('frame').value-1;if(frames.length<96)frames.splice(i,0,frames[i]);refresh(i+1);};
+el('remove').onclick=()=>{stop();const i=+el('frame').value-1;if(frames.length>1)frames.splice(i,1);refresh(i+1);};
+el('play').onclick=()=>{
+ if(timer!==null){stop();return;}
+ if(+el('frame').value>=frames.length)el('frame').value=1;
+ origin=performance.now();originFrame=+el('frame').value-1;el('play').textContent='Pause';
+ function tick(now){
+   const i=originFrame+Math.floor((now-origin)*+el('fps').value/1000);
+   if(i>=frames.length&&!el('loop').checked){el('frame').value=frames.length;draw();stop();return;}
+   el('frame').value=i%frames.length+1;draw();timer=requestAnimationFrame(tick);
+ }
+ timer=requestAnimationFrame(tick);
+};
+el('edit').onchange=()=>{stop();draw();};
+el('point').onchange=draw;
+for(const key of ['pointX','pointY'])el(key).onchange=()=>{
+ stop();const id=frames[+el('frame').value-1],i=+el('point').value;
+ if(id!==null&&el('pointX').value!==''&&el('pointY').value!=='')
+   poses[id]=S.movePoint(poses[id],i,+el('pointX').value,+el('pointY').value);
+ draw();
+};
+el('resetDrawing').onclick=()=>{stop();const id=frames[+el('frame').value-1];if(id!==null)poses[id]=F.drawing(id);draw();};
+el('stage').addEventListener('pointerdown',e=>{
+ if(!e.target.hasAttribute('data-point'))return;
+ stop();const id=frames[+el('frame').value-1],point=+e.target.dataset.point;
+ const inverse=el('handles').firstElementChild.getScreenCTM().inverse();
+ drag={id,point,inverse,pointer:e.pointerId};el('point').value=point;
+ el('stage').setPointerCapture(e.pointerId);draw();e.preventDefault();
+});
+el('stage').addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.inverse);
+ poses[drag.id]=S.movePoint(poses[drag.id],drag.point,p.x,p.y);draw();
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])
+ el('stage').addEventListener(event,()=>{drag=null;});
+function download(data,type,name){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+el('csv').onclick=()=>download(S.csv(frames),'text/csv','exposure-sheet.csv');
+el('svg').onclick=()=>download(S.svg(frames,+el('fps').value,id=>F.parts(poses[id])),'image/svg+xml','fish-leap.svg');
+el('saveProject').onclick=()=>download(JSON.stringify(S.project(frames,poses,+el('fps').value),null,2),'application/json','fish-exposure-project.json');
+el('loadProject').onclick=()=>el('projectFile').click();
+el('projectFile').onchange=async()=>{
+ const f=el('projectFile').files[0];if(!f)return;
+ try{
+   if(f.size>1048576)throw Error('Project exceeds 1 MB.');
+   const p=S.readProject(JSON.parse(await f.text()));
+   if(!confirm('Replace the current sheet and drawings?'))return;
+   stop();frames=p.frames;poses=p.poses;el('fps').value=p.fps;refresh(1);
+   el('fileStatus').textContent='Project loaded.';
+ }catch(e){el('fileStatus').textContent='Import failed. '+e.message;}
+ finally{el('projectFile').value='';}
+};
+refresh(1);
+</script>
+</html>

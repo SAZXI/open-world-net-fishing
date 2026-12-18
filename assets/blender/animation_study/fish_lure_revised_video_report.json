@@ -1,0 +1,11 @@
+{
+  "frames": 48,
+  "fps": 24.0,
+  "size": [
+    640,
+    360
+  ],
+  "drawings": 13,
+  "max_hold_difference": 0.00045625679194927216,
+  "min_drawing_change": 0.003231101669371128
+}

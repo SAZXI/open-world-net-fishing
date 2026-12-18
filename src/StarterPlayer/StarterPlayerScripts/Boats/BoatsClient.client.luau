@@ -18,6 +18,7 @@ local EconomyStateStore = require(
 )
 
 local BoatDriveController = require(script.Parent:WaitForChild("BoatDriveController"))
+local BoatWaterVfx = require(script.Parent:WaitForChild("BoatWaterVfx"))
 local BoatUiController = require(script.Parent:WaitForChild("BoatUiController"))
 
 local remotesRoot = ReplicatedStorage:WaitForChild("Remotes")
@@ -34,6 +35,7 @@ local BoatActionResult = boatsFolder:WaitForChild(BoatConfig.REMOTE_NAMES.BoatAc
 local BuyBoatUpgrade = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyBoatUpgrade) :: RemoteEvent
 
 BoatDriveController.Init()
+BoatWaterVfx.Init()
 
 BoatUiController.Init({
 	BuyBoat = BuyBoat,

@@ -22,6 +22,7 @@ local PlayerInventoryService = require(EconomyFolder:WaitForChild("PlayerInvento
 local EconomyService = require(EconomyFolder:WaitForChild("EconomyService"))
 local MonetizationService = require(EconomyFolder:WaitForChild("MonetizationService"))
 local RecordBoardService = require(EconomyFolder:WaitForChild("RecordBoardService"))
+local SeasonRankService = require(EconomyFolder:WaitForChild("SeasonRankService"))
 
 local BoatsFolder = ServerScriptService:WaitForChild("Boats")
 local BoatService = require(BoatsFolder:WaitForChild("BoatService"))
@@ -108,6 +109,14 @@ local recordBoardRemotes: RecordBoardService.RecordBoardRemotes = {
 	RecordBoardUpdated = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.RecordBoardUpdated),
 }
 
+local seasonRankRemotes: SeasonRankService.SeasonRankRemotes = {
+	RequestSeasonRankSync = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.RequestSeasonRankSync),
+	AcknowledgeSeasonRecap = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.AcknowledgeSeasonRecap),
+	SeasonRankStateChanged = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.SeasonRankStateChanged),
+	SeasonRankLeaderboardUpdated = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.SeasonRankLeaderboardUpdated),
+	SeasonRankFeedback = ensureRemoteEvent(economyFolder, EconomyConstants.REMOTE_NAMES.SeasonRankFeedback),
+}
+
 local boatRemotes: BoatService.BoatRemotes = {
 	BuyBoat = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.BuyBoat),
 	EquipBoat = ensureRemoteEvent(boatsFolder, BoatConfig.REMOTE_NAMES.EquipBoat),
@@ -158,6 +167,7 @@ local storyRemotes: StoryService.StoryRemotes = {
 PlayerInventoryService.Init(economyRemotes.EconomyStateChanged, economyRemotes.LicenseLevelUp)
 EconomyService.Init(economyRemotes)
 RecordBoardService.Init(recordBoardRemotes)
+SeasonRankService.Init(seasonRankRemotes)
 StoryService.Init(storyRemotes)
 MonetizationService.Init(economyRemotes.CosmeticActionResult)
 BoatService.Init(boatRemotes, {

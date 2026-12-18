@@ -14,12 +14,18 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local SeasonRankConfig = require(Shared:WaitForChild("SeasonRankConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
 
 export type RecordBoardUiRemotes = {
 	RequestRecordBoardSync: RemoteEvent,
 	RecordBoardUpdated: RemoteEvent,
+	RequestSeasonRankSync: RemoteEvent,
+	AcknowledgeSeasonRecap: RemoteEvent,
+	SeasonRankStateChanged: RemoteEvent,
+	SeasonRankLeaderboardUpdated: RemoteEvent,
+	SeasonRankFeedback: RemoteEvent,
 }
 
 local RecordBoardUiController = {}
@@ -27,14 +33,27 @@ local RecordBoardUiController = {}
 local localPlayer = Players.LocalPlayer
 local remotes: RecordBoardUiRemotes? = nil
 local latestSnapshot: { [string]: any }? = nil
+local latestSeasonState: { [string]: any }? = nil
+local latestSeasonBoard: { [string]: any }? = nil
 
 local screenGui: ScreenGui
 local modalFrame: Frame
 local myTabBtn: TextButton
 local serverTabBtn: TextButton
+local seasonTabBtn: TextButton
 local myRecordsScroll: ScrollingFrame
 local serverBoardScroll: ScrollingFrame
-local activeTab: "Mine" | "Server" = "Mine"
+local seasonRankScroll: ScrollingFrame
+local toastFrame: Frame
+local toastLabel: TextLabel
+local toastStroke: UIStroke
+local toastHideToken = 0
+local recapModal: Frame
+local recapTitleLbl: TextLabel
+local recapBodyLbl: TextLabel
+local recapHighlightLbl: TextLabel
+local recapDismissedSeasonKey: string? = nil
+local activeTab: "Mine" | "Server" | "Season" = "Mine"
 local activeAnchorPos: Vector3? = nil
 
 local function createCorner(parent: Instance, radius: UDim)
@@ -109,16 +128,23 @@ local function makeStatRow(parent: Instance, layoutOrder: number, title: string,
 end
 
 local function refreshTabStyles()
-	if not myTabBtn or not serverTabBtn or not myRecordsScroll or not serverBoardScroll then
+	if not myTabBtn or not serverTabBtn or not seasonTabBtn or not myRecordsScroll or not serverBoardScroll or not seasonRankScroll then
 		return
 	end
 	local mineActive = activeTab == "Mine"
+	local serverActive = activeTab == "Server"
+	local seasonActive = activeTab == "Season"
+
 	myTabBtn.BackgroundColor3 = if mineActive then Color3.fromRGB(54, 108, 156) else Color3.fromRGB(28, 38, 52)
 	myTabBtn.TextColor3 = if mineActive then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(172, 190, 212)
-	serverTabBtn.BackgroundColor3 = if not mineActive then Color3.fromRGB(54, 108, 156) else Color3.fromRGB(28, 38, 52)
-	serverTabBtn.TextColor3 = if not mineActive then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(172, 190, 212)
+	serverTabBtn.BackgroundColor3 = if serverActive then Color3.fromRGB(54, 108, 156) else Color3.fromRGB(28, 38, 52)
+	serverTabBtn.TextColor3 = if serverActive then Color3.fromRGB(255, 255, 255) else Color3.fromRGB(172, 190, 212)
+	seasonTabBtn.BackgroundColor3 = if seasonActive then Color3.fromRGB(148, 108, 38) else Color3.fromRGB(28, 38, 52)
+	seasonTabBtn.TextColor3 = if seasonActive then Color3.fromRGB(255, 242, 196) else Color3.fromRGB(228, 206, 154)
+
 	myRecordsScroll.Visible = mineActive
-	serverBoardScroll.Visible = not mineActive
+	serverBoardScroll.Visible = serverActive
+	seasonRankScroll.Visible = seasonActive
 end
 
 local function refreshMyRecords()
@@ -240,10 +266,302 @@ local function refreshServerBoard()
 	end
 end
 
+local function formatShortRp(rp: number): string
+	if rp >= 1000 then
+		if rp % 1000 == 0 then
+			return string.format("%dk", math.floor(rp / 1000))
+		end
+		return string.format("%.1fk", rp / 1000)
+	end
+	return tostring(math.floor(rp))
+end
+
+local function refreshRecapModal()
+	if not recapModal or not recapTitleLbl or not recapBodyLbl or not recapHighlightLbl then
+		return
+	end
+	local st = latestSeasonState
+	local recap = if st and typeof(st.pendingResetRecap) == "table" then st.pendingResetRecap else nil
+	if not recap then
+		recapModal.Visible = false
+		return
+	end
+	local newKey = tostring(recap.newSeasonKey or "")
+	if recapDismissedSeasonKey == newKey then
+		recapModal.Visible = false
+		return
+	end
+
+	local prevName = tostring(recap.prevSeasonName or ("Season " .. tostring(recap.prevSeasonKey or "")))
+	local newName = tostring(recap.newSeasonName or ("Season " .. newKey))
+	local prevPeak = tostring(recap.prevPeakDivisionName or "Bronze 1")
+	local prevRp = if typeof(recap.prevFinalRp) == "number" then recap.prevFinalRp else 0
+	local startDiv = tostring(recap.newStartDivisionName or "Bronze 1")
+	local startRp = if typeof(recap.newStartRp) == "number" then recap.newStartRp else 0
+	local newScale = if typeof(recap.newRpScale) == "number" then recap.newRpScale else 1.00
+	local awardedCrown = recap.awardedNetmasterCrown == true
+	local crownCoins = if typeof(recap.crownCoinsAwarded) == "number" then recap.crownCoinsAwarded else 0
+
+	recapTitleLbl.Text = string.format("New Ranked Season • %s", newName)
+	if awardedCrown then
+		recapHighlightLbl.Visible = true
+		recapHighlightLbl.TextColor3 = Color3.fromRGB(255, 228, 128)
+		recapHighlightLbl.Text = string.format(
+			"👑 Final Top 100 Netmaster (#%d)! Unlocked Netmaster Crown + %s Coins!",
+			tonumber(recap.prevGlobalRank) or 1,
+			formatCommas(crownCoins)
+		)
+	else
+		recapHighlightLbl.Visible = true
+		recapHighlightLbl.TextColor3 = Color3.fromRGB(132, 228, 192)
+		recapHighlightLbl.Text = if startRp > 0
+			then "Veteran Bonus: Complete 1 haul this month to auto-claim all lower tier rewards!"
+			else "Climb Bronze 1 -> Netmaster for monthly Coins, Bait packs, Titles & Cosmetics!"
+	end
+
+	recapBodyLbl.Text = string.format(
+		"Last Month (%s):\nPeak: %s  •  Final RP: %s\n\nNew Month Soft Reset (%s UTC • %.2fx RP Scale):\nStarting Division: %s (%s RP)\nLicense, Rebirths, Nets, Boats, Upgrades & Fish Book are untouched.",
+		prevName,
+		prevPeak,
+		formatCommas(prevRp),
+		newKey,
+		newScale,
+		startDiv,
+		formatCommas(startRp)
+	)
+	recapModal.Visible = true
+end
+
+local function refreshSeasonRank()
+	if not seasonRankScroll then
+		return
+	end
+	clearChildren(seasonRankScroll)
+
+	local st = latestSeasonState
+	local bd = latestSeasonBoard
+	local seasonKey = if st and typeof(st.seasonKey) == "string"
+		then st.seasonKey
+		elseif bd and typeof(bd.seasonKey) == "string" then bd.seasonKey
+		else SeasonRankConfig.GetUtcMonthKey()
+	local seasonName = if st and typeof(st.seasonName) == "string" then st.seasonName else ("Season " .. seasonKey)
+	local rpScale = if st and typeof(st.rpScale) == "number" and st.rpScale > 0 then st.rpScale else 1.00
+	local platFloor = if st and typeof(st.platinumFloorRp) == "number"
+		then st.platinumFloorRp
+		else SeasonRankConfig.GetPlatinumFloorRp(rpScale)
+	local netmasterMin = if st and typeof(st.netmasterMinRp) == "number"
+		then st.netmasterMinRp
+		else SeasonRankConfig.GetNetmasterMinRp(rpScale)
+
+	local rp = if st and typeof(st.rp) == "number" then st.rp else 0
+	local rankName = if st and typeof(st.displayName) == "string" then st.displayName else "Bronze 1"
+	local minRp = if st and typeof(st.minRankRp) == "number" then st.minRankRp else 0
+	local nextRp = if st and typeof(st.nextRankRp) == "number" then st.nextRankRp else nil
+	local peakName = if st and typeof(st.peakDivisionName) == "string" then st.peakDivisionName else rankName
+	local careerBest = if st and typeof(st.careerBestDivisionName) == "string" then st.careerBestDivisionName else rankName
+	local nmSeasons = if st and typeof(st.netmasterSeasons) == "number" then st.netmasterSeasons else 0
+	local shields = if st and typeof(st.shieldCharges) == "number" then st.shieldCharges else 0
+	local maxShields = if st and typeof(st.maxShieldCharges) == "number" then st.maxShieldCharges else 0
+	local isAutoFrozen = st ~= nil and st.isAutoFrozen == true
+	local isGoldClamped = st ~= nil and st.isGoldClamped == true
+	local gRank = if st and typeof(st.globalRank) == "number" then st.globalRank else nil
+	local cutoffRp = if bd and typeof(bd.cutoffRp) == "number"
+		then bd.cutoffRp
+		elseif st and typeof(st.top100CutoffRp) == "number" then st.top100CutoffRp
+		else netmasterMin
+
+	local rankColor = Color3.fromRGB(196, 134, 86)
+	if st and typeof(st.colorRGB) == "table" and #st.colorRGB >= 3 then
+		rankColor = Color3.fromRGB(st.colorRGB[1], st.colorRGB[2], st.colorRGB[3])
+	end
+
+	-- Personal Season Rank Summary Card with Progress Bar
+	local card = Instance.new("Frame")
+	card.Name = "PersonalRankCard"
+	card.LayoutOrder = 1
+	card.Size = UDim2.new(1, 0, 0, 122)
+	card.BackgroundColor3 = Color3.fromRGB(22, 30, 44)
+	card.BackgroundTransparency = 0.12
+	card.Parent = seasonRankScroll
+	createCorner(card, UDim.new(0, 10))
+	createStroke(card, rankColor, 0.35)
+
+	local topTitle = Instance.new("TextLabel")
+	topTitle.Position = UDim2.fromOffset(12, 8)
+	topTitle.Size = UDim2.new(0.56, -12, 0, 22)
+	topTitle.BackgroundTransparency = 1
+	topTitle.Font = Enum.Font.GothamBold
+	topTitle.TextSize = 15
+	topTitle.TextXAlignment = Enum.TextXAlignment.Left
+	topTitle.TextColor3 = rankColor
+	topTitle.Text = if gRank then string.format("%s  (#%d Global)", rankName, gRank) else rankName
+	topTitle.Parent = card
+
+	local seasonLbl = Instance.new("TextLabel")
+	seasonLbl.Position = UDim2.new(0.56, 0, 0, 9)
+	seasonLbl.Size = UDim2.new(0.44, -12, 0, 18)
+	seasonLbl.BackgroundTransparency = 1
+	seasonLbl.Font = Enum.Font.GothamMedium
+	seasonLbl.TextSize = 11
+	seasonLbl.TextXAlignment = Enum.TextXAlignment.Right
+	seasonLbl.TextColor3 = Color3.fromRGB(172, 190, 212)
+	seasonLbl.Text = string.format("%s • %.2fx", seasonKey, rpScale)
+	seasonLbl.Parent = card
+
+	local themeLbl = Instance.new("TextLabel")
+	themeLbl.Position = UDim2.fromOffset(12, 29)
+	themeLbl.Size = UDim2.new(1, -24, 0, 14)
+	themeLbl.BackgroundTransparency = 1
+	themeLbl.Font = Enum.Font.GothamMedium
+	themeLbl.TextSize = 11
+	themeLbl.TextXAlignment = Enum.TextXAlignment.Left
+	themeLbl.TextColor3 = Color3.fromRGB(154, 178, 206)
+	local crownText = if nmSeasons > 0 then string.format("  •  👑 %dx Netmaster", nmSeasons) else ""
+	themeLbl.Text = seasonName .. crownText
+	themeLbl.Parent = card
+
+	local rpLbl = Instance.new("TextLabel")
+	rpLbl.Position = UDim2.fromOffset(12, 46)
+	rpLbl.Size = UDim2.new(1, -24, 0, 16)
+	rpLbl.BackgroundTransparency = 1
+	rpLbl.Font = Enum.Font.GothamBold
+	rpLbl.TextSize = 12
+	rpLbl.TextXAlignment = Enum.TextXAlignment.Left
+	rpLbl.TextColor3 = Color3.fromRGB(234, 242, 255)
+	rpLbl.Text = if nextRp
+		then string.format("%s / %s RP", formatCommas(rp), formatCommas(nextRp))
+		else string.format("%s RP  (Netmaster Live)", formatCommas(rp))
+	rpLbl.Parent = card
+
+	local barBg = Instance.new("Frame")
+	barBg.Position = UDim2.fromOffset(12, 66)
+	barBg.Size = UDim2.new(1, -24, 0, 10)
+	barBg.BackgroundColor3 = Color3.fromRGB(14, 20, 30)
+	barBg.BorderSizePixel = 0
+	barBg.Parent = card
+	createCorner(barBg, UDim.new(1, 0))
+
+	local pct = if nextRp and nextRp > minRp
+		then math.clamp((rp - minRp) / (nextRp - minRp), 0, 1)
+		else 1
+	local barFill = Instance.new("Frame")
+	barFill.Size = UDim2.fromScale(pct, 1)
+	barFill.BackgroundColor3 = rankColor
+	barFill.BorderSizePixel = 0
+	barFill.Parent = barBg
+	createCorner(barFill, UDim.new(1, 0))
+
+	local statusParts: { string } = {}
+	if isAutoFrozen then
+		table.insert(statusParts, "AUTO FROZEN (Switch to Challenge for RP)")
+	elseif isGoldClamped then
+		table.insert(statusParts, string.format("GOLD 4 CAP (%s) — Challenge Catch for Platinum", formatCommas(platFloor - 1)))
+	elseif maxShields > 0 then
+		table.insert(statusParts, string.format("Demotion Shield: %d/%d", shields, maxShields))
+	elseif rp >= platFloor then
+		table.insert(statusParts, "Challenge Mode Active (No Shield)")
+	else
+		table.insert(statusParts, "Protected Tier (Zero RP Loss)")
+	end
+
+	local statusLbl = Instance.new("TextLabel")
+	statusLbl.Position = UDim2.fromOffset(12, 82)
+	statusLbl.Size = UDim2.new(1, -24, 0, 32)
+	statusLbl.BackgroundTransparency = 1
+	statusLbl.Font = Enum.Font.GothamMedium
+	statusLbl.TextSize = 11
+	statusLbl.TextXAlignment = Enum.TextXAlignment.Left
+	statusLbl.TextWrapped = true
+	statusLbl.TextColor3 = if isAutoFrozen or isGoldClamped
+		then Color3.fromRGB(255, 206, 108)
+		else Color3.fromRGB(168, 192, 218)
+	statusLbl.Text = string.format("%s  •  Peak: %s  •  Best: %s", table.concat(statusParts, " • "), peakName, careerBest)
+	statusLbl.Parent = card
+
+	-- Active Month Tier Thresholds Strip (dynamically scaled by active rpScale)
+	local tierSummaries = if st and typeof(st.tierThresholds) == "table"
+		then st.tierThresholds
+		else SeasonRankConfig.BuildTierThresholdsSummary(rpScale)
+	local thresholdParts: { string } = {}
+	for _, item in ipairs(tierSummaries) do
+		if typeof(item) == "table" and item.tierId ~= "Bronze" and typeof(item.minRp) == "number" then
+			local shortTag = if item.tierId == "Netmaster" then "NM" else string.sub(tostring(item.tierId), 1, 3)
+			table.insert(thresholdParts, string.format("%s %s", shortTag, formatShortRp(item.minRp)))
+		end
+	end
+	makeStatRow(
+		seasonRankScroll,
+		2,
+		string.format("Month Thresholds (%.2fx)", rpScale),
+		table.concat(thresholdParts, " • "),
+		Color3.fromRGB(178, 206, 232)
+	)
+
+	makeSectionHeader(
+		seasonRankScroll,
+		10,
+		string.format("Global Top 100 Netmaster  •  #100 Cutoff: %s RP", formatCommas(cutoffRp))
+	)
+
+	local entries = if bd and typeof(bd.entries) == "table" then bd.entries else {}
+	if #entries == 0 then
+		makeStatRow(seasonRankScroll, 11, "Leaderboard", "No ranked catches recorded yet this month", Color3.fromRGB(156, 174, 198))
+		return
+	end
+
+	for idx, row in ipairs(entries) do
+		if typeof(row) == "table" then
+			local rankNum = if typeof(row.rank) == "number" then row.rank else idx
+			local name = if typeof(row.displayName) == "string" then row.displayName else "Angler"
+			local rowRp = if typeof(row.rp) == "number" then row.rp else 0
+			local isMe = row.userId == localPlayer.UserId
+			local rSpec = SeasonRankConfig.ResolveRankFromRp(
+				rowRp,
+				if rowRp >= netmasterMin then rankNum else nil,
+				rpScale
+			)
+			local leftTitle = string.format("#%d  %s%s", rankNum, name, if isMe then " (You)" else "")
+			local rightVal = string.format("%s RP • %s", formatCommas(rowRp), rSpec.DisplayName)
+			local color = if isMe
+				then Color3.fromRGB(128, 238, 196)
+				elseif rankNum <= 3 then Color3.fromRGB(255, 226, 128)
+				else rSpec.Color
+			makeStatRow(seasonRankScroll, 10 + idx, leftTitle, rightVal, color)
+		end
+	end
+end
+
+local function showSeasonToast(kind: string, message: string)
+	if not toastFrame or not toastLabel or not toastStroke then
+		return
+	end
+	local color = Color3.fromRGB(132, 228, 192)
+	if kind == "Loss" or kind == "Demote" then
+		color = Color3.fromRGB(246, 118, 112)
+	elseif kind == "Shield" or kind == "GoldCap" or kind == "AutoFrozen" then
+		color = Color3.fromRGB(255, 208, 106)
+	elseif kind == "Promote" or kind == "Milestone" or kind == "Top100Reward" or kind == "SoftReset" then
+		color = Color3.fromRGB(255, 228, 128)
+	end
+	toastLabel.Text = message
+	toastLabel.TextColor3 = color
+	toastStroke.Color = color
+	toastFrame.Visible = true
+
+	toastHideToken += 1
+	local myToken = toastHideToken
+	task.delay(3.4, function()
+		if toastHideToken == myToken and toastFrame then
+			toastFrame.Visible = false
+		end
+	end)
+end
+
 local function refreshAll()
 	refreshTabStyles()
 	refreshMyRecords()
 	refreshServerBoard()
+	refreshSeasonRank()
 end
 
 function RecordBoardUiController.CloseModal()
@@ -261,6 +579,7 @@ function RecordBoardUiController.OpenModal(anchorPos: Vector3?)
 	modalFrame.Visible = true
 	if remotes then
 		remotes.RequestRecordBoardSync:FireServer()
+		remotes.RequestSeasonRankSync:FireServer()
 	end
 	refreshAll()
 end
@@ -271,9 +590,40 @@ local function buildUi()
 	screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "RecordBoardHUD"
 	screenGui.ResetOnSpawn = false
+	screenGui.DisplayOrder = 15
 	screenGui.IgnoreGuiInset = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
+
+	-- Compact non-blocking RP feedback toast (zero top-HUD clutter)
+	toastFrame = Instance.new("Frame")
+	toastFrame.Name = "SeasonRankToast"
+	toastFrame.AnchorPoint = Vector2.new(0.5, 1)
+	toastFrame.Position = UDim2.new(0.5, 0, 1, -76)
+	toastFrame.Size = UDim2.fromOffset(0, 30)
+	toastFrame.AutomaticSize = Enum.AutomaticSize.X
+	toastFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
+	toastFrame.BackgroundTransparency = 0.12
+	toastFrame.Visible = false
+	toastFrame.Parent = screenGui
+	createCorner(toastFrame, UDim.new(1, 0))
+	toastStroke = createStroke(toastFrame, Color3.fromRGB(132, 228, 192), 0.3)
+
+	local toastPad = Instance.new("UIPadding")
+	toastPad.PaddingLeft = UDim.new(0, 14)
+	toastPad.PaddingRight = UDim.new(0, 14)
+	toastPad.Parent = toastFrame
+
+	toastLabel = Instance.new("TextLabel")
+	toastLabel.Name = "ToastLabel"
+	toastLabel.Size = UDim2.fromOffset(0, 30)
+	toastLabel.AutomaticSize = Enum.AutomaticSize.X
+	toastLabel.BackgroundTransparency = 1
+	toastLabel.Font = Enum.Font.GothamBold
+	toastLabel.TextSize = 12
+	toastLabel.TextColor3 = Color3.fromRGB(238, 246, 255)
+	toastLabel.Text = ""
+	toastLabel.Parent = toastFrame
 
 	modalFrame = Instance.new("Frame")
 	modalFrame.Name = "RecordBoardModal"
@@ -329,7 +679,7 @@ local function buildUi()
 	serverTabBtn = Instance.new("TextButton")
 	serverTabBtn.Name = "ServerBoardTab"
 	serverTabBtn.Position = UDim2.fromOffset(154, 48)
-	serverTabBtn.Size = UDim2.fromOffset(138, 30)
+	serverTabBtn.Size = UDim2.fromOffset(132, 30)
 	serverTabBtn.Font = Enum.Font.GothamBold
 	serverTabBtn.TextSize = 12
 	serverTabBtn.Text = "Server Board"
@@ -339,6 +689,23 @@ local function buildUi()
 		activeTab = "Server"
 		if remotes then
 			remotes.RequestRecordBoardSync:FireServer()
+		end
+		refreshAll()
+	end)
+
+	seasonTabBtn = Instance.new("TextButton")
+	seasonTabBtn.Name = "SeasonRankTab"
+	seasonTabBtn.Position = UDim2.fromOffset(294, 48)
+	seasonTabBtn.Size = UDim2.fromOffset(136, 30)
+	seasonTabBtn.Font = Enum.Font.GothamBold
+	seasonTabBtn.TextSize = 12
+	seasonTabBtn.Text = "Season Rank"
+	seasonTabBtn.Parent = modalFrame
+	createCorner(seasonTabBtn, UDim.new(0, 8))
+	seasonTabBtn.MouseButton1Click:Connect(function()
+		activeTab = "Season"
+		if remotes then
+			remotes.RequestSeasonRankSync:FireServer()
 		end
 		refreshAll()
 	end)
@@ -369,6 +736,84 @@ local function buildUi()
 
 	myRecordsScroll = createScrollPane("MyRecordsScroll")
 	serverBoardScroll = createScrollPane("ServerBoardScroll")
+	seasonRankScroll = createScrollPane("SeasonRankScroll")
+
+	-- New Season Recap Modal (shown once per monthly rollover until acknowledged)
+	recapModal = Instance.new("Frame")
+	recapModal.Name = "SeasonResetRecapModal"
+	recapModal.AnchorPoint = Vector2.new(0.5, 0.5)
+	recapModal.Position = UDim2.fromScale(0.5, 0.5)
+	recapModal.Size = UDim2.fromOffset(420, 270)
+	recapModal.BackgroundColor3 = Color3.fromRGB(16, 22, 34)
+	recapModal.BackgroundTransparency = 0.04
+	recapModal.ZIndex = 20
+	recapModal.Visible = false
+	recapModal.Parent = screenGui
+	createCorner(recapModal, UDim.new(0, 14))
+	createStroke(recapModal, Color3.fromRGB(255, 224, 128), 0.25)
+
+	recapTitleLbl = Instance.new("TextLabel")
+	recapTitleLbl.Position = UDim2.fromOffset(18, 14)
+	recapTitleLbl.Size = UDim2.new(1, -36, 0, 26)
+	recapTitleLbl.BackgroundTransparency = 1
+	recapTitleLbl.Font = Enum.Font.GothamBold
+	recapTitleLbl.TextSize = 15
+	recapTitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+	recapTitleLbl.TextColor3 = Color3.fromRGB(255, 228, 134)
+	recapTitleLbl.ZIndex = 21
+	recapTitleLbl.Text = "New Ranked Season"
+	recapTitleLbl.Parent = recapModal
+
+	recapHighlightLbl = Instance.new("TextLabel")
+	recapHighlightLbl.Position = UDim2.fromOffset(18, 44)
+	recapHighlightLbl.Size = UDim2.new(1, -36, 0, 32)
+	recapHighlightLbl.BackgroundTransparency = 1
+	recapHighlightLbl.Font = Enum.Font.GothamBold
+	recapHighlightLbl.TextSize = 12
+	recapHighlightLbl.TextWrapped = true
+	recapHighlightLbl.TextXAlignment = Enum.TextXAlignment.Left
+	recapHighlightLbl.TextColor3 = Color3.fromRGB(132, 228, 192)
+	recapHighlightLbl.ZIndex = 21
+	recapHighlightLbl.Text = ""
+	recapHighlightLbl.Parent = recapModal
+
+	recapBodyLbl = Instance.new("TextLabel")
+	recapBodyLbl.Position = UDim2.fromOffset(18, 80)
+	recapBodyLbl.Size = UDim2.new(1, -36, 0, 128)
+	recapBodyLbl.BackgroundTransparency = 1
+	recapBodyLbl.Font = Enum.Font.GothamMedium
+	recapBodyLbl.TextSize = 12
+	recapBodyLbl.TextWrapped = true
+	recapBodyLbl.TextXAlignment = Enum.TextXAlignment.Left
+	recapBodyLbl.TextYAlignment = Enum.TextYAlignment.Top
+	recapBodyLbl.TextColor3 = Color3.fromRGB(218, 232, 248)
+	recapBodyLbl.ZIndex = 21
+	recapBodyLbl.Text = ""
+	recapBodyLbl.Parent = recapModal
+
+	local recapContinueBtn = Instance.new("TextButton")
+	recapContinueBtn.Name = "ContinueButton"
+	recapContinueBtn.AnchorPoint = Vector2.new(0.5, 1)
+	recapContinueBtn.Position = UDim2.new(0.5, 0, 1, -14)
+	recapContinueBtn.Size = UDim2.fromOffset(160, 34)
+	recapContinueBtn.BackgroundColor3 = Color3.fromRGB(52, 132, 118)
+	recapContinueBtn.Font = Enum.Font.GothamBold
+	recapContinueBtn.TextSize = 13
+	recapContinueBtn.TextColor3 = Color3.fromRGB(244, 252, 250)
+	recapContinueBtn.ZIndex = 21
+	recapContinueBtn.Text = "Continue"
+	recapContinueBtn.Parent = recapModal
+	createCorner(recapContinueBtn, UDim.new(0, 8))
+	recapContinueBtn.MouseButton1Click:Connect(function()
+		if latestSeasonState and typeof(latestSeasonState.pendingResetRecap) == "table" then
+			recapDismissedSeasonKey = tostring(latestSeasonState.pendingResetRecap.newSeasonKey or "")
+		end
+		recapModal.Visible = false
+		if remotes then
+			remotes.AcknowledgeSeasonRecap:FireServer()
+		end
+	end)
+
 	refreshAll()
 end
 
@@ -383,6 +828,36 @@ function RecordBoardUiController.Init(uiRemotes: RecordBoardUiRemotes)
 		latestSnapshot = payload
 		if modalFrame and modalFrame.Visible then
 			refreshServerBoard()
+		end
+	end)
+
+	uiRemotes.SeasonRankStateChanged.OnClientEvent:Connect(function(payload: any)
+		if typeof(payload) ~= "table" then
+			return
+		end
+		latestSeasonState = payload
+		refreshRecapModal()
+		if modalFrame and modalFrame.Visible then
+			refreshSeasonRank()
+		end
+	end)
+
+	uiRemotes.SeasonRankLeaderboardUpdated.OnClientEvent:Connect(function(payload: any)
+		if typeof(payload) ~= "table" then
+			return
+		end
+		latestSeasonBoard = payload
+		if modalFrame and modalFrame.Visible then
+			refreshSeasonRank()
+		end
+	end)
+
+	uiRemotes.SeasonRankFeedback.OnClientEvent:Connect(function(payload: any)
+		if typeof(payload) ~= "table" then
+			return
+		end
+		if typeof(payload.kind) == "string" and typeof(payload.message) == "string" then
+			showSeasonToast(payload.kind, payload.message)
 		end
 	end)
 
@@ -417,6 +892,7 @@ function RecordBoardUiController.Init(uiRemotes: RecordBoardUiRemotes)
 	end)
 
 	uiRemotes.RequestRecordBoardSync:FireServer()
+	uiRemotes.RequestSeasonRankSync:FireServer()
 end
 
 return RecordBoardUiController

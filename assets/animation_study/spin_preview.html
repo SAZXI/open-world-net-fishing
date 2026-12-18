@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rigid-body spin</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:920px;margin:24px auto;padding:0 12px}canvas{width:100%;border-radius:8px;background:#22343f}label{display:inline-block;margin:8px}button,select{font:inherit;padding:7px;background:#29404e;color:inherit;border:1px solid #698592;border-radius:6px}input{accent-color:#66d4b4}#time{width:95%}small{color:#aec8d3}
+</style>
+<h1>Rigid-body rotation</h1>
+<p>The teal box follows torque-free rigid-body dynamics. The amber box holds its body angular velocity constant. The yellow arrows show world angular momentum.</p>
+<canvas id="view" width="900" height="390"></canvas>
+<div><button id="play">Pause</button><button id="axis">Principal axis</button><button id="flip">Intermediate axis</button><button id="reset">General spin</button></div>
+<div><label>ωx <input id="x" type="range" min="-6" max="6" step="0.1" value="2"></label><label>ωy <input id="y" type="range" min="-6" max="6" step="0.1" value="3"></label><label>ωz <input id="z" type="range" min="-6" max="6" step="0.1" value="4"></label></div>
+<input id="time" type="range" min="0" max="6" step="0.001" value="0"><small id="status"></small>
+<script src="motion_math.js"></script><script src="rigid_spin.js"></script>
+<script>
+const el=id=>document.getElementById(id),c=el('view').getContext('2d'),S=RigidSpin,M=MotionMath;
+let sim,time=0,last=0,playing=true;
+function rebuild(){sim=S.simulate(['x','y','z'].map(id=>+el(id).value));time=0;el('time').value=0;draw()}
+function preset(v){['x','y','z'].forEach((id,i)=>el(id).value=v[i]);rebuild()}
+el('axis').onclick=()=>preset([0,0,4]);el('flip').onclick=()=>preset([.1,5,0]);el('reset').onclick=()=>preset([2,3,4]);
+for(const id of ['x','y','z'])el(id).oninput=rebuild;
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play'};
+el('time').oninput=()=>{time=+el('time').value;draw()};
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const view=[.48,.64,.60],right=[.8,-.6,0],up=[-.36,-.48,.8];
+function draw(){
+  c.clearRect(0,0,900,390);
+  const initial=S.invariants(sim.states[0],sim.I);
+  function box(state,cx,color,title){
+    const q=state.slice(0,4),world=p=>M.quatRotate(q,p);
+    const project=p=>[cx+140*dot(p,right),205-140*dot(p,up)];
+    const verts=Array.from({length:8},(_,i)=>world(sim.dimensions.map((v,k)=>((i>>k)&1?1:-1)*v/2)));
+    const faces=[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]];
+    faces.sort((a,b)=>a.reduce((s,i)=>s+dot(verts[i],view),0)-b.reduce((s,i)=>s+dot(verts[i],view),0));
+    faces.forEach(f=>{
+      c.beginPath();f.forEach((i,k)=>{const p=project(verts[i]);k?c.lineTo(...p):c.moveTo(...p)});c.closePath();
+      const center=[0,1,2].map(k=>f.reduce((sum,i)=>sum+verts[i][k],0)/f.length);
+      const n=Math.hypot(...center), light=.48+.52*Math.max(0,dot(center,[-.4,-.5,.76])/n);
+      const rgb=[1,3,5].map(i=>Math.round(parseInt(color.slice(i,i+2),16)*light));
+      c.fillStyle=`rgb(${rgb.join(',')})`;c.fill();c.strokeStyle='#a5c1cb';c.lineWidth=1.5;c.stroke();
+    });
+    const inv=S.invariants(state,sim.I),p=project([0,0,0]);
+    const n=Math.hypot(...inv.momentum),a=n?inv.momentum.map(v=>v/n*.8):[0,0,0],end=project(a);
+    c.strokeStyle='#f5cd62';c.fillStyle='#f5cd62';c.lineWidth=3;c.beginPath();c.moveTo(...p);c.lineTo(...end);c.stroke();
+    if(n){c.beginPath();c.arc(...end,4,0,Math.PI*2);c.fill()}
+    c.fillStyle='#e7eff2';c.font='bold 17px system-ui';c.fillText(title,cx-155,25);
+    const drift=Math.hypot(...inv.momentum.map((v,i)=>v-initial.momentum[i]));
+    c.font='14px system-ui';c.fillText(`Momentum drift ${drift.toExponential(2)}`,cx-155,365);
+  }
+  box(S.sample(sim,time),225,'#43cbb0','Torque-free dynamics');
+  box(S.constantSpin(sim.omega,time),675,'#e5a553','Constant body spin');
+  c.strokeStyle='#49616e';c.beginPath();c.moveTo(450,10);c.lineTo(450,380);c.stroke();
+  el('status').textContent=`Time ${time.toFixed(2)} s · initial ω [${sim.omega.join(', ')}] rad/s`;
+}
+function tick(now){if(last&&playing){time=(time+Math.min((now-last)/1000,.1))%6;el('time').value=time;draw()}last=now;requestAnimationFrame(tick)}
+rebuild();requestAnimationFrame(tick);
+</script></html>

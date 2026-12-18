@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Announcement timing study</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="announcement-study.js"></script>
+  <script defer src="announcement-study-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>Announcement timing study</h1>
+    <p>Step through a fictional catch report. Compare frequent and grouped status updates with a screen reader.</p>
+    <label for="mode">Update frequency</label>
+    <select id="mode">
+      <option value="grouped">Grouped updates</option>
+      <option value="frequent">Frequent updates</option>
+    </select>
+    <p>
+      <button id="start" type="button">Start report</button>
+      <button id="advance" type="button">Advance 25%</button>
+      <button id="urgent" type="button">Simulate connection loss</button>
+      <button id="reset" type="button">Reset</button>
+    </p>
+    <label for="progress">Report progress</label>
+    <progress id="progress" max="100" value="0">0%</progress>
+    <p id="status" role="status" aria-atomic="true"></p>
+    <p id="alert" role="alert"></p>
+    <h2>DOM update log</h2>
+    <p>This log records application writes. Actual speech may differ.</p>
+    <ol id="log"></ol>
+  </main>
+</body>
+</html>

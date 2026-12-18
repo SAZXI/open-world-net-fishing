@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFX practice lab</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #10212c; color: #e4f2f5; font: 16px/1.5 system-ui, sans-serif }
+main { max-width: 980px; margin: auto; padding: 24px }
+h1, h2, p { margin: 0 0 12px }
+canvas { display: block; width: 100%; background: #183b50; border-radius: 12px }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 14px; margin: 18px 0 }
+label, fieldset { display: block; padding: 12px; background: #1b3443; border: 1px solid #335466; border-radius: 8px }
+input[type=range], select { width: 100%; accent-color: #66d6d2 }
+button, select { padding: 8px 12px; border-radius: 6px; border: 1px solid #527585; background: #23495a; color: inherit; font: inherit }
+button { cursor: pointer }
+output { color: #8ee7dc }
+.muted { color: #b0c7d0; font-size: .92rem }
+</style>
+<main>
+<h1>VFX practice lab</h1>
+<p><a href="families.html" style="color:#8ee7dc">Explore smoke, fire, rain and magic</a></p>
+<p><a href="compositing.html" style="color:#8ee7dc">Explore chroma keying and compositing</a></p>
+<p><a href="fluid.html" style="color:#8ee7dc">Explore fluid motion</a></p>
+<p><a href="shader.html" style="color:#8ee7dc">Explore procedural shader masks</a></p>
+<p><a href="matchmove.html" style="color:#8ee7dc">Explore camera matchmove</a></p>
+<p><a href="shutter.html" style="color:#8ee7dc">Explore shutter and motion blur</a></p>
+<p><a href="pathtrace.html" style="color:#8ee7dc">Explore light transport</a></p>
+<p><a href="volume.html" style="color:#8ee7dc">Explore volume scattering</a></p>
+<p>Study a water impact through its shape, motion and timing. This is a simplified 2D simulation.</p>
+<canvas id="stage" width="900" height="430" aria-label="Animated water splash study"></canvas>
+<p id="stats" class="muted" aria-live="off"></p>
+<div>
+<button id="replay">Replay</button> <button id="play">Pause</button>
+<button id="compare">Reset settings</button>
+</div>
+<div class="controls">
+<label>Motion curve
+<select id="curve"><option value="ease">Ease out</option><option value="linear">Linear</option></select></label>
+<label>Particle count <output id="countValue"></output>
+<input id="count" type="range" min="0" max="150" value="24"></label>
+<label>Time <output id="timeValue"></output>
+<input id="time" type="range" min="0" max="1.6" step=".01" value="0"></label>
+<label>Playback speed
+<select id="speed"><option value=".25">Quarter speed</option><option value=".5">Half speed</option><option value="1" selected>Normal</option></select></label>
+<label><input id="rings" type="checkbox" checked> Surface rings</label>
+<label><input id="crown" type="checkbox" checked> Splash crown</label>
+<label><input id="drops" type="checkbox" checked> Droplets</label>
+<label>Background
+<select id="background"><option value="day">Day</option><option value="night">Night</option><option value="gray">Grayscale</option></select></label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Pause at 0.15 seconds. Toggle the crown and droplets to identify the primary shape.</li>
+<li>Compare linear and eased rings at 0.5 seconds. Scrub in equal time steps.</li>
+<li>Set count to zero, then 150. Compare clarity and visual density.</li>
+<li>Switch backgrounds and grayscale. Check whether the ring remains readable.</li>
+</ol>
+<p class="muted">The count is the number of simulated droplets, not a Roblox performance measurement. Playback respects the reduced-motion system preference on opening.</p>
+</main>
+<script src="study.js"></script>
+</html>

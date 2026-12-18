@@ -1,0 +1,77 @@
+{
+  "Twine": {
+    "triangles": 18536,
+    "material_roles_used": 7,
+    "rim_children": 1
+  },
+  "Rope": {
+    "triangles": 14746,
+    "material_roles_used": 5,
+    "rim_children": 1
+  },
+  "Reed": {
+    "triangles": 5564,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "Bamboo": {
+    "triangles": 6336,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "Iron": {
+    "triangles": 5768,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "Steel": {
+    "triangles": 6240,
+    "material_roles_used": 5,
+    "rim_children": 0
+  },
+  "Silver": {
+    "triangles": 7316,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "LanternNet": {
+    "triangles": 4088,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "NightNet": {
+    "triangles": 5630,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "TideNet": {
+    "triangles": 5940,
+    "material_roles_used": 6,
+    "rim_children": 0
+  },
+  "BubbleNet": {
+    "triangles": 6012,
+    "material_roles_used": 5,
+    "rim_children": 0
+  },
+  "MagnetNet": {
+    "triangles": 4398,
+    "material_roles_used": 7,
+    "rim_children": 0
+  },
+  "StormNet": {
+    "triangles": 25964,
+    "material_roles_used": 6,
+    "rim_children": 1
+  },
+  "ChainNet": {
+    "triangles": 5556,
+    "material_roles_used": 7,
+    "rim_children": 0
+  },
+  "GoldenNet": {
+    "triangles": 6060,
+    "material_roles_used": 6,
+    "rim_children": 0
+  }
+}

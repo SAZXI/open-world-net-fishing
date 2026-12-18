@@ -1,0 +1,702 @@
+{
+  "mesh": "Fish_Bluegill",
+  "units": "Blender units",
+  "clips": {
+    "Swim_Loop": {
+      "linear": {
+        "worst_frame": {
+          "frame": 17,
+          "max_strain": 0.13314416262878992,
+          "p95_strain": 0.0339257586441164,
+          "max_difference_from_linear": 0.0
+        },
+        "max_p95_strain": 0.038392983344048504,
+        "frames": [
+          {
+            "frame": 1,
+            "max_strain": 0.1309331735429653,
+            "p95_strain": 0.03532326403488262,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 2,
+            "max_strain": 0.1331332813423063,
+            "p95_strain": 0.03392234329303556,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 3,
+            "max_strain": 0.1296858435794659,
+            "p95_strain": 0.02958923945456715,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 4,
+            "max_strain": 0.12050711724677332,
+            "p95_strain": 0.029915894019353795,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 5,
+            "max_strain": 0.1058862332992212,
+            "p95_strain": 0.03141723193754231,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 6,
+            "max_strain": 0.08632433811349505,
+            "p95_strain": 0.029625707772312992,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 7,
+            "max_strain": 0.07446831928325781,
+            "p95_strain": 0.03162981129441089,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 8,
+            "max_strain": 0.07836901695504239,
+            "p95_strain": 0.030046779728980066,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 9,
+            "max_strain": 0.07730650786892967,
+            "p95_strain": 0.030442776302196384,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 10,
+            "max_strain": 0.07139608064796432,
+            "p95_strain": 0.03229241832165908,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 11,
+            "max_strain": 0.07228780268485047,
+            "p95_strain": 0.038392983344048504,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 12,
+            "max_strain": 0.08369361332979763,
+            "p95_strain": 0.03691364760632343,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 13,
+            "max_strain": 0.0958549195511893,
+            "p95_strain": 0.03630858210622345,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 14,
+            "max_strain": 0.11218577292170129,
+            "p95_strain": 0.03756238812552015,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 15,
+            "max_strain": 0.12335912366780266,
+            "p95_strain": 0.0368903456242764,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 16,
+            "max_strain": 0.13092240949361367,
+            "p95_strain": 0.0353198128248029,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 17,
+            "max_strain": 0.13314416262878992,
+            "p95_strain": 0.0339257586441164,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 18,
+            "max_strain": 0.12967585135278736,
+            "p95_strain": 0.02958923945456715,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 19,
+            "max_strain": 0.12051652231119458,
+            "p95_strain": 0.029919469057675174,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 20,
+            "max_strain": 0.10587665546591007,
+            "p95_strain": 0.0314151084280353,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 21,
+            "max_strain": 0.08633160600185374,
+            "p95_strain": 0.029634442617874512,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 22,
+            "max_strain": 0.07445875077743791,
+            "p95_strain": 0.0316277070183163,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 23,
+            "max_strain": 0.07837874232433673,
+            "p95_strain": 0.030049984606666635,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 24,
+            "max_strain": 0.07729756932727705,
+            "p95_strain": 0.030440690075246635,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 25,
+            "max_strain": 0.07140677451517408,
+            "p95_strain": 0.032296537110519274,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 26,
+            "max_strain": 0.07228217466150988,
+            "p95_strain": 0.038389768922263756,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 27,
+            "max_strain": 0.08369928952760364,
+            "p95_strain": 0.03691458034503903,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 28,
+            "max_strain": 0.09584765839087162,
+            "p95_strain": 0.03630858210622345,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 29,
+            "max_strain": 0.11219469484689448,
+            "p95_strain": 0.03756713176629545,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 30,
+            "max_strain": 0.12335912366780266,
+            "p95_strain": 0.0368903456242764,
+            "max_difference_from_linear": 0.0
+          }
+        ]
+      },
+      "preserve_volume": {
+        "worst_frame": {
+          "frame": 17,
+          "max_strain": 0.13314860890855762,
+          "p95_strain": 0.033309284930781224,
+          "max_difference_from_linear": 0.005030598934119027
+        },
+        "max_p95_strain": 0.0395006776083866,
+        "frames": [
+          {
+            "frame": 1,
+            "max_strain": 0.1316977312098817,
+            "p95_strain": 0.034838865126648466,
+            "max_difference_from_linear": 0.004050872743050715
+          },
+          {
+            "frame": 2,
+            "max_strain": 0.13313747825551125,
+            "p95_strain": 0.03330577111427602,
+            "max_difference_from_linear": 0.005029545458744101
+          },
+          {
+            "frame": 3,
+            "max_strain": 0.12868742404051559,
+            "p95_strain": 0.029231983548881457,
+            "max_difference_from_linear": 0.005864786589573633
+          },
+          {
+            "frame": 4,
+            "max_strain": 0.1184300166349408,
+            "p95_strain": 0.028452567135537565,
+            "max_difference_from_linear": 0.006412303635999436
+          },
+          {
+            "frame": 5,
+            "max_strain": 0.10282345415414085,
+            "p95_strain": 0.03094746049552788,
+            "max_difference_from_linear": 0.0065779416186565924
+          },
+          {
+            "frame": 6,
+            "max_strain": 0.0825211846575653,
+            "p95_strain": 0.027592473985154076,
+            "max_difference_from_linear": 0.006323866526837946
+          },
+          {
+            "frame": 7,
+            "max_strain": 0.06047441884893945,
+            "p95_strain": 0.02920978085801762,
+            "max_difference_from_linear": 0.005693552041581709
+          },
+          {
+            "frame": 8,
+            "max_strain": 0.061582409254473225,
+            "p95_strain": 0.026923328448020922,
+            "max_difference_from_linear": 0.005980739138236858
+          },
+          {
+            "frame": 9,
+            "max_strain": 0.06135743500867119,
+            "p95_strain": 0.025643552447145446,
+            "max_difference_from_linear": 0.005969311366579695
+          },
+          {
+            "frame": 10,
+            "max_strain": 0.05773706729688999,
+            "p95_strain": 0.029604975129549294,
+            "max_difference_from_linear": 0.005480246206405452
+          },
+          {
+            "frame": 11,
+            "max_strain": 0.07146318503557625,
+            "p95_strain": 0.0395006776083866,
+            "max_difference_from_linear": 0.004635799571174436
+          },
+          {
+            "frame": 12,
+            "max_strain": 0.0832159850887475,
+            "p95_strain": 0.0381071868747942,
+            "max_difference_from_linear": 0.0034724315473621294
+          },
+          {
+            "frame": 13,
+            "max_strain": 0.09583462392657549,
+            "p95_strain": 0.03602868036078355,
+            "max_difference_from_linear": 0.002353138956879426
+          },
+          {
+            "frame": 14,
+            "max_strain": 0.11195763819234505,
+            "p95_strain": 0.03719387969006671,
+            "max_difference_from_linear": 0.0022652879300089092
+          },
+          {
+            "frame": 15,
+            "max_strain": 0.12449432668632565,
+            "p95_strain": 0.036405693613491774,
+            "max_difference_from_linear": 0.003082293242459486
+          },
+          {
+            "frame": 16,
+            "max_strain": 0.13168795232569264,
+            "p95_strain": 0.03483429537491278,
+            "max_difference_from_linear": 0.004050297177764475
+          },
+          {
+            "frame": 17,
+            "max_strain": 0.13314860890855762,
+            "p95_strain": 0.033309284930781224,
+            "max_difference_from_linear": 0.005030598934119027
+          },
+          {
+            "frame": 18,
+            "max_strain": 0.12867743025749512,
+            "p95_strain": 0.02922818962899587,
+            "max_difference_from_linear": 0.005864343982534193
+          },
+          {
+            "frame": 19,
+            "max_strain": 0.11844059731863532,
+            "p95_strain": 0.02845556982042141,
+            "max_difference_from_linear": 0.006413369798578185
+          },
+          {
+            "frame": 20,
+            "max_strain": 0.10281429959727562,
+            "p95_strain": 0.03094498120717326,
+            "max_difference_from_linear": 0.006576464513220293
+          },
+          {
+            "frame": 21,
+            "max_strain": 0.08252771160090822,
+            "p95_strain": 0.02759722661778663,
+            "max_difference_from_linear": 0.0063245287805072685
+          },
+          {
+            "frame": 22,
+            "max_strain": 0.06046948901504923,
+            "p95_strain": 0.029205607001271616,
+            "max_difference_from_linear": 0.005692882447066185
+          },
+          {
+            "frame": 23,
+            "max_strain": 0.06159064219909682,
+            "p95_strain": 0.026926316755216395,
+            "max_difference_from_linear": 0.005981804754200709
+          },
+          {
+            "frame": 24,
+            "max_strain": 0.06135099086415763,
+            "p95_strain": 0.02564073913241338,
+            "max_difference_from_linear": 0.005968247786841696
+          },
+          {
+            "frame": 25,
+            "max_strain": 0.05774380753375241,
+            "p95_strain": 0.029609387314055935,
+            "max_difference_from_linear": 0.0054807052290295226
+          },
+          {
+            "frame": 26,
+            "max_strain": 0.07145756589645003,
+            "p95_strain": 0.03949391827418891,
+            "max_difference_from_linear": 0.004635245131319415
+          },
+          {
+            "frame": 27,
+            "max_strain": 0.08322100909705998,
+            "p95_strain": 0.03811382904870819,
+            "max_difference_from_linear": 0.003473298095296491
+          },
+          {
+            "frame": 28,
+            "max_strain": 0.09582762871146744,
+            "p95_strain": 0.036023923045096384,
+            "max_difference_from_linear": 0.0023521879681137406
+          },
+          {
+            "frame": 29,
+            "max_strain": 0.11196757159800619,
+            "p95_strain": 0.037189600681836854,
+            "max_difference_from_linear": 0.0022657584296268225
+          },
+          {
+            "frame": 30,
+            "max_strain": 0.12449432668632565,
+            "p95_strain": 0.036405693613491774,
+            "max_difference_from_linear": 0.003082293242459486
+          }
+        ]
+      }
+    },
+    "Flop_Loop": {
+      "linear": {
+        "worst_frame": {
+          "frame": 12,
+          "max_strain": 0.5168042579409653,
+          "p95_strain": 0.2151975971657094,
+          "max_difference_from_linear": 0.0
+        },
+        "max_p95_strain": 0.2836403155735381,
+        "frames": [
+          {
+            "frame": 1,
+            "max_strain": 0.11318875801993067,
+            "p95_strain": 0.04048035442003728,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 2,
+            "max_strain": 0.19501020181756212,
+            "p95_strain": 0.10058815390324005,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 3,
+            "max_strain": 0.32365560399378446,
+            "p95_strain": 0.1663168026691384,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 4,
+            "max_strain": 0.43832915503257774,
+            "p95_strain": 0.23305240901657798,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 5,
+            "max_strain": 0.48981640885721345,
+            "p95_strain": 0.281981315274058,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 6,
+            "max_strain": 0.45182748365412917,
+            "p95_strain": 0.2836403155735381,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 7,
+            "max_strain": 0.35225654647746096,
+            "p95_strain": 0.21119866214282124,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 8,
+            "max_strain": 0.2966692333423713,
+            "p95_strain": 0.09532586236933427,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 9,
+            "max_strain": 0.16798893232609258,
+            "p95_strain": 0.0878654551926461,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 10,
+            "max_strain": 0.35445593966389954,
+            "p95_strain": 0.1637477692946413,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 11,
+            "max_strain": 0.49181810211690946,
+            "p95_strain": 0.20111969758689263,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 12,
+            "max_strain": 0.5168042579409653,
+            "p95_strain": 0.2151975971657094,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 13,
+            "max_strain": 0.4480978467563508,
+            "p95_strain": 0.17903855500295673,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 14,
+            "max_strain": 0.3840360642253098,
+            "p95_strain": 0.12129425903763569,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 15,
+            "max_strain": 0.26578876485843317,
+            "p95_strain": 0.05858708816252611,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 16,
+            "max_strain": 0.1871006580954948,
+            "p95_strain": 0.10166334490539797,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 17,
+            "max_strain": 0.3425233257212156,
+            "p95_strain": 0.17938465137842674,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 18,
+            "max_strain": 0.3793658088411447,
+            "p95_strain": 0.20183087223771867,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 19,
+            "max_strain": 0.2986708884756123,
+            "p95_strain": 0.16363782559365658,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 20,
+            "max_strain": 0.2339603135865369,
+            "p95_strain": 0.08083141701160601,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 21,
+            "max_strain": 0.14366773732835836,
+            "p95_strain": 0.0606056520109175,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 22,
+            "max_strain": 0.18131948898728478,
+            "p95_strain": 0.1044928378925768,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 23,
+            "max_strain": 0.18723008434204091,
+            "p95_strain": 0.10085559477261352,
+            "max_difference_from_linear": 0.0
+          },
+          {
+            "frame": 24,
+            "max_strain": 0.13294406012142534,
+            "p95_strain": 0.058883140925414024,
+            "max_difference_from_linear": 0.0
+          }
+        ]
+      },
+      "preserve_volume": {
+        "worst_frame": {
+          "frame": 12,
+          "max_strain": 0.5640144995699972,
+          "p95_strain": 0.2177455104715611,
+          "max_difference_from_linear": 0.06511723597050055
+        },
+        "max_p95_strain": 0.310631907060936,
+        "frames": [
+          {
+            "frame": 1,
+            "max_strain": 0.10808339549658563,
+            "p95_strain": 0.04047285477184326,
+            "max_difference_from_linear": 0.0030614955708352094
+          },
+          {
+            "frame": 2,
+            "max_strain": 0.19915429060394185,
+            "p95_strain": 0.10299974519327493,
+            "max_difference_from_linear": 0.00867192044724791
+          },
+          {
+            "frame": 3,
+            "max_strain": 0.31857553568641916,
+            "p95_strain": 0.1729776836271102,
+            "max_difference_from_linear": 0.0193696631446609
+          },
+          {
+            "frame": 4,
+            "max_strain": 0.43956068977248997,
+            "p95_strain": 0.2561872413238797,
+            "max_difference_from_linear": 0.034289735692013865
+          },
+          {
+            "frame": 5,
+            "max_strain": 0.505996728694634,
+            "p95_strain": 0.310631907060936,
+            "max_difference_from_linear": 0.04696691903621511
+          },
+          {
+            "frame": 6,
+            "max_strain": 0.4763031802899286,
+            "p95_strain": 0.2934824918801717,
+            "max_difference_from_linear": 0.051509722174339224
+          },
+          {
+            "frame": 7,
+            "max_strain": 0.34780462158138525,
+            "p95_strain": 0.21597927700426256,
+            "max_difference_from_linear": 0.044813414693883245
+          },
+          {
+            "frame": 8,
+            "max_strain": 0.2780860802107161,
+            "p95_strain": 0.09499670816703798,
+            "max_difference_from_linear": 0.02617439073165209
+          },
+          {
+            "frame": 9,
+            "max_strain": 0.16142549323467725,
+            "p95_strain": 0.08759586298683142,
+            "max_difference_from_linear": 0.008342895929665028
+          },
+          {
+            "frame": 10,
+            "max_strain": 0.3800566202536735,
+            "p95_strain": 0.16043974853802467,
+            "max_difference_from_linear": 0.025836436408742572
+          },
+          {
+            "frame": 11,
+            "max_strain": 0.5368835997781369,
+            "p95_strain": 0.20232379809642387,
+            "max_difference_from_linear": 0.046669799003773084
+          },
+          {
+            "frame": 12,
+            "max_strain": 0.5640144995699972,
+            "p95_strain": 0.2177455104715611,
+            "max_difference_from_linear": 0.06511723597050055
+          },
+          {
+            "frame": 13,
+            "max_strain": 0.474437627210599,
+            "p95_strain": 0.18143750300995753,
+            "max_difference_from_linear": 0.05872702144759627
+          },
+          {
+            "frame": 14,
+            "max_strain": 0.3517363855916522,
+            "p95_strain": 0.1170633090834059,
+            "max_difference_from_linear": 0.03739610270676482
+          },
+          {
+            "frame": 15,
+            "max_strain": 0.2393582224667723,
+            "p95_strain": 0.05388341244446093,
+            "max_difference_from_linear": 0.0185228564189584
+          },
+          {
+            "frame": 16,
+            "max_strain": 0.19303182901072247,
+            "p95_strain": 0.10629857516482999,
+            "max_difference_from_linear": 0.00629212777149904
+          },
+          {
+            "frame": 17,
+            "max_strain": 0.3352358626990919,
+            "p95_strain": 0.1875831207915878,
+            "max_difference_from_linear": 0.018643907215303134
+          },
+          {
+            "frame": 18,
+            "max_strain": 0.3891475548314768,
+            "p95_strain": 0.20752602199007475,
+            "max_difference_from_linear": 0.02629570950099247
+          },
+          {
+            "frame": 19,
+            "max_strain": 0.32338920279436767,
+            "p95_strain": 0.16264530565780722,
+            "max_difference_from_linear": 0.029842451437557045
+          },
+          {
+            "frame": 20,
+            "max_strain": 0.21239785942158895,
+            "p95_strain": 0.07842176626610642,
+            "max_difference_from_linear": 0.020817824469422288
+          },
+          {
+            "frame": 21,
+            "max_strain": 0.1293294094495978,
+            "p95_strain": 0.0620769132747514,
+            "max_difference_from_linear": 0.01000313877490556
+          },
+          {
+            "frame": 22,
+            "max_strain": 0.17949509354088666,
+            "p95_strain": 0.10697308246260895,
+            "max_difference_from_linear": 0.005061949765861091
+          },
+          {
+            "frame": 23,
+            "max_strain": 0.1900699248006925,
+            "p95_strain": 0.10075130537287524,
+            "max_difference_from_linear": 0.006831403798433243
+          },
+          {
+            "frame": 24,
+            "max_strain": 0.12562901314744734,
+            "p95_strain": 0.0583194369290726,
+            "max_difference_from_linear": 0.005718079652664387
+          }
+        ]
+      }
+    }
+  }
+}

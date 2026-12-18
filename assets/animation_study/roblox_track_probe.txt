@@ -1,0 +1,53 @@
+local provider=game:GetService("AnimationClipProvider")
+local rig=Instance.new("Model")
+rig.Name="TemporaryAnimationPlaybackStudy"
+local function run()
+ local root=Instance.new("Part");root.Name="Root";root.Anchored=true;root.CanCollide=false;root.CanQuery=false;root.CFrame=CFrame.new(0,1000,0);root.Parent=rig
+ local arm=Instance.new("Part");arm.Name="Arm";arm.CanCollide=false;arm.CanQuery=false;arm.Massless=true;arm.CFrame=root.CFrame;arm.Parent=rig
+ local joint=Instance.new("Motor6D");joint.Name="Joint";joint.Part0=root;joint.Part1=arm;joint.Parent=root
+ local controller=Instance.new("AnimationController");controller.Parent=rig
+ local animator=Instance.new("Animator");animator.Parent=controller
+ rig.Parent=workspace
+ local function makeClip(degrees)
+  local seq=Instance.new("KeyframeSequence");seq.Loop=true;seq.Priority=Enum.AnimationPriority.Action
+  for _,t in ipairs({0,.25,.5,.75,1}) do
+   local key=Instance.new("Keyframe");key.Time=t
+   local rp=Instance.new("Pose");rp.Name="Root";rp.Weight=1
+   local ap=Instance.new("Pose");ap.Name="Arm";ap.Weight=1;ap.CFrame=CFrame.Angles(0,0,math.rad(degrees))
+   ap.Parent=rp;rp.Parent=key
+   if t==.25 or t==.75 then local m=Instance.new("KeyframeMarker");m.Name="Beat";m.Value=t==.25 and "early" or "late";key:AddMarker(m) end
+   seq:AddKeyframe(key)
+  end
+  local id=provider:RegisterAnimationClip(seq)
+  local anim=Instance.new("Animation");anim.AnimationId=id
+  local track=animator:LoadAnimation(anim)
+  seq:Destroy();anim:Destroy()
+  return track
+ end
+ local a,b=makeClip(60),makeClip(-60)
+ local events={};local stopped=0;local ended=0
+ local conn=a:GetMarkerReachedSignal("Beat"):Connect(function(v) table.insert(events,v) end)
+ local sc=a.Stopped:Connect(function() stopped+=1 end)
+ local ec=a.Ended:Connect(function() ended+=1 end)
+ local function snap()
+  local _,_,z=joint.Transform:ToOrientation()
+  return {angle=math.deg(z),time=a.TimePosition,weight=a.WeightCurrent,playing=a.IsPlaying}
+ end
+ a:Play(.1,1,1);task.wait(.4)
+ local first=snap()
+ a:AdjustSpeed(2);task.wait(.22)
+ local fast=snap()
+ a:Stop(.1);task.wait(.2)
+ local afterStop=snap()
+ a:Play(0,1,1);b:Play(0,1,1);task.wait(.25)
+ local blend=snap()
+ b:AdjustWeight(0,.12);task.wait(.2)
+ local blendOut=snap()
+ b:Stop(0);a:Stop(0)
+ conn:Disconnect();sc:Disconnect();ec:Disconnect()
+ a:Destroy();b:Destroy()
+ return {first=first,fast=fast,afterStop=afterStop,blend=blend,blendOut=blendOut,events=events,stopped=stopped,ended=ended}
+end
+local ok,result=xpcall(run,debug.traceback)
+rig:Destroy()
+return {ok=ok,result=result}

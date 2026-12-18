@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1025" viewBox="0 0 960 1025"><g transform="translate(0 0)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(135 218) rotate(0) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(0)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">1. Cruise</text></g><g transform="translate(320 0)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(166 218) rotate(2) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(18)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">2. Cruise</text></g><g transform="translate(640 0)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(203 213) rotate(-5) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(-15)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">3. Notice</text></g><g transform="translate(0 205)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(236 200) rotate(-15) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(8)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="7.199999999999999" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">4. Look at lure</text></g><g transform="translate(320 205)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(256 191) rotate(-20) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(-8)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="7.199999999999999" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">5. Look at lure</text></g><g transform="translate(640 205)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(252 192) rotate(-17) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(0)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="7.199999999999999" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">6. Recognize</text></g><g transform="translate(0 410)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(237 198) rotate(-10) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(38)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="7.199999999999999" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">7. Anticipate</text></g><g transform="translate(320 410)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(226 203) rotate(8) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(54)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="7.199999999999999" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">8. Coil</text></g><g transform="translate(640 410)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(211 214) rotate(70) scale(0.55 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(32)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6.6000000000000005" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">9. Turn breakdown</text></g><g transform="translate(0 615)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(191 222) rotate(151) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(-44)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">10. Turn away</text></g><g transform="translate(320 615)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(124 238) rotate(175) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(18)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">11. Dart</text></g><g transform="translate(640 615)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(76 239) rotate(184) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(-18)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">12. Brake</text></g><g transform="translate(0 820)"><svg width="320" height="180" viewBox="0 0 640 360"><rect width="640" height="360" fill="#a9d9dc"/>
+      <path d="M 0 310 Q 140 300 280 312 T 640 306 L 640 360 L 0 360 Z" fill="#79b6bc"/>
+      <path d="M 287 0 L 287 151 Q 287 165 277 170" fill="none" stroke="#345565" stroke-width="2"/>
+      <path d="M 277 168 Q 269 180 278 187 Q 288 178 277 168" fill="#d65d51" stroke="#345565" stroke-width="2"/><g transform="translate(62 235) rotate(179) scale(1 1)" stroke="#193747" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="translate(-31 0) rotate(5)">
+        <path d="M 3 -5 L -23 -21 Q -17 0 -23 21 L 3 5 Z" fill="#e88a48"/>
+      </g>
+      <path d="M -18 -13 L -8 -25 L 12 -15 Z" fill="#e88a48"/>
+      <path d="M -34 0 Q -16 -23 12 -17 Q 33 -13 37 0 Q 23 19 -1 17 Q -22 15 -34 0 Z" fill="#e9aa54"/>
+      <path d="M -4 2 Q -19 13 -9 18 L 11 7 Z" fill="#d77438"/>
+      <path d="M 28 6 Q 32 8 35 4" fill="none"/>
+      <ellipse cx="21" cy="-5" rx="6" ry="6" fill="#f8e4b5"/>
+      <circle cx="23" cy="-5" r="2.7" fill="#193747" stroke="none"/>
+    </g></svg>
+        <text x="6" y="196" font-size="12" fill="#193747">13. Settle</text></g></svg>

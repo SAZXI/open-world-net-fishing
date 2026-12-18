@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orientation along a 3D path</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 14px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+canvas{width:100%;background:#e2f1f1;border-radius:8px}button,select{font:inherit;background:#29404e;color:inherit;border:1px solid #698592;border-radius:6px;padding:7px}
+label{display:inline-block;margin:6px}input{accent-color:#66d4b4}#time{width:96%}small{color:#aec8d3}
+</style>
+<h1>Orientation along a 3D path</h1>
+<p>Teal marks forward, orange marks up, and purple marks the side. Compare the moving frames as the object travels around the path.</p>
+<div>
+<label>Path <select id="path"><option value="knot">Spatial knot</option><option value="vertical">Vertical circle</option></select></label>
+<label>Left method <select id="method"><option value="fixed">Fixed world up</option><option value="transport">Raw transport</option><option value="closed">Closed transport</option></select></label>
+<label>Camera yaw <input id="yaw" type="range" min="-180" max="180" value="35"></label>
+<label>Camera pitch <input id="pitch" type="range" min="-85" max="85" value="25"></label>
+</div>
+<section>
+<div><h2 id="leftTitle">Fixed world up</h2><canvas id="left" width="440" height="350"></canvas><small id="leftStat"></small></div>
+<div><h2>Closed transport</h2><canvas id="right" width="440" height="350"></canvas><small id="rightStat"></small></div>
+</section>
+<button id="play">Pause</button><input id="time" type="range" min="0" max="240" value="0">
+<p><small id="status"></small></p>
+<script src="path_orientation.js"></script>
+<script>
+const P=PathOrientation,el=id=>document.getElementById(id),steps=240;
+let all,playing=true,base=0,start=performance.now();
+function rebuild(){
+  all=Object.fromEntries(['fixed','transport','closed'].map(m=>[m,P.frames(el('path').value,m,steps)]));
+  render();
+}
+function project(p){
+  const y=Number(el('yaw').value)*Math.PI/180,z=Number(el('pitch').value)*Math.PI/180;
+  const x=Math.cos(y)*p[0]-Math.sin(y)*p[1],d=Math.sin(y)*p[0]+Math.cos(y)*p[1];
+  const h=Math.cos(z)*p[2]-Math.sin(z)*d;
+  return [220+x*55,175-h*55];
+}
+function draw(id,mode,i){
+  const c=el(id).getContext('2d'),f=all[mode].frames,at=f[i];
+  c.clearRect(0,0,440,350);c.lineJoin='round';
+  function line(a,b,color,w){
+    c.beginPath();c.moveTo(...project(a));c.lineTo(...project(b));c.strokeStyle=color;c.lineWidth=w;c.stroke();
+  }
+  for(let j=1;j<f.length;j++)line(f[j-1].p,f[j].p,'#91b2bb',2);
+  for(let j=0;j<steps;j+=20){
+    const a=f[j];line(a.p,P.add(a.p,P.scale(a.n,.22)),'#d99551',1.5);
+  }
+  for(const [v,color] of [[at.t,'#008b89'],[at.n,'#d77b22'],[at.b,'#8948b3']]){
+    const end=P.add(at.p,P.scale(v,.85));line(at.p,end,color,4);
+    c.beginPath();c.arc(...project(end),4,0,2*Math.PI);c.fillStyle=color;c.fill();
+  }
+  c.beginPath();c.arc(...project(at.p),6,0,2*Math.PI);c.fillStyle='#183344';c.fill();
+  const seam=Math.abs(P.signedAngle(f.at(-1).n,f[0].n,f[0].t))*180/Math.PI;
+  el(id+'Stat').textContent='Loop up-axis difference '+seam.toFixed(2)+'°';
+}
+function render(){
+  if(!all)return;
+  const i=Number(el('time').value),m=el('method').value;
+  el('leftTitle').textContent={fixed:'Fixed world up',transport:'Raw transport',closed:'Closed transport'}[m];
+  draw('left',m,i);draw('right','closed',i);
+  el('status').textContent='Sample '+i+' / '+steps+' · path length '+all.closed.length.toFixed(2)+
+    ' · raw closure correction '+(all.transport.correction*180/Math.PI).toFixed(2)+'°';
+}
+el('path').onchange=rebuild;
+for(const id of ['method','yaw','pitch'])el(id).oninput=render;
+el('time').oninput=()=>{playing=false;el('play').textContent='Play';render();};
+el('play').onclick=()=>{
+  playing=!playing;el('play').textContent=playing?'Pause':'Play';
+  if(playing){base=Number(el('time').value);start=performance.now();}
+};
+function tick(t){
+  if(playing){el('time').value=(base+Math.floor((t-start)*steps/6000))%steps;render();}
+  requestAnimationFrame(tick);
+}
+rebuild();requestAnimationFrame(tick);
+</script>
+</html>

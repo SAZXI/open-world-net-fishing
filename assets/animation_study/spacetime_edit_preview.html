@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editing motion with planted contacts</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:950px;margin:24px auto;padding:0 14px}
+canvas{width:100%;background:#e2f1f1;border-radius:8px}button,input{font:inherit}button{background:#29404e;color:inherit;border:1px solid #698592;border-radius:6px;padding:7px}
+label{display:inline-block;margin:6px}input{accent-color:#66d4b4}#time{width:95%}small{color:#aec8d3}
+</style>
+<h1>Editing motion with planted contacts</h1>
+<p>Compare the original foot path, a short local blend and a correction distributed across the clip. The support moves when enabled.</p>
+<canvas id="view" width="900" height="500"></canvas>
+<div>
+<button id="play">Play</button>
+<label>Contact start <input id="first" type="range" min="8" max="43" value="43"></label>
+<label>Contact end <input id="last" type="range" min="13" max="55" value="55"></label>
+<label>Correction penalty <input id="penalty" type="range" min="-6" max="-1" step=".5" value="-4"></label>
+<label><input id="moving" type="checkbox"> Moving support</label>
+<label><input id="ground" type="checkbox" checked> Prevent ground penetration</label>
+</div>
+<input id="time" type="range" min="0" max="60" value="48" step="1">
+<p><small id="status"></small></p>
+<script src="spacetime_edit.js"></script>
+<script>
+const M=SpacetimeEdit,el=id=>document.getElementById(id),c=el('view').getContext('2d');
+const colors=['#b54c69','#d57a38','#168b89'],modes=['original','local','smooth'];
+let data,playing=false,start=0,base=0;
+function rebuild(){
+  const first=Number(el('first').value);
+  if(Number(el('last').value)<first+5)el('last').value=first+5;
+  data=M.study(first,Number(el('last').value),el('moving').checked,10**Number(el('penalty').value),el('ground').checked);
+  render();
+}
+function line(points,color,width=2){
+  if(!points.length)return;c.beginPath();c.moveTo(...points[0]);
+  for(const p of points.slice(1))c.lineTo(...p);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+}
+function render(){
+  if(!data)return;
+  const f=Number(el('time').value),contact=f>=data.first&&f<=data.last;
+  c.clearRect(0,0,900,500);c.textAlign='center';c.font='bold 16px system-ui';
+  for(let i=0;i<3;i++){
+    const m=modes[i],hip=data.hip[f],foot=[data[m][f],data.vertical[m][f]];
+    const project=p=>[i*300+150+p[0]*150,230-p[1]*150];
+    c.fillStyle='#183344';c.fillText(['Original','Local blend','Global correction'][i],i*300+150,23);
+    if(i)line([[i*300,0],[i*300,246]],'#91b2bb',1);
+    line([[i*300+20,230],[i*300+280,230]],'#789ba5',2);
+    const dx=foot[0]-hip[0],dy=foot[1]-hip[1],d=Math.hypot(dx,dy);
+    const along=d/2,side=Math.sqrt(Math.max(0,.25-along*along));
+    const knee=[hip[0]+dx/d*along-dy/d*side,hip[1]+dy/d*along+dx/d*side];
+    line([project(hip),project(knee),project(foot)],colors[i],5);
+    for(const p of [hip,knee,foot]){c.beginPath();c.arc(...project(p),5,0,2*Math.PI);c.fillStyle=colors[i];c.fill();}
+    if(contact){const p=project([data.targets[f],0]);line([[p[0]-9,p[1]],[p[0]+9,p[1]]],'#183344',4);}
+    c.font='13px system-ui';c.fillStyle='#183344';
+    const error=contact?Math.hypot(foot[0]-data.targets[f],foot[1]):0;
+    c.fillText(contact?'Contact error '+error.toFixed(3):'Outside contact',i*300+150,252);
+    c.font='bold 16px system-ui';
+  }
+  const x=t=>65+t/60*800,y=v=>444-(v+.17)/.36*155;
+  c.fillStyle='#b9dce0';c.fillRect(x(data.first),280,x(data.last)-x(data.first),170);
+  line([[65,280],[65,450],[865,450]],'#789ba5',1);
+  for(let i=0;i<3;i++)line(data[modes[i]].map((v,j)=>[x(j),y(v)]),colors[i],2);
+  line(data.hard.map((v,j)=>[x(j),y(v)]),'#637988',1);
+  line(data.targets.slice(data.first,data.last+1).map((v,j)=>[x(j+data.first),y(v)]),'#183344',2);
+  line([[x(f),280],[x(f),450]],'#183344',2);
+  c.textAlign='left';c.font='13px system-ui';c.fillStyle='#183344';
+  c.fillText('Foot X · shaded contact interval · grey hard lock',65,275);c.fillText('Frame',820,472);
+  const penetration=Math.max(0,-Math.min(...data.vertical.smooth));
+  el('status').textContent='Frame '+(f+1)+' / 61 · contact '+(data.first+1)+'–'+(data.last+1)+
+    ' · penalty '+data.lambda.toExponential(1)+' · global peak ground penetration '+penetration.toFixed(4)+
+    ' · extra ground constraints '+data.activeGroundFrames.length;
+}
+for(const id of ['first','last','penalty','moving','ground'])el(id).oninput=rebuild;
+el('time').oninput=()=>{playing=false;el('play').textContent='Play';render();};
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'Pause':'Play';
+  if(playing){base=Number(el('time').value);start=performance.now();}};
+function tick(t){if(playing){el('time').value=(base+Math.floor((t-start)*.03))%61;render();}requestAnimationFrame(tick);}
+rebuild();requestAnimationFrame(tick);
+</script></html>

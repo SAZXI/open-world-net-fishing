@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record board design study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="record-board-study.css">
+  <script defer src="record-board-study.js"></script>
+  <script defer src="record-board-study-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>Career records</h1>
+    <p>Standalone design study with fictional data.</p>
+    <div id="record-layout" class="record-layout" data-layout="top">
+    <div class="record-tabs" role="tablist" aria-label="Record scope" aria-orientation="horizontal">
+      <button type="button" role="tab" id="tab-Mine" data-tab="Mine" aria-selected="true" aria-controls="panel-Mine" tabindex="0">My records</button>
+      <button type="button" role="tab" id="tab-Server" data-tab="Server" aria-selected="false" aria-controls="panel-Server" tabindex="-1">Server board</button>
+      <button type="button" role="tab" id="tab-Season" data-tab="Season" aria-selected="false" aria-controls="panel-Season" tabindex="-1">Season rank</button>
+    </div>
+    <section id="panel-Mine" role="tabpanel" aria-labelledby="tab-Mine" tabindex="0">
+      <h2>My records</h2>
+      <p id="board-status-Mine" role="status"></p>
+      <dl id="record-rows-Mine" class="record-rows"></dl>
+      <button type="button" data-refresh="Mine" class="secondary">Refresh records</button>
+    </section>
+    <section id="panel-Server" role="tabpanel" aria-labelledby="tab-Server" tabindex="0" hidden>
+      <h2>Server board</h2>
+      <p id="board-status-Server" role="status"></p>
+      <dl id="record-rows-Server" class="record-rows"></dl>
+      <button type="button" data-refresh="Server" class="secondary">Refresh records</button>
+    </section>
+    <section id="panel-Season" role="tabpanel" aria-labelledby="tab-Season" tabindex="0" hidden>
+      <h2>Season rank</h2>
+      <p id="board-status-Season" role="status"></p>
+      <dl id="record-rows-Season" class="record-rows"></dl>
+      <details id="threshold-details" hidden>
+        <summary>Monthly rank thresholds</summary>
+        <dl id="threshold-rows"></dl>
+      </details>
+      <button type="button" data-refresh="Season" class="secondary">Refresh records</button>
+    </section>
+    </div>
+    <details class="simulation">
+      <summary>Simulation controls</summary>
+      <p><label for="nav-layout">Navigation layout</label></p>
+      <select id="nav-layout">
+        <option value="top">Top navigation</option>
+        <option value="sidebar">Sidebar</option>
+        <option value="adaptive">Adapt to available width</option>
+      </select>
+      <p>
+      <label for="outcome">Next response</label>
+      <select id="outcome">
+        <option value="success">Success</option>
+        <option value="empty">No records</option>
+        <option value="error">Request failed</option>
+      </select>
+      </p>
+    </details>
+  </main>
+</body>
+</html>

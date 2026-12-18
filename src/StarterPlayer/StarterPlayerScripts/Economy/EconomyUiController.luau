@@ -21,6 +21,8 @@ local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
+local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 
 export type EconomyUiRemotes = {
 	SellFish: RemoteEvent,
@@ -446,6 +448,15 @@ end
 local function refreshNetsTab()
 	local state = EconomyStateStore.GetState()
 	clearChildrenOfClass(netsListFrame, "Frame")
+	local equippedSpec = NetConfig.Get(state.equippedNetId)
+	local equippedUpgrades = state.netUpgrades[state.equippedNetId]
+	local equippedCap = if equippedSpec then equippedSpec.Capacity
+		+ (if equippedSpec.IsSpecial and equippedSpec.SpecialPerk == "Magnet" then 2 else 0)
+		+ UpgradesConfig.GetNetSizeBonus(if equippedUpgrades then equippedUpgrades.Size or 0 else 0) else 0
+	local equippedReach = if equippedSpec then equippedSpec.Reach
+		+ UpgradesConfig.GetNetReachBonus(if equippedUpgrades then equippedUpgrades.Reach or 0 else 0) else 0
+	local equippedLuck = if equippedSpec then equippedSpec.Luck
+		+ UpgradesConfig.GetNetLuckBonus(if equippedUpgrades then equippedUpgrades.Luck or 0 else 0) else 0
 
 	local orderedNetIds: { string } = {}
 	if marketShopZoneId then
@@ -480,7 +491,7 @@ local function refreshNetsTab()
 			local card = Instance.new("Frame")
 			card.Name = "NetCard_" .. netId
 			card.LayoutOrder = i
-			card.Size = UDim2.new(1, -4, 0, 76)
+			card.Size = UDim2.new(1, -4, 0, 104)
 			card.BackgroundColor3 = if isSoldHere and not isOwned
 				then Color3.fromRGB(28, 38, 52)
 				else Color3.fromRGB(24, 32, 44)
@@ -496,20 +507,14 @@ local function refreshNetsTab()
 				if isEquipped then 0.3 elseif isSoldHere and not isOwned then 0.45 else 0.78
 			)
 
-			local dot = Instance.new("Frame")
-			dot.Position = UDim2.fromOffset(14, 15)
-			dot.Size = UDim2.fromOffset(10, 10)
-			dot.BackgroundColor3 = netSpec.Color
-			dot.BorderSizePixel = 0
-			dot.Parent = card
-			createCorner(dot, UDim.new(1, 0))
+			Art.Draw(card, "Net", UDim2.new(0, 4, 0.5, -25), Vector2.new(54, 50), netId, netSpec.Color)
 
 			local nameLbl = Instance.new("TextLabel")
-			nameLbl.Position = UDim2.fromOffset(30, 9)
-			nameLbl.Size = UDim2.new(1, -162, 0, 20)
+			nameLbl.Position = UDim2.fromOffset(62, 8)
+			nameLbl.Size = UDim2.new(1, -206, 0, 24)
 			nameLbl.BackgroundTransparency = 1
-			nameLbl.Font = Enum.Font.GothamBold
-			nameLbl.TextSize = 14
+			nameLbl.Font = Enum.Font.Garamond
+			nameLbl.TextSize = 19
 			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			nameLbl.TextColor3 = Color3.fromRGB(240, 245, 255)
@@ -533,32 +538,46 @@ local function refreshNetsTab()
 			local effLuck = netSpec.Luck + UpgradesConfig.GetNetLuckBonus(luckLv)
 
 			local statsLbl = Instance.new("TextLabel")
-			statsLbl.Position = UDim2.fromOffset(14, 32)
-			statsLbl.Size = UDim2.new(1, -152, 0, 16)
+			statsLbl.Position = UDim2.fromOffset(62, 34)
+			statsLbl.Size = UDim2.new(1, -206, 0, 18)
 			statsLbl.BackgroundTransparency = 1
 			statsLbl.Font = Enum.Font.GothamMedium
-			statsLbl.TextSize = 11
+			statsLbl.TextSize = 12
 			statsLbl.TextXAlignment = Enum.TextXAlignment.Left
 			statsLbl.TextColor3 = Color3.fromRGB(178, 198, 222)
 			statsLbl.Text = string.format("Cap %d  •  Reach %d  •  Luck %.2fx", effCap, effReach, effLuck)
 			statsLbl.Parent = card
 
 			local descLbl = Instance.new("TextLabel")
-			descLbl.Position = UDim2.fromOffset(14, 49)
-			descLbl.Size = UDim2.new(1, -152, 0, 15)
+			descLbl.Position = UDim2.fromOffset(62, 54)
+			descLbl.Size = UDim2.new(1, -206, 0, 22)
 			descLbl.BackgroundTransparency = 1
 			descLbl.Font = Enum.Font.Gotham
-			descLbl.TextSize = 11
+			descLbl.TextSize = 12
 			descLbl.TextXAlignment = Enum.TextXAlignment.Left
 			descLbl.TextColor3 = Color3.fromRGB(142, 158, 178)
 			descLbl.Text = netSpec.Description
 			descLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			descLbl.Parent = card
+			if not isEquipped and equippedSpec then
+				local comparison = Instance.new("TextLabel")
+				comparison.BackgroundTransparency = 1
+				comparison.Position = UDim2.fromOffset(62, 78)
+				comparison.Size = UDim2.new(1, -206, 0, 18)
+				comparison.Font = Enum.Font.GothamMedium
+				comparison.TextSize = 11
+				comparison.TextColor3 = if effCap < equippedCap or effReach < equippedReach or effLuck < equippedLuck
+					then NauticalUi.Colors.Coral else NauticalUi.Colors.Sea
+				comparison.TextXAlignment = Enum.TextXAlignment.Left
+				comparison.TextTruncate = Enum.TextTruncate.AtEnd
+				comparison.Text = string.format("vs equipped: %+d cap · %+d reach · %+.2fx luck", effCap - equippedCap, effReach - equippedReach, effLuck - equippedLuck)
+				comparison.Parent = card
+			end
 
 			local actionBtn = Instance.new("TextButton")
 			actionBtn.AnchorPoint = Vector2.new(1, 0.5)
 			actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
-			actionBtn.Size = UDim2.fromOffset(124, 34)
+			actionBtn.Size = UDim2.fromOffset(124, 44)
 			actionBtn.Font = Enum.Font.GothamBold
 			actionBtn.TextSize = 12
 			actionBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -1164,12 +1183,40 @@ local function refreshMarketModal()
 	marketTitleLabel.Size = UDim2.fromOffset(if showTabs then 142 else 260, 24)
 	if marketRemoteQuickSwitch then
 		marketTitleLabel.Text = "My Nets"
+		local headerIcon = marketModal:FindFirstChild("NauticalIcon_Net")
+		if not headerIcon then headerIcon = NauticalUi.Icon(marketModal, "Net", UDim2.fromOffset(14, 8), 34) end
+		if headerIcon:IsA("GuiObject") then headerIcon.Visible = true end
+		marketTitleLabel.Position = UDim2.fromOffset(56, 8)
+		marketTitleLabel.Size = UDim2.fromOffset(220, 34)
+		marketTitleLabel.Font = Enum.Font.Garamond
+		marketTitleLabel.TextSize = 24
+		local closeButton = marketModal:FindFirstChild("CloseMarketButton")
+		if closeButton and closeButton:IsA("TextButton") then
+			closeButton.Size = UDim2.fromOffset(44, 44)
+			closeButton.Position = UDim2.new(1, -10, 0, 5)
+		end
 		activeMarketTab = "Nets"
 		sellTabContent.Visible = false
 		netsTabContent.Visible = true
 		upgradesTabContent.Visible = false
-		marketModal.Size = UDim2.fromOffset(436, 326)
+		local camera = workspace.CurrentCamera
+		local wide = camera ~= nil and camera.ViewportSize.X >= 1020 and camera.ViewportSize.Y >= 680
+		marketModal.Size = if wide then UDim2.fromOffset(680, 460) else UDim2.fromOffset(436, 380)
+		netsTabContent.Position = UDim2.fromOffset(16, 54)
+		netsTabContent.Size = UDim2.new(1, -32, 1, -70)
 	else
+		local closeButton = marketModal:FindFirstChild("CloseMarketButton")
+		if closeButton and closeButton:IsA("TextButton") then
+			closeButton.Size = UDim2.fromOffset(28, 28)
+			closeButton.Position = UDim2.new(1, -14, 0, 12)
+		end
+		local headerIcon = marketModal:FindFirstChild("NauticalIcon_Net")
+		if headerIcon and headerIcon:IsA("GuiObject") then headerIcon.Visible = false end
+		marketTitleLabel.Position = UDim2.fromOffset(18, 14)
+		marketTitleLabel.Font = Enum.Font.GothamBold
+		marketTitleLabel.TextSize = 15
+		netsTabContent.Position = UDim2.fromOffset(16, 52)
+		netsTabContent.Size = UDim2.new(1, -32, 1, -68)
 		if marketHideSellTab and activeMarketTab == "Sell" then
 			activeMarketTab = "Nets"
 		end
@@ -1480,6 +1527,7 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "EconomyHUD"
 	screenGui.ResetOnSpawn = false
+	screenGui.DisplayOrder = 15
 	screenGui.IgnoreGuiInset = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
@@ -1655,6 +1703,7 @@ local function buildGui()
 	end)
 
 	local closeMarketBtn = Instance.new("TextButton")
+	closeMarketBtn.Name = "CloseMarketButton"
 	closeMarketBtn.AnchorPoint = Vector2.new(1, 0)
 	closeMarketBtn.Position = UDim2.new(1, -14, 0, 12)
 	closeMarketBtn.Size = UDim2.fromOffset(28, 28)
@@ -1937,9 +1986,9 @@ function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 		if res.category == "Net" then
 			local netSpec = if res.targetId then NetConfig.Get(res.targetId) else nil
 			local statSpec = UpgradesConfig.GetNetStat(res.upgradeId)
-			local name = if statSpec then statSpec.DisplayName else res.upgradeId
+			local name = if statSpec then statSpec.DisplayName else (res.upgradeId or "Upgrade")
 			if res.ok then
-				local label = if netSpec then string.format("%s %s", netSpec.DisplayName, name) else name
+				local label = if netSpec then string.format("%s %s", netSpec.DisplayName or netSpec.Id, name) else name
 				showToast(string.format("Upgraded %s to Lv. %d!", label, res.level), Color3.fromRGB(32, 92, 68))
 			elseif res.errorCode then
 				local msg = SHOP_ERROR_MESSAGES[res.errorCode] or res.errorCode

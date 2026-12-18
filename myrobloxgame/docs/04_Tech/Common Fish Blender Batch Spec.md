@@ -122,5 +122,4 @@ py ".agents\skills\blender-lpm-skill\scripts\bl.py" --script "assets\blender\com
 - [[Economy and Showcase System]]
 - [[Fish Animation and Locomotion Reference]]
 - [[Cute Stylized Fantasy Fish Design Reference]]
-- [[Hybrid World Art and Asset Pipeline Reference]]
 - [[Sprint Board]]

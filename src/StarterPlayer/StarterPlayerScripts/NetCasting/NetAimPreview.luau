@@ -21,6 +21,7 @@ export type AimTarget = {
 	targetPos: Vector3?,
 	aimDirection: Vector3?,
 	suggestedShadowId: string?,
+	invalidReason: string?,
 }
 
 local SEGMENT_COUNT = 16
@@ -28,10 +29,10 @@ local SEGMENT_THICKNESS = 0.16
 local SEGMENT_HEIGHT = 0.08
 local VISUALS_FOLDER_NAME = "NetCastingVisuals"
 
-local VALID_GREEN = Color3.fromRGB(95, 235, 155)
+local VALID_GREEN = Color3.fromRGB(79, 222, 202)
 local SNAPPED_MINT = Color3.fromRGB(135, 255, 195)
 local SNAPPED_TROPHY_GOLD = Color3.fromRGB(255, 224, 96)
-local INVALID_RED = Color3.fromRGB(235, 85, 85)
+local INVALID_RED = Color3.fromRGB(255, 133, 119)
 
 local NetAimPreview = {}
 
@@ -43,6 +44,7 @@ local previewModel: Model? = nil
 local ringSegments: { Part } = {}
 local innerDisc: Part? = nil
 local isPreviewVisible = false
+local touchPoint: Vector2? = nil
 local renderedPos: Vector3? = nil
 local renderedRadius = 3.25
 local lastTarget: AimTarget = {
@@ -137,7 +139,7 @@ local function updatePreviewVisual(pos: Vector3, radius: number, color: Color3, 
 
 	local center = (renderedPos :: Vector3) + Vector3.new(0, 0.1, 0)
 	local r = math.max(0.5, renderedRadius)
-	local segLength = 2 * r * math.sin(math.pi / SEGMENT_COUNT) * 1.05
+	local segLength = 2 * r * math.sin(math.pi / SEGMENT_COUNT) * 0.76
 
 	for i, seg in ipairs(ringSegments) do
 		local angle = ((i - 1) / SEGMENT_COUNT) * math.pi * 2
@@ -268,7 +270,7 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 	end
 
 	if not aimPoint then
-		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }, nil, false, false
+		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil, invalidReason = "Aim at water" }, nil, false, false
 	end
 
 	local offsetXZ = Vector3.new(aimPoint.X - originPos.X, 0, aimPoint.Z - originPos.Z)
@@ -286,7 +288,12 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 	local clampedXZ = originPos + offsetXZ
 	local downHit = workspace:Raycast(Vector3.new(clampedXZ.X, originPos.Y + 12, clampedXZ.Z), Vector3.new(0, -100, 0), rayParams)
 	if not downHit then
-		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil }, nil, false, false
+		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil, invalidReason = "Aim at water" }, nil, false, false
+	end
+
+	-- The ring at the reach limit explains why the original point cannot be cast to.
+	if distXZ > effectiveReach then
+		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil, invalidReason = "Out of range" }, downHit.Position, false, false
 	end
 
 	if isWaterHit(downHit) then
@@ -342,6 +349,7 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 		targetPos = downHit.Position,
 		aimDirection = aimDir,
 		suggestedShadowId = nil,
+		invalidReason = "Aim at water",
 	}, downHit.Position, false, false
 end
 
@@ -357,47 +365,99 @@ function NetAimPreview.GetCurrentTarget(): AimTarget
 	return lastTarget
 end
 
+-- Touch aims only while a finger is held on the world after pressing Cast Net.
+function NetAimPreview.SetTouchPoint(point: Vector2?)
+	touchPoint = point
+end
+
 function NetAimPreview.EvaluateScreenPoint(screenPos: Vector3): AimTarget
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 	end
-	local ray = camera:ScreenPointToRay(screenPos.X, screenPos.Y)
+	local ray = camera:ViewportPointToRay(screenPos.X, screenPos.Y)
 	local target = evaluateRay(ray)
 	return target
 end
 
 function NetAimPreview.Init()
 	ensurePreviewModel()
+	local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "NetAimHint"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.ScreenInsets = Enum.ScreenInsets.None
+	gui.DisplayOrder = 10
+	gui.Parent = playerGui
+	local label = Instance.new("TextLabel")
+	label.Name = "Reason"
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	label.Size = UDim2.fromOffset(132, 30)
+	label.BackgroundColor3 = Color3.fromRGB(27, 46, 58)
+	label.TextColor3 = Color3.fromRGB(255, 174, 159)
+	label.Font = Enum.Font.GothamMedium
+	label.TextSize = 13
+	label.Visible = false
+	label.Parent = gui
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 9)
+	corner.Parent = label
+
+	local function hideHint()
+		label.Visible = false
+	end
 
 	RunService.RenderStepped:Connect(function(dt: number)
 		if currentState ~= CastingConstants.STATES.Idle or autoCastEnabled or localPlayer:GetAttribute("PhotoModeActive") == true then
 			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()
+			hideHint()
 			return
 		end
 
-		if not UserInputService.MouseEnabled then
+		local controllerAim = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+		if playerGui:GetAttribute("NauticalModalOpen") == true then
 			hidePreview()
+			hideHint()
+			return
+		end
+		local touchAim = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		if (touchAim and not touchPoint) or (not controllerAim and not touchAim and not UserInputService.MouseEnabled) then
+			hidePreview()
+			hideHint()
 			return
 		end
 
 		local camera = workspace.CurrentCamera
 		if not camera then
 			hidePreview()
+			hideHint()
 			return
 		end
 
-		local mouseLoc = UserInputService:GetMouseLocation()
-		if isCursorOverButton(mouseLoc) then
+		local mouseLoc = if controllerAim then camera.ViewportSize / 2 elseif touchAim then touchPoint :: Vector2 else UserInputService:GetMouseLocation()
+		if not controllerAim and not touchAim and isCursorOverButton(mouseLoc) then
 			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()
+			hideHint()
 			return
 		end
 
 		local ray = camera:ViewportPointToRay(mouseLoc.X, mouseLoc.Y)
 		local target, surfacePos, isSnapped, isTrophySnap = evaluateRay(ray)
 		lastTarget = target
+		local viewport = camera.ViewportSize
+		-- Keep explanations away from the edge-mounted HUD and system controls.
+		if target.invalidReason and mouseLoc.X > 155 and mouseLoc.X < viewport.X - 155
+			and mouseLoc.Y > 135 and mouseLoc.Y < viewport.Y - 85 then
+			label.Text = target.invalidReason
+			local side = if mouseLoc.X + 155 < viewport.X then 82 else -82
+			label.Position = UDim2.fromOffset(mouseLoc.X + side, mouseLoc.Y - (if touchAim then 48 else 18))
+			label.Visible = true
+		else
+			hideHint()
+		end
 
 		if not surfacePos then
 			hidePreview()

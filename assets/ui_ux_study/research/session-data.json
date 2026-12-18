@@ -1,0 +1,30 @@
+{
+  "fictional": true,
+  "tasks": {
+    "market": "Sell the smaller fish and keep the larger fish.",
+    "collection": "Find an undiscovered Common species in Sunny Island."
+  },
+  "issues": {
+    "price": "Sale total or price is difficult to interpret",
+    "filters": "Combined filters are difficult to interpret",
+    "recovery": "Recovery after an empty result is difficult to find"
+  },
+  "sessions": [
+    {"id":"P1","outcomes":{"market":"independent","collection":"independent"}},
+    {"id":"P2","outcomes":{"market":"independent","collection":"independent"}},
+    {"id":"P3","outcomes":{"market":"assisted","collection":"independent"}},
+    {"id":"P4","outcomes":{"market":"failed","collection":"assisted"}},
+    {"id":"P5","outcomes":{"market":"independent","collection":"failed"}},
+    {"id":"P6","outcomes":{"market":"not_observed","collection":"not_observed"}}
+  ],
+  "observations": [
+    {"id":"O1","participant":"P2","task":"market","issue":"price","evidence":"Asked whether the displayed total was a per-fish price, then checked the item prices before selling."},
+    {"id":"O2","participant":"P3","task":"market","issue":"price","evidence":"Asked whether the total included both selected fish. Moderator answered."},
+    {"id":"O3","participant":"P4","task":"market","issue":"price","evidence":"Selected both fish and confirmed after saying the total was the price of the smaller fish."},
+    {"id":"O4","participant":"P2","task":"collection","issue":"filters","evidence":"Asked whether changing rarity would clear the selected zone."},
+    {"id":"O5","participant":"P4","task":"collection","issue":"filters","evidence":"Asked whether the discovery filter replaced the zone filter. Moderator explained."},
+    {"id":"O6","participant":"P5","task":"collection","issue":"filters","evidence":"Selected Rare, then selected Common, then changed back to Rare."},
+    {"id":"O7","participant":"P5","task":"collection","issue":"recovery","evidence":"After no results appeared, searched for a reset for 20 seconds and stopped."},
+    {"id":"O8","participant":"P4","task":"collection","issue":"recovery","evidence":"Asked how to clear all filters after the results became empty."}
+  ]
+}

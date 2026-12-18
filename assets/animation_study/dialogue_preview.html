@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dialogue animation study</title>
+<style>
+body{background:#152432;color:#e6f0f5;font:16px/1.5 system-ui;margin:0}main{max-width:780px;margin:auto;padding:24px}
+canvas{width:100%;background:#203749;border-radius:12px}button,select,input{font:inherit;accent-color:#64d8c5}
+button,select{background:#294358;color:inherit;border:1px solid #608096;border-radius:7px;padding:8px 12px}
+section{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}input[type=range]{flex:1;min-width:130px}
+</style>
+<main><h1>Dialogue animation study</h1><p>“Bring the net back.” The mouth follows timed speech cues. Gaze, brows and blinks are animated separately.</p>
+<canvas id="view" width="760" height="470" aria-label="Animated face and speech cue timeline"></canvas>
+<audio id="audio" src="dialogue_take.wav" preload="auto"></audio>
+<section><button id="play">Play audio</button><label for="time">Time</label><input id="time" type="range" min="0" max="2020" step="1" value="0"><output id="clock">0 ms</output></section>
+<section><label for="emotion">Expression</label><select id="emotion"><option value="focused">Focused</option><option value="happy">Happy</option><option value="neutral">Neutral</option></select></section>
+<p id="cue"></p><small>The voice is synthesized locally. Viseme shapes are stylized approximations.</small>
+</main>
+<script src="dialogue_data.js"></script><script src="dialogue_motion.js"></script>
+<script>
+const D=DialogueData,M=DialogueMotion,c=document.querySelector('#view').getContext('2d');
+const audio=document.querySelector('#audio'),time=document.querySelector('#time'),play=document.querySelector('#play');
+function ellipse(x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,2*Math.PI);c.fillStyle=fill;c.fill()}
+function draw(ms){
+ const w=M.weightsAt(D.cues,D.shapes.mapping,ms),s=M.dimensions(w,D.shapes.shapes);
+ const expr=document.querySelector('#emotion').value, smile=expr==='happy'?12:expr==='focused'?-3:0;
+ const blink=M.blink(ms/1000),gaze=8*Math.sin(2*Math.PI*ms/2020);
+ c.clearRect(0,0,760,470);
+ ellipse(380,210,121,158,'#d69b76');
+ for(const side of [-1,1]){
+   const x=380+side*46,y=174;
+   ellipse(x,y,29,19*(1-.96*blink),'#f4e5d4');
+   ellipse(x+gaze,y,10,12*(1-.96*blink),'#233746');
+   c.beginPath();c.moveTo(x-27,y-33+side*(expr==='focused'?5:0));
+   c.quadraticCurveTo(x,y-43-smile/2,x+26,y-33-side*(expr==='focused'?5:0));
+   c.strokeStyle='#624337';c.lineWidth=6;c.lineCap='round';c.stroke();
+ }
+ ellipse(380,213,12,22,'#bd805f');
+ const rx=s.width*115,ry=s.height*115,cy=269;
+ c.beginPath();c.moveTo(380-rx,cy-smile);
+ c.quadraticCurveTo(380,cy-2*ry,380+rx,cy-smile);
+ c.quadraticCurveTo(380,cy+2*ry+smile,380-rx,cy-smile);
+ c.fillStyle='#402a30';c.fill();c.strokeStyle='#925548';c.lineWidth=3;c.stroke();
+ if((w.teeth||0)+(w.bite||0)>.4 && ry>2){
+   c.save();c.clip();c.fillStyle='#f5e7d3';c.fillRect(380-rx,cy-ry,2*rx,Math.min(5,ry));c.restore();
+ }
+ c.fillStyle='#a8c2d3';c.font='14px system-ui';c.fillText('Speech cues',24,407);
+ const duration=Number.isFinite(audio.duration)?audio.duration*1000:2020, left=25,width=710;
+ D.cues.forEach((cue,i)=>{
+   const end=D.cues[i+1]?.timeMs??duration,x=left+width*cue.timeMs/duration;
+   c.fillStyle=i%2?'#61b9ad':'#477d86';c.fillRect(x,420,Math.max(1,width*(end-cue.timeMs)/duration-1),22);
+ });
+ const x=left+width*ms/duration;c.fillStyle='#ffc76b';c.fillRect(x,415,2,32);
+ const cue=M.cueAt(D.cues,ms);
+ document.querySelector('#cue').textContent='Viseme '+cue.viseme+' · '+Object.keys(w).join(' / ');
+ document.querySelector('#clock').textContent=Math.round(ms)+' ms';
+}
+audio.onloadedmetadata=()=>{time.max=Math.ceil(audio.duration*1000);draw(0)};
+time.oninput=()=>{audio.currentTime=+time.value/1000;draw(+time.value)};
+play.onclick=async()=>{if(audio.paused){if(audio.ended)audio.currentTime=0;await audio.play()}else audio.pause()};
+audio.onplay=()=>play.textContent='Pause';audio.onpause=()=>play.textContent='Play audio';
+audio.onended=()=>{play.textContent='Play audio';draw(audio.duration*1000)};
+document.querySelector('#emotion').onchange=()=>draw(+time.value);
+function tick(){if(!audio.paused){time.value=audio.currentTime*1000;draw(+time.value)}requestAnimationFrame(tick)}
+draw(0);requestAnimationFrame(tick);
+</script></html>

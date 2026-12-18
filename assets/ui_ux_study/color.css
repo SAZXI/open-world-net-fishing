@@ -1,0 +1,2 @@
+input[type="color"] { width: 48px; height: var(--target-min); padding: 2px; cursor: pointer; vertical-align: middle; }
+#color-preview { padding: var(--space-medium); border-radius: var(--radius-control); }

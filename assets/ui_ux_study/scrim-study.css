@@ -1,0 +1,10 @@
+.scrim-controls { display: grid; gap: 12px; margin-block: 16px; }
+.scrim-controls label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.scrim-controls input[type="color"] { width: 52px; height: 40px; }
+.scrim-controls input[type="range"] { width: min(55%, 240px); height: 40px; }
+.scrim-scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
+.scrim-scene { margin: 0; }
+.scrim-preview { position: relative; min-height: 80px; display: grid; place-items: center; border-radius: 8px; overflow: hidden; }
+.scrim-layer { position: absolute; inset: 0; }
+.scrim-preview span { position: relative; font-weight: 700; }
+.scrim-scene figcaption { padding-block: 6px; }

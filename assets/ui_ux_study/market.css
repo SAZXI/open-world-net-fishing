@@ -1,0 +1,148 @@
+@import url("tokens.css");
+:root {
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(12px, 4vw, 40px); }
+.market {
+  max-width: 680px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+h1, p { margin: 0 0 12px; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; }
+.eyebrow { color: var(--accent); font-weight: 650; }
+.balance { margin-top: 18px; }
+fieldset { min-width: 0; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+legend { padding: 0 6px; font-weight: 700; }
+#fish-list { display: grid; gap: 8px; }
+.fish, .option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--target-min);
+  cursor: pointer;
+}
+.fish {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  flex-wrap: wrap;
+}
+.fish:has(input:checked) { border-color: var(--accent); }
+.fish-name { flex: 1 1 120px; overflow-wrap: anywhere; }
+.fish-price { font-variant-numeric: tabular-nums; }
+input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.summary { margin: 16px 0; }
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 650;
+  background: var(--accent);
+  color: var(--background);
+  cursor: pointer;
+}
+button.secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+button:disabled, button[aria-disabled="true"] { background: var(--inactive-surface); color: var(--inactive-text); cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+#status { margin: 12px 0; min-height: 1.5em; }
+.activity:not([hidden]) {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+  border: 2px solid var(--border);
+  border-block-start-color: var(--accent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .activity:not([hidden]) { animation: activity-spin 800ms linear infinite; }
+  @keyframes activity-spin { to { transform: rotate(360deg); } }
+}
+summary { cursor: pointer; padding: 10px 0; min-height: 44px; }
+@media (max-width: 420px) {
+  .fish-price { flex-basis: 100%; padding-left: 36px; }
+  #sell { width: 100%; }
+}
+nav { margin-bottom: 18px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.filters label { display: grid; gap: 6px; font-weight: 600; }
+.filters input, .filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: inherit;
+  font: inherit;
+}
+.filters button { align-self: end; }
+.collection-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+  padding: 0;
+}
+.collection-list li {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.pattern-tabs { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; padding: 6px; margin: 16px 0; }
+.pattern-tabs [role="tab"] { flex: none; }
+.pattern-tabs [aria-selected="false"] { background: var(--surface); color: inherit; border-color: var(--border); }
+[role="tabpanel"] { padding: 12px 0; }
+dialog {
+  max-width: min(420px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  color: inherit;
+  background: var(--surface);
+}
+dialog::backdrop { background: rgb(0 0 0 / 65%); }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.locale-preview {
+  margin-block: 20px;
+  padding: clamp(12px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.locale-preview select, #locale {
+  display: block;
+  min-height: 44px;
+  max-width: 100%;
+  margin-block: 8px 16px;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--background);
+}

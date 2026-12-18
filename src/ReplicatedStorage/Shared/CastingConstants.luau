@@ -42,6 +42,7 @@ local CastingConstants = {
 	VISUAL_ACTIONS = table.freeze({
 		Cast = "Cast",
 		Splash = "Splash",
+		Bite = "Bite",
 		Haul = "Haul",
 		Cancel = "Cancel",
 	}),

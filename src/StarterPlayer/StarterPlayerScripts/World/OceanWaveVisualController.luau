@@ -128,39 +128,12 @@ local rainRipplePart: Part? = nil
 local rainRippleEmitter: ParticleEmitter? = nil
 local underwaterColorCorrection: ColorCorrectionEffect? = nil
 local underwaterBlur: BlurEffect? = nil
-local underwaterDof: DepthOfFieldEffect? = nil
-local savedBloomEffect: BloomEffect? = nil
-local savedBloomIntensity: number? = nil
-local planktonPart: Part? = nil
-local planktonEmitter: ParticleEmitter? = nil
-local sunShaftsPart: Part? = nil
-local sunShaftBeams: { Beam } = {}
-local jellyfishFolder: Folder? = nil
-type AmbientJelly = {
-	bell: Part,
-	core: Part,
-	beams: { Beam },
-	orbitAngle: number,
-	orbitRadius: number,
-	heightOffset: number,
-	phase: number,
-	speed: number,
-	baseSize: Vector3,
-}
-local ambientJellies: { AmbientJelly } = {}
-local causticLightsPart: Part? = nil
-local causticSpotLights: { SpotLight } = {}
-local reefSchoolsFolder: Folder? = nil
-type AmbientReefFish = {
-	body: Part,
-	tail: WedgePart,
-	schoolIdx: number,
-	memberOffset: Vector3,
-	phase: number,
-}
-local ambientReefFish: { AmbientReefFish } = {}
-local lastPlanktonColor: Color3? = nil
 local isUnderwater = false
+local underwaterVfxPart: Part? = nil
+local underwaterMotesEmitter: ParticleEmitter? = nil
+local underwaterShaftBeams: { Beam } = {}
+local underwaterShaftTopAtts: { Attachment } = {}
+local underwaterShaftBotAtts: { Attachment } = {}
 
 -- Smoothly interpolated live wave parameters (shared read-only with BoatDriveController)
 local liveAmplitude = OceanWaveMath.PROFILES.Clear.Amplitude
@@ -434,304 +407,10 @@ local function ensureUnderwaterEffects()
 		else
 			local blur = Instance.new("BlurEffect")
 			blur.Name = "OceanUnderwaterBlur"
-			blur.Size = 2.0
+			blur.Size = 8
 			blur.Enabled = false
 			blur.Parent = Lighting
 			underwaterBlur = blur
-		end
-	end
-
-	if not underwaterDof or underwaterDof.Parent ~= Lighting then
-		local existing = Lighting:FindFirstChild("OceanUnderwaterDOF")
-		if existing and existing:IsA("DepthOfFieldEffect") then
-			underwaterDof = existing
-		else
-			local dof = Instance.new("DepthOfFieldEffect")
-			dof.Name = "OceanUnderwaterDOF"
-			dof.FocusDistance = 12
-			dof.InFocusRadius = 42
-			dof.NearIntensity = 0
-			dof.FarIntensity = 0.28
-			dof.Enabled = false
-			dof.Parent = Lighting
-			underwaterDof = dof
-		end
-	end
-
-	if not savedBloomEffect or savedBloomEffect.Parent ~= Lighting then
-		local existingBloom = Lighting:FindFirstChildOfClass("BloomEffect")
-		if existingBloom then
-			savedBloomEffect = existingBloom
-			savedBloomIntensity = existingBloom.Intensity
-		end
-	end
-end
-
-local function setDepthHazeLayersHidden(hidden: boolean)
-	local outer = workspace:FindFirstChild("OuterWaters")
-	local hazeFolder = outer and outer:FindFirstChild("OceanDepthHazeLayers")
-	if not hazeFolder then
-		return
-	end
-	local mod = if hidden then 1 else 0
-	for _, child in ipairs(hazeFolder:GetChildren()) do
-		if child:IsA("BasePart") then
-			child.LocalTransparencyModifier = mod
-		end
-	end
-end
-
-local function ensureUnderwaterVfx(folder: Folder)
-	if not planktonPart or not planktonPart.Parent then
-		local p = Instance.new("Part")
-		p.Name = "UnderwaterPlanktonVolume"
-		p.Size = Vector3.new(36, 18, 36)
-		p.Transparency = 1
-		configureVisualOnlyPart(p)
-
-		local em = Instance.new("ParticleEmitter")
-		em.Name = "UnderwaterPlanktonEmitter"
-		em.Enabled = false
-		em.LockedToPart = false
-		em.Speed = NumberRange.new(0.25, 0.9)
-		em.SpreadAngle = Vector2.new(180, 180)
-		em.Acceleration = Vector3.new(0, 0.22, 0)
-		em.Drag = 1.5
-		em.Lifetime = NumberRange.new(3.5, 6.0)
-		em.Rate = 20
-		em.LightEmission = 0.45
-		em.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.04),
-			NumberSequenceKeypoint.new(0.35, 0.13),
-			NumberSequenceKeypoint.new(1, 0.03),
-		})
-		em.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.25, 0.35),
-			NumberSequenceKeypoint.new(0.8, 0.55),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		em.Color = ColorSequence.new(Color3.fromRGB(215, 250, 244))
-		em.Parent = p
-
-		p.Parent = folder
-		planktonPart = p
-		planktonEmitter = em
-	end
-
-	if not sunShaftsPart or not sunShaftsPart.Parent then
-		table.clear(sunShaftBeams)
-		local p = Instance.new("Part")
-		p.Name = "UnderwaterSunShafts"
-		p.Size = Vector3.new(1, 1, 1)
-		p.Transparency = 1
-		configureVisualOnlyPart(p)
-
-		local shaftOffsets = {
-			{ x = -14, z = -12, w0 = 5.5, w1 = 14.0 },
-			{ x = 10, z = -18, w0 = 6.5, w1 = 16.0 },
-			{ x = -6, z = 14, w0 = 5.0, w1 = 13.0 },
-			{ x = 18, z = 8, w0 = 6.0, w1 = 15.0 },
-		}
-		for i, cfg in ipairs(shaftOffsets) do
-			local a0 = Instance.new("Attachment")
-			a0.Name = "ShaftTop_" .. tostring(i)
-			a0.Position = Vector3.new(cfg.x, 0, cfg.z)
-			a0.Parent = p
-
-			local a1 = Instance.new("Attachment")
-			a1.Name = "ShaftBot_" .. tostring(i)
-			a1.Position = Vector3.new(cfg.x + 8, -32, cfg.z + 6)
-			a1.Parent = p
-
-			local beam = Instance.new("Beam")
-			beam.Name = "SunShaftBeam_" .. tostring(i)
-			beam.Attachment0 = a0
-			beam.Attachment1 = a1
-			beam.FaceCamera = true
-			beam.LightEmission = 0.7
-			beam.LightInfluence = 0
-			beam.Width0 = cfg.w0
-			beam.Width1 = cfg.w1
-			beam.Segments = 1
-			beam.Color = ColorSequence.new(Color3.fromRGB(165, 242, 255), Color3.fromRGB(64, 182, 224))
-			beam.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0.80),
-				NumberSequenceKeypoint.new(0.45, 0.88),
-				NumberSequenceKeypoint.new(1, 1),
-			})
-			beam.Enabled = false
-			beam.Parent = p
-			table.insert(sunShaftBeams, beam)
-		end
-
-		p.Parent = folder
-		sunShaftsPart = p
-	end
-
-	if not jellyfishFolder or not jellyfishFolder.Parent then
-		table.clear(ambientJellies)
-		local jf = Instance.new("Folder")
-		jf.Name = "UnderwaterAmbientJellyfish"
-		jf.Parent = folder
-		jellyfishFolder = jf
-
-		local jellyColors = {
-			Color3.fromRGB(104, 242, 255),
-			Color3.fromRGB(224, 134, 255),
-			Color3.fromRGB(130, 226, 255),
-			Color3.fromRGB(255, 198, 128),
-			Color3.fromRGB(122, 255, 212),
-			Color3.fromRGB(186, 152, 255),
-		}
-		for i = 1, 6 do
-			local col = jellyColors[i]
-			local scale = 0.85 + (i % 3) * 0.28
-			local baseSize = Vector3.new(2.2, 1.35, 2.2) * scale
-
-			local bell = Instance.new("Part")
-			bell.Name = "JellyBell_" .. tostring(i)
-			bell.Shape = Enum.PartType.Ball
-			bell.Size = baseSize
-			bell.Color = col
-			bell.Material = Enum.Material.Neon
-			bell.Transparency = 1
-			configureVisualOnlyPart(bell)
-			bell.Parent = jf
-
-			local core = Instance.new("Part")
-			core.Name = "JellyCore_" .. tostring(i)
-			core.Shape = Enum.PartType.Ball
-			core.Size = baseSize * 0.48
-			core.Color = Color3.new(1, 1, 1):Lerp(col, 0.45)
-			core.Material = Enum.Material.Neon
-			core.Transparency = 1
-			configureVisualOnlyPart(core)
-			core.Parent = jf
-
-			local beams: { Beam } = {}
-			for t = 1, 3 do
-				local a0 = Instance.new("Attachment")
-				local ang = (t / 3) * math.pi * 2
-				a0.Position = Vector3.new(math.cos(ang) * 0.45 * scale, -0.35 * scale, math.sin(ang) * 0.45 * scale)
-				a0.Parent = bell
-
-				local a1 = Instance.new("Attachment")
-				a1.Position = Vector3.new(math.cos(ang) * 0.28 * scale, -3.4 * scale, math.sin(ang) * 0.28 * scale)
-				a1.Parent = bell
-
-				local beam = Instance.new("Beam")
-				beam.Attachment0 = a0
-				beam.Attachment1 = a1
-				beam.FaceCamera = true
-				beam.LightEmission = 0.9
-				beam.LightInfluence = 0
-				beam.Width0 = 0.16 * scale
-				beam.Width1 = 0.03 * scale
-				beam.Color = ColorSequence.new(col)
-				beam.Transparency = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, 0.25),
-					NumberSequenceKeypoint.new(1, 1),
-				})
-				beam.Enabled = false
-				beam.Parent = bell
-				table.insert(beams, beam)
-			end
-
-			table.insert(ambientJellies, {
-				bell = bell,
-				core = core,
-				beams = beams,
-				orbitAngle = (i / 6) * math.pi * 2,
-				orbitRadius = 14 + (i % 3) * 9,
-				heightOffset = -3 + ((i % 4) - 1.5) * 3.5,
-				phase = i * 1.15,
-				speed = 0.08 + (i % 3) * 0.03,
-				baseSize = baseSize,
-			})
-		end
-	end
-
-	if not causticLightsPart or not causticLightsPart.Parent then
-		table.clear(causticSpotLights)
-		local cp = Instance.new("Part")
-		cp.Name = "UnderwaterCausticProjector"
-		cp.Size = Vector3.new(1, 1, 1)
-		cp.Transparency = 1
-		configureVisualOnlyPart(cp)
-
-		local lightOffsets = {
-			Vector3.new(-10, 0, -8),
-			Vector3.new(11, 0, -6),
-			Vector3.new(0, 0, 12),
-		}
-		for i, off in ipairs(lightOffsets) do
-			local att = Instance.new("Attachment")
-			att.Name = "CausticAtt_" .. tostring(i)
-			att.Position = off
-			att.Parent = cp
-
-			local spot = Instance.new("SpotLight")
-			spot.Name = "CausticSpot_" .. tostring(i)
-			spot.Face = Enum.NormalId.Bottom
-			spot.Angle = 115
-			spot.Range = 46
-			spot.Brightness = 1.6
-			spot.Color = Color3.fromRGB(142, 238, 255)
-			spot.Shadows = false
-			spot.Enabled = false
-			spot.Parent = att
-			table.insert(causticSpotLights, spot)
-		end
-
-		cp.Parent = folder
-		causticLightsPart = cp
-	end
-
-	if not reefSchoolsFolder or not reefSchoolsFolder.Parent then
-		table.clear(ambientReefFish)
-		local rf = Instance.new("Folder")
-		rf.Name = "UnderwaterAmbientReefSchools"
-		rf.Parent = folder
-		reefSchoolsFolder = rf
-
-		local fishColors = {
-			Color3.fromRGB(255, 166, 78),
-			Color3.fromRGB(92, 224, 212),
-			Color3.fromRGB(255, 226, 98),
-			Color3.fromRGB(248, 126, 152),
-			Color3.fromRGB(118, 206, 255),
-			Color3.fromRGB(142, 238, 168),
-		}
-		for i = 1, 6 do
-			local schoolIdx = if i <= 3 then 1 else 2
-			local col = fishColors[i]
-			local body = Instance.new("Part")
-			body.Name = "ReefDart_" .. tostring(i)
-			body.Size = Vector3.new(0.32, 0.44, 0.95)
-			body.Color = col
-			body.Material = Enum.Material.SmoothPlastic
-			body.Transparency = 1
-			configureVisualOnlyPart(body)
-			body.Parent = rf
-
-			local tail = Instance.new("WedgePart")
-			tail.Name = "ReefDartTail_" .. tostring(i)
-			tail.Size = Vector3.new(0.14, 0.48, 0.48)
-			tail.Color = col:Lerp(Color3.new(1, 1, 1), 0.25)
-			tail.Material = Enum.Material.SmoothPlastic
-			tail.Transparency = 1
-			configureVisualOnlyPart(tail)
-			tail.Parent = rf
-
-			local idxInSchool = ((i - 1) % 3) - 1
-			table.insert(ambientReefFish, {
-				body = body,
-				tail = tail,
-				schoolIdx = schoolIdx,
-				memberOffset = Vector3.new(idxInSchool * 1.4, (idxInSchool % 2) * 0.7 - 0.3, math.abs(idxInSchool) * 1.2),
-				phase = i * 1.37,
-			})
 		end
 	end
 end
@@ -782,6 +461,96 @@ local function ensureRainRippleVfx(folder: Folder)
 	part.Parent = folder
 	rainRipplePart = part
 	rainRippleEmitter = emitter
+end
+
+local SHAFT_OFFSETS: { Vector3 } = {
+	Vector3.new(-9, 0, -14),
+	Vector3.new(11, 0, -18),
+	Vector3.new(-2, 0, -26),
+}
+
+local function ensureUnderwaterAmbientVfx(folder: Folder)
+	if underwaterVfxPart and underwaterVfxPart.Parent then
+		return
+	end
+
+	local part = Instance.new("Part")
+	part.Name = "OceanUnderwaterAmbientVfx"
+	part.Size = Vector3.new(38, 22, 38)
+	part.Transparency = 1
+	configureVisualOnlyPart(part)
+
+	local motes = Instance.new("ParticleEmitter")
+	motes.Name = "PlanktonMotes"
+	motes.Enabled = false
+	motes.LockedToPart = false
+	motes.Rate = 10
+	motes.Lifetime = NumberRange.new(3.0, 5.2)
+	motes.Speed = NumberRange.new(0.25, 0.75)
+	motes.SpreadAngle = Vector2.new(180, 180)
+	motes.Acceleration = Vector3.new(0, 0.14, 0)
+	motes.Drag = 1.6
+	motes.LightEmission = 0.28
+	motes.LightInfluence = 0.75
+	motes.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(190, 240, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(130, 208, 238)),
+	})
+	motes.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.05),
+		NumberSequenceKeypoint.new(0.5, 0.11),
+		NumberSequenceKeypoint.new(1, 0.04),
+	})
+	motes.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.52),
+		NumberSequenceKeypoint.new(0.75, 0.58),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	motes.Parent = part
+
+	table.clear(underwaterShaftBeams)
+	table.clear(underwaterShaftTopAtts)
+	table.clear(underwaterShaftBotAtts)
+
+	for i, offset in ipairs(SHAFT_OFFSETS) do
+		local topAtt = Instance.new("Attachment")
+		topAtt.Name = string.format("ShaftTop_%d", i)
+		topAtt.Position = offset + Vector3.new(-2.2, 14, -1.0)
+		topAtt.Parent = part
+
+		local botAtt = Instance.new("Attachment")
+		botAtt.Name = string.format("ShaftBot_%d", i)
+		botAtt.Position = offset + Vector3.new(2.6, -15, 1.4)
+		botAtt.Parent = part
+
+		local beam = Instance.new("Beam")
+		beam.Name = string.format("SunShaft_%d", i)
+		beam.Attachment0 = topAtt
+		beam.Attachment1 = botAtt
+		beam.FaceCamera = true
+		beam.Enabled = false
+		beam.LightEmission = 0.45
+		beam.LightInfluence = 0.35
+		beam.Width0 = 3.6 + i * 0.7
+		beam.Width1 = 6.8 + i * 1.1
+		beam.Color = ColorSequence.new(Color3.fromRGB(186, 238, 255))
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.22, 0.86),
+			NumberSequenceKeypoint.new(0.72, 0.91),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		beam.Parent = part
+
+		table.insert(underwaterShaftTopAtts, topAtt)
+		table.insert(underwaterShaftBotAtts, botAtt)
+		table.insert(underwaterShaftBeams, beam)
+	end
+
+	part.Parent = folder
+	underwaterVfxPart = part
+	underwaterMotesEmitter = motes
 end
 
 local function buildEditableTile(tier: QualityTier): EditableTileState?
@@ -999,6 +768,139 @@ local function updateLodMonitor(dt: number)
 	end
 end
 
+local nextRiftFrame = 0
+local graphicsSettings = UserSettings():GetService("UserGameSettings")
+local riftReduced = false
+local lastRift: Instance? = nil
+local lastDetail = ""
+local lastVeil = -1
+local riftHaze: { [BasePart]: number } = {}
+local shelfBlend = 0
+local function updateRiftHaze(waters: Instance?, fade: number)
+	-- The horizontal ocean tint sheets cut through deep dives.
+	-- Fade them locally while the underwater color correction is in effect.
+	if fade <= 0 then
+		for layer, original in pairs(riftHaze) do
+			if layer.Parent then layer.LocalTransparencyModifier = original end
+		end
+		table.clear(riftHaze)
+		return
+	end
+	local layers = waters and waters:FindFirstChild("OceanDepthHazeLayers")
+	if not layers then return end
+	for _, layer in layers:GetChildren() do
+		if layer:IsA("BasePart") and layer.Name:match("^DepthHaze_") then
+			local original = riftHaze[layer] or layer.LocalTransparencyModifier
+			riftHaze[layer] = original
+			layer.LocalTransparencyModifier = original + (1 - original) * fade
+		end
+	end
+end
+local cachedOuterWaters: Instance? = nil
+local cachedDriftshoreRift: Instance? = nil
+local function getOuterWaters(): Instance?
+	if cachedOuterWaters and cachedOuterWaters.Parent then
+		return cachedOuterWaters
+	end
+	cachedOuterWaters = workspace:FindFirstChild("OuterWaters")
+	return cachedOuterWaters
+end
+local function getDriftshoreRift(): Instance?
+	if cachedDriftshoreRift and cachedDriftshoreRift.Parent then
+		return cachedDriftshoreRift
+	end
+	local waters = getOuterWaters()
+	cachedDriftshoreRift = if waters then waters:FindFirstChild("DriftshoreRift") else nil
+	return cachedDriftshoreRift
+end
+
+local function updateRiftVisuals(pos: Vector3, now: number, weather: string)
+	if now < nextRiftFrame then return end
+	nextRiftFrame = now + 0.15
+	local waters = getOuterWaters()
+	local reefs = waters and waters:FindFirstChild("WildReefs")
+	shelfBlend = 0
+	if reefs and pos.Y < 0 then
+		for _, site in reefs:GetAttributes() do
+			if typeof(site) == "Vector3" then
+				local distance = Vector2.new(pos.X - site.X, pos.Z - site.Z).Magnitude
+				shelfBlend = math.max(shelfBlend, math.clamp((136 - distance) / 44, 0, 1))
+			end
+		end
+		shelfBlend *= math.clamp(-pos.Y / 10, 0, 1)
+	end
+	local model = getDriftshoreRift()
+	local radius = Vector2.new(pos.X + 947, pos.Z + 1051).Magnitude
+	local fade = if model then math.clamp((110 - radius) / 25, 0, 1) * math.clamp(-pos.Y / 10, 0, 1) else 0
+	local globalSubmergedFade = if pos.Y < -0.25 then math.clamp(-pos.Y / 7.5, 0, 1) else 0
+	updateRiftHaze(waters, math.max(fade, shelfBlend, globalSubmergedFade))
+	if not model then
+		lastRift = nil
+		return
+	end
+	local near = (pos - Vector3.new(-947, -28, -1051)).Magnitude < 155
+	if not near and lastRift == model and lastDetail == "Off" then return end
+	-- Mesh access can be unavailable even on fast devices. Use the frame
+	-- average with hysteresis and respect manually selected low graphics.
+	if dtEma > 1 / 28 then
+		riftReduced = true
+	elseif dtEma < 1 / 38 then
+		riftReduced = false
+	end
+	local quality = graphicsSettings.SavedQualityLevel.Value
+	local detailed = near and not riftReduced and (quality == 0 or quality >= 4)
+		and model:GetAttribute("ReducedEffects") ~= true
+	local sunny = detailed and weather == "Clear" and Lighting.ClockTime > 7 and Lighting.ClockTime < 17.5
+	local detail = if sunny then "Sun" elseif detailed then "Full" elseif near then "Low" else "Off"
+	local pearl = model:FindFirstChild("TidePearl")
+	-- A faint glow is visible from the gate. The shell and dial come
+	-- into view as the swimmer rounds the bend below the ridge.
+	if pearl and pearl:IsA("BasePart") then
+		local veil = math.clamp(((pos - pearl.Position).Magnitude - 46) / 32, 0, 1)
+		if model ~= lastRift or veil ~= lastVeil then
+			lastVeil = veil
+			pearl.LocalTransparencyModifier = veil * 0.9
+			local shrine = model:FindFirstChild("PearlSanctuary")
+			if shrine then
+				for _, part in shrine:GetChildren() do
+					if part:IsA("BasePart") then part.LocalTransparencyModifier = veil end
+				end
+			end
+		end
+	end
+	if model ~= lastRift or lastDetail ~= detail then
+		lastRift, lastDetail = model, detail
+		for _, item in model:GetDescendants() do
+			if item:IsA("ParticleEmitter") then
+				item.Enabled = detailed
+			elseif item:IsA("Beam") then
+				item.Enabled = sunny
+			elseif item:IsA("PointLight") then
+				item.Enabled = detailed or (near and item.Parent == pearl)
+			end
+		end
+	end
+	local beams = model:FindFirstChild("Sunbeams")
+	if beams and sunny then
+		for i, beam in beams:GetChildren() do
+			if beam:IsA("Beam") and beam.Name == "Shimmer" then
+				beam.Width0 = 0.28 + 0.18 * math.sin(now * 1.7 + i)
+				beam.Width1 = 0.36 + 0.21 * math.cos(now * 1.2 + i)
+			end
+		end
+	end
+	local marker = model:FindFirstChild("SchoolMarker")
+	local sign = marker and marker:FindFirstChild("SurfaceCall")
+	if pearl and sign and sign:IsA("BillboardGui") then
+		local state = pearl:GetAttribute("SchoolState")
+		sign.Enabled = near and pos.Y > -8 and (state == "Active" or state == "Pending")
+		local text = sign:FindFirstChild("Hint")
+		if sign.Enabled and text and text:IsA("TextLabel") then
+			text.Text = if state == "Active" then "Shimmering School  •  Cast here" else "School gathering  •  Stay nearby"
+		end
+	end
+end
+
 local function updateOceanVisuals(dt: number)
 	frameCounter += 1
 	updateLodMonitor(dt)
@@ -1019,6 +921,7 @@ local function updateOceanVisuals(dt: number)
 	local camPos = if cam then cam.CFrame.Position else Vector3.new(0, 12, -50)
 	local serverTime = workspace:GetServerTimeNow()
 	local zoneDepth = ZoneMapConfig.GetDepthProfileAtPosition(camPos.X, camPos.Z)
+	updateRiftVisuals(camPos, serverTime, env.weather)
 
 	local targetColor = zoneDepth.SurfaceTint:Lerp(env.tideWaterTint, 0.30)
 	if env.surgeBlend > 0.001 and env.activeEventSpec then
@@ -1114,186 +1017,101 @@ local function updateOceanVisuals(dt: number)
 		end
 	end
 
-	-- 3. Depth- & zone-aware underwater Atmosphere, crisp Post-FX, plankton, and surface sun-shafts
+	-- 3. Depth- & zone-aware underwater camera ColorCorrection + restrained Blur + composable Atmosphere
 	local camSpatial = OceanWaveMath.GetSpatialScale(camPos.X, camPos.Z)
 	local surfaceY = OceanWaveMath.SampleHeight(camPos.X, camPos.Z, serverTime, liveAmplitude, camSpatial)
 		+ OceanWaveMath.GetCoveDepression(camPos.X, camPos.Z)
 	local nowUnderwater = camPos.Y < (surfaceY - 0.12)
-	local depthBelow = if nowUnderwater then math.max(0, surfaceY - camPos.Y) else 0
-	WorldEnvironmentController.SetCameraUnderwaterState(nowUnderwater, depthBelow, zoneDepth)
-
 	if nowUnderwater ~= isUnderwater then
 		isUnderwater = nowUnderwater
-		setDepthHazeLayersHidden(isUnderwater)
 		if underwaterColorCorrection then
 			underwaterColorCorrection.Enabled = isUnderwater
 		end
 		if underwaterBlur then
 			underwaterBlur.Enabled = isUnderwater
 		end
-		if underwaterDof then
-			underwaterDof.Enabled = isUnderwater
-		end
-		if savedBloomEffect and savedBloomIntensity ~= nil then
-			savedBloomEffect.Intensity = if isUnderwater
-				then savedBloomIntensity + 0.25
-				else savedBloomIntensity
-		end
 		if not isUnderwater then
-			if planktonEmitter then
-				planktonEmitter.Enabled = false
+			WorldEnvironmentController.SetCameraUnderwaterState(false, 0, nil)
+			if underwaterMotesEmitter then
+				underwaterMotesEmitter.Enabled = false
 			end
-			for _, beam in ipairs(sunShaftBeams) do
+			for _, beam in ipairs(underwaterShaftBeams) do
 				beam.Enabled = false
-			end
-			for _, jelly in ipairs(ambientJellies) do
-				jelly.bell.Transparency = 1
-				jelly.core.Transparency = 1
-				for _, b in ipairs(jelly.beams) do
-					b.Enabled = false
-				end
-			end
-			for _, spot in ipairs(causticSpotLights) do
-				spot.Enabled = false
-			end
-			for _, rf in ipairs(ambientReefFish) do
-				rf.body.Transparency = 1
-				rf.tail.Transparency = 1
 			end
 		end
 	end
-
 	if nowUnderwater then
-		local depthAlpha = math.clamp(depthBelow / 75, 0, 1)
-		local uwAlpha = math.clamp(1 - math.exp(-dt * 6.0), 0, 1)
+		local depthBelow = math.max(0, surfaceY - camPos.Y)
+		local depthAlpha = math.clamp(depthBelow / 70, 0, 1)
+		WorldEnvironmentController.SetCameraUnderwaterState(true, depthBelow, zoneDepth)
+
+		-- The rift sits inside Driftshore. Fade at its edges and at the waterline.
+		local rift = shelfBlend
+		local distance = math.max(math.abs(camPos.X + 947) / 83, math.abs(camPos.Z + 1051) / 100)
+		if distance < 1 then
+			if getDriftshoreRift() then
+				rift = math.clamp((1 - distance) * 4, 0, 1) * math.clamp(depthBelow / 7, 0, 1)
+			end
+		end
 		if underwaterColorCorrection then
-			local targetUwTint = zoneDepth.UnderwaterTint:Lerp(DEEP_ABYSS_TINT, depthAlpha * 0.50)
-			local targetUwBright = zoneDepth.UnderwaterBrightness - depthAlpha * 0.08
-			underwaterColorCorrection.TintColor = underwaterColorCorrection.TintColor:Lerp(targetUwTint, uwAlpha)
-			underwaterColorCorrection.Brightness += (targetUwBright - underwaterColorCorrection.Brightness) * uwAlpha
-			underwaterColorCorrection.Contrast = 0.06
-			underwaterColorCorrection.Saturation = 0.14
+			local isLowSun = Lighting.ClockTime < 6.5 or Lighting.ClockTime > 17.5
+			local targetUwTint = zoneDepth.UnderwaterTint:Lerp(DEEP_ABYSS_TINT, depthAlpha * 0.38)
+			local targetUwBright = zoneDepth.UnderwaterBrightness - depthAlpha * 0.06 + (if isLowSun then 0.045 else 0)
+			if rift > 0 then
+				local descent = math.clamp((depthBelow - 15) / 47, 0, 1)
+				local tint = Color3.fromRGB(155, 231, 244):Lerp(Color3.fromRGB(96, 151, 232), descent)
+				targetUwTint = targetUwTint:Lerp(tint, rift)
+				local exposure = if Lighting.ClockTime < 6 or Lighting.ClockTime > 17.5 then 0.065 else 0.015
+				targetUwBright += (exposure - 0.055 * descent - targetUwBright) * rift
+			end
+			underwaterColorCorrection.TintColor = underwaterColorCorrection.TintColor:Lerp(targetUwTint, blendAlpha)
+			underwaterColorCorrection.Brightness += (targetUwBright - underwaterColorCorrection.Brightness) * blendAlpha
 		end
 		if underwaterBlur then
-			local targetBlur = zoneDepth.UnderwaterBlurSize + depthAlpha * 1.4
-			underwaterBlur.Size += (targetBlur - underwaterBlur.Size) * uwAlpha
-		end
-		if underwaterDof then
-			local targetFar = math.clamp(zoneDepth.UnderwaterDofFarIntensity + depthAlpha * 0.15, 0.18, 0.58)
-			underwaterDof.FarIntensity += (targetFar - underwaterDof.FarIntensity) * uwAlpha
+			local targetBlur = zoneDepth.UnderwaterBlurSize + depthAlpha * 1.5
+			targetBlur += (0.8 + depthAlpha * 1.0 - targetBlur) * rift
+			underwaterBlur.Size += (targetBlur - underwaterBlur.Size) * blendAlpha
 		end
 
-		if planktonPart and planktonPart.Parent and planktonEmitter then
-			planktonPart.CFrame = CFrame.new(camPos.X, math.min(camPos.Y, surfaceY - 3), camPos.Z)
-			if lastPlanktonColor ~= zoneDepth.PlanktonColor then
-				lastPlanktonColor = zoneDepth.PlanktonColor
-				planktonEmitter.Color = ColorSequence.new(zoneDepth.PlanktonColor)
-			end
-			planktonEmitter.Rate = if activeTier == "Low" then 10 else 22
-			planktonEmitter.Enabled = true
-		end
-
-		if sunShaftsPart and sunShaftsPart.Parent then
-			local showShafts = env.timePhase ~= "Night" and depthBelow < 46 and activeTier ~= "Low"
-			if showShafts then
-				local sway = math.sin(serverTime * 0.55) * 2.5
-				sunShaftsPart.CFrame = CFrame.new(camPos.X + sway, surfaceY - 0.15, camPos.Z)
-				local fade = math.clamp(depthBelow / 46, 0, 1)
-				local topAlpha = 0.72 + fade * 0.24
-				local midAlpha = 0.84 + fade * 0.14
-				local shaftTrans = NumberSequence.new({
-					NumberSequenceKeypoint.new(0, topAlpha),
-					NumberSequenceKeypoint.new(0.45, midAlpha),
-					NumberSequenceKeypoint.new(1, 1),
-				})
-				for _, beam in ipairs(sunShaftBeams) do
-					beam.Transparency = shaftTrans
-					beam.Enabled = true
-				end
+		-- Sparse plankton motes & shallow daytime sun shafts (culled on Low quality tier)
+		if underwaterVfxPart and underwaterVfxPart.Parent then
+			local camLook = if cam then cam.CFrame.LookVector else Vector3.new(0, 0, -1)
+			local flatForward = Vector3.new(camLook.X, 0, camLook.Z)
+			if flatForward.Magnitude > 1e-3 then
+				flatForward = flatForward.Unit
 			else
-				for _, beam in ipairs(sunShaftBeams) do
+				flatForward = Vector3.new(0, 0, -1)
+			end
+			underwaterVfxPart.CFrame = CFrame.lookAt(camPos, camPos + flatForward)
+
+			local allowVfx = activeTier ~= "Low" and not riftReduced
+			if underwaterMotesEmitter then
+				underwaterMotesEmitter.Enabled = allowVfx
+				if allowVfx then
+					underwaterMotesEmitter.Rate = if activeTier == "High" then 11 else 6
+				end
+			end
+
+			local isClearDay = (env.weather == "Clear" or env.weather == "Breezy")
+				and Lighting.ClockTime >= 7.0
+				and Lighting.ClockTime <= 17.5
+			local shaftVis = if allowVfx and isClearDay and depthBelow < 32
+				then math.clamp(1 - (depthBelow - 4) / 26, 0, 1) * math.clamp(depthBelow / 2.2, 0, 1)
+				else 0
+			for i, beam in ipairs(underwaterShaftBeams) do
+				if shaftVis > 0.04 then
+					beam.Enabled = true
+					local pulse = 0.88 + 0.12 * math.sin(serverTime * 1.1 + i * 1.7)
+					local peakAlpha = math.clamp(1 - (0.14 * shaftVis * pulse), 0.80, 0.99)
+					beam.Transparency = NumberSequence.new({
+						NumberSequenceKeypoint.new(0, 1),
+						NumberSequenceKeypoint.new(0.24, peakAlpha),
+						NumberSequenceKeypoint.new(0.74, math.min(0.995, peakAlpha + 0.04)),
+						NumberSequenceKeypoint.new(1, 1),
+					})
+				else
 					beam.Enabled = false
 				end
-			end
-		end
-
-		-- Ambient glowing jellyfish drifting gently around the diver in deeper/outer zones (or during Glowtide/Night)
-		local showJellies = activeTier ~= "Low" and (zoneDepth.SeafloorY <= -30 or depthBelow > 10 or env.timePhase == "Night" or env.surgeBlend > 0.1)
-		for _, jelly in ipairs(ambientJellies) do
-			if showJellies then
-				local ang = jelly.orbitAngle + serverTime * jelly.speed
-				local pulse = math.sin(serverTime * 2.4 + jelly.phase)
-				local bob = math.sin(serverTime * 0.9 + jelly.phase) * 2.2
-				local jx = camPos.X + math.cos(ang) * jelly.orbitRadius
-				local jz = camPos.Z + math.sin(ang) * jelly.orbitRadius
-				local jy = math.clamp(camPos.Y + jelly.heightOffset + bob, zoneDepth.SeafloorY + 4.5, surfaceY - 4.2)
-				local stretchX = 1 + pulse * 0.14
-				local stretchY = 1 - pulse * 0.12
-				jelly.bell.Size = Vector3.new(jelly.baseSize.X * stretchX, jelly.baseSize.Y * stretchY, jelly.baseSize.Z * stretchX)
-				jelly.bell.CFrame = CFrame.new(jx, jy, jz) * CFrame.Angles(math.sin(serverTime * 0.7 + jelly.phase) * 0.15, -ang, 0)
-				jelly.core.CFrame = jelly.bell.CFrame
-				jelly.bell.Transparency = 0.42
-				jelly.core.Transparency = 0.18
-				for _, b in ipairs(jelly.beams) do
-					b.Enabled = true
-				end
-			else
-				jelly.bell.Transparency = 1
-				jelly.core.Transparency = 1
-				for _, b in ipairs(jelly.beams) do
-					b.Enabled = false
-				end
-			end
-		end
-
-		-- Daytime seafloor caustic shimmer pools in shallow & mid zones
-		if causticLightsPart and causticLightsPart.Parent then
-			local showCaustics = env.timePhase ~= "Night" and depthBelow < 42 and activeTier ~= "Low"
-			if showCaustics then
-				local shimmerX = math.sin(serverTime * 1.35) * 3.2
-				local shimmerZ = math.cos(serverTime * 1.12) * 3.2
-				local lightY = math.min(surfaceY - 1.2, math.max(camPos.Y + 4, zoneDepth.SeafloorY + 14))
-				causticLightsPart.CFrame = CFrame.new(camPos.X + shimmerX, lightY, camPos.Z + shimmerZ)
-				local depthFade = 1 - math.clamp(depthBelow / 42, 0, 1)
-				for idxLight, spot in ipairs(causticSpotLights) do
-					local pulse = 0.72 + 0.28 * math.sin(serverTime * 2.6 + idxLight * 2.1)
-					spot.Brightness = 1.85 * depthFade * pulse
-					spot.Enabled = true
-				end
-			else
-				for _, spot in ipairs(causticSpotLights) do
-					spot.Enabled = false
-				end
-			end
-		end
-
-		-- Ambient colorful reef-fish mini-schools swimming deep below Y = -6 in sunlit/mid zones
-		local showReefFish = activeTier ~= "Low" and zoneDepth.SeafloorY >= -48
-		for _, rf in ipairs(ambientReefFish) do
-			if showReefFish then
-				local dirSign = if rf.schoolIdx == 1 then 1 else -1
-				local t = serverTime * 0.55 * dirSign + rf.schoolIdx * 2.4
-				local orbitR = if rf.schoolIdx == 1 then 15 else 21
-				local fx = camPos.X + math.cos(t) * orbitR + rf.memberOffset.X
-				local fz = camPos.Z + math.sin(t * 2) * (orbitR * 0.55) + rf.memberOffset.Z
-				local baseFishY = math.clamp(camPos.Y - 2.0 + rf.memberOffset.Y + math.sin(serverTime * 1.4 + rf.phase) * 0.7, zoneDepth.SeafloorY + 3.0, surfaceY - 6.0)
-				local vx = -math.sin(t) * orbitR * 0.55 * dirSign
-				local vz = math.cos(t * 2) * (orbitR * 1.1) * 0.55 * dirSign
-				local heading = Vector3.new(vx, 0, vz)
-				if heading.Magnitude < 1e-3 then
-					heading = Vector3.new(0, 0, -1)
-				else
-					heading = heading.Unit
-				end
-				local fishCF = CFrame.lookAt(Vector3.new(fx, baseFishY, fz), Vector3.new(fx, baseFishY, fz) + heading * 5)
-				local tailWag = math.sin(serverTime * 11 + rf.phase) * math.rad(16)
-				rf.body.CFrame = fishCF
-				rf.tail.CFrame = fishCF * CFrame.new(0, 0, 0.62) * CFrame.Angles(0, tailWag, 0)
-				rf.body.Transparency = 0
-				rf.tail.Transparency = 0
-			else
-				rf.body.Transparency = 1
-				rf.tail.Transparency = 1
 			end
 		end
 	end
@@ -1317,8 +1135,8 @@ function OceanWaveVisualController.Init()
 
 	local folder = ensureVisualFolder()
 	ensureUnderwaterEffects()
-	ensureUnderwaterVfx(folder)
 	ensureRainRippleVfx(folder)
+	ensureUnderwaterAmbientVfx(folder)
 
 	local initialTier: QualityTier = if UserInputService.TouchEnabled then "Medium" else "High"
 	applyQualityTier(initialTier)
@@ -1340,44 +1158,20 @@ function OceanWaveVisualController.Destroy()
 	end
 	rainRipplePart = nil
 	rainRippleEmitter = nil
-	if planktonPart and planktonPart.Parent then
-		planktonPart:Destroy()
+	if underwaterVfxPart and underwaterVfxPart.Parent then
+		underwaterVfxPart:Destroy()
 	end
-	planktonPart = nil
-	planktonEmitter = nil
-	if sunShaftsPart and sunShaftsPart.Parent then
-		sunShaftsPart:Destroy()
-	end
-	sunShaftsPart = nil
-	table.clear(sunShaftBeams)
-	if jellyfishFolder and jellyfishFolder.Parent then
-		jellyfishFolder:Destroy()
-	end
-	jellyfishFolder = nil
-	table.clear(ambientJellies)
-	if causticLightsPart and causticLightsPart.Parent then
-		causticLightsPart:Destroy()
-	end
-	causticLightsPart = nil
-	table.clear(causticSpotLights)
-	if reefSchoolsFolder and reefSchoolsFolder.Parent then
-		reefSchoolsFolder:Destroy()
-	end
-	reefSchoolsFolder = nil
-	table.clear(ambientReefFish)
-	setDepthHazeLayersHidden(false)
+	underwaterVfxPart = nil
+	underwaterMotesEmitter = nil
+	table.clear(underwaterShaftBeams)
+	table.clear(underwaterShaftTopAtts)
+	table.clear(underwaterShaftBotAtts)
 	WorldEnvironmentController.SetCameraUnderwaterState(false, 0, nil)
 	if underwaterColorCorrection then
 		underwaterColorCorrection.Enabled = false
 	end
 	if underwaterBlur then
 		underwaterBlur.Enabled = false
-	end
-	if underwaterDof then
-		underwaterDof.Enabled = false
-	end
-	if savedBloomEffect and savedBloomIntensity ~= nil then
-		savedBloomEffect.Intensity = savedBloomIntensity
 	end
 	isUnderwater = false
 	initialized = false

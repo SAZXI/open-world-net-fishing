@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 72rem; padding: 1rem; margin: auto; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.cards { gap: 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.flex { display: flex; flex-wrap: wrap; }
+.flex article { flex: 1 1 14rem; }
+.cards article { container-type: inline-size; min-width: 0; padding: 1rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--surface); }
+.cards h3, .cards p { margin: 0; overflow-wrap: anywhere; }
+.price { color: var(--accent); font-weight: 700; }
+@container (min-width: 18rem) {
+  .card-content { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+}

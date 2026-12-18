@@ -1,0 +1,17 @@
+{
+  "Twine": {"name":"Cork and natural twine","colors":["A97739","BD8846","D7B57A","E5C78A","624626"],"section":1.0,"barrel":0.65,"collar":0.65,"twist":0.08,"pattern":"fiber","finish":"organic"},
+  "Rope": {"name":"Blue rope and wood","colors":["28688A","C99A56","77AEB7","E1C38A","263F50"],"section":1.0,"barrel":1.0,"collar":1.0,"twist":0.035,"pattern":"rope","finish":"organic"},
+  "Reed": {"name":"Green reed stems","colors":["558B45","839D45","A7C77B","CDD78D","314E30"],"section":1.0,"barrel":0.75,"collar":0.75,"twist":0.025,"pattern":"nodes","finish":"organic"},
+  "Bamboo": {"name":"Bamboo culms","colors":["829B36","A7A951","B8CF70","D8CC7E","485C28"],"section":0.9,"barrel":1.2,"collar":0.9,"twist":0.01,"pattern":"nodes","finish":"organic"},
+  "Iron": {"name":"Forged iron fittings","colors":["45515A","56636B","88979B","9AA9AC","242D34"],"section":0.55,"barrel":0.9,"collar":0.7,"twist":0.0,"pattern":"forge","finish":"metal"},
+  "Steel": {"name":"Machined blue steel","colors":["446C91","6B879D","9DC1D5","C1D4DF","253B52"],"section":0.6,"barrel":1.1,"collar":0.8,"twist":0.0,"pattern":"forge","finish":"metal"},
+  "Silver": {"name":"Pearlescent silver","colors":["9FAFBE","B6C6D1","C9E1EB","E2EDF2","465A6D"],"section":0.85,"barrel":0.85,"collar":0.85,"twist":0.015,"pattern":"pearl","finish":"metal"},
+  "LanternNet": {"name":"Warm copper lantern","colors":["99582E","B47838","D8A15B","F0C477","513323"],"section":0.65,"barrel":1.0,"collar":1.1,"twist":0.0,"pattern":"lantern","finish":"metal"},
+  "NightNet": {"name":"Moonlit indigo","colors":["343968","56518B","818FC4","B5BEE8","202344"],"section":0.8,"barrel":0.9,"collar":1.0,"twist":0.01,"pattern":"moon","finish":"crystal"},
+  "TideNet": {"name":"Deep teal tide","colors":["187C88","37959C","69C2C6","A5DFD8","164751"],"section":1.0,"barrel":0.8,"collar":0.8,"twist":0.045,"pattern":"wave","finish":"crystal"},
+  "BubbleNet": {"name":"Aqua bubble glass","colors":["35A5B4","6CB9C2","91DCE0","C1F1EB","296875"],"section":1.0,"barrel":1.15,"collar":0.65,"twist":0.0,"pattern":"bubble","finish":"crystal"},
+  "MagnetNet": {"name":"Red magnetic poles","colors":["A73D4D","733743","C87A80","83A9C2","422936"],"section":0.55,"barrel":1.2,"collar":0.95,"twist":0.0,"pattern":"poles","finish":"metal"},
+  "StormNet": {"name":"Charged storm blue","colors":["305695","416AA4","779BDD","D4C77A","20345D"],"section":0.6,"barrel":0.95,"collar":1.1,"twist":0.0,"pattern":"storm","finish":"metal"},
+  "ChainNet": {"name":"Weathered bronze chain","colors":["665641","827057","A99B80","C3B394","373439"],"section":0.55,"barrel":1.2,"collar":0.75,"twist":0.0,"pattern":"chain","finish":"metal"},
+  "GoldenNet": {"name":"Royal gold","colors":["B78022","C99735","E3B85E","F3D88A","70481B"],"section":0.6,"barrel":1.0,"collar":1.15,"twist":0.0,"pattern":"crown","finish":"metal"}
+}

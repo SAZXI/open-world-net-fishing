@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw a flipbook</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:900px;margin:24px auto;padding:0 14px}
+canvas{display:block;width:100%;background:white;border-radius:8px;touch-action:none}
+button,select,input{font:inherit}button,select{background:#29404e;color:inherit;border:1px solid #698592;border-radius:6px;padding:7px;margin:3px}
+label{display:inline-block;margin:5px}input{accent-color:#66d4b4}#frames{display:flex;flex-wrap:wrap}#frames button[aria-current=true]{background:#168b89}small{color:#aec8d3}
+</style>
+<h1>Draw a flipbook</h1>
+<p>Draw on the canvas with a mouse, pen or touch. Each frame can hold the previous drawing until you create a new one.</p>
+<canvas id="canvas" width="640" height="360" aria-label="Drawing canvas"></canvas>
+<div>
+<label>Ink <select id="color"></select></label>
+<label>Width <input id="size" type="range" min="1" max="20" value="4"></label>
+<label><input id="onion" type="checkbox" checked> Previous drawing</label>
+<label>FPS <select id="fps"><option>6</option><option selected>12</option><option>24</option></select></label>
+</div>
+<div id="frames" aria-label="Frame timeline"></div>
+<div>
+<button id="play">Play</button><button id="blank">Blank cel</button><button id="duplicate">Duplicate cel</button>
+<button id="hold">Hold previous</button><button id="undo">Undo</button>
+</div>
+<div>
+<button id="save">Save project</button><button id="load">Open project</button>
+<button id="sheet">Export sprite sheet</button><input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p><small id="status" aria-live="polite"></small></p>
+<script src="flipbook.js"></script>
+<script>
+const F=Flipbook,el=id=>document.getElementById(id),canvas=el('canvas'),ctx=canvas.getContext('2d');
+let doc=F.create(),frame=0,playing=false,clock=0,start=0,stroke=null,pointer=null,history=[];
+for(const color of F.colors){const o=document.createElement('option');o.value=color;o.textContent=color;el('color').append(o);}
+function remember(){history.push(F.clone(doc));if(history.length>100)history.shift();}
+function ink(c,s,alpha=1){
+  c.save();c.globalAlpha=alpha;c.strokeStyle=s.color;c.fillStyle=s.color;c.lineWidth=s.size;c.lineCap='round';c.lineJoin='round';
+  c.beginPath();c.moveTo(...s.points[0]);
+  if(s.points.length===1){c.arc(...s.points[0],s.size/2,0,2*Math.PI);c.fill();}
+  else{for(const p of s.points.slice(1))c.lineTo(...p);c.stroke();}
+  c.restore();
+}
+function paint(c,i,onion=false,live=null){
+  c.fillStyle='#fff';c.fillRect(0,0,F.width,F.height);
+  const src=F.source(doc,i),prev=i>0?F.source(doc,i-1):-1;
+  if(onion&&prev>=0&&prev!==src)for(const s of doc.cels[prev])ink(c,s,.22);
+  if(src>=0)for(const s of doc.cels[src])ink(c,s);
+  if(live)ink(c,live);
+}
+function render(){
+  paint(ctx,frame,!playing&&el('onion').checked,stroke);
+  const src=F.source(doc,frame);
+  el('status').textContent='Frame '+(frame+1)+' / '+F.count+' · '+(src<0?'empty':src===frame?'key cel':'holds frame '+(src+1));
+  for(const b of el('frames').children){
+    const i=Number(b.dataset.frame);b.textContent=(i+1)+(doc.cels[i]===null?' –':' ●');
+    b.setAttribute('aria-current',String(i===frame));
+  }
+  el('undo').disabled=!history.length;
+}
+function stop(){playing=false;el('play').textContent='Play';}
+for(let i=0;i<F.count;i++){
+  const b=document.createElement('button');b.dataset.frame=i;
+  b.onclick=()=>{if(stroke)return;stop();frame=i;render();};el('frames').append(b);
+}
+function point(e){
+  const r=canvas.getBoundingClientRect();
+  return [Math.max(0,Math.min(F.width,(e.clientX-r.left)*F.width/r.width)),
+    Math.max(0,Math.min(F.height,(e.clientY-r.top)*F.height/r.height))];
+}
+canvas.onpointerdown=e=>{
+  if(stroke||e.button!==0)return;stop();pointer=e.pointerId;canvas.setPointerCapture(pointer);
+  stroke={color:el('color').value,size:Number(el('size').value),points:[point(e)]};render();
+};
+canvas.onpointermove=e=>{
+  if(!stroke||e.pointerId!==pointer)return;
+  if(stroke.points.length<10000)stroke.points.push(point(e));render();
+};
+function finish(e,commit){
+  if(!stroke||e.pointerId!==pointer)return;
+  if(commit){remember();doc=F.edit(doc,frame,'stroke',stroke);}
+  stroke=null;pointer=null;render();
+}
+canvas.onpointerup=e=>finish(e,true);
+canvas.onpointercancel=e=>finish(e,false);
+canvas.onlostpointercapture=e=>finish(e,false);
+for(const kind of ['blank','duplicate','hold'])el(kind).onclick=()=>{
+  if(stroke)return;stop();remember();doc=F.edit(doc,frame,kind);render();
+};
+el('undo').onclick=()=>{if(stroke||!history.length)return;stop();doc=history.pop();el('fps').value=doc.fps;render();};
+el('fps').onchange=()=>{if(stroke)return;stop();remember();doc.fps=Number(el('fps').value);render();};
+el('onion').onchange=render;
+el('play').onclick=()=>{
+  if(stroke)return;if(playing){stop();render();return;}
+  playing=true;start=performance.now();clock=frame;el('play').textContent='Pause';requestAnimationFrame(tick);
+};
+function tick(t){
+  if(!playing)return;
+  frame=(clock+Math.floor((t-start)*doc.fps/1000))%F.count;render();requestAnimationFrame(tick);
+}
+function download(blob,name){
+  if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+el('save').onclick=()=>download(new Blob([JSON.stringify(doc)],{type:'application/json'}),'flipbook.json');
+el('load').onclick=()=>el('file').click();
+el('file').onchange=async()=>{
+  const f=el('file').files[0];if(!f)return;
+  try{
+    if(f.size>10000000)throw Error('Project too large');
+    const next=F.validate(JSON.parse(await f.text()));stop();remember();doc=next;frame=0;el('fps').value=doc.fps;render();
+  }catch(e){el('status').textContent='Could not open project: '+e.message;}
+  el('file').value='';
+};
+el('sheet').onclick=()=>{
+  const sheet=document.createElement('canvas');sheet.width=F.width*3;sheet.height=F.height*4;
+  const c=sheet.getContext('2d'),tile=document.createElement('canvas');tile.width=F.width;tile.height=F.height;
+  for(let i=0;i<F.count;i++){paint(tile.getContext('2d'),i);c.drawImage(tile,(i%3)*F.width,Math.floor(i/3)*F.height);}
+  sheet.toBlob(b=>download(b,'flipbook-sheet.png'),'image/png');
+};
+render();
+</script>
+</html>

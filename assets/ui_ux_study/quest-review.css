@@ -1,0 +1,71 @@
+:root {
+  --quest-panel: #142936;
+  --quest-surface: #203b48;
+  --quest-line: #45616c;
+  --quest-text: #f3f5ef;
+  --quest-muted: #c7d9db;
+  --quest-accent: #f4c86b;
+}
+body {
+  min-height: 100vh;
+  color: var(--quest-text);
+  background: linear-gradient(#09182255, #09182255), url("boat-scene.svg") center / cover fixed;
+}
+.quest-panel {
+  width: min(100%, 510px);
+  margin: clamp(12px, 5vh, 64px) auto;
+  padding: clamp(16px, 4vw, 26px);
+  background: var(--quest-panel);
+  border: 1px solid var(--quest-line);
+  border-radius: 20px;
+}
+.quest-panel nav { font-size: .875rem; margin-bottom: 16px; }
+.quest-panel .eyebrow, .quest-label {
+  color: #a4c5cc;
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.quest-panel h1 { font-size: clamp(1.7rem, 5vw, 2rem); }
+.quest-subtitle, #retained, #consequence, .quest-caption { color: var(--quest-muted); }
+.quest-content { border-top: 1px solid var(--quest-line); padding-top: 16px; margin-top: 16px; }
+.quest-summary { font-size: 1.125rem; font-weight: 700; }
+.quest-fish {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  background: var(--quest-surface);
+  border: 1px solid var(--quest-line);
+  border-radius: 10px;
+}
+.quest-panel [hidden] { display: none !important; }
+.quest-fish li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 2px;
+  overflow-wrap: anywhere;
+}
+.quest-fish li span { color: var(--quest-muted); font-variant-numeric: tabular-nums; }
+.quest-fish li + li { border-top: 1px solid var(--quest-line); }
+.quest-reward {
+  border-top: 1px solid var(--quest-line);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+.quest-reward span, .quest-reward strong { display: block; }
+.quest-reward strong { color: var(--quest-accent); font-size: 1.125rem; }
+.quest-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.quest-actions button { min-height: 44px; }
+.quest-actions .primary { flex: 1 1 150px; background: var(--quest-accent); color: var(--quest-panel); }
+.quest-actions [aria-disabled="true"] { opacity: .72; cursor: wait; }
+.quest-warning { color: var(--quest-accent) !important; font-weight: 700; }
+.quest-practice { border-top: 1px solid var(--quest-line); margin-top: 14px; }
+.quest-caption { font-size: .875rem; }
+@media (max-width: 420px) {
+  .quest-panel { border-radius: 12px; }
+  .quest-actions button { flex: 1 1 100%; }
+  body { background-attachment: scroll; }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conversation design practice</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="conversation-model.js"></script>
+  <script defer src="conversation-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Appointment conversation</h1>
+    <p>Practice a booking dialogue using text. This exercise does not access a microphone or make appointments.</p>
+    <ol id="transcript" role="log" aria-label="Conversation transcript" aria-live="polite"></ol>
+    <fieldset>
+      <legend>Available replies</legend>
+      <div id="choices"></div>
+    </fieldset>
+    <form id="reply-form">
+      <label for="reply">Your reply</label>
+      <input id="reply" type="text" autocomplete="off" required>
+      <button id="send" type="submit">Send reply</button>
+    </form>
+    <details>
+      <summary>Simulation controls</summary>
+      <label class="option"><input id="failure" type="checkbox"> Simulate booking failure</label>
+      <button id="silence" type="button">Simulate no input</button>
+    </details>
+    <button id="restart" type="button">Restart dialogue</button>
+  </main>
+</body>
+</html>

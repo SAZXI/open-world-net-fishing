@@ -1,0 +1,10 @@
+00:00.813  blend            | Read blend: "C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\net_designs_named.blend"
+C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\review.py:25: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  assert mat and mat.use_nodes and any(n.type == "OUTPUT_MATERIAL" for n in mat.node_tree.nodes), name
+00:13.188  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\previews\side_review_1.png'
+00:24.438  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\previews\side_review_2.png'
+00:35.625  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\previews\side_review_3.png'
+All 15 net meshes and material assignments verified
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

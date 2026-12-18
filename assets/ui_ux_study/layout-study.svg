@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 550" role="img" aria-labelledby="title desc">
+  <title id="title">Two layouts for the same fishing inventory</title>
+  <desc id="desc">The first layout uses equal emphasis and irregular spacing. The second aligns labels and values, groups fish details and emphasizes the sale action. Both contain the same fish and price.</desc>
+  <defs>
+    <g id="fish">
+      <path d="M0 16 Q18 -5 40 16 Q18 37 0 16 L-12 27 L-12 5 Z" fill="#69c7bd" stroke="#b9eee4" stroke-width="1.5"/>
+      <circle cx="30" cy="13" r="2.5" fill="#102b36"/>
+    </g>
+  </defs>
+  <rect width="1040" height="550" fill="#0b1a24"/>
+  <g font-family="Arial, sans-serif" fill="#ecf5f7">
+    <text x="28" y="37" font-size="23" font-weight="bold">A · Irregular spacing</text>
+    <text x="548" y="37" font-size="23" font-weight="bold">B · Aligned and grouped</text>
+    <rect x="28" y="58" width="464" height="425" rx="12" fill="#17313f" stroke="#45606c"/>
+    <rect x="548" y="58" width="464" height="425" rx="12" fill="#17313f" stroke="#45606c"/>
+    <g font-size="18" font-weight="bold">
+      <text x="48" y="94">Fish inventory</text>
+      <text x="568" y="94">Fish inventory</text>
+    </g>
+    <g fill="#c4d5dc" font-size="16">
+      <text x="82" y="154">Perch</text>
+      <text x="218" y="131">Weight</text>
+      <text x="238" y="153" fill="#ecf5f7">1.8 kg</text>
+      <text x="368" y="184">Price</text>
+      <text x="353" y="205" fill="#ecf5f7">24 coins</text>
+      <text x="48" y="254">Selected</text>
+      <text x="198" y="300">1 fish</text>
+      <text x="568" y="246">Selected</text>
+      <text x="568" y="270" fill="#ecf5f7" font-weight="bold">1 fish</text>
+    </g>
+    <use href="#fish" x="58" y="108"/>
+    <rect x="568" y="110" width="424" height="94" rx="8" fill="#21414f"/>
+    <use href="#fish" x="591" y="139"/>
+    <text x="648" y="143" font-size="18" font-weight="bold">Perch</text>
+    <g font-size="16" fill="#c4d5dc">
+      <text x="648" y="173">Weight</text>
+      <text x="873" y="143">Price</text>
+    </g>
+    <g font-size="16" fill="#ecf5f7">
+      <text x="715" y="173">1.8 kg</text>
+      <text x="873" y="173">24 coins</text>
+    </g>
+    <g font-size="16" font-weight="bold" text-anchor="middle">
+      <rect x="48" y="350" width="196" height="44" rx="6" fill="#355363"/>
+      <text x="146" y="378">Sell selected</text>
+      <rect x="267" y="350" width="196" height="44" rx="6" fill="#355363"/>
+      <text x="365" y="378">Close</text>
+      <rect x="568" y="306" width="202" height="44" rx="6" fill="#69c7bd"/>
+      <text x="669" y="334" fill="#102b36">Sell selected</text>
+      <rect x="782" y="306" width="110" height="44" rx="6" fill="#355363"/>
+      <text x="837" y="334">Close</text>
+    </g>
+    <g font-size="14" fill="#a9c3ce">
+      <text x="28" y="511">Labels and values drift across the panel.</text>
+      <text x="548" y="511">Shared edges and spacing connect related items.</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intrinsic layout study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="intrinsic-layout.css">
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Practice home</a></nav>
+    <h1>Intrinsic layout study</h1>
+    <p>Resize the window. Compare the last row in Grid and Flexbox, then inspect how each card changes internally.</p>
+    <section aria-labelledby="grid-title">
+      <h2 id="grid-title">Grid columns</h2>
+      <div class="cards grid">
+        <article><div class="card-content"><div><h3>Silver Minnow</h3><p>Common</p></div><p class="price">120 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Harbor Perch</h3><p>Uncommon</p></div><p class="price">180 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Reef Snapper</h3><p>Unusual</p></div><p class="price">260 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Bluefin</h3><p>Fine</p></div><p class="price">420 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Lantern Ray</h3><p>Rare</p></div><p class="price">920 coins</p></div></article>
+      </div>
+    </section>
+    <section aria-labelledby="flex-title">
+      <h2 id="flex-title">Wrapping Flexbox</h2>
+      <div class="cards flex">
+        <article><div class="card-content"><div><h3>Silver Minnow</h3><p>Common</p></div><p class="price">120 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Harbor Perch</h3><p>Uncommon</p></div><p class="price">180 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Reef Snapper</h3><p>Unusual</p></div><p class="price">260 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Bluefin</h3><p>Fine</p></div><p class="price">420 coins</p></div></article>
+        <article><div class="card-content"><div><h3>Lantern Ray</h3><p>Rare</p></div><p class="price">920 coins</p></div></article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

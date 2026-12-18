@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loading state timing study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="loading-study.css">
+  <script defer src="loading-study-model.js"></script>
+  <script defer src="loading-study-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Loading state timing study</h1>
+    <p>Start a fictional read, then advance the clock. Start a second request before the first finishes to explore late responses.</p>
+    <fieldset>
+      <legend>Request controls</legend>
+      <label>Collection <select id="collection"><option>Coast</option><option>Reef</option></select></label>
+      <label>Response time <select id="delay"><option value="80">80 ms</option><option value="900">900 ms</option><option value="4500">4,500 ms</option></select></label>
+      <label><input id="fail" type="checkbox"> Read fails</label>
+      <label>Loading presentation <select id="presentation"><option value="text">Text</option><option value="skeleton">Skeleton and text</option></select></label>
+      <button id="start" type="button">Start request</button>
+    </fieldset>
+    <section class="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Collection records</h2>
+      <p id="selection"></p>
+      <p id="record"></p>
+      <div id="skeleton" class="skeleton" aria-hidden="true" hidden><span></span><span></span><span></span></div>
+      <p id="feedback"></p>
+      <p id="announcement" class="visually-hidden" role="status" aria-atomic="true"></p>
+    </section>
+    <fieldset>
+      <legend>Virtual clock</legend>
+      <p id="time">0 ms</p>
+      <button data-step="100" type="button">+100 ms</button>
+      <button data-step="400" type="button">+400 ms</button>
+      <button data-step="1000" type="button">+1,000 ms</button>
+      <button data-step="5000" type="button">+5,000 ms</button>
+      <button id="reset" type="button">Reset study</button>
+    </fieldset>
+    <h2>Event log</h2>
+    <ol id="log"></ol>
+    <h2>Try these comparisons</h2>
+    <ol>
+      <li>Start an 80 ms read and advance 100 ms. Look for an indicator event.</li>
+      <li>Start a 900 ms refresh and advance 400 ms. Compare the previous result and its status.</li>
+      <li>Start a 4,500 ms read, then start an 80 ms read for the other collection. Advance 5,000 ms.</li>
+      <li>Compare text and skeleton presentation during a slow first load. Then fail a refresh and compare the retained record with a failed first load.</li>
+    </ol>
+    <p>The 300 ms indicator delay is a teaching assumption. The clock and responses are simulated.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volume scattering study</title>
+<style>
+body { margin:0; background:#10212c; color:#e4f2f5; font:16px/1.5 system-ui,sans-serif }
+main { max-width:850px; margin:auto; padding:24px }
+canvas { width:100%; border-radius:10px; display:block; background:#183344 }
+.controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:16px 0 }
+label { background:#1b3443; border-radius:8px; padding:12px }
+input[type=range],select { width:100%; accent-color:#66d6d2 }
+a,output { color:#8ee7dc }
+</style>
+<main>
+<h1>Volume scattering study</h1>
+<p>Compare light passing through a bounded medium. <a href="index.html">Water lab</a></p>
+<canvas id="volume" width="180" height="108" aria-label="Volume rendering preview"></canvas>
+<div class="controls">
+<label>Extinction <output id="densityOut"></output><input id="density" type="range" min="0" max="3" step=".1" value="1"></label>
+<label>Scattering direction g <output id="gOut"></output><input id="g" type="range" min="-.8" max=".8" step=".05" value=".3"></label>
+<label>Ray steps <output id="stepsOut"></output><input id="steps" type="range" min="8" max="64" step="8" value="32"></label>
+<label>Light intensity <output id="lightOut"></output><input id="light" type="range" min="0" max="16" step="1" value="8"></label>
+<label><input id="uniform" type="checkbox"> Homogeneous density</label>
+<label>View<select id="view"><option value="color">Scattered light</option><option value="trans">Transmittance</option></select></label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>Enable homogeneous density. Increase extinction and inspect transmittance.</li>
+<li>Compare positive and negative g with the light behind the medium.</li>
+<li>Reduce the ray steps and look for integration differences.</li>
+</ol>
+<p>The preview uses single scattering, a fixed directional light and a procedural density field. It omits multiple scattering and shadows from external objects.</p>
+</main>
+<script src="volume.js"></script>
+<script src="volume_view.js"></script>
+</html>

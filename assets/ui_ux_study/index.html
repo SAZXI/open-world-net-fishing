@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fish Market UX Practice</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="market-model.js"></script>
+  <script defer src="market-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <p><a href="hud-update-rate.html">Compare challenge HUD update timing</a></p>
+    <p><a href="net-hud-layout.html">Compare fishing HUD touch layouts</a></p>
+    <p><a href="aim-feedback.html">Explore fishing aim ring feedback</a></p>
+    <p><a href="responsive-panels.html">Compare game panel scaling and safe areas</a></p>
+    <p><a href="market-dock-layout.html">Compare market and dock layouts on compact screens</a></p>
+    <p><a href="story-hud-overlap.html">Compare story placement with the fishing HUD</a></p>
+    <p><a href="menu-ownership.html">Explore menu and gameplay input ownership</a></p>
+    <p><a href="net-timing.html">Explore fishing challenge HUD timing</a></p>
+    <p><a href="catch-reveal.html">Compare timed and persistent catch results</a></p>
+    <p><a href="motion-study.html">Explore interface motion and reduced motion</a></p>
+    <p><a href="world-status-study.html">Compare world status HUD layouts</a></p>
+    <p><a href="shop-study.html">Explore cosmetic purchase recovery</a></p>
+    <p><a href="loading-study.html">Explore loading-state timing</a></p>
+    <p><a href="license-study.html">Compare License HUD layout concepts</a></p>
+    <p><a href="story-reading.html">Compare story dialogue reading layouts</a></p>
+    <p><a href="transit-study.html">Explore the transit journey design study</a></p>
+    <p><a href="intrinsic-layout.html">Compare intrinsic Grid and Flexbox layouts</a></p>
+    <p><a href="season-study.html">Explore the season rank design study</a></p>
+    <p><a href="auth-study.html">Review accessible sign-in and recovery</a></p>
+    <p><a href="boat-mode.html">Compare boat control mode indicators</a></p>
+    <p><a href="boat-hud.html">Try the responsive boat HUD prototype</a></p>
+    <p><a href="list-detail.html">Explore adaptive list-detail navigation</a></p>
+    <p><a href="search-combo.html">Practice accessible search suggestions</a></p>
+    <p><a href="privacy.html">Practice privacy preferences and recovery</a></p>
+    <p><a href="collaboration.html">Practice shared editing and conflict recovery</a></p>
+    <p><a href="reorder.html">Compare dragging and move buttons</a></p>
+    <p><a href="daily-practice.html">Explore daily and weekly reward notifications</a></p>
+    <p><a href="quest-review.html">Practice reviewing fish before quest turn-in</a></p>
+    <p><a href="quest-dialog-study.html">Compare quest dialog scaling and reflow</a></p>
+    <nav aria-label="Practice pages"><a href="collection.html">Collection practice</a> · <a href="patterns.html">Interaction patterns</a> · <a href="localization.html">Localization</a> · <a href="hud-study.html">HUD visual study</a> · <a href="components.html">Components</a> · <a href="ethics.html">Ethics</a> · <a href="requests.html">Data table</a></nav>
+    <p><a href="transaction.html">Practice recovery after a lost sale response</a></p>
+    <p><a href="sync.html">Practice resolving offline edit conflicts</a></p>
+    <p><a href="spatial-focus.html">Practice directional focus</a></p>
+    <p><a href="fishing-pad.html">Practice fishing controller input and focus</a></p>
+    <p><a href="market-redesign.html">Compare the proposed market layout</a></p>
+    <p><a href="booking.html">Practice appointment booking</a></p>
+    <p><a href="type-study.html">Compare typography and reading layouts</a></p>
+    <header>
+      <p class="eyebrow">Interface practice</p>
+      <h1>Fish market</h1>
+      <p>Choose the fish you want to sell.</p>
+      <p class="balance">Coins <strong id="coins">500</strong></p>
+    </header>
+    <fieldset id="inventory">
+      <legend>Fish in your bag</legend>
+      <div id="fish-list"></div>
+      <p id="empty" hidden>Your bag is empty.</p>
+    </fieldset>
+    <section aria-label="Sale summary" class="summary">
+      <p id="total">Selected 0 · Sale total 0 coins</p>
+      <button id="sell" type="button" disabled>Sell selected</button>
+      <span id="activity" class="activity" aria-hidden="true" hidden></span>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">Select fish to sell.</p>
+    </section>
+    <details>
+      <summary>Practice controls</summary>
+      <label class="option"><input id="fail" type="checkbox"> Simulate a rejected sale</label>
+      <button id="reset" type="button">Reset practice</button>
+    </details>
+  </main>
+</body>
+</html>

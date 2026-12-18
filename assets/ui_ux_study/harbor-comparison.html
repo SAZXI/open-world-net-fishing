@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grouped harbor data table study</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    .comparison-scroll { overflow-x: auto; margin-block: 1rem; }
+    .comparison table { border-collapse: collapse; width: 100%; min-width: 34rem; }
+    .comparison th, .comparison td { border: 1px solid var(--border, #71838d); padding: .6rem; text-align: start; }
+    .comparison caption { text-align: start; font-weight: bold; padding-block: .5rem; }
+    .comparison label, .comparison select { display: inline-block; }
+    .comparison select { min-height: 44px; font: inherit; }
+    .comparison :focus-visible { outline: 3px solid #d28c32; outline-offset: 2px; }
+  </style>
+  <script defer src="harbor-comparison.js"></script>
+  <script defer src="harbor-comparison-ui.js"></script>
+</head>
+<body>
+  <main class="market comparison">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Harbor catch comparison</h1>
+    <p>Fictional counts of fish caught by species and time. No report means data was not collected. Zero means a reported count of zero.</p>
+    <label for="sort">Sort rows by</label>
+    <select id="sort">
+      <option value="name">Station name</option>
+      <option value="morning">Morning total</option>
+      <option value="evening">Evening total</option>
+    </select>
+    <label for="direction">Direction</label>
+    <select id="direction"><option value="ascending">Ascending</option><option value="descending">Descending</option></select>
+    <div class="comparison-scroll" tabindex="0" role="region" aria-label="Scrollable catch table">
+      <table>
+        <caption>Catch counts by station, time and species</caption>
+        <colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+        <thead>
+          <tr>
+            <th id="station" scope="col" rowspan="2">Station</th>
+            <th id="morning" scope="colgroup" colspan="2">Morning</th>
+            <th id="evening" scope="colgroup" colspan="2">Evening</th>
+          </tr>
+          <tr>
+            <th id="mp" scope="col" headers="morning">Perch</th>
+            <th id="ms" scope="col" headers="morning">Salmon</th>
+            <th id="ep" scope="col" headers="evening">Perch</th>
+            <th id="es" scope="col" headers="evening">Salmon</th>
+          </tr>
+        </thead>
+        <tbody id="catch-rows"></tbody>
+      </table>
+    </div>
+    <p id="sort-status" role="status"></p>
+  </main>
+</body>
+</html>

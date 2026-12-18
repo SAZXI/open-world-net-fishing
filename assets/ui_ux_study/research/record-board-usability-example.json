@@ -1,0 +1,27 @@
+[
+  {
+    "id": "P01",
+    "tasks": {
+      "personal": { "outcome": "independent", "seconds": 18 },
+      "threshold": { "outcome": "independent", "seconds": 31 },
+      "refresh": { "outcome": "assisted", "seconds": 65 },
+      "scope": { "outcome": "independent", "seconds": 24 }
+    }
+  },
+  {
+    "id": "P02",
+    "tasks": {
+      "personal": { "outcome": "independent", "seconds": 21 },
+      "threshold": { "outcome": "failed", "seconds": 90 },
+      "refresh": { "outcome": "independent", "seconds": 42 },
+      "scope": { "outcome": "withdrawn" }
+    }
+  },
+  {
+    "id": "P03",
+    "tasks": {
+      "personal": { "outcome": "independent", "seconds": 16 },
+      "threshold": { "outcome": "assisted", "seconds": 55 }
+    }
+  }
+]

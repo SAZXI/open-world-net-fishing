@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory import study</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    textarea { width: 100%; min-height: 8rem; font: inherit; }
+    select { font: inherit; max-width: 100%; }
+    .mapping { display: grid; gap: 8px; }
+    .table-wrap { overflow: auto; margin-block: 12px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: start; padding: 8px; border: 1px solid var(--border); overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+  </style>
+  <script defer src="import-model.js"></script>
+  <script defer src="import-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study home</a></nav>
+    <h1>Inventory import</h1>
+    <p>Fictional inventory. Paste CSV text into this local exercise. No files are uploaded.</p>
+    <p id="import-status" role="status" tabindex="-1"></p>
+    <section id="edit-screen">
+      <h2 tabindex="-1">Prepare data</h2>
+      <label for="csv">CSV with a header row</label>
+      <textarea id="csv" spellcheck="false">Item code,Item name,Quantity
+BOX-2,Map tube,4
+BOX-3,Field notebook,8</textarea>
+      <button id="inspect" type="button">Inspect columns</button>
+      <fieldset id="mapping" hidden>
+        <legend>Match columns</legend>
+        <div class="mapping">
+          <label>Code <select id="map-code"></select></label>
+          <label>Name <select id="map-name"></select></label>
+          <label>Quantity <select id="map-quantity"></select></label>
+          <button id="review-import" type="button">Review import</button>
+        </div>
+      </fieldset>
+    </section>
+    <section id="review-screen" hidden>
+      <h2 tabindex="-1">Review import</h2>
+      <p id="review-summary"></p>
+      <ul id="import-errors"></ul>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Import preview">
+        <table><thead><tr><th scope="col">Record</th><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Quantity</th></tr></thead>
+          <tbody id="preview-rows"></tbody></table>
+      </div>
+      <button id="edit-import" class="secondary" type="button">Edit data or mapping</button>
+      <button id="commit-import" type="button">Import records</button>
+    </section>
+    <section id="done-screen" hidden>
+      <h2 tabindex="-1" id="result-title">Import complete</h2>
+      <p id="result-summary"></p>
+      <button id="undo-import" type="button">Undo import</button>
+      <button id="new-import" class="secondary" type="button">Prepare another import</button>
+    </section>
+    <details>
+      <summary>Simulation controls</summary>
+      <p>Simulate a concurrent inventory change to test stale reviews and undo.</p>
+      <button id="change-inventory" class="secondary" type="button">Change inventory revision</button>
+      <button id="reset-import" class="secondary" type="button">Reset exercise</button>
+    </details>
+    <h2>Current inventory</h2>
+    <ul id="inventory-view"></ul>
+  </main>
+</body>
+</html>

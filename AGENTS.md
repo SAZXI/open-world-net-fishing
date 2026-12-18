@@ -29,6 +29,3 @@
 - Never create new top-level folders in `myrobloxgame/docs/`; use existing folders (`00_Inbox` through `06_References` and `99_Templates`).
 - Never duplicate full Luau scripts in Obsidian—document architecture and RemoteEvent schemas in `myrobloxgame/docs/04_Tech/` instead.
 - Whenever adding, removing, or changing a `RemoteEvent` or payload schema, update `myrobloxgame/docs/04_Tech/RemoteEvent Contracts.md`.
-
-## World Map Design
-- For all map concepts and builds, start with `myrobloxgame/docs/06_References/Drift Isles Map Building Playbook.md`. Use the shared references for design principles while preserving each map's approved layout, assets and identity.

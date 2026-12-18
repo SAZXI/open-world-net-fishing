@@ -2,7 +2,7 @@
 title: DataStore Persistence
 status: active
 area: tech
-updated: 2026-12-13
+updated: 2026-12-17
 ---
 
 # DataStore Persistence
@@ -46,6 +46,7 @@ updated: 2026-12-13
 | `weeklyTasks` | `SavedWeeklyTasks` | Current UTC week's 3 tasks | Active 7-day UTC `weekKey`, 3 weekly task entries (`id`, `progress`, `claimed`), and `bonusClaimed`; see [[Daily Tasks]]. |
 | `pity` | `SavedPityState` | `{ rarityDryStreak = 0, mutationDryStreak = 0 }` | Server-only Fair-Odds Pity dry-streak counters (clamped `0..999`); drives soft luck/chance ramps & hard floors without extra remotes. |
 | `story` | `SavedStoryState` | `{ unlockedIds = {}, completedIds = {} }` | Unlocked and watched/completed Season 1 episode IDs (`"S1_E01"`..`"S1_E24"`); see [[Story System]]. |
+| `seasonRank` | `SavedSeasonRank` | `{ seasonKey = UTC YYYY-MM, rp = 0, peakDivisionId = "Bronze1", missStreak = 0, shieldCharges = 0, claimedDivisions = {}, careerBestDivisionId = "Bronze1", netmasterSeasons = 0, lastRewardedSeasonKey = nil, pendingResetRecap = nil }` | Monthly UTC Seasonal Ranked Fishing state (Bronze 1 → Netmaster); kept strictly separate from License/Rebirths/Nets/Boats/Upgrades/Fish Book. See [[Seasonal Ranked Fishing]]. |
 | `savedAt` | `number` | `os.time()` | Last successful save Unix timestamp. |
 
 ### Load Reconciliation & Offline Showcase Accrual
@@ -67,6 +68,8 @@ updated: 2026-12-13
 - Reconciles `weeklyTasks`: generates 3 fresh License-gated tasks for `math.floor(os.time() / 604800)` whenever absent or stale, otherwise preserves valid saved entries for the active `weekKey` and clamps `progress` to `[0, target]`.
 - Reconciles `pity` safely for legacy profiles: defaults missing fields to `{ rarityDryStreak = 0, mutationDryStreak = 0 }`, clamping finite integers to `[0, 999]` (`dirty = true` if sanitized).
 - Reconciles `story` safely for legacy profiles: defaults `{ unlockedIds = {}, completedIds = {} }`, filters IDs against `StoryEpisodesConfig.ById`, preserves `StoryEpisodesConfig.Order`, deduplicates entries, and ensures every `completedId` also appears in `unlockedIds` (`dirty = true` when repaired). See [[Story System]].
+- Reconciles `seasonRank` safely for legacy profiles: initializes default current-UTC-month `Bronze1` state when absent, validates `seasonKey` (`YYYY-MM`), clamps `rp` (`>= 0`), `missStreak` (`0..99`), `shieldCharges` (`0..3`), and `netmasterSeasons` (`0..999`), validates `peakDivisionId` / `careerBestDivisionId` against `SeasonRankConfig.RANKS_BY_ID` (migrating legacy `peakRankId`/`careerBestRankId`/`claimedTiers` safely), and sanitizes `claimedDivisions` and `pendingResetRecap`. Live `00:00 UTC` + lazy multi-month soft resets (`-1` full rank per missed month), veteran first-haul backfill, and previous-month Top-100 Netmaster settlement run inside `SeasonRankService` via `PlayerInventoryService.SetSeasonRankHooks`.
+- **Global Top 100 `OrderedDataStore` (`SeasonRank_<YYYY-MM>`):** Managed exclusively by `SeasonRankService` using throttled dirty writes (`240s` sweep, `>= 180s` autosave gate, forced on `PlayerRemoving`/`BindToClose`), a single server-wide `GetSortedAsync(false, 100)` poll every `105s`, and the same Studio Memory-Only fallback when API Services are disabled. See [[Seasonal Ranked Fishing]].
 - Recomputes `coinsPerSecond` (`math.clamp(math.floor(math.sqrt(oddsDenom) + 0.5), 1, 25000)` scaled by `showcaseUpgradeLevel`, with `FishConfig.ComputeCatchOdds` fallback when `oddsDenom` is absent on legacy entries) and `maxStoredCoins` (`math.max(500, rate * 2400)`, 40-minute fill window) server-side from `EconomyConstants` and `showcaseUpgradeLevel`.
 - Grants capped offline showcase earnings on join: adds `math.floor(coinsPerSecond * math.clamp(os.time() - lastSavedAt, 0, 86400))` to `storedCoins` (capped at `24h` offline elapsed via `SHOWCASE_MAX_OFFLINE_SECONDS` and `maxStoredCoins`).
 

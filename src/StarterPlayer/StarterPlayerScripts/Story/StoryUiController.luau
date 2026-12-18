@@ -7,6 +7,8 @@
 ]]
 
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -56,6 +58,8 @@ local bannerFrame: Frame
 local bannerTagLabel: TextLabel
 local bannerTitleLabel: TextLabel
 local bannerEpisodeId: string? = nil
+local bannerScale: UIScale? = nil
+local bannerTween: Tween? = nil
 
 local modalFrame: Frame
 local modalHeaderLabel: TextLabel
@@ -65,6 +69,8 @@ local speakerNameLabel: TextLabel
 local speakerRoleLabel: TextLabel
 local dialogueBodyBtn: TextButton
 local nextBtn: TextButton
+local storyProgress: Frame? = nil
+local progressTween: Tween? = nil
 
 local activeEpisodeId: string? = nil
 local activeLineIndex = 1
@@ -133,7 +139,15 @@ local function showUnlockBanner(episodeId: string)
 	bannerEpisodeId = episodeId
 	bannerTagLabel.Text = string.format("NEW EPISODE • EP %02d", spec.number)
 	bannerTitleLabel.Text = spec.title
-	bannerFrame.Visible = true
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	bannerFrame.Visible = not (playerGui and (playerGui:GetAttribute("NauticalModalOpen") == true
+		or playerGui:GetAttribute("NauticalCatchReveal") == true))
+	if bannerFrame.Visible and bannerScale then
+		if bannerTween then bannerTween:Cancel() end
+		bannerScale.Scale = 0.94
+		bannerTween = TweenService:Create(bannerScale, TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 })
+		bannerTween:Play()
+	end
 end
 
 local function hideUnlockBanner()
@@ -166,6 +180,14 @@ local function renderActiveLine()
 	speakerBadge.BackgroundColor3 = accent
 	speakerNameLabel.Text = line.speaker
 	speakerNameLabel.TextColor3 = accent
+	if storyProgress then
+		if progressTween then progressTween:Cancel() end
+		storyProgress.BackgroundColor3 = accent
+		progressTween = TweenService:Create(storyProgress, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(idx / totalLines, -12 * idx / totalLines, 0, 3),
+		})
+		progressTween:Play()
+	end
 	speakerRoleLabel.Text = if line.role ~= "" then ("• " .. line.role) else ""
 
 	dialogueBodyBtn.Text = line.text
@@ -235,7 +257,7 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "StoryHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.DisplayOrder = 25
+	screenGui.DisplayOrder = 2
 	screenGui.IgnoreGuiInset = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
@@ -253,6 +275,9 @@ local function buildGui()
 	bannerFrame.Parent = screenGui
 	createCorner(bannerFrame, UDim.new(0, 14))
 	createStroke(bannerFrame, Color3.fromRGB(235, 186, 84), 0.35)
+	local unlockScale = Instance.new("UIScale")
+	unlockScale.Parent = bannerFrame
+	bannerScale = unlockScale
 
 	local bannerAccent = Instance.new("Frame")
 	bannerAccent.Position = UDim2.fromOffset(8, 10)
@@ -334,10 +359,20 @@ local function buildGui()
 	modalFrame.Parent = screenGui
 	createCorner(modalFrame, UDim.new(0, 16))
 	createStroke(modalFrame, Color3.fromRGB(235, 186, 84), 0.45)
+	local progress = Instance.new("Frame")
+	progress.Name = "StoryProgress"
+	progress.Position = UDim2.fromOffset(6, 0)
+	progress.Size = UDim2.fromOffset(0, 3)
+	progress.BorderSizePixel = 0
+	progress.BackgroundColor3 = Color3.fromRGB(235, 186, 84)
+	progress.Parent = modalFrame
+	createCorner(progress, UDim.new(1, 0))
+	storyProgress = progress
 
 	modalHeaderLabel = Instance.new("TextLabel")
-	modalHeaderLabel.Position = UDim2.fromOffset(16, 11)
-	modalHeaderLabel.Size = UDim2.fromOffset(290, 18)
+	Art.Draw(modalFrame, "Book", UDim2.fromOffset(9, 3), Vector2.new(32, 28))
+	modalHeaderLabel.Position = UDim2.fromOffset(44, 11)
+	modalHeaderLabel.Size = UDim2.fromOffset(260, 18)
 	modalHeaderLabel.BackgroundTransparency = 1
 	modalHeaderLabel.Font = Enum.Font.GothamBold
 	modalHeaderLabel.TextSize = 11
@@ -494,6 +529,15 @@ end
 function StoryUiController.Init(storyRemotes: StoryRemotes)
 	remotes = storyRemotes
 	buildGui()
+	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	local function updateBannerVisibility()
+		if bannerFrame and bannerEpisodeId then
+			bannerFrame.Visible = playerGui:GetAttribute("NauticalModalOpen") ~= true
+				and playerGui:GetAttribute("NauticalCatchReveal") ~= true and not (modalFrame and modalFrame.Visible)
+		end
+	end
+	playerGui:GetAttributeChangedSignal("NauticalModalOpen"):Connect(updateBannerVisibility)
+	playerGui:GetAttributeChangedSignal("NauticalCatchReveal"):Connect(updateBannerVisibility)
 
 	storyRemotes.StoryStateChanged.OnClientEvent:Connect(function(payload: StoryEpisodesConfig.StoryState)
 		if typeof(payload) ~= "table" then

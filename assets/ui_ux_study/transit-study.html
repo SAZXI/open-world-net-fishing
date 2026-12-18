@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transit journey design study</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="transit-study.css">
+  <script defer src="transit-model.js"></script>
+  <script defer src="transit-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Practice home</a></nav>
+    <h1>Transit journey study</h1>
+    <p>Fictional routes from Harbor to Market, on one day in local time. This study does not provide real travel advice.</p>
+    <form id="search-form">
+      <fieldset>
+        <legend>Journey preferences</legend>
+        <label>Leave after <select id="earliest"><option value="540">09:00</option><option value="550">09:10</option><option value="560">09:20</option></select></label>
+        <label><input id="step-free" type="checkbox" aria-describedby="access-help"> Only routes listed as step-free</label>
+        <p id="access-help">Listings may omit access details. Check current lift and station conditions before travel.</p>
+        <label>Sort by <select id="sort"><option value="arrival">Arrival time</option><option value="transfers">Fewest transfers</option></select></label>
+        <label>Simulated data <select id="feed"><option value="live">Current live feed</option><option value="stale">Stale feed</option><option value="offline">Feed unavailable</option></select></label>
+        <button type="submit">Find journeys</button>
+      </fieldset>
+    </form>
+    <p id="journey-status" role="status" aria-atomic="true"></p>
+    <section aria-labelledby="results-title"><h2 id="results-title">Journey options</h2><div id="results"></div></section>
+    <details id="exclusion-details"><summary>Why some routes were excluded</summary><ul id="excluded"></ul></details>
+  </main>
+</body>
+</html>

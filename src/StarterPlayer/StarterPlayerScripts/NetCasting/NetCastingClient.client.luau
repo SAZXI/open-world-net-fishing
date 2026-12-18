@@ -13,6 +13,7 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local FishShadowVisualController = require(script.Parent:WaitForChild("FishShadowVisualController"))
 local NetAimPreview = require(script.Parent:WaitForChild("NetAimPreview"))
 local NetVisualController = require(script.Parent:WaitForChild("NetVisualController"))
+local FishingCharacterController = require(script.Parent:WaitForChild("FishingCharacterController"))
 local NetHudController = require(script.Parent:WaitForChild("NetHudController"))
 local NetInputController = require(script.Parent:WaitForChild("NetInputController"))
 local EconomyUiController = require(
@@ -45,13 +46,14 @@ FishShadowVisualController.Init({
 
 NetAimPreview.Init()
 NetVisualController.Init(NetVisualSync)
+FishingCharacterController.Init(NetVisualSync)
 
 NetInputController.Init({
 	RequestCast = RequestCast,
 	RequestCancelCast = RequestCancelCast,
 	SetAutoCast = SetAutoCast,
 	SubmitChallengeTiming = SubmitChallengeTiming,
-})
+}, NetHudController.ShowAimReason)
 
 NetHudController.Init({
 	onToggleAutoCast = function()
@@ -66,9 +68,12 @@ NetHudController.Init({
 	onNetBadgeClicked = function()
 		EconomyUiController.OpenNetQuickSwitcher()
 	end,
+	onCenterCast = function()
+		return NetInputController.RequestCastAtCenter()
+	end,
+	onTouchAimChanged = NetInputController.SetTouchAimArmed,
 })
 
-local prevCaughtCount = 0
 local activeChallengeCycleId: number? = nil
 
 CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
@@ -77,7 +82,9 @@ CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 	end
 	local state = if typeof(payload.state) == "string" then payload.state else CastingConstants.STATES.Idle
 	local autoEnabled = if typeof(payload.autoCastEnabled) == "boolean" then payload.autoCastEnabled else false
-	local caughtCount = if typeof(payload.caughtCount) == "number" then payload.caughtCount else 0
+	if typeof(payload.challengeGrade) == "string" then
+		FishingCharacterController.OnGrade(payload.challengeGrade)
+	end
 
 	if typeof(payload.challengeWindow) == "table" and typeof(payload.cycleId) == "number" then
 		activeChallengeCycleId = payload.cycleId
@@ -91,17 +98,11 @@ CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 		activeChallengeCycleId = nil
 	end
 
-	if state == CastingConstants.STATES.Soaking and caughtCount > prevCaughtCount then
-		NetVisualController.TriggerCatchPulse(localPlayer.UserId)
-	end
-	if state == CastingConstants.STATES.Idle or state == CastingConstants.STATES.Casting then
-		prevCaughtCount = 0
-	else
-		prevCaughtCount = caughtCount
-	end
-
 	NetAimPreview.SetState(state, autoEnabled)
 	NetInputController.SetState(state, autoEnabled, activeChallengeCycleId)
+	if typeof(payload.errorCode) == "string" then
+		NetInputController.SetTouchAimArmed(false)
+	end
 	NetHudController.OnCastStateChanged(payload)
 end)
 

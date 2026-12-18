@@ -1,0 +1,7 @@
+#favorites { padding-inline-start: 28px; display: grid; gap: 8px; }
+#favorites li { padding: 12px; border: 1px solid var(--border); border-radius: 10px; }
+.favorite-name { font-weight: 700; }
+.drag-handle { display: inline-block; margin-inline-start: 8px; padding: 6px; border: 1px dashed var(--border); cursor: grab; }
+.move-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.move-actions button { background: var(--surface); color: var(--text); border-color: var(--border); }
+.move-actions button:disabled { color: var(--inactive-text); background: var(--inactive-surface); }

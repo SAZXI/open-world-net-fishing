@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Responsive task panel study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="task-panel.css">
+  <script defer src="daily-practice.js"></script>
+  <script defer src="task-panel-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>Task panel study</h1>
+    <p>Fictional rewards. This exercise does not connect to Roblox.</p>
+    <button id="open-panel" type="button" aria-expanded="false" aria-controls="task-panel">Open tasks</button>
+    <section id="task-panel" aria-labelledby="panel-title" hidden>
+      <header class="panel-header">
+        <h2 id="panel-title" tabindex="-1">Tasks</h2>
+        <button id="close-panel" class="secondary" type="button">Close tasks</button>
+        <div class="panel-periods" role="group" aria-label="Task period">
+          <button id="panel-daily" type="button" aria-pressed="true">Daily</button>
+          <button id="panel-weekly" type="button" aria-pressed="false">Weekly</button>
+        </div>
+        <p id="panel-summary"></p>
+      </header>
+      <div id="panel-list" class="panel-list" tabindex="0" role="region" aria-label="Task list" aria-describedby="panel-scroll-hint"></div>
+      <footer class="panel-footer">
+        <button id="panel-all" type="button">Claim all</button>
+        <span id="panel-scroll-hint" hidden></span>
+      </footer>
+    </section>
+    <p id="panel-status" role="status" tabindex="-1"></p>
+    <button id="panel-check" type="button" class="secondary" hidden>Check claim status</button>
+    <details>
+      <summary>Simulation controls</summary>
+      <p>Change the active period or simulate a rejected claim.</p>
+      <div class="panel-periods">
+        <button id="panel-complete" class="secondary" type="button">Complete tasks</button>
+        <button id="panel-reset" class="secondary" type="button">Reset period</button>
+      </div>
+      <label><input id="panel-fail" type="checkbox"> Reject the next claim</label>
+      <label><input id="panel-lost" type="checkbox"> Lose the next claim response after processing</label>
+    </details>
+  </main>
+</body>
+</html>

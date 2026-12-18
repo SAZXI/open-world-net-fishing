@@ -1,0 +1,523 @@
+{
+  "mesh": "Fish_Bluegill",
+  "fps": 30,
+  "vertices": 360,
+  "edges": 984,
+  "excluded_degenerate_edges": 0,
+  "clips": {
+    "Swim_Loop": {
+      "frames": 30,
+      "worst": {
+        "frame": 17,
+        "p95_absolute_strain": 0.0339257586441164,
+        "max_absolute_strain": 0.13314416262878992,
+        "worst_edge_ratio": 1.13314416262879,
+        "worst_edge_index": 493
+      },
+      "max_p95_absolute_strain": 0.038392983344048504,
+      "worst_edge_detail": {
+        "rest_length": 0.4666392962120436,
+        "vertices": [
+          253,
+          257
+        ],
+        "vertex_weights": [
+          {
+            "Spine_Head": 0.6100145578384399,
+            "Spine_Mid": 0.3594052791595459,
+            "Spine_Tail": 0.03058014251291752
+          },
+          {
+            "Spine_Head": 0.11853528767824173,
+            "Spine_Mid": 0.6343684792518616,
+            "Spine_Tail": 0.22408990561962128,
+            "Tail_Fin": 0.02300640381872654
+          }
+        ]
+      },
+      "loop_step_max_vertex_distance": 0.03381046585595615,
+      "interior_step_median_max_vertex_distance": 0.05925603808642791,
+      "interior_step_peak_max_vertex_distance": 0.07867716667277778,
+      "loop_centered_second_difference": 0.01663218605375212,
+      "interior_median_centered_second_difference": 0.012045653373663177,
+      "interior_peak_centered_second_difference": 0.01715544476199507,
+      "frame_metrics": [
+        {
+          "frame": 1,
+          "p95_absolute_strain": 0.03532326403488262,
+          "max_absolute_strain": 0.1309331735429653,
+          "worst_edge_ratio": 1.1309331735429653,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 2,
+          "p95_absolute_strain": 0.03392234329303556,
+          "max_absolute_strain": 0.1331332813423063,
+          "worst_edge_ratio": 1.1331332813423063,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 3,
+          "p95_absolute_strain": 0.02958923945456715,
+          "max_absolute_strain": 0.1296858435794659,
+          "worst_edge_ratio": 1.1296858435794659,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 4,
+          "p95_absolute_strain": 0.029915894019353795,
+          "max_absolute_strain": 0.12050711724677332,
+          "worst_edge_ratio": 1.1205071172467733,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 5,
+          "p95_absolute_strain": 0.03141723193754231,
+          "max_absolute_strain": 0.1058862332992212,
+          "worst_edge_ratio": 1.1058862332992212,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 6,
+          "p95_absolute_strain": 0.029625707772312992,
+          "max_absolute_strain": 0.08632433811349505,
+          "worst_edge_ratio": 1.086324338113495,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 7,
+          "p95_absolute_strain": 0.03162981129441089,
+          "max_absolute_strain": 0.07446831928325781,
+          "worst_edge_ratio": 1.0744683192832578,
+          "worst_edge_index": 977
+        },
+        {
+          "frame": 8,
+          "p95_absolute_strain": 0.030046779728980066,
+          "max_absolute_strain": 0.07836901695504239,
+          "worst_edge_ratio": 1.0783690169550424,
+          "worst_edge_index": 977
+        },
+        {
+          "frame": 9,
+          "p95_absolute_strain": 0.030442776302196384,
+          "max_absolute_strain": 0.07730650786892967,
+          "worst_edge_ratio": 1.0773065078689297,
+          "worst_edge_index": 977
+        },
+        {
+          "frame": 10,
+          "p95_absolute_strain": 0.03229241832165908,
+          "max_absolute_strain": 0.07139608064796432,
+          "worst_edge_ratio": 1.0713960806479643,
+          "worst_edge_index": 979
+        },
+        {
+          "frame": 11,
+          "p95_absolute_strain": 0.038392983344048504,
+          "max_absolute_strain": 0.07228780268485047,
+          "worst_edge_ratio": 0.9277121973151495,
+          "worst_edge_index": 860
+        },
+        {
+          "frame": 12,
+          "p95_absolute_strain": 0.03691364760632343,
+          "max_absolute_strain": 0.08369361332979763,
+          "worst_edge_ratio": 0.9163063866702024,
+          "worst_edge_index": 860
+        },
+        {
+          "frame": 13,
+          "p95_absolute_strain": 0.03630858210622345,
+          "max_absolute_strain": 0.0958549195511893,
+          "worst_edge_ratio": 0.9041450804488107,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 14,
+          "p95_absolute_strain": 0.03756238812552015,
+          "max_absolute_strain": 0.11218577292170129,
+          "worst_edge_ratio": 0.8878142270782987,
+          "worst_edge_index": 400
+        },
+        {
+          "frame": 15,
+          "p95_absolute_strain": 0.0368903456242764,
+          "max_absolute_strain": 0.12335912366780266,
+          "worst_edge_ratio": 1.1233591236678027,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 16,
+          "p95_absolute_strain": 0.0353198128248029,
+          "max_absolute_strain": 0.13092240949361367,
+          "worst_edge_ratio": 1.1309224094936137,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 17,
+          "p95_absolute_strain": 0.0339257586441164,
+          "max_absolute_strain": 0.13314416262878992,
+          "worst_edge_ratio": 1.13314416262879,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 18,
+          "p95_absolute_strain": 0.02958923945456715,
+          "max_absolute_strain": 0.12967585135278736,
+          "worst_edge_ratio": 1.1296758513527874,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 19,
+          "p95_absolute_strain": 0.029919469057675174,
+          "max_absolute_strain": 0.12051652231119458,
+          "worst_edge_ratio": 1.1205165223111946,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 20,
+          "p95_absolute_strain": 0.0314151084280353,
+          "max_absolute_strain": 0.10587665546591007,
+          "worst_edge_ratio": 1.10587665546591,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 21,
+          "p95_absolute_strain": 0.029634442617874512,
+          "max_absolute_strain": 0.08633160600185374,
+          "worst_edge_ratio": 1.0863316060018537,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 22,
+          "p95_absolute_strain": 0.0316277070183163,
+          "max_absolute_strain": 0.07445875077743791,
+          "worst_edge_ratio": 1.074458750777438,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 23,
+          "p95_absolute_strain": 0.030049984606666635,
+          "max_absolute_strain": 0.07837874232433673,
+          "worst_edge_ratio": 1.0783787423243367,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 24,
+          "p95_absolute_strain": 0.030440690075246635,
+          "max_absolute_strain": 0.07729756932727705,
+          "worst_edge_ratio": 1.077297569327277,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 25,
+          "p95_absolute_strain": 0.032296537110519274,
+          "max_absolute_strain": 0.07140677451517408,
+          "worst_edge_ratio": 1.071406774515174,
+          "worst_edge_index": 980
+        },
+        {
+          "frame": 26,
+          "p95_absolute_strain": 0.038389768922263756,
+          "max_absolute_strain": 0.07228217466150988,
+          "worst_edge_ratio": 0.9277178253384901,
+          "worst_edge_index": 887
+        },
+        {
+          "frame": 27,
+          "p95_absolute_strain": 0.03691458034503903,
+          "max_absolute_strain": 0.08369928952760364,
+          "worst_edge_ratio": 0.9163007104723964,
+          "worst_edge_index": 887
+        },
+        {
+          "frame": 28,
+          "p95_absolute_strain": 0.03630858210622345,
+          "max_absolute_strain": 0.09584765839087162,
+          "worst_edge_ratio": 0.9041523416091284,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 29,
+          "p95_absolute_strain": 0.03756713176629545,
+          "max_absolute_strain": 0.11219469484689448,
+          "worst_edge_ratio": 0.8878053051531055,
+          "worst_edge_index": 493
+        },
+        {
+          "frame": 30,
+          "p95_absolute_strain": 0.0368903456242764,
+          "max_absolute_strain": 0.12335912366780266,
+          "worst_edge_ratio": 1.1233591236678027,
+          "worst_edge_index": 400
+        }
+      ],
+      "step_max_vertex_distances": [
+        0.0306887923564307,
+        0.03550327509428538,
+        0.04076801421979259,
+        0.04651104760912455,
+        0.05308652162647173,
+        0.05923825291646449,
+        0.06813579444722233,
+        0.07474264822214866,
+        0.07834067781285103,
+        0.07867716667277778,
+        0.0756454416073996,
+        0.06932661887994207,
+        0.059848914266945163,
+        0.04780946576470649,
+        0.03378116530538788,
+        0.0306696225261692,
+        0.03552203008138091,
+        0.04075096602370497,
+        0.04653108459682553,
+        0.05306176011030402,
+        0.05925603808642791,
+        0.06810622765656962,
+        0.07476086893277091,
+        0.07833448260889533,
+        0.0786713819672343,
+        0.07566373203584383,
+        0.06929634257804773,
+        0.05988928082366037,
+        0.04778691263827704,
+        0.03381046585595615
+      ]
+    },
+    "Flop_Loop": {
+      "frames": 24,
+      "worst": {
+        "frame": 12,
+        "p95_absolute_strain": 0.2151975971657094,
+        "max_absolute_strain": 0.5168042579409653,
+        "worst_edge_ratio": 1.5168042579409653,
+        "worst_edge_index": 863
+      },
+      "max_p95_absolute_strain": 0.2836403155735381,
+      "worst_edge_detail": {
+        "rest_length": 0.46612407468826433,
+        "vertices": [
+          206,
+          203
+        ],
+        "vertex_weights": [
+          {
+            "Spine_Head": 0.11853528767824173,
+            "Spine_Mid": 0.6343684792518616,
+            "Spine_Tail": 0.22408990561962128,
+            "Tail_Fin": 0.02300640381872654
+          },
+          {
+            "Spine_Head": 0.6100145578384399,
+            "Spine_Mid": 0.3594052791595459,
+            "Spine_Tail": 0.03058014251291752
+          }
+        ]
+      },
+      "loop_step_max_vertex_distance": 0.734257775890818,
+      "interior_step_median_max_vertex_distance": 0.6691290651760365,
+      "interior_step_peak_max_vertex_distance": 1.1711461375494348,
+      "loop_centered_second_difference": 0.3715692477429508,
+      "interior_median_centered_second_difference": 0.5017302534138378,
+      "interior_peak_centered_second_difference": 0.9366375532425241,
+      "frame_metrics": [
+        {
+          "frame": 1,
+          "p95_absolute_strain": 0.04048035442003728,
+          "max_absolute_strain": 0.11318875801993067,
+          "worst_edge_ratio": 1.1131887580199307,
+          "worst_edge_index": 959
+        },
+        {
+          "frame": 2,
+          "p95_absolute_strain": 0.10058815390324005,
+          "max_absolute_strain": 0.19501020181756212,
+          "worst_edge_ratio": 1.1950102018175621,
+          "worst_edge_index": 912
+        },
+        {
+          "frame": 3,
+          "p95_absolute_strain": 0.1663168026691384,
+          "max_absolute_strain": 0.32365560399378446,
+          "worst_edge_ratio": 0.6763443960062155,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 4,
+          "p95_absolute_strain": 0.23305240901657798,
+          "max_absolute_strain": 0.43832915503257774,
+          "worst_edge_ratio": 0.5616708449674223,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 5,
+          "p95_absolute_strain": 0.281981315274058,
+          "max_absolute_strain": 0.48981640885721345,
+          "worst_edge_ratio": 1.4898164088572134,
+          "worst_edge_index": 107
+        },
+        {
+          "frame": 6,
+          "p95_absolute_strain": 0.2836403155735381,
+          "max_absolute_strain": 0.45182748365412917,
+          "worst_edge_ratio": 1.4518274836541292,
+          "worst_edge_index": 912
+        },
+        {
+          "frame": 7,
+          "p95_absolute_strain": 0.21119866214282124,
+          "max_absolute_strain": 0.35225654647746096,
+          "worst_edge_ratio": 1.352256546477461,
+          "worst_edge_index": 543
+        },
+        {
+          "frame": 8,
+          "p95_absolute_strain": 0.09532586236933427,
+          "max_absolute_strain": 0.2966692333423713,
+          "worst_edge_ratio": 1.2966692333423713,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 9,
+          "p95_absolute_strain": 0.0878654551926461,
+          "max_absolute_strain": 0.16798893232609258,
+          "worst_edge_ratio": 1.1679889323260926,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 10,
+          "p95_absolute_strain": 0.1637477692946413,
+          "max_absolute_strain": 0.35445593966389954,
+          "worst_edge_ratio": 1.3544559396638995,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 11,
+          "p95_absolute_strain": 0.20111969758689263,
+          "max_absolute_strain": 0.49181810211690946,
+          "worst_edge_ratio": 1.4918181021169095,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 12,
+          "p95_absolute_strain": 0.2151975971657094,
+          "max_absolute_strain": 0.5168042579409653,
+          "worst_edge_ratio": 1.5168042579409653,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 13,
+          "p95_absolute_strain": 0.17903855500295673,
+          "max_absolute_strain": 0.4480978467563508,
+          "worst_edge_ratio": 1.4480978467563508,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 14,
+          "p95_absolute_strain": 0.12129425903763569,
+          "max_absolute_strain": 0.3840360642253098,
+          "worst_edge_ratio": 1.3840360642253098,
+          "worst_edge_index": 959
+        },
+        {
+          "frame": 15,
+          "p95_absolute_strain": 0.05858708816252611,
+          "max_absolute_strain": 0.26578876485843317,
+          "worst_edge_ratio": 1.2657887648584332,
+          "worst_edge_index": 959
+        },
+        {
+          "frame": 16,
+          "p95_absolute_strain": 0.10166334490539797,
+          "max_absolute_strain": 0.1871006580954948,
+          "worst_edge_ratio": 1.1871006580954948,
+          "worst_edge_index": 907
+        },
+        {
+          "frame": 17,
+          "p95_absolute_strain": 0.17938465137842674,
+          "max_absolute_strain": 0.3425233257212156,
+          "worst_edge_ratio": 0.6574766742787844,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 18,
+          "p95_absolute_strain": 0.20183087223771867,
+          "max_absolute_strain": 0.3793658088411447,
+          "worst_edge_ratio": 0.6206341911588553,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 19,
+          "p95_absolute_strain": 0.16363782559365658,
+          "max_absolute_strain": 0.2986708884756123,
+          "worst_edge_ratio": 0.7013291115243877,
+          "worst_edge_index": 402
+        },
+        {
+          "frame": 20,
+          "p95_absolute_strain": 0.08083141701160601,
+          "max_absolute_strain": 0.2339603135865369,
+          "worst_edge_ratio": 1.233960313586537,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 21,
+          "p95_absolute_strain": 0.0606056520109175,
+          "max_absolute_strain": 0.14366773732835836,
+          "worst_edge_ratio": 1.1436677373283584,
+          "worst_edge_index": 978
+        },
+        {
+          "frame": 22,
+          "p95_absolute_strain": 0.1044928378925768,
+          "max_absolute_strain": 0.18131948898728478,
+          "worst_edge_ratio": 0.8186805110127152,
+          "worst_edge_index": 912
+        },
+        {
+          "frame": 23,
+          "p95_absolute_strain": 0.10085559477261352,
+          "max_absolute_strain": 0.18723008434204091,
+          "worst_edge_ratio": 1.187230084342041,
+          "worst_edge_index": 863
+        },
+        {
+          "frame": 24,
+          "p95_absolute_strain": 0.058883140925414024,
+          "max_absolute_strain": 0.13294406012142534,
+          "worst_edge_ratio": 1.1329440601214253,
+          "worst_edge_index": 959
+        }
+      ],
+      "step_max_vertex_distances": [
+        0.7419238719110055,
+        0.7375927823306065,
+        0.6103928605413078,
+        0.32501240045246227,
+        0.23848968910250484,
+        0.6527685792226398,
+        1.0147473743215143,
+        1.1469939235178752,
+        1.0217848968445447,
+        0.6691290651760365,
+        0.23340073413796306,
+        0.44509238734335005,
+        0.8118957015170936,
+        1.0985941901305782,
+        1.1711461375494348,
+        0.9211210424765537,
+        0.4003545458459907,
+        0.35572982039578865,
+        0.6746921578318176,
+        0.7701380305283767,
+        0.5691283135335992,
+        0.17753652122565147,
+        0.49788177751005824,
+        0.734257775890818
+      ]
+    }
+  }
+}

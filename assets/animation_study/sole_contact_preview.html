@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heel and toe on a moving support</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e6edf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}
+.box{background:#1a2b37;border:1px solid #354c59;border-radius:12px;padding:14px;margin:12px 0}
+.row,.views{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.views .box{flex:1;min-width:275px}
+label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+canvas{display:block;width:100%;background:#101f29;border-radius:8px}
+button,select{font:inherit;color:inherit;background:#294351;border:1px solid #607c8b;border-radius:6px;padding:7px 12px}
+input{accent-color:#60d8c4}.timeline{width:100%}.timeline input{flex:1}.stat{color:#83e4d2}small{color:#aec2cf}
+</style>
+<main>
+<h1>Heel and toe on a moving support</h1>
+<p>Both legs use the same foot pitch. Compare rotation around a locked ankle with rotation around the planted sole point.</p>
+<div class="box row">
+<label>Foot <select id="side"><option value="0">Left</option><option value="1">Right</option></select></label>
+<label>View <select id="view"><option value="support">Deck coordinates</option><option value="world">World coordinates</option></select></label>
+<label>Strafe <input id="vx" type="range" min="-1" max="1" step=".05" value=".4"></label>
+<label>Forward <input id="vz" type="range" min="-1" max="2" step=".05" value="1"></label>
+<label><input id="moving" type="checkbox" checked> Moving deck</label>
+<label><input id="stride" type="checkbox"> Match stride</label>
+</div>
+<div class="views">
+<section class="box"><h2>Ankle-only lock</h2><canvas id="ankle" width="480" height="350"></canvas><p class="stat" id="ankleStat"></p></section>
+<section class="box"><h2>Sole pivot lock</h2><canvas id="corrected" width="480" height="350"></canvas><p class="stat" id="correctedStat"></p></section>
+</div>
+<div class="box">
+<div class="row"><button id="play">Play</button><label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></label></div>
+<label class="timeline">Time <input id="time" type="range" min="0" max="720" value="0"><output id="clock"></output></label>
+<p id="phase"></p>
+</div>
+<p><small>Gold points mark heel and toe. Red indicates a point below the deck. The cross marks the selected anchor during a weighted lock. The side projection hides some sideways motion. Measurements use full 3D coordinates.</small></p>
+</main>
+<script src="blend_space.js"></script><script src="blend_contact.js"></script><script src="sole_contact.js"></script>
+<script>
+const S=SoleContact,C=BlendContact,$=id=>document.getElementById(id);
+let frames=[],frame=0,position=0,playing=false,last=null;
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+function rebuild(){
+  frames=S.bake([+$('vx').value,+$('vz').value],{moving:$('moving').checked,matchStride:$('stride').checked});
+  render();
+}
+function draw(kind,f,l){
+  const c=$(kind).getContext('2d');c.clearRect(0,0,480,350);
+  const world=$('view').value==='world',convert=p=>world?C.world(p,f.platform):p;
+  const origin=convert(f.root),floor=world?f.platform.position[1]:0;
+  const xy=p=>{const q=convert(p);return [240+310*((q[2]-origin[2])+.25*(q[0]-origin[0])),302-310*(q[1]-floor)]};
+  function line(a,b,col,w=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+  function dot(p,r,col){c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+  line([10,302],[470,302],'#708998',2);
+  for(let z=-3;z<=3;z+=.25)line(xy([f.root[0],0,f.root[2]+z]),xy([f.root[0],-.025,f.root[2]+z]),'#49616e');
+  const leg=l[kind],h=S.solePoint(l,kind,S.heel),t=S.solePoint(l,kind,S.toe);
+  line(xy(leg.hip),xy(leg.knee),'#d6e4eb',8);line(xy(leg.knee),xy(leg.foot),'#d6e4eb',7);
+  line(xy(h),xy(t),'#60d8c4',12);line(xy(leg.foot),xy(h),'#60d8c4',4);
+  dot(xy(h),5,h[1]<-1e-6?'#ff6666':'#ffb65e');dot(xy(t),5,t[1]<-1e-6?'#ff6666':'#ffb65e');
+  if(l.weight>0){const [x,y]=xy(l.anchor);line([x-6,y],[x+6,y],'#fff',2);line([x,y-6],[x,y+6],'#fff',2)}
+}
+function render(){
+  if(!frames.length)return;
+  const f=frames[frame],l=f.legs[+$('side').value],pivot=l.part==='toe'?S.toe:S.heel;
+  for(const kind of ['ankle','corrected']){
+    draw(kind,f,l);
+    const low=Math.min(...[S.heel,S.toe].map(p=>S.solePoint(l,kind,p)[1]));
+    const error=dist(S.solePoint(l,kind,pivot),l.anchor);
+    $(kind+'Stat').textContent='Lowest sole '+(low*100).toFixed(1)+' cm · '+(l.stance?'pivot error '+(error*100).toFixed(1)+' cm':'swing')+
+      (l[kind].reachable?'':' · unreachable');
+  }
+  $('time').value=frame;$('clock').textContent=f.time.toFixed(2)+' s';
+  $('phase').textContent=l.part+' · pitch '+(l.angle*180/Math.PI).toFixed(1)+'° · lock '+l.weight.toFixed(2);
+}
+for(const id of ['vx','vz','moving','stride'])$(id).onchange=rebuild;
+$('side').onchange=$('view').onchange=render;
+$('time').oninput=()=>{position=frame=+$('time').value;render()};
+$('play').onclick=()=>{playing=!playing;last=null;$('play').textContent=playing?'Pause':'Play'};
+function tick(now){if(playing){if(last!==null){position=(position+Math.min(now-last,100)*.12*(+$('speed').value))%721;
+  frame=Math.floor(position);render()}last=now}requestAnimationFrame(tick)}
+rebuild();requestAnimationFrame(tick);
+</script>
+</html>

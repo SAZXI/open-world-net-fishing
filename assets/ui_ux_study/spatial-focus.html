@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Directional focus practice</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    #focus-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+    #focus-grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #focus-grid button { min-width: 0; overflow-wrap: anywhere; }
+    @media (max-width: 420px) {
+      #focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #focus-grid.compact { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script defer src="spatial-focus.js"></script>
+  <script defer src="spatial-focus-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Directional focus</h1>
+    <p>Use Tab to enter the controls and arrow keys to move between them. Enter or Space activates a control.</p>
+    <label class="option"><input id="compact" type="checkbox"> Use a compact layout</label>
+    <label class="option"><input id="disable" type="checkbox"> Disable upgrade</label>
+    <div id="focus-grid" role="group" aria-label="Market actions">
+      <button id="sell" type="button">Sell fish</button>
+      <button id="nets" type="button">Browse nets</button>
+      <button id="upgrade" type="button">Upgrade</button>
+      <button id="bag" type="button">Open bag</button>
+      <button id="book" type="button">Fish book</button>
+      <button id="close" type="button">Close market</button>
+    </div>
+    <p id="focus-status" role="status">Choose a market action.</p>
+  </main>
+</body>
+</html>

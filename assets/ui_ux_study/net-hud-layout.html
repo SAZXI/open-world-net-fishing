@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing HUD touch layout comparison</title>
+  <link rel="stylesheet" href="net-hud-layout.css">
+  <script defer src="net-hud-layout.js"></script>
+  <script defer src="net-hud-layout-ui.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Fishing HUD touch layout</h1>
+    <p>Compare a source-based layout estimate with a larger-target proposal. The diagrams use measured Studio viewport and touch-control positions.</p>
+    <fieldset>
+      <legend>Preview conditions</legend>
+      <label>Viewport <select id="device"><option value="modern">Modern phone</option><option value="compact">Compact phone</option><option value="desktop">Desktop</option></select></label>
+      <label>Fishing phase <select id="phase"><option value="idle">Idle</option><option value="casting">Casting</option><option value="soaking">Soaking</option><option value="challenge">Challenge during soaking</option><option value="hauling">Hauling</option></select></label>
+      <label>Proposal <select id="variant"><option value="larger">Adaptive rows</option><option value="stable">Stable positions</option></select></label>
+      <label><input id="touch" type="checkbox" checked> Show touch controls</label>
+    </fieldset>
+    <div class="comparison">
+      <section><h2>Current layout estimate</h2><div id="current" class="diagram"></div><p id="current-summary"></p></section>
+      <section><h2 id="proposal-title">Larger targets proposal</h2><div id="larger" class="diagram"></div><p id="larger-summary"></p><p id="movement"></p></section>
+    </div>
+    <p>Each diagram is scaled to fit this page. Measurements are in the selected viewport’s client coordinates. The proposal uses 48-unit targets and wraps the cluster when needed.</p>
+    <p>Touch circles show the sampled thumbstick and jump button rectangles. The full thumbstick gesture region is wider. Check actual input, long labels, safe areas and other HUD elements in Studio.</p>
+  </main>
+</body>
+</html>

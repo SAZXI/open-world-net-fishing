@@ -1,0 +1,36 @@
+:root { font-family: system-ui, sans-serif; color: #eaf4fa; background: #102432; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(12px, 3vw, 36px); }
+main { max-width: 1060px; margin: auto; }
+a { color: #89e3cf; }
+nav { margin-bottom: 16px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+main > p { margin: 8px 0 20px; }
+.scene { position: relative; min-height: clamp(340px, 52vw, 550px); display: flex; align-items: flex-end; justify-content: flex-end; padding: clamp(12px, 2.5vw, 26px); border: 1px solid #7392a3; border-radius: 18px; isolation: isolate; }
+.scene-art { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #347d9a url('boat-scene.svg') center / cover no-repeat; }
+.hud { width: min(100%, 310px); min-width: 0; padding: 18px; background: #102432; border: 1px solid #7392a3; border-radius: 14px; box-shadow: 0 8px 22px #10243266; overflow-wrap: anywhere; }
+.eyebrow { color: #89e3cf; font-size: .8rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
+.hud h2 { font-size: 1.5rem; line-height: 1.2; margin: 5px 0 8px; overflow-wrap: anywhere; }
+#mode-detail { line-height: 1.45; }
+#course-controls { display: grid; gap: 8px; margin-top: 16px; }
+#course-controls[hidden] { display: none; }
+label { font-weight: 650; }
+button, select { min-height: 44px; border: 1px solid #7392a3; border-radius: 8px; padding: 8px 12px; font: inherit; }
+select { width: 100%; min-width: 0; max-width: 100%; background: #193646; color: #eaf4fa; }
+button { background: #89e3cf; color: #102432; font-weight: 700; cursor: pointer; }
+button:disabled { background: #425d6c; color: #e0e9ef; cursor: not-allowed; }
+button[hidden] { display: none; }
+#cancel-course { margin-top: 16px; background: #193646; color: #eaf4fa; width: 100%; }
+.feedback:not(:empty) { margin-top: 12px; color: #89e3cf; }
+:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+.simulator { margin-top: 20px; padding: 16px; border: 1px solid #7392a3; border-radius: 12px; }
+.simulator p { margin: 6px 0 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button { background: #193646; color: #eaf4fa; }
+@media (max-width: 560px) {
+  .scene { display: block; min-height: 0; padding: 0; }
+  .scene-art { position: static; height: 150px; border-radius: 17px 17px 0 0; }
+  .hud { width: 100%; padding: 14px; border-radius: 0 0 17px 17px; border: 0; box-shadow: none; }
+  .actions button { flex: 1 1 130px; }
+}

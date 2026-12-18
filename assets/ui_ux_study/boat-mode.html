@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boat control mode study</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="boat-mode.js"></script>
+  <script defer src="boat-mode-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Boat control mode study</h1>
+    <p>Compare a destination-only status with an explicit control mode. This exercise simulates events without moving a boat.</p>
+    <label class="option"><input id="explicit" type="checkbox" checked> Show explicit mode and takeover instruction</label>
+    <label for="destination">Destination</label>
+    <select id="destination">
+      <option>Sunny Island</option><option>Lantern Harbor</option><option>Deep Reef</option>
+    </select>
+    <p id="boat-status" role="status" tabindex="-1"></p>
+    <p id="event"></p>
+    <button id="course" type="button">Set course</button>
+    <button id="steer" type="button">Simulate steering</button>
+    <button id="cancel" type="button">Cancel course</button>
+    <button id="arrive" type="button">Simulate arrival</button>
+    <button id="exit" type="button">Leave seat</button>
+    <button id="board" type="button">Board</button>
+    <button id="reset" type="button">Reset exercise</button>
+  </main>
+</body>
+</html>

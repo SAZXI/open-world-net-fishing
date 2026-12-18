@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFX compositing study</title>
+<style>
+body { margin: 0; background: #10212c; color: #e4f2f5; font: 16px/1.5 system-ui,sans-serif }
+main { max-width: 850px; margin: auto; padding: 24px }
+canvas { width: 100%; border-radius: 10px; display: block }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px; margin: 16px 0 }
+label { background: #1b3443; border-radius: 8px; padding: 12px }
+input[type=range], select { width: 100%; accent-color: #66d6d2 }
+select { background: #23495a; color: inherit; padding: 8px }
+a, output { color: #8ee7dc }
+</style>
+<main>
+<h1>Compositing study</h1>
+<p>Extract a synthetic subject from a green plate and place it over a new background. <a href="index.html">Water lab</a></p>
+<canvas id="comp" width="480" height="270" aria-label="Synthetic compositing comparison"></canvas>
+<div class="controls">
+<label>View<select id="view"><option value="comp">Composite</option><option value="plate">Green plate</option><option value="matte">Matte</option></select></label>
+<label>Key threshold <output id="thresholdOut"></output><input id="threshold" type="range" min="0" max=".6" step=".01" value=".12"></label>
+<label>Key softness <output id="softOut"></output><input id="soft" type="range" min=".03" max=".6" step=".01" value=".24"></label>
+<label>Despill <output id="spillOut"></output><input id="spill" type="range" min="0" max="1" step=".05" value=".7"></label>
+<label><input id="linear" type="checkbox" checked> Blend in linear light</label>
+</div>
+<h2>Exercises</h2>
+<ol>
+<li>View the matte. Increase the threshold until parts of the subject disappear.</li>
+<li>Compare despill at zero and one. Inspect the edge color.</li>
+<li>Toggle linear-light blending and compare the soft edge.</li>
+</ol>
+<p>This study uses synthetic RGB values and a simple color-difference key. Real footage needs careful edge work, noise handling and color management.</p>
+</main>
+<script src="compositing.js"></script>
+</html>

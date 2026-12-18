@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinetic typography study</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:24px}
+a{color:#81dfd2}section{background:#1c3042;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}label{display:grid;gap:4px}
+input,textarea,select,button{font:inherit;accent-color:#65d8c5}button,select,textarea{color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+textarea{width:100%;box-sizing:border-box}#stage{min-height:150px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:24px;background:#172a3c;border-radius:8px;font-size:clamp(24px,5vw,48px);font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+#stage span{display:inline-block}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+input[type=range]{width:100%}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Kinetic typography</h1>
+<p>Compare a title's reveal, reading time and exit. Change the stagger or switch to reduced motion.</p>
+<label>Title<textarea id="text" rows="2" maxlength="180">Cast your net into the morning tide</textarea></label>
+<section><div id="stage" aria-hidden="true"></div><div id="accessible" class="sr"></div></section>
+<section>
+<div class="row">
+<label>Grouping<select id="group"><option value="word">Words</option><option value="grapheme">Grapheme clusters</option></select></label>
+<label>Total seconds <input id="total" type="range" min="1" max="8" step=".1" value="3"></label>
+<label>Stagger seconds <input id="gap" type="range" min="0" max=".25" step=".01" value=".09"></label>
+<label>Reduced motion <input id="reduced" type="checkbox"></label>
+</div>
+<label>Time <output id="timeValue"></output><input id="time" type="range" min="0" max="3" step=".01" value="1.5"></label>
+<button id="play">Play</button>
+</section>
+<section><p id="status"></p><small>Reading estimates use 200 words per minute and whitespace-separated words. Adjust timing for the audience, language and context. Splitting graphemes into separate elements can disrupt shaping and ligatures.</small></section>
+</main>
+<script src="kinetic_type.js"></script><script>
+const K=KineticType,el=id=>document.getElementById(id);
+el('reduced').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let plan,parts=[],timer=null,started=0;
+function rebuild(){
+ const text=el('text').value,mode=el('group').value;
+ const tokens=K.split(text,mode);
+ const moving=tokens.filter(t=>!/^(\s+)$/u.test(t));
+ plan=K.plan(moving.length,+el('total').value,+el('gap').value,.28,.22,el('reduced').checked);
+ el('stage').replaceChildren();parts=[];let i=0;
+ for(const token of tokens){
+   if(/^\s+$/u.test(token)){el('stage').append(document.createTextNode(token));continue;}
+   const span=document.createElement('span');span.textContent=token;el('stage').append(span);parts.push(span);i++;
+ }
+ el('accessible').textContent=text;el('time').max=plan.total;
+ const words=K.split(text,'word').filter(t=>!/^(\s+)$/u.test(t)).length;
+ const estimate=K.readingEstimate(words);
+ el('status').textContent='Effective stagger '+plan.gap.toFixed(3)+' s · Fully visible '+plan.hold.toFixed(2)+' s · Estimated reading time '+estimate.toFixed(2)+' s'+
+   (plan.hold<estimate?' · Consider extending the hold.':'');
+ draw();
+}
+function draw(){
+ const t=+el('time').value;el('timeValue').textContent=t.toFixed(2)+' s';
+ parts.forEach((span,i)=>{const s=K.sample(plan,i,t);span.style.opacity=s.opacity;span.style.transform='translateY('+s.offset+'px)';});
+}
+function stop(){if(timer!==null)cancelAnimationFrame(timer);timer=null;el('play').textContent='Play';}
+for(const id of ['text','group','total','gap','reduced'])el(id).oninput=()=>{stop();rebuild();};
+el('time').oninput=()=>{stop();draw();};
+el('play').onclick=()=>{
+ if(timer!==null){stop();return;}
+ if(+el('time').value>=plan.total)el('time').value=0;
+ started=performance.now()-1000*(+el('time').value);el('play').textContent='Pause';
+ function frame(now){
+   el('time').value=Math.min(plan.total,(now-started)/1000);draw();
+   if(+el('time').value>=plan.total){stop();return;}timer=requestAnimationFrame(frame);
+ }
+ timer=requestAnimationFrame(frame);
+};
+rebuild();
+</script>
+</html>

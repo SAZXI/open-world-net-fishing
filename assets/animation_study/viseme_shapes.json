@@ -1,0 +1,13 @@
+{
+  "shapes": {
+    "neutral": [0.23, 0.025],
+    "open": [0.24, 0.19],
+    "wide": [0.37, 0.075],
+    "round": [0.15, 0.15],
+    "teeth": [0.33, 0.05],
+    "bite": [0.29, 0.035],
+    "tongue": [0.25, 0.10],
+    "closed": [0.24, 0.012]
+  },
+  "mapping": ["neutral", "open", "open", "round", "wide", "round", "wide", "round", "round", "round", "open", "open", "open", "round", "tongue", "teeth", "teeth", "tongue", "bite", "tongue", "tongue", "closed"]
+}

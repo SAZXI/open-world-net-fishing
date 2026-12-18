@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applied animation diagnostic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e6edf2;font:16px/1.55 system-ui,sans-serif}
+main{max-width:780px;margin:auto;padding:24px}h1,h2,p{margin:0 0 12px}
+section{background:#1a2b37;border:1px solid #354b59;border-radius:12px;padding:18px;margin:16px 0}
+button,select,input{font:inherit;color:inherit;background:#263c49;border:1px solid #587181;border-radius:6px;padding:8px 12px}
+button{cursor:pointer;margin:4px 8px 4px 0}button:disabled{opacity:.5;cursor:default}
+fieldset{border:0;padding:0;margin:12px 0}fieldset label{display:block;padding:8px;background:#223644;border-radius:6px;margin:6px 0}
+input[type=number]{width:180px}input{accent-color:#60d8c4}progress{width:100%;accent-color:#60d8c4}
+.good{color:#77dec6}.bad{color:#ffb48f}small{color:#a9bfcd}a{color:#81dfd2}[hidden]{display:none!important}
+</style>
+<main>
+<h1>Applied animation diagnostic</h1>
+<p>Practice calculations and production decisions. Each answer includes a worked explanation and guide references.</p>
+<p><a href="../../myrobloxgame/docs/06_References/Animation%20Study%20Guide.md">Open the Animation Study Guide</a></p>
+<section>
+<label>Study area <select id="area"><option value="all">All 12 areas</option></select></label>
+<button id="start">Start new round</button>
+<p><small>Starting a round replaces the current session. Export results if you want to keep them.</small></p>
+</section>
+<section id="round" hidden>
+<p id="progressText"></p><progress id="progress"></progress>
+<h2 id="prompt"></h2>
+<form id="form">
+<div id="answer"></div>
+<button id="check" type="submit">Check answer</button>
+</form>
+<p id="feedback" role="status" aria-live="polite"></p>
+<button id="next" hidden>Next</button>
+</section>
+<section id="results" hidden>
+<h2>Round results</h2><p id="score"></p><div id="breakdown"></div>
+<button id="retry">Retry missed questions</button><button id="export">Export results</button>
+<p><small>Use the study guide and practical exercises to investigate errors. This diagnostic checks selected knowledge.</small></p>
+</section>
+</main>
+<script src="diagnostic.js"></script>
+<script>
+const D=AnimationDiagnostic,$=id=>document.getElementById(id);
+let queue=[],responses=[],index=0,checked=false;
+D.domains.forEach((name,i)=>{const o=document.createElement('option');o.value=i;o.textContent=name;$('area').append(o)});
+function start(ids){
+  queue=D.shuffle(ids||D.questions.filter(q=>$('area').value==='all'||q.domain===+$('area').value).map(q=>q.id));
+  responses=[];index=0;$('results').hidden=true;$('round').hidden=false;render();
+}
+function render(){
+  checked=false;
+  const q=D.questions[queue[index]];
+  $('progressText').textContent=D.domains[q.domain]+' · '+(index+1)+' of '+queue.length;
+  $('progress').max=queue.length;$('progress').value=index;
+  $('prompt').textContent=q.prompt;$('answer').replaceChildren();
+  if(q.kind==='number'){
+    const label=document.createElement('label');label.textContent='Answer in '+q.unit+' ';
+    const input=document.createElement('input');input.type='number';input.step='any';input.required=true;input.id='number';
+    label.append(input);$('answer').append(label);
+  }else{
+    const field=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent='Choose one';field.append(legend);
+    D.shuffle(q.options).forEach(option=>{
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='radio';input.name='choice';input.value=option;input.required=true;
+      label.append(input,document.createTextNode(' '+option));field.append(label);
+    });$('answer').append(field);
+  }
+  $('feedback').textContent='';$('next').hidden=true;$('check').disabled=false;
+}
+$('form').onsubmit=e=>{
+  e.preventDefault();if(checked)return;
+  const q=D.questions[queue[index]],field=$('answer').querySelector(q.kind==='number'?'#number':'input:checked');
+  if(!field||field.value==='')return;
+  const response=q.kind==='number'?Number(field.value):field.value;
+  const correct=D.grade(q.id,response);checked=true;responses.push({id:q.id,response,correct});
+  $('answer').querySelectorAll('input').forEach(x=>x.disabled=true);
+  $('check').disabled=true;
+  $('feedback').className=correct?'good':'bad';
+  $('feedback').textContent=(correct?'Correct. ':'Review. Correct answer · '+q.answer+(q.kind==='number'?' '+q.unit:'')+'. ')+q.explanation+' Guide sections '+q.sections.join(', ')+'.';
+  $('next').hidden=false;$('next').textContent=index+1===queue.length?'View results':'Next';$('next').focus();
+};
+$('next').onclick=()=>{index++;if(index<queue.length)render();else finish()};
+function finish(){
+  $('round').hidden=true;$('results').hidden=false;
+  const stats=D.summary(responses);
+  $('score').textContent=responses.filter(r=>r.correct).length+' of '+responses.length+' correct.';
+  $('breakdown').replaceChildren();
+  stats.forEach((s,i)=>{if(!s.total)return;const p=document.createElement('p');
+    const sections=[...new Set(responses.filter(r=>D.questions[r.id].domain===i&&!r.correct).flatMap(r=>D.questions[r.id].sections))].sort((a,b)=>a-b);
+    p.textContent=D.domains[i]+' · '+s.correct+'/'+s.total+(sections.length?' · Review sections '+sections.join(', '):'');
+    $('breakdown').append(p);
+  });
+  $('retry').hidden=responses.every(r=>r.correct);$('results').scrollIntoView({block:'nearest'});
+}
+$('start').onclick=()=>start();
+$('retry').onclick=()=>start(responses.filter(r=>!r.correct).map(r=>r.id));
+$('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:1,responses,domains:D.summary(responses)},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='animation-diagnostic.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+</script>
+</html>

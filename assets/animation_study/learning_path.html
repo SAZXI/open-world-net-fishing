@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Animation learning path</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c29;color:#e8f0f6;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:24px}h1,h2{line-height:1.2}a{color:#81dfd2}
+button,select,textarea{font:inherit;color:inherit;background:#243a4e;border:1px solid #597489;border-radius:7px;padding:8px}
+button{cursor:pointer}select,textarea{width:100%}textarea{min-height:76px;resize:vertical}
+section,article{background:#1b2c3d;border:1px solid #40576b;border-radius:10px;padding:16px;margin:14px 0}
+label{display:grid;gap:5px}small{color:#b4c9d8}progress{width:100%;accent-color:#64d8c5}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#message{min-height:1.5em;color:#a9e5d8}
+</style>
+<main>
+<a href="index.html">Animation lab</a>
+<h1>Animation learning path</h1>
+<p>Study the guide, perform each exercise and record evidence for each checkpoint. Your review is self-assessed.</p>
+<section>
+<div id="counts"></div>
+<progress id="progress" max="36" value="0"></progress>
+<div class="actions">
+<button id="export">Export journal</button>
+<button id="import">Import journal</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<div id="message" role="status"></div>
+</section>
+<label>Study module<select id="module"></select></label>
+<section>
+<h2 id="title"></h2>
+<p id="sections"></p>
+<p><a href="../../myrobloxgame/docs/06_References/Animation%20Study%20Guide.md">Study guide</a> · <a id="lab">Related exercise</a></p>
+<p id="task"></p>
+</section>
+<div id="checks"></div>
+<div class="actions"><button id="previous">Previous module</button><button id="next">Next module</button></div>
+</main>
+<script src="learning_path.js"></script>
+<script>
+const P=AnimationPath, key='animation-learning-path-v1';
+const el=id=>document.getElementById(id);
+let journal=P.create(), storageOK=true;
+try {const raw=localStorage.getItem(key);if(raw)journal=P.normalize(JSON.parse(raw));} catch(e){storageOK=false;}
+function message(s){el('message').textContent=s;}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(journal));storageOK=true;}
+  catch(e){storageOK=false;}
+  message(storageOK?'Saved locally.':'Local storage unavailable. Export your journal to keep it.');
+  counts();
+}
+function counts(){
+  const c=P.summary(journal);
+  el('counts').textContent=c.demonstrated+' of '+c.total+' demonstrated · '+c.revise+' to revise · '+c.unreviewed+' unreviewed';
+  el('progress').max=c.total;el('progress').value=c.demonstrated;
+}
+for(const m of P.modules){const o=document.createElement('option');o.value=m.id;o.textContent=m.title;el('module').append(o);}
+function render(){
+  const idx=el('module').selectedIndex,m=P.modules[idx];
+  el('title').textContent=m.title;
+  el('sections').textContent='Guide sections '+m.sections.join(', ');
+  el('task').textContent=m.task;
+  el('lab').href=m.link;
+  el('checks').replaceChildren();
+  m.checks.forEach((check,i)=>{
+    const r=journal.reviews[m.id+':'+i]||{state:'unreviewed',note:''};
+    const card=document.createElement('article'),heading=document.createElement('h3');
+    heading.textContent=check;card.append(heading);
+    const noteLabel=document.createElement('label');noteLabel.textContent='Evidence or revision notes';
+    const note=document.createElement('textarea');note.maxLength=4000;note.value=r.note;noteLabel.append(note);card.append(noteLabel);
+    const stateLabel=document.createElement('label');stateLabel.textContent='Review state';
+    const state=document.createElement('select');
+    for(const s of P.states){const o=document.createElement('option');o.value=s;o.textContent=s;state.append(o);}
+    state.value=r.state;stateLabel.append(state);card.append(stateLabel);
+    function update(){
+      try{journal=P.review(journal,m.id,i,state.value,note.value);save();}
+      catch(e){state.value='unreviewed';journal=P.review(journal,m.id,i,state.value,note.value);save();message(e.message);}
+    }
+    note.addEventListener('change',update);state.addEventListener('change',update);el('checks').append(card);
+  });
+  el('previous').disabled=idx===0;el('next').disabled=idx===P.modules.length-1;counts();
+}
+el('module').onchange=render;
+el('previous').onclick=()=>{el('module').selectedIndex--;render();};
+el('next').onclick=()=>{el('module').selectedIndex++;render();};
+el('export').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(journal,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='animation-learning-journal.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+el('import').onclick=()=>el('file').click();
+el('file').onchange=async()=>{
+  const f=el('file').files[0];if(!f)return;
+  try{
+    if(f.size>1048576)throw Error('Journal exceeds 1 MB.');
+    const next=P.normalize(JSON.parse(await f.text()));
+    if(!confirm('Replace the current journal with this file?'))return;
+    journal=next;save();render();
+  }catch(e){message('Import failed. '+e.message);}
+  finally{el('file').value='';}
+};
+render();if(!storageOK)message('Local storage unavailable. Export your journal to keep it.');
+</script>
+</html>

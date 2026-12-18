@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">Market layout alternatives</title>
+  <desc id="desc">Three conceptual wireframes show a selectable list, fish cards and a compact selectable list. Each places the sale summary and action below the scrolling inventory.</desc>
+  <defs>
+    <symbol id="fish" viewBox="0 0 48 32">
+      <path d="M3 16 14 8 Q30 -1 42 16 Q30 33 14 24Z M3 16 0 5 0 27Z" fill="#69aeb5"/>
+      <circle cx="34" cy="13" r="2" fill="#102432"/>
+    </symbol>
+    <style>
+      text { font-family: system-ui, sans-serif; fill: #eaf2f5; }
+      .heading { font-size: 21px; font-weight: 700; }
+      .label { font-size: 15px; font-weight: 650; }
+      .small { font-size: 12px; fill: #b7cbd5; }
+      .frame { fill: #193646; stroke: #7392a3; stroke-width: 1.5; }
+      .row { fill: #214554; stroke: #7392a3; }
+      .selected { fill: #23554e; stroke: #89e3cf; stroke-width: 2; }
+      .line { stroke: #7392a3; stroke-width: 1; }
+      .action { fill: #89e3cf; }
+      .dark { fill: #102432; font-size: 15px; font-weight: 700; }
+    </style>
+  </defs>
+  <rect width="1200" height="650" rx="18" fill="#102432"/>
+  <text x="28" y="37" class="heading">Market wireframes</text>
+  <text x="28" y="59" class="small">Conceptual layouts · dimensions are illustrative</text>
+  <g transform="translate(28 90)">
+    <text class="heading" y="0">A · Selectable list</text>
+    <rect class="frame" y="18" width="360" height="488" rx="14"/>
+    <text class="label" x="18" y="49">Fish market</text>
+    <text class="small" x="18" y="69">Bag 4 / 20</text>
+    <text class="label" x="326" y="50">×</text>
+    <path class="line" d="M18 84H342"/>
+    <g transform="translate(18 98)">
+      <rect class="selected" width="324" height="65" rx="8"/>
+      <rect x="10" y="21" width="20" height="20" rx="4" fill="#89e3cf"/>
+      <path d="m14 31 5 5 8 -11" fill="none" stroke="#102432" stroke-width="2"/>
+      <use href="#fish" x="40" y="17" width="43" height="30"/>
+      <text class="label" x="91" y="27">Silver Minnow</text>
+      <text class="small" x="91" y="46">Common · 0.4 kg</text>
+      <text class="label" x="263" y="36">120 C</text>
+    </g>
+    <g transform="translate(18 171)">
+      <rect class="row" width="324" height="65" rx="8"/>
+      <rect x="10" y="21" width="20" height="20" rx="4" fill="none" stroke="#b7cbd5"/>
+      <use href="#fish" x="40" y="17" width="43" height="30"/>
+      <text class="label" x="91" y="27">Harbor Perch</text>
+      <text class="small" x="91" y="46">Common · 1.8 kg</text>
+      <text class="label" x="263" y="36">360 C</text>
+    </g>
+    <rect class="row" x="18" y="244" width="324" height="65" rx="8"/>
+    <text class="label" x="109" y="272">Spotted Ray</text>
+    <text class="small" x="109" y="291">Uncommon · 4.2 kg</text>
+    <text class="label" x="263" y="280">920 C</text>
+    <text class="small" x="22" y="333">Scrollable inventory</text>
+    <path class="line" d="M18 356H342"/>
+    <text class="label" x="18" y="380">1 selected · Sale total 120 C</text>
+    <rect class="action" x="18" y="396" width="200" height="44" rx="8"/>
+    <text class="dark" x="61" y="423">Sell selected</text>
+    <text class="label" x="235" y="423">Sell all</text>
+    <text class="small" x="18" y="478">Footer remains visible</text>
+    <text class="small" y="531">Selection and value align across rows.</text>
+  </g>
+  <g transform="translate(420 90)">
+    <text class="heading" y="0">B · Fish cards</text>
+    <rect class="frame" y="18" width="360" height="488" rx="14"/>
+    <text class="label" x="18" y="49">Fish market</text>
+    <text class="small" x="18" y="69">Bag 4 / 20</text>
+    <text class="label" x="326" y="50">×</text>
+    <path class="line" d="M18 84H342"/>
+    <g transform="translate(18 98)">
+      <rect class="selected" width="156" height="225" rx="9"/>
+      <use href="#fish" x="40" y="12" width="76" height="55"/>
+      <text class="label" x="10" y="88">Silver Minnow</text>
+      <text class="small" x="10" y="108">Common · 0.4 kg</text>
+      <text class="label" x="10" y="131">120 C</text>
+      <text class="label" x="10" y="156">✓ Selected</text>
+      <rect class="row" x="10" y="172" width="136" height="40" rx="6"/>
+      <text class="label" x="42" y="197">Sell one</text>
+    </g>
+    <g transform="translate(186 98)">
+      <rect class="row" width="156" height="225" rx="9"/>
+      <use href="#fish" x="40" y="12" width="76" height="55"/>
+      <text class="label" x="10" y="88">Harbor Perch</text>
+      <text class="small" x="10" y="108">Common · 1.8 kg</text>
+      <text class="label" x="10" y="131">360 C</text>
+      <text class="small" x="10" y="156">○ Select</text>
+      <rect class="row" x="10" y="172" width="136" height="40" rx="6"/>
+      <text class="label" x="42" y="197">Sell one</text>
+    </g>
+    <text class="small" x="22" y="342">More cards below</text>
+    <path class="line" d="M18 356H342"/>
+    <text class="label" x="18" y="380">1 selected · Sale total 120 C</text>
+    <rect class="action" x="18" y="396" width="200" height="44" rx="8"/>
+    <text class="dark" x="61" y="423">Sell selected</text>
+    <text class="label" x="235" y="423">Sell all</text>
+    <text class="small" x="18" y="478">Footer remains visible</text>
+    <text class="small" y="531">Art has space, with fewer items per view.</text>
+  </g>
+  <g transform="translate(812 90)">
+    <text class="heading" y="0">A · Compact</text>
+    <rect class="frame" y="18" width="360" height="488" rx="14"/>
+    <text class="label" x="16" y="48">Fish market</text>
+    <text class="small" x="16" y="67">Bag 4 / 20</text>
+    <text class="label" x="326" y="50">×</text>
+    <path class="line" d="M16 81H344"/>
+    <rect class="selected" x="16" y="94" width="328" height="63" rx="8"/>
+    <text class="label" x="27" y="119">✓ Silver Minnow</text>
+    <text class="small" x="49" y="140">Common · 0.4 kg</text>
+    <text class="label" x="285" y="127">120 C</text>
+    <rect class="row" x="16" y="165" width="328" height="63" rx="8"/>
+    <text class="label" x="27" y="190">○ Harbor Perch</text>
+    <text class="small" x="49" y="211">Common · 1.8 kg</text>
+    <text class="label" x="285" y="198">360 C</text>
+    <text class="small" x="18" y="253">Scrollable inventory</text>
+    <path class="line" d="M16 272H344"/>
+    <text class="label" x="16" y="297">1 selected · Sale total 120 C</text>
+    <rect class="action" x="16" y="311" width="328" height="44" rx="8"/>
+    <text class="dark" x="128" y="338">Sell selected</text>
+    <text class="label" x="16" y="383">Sell all</text>
+    <text class="small" x="16" y="420">Stack actions when space is limited.</text>
+    <text class="small" x="16" y="442">Allow scrolling on short viewports.</text>
+    <text class="small" y="531">Recheck safe areas and rendered targets.</text>
+  </g>
+</svg>

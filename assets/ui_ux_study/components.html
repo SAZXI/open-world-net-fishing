@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interface component reference</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="components.css">
+  <script defer src="form-feedback.js"></script>
+  <script defer src="components.js"></script>
+  <script defer src="form-feedback-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Interface components</h1>
+    <p>Inspect the shared visual roles and try the control states.</p>
+    <p><a href="theme-study.html">Compare theme changes across components</a></p>
+    <section>
+      <h2>Color roles</h2>
+      <ul class="swatches">
+        <li><span class="swatch background"></span>Background</li>
+        <li><span class="swatch surface"></span>Surface</li>
+        <li><span class="swatch text"></span>Text</li>
+        <li><span class="swatch accent"></span>Accent</li>
+        <li><span class="swatch border"></span>Border</li>
+        <li><span class="swatch focus"></span>Focus</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Button emphasis</h2>
+      <p>These samples illustrate primary, secondary and unavailable actions.</p>
+      <div class="sample-actions">
+        <button type="button" id="primary">Primary action</button>
+        <button type="button" class="secondary" id="secondary">Secondary action</button>
+        <button type="button" disabled>Unavailable</button>
+      </div>
+      <p id="sample-status" role="status"></p>
+    </section>
+    <section>
+      <h2>Text field and feedback</h2>
+      <form id="label-form" novalidate>
+        <label for="label">Fish label</label>
+        <p id="hint">Enter 2 to 24 characters.</p>
+        <input id="label" type="text" required aria-describedby="hint label-error">
+        <p id="label-error" hidden></p>
+        <button id="save-label" type="submit">Save label</button>
+        <p id="save-status" role="status"></p>
+      </form>
+    </section>
+    <section>
+      <h2>Form error summary</h2>
+      <form id="waypoint-form" novalidate>
+        <section id="waypoint-errors" tabindex="-1" aria-labelledby="waypoint-errors-title" hidden>
+          <h3 id="waypoint-errors-title">Check these fields</h3>
+          <ul id="waypoint-error-list"></ul>
+        </section>
+        <label for="waypoint-name">Waypoint name (required)</label>
+        <input id="waypoint-name" required aria-describedby="waypoint-name-hint waypoint-name-error">
+        <p id="waypoint-name-hint">Use 2 to 24 characters.</p>
+        <p id="waypoint-name-error" hidden></p>
+        <label for="waypoint-distance">Distance in meters (required)</label>
+        <input id="waypoint-distance" inputmode="numeric" required aria-describedby="waypoint-distance-hint waypoint-distance-error">
+        <p id="waypoint-distance-hint">Enter a whole number from 1 to 100.</p>
+        <p id="waypoint-distance-error" hidden></p>
+        <button type="submit">Save waypoint</button>
+        <p id="waypoint-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

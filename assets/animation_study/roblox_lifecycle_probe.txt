@@ -1,0 +1,58 @@
+local rig=Instance.new("Model");rig.Name="TemporaryTrackLifecycleStudy"
+local function run()
+ local root=Instance.new("Part");root.Name="Root";root.Anchored=true;root.CanCollide=false;root.CFrame=CFrame.new(0,1000,0);root.Parent=rig
+ local arm=Instance.new("Part");arm.Name="Arm";arm.CanCollide=false;arm.Massless=true;arm.CFrame=root.CFrame;arm.Parent=rig
+ local joint=Instance.new("Motor6D");joint.Part0=root;joint.Part1=arm;joint.Parent=root
+ local controller=Instance.new("AnimationController");controller.Parent=rig
+ local animator=Instance.new("Animator");animator.Parent=controller
+ rig.Parent=workspace
+ local seq=Instance.new("KeyframeSequence");seq.Loop=false;seq.Priority=Enum.AnimationPriority.Action
+ for _,t in ipairs({0,.25,.75,1}) do
+  local key=Instance.new("Keyframe");key.Time=t
+  local rp=Instance.new("Pose");rp.Name="Root";rp.Weight=1
+  local ap=Instance.new("Pose");ap.Name="Arm";ap.Weight=1;ap.CFrame=CFrame.Angles(0,0,math.rad(60));ap.Parent=rp;rp.Parent=key
+  if t==.25 or t==.75 then
+   local m=Instance.new("KeyframeMarker");m.Name="Beat";m.Value=t==.25 and "early" or "late";key:AddMarker(m)
+  end
+  seq:AddKeyframe(key)
+ end
+ local id=game:GetService("AnimationClipProvider"):RegisterAnimationClip(seq)
+ local animation=Instance.new("Animation");animation.AnimationId=id
+ local function loadTrack()
+  local track=animator:LoadAnimation(animation)
+  local deadline=os.clock()+3
+  while track.Length==0 and os.clock()<deadline do task.wait() end
+  assert(track.Length>0,"Track failed to load")
+  return track
+ end
+ local results={}
+ local function observe(track)
+  local start=os.clock();local events={};local connections={}
+  local function snapshot(kind)
+   local _,_,z=joint.Transform:ToOrientation()
+   local row={kind=kind,elapsed=os.clock()-start,weight=track.WeightCurrent,
+    playing=track.IsPlaying,position=track.TimePosition,angle=math.deg(z)}
+   table.insert(events,row)
+  end
+  table.insert(connections,track.Stopped:Connect(function() snapshot("Stopped") end))
+  table.insert(connections,track.Ended:Connect(function() snapshot("Ended") end))
+  table.insert(connections,track:GetMarkerReachedSignal("Beat"):Connect(function(v) snapshot("Beat:"..v) end))
+  local function close() for _,c in ipairs(connections) do c:Disconnect() end;track:Destroy() end
+  return snapshot,events,close
+ end
+ local a=loadTrack();local snap,events,close=observe(a)
+ a:Play(0,1,1);task.wait(.36);snap("beforeStop")
+ a:Stop(.4);snap("afterStop");task.wait(.16);snap("duringFade");task.wait(.4);snap("afterFade")
+ results.stop=events;close()
+ local b=loadTrack();local bs,be,bc=observe(b)
+ b:Play(0,1,0);task.wait(.08);b.TimePosition=.6;task.wait(.1);bs("afterSeekPaused")
+ b:AdjustSpeed(1);task.wait(.25);bs("afterResume");b:Stop(0);task.wait(.08)
+ results.seek=be;bc()
+ local c=loadTrack();local cs,ce,cc=observe(c)
+ c:Play(0,1,2);task.wait(.75);cs("duringNaturalFade");task.wait(.4);cs("afterNaturalEnd")
+ results.natural=ce;cc()
+ animation:Destroy();seq:Destroy()
+ return results
+end
+local ok,result=xpcall(run,debug.traceback);rig:Destroy()
+return {ok=ok,result=result}

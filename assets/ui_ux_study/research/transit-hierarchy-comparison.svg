@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 460" role="img" aria-labelledby="title desc">
+  <title id="title">Two transit disruption layout proposals</title>
+  <desc id="desc">Layout A emphasizes platform 7 with large type. Layout B presents the same change in a compact first row. Both show an estimated 12-minute delay updated at 09:40 and a subordinate promotion.</desc>
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #18283c }
+      .small { font-size: 14px }
+      .label { font-size: 16px; font-weight: 700 }
+      .heading { font-size: 23px; font-weight: 700 }
+      .muted { fill: #42546a }
+      .accent { fill: #124b96 }
+    </style>
+  </defs>
+  <rect width="940" height="460" rx="16" fill="#edf2f7"/>
+  <text x="24" y="35" class="heading">Transit disruption · layout comparison</text>
+  <g transform="translate(24 55)">
+    <text y="20" class="label">A · Large platform number</text>
+    <rect y="34" width="430" height="322" rx="12" fill="#fff" stroke="#9aabba"/>
+    <rect x="16" y="50" width="398" height="158" rx="8" fill="#e2edff"/>
+    <text x="30" y="76" class="label accent">Platform changed</text>
+    <text x="30" y="129" font-size="42" font-weight="700" class="accent">Platform 7</text>
+    <text x="30" y="157" class="small">Previously platform 4</text>
+    <text x="30" y="186" class="small">Follow signs to platform 7</text>
+    <text x="16" y="240" class="label">Estimated delay · 12 min</text>
+    <text x="16" y="263" class="small muted">Updated 09:40</text>
+    <path d="M16 280 H414" stroke="#b7c3d0"/>
+    <text x="16" y="305" class="small muted">Station café · Open today</text>
+    <text y="381" class="small muted">① Large type draws attention to the new platform.</text>
+    <text y="402" class="small muted">② Delay and promotion sit below the action.</text>
+  </g>
+  <g transform="translate(486 55)">
+    <text y="20" class="label">B · Compact information rows</text>
+    <rect y="34" width="430" height="322" rx="12" fill="#fff" stroke="#9aabba"/>
+    <rect x="16" y="50" width="398" height="94" rx="8" fill="#e2edff"/>
+    <text x="30" y="76" class="small accent" font-weight="700">Platform changed</text>
+    <text x="30" y="109" font-size="24" font-weight="700" class="accent">Platform 7</text>
+    <text x="30" y="130" class="small">Previously platform 4</text>
+    <text x="16" y="171" class="small">Follow signs to platform 7</text>
+    <path d="M16 187 H414" stroke="#b7c3d0"/>
+    <text x="16" y="213" class="label">Estimated delay · 12 min</text>
+    <text x="16" y="236" class="small muted">Updated 09:40</text>
+    <path d="M16 254 H414" stroke="#b7c3d0"/>
+    <text x="16" y="279" class="small muted">Station café · Open today</text>
+    <text y="381" class="small muted">① First row combines change and new platform.</text>
+    <text y="402" class="small muted">② Short rows preserve the reading sequence.</text>
+  </g>
+</svg>

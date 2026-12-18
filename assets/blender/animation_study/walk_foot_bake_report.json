@@ -1,0 +1,12 @@
+{
+  "frames": 316,
+  "corrected_leg_samples": 632,
+  "max_root_matrix_error": 5.960464477539062e-07,
+  "max_joint_error": 6.890478042058825e-07,
+  "max_toe_error": 6.448949875945569e-07,
+  "knee_flexion_degrees": [
+    7.999963339447817,
+    80.59093380058736
+  ],
+  "scope": "Evaluated keyed frames against the sampled IK targets."
+}

@@ -1,0 +1,5 @@
+.bidi-receipt { margin-block: 1rem; padding: 1rem; border: 1px solid currentColor; border-radius: 8px; }
+.bidi-receipt nav { display: flex; justify-content: space-between; gap: 0.75rem; }
+.bidi-receipt button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.bidi-receipt[dir="rtl"] .bidi-arrow { transform: scaleX(-1); }
+.bidi-receipt button[aria-disabled="true"] { opacity: 0.65; }

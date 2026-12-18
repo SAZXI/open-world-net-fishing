@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Directional blend space</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e6edf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}.box{background:#1a2b37;border:1px solid #354c59;border-radius:12px;padding:14px;margin:12px 0}
+.row,.views{display:flex;gap:12px;flex-wrap:wrap}.row label{display:flex;align-items:center;gap:8px}
+.views .box{flex:1;min-width:275px}canvas{width:100%;display:block;background:#101f29;border-radius:8px}
+#space{max-width:400px;touch-action:none;cursor:crosshair}button,select{font:inherit;color:inherit;background:#294351;border:1px solid #607c8b;border-radius:6px;padding:7px 12px}
+input{accent-color:#60d8c4}.timeline{display:flex;align-items:center;gap:10px}.timeline input{flex:1}.stat{color:#83e4d2}small{color:#aec2cf}
+</style>
+<main>
+<h1>Directional locomotion blend space</h1>
+<p>Choose a velocity in the blend space. Compare aligned gait phases with clips playing at their own rates and offsets.</p>
+<div class="box row">
+<div><h2>Velocity</h2><canvas id="space" width="400" height="350" aria-label="Directional blend space"></canvas></div>
+<div style="flex:1;min-width:220px">
+<p id="velocity" class="stat"></p>
+<label>Strafe <input id="vx" type="range" min="-1.5" max="1.5" step=".01" value=".4"></label>
+<label>Forward <input id="vz" type="range" min="-1.5" max="2.5" step=".01" value=".6"></label>
+<label><input id="stride" type="checkbox"> Match stride to shared rate</label>
+<label><input id="preserve" type="checkbox" checked> Preserve phase when velocity changes</label>
+<p id="weights"></p>
+<small>Velocities outside the clip hull project to its nearest edge. The triangles determine the three pose weights.</small>
+</div>
+</div>
+<div class="views">
+<section class="box"><h2>Phase aligned</h2><canvas id="aligned" width="480" height="330"></canvas><p class="stat" id="aStat"></p></section>
+<section class="box"><h2>Independent clips</h2><canvas id="independent" width="480" height="330"></canvas><p class="stat" id="iStat"></p></section>
+</div>
+<div class="box">
+<div class="row"><button id="play">Play</button><label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></label></div>
+<label class="timeline">Time <input id="time" type="range" min="0" max="600" value="0"><output id="clock"></output></label>
+<small>Teal and gold mark the two legs. A bright foot indicates high weighted stance confidence. The grid moves with the root. Foot speed is measured in world space.</small>
+</div>
+<p><small>These synthetic clips blend local joint rotations. Phase alignment matches the start of each gait cycle. Different stride lengths, stance durations and proportions can still cause sliding.</small></p>
+</main>
+<script src="blend_space.js"></script>
+<script>
+const B=BlendSpace,$=id=>document.getElementById(id);
+let time=0,playing=false,last=null,velocity=[.4,.6],phaseOffset=0;
+const alignedOptions=()=>({phaseOffset,matchStride:$('stride').checked});
+const sx=x=>200+x*105,sy=z=>230-z*90;
+function line(c,a,b,color,width=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function dot(c,p,r,color){c.beginPath();c.arc(...p,r,0,Math.PI*2);c.fillStyle=color;c.fill()}
+function space(){
+  const c=$('space').getContext('2d'),at=v=>[sx(v[0]),sy(v[1])];
+  c.clearRect(0,0,400,350);
+  line(c,[35,sy(0)],[365,sy(0)],'#526d7b');line(c,[sx(0),15],[sx(0),335],'#526d7b');
+  for(const tri of B.triangles)for(let i=0;i<3;i++)line(c,at(B.clips[tri[i]].v),at(B.clips[tri[(i+1)%3]].v),'#49616e',1.5);
+  c.font='13px system-ui';c.fillStyle='#c1d2dc';
+  const labels=[[-12,19],[10,2],[10,-5],[-75,-7],[10,18],[-77,-7]];
+  B.clips.forEach((clip,i)=>{const p=at(clip.v);dot(c,p,4,'#a6beca');c.fillText(clip.name,p[0]+labels[i][0],p[1]+labels[i][1])});
+  const w=B.weights(velocity);dot(c,at(w.velocity),7,'#65e0c6');
+}
+function draw(id,p){
+  const c=$(id).getContext('2d');c.clearRect(0,0,480,330);
+  const xy=v=>[240+100*(v[0]+.5*v[2]),287-165*v[1]+38*v[2]-18*v[0]];
+  const root=p.root;
+  for(let i=-5;i<=5;i++){
+    const x=i*.5-((root[0]%.5)+.5)%.5,z=i*.5-((root[2]%.5)+.5)%.5;
+    line(c,xy([x,0,-3]),xy([x,0,3]),'#263d49');
+    line(c,xy([-3,0,z]),xy([3,0,z]),'#263d49');
+  }
+  const hip=[0,p.height,0],shoulder=[0,p.height+.43,0],head=[0,p.height+.65,0];
+  line(c,xy(p.legs[0].hip),xy(p.legs[1].hip),'#d6e4eb',6);
+  line(c,xy(hip),xy(shoulder),'#d6e4eb',7);
+  line(c,xy(shoulder),xy(head),'#d6e4eb',5);dot(c,xy(head),16,'#d6e4eb');
+  for(const [i,l] of p.legs.entries()){
+    const color=i?'#ffb65e':'#60d8c4';
+    line(c,xy(l.hip),xy(l.knee),color,6);line(c,xy(l.knee),xy(l.foot),color,5);
+    line(c,xy(l.foot),xy([l.foot[0],l.foot[1],l.foot[2]+.12]),color,4);
+    dot(c,xy(l.knee),4,color);dot(c,xy(l.foot),l.contact>.8?6:3,l.contact>.8?'#f2f5e9':color);
+  }
+  line(c,xy([-.22,p.height+.4,0]),xy([.22,p.height+.4,0]),'#d6e4eb',5);
+}
+function render(){
+  const a=B.sample(velocity,time,true,alignedOptions()),b=B.sample(velocity,time,false);
+  draw('aligned',a);draw('independent',b);
+  for(const [id,p,sync] of [['aStat',a,true],['iStat',b,false]]){
+    const speeds=B.footSpeed(velocity,time,sync,sync?alignedOptions():{});
+    const disagreement=p.legs.reduce((s,l)=>s+l.contact*(1-l.contact),0)/2;
+    $(id).textContent='Foot speed '+speeds.map(x=>x.toFixed(2)).join(' / ')+' m/s · stance disagreement '+disagreement.toFixed(3);
+  }
+  $('clock').textContent=time.toFixed(2)+' s';$('time').value=Math.round(time*100);
+}
+function update(){
+  const w=B.weights(velocity);
+  $('velocity').textContent='Requested '+velocity.map(x=>x.toFixed(2)).join(', ')+' · evaluated '+w.velocity.map(x=>x.toFixed(2)).join(', ')+' m/s';
+  $('weights').textContent=w.weights.map((x,i)=>x>.0001?B.clips[i].name+' '+(100*x).toFixed(1)+'%':null).filter(Boolean).join(' · ');
+  space();render();
+}
+function setVelocity(v){
+  const phase=B.sample(velocity,time,true,alignedOptions()).phase;
+  velocity=v;
+  const frequency=B.sample(velocity,time,true).frequency;
+  phaseOffset=$('preserve').checked?phase-time*frequency:0;
+  update();
+}
+for(const id of ['vx','vz'])$(id).oninput=()=>setVelocity([+$('vx').value,+$('vz').value]);
+$('stride').onchange=render;
+function pick(e){
+  const r=$('space').getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width,z=(e.clientY-r.top)*350/r.height;
+  $('vx').value=Math.max(-1.5,Math.min(1.5,(x-200)/105));
+  $('vz').value=Math.max(-1.5,Math.min(2.5,(230-z)/90));
+  setVelocity([+$('vx').value,+$('vz').value]);
+}
+$('space').onpointerdown=e=>{$('space').setPointerCapture(e.pointerId);pick(e)};
+$('space').onpointermove=e=>{if($('space').hasPointerCapture(e.pointerId))pick(e)};
+$('time').oninput=()=>{time=+$('time').value/100;render()};
+$('play').onclick=()=>{playing=!playing;last=null;$('play').textContent=playing?'Pause':'Play'};
+function tick(now){if(playing){if(last!==null){
+  const next=time+Math.min(now-last,100)/1000*(+$('speed').value);
+  if(next>=6)phaseOffset+=6*B.sample(velocity,time,true).frequency;
+  time=next%6;render()
+}last=now}requestAnimationFrame(tick)}
+update();requestAnimationFrame(tick);
+</script>
+</html>

@@ -1,0 +1,28 @@
+00:00.625  blend            | Read blend: "C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_color\net_designs.blend"
+REFINED Twine 21
+REFINED Rope 21
+REFINED Reed 17
+REFINED Bamboo 25
+REFINED Iron 22
+REFINED Steel 13
+REFINED Silver 19
+REFINED LanternNet 18
+REFINED NightNet 19
+REFINED TideNet 23
+REFINED BubbleNet 75
+REFINED MagnetNet 20
+REFINED StormNet 19
+REFINED ChainNet 32
+REFINED GoldenNet 23
+C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\build_named_materials.py:207: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\build_named_materials.py:230: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+00:01.406  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\Felix\.thumbnails\large\blender_19364_5b25a41f740209f889ae96f6d8f23ea1.png.png"
+00:19.843  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\previews\net_designs_named.png'
+00:32.359  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\net_designs_named_materials\previews\lantern_material_detail.png'
+Info: Saved as "net_designs_named.blend"
+Refined collection saved and rendered
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

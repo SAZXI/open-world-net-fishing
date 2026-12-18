@@ -1,0 +1,8 @@
+{
+  "frames": 316,
+  "max_bone_matrix_element_error": 4.76837158203125e-07,
+  "planar_path_length": 3.181276181968715,
+  "net_planar_displacement": 3.1728847644758233,
+  "scope": "Armature-local matrices at the recorded sample frames.",
+  "max_reconstructed_world_matrix_element_error": 4.76837158203125e-07
+}

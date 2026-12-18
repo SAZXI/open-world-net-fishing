@@ -1,0 +1,30 @@
+{
+  "sample_rate": 48000,
+  "peak": 0.12112405536560152,
+  "events": [
+    {
+      "cue": "recognize",
+      "drawing": 6,
+      "frame": 20,
+      "seconds": 0.7916666666666666
+    },
+    {
+      "cue": "turn",
+      "drawing": 9,
+      "frame": 35,
+      "seconds": 1.4166666666666667
+    },
+    {
+      "cue": "dart",
+      "drawing": 11,
+      "frame": 38,
+      "seconds": 1.5416666666666667
+    },
+    {
+      "cue": "settle",
+      "drawing": 13,
+      "frame": 45,
+      "seconds": 1.8333333333333333
+    }
+  ]
+}

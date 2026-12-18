@@ -1,0 +1,100 @@
+{
+  "original": {
+    "Swim_Loop": {
+      "max_strain": 0.13314416262878992,
+      "max_p95_strain": 0.038392983344048504,
+      "max_pose_difference": 0.0,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 0.5168042579409653,
+      "max_p95_strain": 0.2836403155735381,
+      "max_pose_difference": 0.0,
+      "max_coincident_vertex_gap": 0.0
+    }
+  },
+  "1 iterations, 25% blend": {
+    "Swim_Loop": {
+      "max_strain": 0.12248358730608233,
+      "max_p95_strain": 0.038030503320808595,
+      "max_pose_difference": 0.0039021235748884593,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 0.49301154831785676,
+      "max_p95_strain": 0.27459093134506896,
+      "max_pose_difference": 0.01824588604062905,
+      "max_coincident_vertex_gap": 0.0
+    }
+  },
+  "1 iterations, 50% blend": {
+    "Swim_Loop": {
+      "max_strain": 0.11183937346059492,
+      "max_p95_strain": 0.04144481246534748,
+      "max_pose_difference": 0.007803770493046336,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 0.7596684060570105,
+      "max_p95_strain": 0.2642169973967454,
+      "max_pose_difference": 0.036492097079399405,
+      "max_coincident_vertex_gap": 0.0
+    }
+  },
+  "1 iterations, 100% blend": {
+    "Swim_Loop": {
+      "max_strain": 0.20609045106638213,
+      "max_p95_strain": 0.04619772705128922,
+      "max_pose_difference": 0.015608017883185592,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 1.888422842412901,
+      "max_p95_strain": 0.28508865017892826,
+      "max_pose_difference": 0.07298450081147698,
+      "max_coincident_vertex_gap": 0.0
+    }
+  },
+  "3 iterations, 25% blend": {
+    "Swim_Loop": {
+      "max_strain": 0.11079589066803774,
+      "max_p95_strain": 0.03906789191728066,
+      "max_pose_difference": 0.007678677898695799,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 0.49915664447265873,
+      "max_p95_strain": 0.2643273734939988,
+      "max_pose_difference": 0.03614285066230522,
+      "max_coincident_vertex_gap": 0.0
+    }
+  },
+  "3 iterations, 50% blend": {
+    "Swim_Loop": {
+      "max_strain": 0.09643232330235607,
+      "max_p95_strain": 0.04411220824108031,
+      "max_pose_difference": 0.015356917525466173,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 0.5692044365018949,
+      "max_p95_strain": 0.2576191037513489,
+      "max_pose_difference": 0.07228572709242874,
+      "max_coincident_vertex_gap": 0.0
+    }
+  },
+  "3 iterations, 100% blend": {
+    "Swim_Loop": {
+      "max_strain": 0.18122573610612835,
+      "max_p95_strain": 0.04327541389466283,
+      "max_pose_difference": 0.03071379811007749,
+      "max_coincident_vertex_gap": 0.0
+    },
+    "Flop_Loop": {
+      "max_strain": 1.460551104313725,
+      "max_p95_strain": 0.27389258356943835,
+      "max_pose_difference": 0.14457145418485748,
+      "max_coincident_vertex_gap": 0.0
+    }
+  }
+}

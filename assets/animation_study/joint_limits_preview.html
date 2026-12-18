@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joint limits</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:20px}canvas{width:100%;background:#192e41;border-radius:12px}section{display:flex;gap:20px;flex-wrap:wrap;margin:14px 0}label{display:grid}input{accent-color:#65d8c5}a{color:#81dfd2}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Swing and twist limits</h1>
+<p>Compare the requested rotation with the limited rotation. The stripe on each bone shows its axial twist.</p>
+<canvas id="view" width="840" height="370" aria-label="Requested and limited bone rotations"></canvas>
+<section><label>Swing <input id="swing" type="range" min="0" max="180" value="75"></label>
+<label>Twist <input id="twist" type="range" min="-180" max="180" value="90"></label>
+<label>Swing limit <input id="sl" type="range" min="0" max="180" value="45"></label>
+<label>Twist limit ± <input id="tl" type="range" min="0" max="180" value="30"></label></section>
+<p id="status" aria-live="polite"></p></main>
+<script src="motion_math.js"></script><script src="pose_layers.js"></script><script src="joint_limits.js"></script>
+<script>
+const c=document.querySelector('#view').getContext('2d'), rad=d=>d*Math.PI/180;
+const el=id=>document.getElementById(id), val=id=>Number(el(id).value);
+function panel(q,cx,label,color){
+ const project=p=>[cx+90*(p[0]-.55*p[1]),235-90*(p[2]+.36*p[1])];
+ function line(a,b,col,w){const [x,y]=project(a),[u,v]=project(b);c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+ const rot=p=>MotionMath.quatRotate(q,p);
+ line([0,0,0],[0,0,1.35],'#526779',2);
+ line([0,0,0],rot([0,0,1.15]),color,18);
+ line(rot([.08,0,.1]),rot([.08,0,1.1]),'#ffb65c',4);
+ c.fillStyle='#e8f0f6';c.font='18px system-ui';c.textAlign='center';c.fillText(label,cx,30);
+}
+function draw(){
+ const q=PoseLayers.multiply(PoseLayers.axis([1,0,0],rad(val('swing'))),PoseLayers.axis([0,0,1],rad(val('twist'))));
+ const r=JointLimits.limit(q,[0,0,1],rad(val('sl')),-rad(val('tl')),rad(val('tl')));
+ c.clearRect(0,0,840,370);panel(q,210,'Requested','#66aaff');panel(r.rotation,630,'Limited','#65d8c5');
+ el('status').textContent=`Input swing ${val('swing')}° · Twist ${val('twist')}° · ${r.singular?'Swing at singularity, using default twist':'Limits applied'}`;
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',draw));draw();
+</script></html>

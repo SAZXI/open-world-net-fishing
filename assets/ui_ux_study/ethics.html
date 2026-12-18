@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ethical interface design practice</title>
+  <link rel="stylesheet" href="market.css">
+  <script defer src="ethics-model.js"></script>
+  <script defer src="ethics-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Market practice</a></nav>
+    <h1>Ethical design practice</h1>
+    <p>Choose the approach that best supports informed player decisions.</p>
+    <h2 id="question" tabindex="-1"></h2>
+    <form id="quiz">
+      <fieldset>
+        <legend>Choose one answer</legend>
+        <div id="answers"></div>
+      </fieldset>
+      <button type="submit" id="check">Check answer</button>
+    </form>
+    <p id="feedback" role="status"></p>
+    <button id="next" type="button" hidden>Next question</button>
+  </main>
+</body>
+</html>

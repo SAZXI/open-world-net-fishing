@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Camera shake and reduced motion</title>
+<style>
+body{margin:0;background:#132131;color:#e8f0f6;font:16px/1.5 system-ui}main{max-width:900px;margin:auto;padding:22px}
+a{color:#81dfd2}canvas{width:100%;display:block;background:#192d3d;border-radius:8px}
+section{background:#203547;padding:14px;border-radius:8px;margin:12px 0}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label{display:grid;gap:4px;flex:1;min-width:120px}input{accent-color:#64d8c5;width:100%}input[type=checkbox]{width:auto}
+button{font:inherit;color:inherit;background:#294254;border:1px solid #526779;border-radius:6px;padding:6px 12px}
+small{color:#b6cbd9}
+</style>
+<main><a href="index.html">Animation lab</a><h1>Camera shake and reduced motion</h1>
+<p>Scrub two impacts in a harbor scene. Play only when ready to view camera movement.</p>
+<canvas id="view" width="860" height="360" aria-label="Harbor camera motion preview"></canvas>
+<section><div class="row">
+<button id="play">Play</button><label><span>Reduced motion</span><input id="reduced" type="checkbox"></label>
+<label>Amount <output id="amountValue"></output><input id="amount" type="range" min="0" max="1" step=".01" value=".7"></label>
+<label>Noise knots per second <output id="rateValue"></output><input id="rate" type="range" min="1" max="12" step=".5" value="7"></label>
+</div><label>Time <output id="timeValue"></output><input id="time" type="range" min="0" max="2.5" step=".001" value="0"></label></section>
+<p id="status"></p>
+<small>Impacts occur at 0.50 s and 1.15 s. Reduced motion removes camera displacement while keeping the impact labels. The scene has no flashes. This study does not establish a comfort or accessibility threshold.</small>
+</main>
+<script src="camera_shake.js"></script><script>
+const S=CameraShake,el=id=>document.getElementById(id),c=el('view').getContext('2d');
+const preference=matchMedia('(prefers-reduced-motion: reduce)');
+el('reduced').checked=preference.matches;
+preference.addEventListener('change',e=>{el('reduced').checked=e.matches;draw();});
+let playing=false,start=0,base=0;
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h);}
+function draw(){
+ const t=+el('time').value,amount=+el('amount').value,frequency=+el('rate').value,reduced=el('reduced').checked;
+ const p=S.sample(t,{amount,frequency,reduced});
+ c.clearRect(0,0,860,360);c.save();c.translate(430+p.x,180+p.y);c.rotate(p.roll);c.translate(-430,-180);
+ rect(-80,-80,1020,290,'#527f99');rect(-80,210,1020,230,'#28556a');
+ for(let i=-2;i<15;i++){
+  const x=i*83;rect(x,192,70,21,'#647e88');rect(x+8,147,12,65,'#526a76');
+  rect(x+25,222+(i%3)*16,47,2,'#497b8b');
+ }
+ rect(260,165,210,34,'#8a7561');rect(278,128,174,38,'#a18a70');
+ rect(313,108,96,20,'#c0a587');rect(255,199,220,7,'#43535d');
+ for(let x=270;x<470;x+=32)rect(x,168,2,27,'#695b51');
+ c.restore();
+ c.fillStyle='#e8f0f6';c.font='16px system-ui';c.textAlign='left';
+ const recent=S.impacts.filter(e=>e.time<=t).at(-1);
+ c.fillText(recent?'Impact at '+recent.time.toFixed(2)+' s':'Before impact',18,27);
+ el('timeValue').value=t.toFixed(3)+' s';el('amountValue').value=amount.toFixed(2);
+ el('rateValue').value=frequency.toFixed(1)+'/s';
+ el('status').textContent='Envelope '+p.envelope.toFixed(3)+' · Camera offset '+Math.hypot(p.x,p.y).toFixed(2)+' px';
+}
+function stop(){playing=false;el('play').textContent='Play';}
+function tick(now){if(!playing)return;const t=Math.min(2.5,base+(now-start)/1000);
+ el('time').value=t;draw();if(t>=2.5){stop();return;}requestAnimationFrame(tick);}
+el('play').onclick=()=>{if(playing){stop();return;}if(+el('time').value>=2.5)el('time').value=0;
+ base=+el('time').value;start=performance.now();playing=true;el('play').textContent='Pause';requestAnimationFrame(tick);};
+for(const id of ['time','amount','rate','reduced'])el(id).oninput=()=>{stop();draw();};
+draw();
+</script></html>

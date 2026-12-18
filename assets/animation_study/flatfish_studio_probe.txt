@@ -1,0 +1,47 @@
+-- Read-only client command for a Studio Play Solo session.
+local rs=game:GetService("RunService")
+local targets={}
+local deadline=os.clock()+12
+repeat
+    local root=workspace:FindFirstChild("FishShadows")
+    if root then
+        for _,m in ipairs(root:GetChildren()) do
+            if m:GetAttribute("ShadowGroup")=="Flat" then
+                local b=m:FindFirstChild("Spine_Tail",true)
+                local a=m:FindFirstChildWhichIsA("Animator",true)
+                if b and b:IsA("Bone") and a then
+                    table.insert(targets,{m=m,b=b,a=a,n=0,throttle=0,prePost=0,simPost=0,x=0,z=0})
+                end
+            end
+        end
+    end
+    if #targets==0 then task.wait(.2) end
+until #targets>0 or os.clock()>deadline
+local function dist(a,b)
+    local _,r=a:ToObjectSpace(b):ToAxisAngle()
+    return math.deg(math.abs(r))
+end
+for frame=1,60 do
+    rs.PreAnimation:Wait()
+    for _,t in ipairs(targets) do if t.b.Parent then t.pre=t.b.Transform end end
+    rs.PreSimulation:Wait()
+    for _,t in ipairs(targets) do if t.b.Parent then t.sim=t.b.Transform end end
+    rs.PostSimulation:Wait()
+    for _,t in ipairs(targets) do
+        if t.m.Parent and t.b.Parent and t.pre and t.sim then
+            local post=t.b.Transform
+            local x,_,z=post:ToEulerAnglesXYZ()
+            t.n+=1
+            if t.a.EvaluationThrottled then t.throttle+=1 end
+            t.prePost=math.max(t.prePost,dist(t.pre,post))
+            t.simPost=math.max(t.simPost,dist(t.sim,post))
+            t.x=math.max(t.x,math.abs(math.deg(x)))
+            t.z=math.max(t.z,math.abs(math.deg(z)))
+        end
+    end
+end
+local result={}
+for _,t in ipairs(targets) do
+    table.insert(result,{samples=t.n,throttled=t.throttle,maxPrePost=t.prePost,maxSimPost=t.simPost,maxAbsX=t.x,maxAbsZ=t.z})
+end
+return {targets=#targets,results=result}

@@ -612,7 +612,8 @@ end
 local function spawnHotspot(
 	now: number,
 	forcedZoneId: string?,
-	forcedType: FishConfig.HotspotTypeId?
+	forcedType: FishConfig.HotspotTypeId?,
+	fixedCenter: Vector3?
 ): HotspotRecord?
 	local extraMax = WorldEventService.GetHotspotSurgeModifiers()
 	if countActiveHotspots() >= (FishConfig.HotspotSettings.MAX_ACTIVE + extraMax) then
@@ -636,15 +637,18 @@ local function spawnHotspot(
 	local nearPlayers = getPlayersInOrNearZone(zone.zoneId, OUTER_PLAYER_ZONE_SEARCH_RADIUS)
 	local nearPos: Vector3? = if #nearPlayers > 0 then nearPlayers[rng:NextInteger(1, #nearPlayers)] else nil
 
-	for _ = 1, 20 do
-		local sx, sz = ZoneMapConfig.SampleWaterPointInZone(
-			zone.zoneId,
-			rng,
-			margin,
-			nearPos,
-			OUTER_PLAYER_NEAR_MIN_RADIUS,
-			OUTER_PLAYER_NEAR_MAX_RADIUS
-		)
+	for _ = 1, (if fixedCenter then 1 else 20) do
+		local sx: number?, sz: number?
+		if fixedCenter then
+			sx, sz = fixedCenter.X, fixedCenter.Z
+			if not ZoneMapConfig.IsValidWaterPositionInZone(zone.zoneId, fixedCenter.X, fixedCenter.Z, margin) then
+				return nil
+			end
+		else
+			sx, sz = ZoneMapConfig.SampleWaterPointInZone(
+				zone.zoneId, rng, margin, nearPos, OUTER_PLAYER_NEAR_MIN_RADIUS, OUTER_PLAYER_NEAR_MAX_RADIUS
+			)
+		end
 		if sx == nil or sz == nil then
 			continue
 		end
@@ -925,6 +929,60 @@ local function initPolygonZones(now: number)
 	end
 end
 
+-- A dive calls a public school above the pocket. Normal hotspot capacity,
+-- zone exclusivity, water probes and catch rolls still apply.
+local nextRiftAt = 0
+local riftPendingUntil = 0
+local riftCheckAt = 0
+local function updateRift(now: number)
+	if now < riftCheckAt then return end
+	riftCheckAt = now + 1
+	local waters = workspace:FindFirstChild("OuterWaters")
+	local rift = waters and waters:FindFirstChild("DriftshoreRift")
+	local pearl = rift and rift:FindFirstChild("TidePearl")
+	if not pearl or not pearl:IsA("BasePart") then return end
+	local hint = pearl:FindFirstChild("Discovery")
+	local label = hint and hint:FindFirstChild("Hint")
+	local function say(message: string, state: string)
+		if pearl:GetAttribute("SchoolState") ~= state then pearl:SetAttribute("SchoolState", state) end
+		if label and label:IsA("TextLabel") and label.Text ~= message then label.Text = message end
+	end
+	if now < nextRiftAt then
+		for _, spot in pairs(hotspots) do
+			if spot.zoneId == "Driftshore" and horizontalDistance(spot.centerPos, pearl.Position) < 2 then
+				say("School above!  •  Surface to cast", "Active")
+				return
+			end
+		end
+		say("The pearl is resting  •  " .. math.ceil(nextRiftAt - now) .. "s", "Resting")
+		return
+	end
+	if now >= riftPendingUntil then
+		say("Swim close to call a school", "Ready")
+		for _, player in Players:GetPlayers() do
+			local char = player.Character
+			local root = char and char:FindFirstChild("HumanoidRootPart")
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and hum and hum.Health > 0 and not hum.SeatPart
+				and (root.Position - pearl.Position).Magnitude <= 12 then
+				riftPendingUntil = now + 120
+				break
+			end
+		end
+	end
+	if now < riftPendingUntil then
+		local school = spawnHotspot(now, "Driftshore", "ShimmeringSchool", pearl.Position)
+		if school then
+			nextRiftAt = now + 300
+			riftPendingUntil = 0
+			say("School above!  •  Surface to cast", "Active")
+		else
+			say("Dive complete  •  School queued", "Pending")
+			riftCheckAt = now + 3
+		end
+	end
+end
+
 local function runSpawnerLoop()
 	while true do
 		task.wait(SPAWNER_TICK_SECONDS)
@@ -946,6 +1004,21 @@ local function runSpawnerLoop()
 		end
 
 		-- 2. Dynamic Fishing Hotspots spawn & expiry (deferred if any hotspot shadow is soaked)
+		local expiredHotspots: { HotspotRecord } = {}
+		for _, hotspot in pairs(hotspots) do
+			if now >= hotspot.expiresAt and not hasLockedHotspotShadow(hotspot.hotspotId) then
+				table.insert(expiredHotspots, hotspot)
+			end
+		end
+		for _, hotspot in ipairs(expiredHotspots) do
+			despawnHotspot(hotspot, "Expired", now)
+		end
+
+		-- Offer a newly freed slot to a waiting dive before random spawns.
+		if #expiredHotspots > 0 and now < riftPendingUntil then
+			riftCheckAt = now
+		end
+		updateRift(now)
 		if now >= nextHotspotSpawnAt then
 			local extraMax, intervalMult = WorldEventService.GetHotspotSurgeModifiers()
 			if countActiveHotspots() < (FishConfig.HotspotSettings.MAX_ACTIVE + extraMax) then
@@ -960,16 +1033,6 @@ local function runSpawnerLoop()
 			else
 				nextHotspotSpawnAt = now + 10.0
 			end
-		end
-
-		local expiredHotspots: { HotspotRecord } = {}
-		for _, hotspot in pairs(hotspots) do
-			if now >= hotspot.expiresAt and not hasLockedHotspotShadow(hotspot.hotspotId) then
-				table.insert(expiredHotspots, hotspot)
-			end
-		end
-		for _, hotspot in ipairs(expiredHotspots) do
-			despawnHotspot(hotspot, "Expired", now)
 		end
 
 		-- 3. Roaming Trophy Shadow spawn

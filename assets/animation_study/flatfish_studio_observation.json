@@ -1,0 +1,25 @@
+{
+  "mode": "Play Solo client",
+  "frames": 60,
+  "targets": 2,
+  "results": [
+    {
+      "samples": 60,
+      "throttled": 0,
+      "maxPrePost": 0.9117158485281045,
+      "maxSimPost": 23.257945010768564,
+      "maxAbsX": 13.585782429005209,
+      "maxAbsZ": 0.13677141651961123
+    },
+    {
+      "samples": 60,
+      "throttled": 0,
+      "maxPrePost": 1.1204739637637858,
+      "maxSimPost": 23.252357916027493,
+      "maxAbsX": 13.582829225962824,
+      "maxAbsZ": 0.18721757956352548
+    }
+  ],
+  "units": "degrees except counts",
+  "limitations": "Event callback ordering and other writers are not isolated. No throttled frames were observed."
+}

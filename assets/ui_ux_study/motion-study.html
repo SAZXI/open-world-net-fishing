@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Interface motion study</title>
+  <link rel="stylesheet" href="motion-study.css">
+  <script defer src="motion-curve.js"></script>
+  <script defer src="motion-study.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Interface motion study</h1>
+    <p>Compare timing curves, reverse a moving indicator and inspect the difference between elapsed time and distance.</p>
+    <fieldset>
+      <legend>Motion settings</legend>
+      <label>Timing <select id="curve"><option value="linear">Linear</option><option value="ease">Ease</option><option value="ease-in">Ease in</option><option value="ease-out" selected>Ease out</option><option value="ease-in-out">Ease in out</option><option value="overshoot">Overshoot</option></select></label>
+      <label>Duration <select id="duration"><option value="120">120 ms</option><option value="240" selected>240 ms</option><option value="600">600 ms</option><option value="1000">1,000 ms</option></select></label>
+      <label><input id="reduce" type="checkbox"> Reduce motion in this study</label>
+      <p id="preference"></p>
+    </fieldset>
+    <section aria-labelledby="preview-title">
+      <h2 id="preview-title">Panel position</h2>
+      <div class="track" aria-hidden="true"><div class="rail"></div><div id="marker" class="marker"></div></div>
+      <div class="ends" aria-hidden="true"><span>Closed</span><span>Open</span></div>
+      <button id="toggle" type="button" aria-pressed="false">Panel open</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section aria-labelledby="curve-title">
+      <h2 id="curve-title">Timing curve</h2>
+      <svg viewBox="0 0 300 180" role="img" aria-label="Graph of output progress against elapsed time">
+        <path class="grid" d="M20 10 V170 H280 M20 130 H280 M20 50 H280"></path>
+        <path id="curve-path" class="curve" d=""></path>
+        <circle id="point" r="5" cx="20" cy="130"></circle>
+      </svg>
+      <p>Horizontal axis is elapsed fraction. Vertical axis is output progress. The middle grid lines mark 0 and 1.</p>
+      <label for="scrub">Inspect elapsed progress</label>
+      <input id="scrub" type="range" min="0" max="100" value="0">
+      <output id="readout" for="scrub"></output>
+    </section>
+  </main>
+</body>
+</html>

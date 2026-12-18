@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Walking and foot contacts</title>
+<style>
+body{background:#17252e;color:#e7eff2;font:16px system-ui;max-width:900px;margin:24px auto;padding:0 12px}canvas{width:100%;background:#22343f;border-radius:8px}button,input{accent-color:#66d4b4}button{padding:8px 16px}label{display:inline-block;margin:10px}#time{width:95%}small{color:#a9c3cf}
+</style>
+<h1>Walking and foot contacts</h1>
+<p>Green and amber identify the two legs. Filled dots show planted targets in deck space.</p>
+<canvas id="view" width="900" height="440"></canvas>
+<div><button id="play">Pause</button><label>Gait <select id="mode"><option value="walk">Walk</option><option value="run">Run</option></select></label><label>Speed <input id="speed" type="range" min="0" max="1.25" step="0.05" value="1.25"><span id="value"></span></label><label><input id="moving" type="checkbox"> Moving deck</label></div>
+<input id="time" type="range" min="0" max="8" step="0.001" value="0">
+<small id="status"></small>
+<script src="gait.js"></script>
+<script>
+const canvas=document.getElementById('view'), ctx=canvas.getContext('2d');
+const slider=document.getElementById('time'), speed=document.getElementById('speed'), moving=document.getElementById('moving');
+const mode=document.getElementById('mode');
+let t=0, playing=true, last=0;
+document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'Pause':'Play'};
+slider.oninput=()=>{t=+slider.value; draw()};
+function draw(){
+  const s=+speed.value, pose=(mode.value==='run'?GaitStudy.runSample:GaitStudy.sample)(t,{speed:s});
+  const tr=p=>GaitStudy.deckTransform(p,t,moving.checked);
+  const center=tr(pose.hip)[0];
+  const screen=p=>[450+(p[0]-center)*210, 350-p[1]*210];
+  const pt=p=>screen(tr(p));
+  function line(points,color,width){ctx.beginPath();points.forEach((p,i)=>{const q=pt(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke()}
+  function dot(p,r,color){const q=pt(p);ctx.beginPath();ctx.arc(...q,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+  ctx.clearRect(0,0,900,440);
+  const x=pose.hip[0];
+  line([[x-4,0],[x+4,0]],'#8cabb8',4);
+  for(let k=Math.floor((x-4)*2);k<(x+4)*2;k++)line([[k/2,-0.02],[k/2,-0.07]],'#66818e',2);
+  pose.legs.forEach((leg,i)=>{
+    const color=i?'#f5b65c':'#54d6b0';
+    if(leg.planted)dot(leg.target,9,color);
+    line([pose.hip,leg.knee,leg.foot],color,10);
+    dot(leg.knee,5,'#e8f1f4');
+    line([leg.foot,[leg.foot[0]+0.13,leg.foot[1]]],color,8);
+  });
+  const h=pose.hip;
+  line([h,[h[0]-0.05,h[1]+0.39]],'#c9dce4',17);
+  line([[h[0]-0.04,h[1]+0.32],[h[0]+0.14,h[1]+0.15]],'#9bb4c0',9);
+  dot([h[0]-0.05,h[1]+0.53],21,'#c9dce4');
+  document.getElementById('value').textContent=s.toFixed(2)+' units/s';
+  document.getElementById('status').textContent=`Time ${t.toFixed(2)} s · ${pose.airborne?'Flight · ':''}${pose.legs.map(l=>l.planted?'stance':'swing').join(' / ')} · IK error ${Math.max(...pose.legs.map(l=>l.error)).toExponential(1)}`;
+}
+function tick(now){if(last&&playing){t=(t+Math.min((now-last)/1000,0.05))%8;slider.value=t;draw()}last=now;requestAnimationFrame(tick)}
+mode.onchange=()=>{speed.max=mode.value==='run'?2.1:1.25;speed.value=speed.max;draw()};
+speed.oninput=draw;moving.onchange=draw;draw();requestAnimationFrame(tick);
+</script>

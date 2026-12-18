@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mixed-direction receipt study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="bidi-study.css">
+  <script defer src="bidi-study.js"></script>
+  <script defer src="bidi-study-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <h1>Mixed-direction receipt study</h1>
+    <p>Switch the receipt language and navigate between receipts. Try a name containing Arabic, Latin letters and punctuation.</p>
+    <label for="locale">Receipt language</label>
+    <select id="locale"><option value="en">English</option><option value="ar">Arabic</option></select>
+    <p><label for="name">Optional fish name</label></p>
+    <input id="name" dir="auto" type="text" placeholder="Use the receipt name">
+    <section id="receipt" class="bidi-receipt" lang="en" dir="ltr">
+      <h2 id="title"></h2>
+      <p><span id="fish-label"></span> <bdi id="fish-name" dir="auto"></bdi> (<bdi id="sku" dir="ltr"></bdi>)</p>
+      <p><span id="price-label"></span> <bdi id="amount" dir="auto"></bdi> <span id="coins"></span></p>
+      <nav id="receipt-nav">
+        <button id="previous" type="button"><span class="bidi-arrow previous" aria-hidden="true">←</span> <span id="previous-label"></span></button>
+        <button id="next" type="button"><span id="next-label"></span> <span class="bidi-arrow next" aria-hidden="true">→</span></button>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>

@@ -15,6 +15,7 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local ShowcasePulse = require(script.Parent:WaitForChild("ShowcasePulse"))
 local FishVisualRigUtil = require(
 	script.Parent.Parent:WaitForChild("NetCasting"):WaitForChild("FishVisualRigUtil")
 )
@@ -359,6 +360,8 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 			if fish then
 				if sv.currentUid ~= fish.uid then
 					buildSlotFish(sv, fish)
+					local tint = if fish.mutations[1] then MUTATION_COLORS[fish.mutations[1]] else nil
+					ShowcasePulse.Emit(sv.poolPart.Position + Vector3.new(0, 0.15, 0), tint or RARITY_BASE_COLORS[fish.rarity] or Color3.fromRGB(125, 218, 231))
 				end
 
 				local spec = FishConfig.Get(fish.fishId)

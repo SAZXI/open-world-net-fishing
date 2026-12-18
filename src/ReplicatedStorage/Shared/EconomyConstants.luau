@@ -75,6 +75,11 @@ local EconomyConstants = {
 		RebirthResult = "RebirthResult",
 		RequestRecordBoardSync = "RequestRecordBoardSync",
 		RecordBoardUpdated = "RecordBoardUpdated",
+		RequestSeasonRankSync = "RequestSeasonRankSync",
+		AcknowledgeSeasonRecap = "AcknowledgeSeasonRecap",
+		SeasonRankStateChanged = "SeasonRankStateChanged",
+		SeasonRankLeaderboardUpdated = "SeasonRankLeaderboardUpdated",
+		SeasonRankFeedback = "SeasonRankFeedback",
 	}),
 
 	MAX_BAG_CAPACITY = 100,

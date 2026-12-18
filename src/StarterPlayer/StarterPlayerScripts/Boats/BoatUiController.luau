@@ -18,6 +18,7 @@ local EconomyStateStore = require(
 	script.Parent.Parent:WaitForChild("Economy"):WaitForChild("EconomyStateStore")
 )
 local BoatDriveController = require(script.Parent:WaitForChild("BoatDriveController"))
+local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 
 export type BoatUiRemotes = {
 	BuyBoat: RemoteEvent,
@@ -397,14 +398,14 @@ local function refreshCoursePanel(driveState: BoatDriveController.DriveState)
 		courseStatusLabel.Text = string.format("%s • %dm", activeWp.DisplayName, math.max(0, math.floor(driveState.distanceRemaining + 0.5)))
 		courseStatusLabel.TextColor3 = Color3.fromRGB(130, 224, 186)
 		cancelCourseBtn.Visible = true
-		courseFrame.Size = UDim2.fromOffset(196, 254)
+		courseFrame.Size = UDim2.fromOffset(196, if waypointButtons.RiftGate then 283 else 254)
 	else
 		courseStatusLabel.Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 		then "Manual Helm"
 		else "Manual Helm (WASD)"
 		courseStatusLabel.TextColor3 = Color3.fromRGB(165, 192, 218)
 		cancelCourseBtn.Visible = false
-		courseFrame.Size = UDim2.fromOffset(196, 224)
+		courseFrame.Size = UDim2.fromOffset(196, if waypointButtons.RiftGate then 253 else 224)
 	end
 
 	for wpId, btn in pairs(waypointButtons) do
@@ -466,6 +467,10 @@ local function refreshModal()
 		end
 	end
 
+	local equippedSpec = BoatConfig.Get(state.equippedBoatId)
+	local equippedMap = if state.equippedBoatId then state.boatUpgrades[state.equippedBoatId] else nil
+	local equippedEngine = if equippedMap then (equippedMap.Engine or 0) else 0
+	local equippedSpeed = if equippedSpec then equippedSpec.TopSpeed * UpgradesConfig.GetBoatSpeedMultiplier(equippedEngine) else nil
 	for i, boatId in ipairs(BoatConfig.Order) do
 		local spec = BoatConfig.Get(boatId)
 		if spec then
@@ -481,7 +486,7 @@ local function refreshModal()
 			local card = Instance.new("Frame")
 			card.Name = "BoatCard_" .. boatId
 			card.LayoutOrder = i
-			card.Size = UDim2.new(1, -4, 0, if perk then 96 else 86)
+			card.Size = UDim2.new(1, -4, 0, if perk then 112 else 96)
 			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
 			card.BackgroundTransparency = 0.1
 			card.Parent = listFrame
@@ -492,17 +497,11 @@ local function refreshModal()
 				if isEquipped then 0.3 else 0.78
 			)
 
-			local dot = Instance.new("Frame")
-			dot.Position = UDim2.fromOffset(14, 15)
-			dot.Size = UDim2.fromOffset(10, 10)
-			dot.BackgroundColor3 = spec.AccentColor
-			dot.BorderSizePixel = 0
-			dot.Parent = card
-			createCorner(dot, UDim.new(1, 0))
+			Art.Draw(card, "Boat", UDim2.new(0, 4, 0.5, -26), Vector2.new(52, 52), boatId, spec.AccentColor)
 
 			local titleLbl = Instance.new("TextLabel")
-			titleLbl.Position = UDim2.fromOffset(30, 9)
-			titleLbl.Size = UDim2.fromOffset(210, 20)
+			titleLbl.Position = UDim2.fromOffset(60, 9)
+			titleLbl.Size = UDim2.new(1, -186, 0, 20)
 			titleLbl.BackgroundTransparency = 1
 			titleLbl.Font = Enum.Font.GothamBold
 			titleLbl.TextSize = 14
@@ -517,8 +516,8 @@ local function refreshModal()
 			local turnStr = if turnMult > 1 then string.format("%.2f", effTurnRate) else string.format("%.1f", spec.TurnRate)
 
 			local statsLbl = Instance.new("TextLabel")
-			statsLbl.Position = UDim2.fromOffset(14, 33)
-			statsLbl.Size = UDim2.new(1, -148, 0, 16)
+			statsLbl.Position = UDim2.fromOffset(60, 33)
+			statsLbl.Size = UDim2.new(1, -186, 0, 16)
 			statsLbl.BackgroundTransparency = 1
 			statsLbl.Font = Enum.Font.GothamMedium
 			statsLbl.TextSize = 11
@@ -528,8 +527,8 @@ local function refreshModal()
 			statsLbl.Parent = card
 
 			local descLbl = Instance.new("TextLabel")
-			descLbl.Position = UDim2.fromOffset(14, 52)
-			descLbl.Size = UDim2.new(1, -144, 0, 15)
+			descLbl.Position = UDim2.fromOffset(60, 52)
+			descLbl.Size = UDim2.new(1, -186, 0, 15)
 			descLbl.BackgroundTransparency = 1
 			descLbl.Font = Enum.Font.Gotham
 			descLbl.TextSize = 11
@@ -539,10 +538,24 @@ local function refreshModal()
 			descLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			descLbl.Parent = card
 
+			if equippedSpeed and not isEquipped then
+				local delta = Instance.new("TextLabel")
+				delta.Position = UDim2.fromOffset(60, 69)
+				delta.Size = UDim2.new(1, -186, 0, 17)
+				delta.BackgroundTransparency = 1
+				delta.Font = Enum.Font.GothamMedium
+				delta.TextSize = 11
+				delta.TextXAlignment = Enum.TextXAlignment.Left
+				delta.TextTruncate = Enum.TextTruncate.AtEnd
+				delta.TextColor3 = if effTopSpeed >= equippedSpeed then Color3.fromRGB(116, 195, 151) else Color3.fromRGB(255, 158, 137)
+				delta.Text = string.format("%+.1f speed vs equipped", effTopSpeed - equippedSpeed)
+				delta.Parent = card
+			end
+
 			if perk then
 				local perkLbl = Instance.new("TextLabel")
-				perkLbl.Position = UDim2.fromOffset(14, 70)
-				perkLbl.Size = UDim2.new(1, -144, 0, 15)
+				perkLbl.Position = UDim2.fromOffset(60, 88)
+				perkLbl.Size = UDim2.new(1, -186, 0, 15)
 				perkLbl.BackgroundTransparency = 1
 				perkLbl.Font = Enum.Font.GothamMedium
 				perkLbl.TextSize = 10
@@ -556,7 +569,7 @@ local function refreshModal()
 			local actionBtn = Instance.new("TextButton")
 			actionBtn.AnchorPoint = Vector2.new(1, 0.5)
 			actionBtn.Position = UDim2.new(1, -12, 0.5, 0)
-			actionBtn.Size = UDim2.fromOffset(114, 36)
+			actionBtn.Size = UDim2.fromOffset(114, 44)
 			actionBtn.Font = Enum.Font.GothamBold
 			actionBtn.TextSize = 12
 			actionBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -602,6 +615,7 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "BoatHUD"
 	screenGui.ResetOnSpawn = false
+	screenGui.DisplayOrder = 15
 	screenGui.IgnoreGuiInset = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
@@ -830,7 +844,7 @@ local function buildGui()
 	local wpContainer = Instance.new("Frame")
 	wpContainer.Name = "WaypointList"
 	wpContainer.Position = UDim2.fromOffset(10, 44)
-	wpContainer.Size = UDim2.fromOffset(176, 171)
+	wpContainer.Size = UDim2.new(0, 176, 1, -53)
 	wpContainer.BackgroundTransparency = 1
 	wpContainer.Parent = courseFrame
 
@@ -840,6 +854,9 @@ local function buildGui()
 	wpLayout.Parent = wpContainer
 
 	for idx, wpId in ipairs(BoatConfig.WAYPOINT_ORDER) do
+		if wpId == "RiftGate" and workspace:GetAttribute("DriftshoreRiftEnabled") ~= true then
+			continue
+		end
 		local wp = BoatConfig.GetWaypoint(wpId)
 		if wp then
 			local wpBtn = Instance.new("TextButton")

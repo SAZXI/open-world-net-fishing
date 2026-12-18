@@ -8,8 +8,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
+local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local Feedback = require(script.Parent.Parent:WaitForChild("NauticalFeedback"))
 local ShowcaseVisualController = require(script.Parent:WaitForChild("ShowcaseVisualController"))
 local EconomyUiController = require(script.Parent:WaitForChild("EconomyUiController"))
 local FishBookUiController = require(script.Parent:WaitForChild("FishBookUiController"))
@@ -59,6 +61,11 @@ local RequestRebirth = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.
 local RebirthResult = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RebirthResult) :: RemoteEvent
 local RequestRecordBoardSync = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RequestRecordBoardSync) :: RemoteEvent
 local RecordBoardUpdated = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RecordBoardUpdated) :: RemoteEvent
+local RequestSeasonRankSync = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.RequestSeasonRankSync) :: RemoteEvent
+local AcknowledgeSeasonRecap = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.AcknowledgeSeasonRecap) :: RemoteEvent
+local SeasonRankStateChanged = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SeasonRankStateChanged) :: RemoteEvent
+local SeasonRankLeaderboardUpdated = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SeasonRankLeaderboardUpdated) :: RemoteEvent
+local SeasonRankFeedback = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SeasonRankFeedback) :: RemoteEvent
 
 EconomyStateStore.Init({
 	RequestEconomySync = RequestEconomySync,
@@ -97,6 +104,40 @@ EconomyStateStore.Init({
 })
 
 ShowcaseVisualController.Init()
+
+EconomyStateStore.OnLicenseLevelUp(function(p)
+	Feedback.Show("Level", "Fishing license leveled up", string.format("Level %d • %s", p.newLevel, p.rankTitle))
+end)
+EconomyStateStore.OnSellCompleted(function(p)
+	if p.coinsEarned > 0 then Feedback.Show("Reward", "Fish sold", string.format("+%d Coins", p.coinsEarned)) end
+end)
+EconomyStateStore.OnFishBookRewardResult(function(p)
+	if p.ok then Feedback.Show("Reward", "Fish Book reward", string.format("+%d Coins", p.coinsEarned)) end
+end)
+EconomyStateStore.OnDailyTaskRewardResult(function(p)
+	if p.ok then Feedback.Show("Reward", "Daily reward claimed", string.format("+%d Coins • +%d XP", p.coinsEarned, p.xpEarned)) end
+end)
+EconomyStateStore.OnWeeklyTaskRewardResult(function(p)
+	if p.ok then Feedback.Show("Reward", "Weekly reward claimed", string.format("+%d Coins • +%d XP", p.coinsEarned, p.xpEarned)) end
+end)
+EconomyStateStore.OnNpcQuestActionResult(function(p)
+	if p.ok and p.action == "TurnIn" then Feedback.Show("Reward", "Quest complete", string.format("+%d Coins", p.coinsEarned or 0)) end
+end)
+EconomyStateStore.OnUpgradeActionResult(function(p)
+	if p.ok then Feedback.Show("Upgrade", p.category .. " upgraded", string.format("Level %d", p.level)) end
+end)
+EconomyStateStore.OnEnchantActionResult(function(p)
+	if p.ok then Feedback.Show("Upgrade", "Net enchantment updated", nil) end
+end)
+EconomyStateStore.OnCosmeticActionResult(function(p)
+	if p.ok and p.action == "Equip" then
+		local spec = CosmeticsConfig.Get(p.cosmeticId)
+		Feedback.Show("Cosmetic", "Cosmetic equipped", if spec then spec.DisplayName else p.cosmeticId)
+	end
+end)
+EconomyStateStore.OnRebirthResult(function(p)
+	if p.ok then Feedback.Show("Level", "Rebirth complete", string.format("Rebirth %d", p.rebirths or 0)) end
+end)
 
 EconomyUiController.Init({
 	SellFish = SellFish,
@@ -138,6 +179,11 @@ CosmeticShopUiController.Init({
 RecordBoardUiController.Init({
 	RequestRecordBoardSync = RequestRecordBoardSync,
 	RecordBoardUpdated = RecordBoardUpdated,
+	RequestSeasonRankSync = RequestSeasonRankSync,
+	AcknowledgeSeasonRecap = AcknowledgeSeasonRecap,
+	SeasonRankStateChanged = SeasonRankStateChanged,
+	SeasonRankLeaderboardUpdated = SeasonRankLeaderboardUpdated,
+	SeasonRankFeedback = SeasonRankFeedback,
 })
 
 PhotoModeController.Init()

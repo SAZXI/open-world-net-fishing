@@ -9,6 +9,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -30,6 +31,8 @@ local levelBadgeLabel: TextLabel
 local rankLabel: TextLabel
 local xpLabel: TextLabel
 local xpFillBar: Frame
+local xpTween: Tween? = nil
+local previousXpRatio: number? = nil
 
 local popoverFrame: Frame
 local popoverHeaderLabel: TextLabel
@@ -97,7 +100,16 @@ local function refreshUi()
 	end
 	if xpFillBar then
 		local ratio = if isMax then 1 else math.clamp(lic.xp / math.max(1, lic.xpToNext), 0, 1)
-		xpFillBar.Size = UDim2.new(ratio, 0, 1, 0)
+		if previousXpRatio ~= ratio then
+			if xpTween then xpTween:Cancel() end
+			if previousXpRatio ~= nil and localPlayer:GetAttribute("NauticalReducedMotion") ~= true then
+				xpTween = TweenService:Create(xpFillBar, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(ratio, 0, 1, 0) })
+				xpTween:Play()
+			else
+				xpFillBar.Size = UDim2.new(ratio, 0, 1, 0)
+			end
+			previousXpRatio = ratio
+		end
 		xpFillBar.BackgroundColor3 = rankSpec.Color
 	end
 
@@ -290,15 +302,24 @@ local function buildGui()
 	pillBtn.Parent = screenGui
 	createCorner(pillBtn, UDim.new(0, 12))
 	createStroke(pillBtn)
+	local crest = Instance.new("Frame")
+	crest.Name = "RankCrest"
+	crest.Position = UDim2.fromOffset(6, 4)
+	crest.Size = UDim2.fromOffset(46, 23)
+	crest.BackgroundColor3 = Color3.fromRGB(34, 67, 82)
+	crest.BorderSizePixel = 0
+	crest.Parent = pillBtn
+	createCorner(crest, UDim.new(0, 7))
+	createStroke(crest, Color3.fromRGB(232, 174, 84), 0.25)
 
 	levelBadgeLabel = Instance.new("TextLabel")
 	levelBadgeLabel.Name = "LevelLabel"
-	levelBadgeLabel.Position = UDim2.fromOffset(12, 6)
-	levelBadgeLabel.Size = UDim2.fromOffset(44, 18)
+	levelBadgeLabel.Position = UDim2.fromOffset(8, 6)
+	levelBadgeLabel.Size = UDim2.fromOffset(42, 18)
 	levelBadgeLabel.BackgroundTransparency = 1
 	levelBadgeLabel.Font = Enum.Font.GothamBold
 	levelBadgeLabel.TextSize = 13
-	levelBadgeLabel.TextXAlignment = Enum.TextXAlignment.Left
+	levelBadgeLabel.TextXAlignment = Enum.TextXAlignment.Center
 	levelBadgeLabel.TextColor3 = Color3.fromRGB(165, 205, 238)
 	levelBadgeLabel.Text = "Lv. 1"
 	levelBadgeLabel.Parent = pillBtn

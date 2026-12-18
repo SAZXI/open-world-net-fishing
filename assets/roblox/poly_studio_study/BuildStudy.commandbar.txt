@@ -1,0 +1,305 @@
+-- Paste into the Roblox Studio Command Bar in Edit mode.
+-- Creates only Workspace.PolyDesign_StudioStudy. Does not save or upload.
+-- Remove the study folder before rebuilding. Review the practice guide first.
+do
+local W=workspace
+assert(not W:FindFirstChild("PolyDesign_StudioStudy"),"Study folder already exists")
+local CH=game:GetService("ChangeHistoryService")
+CH:SetWaypoint("Before temporary poly study")
+local root=Instance.new("Folder")
+root.Name="PolyDesign_StudioStudy"
+root:SetAttribute("StudyOwner","Codex temporary poly study")
+root:SetAttribute("Temporary",true)
+root.Parent=W
+local O=Vector3.new(0,1350,0)
+local rgb=Color3.fromRGB
+local M=Enum.Material
+local count=0
+local function folder(name)
+ local f=Instance.new("Folder"); f.Name=name; f.Parent=root; return f
+end
+local function cf(x,y,z) return CFrame.new(O+Vector3.new(x,y,z)) end
+local function make(parent,cls,name,size,frame,color,mat,solid)
+ local p=Instance.new(cls)
+ p.Name=name
+ p.Anchored=true
+ p.Size=size
+ p.CFrame=frame
+ p.Color=color
+ p.Material=mat
+ p.CanCollide=solid or false
+ p.CanTouch=false
+ p.CanQuery=solid or false
+ p.CastShadow=solid or false
+ p.Parent=parent
+ count+=1
+ return p
+end
+local sand=rgb(237,196,119)
+local sand2=rgb(211,160,87)
+local rock={rgb(74,89,97),rgb(95,110,114),rgb(115,126,124)}
+local wood={rgb(144,82,48),rgb(173,103,57),rgb(193,122,70)}
+local leaf={rgb(44,115,72),rgb(64,145,80),rgb(92,166,89)}
+local function block(p,n,s,x,y,z,c,m,solid,rot)
+ return make(p,"Part",n,s,cf(x,y,z)*(rot or CFrame.identity),c,m or M.SmoothPlastic,solid)
+end
+local function wedge(p,n,s,x,y,z,c,rot,solid)
+ return make(p,"WedgePart",n,s,cf(x,y,z)*(rot or CFrame.identity),c,M.SmoothPlastic,solid)
+end
+local function beam(p,n,a,b,width,color,solid)
+ local va=O+a; local vb=O+b
+ local len=(vb-va).Magnitude
+ return make(p,"Part",n,Vector3.new(width,width,len),CFrame.lookAt((va+vb)/2,vb),color,M.SmoothPlastic,solid)
+end
+local function cylinder(p,n,h,d,x,y,z,c,m)
+ local q=block(p,n,Vector3.new(h,d,d),x,y,z,c,m,false,CFrame.Angles(0,0,math.pi/2))
+ q.Shape=Enum.PartType.Cylinder
+ return q
+end
+local ok,err=pcall(function()
+ local water=folder("01_Water_and_Island")
+ block(water,"WaterSurface",Vector3.new(64,0.35,50),0,-0.2,0,rgb(48,158,177),M.SmoothPlastic,false)
+ block(water,"RockShelf",Vector3.new(29,2.2,19),0,0.4,-10,rock[1],M.Slate,true)
+ block(water,"SandPlateau",Vector3.new(26,0.85,17),0,1.9,-10,sand,M.Sand,true)
+ for i=0,3 do
+  local a=i*math.pi/2
+  local dx=math.sin(a); local dz=math.cos(a)
+  local dist=(i%2==0) and 9.5 or 14.5
+  local width=(i%2==0) and 26 or 17
+  wedge(water,"SandSlope",Vector3.new(width,1.6,3),dx*(dist+0.8),0.7,-10+dz*(dist+0.8),sand2,CFrame.Angles(0,a+math.pi,0),true)
+ end
+ for i=1,14 do
+  local a=(i-1)*2*math.pi/14
+  local x=15*math.cos(a); local z=-10+10*math.sin(a)
+  local c=rock[(i%3)+1]
+  make(water,"Part","ShoreRock",Vector3.new(2.5+(i%3)*0.5,1.2+(i%4)*0.45,2.4),cf(x,0.3,z)*CFrame.Angles(0,a,0),c,M.Slate,true)
+ end
+ task.wait()
+ local plants=folder("02_Palm_and_Vegetation")
+ for i=0,4 do
+  block(plants,"TrunkSegment",Vector3.new(0.85-i*0.07,1.5,0.85-i*0.07),-8+i*0.16,2.8+i*1.36,-12,wood[(i%2)+1],M.Wood,false,CFrame.Angles(0,0,-0.11))
+ end
+ for i=0,6 do
+  local a=i*2*math.pi/7
+  wedge(plants,"PalmFrond",Vector3.new(1.65,0.75,4.2),-7.3+math.sin(a)*1.9,9.15,-12+math.cos(a)*1.9,leaf[(i%3)+1],CFrame.Angles(0,a,0),false)
+ end
+ for i=1,4 do
+  cylinder(plants,"Coconut",0.55,0.65,-7.3+math.cos(i*1.6)*0.48,8.65,-12+math.sin(i*1.6)*0.48,wood[1],M.Wood)
+ end
+ for i=1,7 do
+  make(plants,"CornerWedgePart","ShoreGrass",Vector3.new(1.1,1.0,1.2),cf(-4+i*1.5,2.65,-15+(i%2)*0.5)*CFrame.Angles(0,i,0),leaf[(i%3)+1],M.SmoothPlastic,false)
+ end
+ task.wait()
+ local dock=folder("03_Modular_Dock")
+ for i=0,12 do
+  block(dock,"DeckPlank",Vector3.new(5,0.28,0.88),0,1.35,0.3+i*0.98,wood[(i%3)+1],M.WoodPlanks,true)
+ end
+ for _,z in {0.4,6.2,12} do
+  for _,x in {-2.2,2.2} do
+   block(dock,"SupportPost",Vector3.new(0.48,3.5,0.48),x,0.2,z,wood[1],M.Wood,true)
+   block(dock,"PostCap",Vector3.new(0.64,0.18,0.64),x,2.03,z,wood[3],M.Wood,false)
+  end
+ end
+ for _,x in {-1.7,1.7} do
+  block(dock,"UnderBeam",Vector3.new(0.4,0.45,13),x,0.95,6.2,wood[1],M.Wood,true)
+ end
+ task.wait()
+ local props=folder("04_Props")
+ block(props,"CrateBody",Vector3.new(2.1,1.8,2.1),7,3.2,-8,wood[2],M.WoodPlanks,true)
+ for _,x in {6.05,7.95} do
+  block(props,"CrateTrim",Vector3.new(0.22,1.9,2.2),x,3.2,-8,wood[1],M.Wood,false)
+ end
+ beam(props,"DiagonalBrace",Vector3.new(6.15,2.5,-6.91),Vector3.new(7.85,3.9,-6.91),0.18,wood[3],false)
+ cylinder(props,"BuoyBase",0.65,2.7,15,0.35,12,rgb(39,76,92),M.Metal)
+ cylinder(props,"BuoyBody",1.4,1.8,15,1.25,12,rgb(236,104,51),M.SmoothPlastic)
+ cylinder(props,"BuoyStripe",0.22,1.86,15,1.35,12,rgb(255,221,147),M.SmoothPlastic)
+ cylinder(props,"BuoyStem",0.8,0.26,15,2.25,12,rock[1],M.Metal)
+ local lamp=block(props,"Lantern",Vector3.new(0.55,0.6,0.55),15,2.85,12,rgb(255,198,91),M.Neon,false)
+ local light=Instance.new("PointLight"); light.Brightness=0.8; light.Range=8; light.Color=rgb(255,194,98); light.Shadows=false; light.Parent=lamp
+ task.wait()
+ local net=folder("05_Net_and_Fish")
+ local cx=0; local cy=2.9; local cz=9
+ for _,x in {-1.5,1.5} do
+  beam(net,"FrameSide",Vector3.new(cx+x,cy,cz),Vector3.new(cx+x,cy+2.2,cz),0.15,wood[2],false)
+ end
+ for _,y in {cy,cy+2.2} do
+  beam(net,"FrameRail",Vector3.new(cx-1.5,y,cz),Vector3.new(cx+1.5,y,cz),0.15,wood[2],false)
+ end
+ local thread=rgb(223,203,145)
+ for i=0,6 do
+  local x=-1.5+i*0.5
+  beam(net,"NetCord",Vector3.new(x,cy,cz),Vector3.new(x,cy+2.2,cz),0.045,thread,false)
+ end
+ for i=1,4 do
+  local y=cy+i*0.44
+  beam(net,"NetCord",Vector3.new(-1.5,y,cz),Vector3.new(1.5,y,cz),0.045,thread,false)
+ end
+ local fish=rgb(74,194,177)
+ local body=block(net,"FishBody",Vector3.new(2.7,0.9,1.05),-12,0.5,12,fish,M.SmoothPlastic,false,CFrame.Angles(0,0.25,0))
+ wedge(net,"FishTail",Vector3.new(0.3,1.2,1.15),-13.6,0.5,12,rgb(37,129,137),CFrame.Angles(0,-math.pi/2,0),false)
+ wedge(net,"DorsalFin",Vector3.new(0.18,0.65,0.9),-12,1.03,12,rgb(37,129,137),CFrame.Angles(0,math.pi/2,0),false)
+ for _,z in {11.49,12.51} do
+  local eye=block(net,"Eye",Vector3.new(0.2,0.2,0.13),-10.95,0.69,z,rgb(25,41,48),M.SmoothPlastic,false)
+  eye.Shape=Enum.PartType.Ball
+ end
+end)
+if not ok then root:Destroy(); error(err) end
+CH:SetWaypoint("Temporary poly study")
+print("Temporary study created",count,root:GetFullName())
+end
+do
+local root=workspace:FindFirstChild("PolyDesign_StudioStudy")
+assert(root and root:GetAttribute("StudyOwner")=="Codex temporary poly study")
+local f=root:FindFirstChild("01_Water_and_Island")
+assert(f)
+local O=Vector3.new(0,1350,0)
+local rgb=Color3.fromRGB
+local outline={{-15,-13},{-10,-20},{4,-20},{13,-17},{15,-7},{10,0},{-7,0},{-15,-6}}
+local function vec(x,z,y) return O+Vector3.new(x,y,z) end
+local function triangle(parent,a,b,c,h,color,mat)
+ if (a-b).Magnitude > (c-b).Magnitude and (a-b).Magnitude >= (a-c).Magnitude then a,b,c=c,a,b
+ elseif (a-c).Magnitude > (c-b).Magnitude then a,b,c=b,a,c end
+ local d=c-b
+ local t=(a-b):Dot(d)/d:Dot(d)
+ assert(t>0.001 and t<0.999,"Projection outside edge")
+ local foot=b+d*t
+ for _,endPoint in {b,c} do
+  local u=a-foot
+  local v=endPoint-foot
+  local up=u.Unit
+  local back=-v.Unit
+  local right=up:Cross(back)
+  local p=Instance.new("WedgePart")
+  p.Name="FacetedLayer"
+  p.Anchored=true
+  p.Size=Vector3.new(h,u.Magnitude,v.Magnitude)
+  p.CFrame=CFrame.fromMatrix((a+endPoint)/2,right,up,back)
+  p.Color=color
+  p.Material=mat
+  p.CanCollide=true
+  p.CanTouch=false
+  p.Parent=parent
+ end
+end
+local function polygon(parent,scale,y,h,color,mat)
+ local center=vec(0,-10,y)
+ local pts={}
+ for _,v in outline do table.insert(pts,vec(v[1]*scale,-10+(v[2]+10)*scale,y)) end
+ for i=1,#pts do triangle(parent,center,pts[i],pts[i%#pts+1],h,color,mat) end
+end
+local temp=Instance.new("Folder")
+temp.Name="FacetedIsland"
+local ok,err=pcall(function()
+ polygon(temp,1,0.0,1.6,rgb(78,92,98),Enum.Material.Slate)
+ polygon(temp,0.98,1.0,0.8,rgb(211,160,87),Enum.Material.Sand)
+ polygon(temp,0.91,1.77,1.05,rgb(237,196,119),Enum.Material.Sand)
+end)
+if not ok then temp:Destroy(); error(err) end
+for _,p in f:GetChildren() do if p.Name~="WaterSurface" then p:Destroy() end end
+temp.Parent=f
+for i,v in outline do
+ local p=Instance.new(i%2==0 and "WedgePart" or "CornerWedgePart")
+ p.Name="ShoreRock"
+ p.Anchored=true
+ p.Size=Vector3.new(1.5+(i%3)*0.4,1.0+(i%4)*0.3,1.6)
+ p.CFrame=CFrame.new(O+Vector3.new(v[1],0.35,v[2]+0.2))*CFrame.Angles(0,i*0.7,0)
+ p.Color=({rgb(74,89,97),rgb(95,110,114),rgb(115,126,124)})[(i%3)+1]
+ p.Material=Enum.Material.Slate
+ p.CanTouch=false
+ p.Parent=f
+end
+game:GetService("ChangeHistoryService"):SetWaypoint("Faceted temporary island")
+print("Faceted island",#temp:GetDescendants())
+end
+do
+local root=workspace:FindFirstChild("PolyDesign_StudioStudy")
+assert(root and root:GetAttribute("StudyOwner")=="Codex temporary poly study")
+local O=Vector3.new(0,1350,0)
+local rgb=Color3.fromRGB
+local function wedge(parent,name,size,x,y,z,rot,color)
+ local p=Instance.new("WedgePart")
+ p.Name=name; p.Anchored=true; p.Size=size
+ p.CFrame=CFrame.new(O+Vector3.new(x,y,z))*rot
+ p.Color=color; p.Material=Enum.Material.SmoothPlastic
+ p.CanCollide=false; p.CanTouch=false; p.CanQuery=false
+ p.Parent=parent
+ return p
+end
+local plants=root:FindFirstChild("02_Palm_and_Vegetation")
+for _,p in plants:GetChildren() do if p.Name=="PalmFrond" then p:Destroy() end end
+local greens={rgb(44,115,72),rgb(64,145,80),rgb(92,166,89)}
+for i=0,7 do
+ local a=i*math.pi/4+0.13
+ local dx=math.sin(a); local dz=math.cos(a)
+ local rot=CFrame.Angles(0,a,0)*CFrame.Angles(0.24,0,0)
+ wedge(plants,"FrondInner",Vector3.new(1.45,0.8,2.6),-7.3+dx*1.05,9.35,-12+dz*1.05,rot,greens[i%3+1])
+ wedge(plants,"FrondTip",Vector3.new(1.0,0.52,1.8),-7.3+dx*2.65,8.95,-12+dz*2.65,rot,greens[(i+1)%3+1])
+end
+local net=root:FindFirstChild("05_Net_and_Fish")
+for _,p in net:GetChildren() do
+ if p.Name=="FishBody" or p.Name=="FishTail" or p.Name=="DorsalFin" or p.Name=="Eye" then p:Destroy() end
+end
+local fish=rgb(74,194,177)
+local fin=rgb(37,129,137)
+for _,direction in {-1,1} do
+ local yaw=direction*math.pi/2
+ wedge(net,"FishUpper",Vector3.new(0.75,0.5,1.35),-12+direction*0.675,0.78,12,CFrame.Angles(0,yaw,0),fish)
+ wedge(net,"FishLower",Vector3.new(0.75,0.4,1.35),-12+direction*0.675,0.33,12,CFrame.Angles(0,yaw,0)*CFrame.Angles(0,0,math.pi),fish)
+end
+wedge(net,"TailUpper",Vector3.new(0.18,0.7,0.85),-13.65,0.78,12,CFrame.Angles(0,-math.pi/2,0),fin)
+wedge(net,"TailLower",Vector3.new(0.18,0.55,0.85),-13.65,0.29,12,CFrame.Angles(0,-math.pi/2,0)*CFrame.Angles(0,0,math.pi),fin)
+wedge(net,"DorsalFin",Vector3.new(0.16,0.5,0.8),-12.1,1.15,12,CFrame.Angles(0,math.pi/2,0),fin)
+for _,z in {11.61,12.39} do
+ local p=Instance.new("Part"); p.Name="Eye"; p.Shape=Enum.PartType.Ball
+ p.Anchored=true; p.Size=Vector3.new(0.2,0.2,0.12)
+ p.Position=O+Vector3.new(-11.1,0.65,z); p.Color=rgb(25,41,48)
+ p.CanCollide=false; p.CanTouch=false; p.CanQuery=false; p.Parent=net
+end
+game:GetService("ChangeHistoryService"):SetWaypoint("Refine temporary study props")
+print("Study descendants",#root:GetDescendants())
+end
+do
+local root=workspace:FindFirstChild("PolyDesign_StudioStudy")
+assert(root and root:GetAttribute("StudyOwner")=="Codex temporary poly study")
+assert(not root:FindFirstChild("06_Rowboat"))
+local O=Vector3.new(0,1350,0)
+local boat=Instance.new("Model")
+boat.Name="06_Rowboat"
+boat.Parent=root
+local rgb=Color3.fromRGB
+local wood=rgb(156,91,51)
+local rim=rgb(207,138,76)
+local function part(name,size,frame,color)
+ local p=Instance.new("Part")
+ p.Name=name; p.Size=size; p.CFrame=frame; p.Anchored=true
+ p.Material=Enum.Material.Wood; p.Color=color
+ p.CanCollide=false; p.CanTouch=false; p.CanQuery=false
+ p.Parent=boat
+ return p
+end
+local function rail(name,a,b,width,height,color,roll)
+ local va=O+a; local vb=O+b
+ local frame=CFrame.lookAt((va+vb)/2,vb)*CFrame.Angles(0,0,roll or 0)
+ return part(name,Vector3.new(width,height,(vb-va).Magnitude),frame,color)
+end
+local x=8
+local stations={{z=3.4,w=1.05},{z=6.4,w=1.35},{z=9.0,w=0.95},{z=10.5,w=0.12}}
+for _,side in {-1,1} do
+ for i=1,#stations-1 do
+  local a=stations[i]; local b=stations[i+1]
+  rail("HullSide",Vector3.new(x+side*a.w,0.47,a.z),Vector3.new(x+side*b.w,0.47,b.z),0.18,0.85,wood,side*0.19)
+  rail("Gunwale",Vector3.new(x+side*a.w,0.95,a.z),Vector3.new(x+side*b.w,0.95,b.z),0.23,0.18,rim)
+ end
+end
+part("Transom",Vector3.new(2.1,0.85,0.18),CFrame.new(O+Vector3.new(x,0.47,3.4)),wood)
+part("BottomBoards",Vector3.new(1.5,0.2,5.2),CFrame.new(O+Vector3.new(x,0.12,6.2)),wood)
+for _,z in {4.8,7.6} do
+ part("Seat",Vector3.new(2.3,0.18,0.55),CFrame.new(O+Vector3.new(x,0.8,z)),rim)
+end
+rail("OarShaft",Vector3.new(5.7,1.15,5.2),Vector3.new(8.5,1.15,8.1),0.12,0.12,rim)
+rail("OarBlade",Vector3.new(5.1,1.15,4.6),Vector3.new(5.8,1.15,5.3),0.42,0.12,wood)
+boat.WorldPivot=CFrame.new(O+Vector3.new(x,0,6.5))
+game:GetService("ChangeHistoryService"):SetWaypoint("Temporary rowboat study")
+print("Rowboat study",#boat:GetChildren())
+end
+

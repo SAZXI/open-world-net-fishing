@@ -1,0 +1,92 @@
+{
+  "Cork": {
+    "scallop": 0.018,
+    "lift": 1.35,
+    "crest": 0.85,
+    "fin": 0.055
+  },
+  "Spool": {
+    "scallop": 0.026,
+    "lift": 1.45,
+    "crest": 0.95,
+    "fin": 0.075
+  },
+  "Reed": {
+    "scallop": 0.034,
+    "lift": 1.55,
+    "crest": 1.0,
+    "fin": 0.12
+  },
+  "Bamboo": {
+    "scallop": 0.03,
+    "lift": 1.65,
+    "crest": 1.0,
+    "fin": 0.1
+  },
+  "Iron": {
+    "scallop": 0.022,
+    "lift": 1.4,
+    "crest": 0.98,
+    "fin": 0.065
+  },
+  "Steel": {
+    "scallop": 0.028,
+    "lift": 1.55,
+    "crest": 1.1,
+    "fin": 0.13
+  },
+  "Pearl": {
+    "scallop": 0.032,
+    "lift": 1.7,
+    "crest": 1.15,
+    "fin": 0.12
+  },
+  "Lantern": {
+    "scallop": 0.036,
+    "lift": 1.8,
+    "crest": 1.1,
+    "fin": 0.13
+  },
+  "Moon": {
+    "scallop": 0.044,
+    "lift": 1.85,
+    "crest": 1.15,
+    "fin": 0.15
+  },
+  "Wave": {
+    "scallop": 0.048,
+    "lift": 1.9,
+    "crest": 1.1,
+    "fin": 0.17
+  },
+  "Bubble": {
+    "scallop": 0.038,
+    "lift": 1.8,
+    "crest": 1.1,
+    "fin": 0.1
+  },
+  "Magnet": {
+    "scallop": 0.034,
+    "lift": 1.65,
+    "crest": 1.15,
+    "fin": 0.13
+  },
+  "Bolt": {
+    "scallop": 0.048,
+    "lift": 1.9,
+    "crest": 1.18,
+    "fin": 0.18
+  },
+  "Chain": {
+    "scallop": 0.03,
+    "lift": 1.65,
+    "crest": 1.1,
+    "fin": 0.085
+  },
+  "Crown": {
+    "scallop": 0.044,
+    "lift": 2.0,
+    "crest": 1.25,
+    "fin": 0.19
+  }
+}

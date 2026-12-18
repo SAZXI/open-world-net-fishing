@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acting choices in a net handoff</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111c27;color:#e6edf2;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:20px}h1,h2,p{margin:0 0 10px}
+.box{background:#1a2b37;border:1px solid #354c59;border-radius:12px;padding:14px;margin:12px 0}
+.views,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.views .box{flex:1;min-width:300px}
+canvas{width:100%;display:block;background:#101f29;border-radius:8px}
+button,select{font:inherit;color:inherit;background:#294351;border:1px solid #607c8b;border-radius:6px;padding:7px 12px}
+label{display:flex;gap:8px;align-items:center}input{accent-color:#60d8c4}.timeline{width:100%}.timeline input{flex:1}
+.stat{color:#83e4d2}small{color:#aec2cf}
+</style>
+<main>
+<h1>Acting choices in a net handoff</h1>
+<p>Two performances share the same transfer at two seconds. Compare how attention, posture and timing change the read.</p>
+<div class="views">
+<section class="box"><h2>Eager offer</h2><canvas id="eager" width="500" height="370"></canvas><p class="stat" id="eagerStat"></p></section>
+<section class="box"><h2>Reluctant offer</h2><canvas id="reluctant" width="500" height="370"></canvas><p class="stat" id="reluctantStat"></p></section>
+</div>
+<div class="box">
+<div class="row"><button id="play">Play</button>
+<label>Speed <select id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select></label>
+<label><input id="gaze" type="checkbox" checked> Show gaze</label>
+<label><input id="ghost" type="checkbox"> Show key poses</label></div>
+<label class="timeline">Time <input id="time" type="range" min="0" max="3.5" step=".01" value=".52"><output id="clock"></output></label>
+<div class="row" id="beats"></div>
+<p id="beat" class="stat"></p>
+</div>
+<p><small>The grey receiver and the transfer location stay fixed. The gold net follows the offering hand until transfer. The gaze arrow makes the intended attention visible.</small></p>
+</main>
+<script src="acting_choices.js"></script>
+<script>
+const A=ActingChoices,$=id=>document.getElementById(id);
+let time=.52,playing=false,last=null;
+const beats=[[0,'Ready'],[.52,'Notice'],[1.3,'Decision'],[2,'Transfer'],[2.6,'Recover'],[3.5,'End']];
+function draw(id,p,variant){
+  const c=$(id).getContext('2d');c.clearRect(0,0,500,370);
+  const xy=([x,y])=>[110+170*x,345-170*y];
+  function line(a,b,col,w=2){c.beginPath();c.moveTo(...xy(a));c.lineTo(...xy(b));c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()}
+  function dot(p,r,col){c.beginPath();c.arc(...xy(p),r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+  function body(s,color,opacity=1){
+    c.globalAlpha=opacity;
+    for(const l of s.legs){line(l.hip,l.knee,color,13);line(l.knee,l.foot,color,11);line(l.foot,[l.foot[0]+.13,l.foot[1]-.06],color,10)}
+    line(s.hip,s.shoulder,color,35);line(s.shoulder,s.head,color,12);dot(s.head,21,color);
+    const o=s.offArm;line(o.start,o.elbow,color,10);line(o.elbow,o.hand,color,9);dot(o.hand,6,color);
+    const a=s.arm;line(a.start,a.elbow,color,12);line(a.elbow,a.hand,color,10);dot(a.hand,7,color);
+    c.globalAlpha=1;
+  }
+  line([-.55,.04],[1.95,.04],'#536d7a',2);
+  line([.82,.04],[.82,1.36],'#344b59',1);
+  // The receiver's arm ends at the shared transfer point.
+  const gray='#526978';
+  line([1.43,.87],[1.35,.49],gray,12);line([1.35,.49],[1.26,.10],gray,10);
+  line([1.43,.87],[1.57,.48],gray,12);line([1.57,.48],[1.65,.10],gray,10);
+  line([1.43,.87],[1.43,1.35],gray,31);dot([1.41,1.53],20,gray);
+  line([1.43,1.35],[1.17,1.13],gray,11);line([1.17,1.13],[.82,1.32],gray,9);dot([.82,1.32],6,gray);
+  if($('ghost').checked)for(const [t] of beats.slice(0,-1))body(A.sample(variant,t),'#8da3af',.14);
+  const color=variant==='eager'?'#60d8c4':'#ffb65e';
+  body(p,color);
+  // Profile and pupil indicate head direction and gaze.
+  const h=p.head,eye=[h[0]+.065,h[1]+.035];
+  dot(eye,6,'#e6edf2');dot([eye[0]+.025*Math.cos(p.gaze),eye[1]+.025*Math.sin(p.gaze)],3,'#14222c');
+  line([h[0]+.09,h[1]],[h[0]+.13,h[1]-.015],color,5);
+  if($('gaze').checked){
+    const end=[eye[0]+.25*Math.cos(p.gaze),eye[1]+.25*Math.sin(p.gaze)];
+    line(eye,end,'#f2e6a1',2);dot(end,3,'#f2e6a1');
+  }
+  const [nx,ny]=p.net.position,a=p.net.angle,rot=([x,y])=>[nx+x*Math.cos(a)-y*Math.sin(a),ny+x*Math.sin(a)+y*Math.cos(a)];
+  line(rot([0,0]),rot([.39,0]),'#e5c26c',5);
+  const ring=Array.from({length:33},(_,i)=>rot([.46+.13*Math.cos(i*2*Math.PI/32),.12*Math.sin(i*2*Math.PI/32)]));
+  for(let i=1;i<ring.length;i++)line(ring[i-1],ring[i],'#e5c26c',2);
+  for(const y of [-.06,0,.06])line(rot([.35,y]),rot([.57,y]),'#b69955',1);
+  for(const x of [.40,.46,.52])line(rot([x,-.09]),rot([x,.09]),'#b69955',1);
+}
+function render(){
+  for(const id of ['eager','reluctant']){
+    const p=A.sample(id,time);draw(id,p,id);
+    $(id+'Stat').textContent='Gaze '+Math.round(p.gaze*180/Math.PI)+'° · torso '+Math.round(p.lean*180/Math.PI)+'° · '+(p.released?'transferred':'holding');
+  }
+  $('time').value=time;$('clock').textContent=time.toFixed(2)+' s';
+  $('beat').textContent=A.sample('eager',time).beat;
+}
+for(const [t,name] of beats){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{time=t;render()};$('beats').append(b)}
+$('time').oninput=()=>{time=+$('time').value;render()};
+$('gaze').onchange=$('ghost').onchange=render;
+$('play').onclick=()=>{playing=!playing;last=null;$('play').textContent=playing?'Pause':'Play'};
+function tick(now){if(playing){if(last!==null){time=(time+Math.min(now-last,100)/1000*(+$('speed').value))%A.duration;render()}last=now}requestAnimationFrame(tick)}
+render();requestAnimationFrame(tick);
+</script>
+</html>

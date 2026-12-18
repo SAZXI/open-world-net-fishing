@@ -1,0 +1,41 @@
+{
+  "mode": "Studio Play Solo client",
+  "ended": 1,
+  "blendOut": {
+    "playing": true,
+    "angle": 59.99696906566062,
+    "time": 0.47916683554649353,
+    "weight": 1
+  },
+  "events": {
+    "1": "early",
+    "2": "late",
+    "3": "early"
+  },
+  "stopped": 1,
+  "afterStop": {
+    "playing": false,
+    "angle": 0,
+    "time": 0.14583362638950348,
+    "weight": 0
+  },
+  "first": {
+    "playing": true,
+    "angle": 59.99696906566062,
+    "time": 0.44583338499069214,
+    "weight": 1
+  },
+  "blend": {
+    "playing": true,
+    "angle": 0,
+    "time": 0.2666666805744171,
+    "weight": 1
+  },
+  "fast": {
+    "playing": true,
+    "angle": 59.99696906566062,
+    "time": 0.9125002026557922,
+    "weight": 1
+  },
+  "limitations": "One local rig and one run. Timing reflects scheduler and frame evaluation. No replication or published asset behavior was tested."
+}

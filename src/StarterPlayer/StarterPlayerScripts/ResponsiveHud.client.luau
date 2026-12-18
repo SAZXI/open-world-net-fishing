@@ -14,9 +14,9 @@ local MIN_SCALE = 0.55
 local SCALE_NAME = "ResponsiveViewportScale"
 
 local MANAGED_GUI_NAMES: { [string]: boolean } = {
-	NetCastingHUD = true,
+	-- Fishing controls reflow at native touch sizes in NetHudController.
 	EconomyHUD = true,
-	FishBookHUD = true,
+	-- Fish Book reflows its own modal at native touch sizes.
 	LicenseHUD = true,
 	DailyTasksHUD = true,
 	NpcQuestHUD = true,

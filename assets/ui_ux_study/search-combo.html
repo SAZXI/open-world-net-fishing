@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fish search autocomplete study</title>
+  <link rel="stylesheet" href="market.css">
+  <link rel="stylesheet" href="search-combo.css">
+  <script defer src="search-combo.js"></script>
+  <script defer src="search-combo-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Fish search</h1>
+    <p>Type a name to see suggestions. Use the arrow keys to explore, Enter to choose, or Escape to close suggestions. Any search text is accepted.</p>
+    <form id="search-form">
+      <label for="fish-query">Fish name</label>
+      <div class="combo-wrap">
+        <input id="fish-query" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fish-options" autocomplete="off">
+        <ul id="fish-options" role="listbox" aria-label="Suggested fish" hidden></ul>
+      </div>
+      <p id="search-status" role="status"></p>
+      <button type="submit">Search</button>
+    </form>
+    <p id="search-result" role="status"></p>
+    <p>Try typing “S” then “Silver” quickly. The simulated responses can arrive out of order. Type “offline” to simulate a service error.</p>
+  </main>
+</body>
+</html>

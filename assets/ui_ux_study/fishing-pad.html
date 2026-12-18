@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing controller focus practice</title>
+  <link rel="stylesheet" href="market.css">
+  <style>
+    .pad-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+    .pad-list { display: grid; gap: .5rem; padding: 0; list-style: none; }
+    .pad-list li { border: 2px solid #70869a; padding: .6rem; border-radius: .5rem; }
+    .pad-list .selected { border-color: #ffda76; outline: 2px solid #ffda76; }
+    #pad-screen { min-height: 12rem; padding: 1rem; background: #193445; color: #edf5f8; border-radius: .75rem; }
+    #pad-log { max-height: 12rem; overflow: auto; }
+  </style>
+  <script defer src="fishing-pad.js"></script>
+  <script defer src="fishing-pad-ui.js"></script>
+</head>
+<body>
+  <main class="market">
+    <nav><a href="index.html">Study index</a></nav>
+    <h1>Fishing controller focus</h1>
+    <p>Practice input ownership, held buttons and returning focus from fish details. The mappings are proposed for this exercise.</p>
+    <label>Input source
+      <select id="source"><option value="virtual">Keyboard and buttons</option><option value="gamepad">Standard gamepad</option></select>
+    </label>
+    <p id="connection" role="status"></p>
+    <p>A uses Enter, B uses Escape, Y uses the Y key, and Up and Down use the arrow keys when the page is active. A standard gamepad uses its face buttons and D-pad.</p>
+    <div class="pad-actions" id="pad-actions">
+      <button type="button" data-button="A">A</button>
+      <button type="button" data-button="B">B</button>
+      <button type="button" data-button="Y">Y</button>
+      <button type="button" data-button="Up">Up</button>
+      <button type="button" data-button="Down">Down</button>
+    </div>
+    <div id="pad-screen" aria-live="polite"></div>
+    <div class="pad-actions">
+      <label>Simulate external fishing phase
+        <select id="phase"><option>idle</option><option>soaking</option><option>challenge</option><option>hauling</option></select>
+      </label>
+      <label><input id="rare" type="checkbox"> Rare fish only</label>
+    </div>
+    <h2>Action log</h2>
+    <ol id="pad-log"></ol>
+  </main>
+</body>
+</html>
