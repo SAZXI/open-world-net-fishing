@@ -3,6 +3,7 @@
 	Client bootstrap for Economy, Showcase, and Net Shop.
 ]]
 
+local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -104,6 +105,23 @@ EconomyStateStore.Init({
 })
 
 ShowcaseVisualController.Init()
+local lastPlotStatus: string? = nil
+local function showPlotStatus()
+ local player=Players.LocalPlayer
+ local id=player:GetAttribute("ShowcasePlotId")
+ local queued=player:GetAttribute("ShowcasePlotQueued")==true
+ local status=if typeof(id)=="number" then "Plot "..id elseif queued then "Queued" else nil
+ if not status or status==lastPlotStatus then return end
+ lastPlotStatus=status
+ if status=="Queued" then
+  Feedback.Show("Story","Showcase plot waitlist","A plot will be assigned when one opens.")
+ else
+  Feedback.Show("Reward","Showcase plot assigned",status)
+ end
+end
+Players.LocalPlayer:GetAttributeChangedSignal("ShowcasePlotId"):Connect(showPlotStatus)
+Players.LocalPlayer:GetAttributeChangedSignal("ShowcasePlotQueued"):Connect(showPlotStatus)
+showPlotStatus()
 
 EconomyStateStore.OnLicenseLevelUp(function(p)
 	Feedback.Show("Level", "Fishing license leveled up", string.format("Level %d • %s", p.newLevel, p.rankTitle))
@@ -229,7 +247,10 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 		return
 	end
 
-	if prompt.Name == "SellFishPrompt" then
+	if prompt.Name == "IslandMarketPrompt" then
+  local shopZoneId,maxDist=resolveNetShopMeta(prompt)
+  EconomyUiController.OpenMarketModal(anchorPos,"Sell",prompt.ObjectText,false,false,false,shopZoneId,maxDist)
+ elseif prompt.Name == "SellFishPrompt" then
 		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Fishmonger"
 		if prompt:GetAttribute("IsHarborBuyer") == true then
 			EconomyUiController.OpenMarketModal(anchorPos, "Sell", title, true, false, true, nil, EconomyConstants.SHOP_PROXIMITY_STUDS)
@@ -259,20 +280,8 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 			shopZoneId or "LanternHarbor",
 			maxDist or EconomyConstants.SHOP_PROXIMITY_STUDS
 		)
-	elseif prompt.Name == "NetShopPrompt" then
-		local title = if #prompt.ObjectText > 0 then prompt.ObjectText else "Supply Raft"
-		local shopZoneId, maxDist = resolveNetShopMeta(prompt)
-		EconomyUiController.OpenMarketModal(
-			anchorPos,
-			"Nets",
-			title,
-			true,
-			true,
-			true,
-			shopZoneId,
-			maxDist or EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS
-		)
 	elseif prompt.Name == "ShowcaseSlotPrompt" then
+		if prompt:GetAttribute("PlotId") ~= Players.LocalPlayer:GetAttribute("ShowcasePlotId") then return end
 		local slotIndex = prompt:GetAttribute("SlotIndex")
 		if typeof(slotIndex) == "number" then
 			EconomyUiController.OpenShowcaseSlot(slotIndex, anchorPos)

@@ -70,8 +70,8 @@ local GRAVITY = 32.0
 local MAX_WAVE_STEEPNESS_Q = 0.85
 local MAX_TOTAL_STEEPNESS = 0.90
 local OPEN_INNER_FLOOR = 0.08
-local SHELTERED_COVE_FLOOR = 0.04
-local COVE_DEPRESSION_STUDS = 0.35
+local SHELTERED_COVE_FLOOR = 0.06
+local COVE_DEPRESSION_STUDS = 0
 
 local function makeWaveComponent(
 	index: number,
@@ -112,12 +112,12 @@ local WAVES: { WaveComponent } = table.freeze({
 
 local PROFILES: { [WorldEnvironmentConfig.WeatherId]: WaveProfile } = table.freeze({
 	Misty = table.freeze({
-		Amplitude = 0.18,
+		Amplitude = 0.26,
 		Steepness = 0.15,
 		UvScrollSpeed = 0.03,
 	}),
 	Clear = table.freeze({
-		Amplitude = 0.25,
+		Amplitude = 0.40,
 		Steepness = 0.20,
 		UvScrollSpeed = 0.05,
 	}),
@@ -170,49 +170,14 @@ local SURGE_PROFILES: { [WorldEventConfig.WorldEventId]: SurgeWaveProfile } = ta
 }) :: { [WorldEventConfig.WorldEventId]: SurgeWaveProfile }
 
 -- Derived from audited Workspace Edit-mode coordinates (StreamingEnabled-safe data)
--- DepressCove = true only for SunnyIsland & LanternHarbor (which sit under visible Y = 0 cove Water slabs);
--- outer islands keep DepressCove = false so their calm shoreline waves remain flush at Y = 0.
+-- DepressCove marks sheltered coves; zero depression keeps the mesh at sea level.
+-- The smaller cove floor keeps shoreline motion calmer than exposed water.
 local DEFAULT_SHELTERS: { ShelterZone } = table.freeze({
-	table.freeze({
-		Id = "SunnyIsland",
-		CenterX = 0,
-		CenterZ = -25,
-		InnerRadius = 120,
-		OuterRadius = 190,
-		DepressCove = true,
-	}),
-	table.freeze({
-		Id = "LanternHarbor",
-		CenterX = 0,
-		CenterZ = -495,
-		InnerRadius = 105,
-		OuterRadius = 160,
-		DepressCove = true,
-	}),
-	table.freeze({
-		Id = "DriftIsland",
-		CenterX = 0,
-		CenterZ = -1120,
-		InnerRadius = 88,
-		OuterRadius = 140,
-		DepressCove = false,
-	}),
-	table.freeze({
-		Id = "RiftRingIsland",
-		CenterX = -520,
-		CenterZ = -2700,
-		InnerRadius = 118,
-		OuterRadius = 180,
-		DepressCove = false,
-	}),
-	table.freeze({
-		Id = "SunkenIsland",
-		CenterX = 1450,
-		CenterZ = -3550,
-		InnerRadius = 110,
-		OuterRadius = 170,
-		DepressCove = false,
-	}),
+ table.freeze({Id="SunnyIsland",CenterX=375,CenterZ=-405,InnerRadius=480,OuterRadius=680}),
+ table.freeze({Id="LanternHarbor",CenterX=-840,CenterZ=-1395,InnerRadius=190,OuterRadius=300}),
+ table.freeze({Id="Driftshore",CenterX=675,CenterZ=-2430,InnerRadius=130,OuterRadius=230}),
+ table.freeze({Id="DeepReef",CenterX=-810,CenterZ=-4050,InnerRadius=65,OuterRadius=130}),
+ table.freeze({Id="SunkenReach",CenterX=1200,CenterZ=-5625,InnerRadius=150,OuterRadius=260}),
 })
 
 local function smoothstep01(t: number): number

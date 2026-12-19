@@ -2,7 +2,7 @@
 title: Economy and Showcase System
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-19
 ---
 
 # Economy and Showcase System
@@ -51,14 +51,15 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
   - **Occupied Slot:** Opens a minimal Slot Action bar with **`Claim +X C`** (enabled when `storedCoins > 0`), **`Swap Fish`**, and **`Remove`**.
 
 ### Passive Income, Upgrades & Auto-Claim Safety (`Coins/sec`)
-- **Odds-Linked Passive Rate & Cap:** Base passive rate scales with each fish's `1 in X` catch odds (`oddsDenom` from rarity × mutation × size, with `FishConfig.ComputeCatchOdds` fallback if absent): `baseRate = math.clamp(math.floor(math.sqrt(oddsDenom) + 0.5), 1, 25000)` (`SHOWCASE_MAX_BASE_CPS = 25000`). Final rate applies `UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)` (`1 + 0.10 * level`), accrued every `PASSIVE_TICK_SECONDS = 2` online and per second offline clamped to `SHOWCASE_MAX_OFFLINE_SECONDS = 86400` (`24h`), with `maxStoredCoins = math.max(500, rate * 2400)` (`SHOWCASE_CAP_SECONDS = 2400`, a `40`-minute fill window).
+- **Odds-Linked Passive Rate (Uncapped):** Base passive rate scales directly with each fish's `1 in X` catch odds (`oddsDenom` from species `BaseOddsDenom × mutation × size`, with `FishConfig.ComputeCatchOdds` fallback if absent): `baseRate = math.max(1, math.floor(math.sqrt(oddsDenom) + 0.5))` (no artificial CPS ceiling, keeping future higher rarity tiers and economy scaling open). Final rate applies `UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)` (`1 + 0.10 * level`), accrued every `PASSIVE_TICK_SECONDS = 2` online and per second offline clamped to `SHOWCASE_MAX_OFFLINE_SECONDS = 86400` (`24h`), with `maxStoredCoins = math.max(500, rate * 2400)` (`SHOWCASE_CAP_SECONDS = 2400`, a `40`-minute fill window).
 - **Sample Odds → Base Showcase Rates (Lv. 0 `ShowcasePools`):**
-  - `Common`, `Normal` (`1 in 2`): **`1 C/sec`** (cap `2,400 C`)
-  - `Rare`, `Normal` (`1 in 120`): **`11 C/sec`** (cap `26,400 C`)
-  - `SuperRare`, `Normal` (`1 in 1,500`): **`39 C/sec`** (cap `93,600 C`)
-  - `Rare`, `Huge`, `Gold` (`1 in 236.0K`): **`486 C/sec`** (cap `1,166,400 C`)
-  - `SuperRare`, `Colossal`, `Rainbow` (`1 in 227.14M`): **`15,071 C/sec`** (cap `36,170,400 C`)
-  - Dual-Mutation Ultra Catch (`≥ 625M`): **`25,000 C/sec`** base cap (`60,000,000 C` cap before `ShowcasePools`)
+  - `Minnow`, `Normal` (`1 in 2`): **`1 C/sec`** (cap `2,400 C`)
+  - `Carp`, `Normal` (`1 in 11`): **`3 C/sec`** (cap `7,200 C`)
+  - `Sturgeon`, `Normal` (`1 in 620`): **`25 C/sec`** (cap `60,000 C`)
+  - `Coelacanth`, `Normal` (`1 in 5,000`): **`71 C/sec`** (cap `170,400 C`)
+  - `Coelacanth`, `Colossal` (`1 in 1.00M`): **`1,000 C/sec`** (cap `2,400,000 C`)
+  - `Coelacanth`, `Colossal`, `Rainbow` (`1 in 757.14M`): **`27,516 C/sec`** (cap `66,038,400 C`)
+  - `Coelacanth`, `Colossal`, `Shadow` + `Rainbow` (`1 in 382.36B`): **`618,350 C/sec`** (cap `1,484,040,000 C`)
 - **Showcase Pools Upgrade & Rebirth Sync:** `ShowcasePools` Lv. `0 → 5` (`+1` max level per Rebirth) multiplies yield rate and scales storage cap proportionally (`rate * 2400`). Both `BuyShowcaseUpgrade` and `PerformRebirth` recompute occupied slot rates/caps immediately while preserving existing `storedCoins` up to the new cap ([[Upgrades]]).
 - **Auto-Claim on Swap/Remove:** Swapping or removing a showcased fish automatically claims any uncollected `storedCoins` into the player's `coins` balance so earned passive income is never lost.
 
@@ -67,10 +68,10 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
 ## 5. Coin-Purchased Bait & Chum (`BaitConfig`)
 Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab (`Bait & Chum` section) when within `16` studs of the Fish Market or Gear Stall (`BuyBait`), and equip or unequip owned charges anywhere (`EquipBait`):
 - **Active Bait Lineup (`BaitConfig`, max `50` charges per type):**
-  - `QuickChum` (`6,000 C`, `15` charges): `-15%` bite interval.
-  - `TideLure` (`12,000 C`, `12` charges): `+0.14x` luck & `1.6x` `Coral`/`Bubble` mutation weight boost.
-  - `LanternOil` (`21,000 C`, `10` charges): `+0.10x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
-  - `PredatorChum` (`32,500 C`, `10` charges): `+0.12x` luck & `+75%` weight toward `IsResisting` predator species.
+  - `QuickChum` (`9,000 C`, `15` charges): `-15%` bite interval.
+  - `TideLure` (`24,000 C`, `12` charges): `+0.22x` luck & `2.0x` `Coral`/`Bubble` mutation weight boost.
+  - `LanternOil` (`65,000 C`, `10` charges): `+0.10x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
+  - `PredatorChum` (`150,000 C`, `10` charges): `+0.12x` luck & `+75%` weight toward `IsResisting` predator species.
 - **Charge Consumption:** `NetCastingService` consumes `1` charge of the player's `equippedBaitId` whenever a completed haul commits `>= 1` catch (`ConsumeEquippedBaitCharge`). Empty stacks automatically clear `equippedBaitId`.
 
 ---
@@ -111,7 +112,7 @@ Reproducible in-repo model: `tools/phase2_rng_economy_sim.py` (`py tools/phase2_
   - **`TideLure` Lacks a Coin-Farming Niche:** Across every tested stage and mode, `TideLure` never ranks #1 in net profit (useful primarily for targeted `Coral`/`Bubble` collection).
 
 ### 3. Main Ladder EPM (No Bait, Exact Server Formulas) & Open Design Options
-- **Stock 7-Net Ladder (Day/Clear, Analytical):** `Twine` `9,571` (`EasyShadow`) / `36,730` (`ChalPerf`) → `Rope` `20,144` / `64,776` → `Reed` `87,777` / `291,750` → `Bamboo` `280,322` / `886,874` → `Iron` `904,505` / `2.53M` → `Steel` `2.16M` / `6.26M` → `Silver` `6.28M` / `18.69M C/min` (`25.6m` total stock net unlock time `EasyShadow`, `8.2m` `ChallengePerfect`). These are analytical model estimates; the real-time fresh-profile playtest was completed separately and is documented in [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+- **Rebalanced 2026-12-19 Main Ladder Verification (`seed = 42`, `N = 200,000`, `18/18` parity checks passed):** `Twine → Rope` (`30K`, `3.1m` ES / `0.8m` Perf) → `Reed` (`160K`, `7.9m` / `2.5m`) → `Bamboo` (`950K`, `10.8m` / `3.3m`) → `Iron` (`4.2M`, `15.0m` / `4.7m`) → `Steel` (`16.5M`, `18.2m` / `6.5m`) → `Silver` (`60M`, `27.7m` / `9.6m`); **`82.9m` EasyShadow / `27.4m` ChallengePerfect** total stock unlock time (excluding Showcase, baits, and quests). `TideLure` (`+212.5%` ROI at `Bamboo@Bluewide`), `LanternOil` (`+492.9%` at `Iron@DeepReef`), and `PredatorChum` (`+795,042 C/min` #1 at `Silver@SunkenReach`) all deliver strong positive ROI in their target tiers.
 - **Observed Fresh-Profile Run (2026-12-13; separate from the analytical model):** In `45` real-time minutes of Easy/Auto play with no bait, upgrades, Challenge casts, or Showcase income, the player reached Bamboo Net and Bluewide. At `4m29s`, liquid Coins plus unsold bag value exceeded the Rope Net's `24,000 C` price, but the exact time spendable Coins reached the price was not captured; the actual purchase at `8m09s` was confounded by story UI and MCP input overhead. The player claimed a `+109,000 C` Day-1 weekly task/bonus payout at `18m39s`. Total gross value was `1,351,558 C`, including `33,651 C` liquid, `668,907 C` unsold fish, `55,000 C` unclaimed Fish Book rewards, and `594,000 C` already spent. Treat this as one observed casual run, not a guaranteed rate or balance verdict; no economy values were changed. Details and caveats: [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
 - **Design Choices / Options (No Balance Edits Applied):**
   1. **Bait:** Keep current `BaitConfig` as-is (early game is already well-gated and endgame Challenge naturally shifts to `PredatorChum`/`LanternOil`), OR optionally nudge `TideLure` (`BonusLuck +0.14 → +0.22` or slight interval perk) if a mid-game coin-farming niche is desired.

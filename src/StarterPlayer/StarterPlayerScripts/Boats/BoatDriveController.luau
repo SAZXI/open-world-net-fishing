@@ -10,6 +10,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local SailingRoutePlanner = require(Shared:WaitForChild("SailingRoutePlanner"))
+local OceanWaterQuery = require(Shared:WaitForChild("OceanWaterQuery"))
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
 local OceanWaveMath = require(Shared:WaitForChild("OceanWaveMath"))
 
@@ -29,66 +31,6 @@ export type DriveState = {
 	isDriving: boolean,
 	activeWaypointId: string?,
 	distanceRemaining: number?,
-}
-
-type IslandObstacle = {
-	id: string,
-	minX: number,
-	maxX: number,
-	minZ: number,
-	maxZ: number,
-	bypassEastX: number,
-	bypassWestX: number,
-	southZ: number,
-	northZ: number,
-}
-
--- Padded hull-clearance boxes around Lantern Harbor & outer greybox islands (+ adjacent Supply Rafts)
-local ISLAND_OBSTACLES: { IslandObstacle } = {
-	{
-		id = "LanternHarbor",
-		minX = -92,
-		maxX = 96,
-		minZ = -635,
-		maxZ = -442,
-		bypassEastX = 126,
-		bypassWestX = -118,
-		southZ = -408,
-		northZ = -655,
-	},
-	{
-		id = "DriftIsland",
-		minX = -88,
-		maxX = 126,
-		minZ = -1205,
-		maxZ = -1035,
-		bypassEastX = 158,
-		bypassWestX = -118,
-		southZ = -1005,
-		northZ = -1235,
-	},
-	{
-		id = "RiftRingIsland",
-		minX = -635,
-		maxX = -360,
-		minZ = -2815,
-		maxZ = -2585,
-		bypassEastX = -325,
-		bypassWestX = -665,
-		southZ = -2555,
-		northZ = -2845,
-	},
-	{
-		id = "SunkenIsland",
-		minX = 1290,
-		maxX = 1560,
-		minZ = -3650,
-		maxZ = -3450,
-		bypassEastX = 1595,
-		bypassWestX = 1255,
-		southZ = -3420,
-		northZ = -3680,
-	},
 }
 
 local UPRIGHT_STABILIZER_CF = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, Vector3.zAxis)
@@ -124,106 +66,6 @@ local function flatDistanceXZ(a: Vector3, b: Vector3): number
 	local dx = b.X - a.X
 	local dz = b.Z - a.Z
 	return math.sqrt(dx * dx + dz * dz)
-end
-
-local function segmentIntersectsBoxXZ(
-	ax: number,
-	az: number,
-	bx: number,
-	bz: number,
-	minX: number,
-	maxX: number,
-	minZ: number,
-	maxZ: number
-): boolean
-	local tMin = 0
-	local tMax = 1
-
-	local dx = bx - ax
-	if math.abs(dx) < 1e-6 then
-		if ax < minX or ax > maxX then
-			return false
-		end
-	else
-		local tx1 = (minX - ax) / dx
-		local tx2 = (maxX - ax) / dx
-		tMin = math.max(tMin, math.min(tx1, tx2))
-		tMax = math.min(tMax, math.max(tx1, tx2))
-	end
-
-	local dz = bz - az
-	if math.abs(dz) < 1e-6 then
-		if az < minZ or az > maxZ then
-			return false
-		end
-	else
-		local tz1 = (minZ - az) / dz
-		local tz2 = (maxZ - az) / dz
-		tMin = math.max(tMin, math.min(tz1, tz2))
-		tMax = math.min(tMax, math.max(tz1, tz2))
-	end
-
-	return tMax >= tMin and tMax >= 0 and tMin <= 1
-end
-
-local function buildAutopilotRoute(startPos: Vector3, targetPos: Vector3): { Vector3 }
-	local legs: { Vector3 } = {}
-	local curPos = Vector3.new(startPos.X, 0, startPos.Z)
-	local goalPos = Vector3.new(targetPos.X, 0, targetPos.Z)
-	local visited: { [string]: boolean } = {}
-
-	for _ = 1, #ISLAND_OBSTACLES do
-		local hitObs: IslandObstacle? = nil
-		local bestDist = math.huge
-
-		for _, obs in ipairs(ISLAND_OBSTACLES) do
-			if
-				not visited[obs.id]
-				and segmentIntersectsBoxXZ(curPos.X, curPos.Z, goalPos.X, goalPos.Z, obs.minX, obs.maxX, obs.minZ, obs.maxZ)
-			then
-				local cx = (obs.minX + obs.maxX) * 0.5
-				local cz = (obs.minZ + obs.maxZ) * 0.5
-				local d = flatDistanceXZ(curPos, Vector3.new(cx, 0, cz))
-				if d < bestDist then
-					bestDist = d
-					hitObs = obs
-				end
-			end
-		end
-
-		if not hitObs then
-			break
-		end
-
-		visited[hitObs.id] = true
-		local eastCost = math.abs(curPos.X - hitObs.bypassEastX) + math.abs(goalPos.X - hitObs.bypassEastX)
-		local westCost = math.abs(curPos.X - hitObs.bypassWestX) + math.abs(goalPos.X - hitObs.bypassWestX)
-		local bypassX = if eastCost <= westCost then hitObs.bypassEastX else hitObs.bypassWestX
-
-		if curPos.Z > goalPos.Z then
-			-- Heading north (-Z): if starting inside Lantern Harbor cove, clear south of the breakwaters first
-			if hitObs.id == "LanternHarbor" and curPos.Z < -412 and curPos.X > -80 and curPos.X < 80 then
-				local exitLeg = Vector3.new(math.clamp(curPos.X, -36, 36), 0, hitObs.southZ)
-				table.insert(legs, exitLeg)
-				curPos = exitLeg
-			end
-			local leg1 = Vector3.new(bypassX, 0, hitObs.southZ)
-			local leg2 = Vector3.new(bypassX, 0, hitObs.northZ)
-			table.insert(legs, leg1)
-			table.insert(legs, leg2)
-			curPos = leg2
-		else
-			-- Heading south (+Z)
-			local leg1 = Vector3.new(bypassX, 0, hitObs.northZ)
-			local leg2 = Vector3.new(bypassX, 0, hitObs.southZ)
-			table.insert(legs, leg1)
-			table.insert(legs, leg2)
-			curPos = leg2
-		end
-	end
-
-	table.insert(legs, targetPos)
-	return legs
 end
 
 local function getCurrentDriveState(): DriveState
@@ -316,8 +158,16 @@ function BoatDriveController.SetCourse(waypointId: string): boolean
 	if not wp then
 		return false
 	end
+	local excluded: {Instance} = {}
+	if activeHull.Parent then table.insert(excluded, activeHull.Parent) end
+	if localPlayer.Character then table.insert(excluded, localPlayer.Character) end
+	local boats = workspace:FindFirstChild("ActiveBoats")
+	if boats then table.insert(excluded, boats) end
+	local params = OceanWaterQuery.CreateParams(excluded)
+	local route = SailingRoutePlanner.PlanCourse(activeHull.Position, wp.Id, params, math.max(5, activeHull.Size.X / 2 + 3))
+	if not route then return false end
 	activeWaypointId = wp.Id
-	routeLegs = buildAutopilotRoute(activeHull.Position, wp.Position)
+	routeLegs = route
 	routeLegIndex = 1
 	notifyStateChanged("Started")
 	return true

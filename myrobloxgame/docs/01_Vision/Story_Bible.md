@@ -5,7 +5,7 @@ area: vision
 updated: 2026-12-03
 ---
 
-# Story Bible — Title TBD (working title: *Nori's List*)
+# Fishnett Story Bible
 
 Replaces the earlier *Lantern Tides* lore (note: legacy internal code IDs such as `LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, and `LanternGalleon` remain unchanged in `src/` for DataStore and RemoteEvent compatibility). See also [[Concept_Summary]], [[Lore_and_Concept]], [[Story System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Roadmap]], and [[Upgrades]].
 
@@ -28,7 +28,7 @@ A quiet young man (around 18–19) who is afraid of the deep sea catches a drift
 
 ---
 
-## 3. The World: the Drift Isles
+## 3. The World: Horizon
 An archipelago in a warm, tidal sea. Tides carry driftwood, fish, and news from island to island, and people live by the water.
 
 **Culture**
@@ -293,5 +293,5 @@ Zones: Ember Shoals (1 to 4), Crystal Reach (5 to 8), Dredgeport (9 to 12), Glow
 | Season 2 and beyond | See sections 9 and 10            | As the reserved tiers open                           |
 
 ## 15. Open Questions
-- **Final game title:** TBD (working title *Nori's List*; other name ideas live in [[Concept_Summary]]).
+- **Game title:** Fishnett (semi-final).
 - **Seasons 3 to 6 detailed beats:** TBD later (high-level direction only until the launch game and Season 1 are polished).

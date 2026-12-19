@@ -380,7 +380,7 @@ local function refreshUpgradesTab(state: EconomyStateStore.EconomyClientState)
 end
 
 local function resolveFastTravelTargetDockId(): string
-	return if currentDockId == "LanternHarbor" then "SunnyIsland" else "LanternHarbor"
+	return if currentDockId == "SunnyIsland" then "LanternHarbor" else "SunnyIsland"
 end
 
 local function refreshCoursePanel(driveState: BoatDriveController.DriveState)
@@ -917,7 +917,7 @@ local function buildGui()
 		BoatDriveController.CancelCourse("Cancelled")
 	end)
 
-	-- Side-by-side Nearest Sell & Gear Shop Teleport pills (directly under CoinPill, excluding Supply Rafts)
+	-- Side-by-side Nearest Sell & Gear Shop Teleport pills (directly under CoinPill)
 	local tpCluster = Instance.new("Frame")
 	tpCluster.Name = "ShopTeleportCluster"
 	tpCluster.AnchorPoint = Vector2.new(1, 0)
@@ -987,15 +987,7 @@ local function buildGui()
 		sub.Parent = btn
 
 		btn.MouseButton1Click:Connect(function()
-			local remaining = shopTeleportCooldownUntil - os.clock()
-			if remaining > 0.05 then
-				showToast(
-					string.format("Shop teleport ready in %.1fs", math.max(0.1, remaining)),
-					Color3.fromRGB(132, 46, 52)
-				)
-				return
-			end
-			remotes.TeleportNearestShop:FireServer({ shopType = shopType })
+			BoatUiController.TeleportToShop(shopType)
 		end)
 
 		return btn, sub, dot
@@ -1007,6 +999,16 @@ local function buildGui()
 		createShopTeleportPill("GearTeleportPill", 2, "Gear", GEAR_DOT_READY_COLOR, "Gear")
 end
 
+function BoatUiController.TeleportToShop(shopType: BoatConfig.ShopTeleportType)
+	if not remotes then return end
+	local remaining = shopTeleportCooldownUntil - os.clock()
+	if remaining > 0.05 then
+		showToast(string.format("Shop teleport ready in %.1fs", math.max(0.1, remaining)), Color3.fromRGB(132, 46, 52))
+		return
+	end
+	remotes.TeleportNearestShop:FireServer({ shopType = shopType })
+end
+
 local function resolveClientShopPos(spec: BoatConfig.ShopTeleportSpec): Vector3
 	local cur: Instance = workspace
 	for _, seg in ipairs(spec.PadPath) do
@@ -1015,9 +1017,6 @@ local function resolveClientShopPos(spec: BoatConfig.ShopTeleportSpec): Vector3
 			return spec.ArrivalLookAt
 		end
 		cur = child
-	end
-	if cur:GetAttribute("IsSupplyRaft") == true then
-		return spec.ArrivalLookAt
 	end
 	local anchor = cur:FindFirstChild("SellingNpcAnchor") or cur:FindFirstChild("StallAnchor", true)
 	if anchor and anchor:IsA("BasePart") then
@@ -1097,7 +1096,7 @@ end
 
 function BoatUiController.OpenBoatDockModal(anchorPos: Vector3, dockTitle: string?, dockId: string?)
 	dockAnchorPos = anchorPos
-	currentDockId = if dockId and BoatConfig.GetFastTravelDock(dockId) then dockId else "SunnyIsland"
+	currentDockId = dockId or "SunnyIsland"
 	activeBoatTab = "Boats"
 	if modalTitleLabel then
 		modalTitleLabel.Text = if dockTitle and #dockTitle > 0 then dockTitle else "Boat Dock"

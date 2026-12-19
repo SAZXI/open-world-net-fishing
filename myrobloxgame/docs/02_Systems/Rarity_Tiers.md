@@ -2,7 +2,7 @@
 title: Rarity Tiers
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-18
 ---
 
 # Rarity Tiers
@@ -12,17 +12,17 @@ updated: 2026-12-03
 Numbering follows the full 37-tier design list (slots 3–7 intentionally unused between `Uncommon` and `Unusual`).
 
 ## Active at Launch (`FishConfig`)
-| Design # | Canonical Tier ID | Mean Base Value (C) | Base `1 in X` Odds | Net Ladder Cap | Launch Species |
+| Design # | Canonical Tier ID | Mean Base Value (C) | Species Base `1 in X` Range *(Fallback)* | Net Ladder Cap | Launch Species |
 |---|---|---|---|---|---|
-| 1 | `Common` *(C)* | `500` | `1 in 2` | Twine (`Rank 1`) | `10` |
-| 2 | `Uncommon` *(UC)* | `1,250` | `1 in 5` | Rope (`Rank 2`) | `10` |
-| 8 | `Unusual` | `3,000` | `1 in 15` | Reed (`Rank 3`) | `9` |
-| 9 | `Fine` | `7,500` | `1 in 40` | Bamboo (`Rank 4`) | `9` |
-| 10 | `Rare` *(R)* | `20,000` | `1 in 120` | Iron (`Rank 5`) | `9` |
-| 11 | `DoubleRare` *(RR)* | `50,000` | `1 in 400` | Steel (`Rank 6`) | `9` |
-| 12 | `SuperRare` *(SR)* | `120,000` | `1 in 1,500` | Silver (`Rank 7`) | `9` |
+| 1 | `Common` *(C)* | `500` | `1 in 2` – `1 in 11` *(`1 in 2`)* | Twine (`Rank 1`) | `10` |
+| 2 | `Uncommon` *(UC)* | `1,250` | `1 in 12` – `1 in 30` *(`1 in 5`)* | Rope (`Rank 2`) | `10` |
+| 8 | `Unusual` | `3,000` | `1 in 35` – `1 in 80` *(`1 in 15`)* | Reed (`Rank 3`) | `9` |
+| 9 | `Fine` | `7,500` | `1 in 95` – `1 in 220` *(`1 in 40`)* | Bamboo (`Rank 4`) | `9` |
+| 10 | `Rare` *(R)* | `20,000` | `1 in 260` – `1 in 620` *(`1 in 120`)* | Iron (`Rank 5`) | `9` |
+| 11 | `DoubleRare` *(RR)* | `50,000` | `1 in 750` – `1 in 1,800` *(`1 in 400`)* | Steel (`Rank 6`) | `9` |
+| 12 | `SuperRare` *(SR)* | `120,000` | `1 in 2,200` – `1 in 5,000` *(`1 in 1,500`)* | Silver (`Rank 7`) | `9` |
 
-Value scales roughly **2.5x per active tier** (`Common` mean `500 C` up to `SuperRare` mean `120,000 C`). See [[Fish_Roster]] for **5 Fish Size tiers (`Small`–`Colossal`)** and combined `rarity × mutation × size` `1 in X` catch odds.
+Value scales roughly **2.5x per active tier** (`Common` mean `500 C` up to `SuperRare` mean `120,000 C`). Every one of the **65 launch species** has its own unique `BaseOddsDenom` (`1 in 2` `Minnow` up to `1 in 5,000` `Coelacanth`); see [[Fish_Roster]] for per-species odds, **5 Fish Size tiers (`Small`–`Colossal`)**, and combined `speciesBaseOdds × mutation × size` `1 in X` catch odds.
 
 ## Reserved for Updates
 | #   | Tier                            |

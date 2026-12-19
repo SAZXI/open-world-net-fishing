@@ -158,7 +158,7 @@ local EPISODE_LIST: { EpisodeSpec } = {
 			{
 				speaker = "Barnaby",
 				role = "Dock Angler",
-				text = "Settle down, you two. That board's covered in fish ink and salt. Looks like half the Drift Isles.",
+				text = "Settle down, you two. That board's covered in fish ink and salt. Looks like half of Horizon.",
 				voiceLineId = "VO_S1_E01_03",
 			},
 			{

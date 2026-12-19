@@ -1,0 +1,10 @@
+{
+  "parts": 398,
+  "terrainTriangles": 103,
+  "boxes": 192,
+  "plotPads": 12,
+  "startingShowcases": 36,
+  "futureShowcaseReserves": 36,
+  "maxBoxVertexError": 0.006167143220958058,
+  "errors": []
+}

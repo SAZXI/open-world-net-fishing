@@ -2,13 +2,13 @@
 title: Sunny Island
 status: active
 area: world
-updated: 2026-12-16
+updated: 2026-12-18
 ---
 
 # Sunny Island
 
 ## 1. Overview & Design Goals
-`Sunny Island` is the calm starter island in the **Drift Isles** (see [[Story_Bible]]) where players first meet **Barnaby** and Nori, learn net casting, sell catches to the Fishmonger, display favorites in showcase pools, and launch their first boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish Spawner System]], [[Fish_Roster]], [[Economy and Showcase System]], and [[Boats and Travel]].
+`Sunny Island` is the calm starter island in **Horizon** (see [[Story_Bible]]) where players first meet **Barnaby** and Nori, learn net casting, sell catches to the Fishmonger, display favorites in showcase pools, and launch their first boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish Spawner System]], [[Fish_Roster]], [[Economy and Showcase System]], and [[Boats and Travel]].
 
 - **Immediate Clarity:** Players spawn overlooking the sandy beach, main wooden fishing pier, and calm turquoise cove so the first cast takes less than 5 seconds.
 - **Compact Hub Loop:** Main pier, Fish Market stall, 3 Showcase Pools, and Boat Dock sit within a 5–10 second walk of `SpawnLocation`.
@@ -68,5 +68,18 @@ Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdro
 
 ---
 
-## 4b. Connected Open-World Sea (`Workspace.OuterWaters`)
+## 4b. 10-Player Plot Wings (`Workspace.SunnyIsland.PlayerPlots`)
+Flanking the central hub (`X ∈ [-52, +52]`) across two `26 × 12` wooden coastal bridges (`WestHubBridge` / `EastHubBridge` at `Z ∈ [0, +12]`) sit **10 strictly even-sized player plots** (**5 West, 5 East**), structured with locked `Anchors` and art-swappable `BlockoutShell` containers for the final stylized island pass:
+
+- **Modular Grid:** `52 × 52` build pad (`topY = 3.0`, grounded `botY = -20.0`), `12`-stud inter-plot art buffers (`64`-stud pitch), `12`-stud front coastal promenade (`Z ∈ [0, +12]`, `topY = 2.8`), `6`-stud beach skirt (`Z ∈ [-6, 0]`, `topY = 1.6`), `16`-stud south backing coastal ridge reserve (`Z ∈ [+64, +80]`), and `28`-stud outer cape endcaps (`|X| ∈ [384, 412]`).
+- **Plot Coordinates (inner-to-outer, facing `-Z` North, all pads `Z ∈ [+12, +64]`):**
+  - **West Wing (`Plot_W1`–`Plot_W5`, `PlotId = 1..5`):** `PlotOrigin` at `X = -102, -166, -230, -294, -358`, `Y = 3.0`, `Z = 38.0` (`X ∈ [-384, -76]`).
+  - **East Wing (`Plot_E1`–`Plot_E5`, `PlotId = 6..10`):** `PlotOrigin` at `X = +102, +166, +230, +294, +358`, `Y = 3.0`, `Z = 38.0` (`X ∈ [+76, +384]`), leaving `27–30+` studs of open channel east of `BoatDockPad` / `BoatSpawnMarker`.
+- **Standardized Per-Plot Contract (`CollectionService` tag `"PlayerPlot"`):**
+  - **`Anchors` (locked):** `PlotOrigin` (`PrimaryPart`), `BuildBounds` (`52 × 28 × 52`), `PlotSpawnAnchor`, `OwnerSignAnchor`, `ShowcaseAnchors` (`Slot1`–`Slot3` launch + `Slot4`–`Slot6` expansion), and `CastingEdgeAnchor`.
+  - **`BlockoutShell` (art-swappable):** `GroundPad`, `BoundaryTrim`, `ZoneGuides` (Entry, Showcase, Cabin, Decor Yard), `OwnerSignPost`, and `PersonalPier` (`12 × 18` at `Z ∈ [-18, 0]`, `topY = 2.6`, pilings to `-18.0`, `Y = 1.2` swim step).
+
+---
+
+## 4c. Connected Open-World Sea (`Workspace.OuterWaters`)
 Sunny Island connects seamlessly to the `3,600 × 4,400` open-world sea (`Workspace.OuterWaters`), outer zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), Supply Rafts, and low-poly underwater seabed; see [[Island Blockout and Map Spec]] and [[MAP LAYOUT DRAWING]] for the canonical spatial layout and zone polygons.

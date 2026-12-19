@@ -7,7 +7,7 @@
 	  Platinum+ Auto freeze, Option A Challenge penalties (+25% 3+ miss escalation up to 2.00x),
 	  and 3-charge Tier-1 Demotion Shields (Platinum 1, Diamond 1, Master 1).
 	- Division-granular rewards (Silver1..Legend4 + 20% mini Coins + Netmaster Final Top 100),
-	  veteran first-haul auto-claim, live 00:00 UTC rollover + lazy multi-month soft reset,
+	  manual division claims, automatic rollover settlement and monthly soft reset,
 	  and New Season Recap persistence/acknowledgement.
 	- Safe OrderedDataStore ("SeasonRank_<YYYY-MM>") budget with Studio Memory-Only fallback.
 	- Studio-only /rank chat commands & SeasonRankDebug BindableFunction.
@@ -78,6 +78,8 @@ local activeRpScale = SeasonRankConfig.ResolveSeasonRpScale(activeSeasonKey)
 local studioScaleOverride: number? = nil
 
 local activeOrderedStore: OrderedDataStore? = nil
+local orderedStoreSnapshot: { LeaderboardEntry } = {}
+local lastOrderedPollAt = 0
 local cachedLeaderboard: LeaderboardSnapshot = {
 	seasonKey = activeSeasonKey,
 	updatedAt = 0,
@@ -94,6 +96,9 @@ local dirtyOrderedScores: { [number]: number } = {}
 local lastOrderedPushAt: { [number]: number } = {}
 local lastSyncRequestAt: { [Player]: number } = {}
 local lastRecapAckAt: { [Player]: number } = {}
+local lastClaimAt: { [Player]: number } = {}
+local claimInProgress: { [Player]: boolean } = {}
+local rolloverInProgress: { [Player]: boolean } = {}
 local playerAutoCastMode: { [Player]: boolean } = {}
 local lastAutoFrozenToastAt: { [Player]: number } = {}
 local lastGoldClampToastAt: { [Player]: number } = {}
@@ -183,23 +188,6 @@ local function updatePeakAndCareer(state: SeasonRankConfig.SeasonRankPersistence
 	end
 end
 
-local function unlockEligibleDivisions(
-	state: SeasonRankConfig.SeasonRankPersistenceState,
-	currentSpec: SeasonRankConfig.RankSpec
-): { string }
-	local unlocked: { string } = {}
-	for _, divId in ipairs(SeasonRankConfig.REWARD_DIVISION_ORDER) do
-		if not state.claimedDivisions[divId] then
-			local divSpec = SeasonRankConfig.GetRankSpec(divId)
-			if currentSpec.Order >= divSpec.Order then
-				state.claimedDivisions[divId] = true
-				table.insert(unlocked, divId)
-			end
-		end
-	end
-	return unlocked
-end
-
 local function formatComma(n: number): string
 	local absN = math.abs(math.floor(n))
 	local s = tostring(absN)
@@ -227,9 +215,9 @@ function SeasonRankService.ApplyHaulToState(
 	local oldSpec = SeasonRankConfig.ResolveRankFromRp(nextState.rp, globalRank, scale)
 	local isAutoMode = (ctx.castMode ~= "Challenge")
 
-	-- Platinum 1+ in Auto Mode freezes RP (0 gain, 0 loss), but still allows veteran first-haul backfill
+	-- Platinum 1+ in Auto Mode freezes RP (0 gain, 0 loss).
 	if isAutoMode and nextState.rp >= platFloor then
-		local unlockedAuto = unlockEligibleDivisions(nextState, oldSpec)
+		local unlockedAuto: { string } = {}
 		return nextState, {
 			changed = #unlockedAuto > 0,
 			deltaRp = 0,
@@ -286,7 +274,7 @@ function SeasonRankService.ApplyHaulToState(
 	end
 
 	updatePeakAndCareer(nextState, newSpec.Id)
-	local unlocked = unlockEligibleDivisions(nextState, newSpec)
+	local unlocked: { string } = {}
 
 	local feedbackKind: string? = nil
 	local feedbackMessage: string? = nil
@@ -364,7 +352,7 @@ function SeasonRankService.ApplyTaskBonusToState(
 	end
 
 	updatePeakAndCareer(nextState, newSpec.Id)
-	local unlocked = unlockEligibleDivisions(nextState, newSpec)
+	local unlocked: { string } = {}
 
 	local label = sourceLabel or "Task Bonus"
 	local feedbackKind = if promoted then "Promote" elseif clampedAtGold then "GoldCap" else "Gain"
@@ -815,9 +803,9 @@ local function grantDivisionRewardsBatch(
 	divisionIds: { string },
 	newRp: number,
 	rankName: string
-)
+): boolean
 	if #divisionIds == 0 then
-		return
+		return false
 	end
 
 	local totalCoins = 0
@@ -848,7 +836,9 @@ local function grantDivisionRewardsBatch(
 		table.insert(baitGrants, { baitId = baitId, charges = charges })
 	end
 
-	PlayerInventoryService.GrantSeasonMilestoneRewards(player, totalCoins, baitGrants, allCosmetics)
+	if not PlayerInventoryService.GrantSeasonMilestoneRewards(player, totalCoins, baitGrants, allCosmetics) then
+		return false
+	end
 
 	if #divisionIds == 1 then
 		local single = SeasonRankConfig.DIVISION_REWARDS[divisionIds[1]]
@@ -880,9 +870,41 @@ local function grantDivisionRewardsBatch(
 			"VeteranBackfill"
 		)
 	end
+	return true
 end
 
-local function ensureSeasonCurrentForPlayer(player: Player): SeasonRankConfig.SeasonRankPersistenceState?
+-- Commit claim markers and inventory together in the loaded profile without yielding.
+local function grantClaimableDivisions(
+	player: Player,
+	state: SeasonRankConfig.SeasonRankPersistenceState,
+	divisionIds: { string }
+): SeasonRankConfig.SeasonRankPersistenceState?
+	if not PlayerInventoryService.IsProfileLoaded(player) then
+		return nil
+	end
+	local nextState = cloneState(state)
+	local eligible: { string } = {}
+	for _, id in ipairs(divisionIds) do
+		if SeasonRankConfig.IsDivisionRewardClaimable(id, nextState.peakDivisionId, nextState.claimedDivisions) then
+			nextState.claimedDivisions[id] = true
+			table.insert(eligible, id)
+		end
+	end
+	if #eligible == 0 then
+		return state
+	end
+	if not PlayerInventoryService.SetSeasonRankState(player, nextState) then
+		return nil
+	end
+	local rankName = SeasonRankConfig.GetRankSpec(nextState.peakDivisionId).DisplayName
+	if not grantDivisionRewardsBatch(player, eligible, nextState.rp, rankName) then
+		PlayerInventoryService.SetSeasonRankState(player, state)
+		return nil
+	end
+	return nextState
+end
+
+local function rollSeasonForPlayer(player: Player): SeasonRankConfig.SeasonRankPersistenceState?
 	local state = PlayerInventoryService.GetSeasonRankState(player)
 	if not state then
 		return nil
@@ -901,6 +923,13 @@ local function ensureSeasonCurrentForPlayer(player: Player): SeasonRankConfig.Se
 		local prevTopMap = loadPreviousMonthTop100(prevMonthKey)
 		prevRank = prevTopMap[player.UserId]
 	end
+
+	-- Settle all earned, unclaimed division rewards before clearing the season ledger.
+	local settled = grantClaimableDivisions(player, state, SeasonRankConfig.REWARD_DIVISION_ORDER)
+	if not settled then
+		return nil
+	end
+	state = settled
 
 	local resetState, outcome = SeasonRankService.ApplyMonthlySoftResetToState(
 		state,
@@ -936,98 +965,130 @@ local function ensureSeasonCurrentForPlayer(player: Player): SeasonRankConfig.Se
 	return resetState
 end
 
-local function refreshGlobalLeaderboard()
-	local monthKey = SeasonRankConfig.GetUtcMonthKey()
-	local monthRolledOver = false
-	if monthKey ~= activeSeasonKey then
-		activeSeasonKey = monthKey
-		activeRpScale = SeasonRankConfig.ResolveSeasonRpScale(monthKey)
-		activeOrderedStore = nil
-		globalRankByUserId = {}
-		dirtyOrderedScores = {}
-		monthRolledOver = true
+-- A rollover can yield while reading the previous leaderboard. Serialize it per player.
+local function ensureSeasonCurrentForPlayer(player: Player): SeasonRankConfig.SeasonRankPersistenceState?
+	if rolloverInProgress[player] then
+		return nil
+	end
+	local state = PlayerInventoryService.GetSeasonRankState(player)
+	if not state or state.seasonKey == activeSeasonKey then
+		return state
+	end
+	if claimInProgress[player] then
+		return nil
+	end
+	rolloverInProgress[player] = true
+	local ok, result = pcall(rollSeasonForPlayer, player)
+	rolloverInProgress[player] = nil
+	if not ok then
+		warn("[SeasonRankService] Rollover failed:", result)
+		return nil
+	end
+	return result
+end
+
+-- Pure merge helper: combines OrderedDataStore standings with live connected-server RP
+-- so all Top 100 leaders (> 0 RP, any division from Bronze 1 to Netmaster) show immediately.
+function SeasonRankService.BuildMergedLeaderboard(
+	orderedEntries: { LeaderboardEntry },
+	liveEntries: { LeaderboardEntry },
+	maxCount: number?
+): ({ LeaderboardEntry }, { [number]: number })
+	local limit = if typeof(maxCount) == "number" and maxCount >= 1
+		then math.floor(maxCount)
+		else SeasonRankConfig.NETMASTER_TOP_COUNT
+
+	local byUserId: { [number]: LeaderboardEntry } = {}
+	for _, row in ipairs(orderedEntries) do
+		local uid = row.userId
+		local rp = if typeof(row.rp) == "number" then math.floor(row.rp) else 0
+		if typeof(uid) == "number" and rp > 0 then
+			byUserId[uid] = {
+				rank = 0,
+				userId = uid,
+				displayName = if typeof(row.displayName) == "string" and row.displayName ~= ""
+					then row.displayName
+					else ("Angler #" .. tostring(uid)),
+				rp = rp,
+			}
+		end
 	end
 
+	-- Live connected players override stale OrderedDataStore values (including drops to 0 RP)
+	for _, row in ipairs(liveEntries) do
+		local uid = row.userId
+		local rp = if typeof(row.rp) == "number" then math.floor(row.rp) else 0
+		if typeof(uid) == "number" then
+			if rp > 0 then
+				byUserId[uid] = {
+					rank = 0,
+					userId = uid,
+					displayName = if typeof(row.displayName) == "string" and row.displayName ~= ""
+						then row.displayName
+						else ("Angler #" .. tostring(uid)),
+					rp = rp,
+				}
+			else
+				byUserId[uid] = nil
+			end
+		end
+	end
+
+	local merged: { LeaderboardEntry } = {}
+	for _, entry in pairs(byUserId) do
+		table.insert(merged, entry)
+	end
+
+	table.sort(merged, function(a, b)
+		if a.rp ~= b.rp then
+			return a.rp > b.rp
+		end
+		return a.userId < b.userId
+	end)
+
+	local entries: { LeaderboardEntry } = {}
+	local rankMap: { [number]: number } = {}
+	local take = math.min(limit, #merged)
+	for i = 1, take do
+		local row = merged[i]
+		row.rank = i
+		table.insert(entries, row)
+		rankMap[row.userId] = i
+	end
+
+	return entries, rankMap
+end
+
+local function rebuildMergedLeaderboard(broadcastAll: boolean, syncAffectedPlayers: boolean?, skipPlayer: Player?)
+	local monthKey = activeSeasonKey
 	local scale = getCurrentRpScale()
 	local netmasterMin = SeasonRankConfig.GetNetmasterMinRp(scale)
 
-	-- Live 00:00 UTC rollover for connected players
-	if monthRolledOver then
-		for _, plr in ipairs(Players:GetPlayers()) do
-			ensureSeasonCurrentForPlayer(plr)
+	local liveEntries: { LeaderboardEntry } = {}
+	for _, plr in ipairs(Players:GetPlayers()) do
+		local st = PlayerInventoryService.GetSeasonRankState(plr)
+		if st and st.seasonKey == monthKey then
+			table.insert(liveEntries, {
+				rank = 0,
+				userId = plr.UserId,
+				displayName = if plr.DisplayName ~= "" then plr.DisplayName else plr.Name,
+				rp = math.max(0, math.floor(st.rp)),
+			})
 		end
 	end
 
-	local entries: { LeaderboardEntry } = {}
-	local newRankMap: { [number]: number } = {}
-
-	if orderedMemoryOnly or DataStorePersistenceService.IsMemoryOnly() then
-		orderedMemoryOnly = true
-		local temp: { LeaderboardEntry } = {}
-		for _, plr in ipairs(Players:GetPlayers()) do
-			local st = PlayerInventoryService.GetSeasonRankState(plr)
-			if st and st.seasonKey == monthKey and st.rp > 0 then
-				table.insert(temp, {
-					rank = 0,
-					userId = plr.UserId,
-					displayName = if plr.DisplayName ~= "" then plr.DisplayName else plr.Name,
-					rp = st.rp,
-				})
-			end
-		end
-		table.sort(temp, function(a, b)
-			if a.rp ~= b.rp then
-				return a.rp > b.rp
-			end
-			return a.userId < b.userId
-		end)
-		for i = 1, math.min(SeasonRankConfig.NETMASTER_TOP_COUNT, #temp) do
-			local row = temp[i]
-			row.rank = i
-			table.insert(entries, row)
-			if row.rp >= netmasterMin then
-				newRankMap[row.userId] = i
-			end
-		end
-	else
-		local store = ensureOrderedStore(monthKey)
-		if store then
-			local okPages, pages = pcall(function()
-				return store:GetSortedAsync(false, SeasonRankConfig.NETMASTER_TOP_COUNT)
-			end)
-			if okPages and pages then
-				local okPage, page = pcall(function()
-					return (pages :: DataStorePages):GetCurrentPage()
-				end)
-				if okPage and typeof(page) == "table" then
-					for idx, item in ipairs(page) do
-						local uid = tonumber(item.key)
-						local val = tonumber(item.value)
-						if uid and val and val > 0 then
-							local intRp = math.floor(val)
-							table.insert(entries, {
-								rank = idx,
-								userId = uid,
-								displayName = resolveDisplayName(uid),
-								rp = intRp,
-							})
-							if intRp >= netmasterMin then
-								newRankMap[uid] = idx
-							end
-						end
-					end
-				end
-			elseif not okPages and isStudioApiDisabledError(tostring(pages)) then
-				enableOrderedMemoryOnly()
-			end
-		end
-	end
+	local entries, newRankMap = SeasonRankService.BuildMergedLeaderboard(
+		orderedStoreSnapshot,
+		liveEntries,
+		SeasonRankConfig.NETMASTER_TOP_COUNT
+	)
 
 	local cutoffRp = netmasterMin
 	if #entries >= SeasonRankConfig.NETMASTER_TOP_COUNT then
 		cutoffRp = math.max(netmasterMin, entries[SeasonRankConfig.NETMASTER_TOP_COUNT].rp)
 	end
 
+	local prevRankMap = globalRankByUserId
 	cachedLeaderboard = {
 		seasonKey = monthKey,
 		updatedAt = os.time(),
@@ -1036,22 +1097,87 @@ local function refreshGlobalLeaderboard()
 	}
 	globalRankByUserId = newRankMap
 
-	if remotes then
+	if broadcastAll and remotes then
 		remotes.SeasonRankLeaderboardUpdated:FireAllClients(cachedLeaderboard)
 	end
 
-	-- Re-sync connected Netmaster-eligible players so live Netmaster <-> Legend 4 transitions stay accurate
-	for _, plr in ipairs(Players:GetPlayers()) do
-		local st = PlayerInventoryService.GetSeasonRankState(plr)
-		if st and st.rp >= netmasterMin then
-			local gRank = globalRankByUserId[plr.UserId]
-			if gRank then
-				updatePeakAndCareer(st, "Netmaster")
-				PlayerInventoryService.SetSeasonRankState(plr, st)
+	if syncAffectedPlayers ~= false then
+		for _, plr in ipairs(Players:GetPlayers()) do
+			local st = PlayerInventoryService.GetSeasonRankState(plr)
+			if st and st.seasonKey == monthKey then
+				local oldRank = prevRankMap[plr.UserId]
+				local newRank = newRankMap[plr.UserId]
+				local isNetmasterEligible = st.rp >= netmasterMin
+				if isNetmasterEligible and newRank then
+					updatePeakAndCareer(st, "Netmaster")
+					PlayerInventoryService.SetSeasonRankState(plr, st)
+				end
+				if plr ~= skipPlayer and (oldRank ~= newRank or isNetmasterEligible) then
+					emitState(plr, st)
+				end
 			end
-			emitState(plr, st)
 		end
 	end
+end
+
+local function refreshGlobalLeaderboard()
+	local monthKey = SeasonRankConfig.GetUtcMonthKey()
+	local monthRolledOver = false
+	if monthKey ~= activeSeasonKey then
+		activeSeasonKey = monthKey
+		activeRpScale = SeasonRankConfig.ResolveSeasonRpScale(monthKey)
+		activeOrderedStore = nil
+		orderedStoreSnapshot = {}
+		globalRankByUserId = {}
+		dirtyOrderedScores = {}
+		monthRolledOver = true
+	end
+
+	-- Live 00:00 UTC rollover for connected players
+	if monthRolledOver then
+		for _, plr in ipairs(Players:GetPlayers()) do
+			ensureSeasonCurrentForPlayer(plr)
+		end
+	end
+
+	if orderedMemoryOnly or DataStorePersistenceService.IsMemoryOnly() then
+		orderedMemoryOnly = true
+		orderedStoreSnapshot = {}
+	else
+		local store = ensureOrderedStore(monthKey)
+		if store then
+			lastOrderedPollAt = os.clock()
+			local okPages, pages = pcall(function()
+				return store:GetSortedAsync(false, SeasonRankConfig.NETMASTER_TOP_COUNT)
+			end)
+			if okPages and pages then
+				local okPage, page = pcall(function()
+					return (pages :: DataStorePages):GetCurrentPage()
+				end)
+				if okPage and typeof(page) == "table" then
+					local fetched: { LeaderboardEntry } = {}
+					for idx, item in ipairs(page) do
+						local uid = tonumber(item.key)
+						local val = tonumber(item.value)
+						if uid and val and val > 0 then
+							table.insert(fetched, {
+								rank = idx,
+								userId = uid,
+								displayName = resolveDisplayName(uid),
+								rp = math.floor(val),
+							})
+						end
+					end
+					orderedStoreSnapshot = fetched
+				end
+			elseif not okPages and isStudioApiDisabledError(tostring(pages)) then
+				enableOrderedMemoryOnly()
+				orderedStoreSnapshot = {}
+			end
+		end
+	end
+
+	rebuildMergedLeaderboard(true, true)
 end
 
 -- =========================================================================
@@ -1109,14 +1235,6 @@ function SeasonRankService.NotifyHaulCompleted(
 			PlayerInventoryService.SetSeasonRankState(player, nextState)
 			emitState(player, nextState)
 		end
-		if #outcome.unlockedDivisions > 0 then
-			grantDivisionRewardsBatch(
-				player,
-				outcome.unlockedDivisions,
-				nextState.rp,
-				SeasonRankConfig.GetRankSpec(outcome.newDivisionId).DisplayName
-			)
-		else
 			local now = os.clock()
 			if now - (lastAutoFrozenToastAt[player] or 0) >= 25 then
 				lastAutoFrozenToastAt[player] = now
@@ -1130,7 +1248,6 @@ function SeasonRankService.NotifyHaulCompleted(
 					"AutoHaul"
 				)
 			end
-		end
 		return
 	end
 
@@ -1141,6 +1258,7 @@ function SeasonRankService.NotifyHaulCompleted(
 	PlayerInventoryService.SetSeasonRankState(player, nextState)
 	if outcome.deltaRp ~= 0 then
 		dirtyOrderedScores[player.UserId] = nextState.rp
+		rebuildMergedLeaderboard(true, true, player)
 	end
 
 	emitState(player, nextState)
@@ -1168,14 +1286,6 @@ function SeasonRankService.NotifyHaulCompleted(
 		end
 	end
 
-	if #outcome.unlockedDivisions > 0 then
-		grantDivisionRewardsBatch(
-			player,
-			outcome.unlockedDivisions,
-			nextState.rp,
-			SeasonRankConfig.GetRankSpec(outcome.newDivisionId).DisplayName
-		)
-	end
 end
 
 function SeasonRankService.NotifyChallengeMiss(player: Player, isEscape: boolean, reason: string?)
@@ -1211,6 +1321,7 @@ function SeasonRankService.NotifyChallengeMiss(player: Player, isEscape: boolean
 	PlayerInventoryService.SetSeasonRankState(player, nextState)
 	if outcome.deltaRp ~= 0 then
 		dirtyOrderedScores[player.UserId] = nextState.rp
+		rebuildMergedLeaderboard(true, true, player)
 	end
 
 	emitState(player, nextState)
@@ -1251,6 +1362,7 @@ function SeasonRankService.NotifyTaskCompleted(player: Player, kind: "Daily" | "
 	PlayerInventoryService.SetSeasonRankState(player, nextState)
 	if outcome.deltaRp ~= 0 then
 		dirtyOrderedScores[player.UserId] = nextState.rp
+		rebuildMergedLeaderboard(true, true, player)
 	end
 
 	emitState(player, nextState)
@@ -1266,14 +1378,6 @@ function SeasonRankService.NotifyTaskCompleted(player: Player, kind: "Daily" | "
 		)
 	end
 
-	if #outcome.unlockedDivisions > 0 then
-		grantDivisionRewardsBatch(
-			player,
-			outcome.unlockedDivisions,
-			nextState.rp,
-			SeasonRankConfig.GetRankSpec(outcome.newDivisionId).DisplayName
-		)
-	end
 end
 
 -- =========================================================================
@@ -1327,17 +1431,14 @@ local function runStudioRankCommand(player: Player, rawArgs: { string }): (boole
 			nextState.shieldCharges = 0
 		end
 		updatePeakAndCareer(nextState, newSpec.Id)
-		local unlocked = unlockEligibleDivisions(nextState, newSpec)
 		PlayerInventoryService.SetSeasonRankState(player, nextState)
 		if nextState.rp > 0 then
 			dirtyOrderedScores[player.UserId] = nextState.rp
 		end
+		rebuildMergedLeaderboard(true, true, player)
 		emitState(player, nextState)
 		local msg = string.format("Debug RP %+d -> %s (%s RP)", math.floor(delta), newSpec.DisplayName, formatComma(nextState.rp))
 		emitFeedback(player, if delta >= 0 then "Gain" else "Loss", math.floor(delta), nextState.rp, newSpec.DisplayName, msg, "DebugAdd")
-		if #unlocked > 0 then
-			grantDivisionRewardsBatch(player, unlocked, nextState.rp, newSpec.DisplayName)
-		end
 		return true, msg
 	elseif sub == "set" then
 		local targetRp = tonumber(rawArgs[2])
@@ -1353,6 +1454,7 @@ local function runStudioRankCommand(player: Player, rawArgs: { string }): (boole
 		if nextState.rp > 0 then
 			dirtyOrderedScores[player.UserId] = nextState.rp
 		end
+		rebuildMergedLeaderboard(true, true, player)
 		emitState(player, nextState)
 		local msg = string.format("Debug set -> %s (%s RP)", newSpec.DisplayName, formatComma(nextState.rp))
 		emitFeedback(player, "Gain", 0, nextState.rp, newSpec.DisplayName, msg, "DebugSet")
@@ -1455,11 +1557,43 @@ local function onRequestSeasonRankSync(player: Player)
 	lastSyncRequestAt[player] = now
 
 	local state = ensureSeasonCurrentForPlayer(player)
+	if not orderedMemoryOnly and #orderedStoreSnapshot == 0 and (now - lastOrderedPollAt) >= 15 then
+		pcall(refreshGlobalLeaderboard)
+	else
+		rebuildMergedLeaderboard(false, false)
+	end
 	if state then
 		emitState(player, state)
 	end
 	if remotes then
 		remotes.SeasonRankLeaderboardUpdated:FireClient(player, cachedLeaderboard)
+	end
+end
+
+local function onRequestSeasonRankRewardClaim(player: Player, divisionId: any)
+	local now = os.clock()
+	if now - (lastClaimAt[player] or -math.huge) < 0.5 then
+		return
+	end
+	lastClaimAt[player] = now
+	if isShuttingDown or claimInProgress[player] or rolloverInProgress[player]
+		or not PlayerInventoryService.IsProfileLoaded(player)
+		or typeof(divisionId) ~= "string" or #divisionId > 32 then
+		return
+	end
+	local state = PlayerInventoryService.GetSeasonRankState(player)
+	if not state or state.seasonKey ~= activeSeasonKey
+		or state.seasonKey ~= SeasonRankConfig.GetUtcMonthKey()
+		or not SeasonRankConfig.IsDivisionRewardClaimable(divisionId, state.peakDivisionId, state.claimedDivisions) then
+		return
+	end
+	claimInProgress[player] = true
+	local ok, result = pcall(grantClaimableDivisions, player, state, { divisionId })
+	claimInProgress[player] = nil
+	if not ok then
+		warn("[SeasonRankService] Reward claim failed:", result)
+	elseif result then
+		emitState(player, result)
 	end
 end
 
@@ -1482,10 +1616,11 @@ end
 local function onProfileLoaded(player: Player)
 	local state = ensureSeasonCurrentForPlayer(player)
 	if state then
-		emitState(player, state)
 		if state.rp > 0 then
 			dirtyOrderedScores[player.UserId] = state.rp
+			rebuildMergedLeaderboard(true, true, player)
 		end
+		emitState(player, state)
 	end
 	if remotes then
 		remotes.SeasonRankLeaderboardUpdated:FireClient(player, cachedLeaderboard)
@@ -1505,6 +1640,20 @@ function SeasonRankService.Init(seasonRemotes: SeasonRankRemotes)
 	end
 	initialized = true
 	remotes = seasonRemotes
+	-- Create the new event here to preserve the existing bootstrap contracts.
+	local folder = seasonRemotes.RequestSeasonRankSync.Parent
+	assert(folder, "Season rank remotes must have a parent")
+	local existingClaim = folder:FindFirstChild("RequestSeasonRankRewardClaim")
+	local claimRemote: RemoteEvent
+	if existingClaim then
+		assert(existingClaim:IsA("RemoteEvent"), "Invalid reward claim remote")
+		claimRemote = existingClaim
+	else
+		claimRemote = Instance.new("RemoteEvent")
+		claimRemote.Name = "RequestSeasonRankRewardClaim"
+		claimRemote.Parent = folder
+	end
+	table.insert(activeConns, claimRemote.OnServerEvent:Connect(onRequestSeasonRankRewardClaim))
 	activeSeasonKey = SeasonRankConfig.GetUtcMonthKey()
 	activeRpScale = SeasonRankConfig.ResolveSeasonRpScale(activeSeasonKey)
 
@@ -1554,6 +1703,9 @@ function SeasonRankService.Init(seasonRemotes: SeasonRankRemotes)
 		end
 		lastSyncRequestAt[player] = nil
 		lastRecapAckAt[player] = nil
+		lastClaimAt[player] = nil
+		claimInProgress[player] = nil
+		rolloverInProgress[player] = nil
 		playerAutoCastMode[player] = nil
 		lastAutoFrozenToastAt[player] = nil
 		lastGoldClampToastAt[player] = nil

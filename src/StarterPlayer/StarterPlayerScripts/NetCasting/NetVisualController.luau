@@ -21,6 +21,7 @@ local NetConfig = require(Shared:WaitForChild("NetConfig"))
 
 local FishVisualRigUtil = require(script.Parent:WaitForChild("FishVisualRigUtil"))
 local FishingVfx = require(script.Parent:WaitForChild("FishingVfx"))
+local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
 local NetThemeVfx = require(script.Parent:WaitForChild("NetThemeVfx"))
 local NetNetModel = require(script.Parent:WaitForChild("NetNetModel"))
 local NetDeformation = require(script.Parent:WaitForChild("NetDeformation"))
@@ -35,6 +36,8 @@ type HaulFishVisual = {
 	yawOffset: number,
 	phase: number,
 	accents: { ParticleEmitter },
+	fallbackMutation: MutationVfx.Effect?,
+	burstPlayed: boolean,
 }
 
 type VisualEntry = {
@@ -337,6 +340,8 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 				yawOffset = angle + math.pi * 0.5,
 				phase = i * 1.9,
 				accents = accents,
+				fallbackMutation = nil,
+				burstPlayed = false,
 			})
 			activeHaulFish += 1
 		else
@@ -358,6 +363,8 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 				yawOffset = angle + math.pi * 0.5,
 				phase = i * 1.9,
 				accents = accents,
+				fallbackMutation = MutationVfx.Attach(fallback, mutations),
+				burstPlayed = false,
 			})
 			activeHaulFish += 1
 		end
@@ -388,12 +395,19 @@ local function updateHaulFishPoses(entry: VisualEntry, netCF: CFrame, netScale: 
 				FishVisualRigUtil.CrossfadeMode(hf.rigHandle, "Swim", 0.15)
 			end
 			hf.rigHandle.rootPart.CFrame = FishVisualRigUtil.ToMeshCFrame(fishCF)
-			if hf.rigHandle.isRainbow then
-				FishVisualRigUtil.UpdateRainbowHighlight(hf.rigHandle, now, hf.phase)
-			end
+			FishVisualRigUtil.UpdateMutationVisuals(hf.rigHandle, now, hf.phase)
 		elseif hf.fallbackPart and hf.fallbackPart.Parent then
 			local wriggle = if worldY > 0.05 then math.sin(now * 16 + hf.phase) * math.rad(24) else 0
 			hf.fallbackPart.CFrame = fishCF * CFrame.Angles(0, wriggle, wriggle * 0.5)
+			MutationVfx.Update(hf.fallbackMutation, now, hf.phase)
+		end
+		if worldY > 0.05 and not hf.burstPlayed then
+			hf.burstPlayed = true
+			local root = if hf.rigHandle then hf.rigHandle.rootPart else hf.fallbackPart
+			local effect = if hf.rigHandle then hf.rigHandle.mutationEffect else hf.fallbackMutation
+			if root and effect and not reducedMotion() and cameraDistance(root.Position) < 55 then
+				FishingVfx.MutationBurst(root, effect.mutations)
+			end
 		end
 	end
 end
@@ -531,6 +545,41 @@ local function spawnHollowRipple(centerPos: Vector3, baseHeight: number, color: 
 			end
 		end)
 	end)
+end
+
+-- Keep the player's landing area legible during the soak. The ring is created
+-- once per landing and follows the visual entry's lifetime.
+local function showLocalLandingRing(entry: VisualEntry)
+	if entry.playerId ~= Players.LocalPlayer.UserId then return end
+	local old = entry.model:FindFirstChild("LocalLandingRing")
+	if old then old:Destroy() end
+	local ring = Instance.new("Folder")
+	ring.Name = "LocalLandingRing"
+	local radius = entry.baseRadius * 1.06
+	local center = entry.waterTarget + entry.surfaceUp * 0.18
+	local basis = CFrame.lookAt(center, center + entry.heading, entry.surfaceUp)
+	local count = if isTouchDevice() then 12 else 20
+	for i = 0, count - 1 do
+		local a = i * math.pi * 2 / count
+		local b = (i + 0.68) * math.pi * 2 / count
+		local p = basis:PointToWorldSpace(Vector3.new(math.cos(a) * radius, 0, math.sin(a) * radius))
+		local q = basis:PointToWorldSpace(Vector3.new(math.cos(b) * radius, 0, math.sin(b) * radius))
+		local seg = Instance.new("Part")
+		seg.Name = "LandingDash"
+		seg.Anchored = true
+		seg.CanCollide = false
+		seg.CanTouch = false
+		seg.CanQuery = false
+		seg.CastShadow = false
+		seg.Material = Enum.Material.Neon
+		seg.Color = Color3.fromRGB(91, 222, 185)
+		seg.Transparency = 0.3
+		seg.Size = Vector3.new(0.13, 0.05, (q - p).Magnitude)
+		local mid = (p + q) * 0.5
+		seg.CFrame = CFrame.lookAt(mid, mid + (q - p), entry.surfaceUp)
+		seg.Parent = ring
+	end
+	ring.Parent = entry.model
 end
 
 local function updateTetherAttachment(entry: VisualEntry, fallbackPos: Vector3)
@@ -740,7 +789,7 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 			local flight = CFrame.lookAt(pos, pos + entry.heading) * CFrame.Angles(pitch, 0, 0)
 			local rotation = launch.Rotation:Lerp(flight.Rotation, smooth(alpha / 0.48))
 			local cf = CFrame.new(pos) * rotation
-			local open = smooth((alpha - 0.03) / 0.94)
+			local open = smooth((alpha - 0.04) / 0.72)
 			local held = CastMotion.HeldShape(entry.baseRadius)
 			local shape: NetDeformation.Shape = {
 				scale = held.scale + (1 - held.scale) * open,
@@ -759,26 +808,26 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 				entry.nextSoakRippleAt = now + 2.4
 				spawnHollowRipple(entry.waterTarget, entry.waterBase, Color3.fromRGB(170, 221, 231), entry.baseRadius * 0.75, entry.baseRadius * 1.25, 1.1, 0)
 			end
-			local bobY = if reducedMotion() then 0 else math.sin(t * 2.1) * 0.07
+			local bobY = if reducedMotion() then 0 else math.sin(t * 1.6) * 0.11
 
 			local catchDip = 0
 			if entry.catchPulseAt then
 				local pulseAge = now - entry.catchPulseAt
-				if pulseAge < 0.45 then
-					catchDip = -math.sin((pulseAge / 0.45) * math.pi) * 0.3
+				if pulseAge < 0.55 then
+					catchDip = -math.sin((pulseAge / 0.55) * math.pi) * 0.10
 				else
 					entry.catchPulseAt = nil
 				end
 			end
 
 			local impact = math.exp(-t * 6) * math.sin(t * 19)
-			local pos = entry.waterTarget + Vector3.new(0, 0.06 + bobY + catchDip - impact * 0.12, 0)
+			local pos = entry.waterTarget + Vector3.new(0, 0.23 + bobY + catchDip - impact * 0.12, 0)
 			local up = Vector3.yAxis:Lerp(entry.surfaceUp, smooth(t / 0.2)).Unit
 			local cf = CFrame.lookAt(pos, pos + entry.heading, up)
 				* CFrame.Angles(math.rad(1.2) * math.sin(t * 1.7), 0, math.rad(1.0) * math.sin(t * 1.4))
 			local shape: NetDeformation.Shape = {
-				scale = 1, lag = 0, sag = 0.14 * smooth(t / 0.35) + impact * 0.11 - catchDip * 0.2,
-				ripple = 0.012 + math.abs(impact) * 0.045, drag = 0, phase = t * 2,
+				scale = 1, lag = 0, sag = 0.18 * smooth(t / 0.55) + impact * 0.11 - catchDip * 0.2,
+				ripple = (if reducedMotion() then 0.012 else 0.018) + math.abs(impact) * 0.045, drag = 0, phase = t * 2,
 			}
 			if entry.transitionFrame and entry.transitionShape then
 				local blend = smooth(t / 0.12)
@@ -892,6 +941,8 @@ local function onVisualSync(payload: any)
 	if action == CastingConstants.VISUAL_ACTIONS.Cancel then
 		local entry = activeVisuals[playerId]
 		if entry then
+			local landingRing = entry.model:FindFirstChild("LocalLandingRing")
+			if landingRing then landingRing:Destroy() end
 			clearHaulFish(entry)
 			beginTransition(entry)
 			entry.beam.Enabled = true
@@ -944,6 +995,7 @@ local function onVisualSync(payload: any)
 		entry.heading = heading(entry.originPos, payload.targetPos)
 		entry.nextSurfaceAt = 0
 		refreshSurface(entry, os.clock())
+		showLocalLandingRing(entry)
 		themeAccent(entry, "Impact", entry.waterTarget + Vector3.new(0, 0.12, 0))
 
 		local rippleColor = Color3.fromRGB(189, 232, 239)
@@ -964,6 +1016,8 @@ local function onVisualSync(payload: any)
 			local fallbackOrigin = if typeof(payload.originPos) == "Vector3" then payload.originPos else payload.targetPos
 			entry = createVisualEntry(playerId, netId, fallbackOrigin, payload.targetPos)
 		end
+		local landingRing = entry.model:FindFirstChild("LocalLandingRing")
+		if landingRing then landingRing:Destroy() end
 		if typeof(payload.originPos) == "Vector3" then
 			entry.originPos = payload.originPos
 		end

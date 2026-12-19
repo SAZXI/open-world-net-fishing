@@ -13,8 +13,12 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
+local OceanWaterQuery = require(Shared:WaitForChild("OceanWaterQuery"))
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
+local Ui = require(script.Parent.Parent:WaitForChild("NauticalUi"))
 
 export type AimTarget = {
 	isValid: boolean,
@@ -33,12 +37,15 @@ local VALID_GREEN = Color3.fromRGB(79, 222, 202)
 local SNAPPED_MINT = Color3.fromRGB(135, 255, 195)
 local SNAPPED_TROPHY_GOLD = Color3.fromRGB(255, 224, 96)
 local INVALID_RED = Color3.fromRGB(255, 133, 119)
+local MANUAL_AMBER = Color3.fromRGB(255, 207, 112)
 
 local NetAimPreview = {}
 
 local localPlayer = Players.LocalPlayer
 local currentState = CastingConstants.STATES.Idle
 local autoCastEnabled = false
+local manualAim = false
+local aimRevision = 0
 
 local previewModel: Model? = nil
 local ringSegments: { Part } = {}
@@ -47,6 +54,13 @@ local isPreviewVisible = false
 local touchPoint: Vector2? = nil
 local renderedPos: Vector3? = nil
 local renderedRadius = 3.25
+local aimValid = false
+local function setAimValid(valid: boolean)
+	if aimValid == valid then return end
+	aimValid = valid
+	local gui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	if gui then gui:SetAttribute("NauticalValidAim", valid) end
+end
 local lastTarget: AimTarget = {
 	isValid = false,
 	targetPos = nil,
@@ -111,6 +125,7 @@ local function ensurePreviewModel()
 end
 
 local function hidePreview()
+	setAimValid(false)
 	if not isPreviewVisible then
 		return
 	end
@@ -188,10 +203,23 @@ local function getAuthoritativeClientOrigin(): (Vector3?, Vector3?)
 	return hrp.Position, if look.Magnitude > 1e-4 then look.Unit else Vector3.new(0, 0, -1)
 end
 
+local cachedShadows = CollectionService:GetTagged(CastingConstants.FISH_SHADOW_TAG)
+local cachedParams: RaycastParams? = nil
+local paramsExpire = 0
+local function refreshShadows()
+	cachedShadows = CollectionService:GetTagged(CastingConstants.FISH_SHADOW_TAG)
+	paramsExpire = 0
+end
+CollectionService:GetInstanceAddedSignal(CastingConstants.FISH_SHADOW_TAG):Connect(refreshShadows)
+CollectionService:GetInstanceRemovedSignal(CastingConstants.FISH_SHADOW_TAG):Connect(refreshShadows)
+
 local function buildRaycastParams(): RaycastParams
+	local now = os.clock()
+	if cachedParams and now < paramsExpire then return cachedParams end
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.IgnoreWater = false
+	params.IgnoreWater = true
+	params.RespectCanCollide = true
 
 	local exclude: { Instance } = {}
 	for _, plr in ipairs(Players:GetPlayers()) do
@@ -199,7 +227,7 @@ local function buildRaycastParams(): RaycastParams
 			table.insert(exclude, plr.Character)
 		end
 	end
-	for _, shadow in ipairs(CollectionService:GetTagged(CastingConstants.FISH_SHADOW_TAG)) do
+	for _, shadow in ipairs(cachedShadows) do
 		table.insert(exclude, shadow)
 	end
 	for _, folderName in ipairs({ VISUALS_FOLDER_NAME, "FishShadows", "ShowcaseFishVisuals", "ActiveBoats" }) do
@@ -209,24 +237,10 @@ local function buildRaycastParams(): RaycastParams
 		end
 	end
 
-	params.FilterDescendantsInstances = exclude
+	params = OceanWaterQuery.CreateParams(exclude)
+	cachedParams = params
+	paramsExpire = now + 0.35
 	return params
-end
-
-local function isWaterHit(result: RaycastResult): boolean
-	if result.Material == Enum.Material.Water then
-		return true
-	end
-	local inst = result.Instance
-	if inst then
-		if CollectionService:HasTag(inst, CastingConstants.WATER_TAG) then
-			return true
-		end
-		if string.lower(inst.Name) == "water" then
-			return true
-		end
-	end
-	return false
 end
 
 local function isCursorOverButton(viewportPos: Vector2): boolean
@@ -260,11 +274,10 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 
 	local aimPoint: Vector3? = nil
 	local worldHit = workspace:Raycast(ray.Origin, ray.Direction * 400, rayParams)
-	if worldHit then
-		aimPoint = worldHit.Position
-	elseif ray.Direction.Y < -0.02 then
-		local t = (originPos.Y - 1.5 - ray.Origin.Y) / ray.Direction.Y
-		if t > 0 and t < 400 then
+	if worldHit then aimPoint = worldHit.Position end
+	if ray.Direction.Y < -0.02 then
+		local t = (ZoneMapConfig.WATER_SURFACE_Y - ray.Origin.Y) / ray.Direction.Y
+		if t > 0 and t < 400 and (not worldHit or t < worldHit.Distance) then
 			aimPoint = ray.Origin + ray.Direction * t
 		end
 	end
@@ -286,23 +299,21 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 	end
 
 	local clampedXZ = originPos + offsetXZ
-	local downHit = workspace:Raycast(Vector3.new(clampedXZ.X, originPos.Y + 12, clampedXZ.Z), Vector3.new(0, -100, 0), rayParams)
-	if not downHit then
+	local waterPos = OceanWaterQuery.GetSurface(clampedXZ, rayParams)
+	if not waterPos then
 		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil, invalidReason = "Aim at water" }, nil, false, false
 	end
-
-	-- The ring at the reach limit explains why the original point cannot be cast to.
 	if distXZ > effectiveReach then
-		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil, invalidReason = "Out of range" }, downHit.Position, false, false
+		return { isValid = false, targetPos = nil, aimDirection = aimDir, suggestedShadowId = nil, invalidReason = "Out of range" }, waterPos, false, false
 	end
-
-	if isWaterHit(downHit) then
-		local finalPos = downHit.Position
+	do
+		local finalPos = waterPos
 		local snappedShadowId: string? = nil
 		local snappedIsTrophy = false
 		local bestShadowDist = CastingConstants.AIM_SHADOW_SNAP_RADIUS
 
-		for _, shadow in ipairs(CollectionService:GetTagged(CastingConstants.FISH_SHADOW_TAG)) do
+		if not manualAim then
+		for _, shadow in ipairs(cachedShadows) do
 			local stock = shadow:GetAttribute("Stock")
 			if typeof(stock) ~= "number" or stock > 0 then
 				local shadowPos: Vector3? = nil
@@ -315,14 +326,10 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 					local originDist = Vector3.new(shadowPos.X - originPos.X, 0, shadowPos.Z - originPos.Z).Magnitude
 					local cursorDist = Vector3.new(shadowPos.X - finalPos.X, 0, shadowPos.Z - finalPos.Z).Magnitude
 					if originDist <= effectiveReach and cursorDist <= bestShadowDist then
-						local shadowWater = workspace:Raycast(
-							Vector3.new(shadowPos.X, originPos.Y + 12, shadowPos.Z),
-							Vector3.new(0, -100, 0),
-							rayParams
-						)
-						if shadowWater and isWaterHit(shadowWater) then
+						local shadowWater = OceanWaterQuery.GetSurface(shadowPos, rayParams)
+						if shadowWater then
 							bestShadowDist = cursorDist
-							finalPos = shadowWater.Position
+							finalPos = shadowWater
 							local idAttr = shadow:GetAttribute("ShadowId")
 							snappedShadowId = if typeof(idAttr) == "string" and idAttr ~= "" then idAttr else shadow.Name
 							snappedIsTrophy = shadow:GetAttribute("IsTrophy") == true
@@ -330,6 +337,8 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 					end
 				end
 			end
+		end
+
 		end
 
 		local finalOffset = Vector3.new(finalPos.X - originPos.X, 0, finalPos.Z - originPos.Z)
@@ -343,14 +352,15 @@ local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
 		}, finalPos, snappedShadowId ~= nil, snappedIsTrophy
 	end
 
-	-- Invalid surface (land/dock)
-	return {
-		isValid = false,
-		targetPos = downHit.Position,
-		aimDirection = aimDir,
-		suggestedShadowId = nil,
-		invalidReason = "Aim at water",
-	}, downHit.Position, false, false
+
+end
+
+function NetAimPreview.SetManualAim(enabled: boolean)
+	if manualAim == enabled then return end
+	manualAim = enabled
+	aimRevision += 1
+	lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
+	hidePreview()
 end
 
 function NetAimPreview.SetState(state: string, autoEnabled: boolean)
@@ -393,13 +403,18 @@ function NetAimPreview.Init()
 	local label = Instance.new("TextLabel")
 	label.Name = "Reason"
 	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Size = UDim2.fromOffset(132, 30)
+	label.Size = UDim2.fromOffset(142, 34)
 	label.BackgroundColor3 = Color3.fromRGB(27, 46, 58)
 	label.TextColor3 = Color3.fromRGB(255, 174, 159)
-	label.Font = Enum.Font.GothamMedium
+	label.FontFace = Ui.Fonts.Text
 	label.TextSize = 13
 	label.Visible = false
 	label.Parent = gui
+	local labelEdge = Instance.new("UIStroke")
+	labelEdge.Thickness = 1
+	labelEdge.Transparency = 0.35
+	labelEdge.Parent = label
+	local validMark = Glyphs.Draw(label, "Check", UDim2.fromOffset(7, 7), 20)
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(0, 9)
 	corner.Parent = label
@@ -407,9 +422,16 @@ function NetAimPreview.Init()
 	local function hideHint()
 		label.Visible = false
 	end
+	local nextEvaluation = 0
+	local cachedTarget: AimTarget? = nil
+	local cachedSurface: Vector3? = nil
+	local cachedSnap = false
+	local cachedTrophy = false
+	local cachedRevision = -1
 
 	RunService.RenderStepped:Connect(function(dt: number)
 		if currentState ~= CastingConstants.STATES.Idle or autoCastEnabled or localPlayer:GetAttribute("PhotoModeActive") == true then
+			cachedTarget = nil
 			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()
 			hideHint()
@@ -418,12 +440,15 @@ function NetAimPreview.Init()
 
 		local controllerAim = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 		if playerGui:GetAttribute("NauticalModalOpen") == true then
+			cachedTarget = nil
+			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()
 			hideHint()
 			return
 		end
-		local touchAim = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		local touchAim = touchPoint ~= nil or UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		if (touchAim and not touchPoint) or (not controllerAim and not touchAim and not UserInputService.MouseEnabled) then
+			cachedTarget = nil
 			hidePreview()
 			hideHint()
 			return
@@ -431,6 +456,7 @@ function NetAimPreview.Init()
 
 		local camera = workspace.CurrentCamera
 		if not camera then
+			cachedTarget = nil
 			hidePreview()
 			hideHint()
 			return
@@ -438,22 +464,40 @@ function NetAimPreview.Init()
 
 		local mouseLoc = if controllerAim then camera.ViewportSize / 2 elseif touchAim then touchPoint :: Vector2 else UserInputService:GetMouseLocation()
 		if not controllerAim and not touchAim and isCursorOverButton(mouseLoc) then
+			cachedTarget = nil
 			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()
 			hideHint()
 			return
 		end
 
-		local ray = camera:ViewportPointToRay(mouseLoc.X, mouseLoc.Y)
-		local target, surfacePos, isSnapped, isTrophySnap = evaluateRay(ray)
+		-- Raycasts and shadow searches run at 30 Hz. The ring still interpolates
+		-- every rendered frame.
+		local now = os.clock()
+		if not cachedTarget or cachedRevision ~= aimRevision or now >= nextEvaluation then
+			cachedRevision = aimRevision
+			local ray = camera:ViewportPointToRay(mouseLoc.X, mouseLoc.Y)
+			cachedTarget, cachedSurface, cachedSnap, cachedTrophy = evaluateRay(ray)
+			nextEvaluation = now + 1 / 30
+		end
+		local target = cachedTarget :: AimTarget
+		local surfacePos, isSnapped, isTrophySnap = cachedSurface, cachedSnap, cachedTrophy
 		lastTarget = target
+		setAimValid(target.isValid and surfacePos ~= nil)
 		local viewport = camera.ViewportSize
 		-- Keep explanations away from the edge-mounted HUD and system controls.
-		if target.invalidReason and mouseLoc.X > 155 and mouseLoc.X < viewport.X - 155
+		if (target.isValid or target.invalidReason) and mouseLoc.X > 155 and mouseLoc.X < viewport.X - 155
 			and mouseLoc.Y > 135 and mouseLoc.Y < viewport.Y - 85 then
-			label.Text = target.invalidReason
-			local side = if mouseLoc.X + 155 < viewport.X then 82 else -82
-			label.Position = UDim2.fromOffset(mouseLoc.X + side, mouseLoc.Y - (if touchAim then 48 else 18))
+			local message = if target.isValid then (if manualAim then "Manual aim · Cast here" else "Valid target") else (target.invalidReason or "Invalid target")
+			if label.Text ~= message then
+				label.Text = message
+				label.TextColor3 = if target.isValid then VALID_GREEN else INVALID_RED
+				labelEdge.Color = if target.isValid then VALID_GREEN else INVALID_RED
+				validMark.Visible = target.isValid
+				label.TextXAlignment = if target.isValid then Enum.TextXAlignment.Right else Enum.TextXAlignment.Center
+			end
+			local side = if target.isValid then 0 elseif mouseLoc.X + 155 < viewport.X then 82 else -82
+			label.Position = UDim2.fromOffset(mouseLoc.X + side, mouseLoc.Y - (if touchAim then 48 else 24))
 			label.Visible = true
 		else
 			hideHint()
@@ -467,7 +511,7 @@ function NetAimPreview.Init()
 		local netSpec = getEquippedNet()
 		local radius = netSpec.RingDiameter * 0.5
 		if target.isValid then
-			local color = if isTrophySnap then SNAPPED_TROPHY_GOLD elseif isSnapped then SNAPPED_MINT else VALID_GREEN
+			local color = if manualAim then MANUAL_AMBER elseif isTrophySnap then SNAPPED_TROPHY_GOLD elseif isSnapped then SNAPPED_MINT else VALID_GREEN
 			updatePreviewVisual(surfacePos, radius, color, 0.35, 0.88, dt)
 		else
 			updatePreviewVisual(surfacePos, radius, INVALID_RED, 0.55, 0.92, dt)

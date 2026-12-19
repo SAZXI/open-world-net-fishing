@@ -1,7 +1,7 @@
-# Open-World Net Fishing — Workspace Rules
+# Fishnett — Workspace Rules
 
 ## Project Context
-- This is an **Open-World Net Fishing** Roblox project synced via `robloxgame.project.json` (Argon/Rojo) with an Obsidian GDD in `myrobloxgame/`.
+- This is the **Fishnett** Roblox project synced via `robloxgame.project.json` (Argon/Rojo) with an Obsidian GDD in `myrobloxgame/`.
 - Before making major design or gameplay architecture changes, read `myrobloxgame/00_Home.md` and `myrobloxgame/docs/01_Vision/Concept_Summary.md`.
 
 ## Source of Truth (Argon/Rojo + Roblox Studio MCP)

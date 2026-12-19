@@ -8,7 +8,7 @@ tags: [vfx, roblox, learning, art]
 
 # VFX Learning Reference
 
-Visual effects communicate an event, establish atmosphere, or guide attention through changes in light, shape, motion and sound. This reference covers general principles and their application to Drift Isles. The offline [practice lab](../../../assets/vfx_study/index.html) demonstrates simplified 2D motion and timing. The [family lab](../../../assets/vfx_study/families.html) compares smoke, fire, rain and magic. Studio behavior must be tested in Studio.
+Visual effects communicate an event, establish atmosphere, or guide attention through changes in light, shape, motion and sound. This reference covers general principles and their application to Horizon. The offline [practice lab](../../../assets/vfx_study/index.html) demonstrates simplified 2D motion and timing. The [family lab](../../../assets/vfx_study/families.html) compares smoke, fire, rain and magic. Studio behavior must be tested in Studio.
 
 ## 1. Read an effect
 
@@ -74,7 +74,7 @@ Use distance culling and quality tiers with a readable minimum effect. Prefer ev
 
 The server validates gameplay requests and determines outcomes. Clients can render cosmetic effects from validated state, a position, an event time and optional seed. Clamp values and rate-limit requests. Render late arrivals at the appropriate age or skip expired effects. Never let a cosmetic hit determine inventory or currency. Keep remote schemas documented when changed. Streaming can remove targets, so support missing instances and clean up safely.
 
-## 9. Drift Isles applications
+## 9. Horizon applications
 
 | Moment | Study direction | Existing project location |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ The server validates gameplay requests and determines outcomes. Clients can rend
 | Weather | local rain and gradual lighting changes | `WorldEnvironmentController` |
 | Ocean | camera-local wave geometry and quality tiers | `OceanWaveVisualController` |
 
-These locations identify code to inspect, not approval to modify production. Keep Sunny Island calm and readable. Reserve stronger contrast and denser motion for optional outer-water events. See [[Net Casting System]], [[Tides, Day-Night, and Weather]], [[Underwater Scene Art Practice Guide]] and [[Drift Isles VFX Design Studies]].
+These locations identify code to inspect, not approval to modify production. Keep Sunny Island calm and readable. Reserve stronger contrast and denser motion for optional outer-water events. See [[Net Casting System]], [[Tides, Day-Night, and Weather]], [[Underwater Scene Art Practice Guide]] and [[Fishnett VFX Design Studies]].
 
 ## 10. Practice sequence
 
@@ -259,7 +259,7 @@ Reproduce the renders with [splash study](../../../assets/blender/vfx_study/rend
 
 The [family study](../../../assets/blender/vfx_study/render_family_study.py) uses a fixed camera and a shared platform. Smoke uses expanding soft billboards, fire uses warm emissive billboards, rain uses narrow directional strokes, and magic uses curved strokes and motes. These are stylized stills. The smoke lacks internal turbulence, and the fire has a hard intersection near the platform. Animate the sprites and add varied shape masks to address those limitations. Rain needs surface impacts and shelter handling for a complete weather effect.
 
-## 17. Read the current Drift Isles implementation
+## 17. Read the current Horizon implementation
 
 ### Net impact
 

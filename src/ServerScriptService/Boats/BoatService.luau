@@ -218,7 +218,11 @@ local function getRegisteredBoatDocks(): { Instance }
 	local harbor = workspace:FindFirstChild("LanternHarbor")
 	register(harbor and harbor:FindFirstChild("HarborBoatDock"))
 
-	for _, tagged in ipairs(CollectionService:GetTagged("BoatDock")) do
+	local stagedDocks = workspace:FindFirstChild("BoatDocks")
+ if stagedDocks then
+  for _, dock in stagedDocks:GetChildren() do register(dock) end
+ end
+ for _, tagged in ipairs(CollectionService:GetTagged("BoatDock")) do
 		register(tagged)
 	end
 
@@ -268,7 +272,7 @@ local function ensureBoatDockPrompts()
 				local prompt = Instance.new("ProximityPrompt")
 				prompt.Name = "BoatDockPrompt"
 				prompt.ActionText = "Boat Dock"
-				prompt.ObjectText = if isHarborDock then "Lantern Harbor Dock" else "Sunny Island Marina"
+				prompt.ObjectText = if dock:GetAttribute("DockId") then tostring(dock:GetAttribute("DockId")) .. " Dock" elseif isHarborDock then "Lantern Harbor Dock" else "Sunny Island Marina"
 				prompt.HoldDuration = 0
 				prompt.MaxActivationDistance = 10
 				prompt.RequiresLineOfSight = false
@@ -871,7 +875,7 @@ end
 
 local function getDockId(dock: Instance): string?
 	local dockAttr = dock:GetAttribute("DockId")
-	if typeof(dockAttr) == "string" and BoatConfig.GetFastTravelDock(dockAttr) then
+	if typeof(dockAttr) == "string" and dockAttr ~= "" then
 		return dockAttr
 	end
 	local harbor = workspace:FindFirstChild("LanternHarbor")
@@ -914,7 +918,7 @@ local function computeDockArrivalCFrame(targetDockId: string): CFrame?
 
 	local targetDock = findDockById(dockSpec.Id)
 	if not targetDock then
-		return CFrame.lookAt(dockSpec.ArrivalFallbackPos, dockSpec.ArrivalLookAt)
+		return nil
 	end
 
 	local deckPart: BasePart? = nil
@@ -931,7 +935,7 @@ local function computeDockArrivalCFrame(targetDockId: string): CFrame?
 	end
 
 	if not deckPart then
-		return CFrame.lookAt(dockSpec.ArrivalFallbackPos, dockSpec.ArrivalLookAt)
+		return nil
 	end
 
 	local arrivalPos = Vector3.new(
@@ -975,20 +979,6 @@ local function isFiniteVector3(v: Vector3): boolean
 		and math.abs(v.Z) < math.huge
 end
 
-local function isSupplyRaftInstance(inst: Instance): boolean
-	local cur: Instance? = inst
-	while cur and cur ~= workspace and cur ~= game do
-		if cur:GetAttribute("IsSupplyRaft") == true then
-			return true
-		end
-		if cur.Name == "OuterWaters" or string.find(cur.Name, "SupplyRaft", 1, true) ~= nil then
-			return true
-		end
-		cur = cur.Parent
-	end
-	return false
-end
-
 local function resolveShopPadInstance(spec: BoatConfig.ShopTeleportSpec): Instance?
 	local cur: Instance = workspace
 	for _, seg in ipairs(spec.PadPath) do
@@ -998,14 +988,11 @@ local function resolveShopPadInstance(spec: BoatConfig.ShopTeleportSpec): Instan
 		end
 		cur = child
 	end
-	if isSupplyRaftInstance(cur) then
-		return nil
-	end
 	return cur
 end
 
 local function resolveShopAnchorPart(inst: Instance?): BasePart?
-	if not inst or isSupplyRaftInstance(inst) then
+	if not inst then
 		return nil
 	end
 	if inst:IsA("BasePart") then
@@ -1054,7 +1041,8 @@ local function findNearestShopTarget(
 			if eligible then
 				local padInst = resolveShopPadInstance(spec)
 				local anchorPart = resolveShopAnchorPart(padInst)
-				local refPos = if anchorPart then anchorPart.Position else spec.ArrivalLookAt
+				if not anchorPart then continue end
+				local refPos = anchorPart.Position
 				local dx = playerPos.X - refPos.X
 				local dz = playerPos.Z - refPos.Z
 				local dist = math.sqrt(dx * dx + dz * dz)
@@ -1071,48 +1059,12 @@ local function findNearestShopTarget(
 end
 
 local function computeShopArrivalCFrame(spec: BoatConfig.ShopTeleportSpec, anchorPart: BasePart?): CFrame
-	local basePos = if anchorPart then anchorPart.Position + spec.ArrivalOffset else spec.ArrivalFallbackPos
-	local lookTarget = if anchorPart then anchorPart.Position else spec.ArrivalLookAt
-
-	local exclude: { Instance } = { ensureActiveBoatsFolder() }
-	for _, plr in ipairs(Players:GetPlayers()) do
-		if plr.Character then
-			table.insert(exclude, plr.Character)
-		end
-	end
-	for _, waterPart in ipairs(CollectionService:GetTagged("Water")) do
-		table.insert(exclude, waterPart)
-	end
-
-	local landingY = math.max(basePos.Y, spec.ArrivalFallbackPos.Y)
-	local rayOrigin = Vector3.new(basePos.X, basePos.Y + 12, basePos.Z)
-	local rayDir = Vector3.new(0, -32, 0)
-
-	for _ = 1, 6 do
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = exclude
-		local result = workspace:Raycast(rayOrigin, rayDir, params)
-		if not result then
-			break
-		end
-		local hitPart = result.Instance
-		if hitPart and hitPart:IsA("BasePart") and hitPart.CanCollide and hitPart.Name ~= "Water" then
-			landingY = result.Position.Y + 3.2
-			break
-		end
-		table.insert(exclude, hitPart)
-	end
-
-	local arrivalPos = Vector3.new(basePos.X, landingY, basePos.Z)
-	local flatLook = Vector3.new(lookTarget.X - arrivalPos.X, 0, lookTarget.Z - arrivalPos.Z)
-	if flatLook.Magnitude < 1e-3 then
-		flatLook = Vector3.new(0, 0, -1)
-	else
-		flatLook = flatLook.Unit
-	end
-
-	return CFrame.lookAt(arrivalPos, arrivalPos + flatLook * 20)
+ if not anchorPart then return CFrame.lookAt(spec.ArrivalFallbackPos,spec.ArrivalLookAt) end
+ -- Arrival points were placed on the market floor during the layout pass.
+ local pos=anchorPart.Position+spec.ArrivalOffset
+ local look=Vector3.new(anchorPart.Position.X,pos.Y,anchorPart.Position.Z)
+ if (look-pos).Magnitude<.01 then look=pos+Vector3.new(0,0,-1) end
+ return CFrame.lookAt(pos,look)
 end
 
 function BoatService.GetActiveBoat(player: Player): Model?

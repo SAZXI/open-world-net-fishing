@@ -1,0 +1,16 @@
+{
+  "stage": "10.5",
+  "status": "candidate; requires coordinated world cutover",
+  "files": [
+    "ReplicatedStorage/Shared/ZoneMapConfig.luau",
+    "ReplicatedStorage/Shared/OceanWaterQuery.luau",
+    "ReplicatedStorage/Shared/SailingRoutePlanner.luau",
+    "ReplicatedStorage/Shared/IslandTravelLayout.luau",
+    "ReplicatedStorage/Shared/BoatConfig.luau",
+    "ServerScriptService/NetCasting/NetCastingService.luau",
+    "ServerScriptService/NetCasting/FishSpawnerService.luau",
+    "StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau",
+    "StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau",
+    "ServerScriptService/Boats/BoatService.luau"
+  ]
+}

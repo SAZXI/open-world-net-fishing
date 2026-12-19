@@ -18,9 +18,11 @@ local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local IslandShopConfig = require(Shared:WaitForChild("IslandShopConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local FishInventoryPreview = require(script.Parent:WaitForChild("FishInventoryPreview"))
 local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
 local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 
@@ -137,7 +139,7 @@ local function computeShowcaseFishOddsAndRate(fish: EconomyStateStore.FishInstan
 			and math.abs(fish.oddsDenom) < math.huge
 			and fish.oddsDenom >= 1
 		then fish.oddsDenom
-		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
+		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id, fish.fishId)
 	local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)
 	local baseRate = EconomyConstants.ComputeCoinsPerSecond(oddsDenom)
 	local rate = math.max(1, math.floor(baseRate * yieldMult + 0.5))
@@ -215,11 +217,12 @@ local function closeShowcaseModal()
 	showcasePickerMode = false
 end
 
-local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishInstance, rightInset: number)
+local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishInstance, rightInset: number, leftInset: number?)
+	local left = leftInset or 12
 	local metaRow = Instance.new("Frame")
 	metaRow.Name = "MetaRow"
-	metaRow.Position = UDim2.fromOffset(12, 22)
-	metaRow.Size = UDim2.new(1, -rightInset, 0, 16)
+	metaRow.Position = UDim2.fromOffset(left, 22)
+	metaRow.Size = UDim2.new(1, -rightInset - (left - 12), 0, 16)
 	metaRow.BackgroundTransparency = 1
 	metaRow.ClipsDescendants = true
 	metaRow.Parent = parent
@@ -262,7 +265,7 @@ local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishIn
 
 	local oddsDenom = if typeof(fish.oddsDenom) == "number" and fish.oddsDenom >= 1
 		then fish.oddsDenom
-		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id)
+		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, sizeSpec.Id, fish.fishId)
 
 	local weightLbl = Instance.new("TextLabel")
 	weightLbl.Name = "WeightLabel"
@@ -357,9 +360,11 @@ local function refreshSellTab()
 		end
 
 		local row = Instance.new("TextButton")
+		local hasMutation = #fish.mutations > 0
+		local leftInset = if hasMutation then 58 else 12
 		row.Name = "FishRow_" .. tostring(i)
 		row.LayoutOrder = i
-		row.Size = UDim2.new(1, -6, 0, 42)
+		row.Size = UDim2.new(1, -6, 0, if hasMutation then 50 else 42)
 		row.BackgroundColor3 = if isSelected
 			then Color3.fromRGB(36, 78, 66)
 			else Color3.fromRGB(26, 34, 46)
@@ -368,6 +373,9 @@ local function refreshSellTab()
 		row.AutoButtonColor = true
 		row.Parent = sellListFrame
 		createCorner(row, UDim.new(0, 10))
+		if hasMutation then
+			FishInventoryPreview.Mount(row, fish.fishId, fish.mutations, UDim2.fromOffset(8, 5), UDim2.fromOffset(42, 40))
+		end
 		createPillStroke(
 			row,
 			if isSelected then Color3.fromRGB(105, 235, 170) else Color3.fromRGB(120, 155, 190),
@@ -375,8 +383,8 @@ local function refreshSellTab()
 		)
 
 		local nameLbl = Instance.new("TextLabel")
-		nameLbl.Position = UDim2.fromOffset(12, 4)
-		nameLbl.Size = UDim2.new(1, -150, 0, 18)
+		nameLbl.Position = UDim2.fromOffset(leftInset, 4)
+		nameLbl.Size = UDim2.new(1, -150 - (leftInset - 12), 0, 18)
 		nameLbl.BackgroundTransparency = 1
 		nameLbl.Font = Enum.Font.GothamBold
 		nameLbl.TextSize = 13
@@ -388,7 +396,7 @@ local function refreshSellTab()
 		nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 		nameLbl.Parent = row
 
-		buildFishMetaRow(row, fish, 150)
+		buildFishMetaRow(row, fish, 150, leftInset)
 
 		local valLbl = Instance.new("TextLabel")
 		valLbl.AnchorPoint = Vector2.new(1, 0.5)
@@ -462,13 +470,13 @@ local function refreshNetsTab()
 	if marketShopZoneId then
 		for _, netId in ipairs(NetConfig.Order) do
 			local spec = NetConfig.Get(netId)
-			if spec and spec.ShopZoneId == marketShopZoneId then
+			if spec and IslandShopConfig.IsZoneAvailable(marketShopZoneId, spec.ShopZoneId) then
 				table.insert(orderedNetIds, netId)
 			end
 		end
 		for _, netId in ipairs(NetConfig.Order) do
 			local spec = NetConfig.Get(netId)
-			if not spec or spec.ShopZoneId ~= marketShopZoneId then
+			if not spec or not IslandShopConfig.IsZoneAvailable(marketShopZoneId, spec.ShopZoneId) then
 				table.insert(orderedNetIds, netId)
 			end
 		end
@@ -486,7 +494,7 @@ local function refreshNetsTab()
 			local canAfford = state.coins >= netSpec.Price
 			local isSoldHere = (not marketRemoteQuickSwitch)
 				and marketShopZoneId ~= nil
-				and netSpec.ShopZoneId == marketShopZoneId
+				and IslandShopConfig.IsZoneAvailable(marketShopZoneId, netSpec.ShopZoneId)
 
 			local card = Instance.new("Frame")
 			card.Name = "NetCard_" .. netId
@@ -1180,7 +1188,16 @@ local function refreshMarketModal()
 	sellTabButton.Visible = showTabs and (not marketHideSellTab)
 	netsTabButton.Visible = showTabs
 	upgradesTabButton.Visible = showTabs and (not marketHideUpgradesTab)
-	marketTitleLabel.Size = UDim2.fromOffset(if showTabs then 142 else 260, 24)
+	marketTitleLabel.Size = UDim2.fromOffset(380, 24)
+	marketTabsFrame.AnchorPoint = Vector2.new(0, 0)
+	marketTabsFrame.Position = UDim2.fromOffset(18, 42)
+	local contentTop = if showTabs then 82 else 48
+	sellTabContent.Position = UDim2.fromOffset(0, contentTop)
+	sellTabContent.Size = UDim2.new(1, 0, 1, -contentTop)
+	netsTabContent.Position = UDim2.fromOffset(16, contentTop)
+	netsTabContent.Size = UDim2.new(1, -32, 1, -contentTop - 16)
+	upgradesTabContent.Position = UDim2.fromOffset(16, contentTop)
+	upgradesTabContent.Size = UDim2.new(1, -32, 1, -contentTop - 16)
 	if marketRemoteQuickSwitch then
 		marketTitleLabel.Text = "My Nets"
 		local headerIcon = marketModal:FindFirstChild("NauticalIcon_Net")
@@ -1215,8 +1232,8 @@ local function refreshMarketModal()
 		marketTitleLabel.Position = UDim2.fromOffset(18, 14)
 		marketTitleLabel.Font = Enum.Font.GothamBold
 		marketTitleLabel.TextSize = 15
-		netsTabContent.Position = UDim2.fromOffset(16, 52)
-		netsTabContent.Size = UDim2.new(1, -32, 1, -68)
+		netsTabContent.Position = UDim2.fromOffset(16, contentTop)
+		netsTabContent.Size = UDim2.new(1, -32, 1, -contentTop - 16)
 		if marketHideSellTab and activeMarketTab == "Sell" then
 			activeMarketTab = "Nets"
 		end
@@ -1227,7 +1244,7 @@ local function refreshMarketModal()
 		sellTabContent.Visible = activeMarketTab == "Sell"
 		netsTabContent.Visible = activeMarketTab == "Nets"
 		upgradesTabContent.Visible = activeMarketTab == "Upgrades"
-		marketModal.Size = UDim2.fromOffset(436, if activeMarketTab == "Sell" then 396 else 348)
+		marketModal.Size = UDim2.fromOffset(436, (if activeMarketTab == "Sell" then 396 else 348) + (if showTabs then 34 else 0))
 
 		sellTabButton.BackgroundColor3 = if activeMarketTab == "Sell"
 			then Color3.fromRGB(46, 114, 168)
@@ -1470,19 +1487,24 @@ local function refreshShowcaseModal()
 			for i, fish in ipairs(sorted) do
 				local _, rate = computeShowcaseFishOddsAndRate(fish, state.showcaseUpgradeLevel)
 				local row = Instance.new("TextButton")
+				local hasMutation = #fish.mutations > 0
+				local leftInset = if hasMutation then 58 else 12
 				row.LayoutOrder = i
-				row.Size = UDim2.new(1, -6, 0, 42)
+				row.Size = UDim2.new(1, -6, 0, if hasMutation then 50 else 42)
 				row.BackgroundColor3 = Color3.fromRGB(26, 34, 46)
 				row.BackgroundTransparency = 0.12
 				row.Text = ""
 				row.AutoButtonColor = true
 				row.Parent = list
 				createCorner(row, UDim.new(0, 10))
+				if hasMutation then
+					FishInventoryPreview.Mount(row, fish.fishId, fish.mutations, UDim2.fromOffset(8, 5), UDim2.fromOffset(42, 40))
+				end
 				createPillStroke(row)
 
 				local nameLbl = Instance.new("TextLabel")
-				nameLbl.Position = UDim2.fromOffset(12, 4)
-				nameLbl.Size = UDim2.new(1, -114, 0, 18)
+				nameLbl.Position = UDim2.fromOffset(leftInset, 4)
+				nameLbl.Size = UDim2.new(1, -114 - (leftInset - 12), 0, 18)
 				nameLbl.BackgroundTransparency = 1
 				nameLbl.Font = Enum.Font.GothamBold
 				nameLbl.TextSize = 13
@@ -1494,7 +1516,7 @@ local function refreshShowcaseModal()
 				nameLbl.Text = getFishDisplayName(fish.fishId)
 				nameLbl.Parent = row
 
-				buildFishMetaRow(row, fish, 114)
+				buildFishMetaRow(row, fish, 114, leftInset)
 
 				local rateLbl = Instance.new("TextLabel")
 				rateLbl.AnchorPoint = Vector2.new(1, 0.5)

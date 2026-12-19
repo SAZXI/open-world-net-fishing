@@ -15,10 +15,12 @@ local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local IslandShopConfig = require(Shared:WaitForChild("IslandShopConfig"))
 local NpcQuestsConfig = require(Shared:WaitForChild("NpcQuestsConfig"))
 local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local MonetizationService = require(script.Parent:WaitForChild("MonetizationService"))
 local PlayerInventoryService = require(script.Parent:WaitForChild("PlayerInventoryService"))
+local PlotService = require(script.Parent:WaitForChild("PlotService"))
 
 export type EconomyRemotes = {
 	RequestEconomySync: RemoteEvent,
@@ -169,13 +171,6 @@ local function isNearAnyAnchor(player: Player, anchors: { BasePart }, maxDist: n
 	return false
 end
 
-local OUTER_RAFT_FALLBACKS: { { name: string, zoneId: string, label: string } } = {
-	{ name = "DriftshoreSupplyRaft", zoneId = "Driftshore", label = "Driftshore Supply Raft" },
-	{ name = "BluewideSupplyRaft", zoneId = "Bluewide", label = "Bluewide Supply Raft" },
-	{ name = "DeepReefSupplyRaft", zoneId = "DeepReef", label = "Deep Reef Supply Raft" },
-	{ name = "SunkenReachSupplyRaft", zoneId = "SunkenReach", label = "Sunken Reach Supply Raft" },
-}
-
 type NetShopAnchorEntry = {
 	part: BasePart,
 	shopZoneId: string,
@@ -193,7 +188,7 @@ end
 local function readNetShopDistAttr(inst: Instance, defaultDist: number): number
 	local d = inst:GetAttribute("MaxBuyDistance")
 	if typeof(d) == "number" and d == d and math.abs(d) < math.huge then
-		return math.clamp(d, 8, EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
+		return math.clamp(d, 8, EconomyConstants.SHOP_PROXIMITY_STUDS)
 	end
 	return defaultDist
 end
@@ -214,9 +209,7 @@ local function getRegisteredNetShopAnchors(): { NetShopAnchorEntry }
 		if not zoneId then
 			return
 		end
-		local defaultDist = if inst:GetAttribute("IsSupplyRaft") == true or anchor:GetAttribute("IsSupplyRaft") == true
-			then EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS
-			else fallbackDist
+		local defaultDist = fallbackDist
 		local maxDist = readNetShopDistAttr(inst, readNetShopDistAttr(anchor, defaultDist))
 		seen[anchor] = true
 		table.insert(entries, {
@@ -232,12 +225,6 @@ local function getRegisteredNetShopAnchors(): { NetShopAnchorEntry }
 	addCandidate(getSunnySellingPad(), "SunnyIsland", EconomyConstants.SHOP_PROXIMITY_STUDS)
 	addCandidate(getHarborPad("HarborGearStallPad"), "LanternHarbor", EconomyConstants.SHOP_PROXIMITY_STUDS)
 
-	local outerWaters = workspace:FindFirstChild("OuterWaters")
-	if outerWaters then
-		for _, raftInfo in ipairs(OUTER_RAFT_FALLBACKS) do
-			addCandidate(outerWaters:FindFirstChild(raftInfo.name), raftInfo.zoneId, EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
-		end
-	end
 
 	return entries
 end
@@ -259,7 +246,7 @@ function EconomyService.ValidateNetShopZone(player: Player, requiredZoneId: stri
 	local nearOtherShop = false
 	for _, entry in ipairs(getRegisteredNetShopAnchors()) do
 		if (playerPos - entry.part.Position).Magnitude <= entry.maxDist then
-			if entry.shopZoneId == requiredZoneId then
+			if IslandShopConfig.IsZoneAvailable(entry.shopZoneId, requiredZoneId) then
 				return true, nil
 			end
 			nearOtherShop = true
@@ -370,38 +357,31 @@ function EconomyService.IsNearQuestNpc(player: Player, npcId: string): boolean
 	return isNearAnyAnchor(player, { anchor }, EconomyConstants.QUEST_PROXIMITY_STUDS)
 end
 
-local function findShowcaseSlotPart(slotIndex: number): BasePart?
-	local sunny = workspace:FindFirstChild("SunnyIsland")
-	if not sunny then
-		return nil
-	end
-	local reserved = sunny:FindFirstChild("ReservedPads")
-	if not reserved then
-		return nil
-	end
-	local slotsFolder = reserved:FindFirstChild("ShowcaseSlots")
-	if not slotsFolder then
-		return nil
-	end
-	local slotModel = slotsFolder:FindFirstChild("Slot" .. tostring(slotIndex))
-	if not slotModel then
-		return nil
-	end
-	if slotModel:IsA("Model") then
-		if slotModel.PrimaryPart then
-			return slotModel.PrimaryPart
-		end
-		local poolFrame = slotModel:FindFirstChild("PoolFrame")
-		if poolFrame and poolFrame:IsA("BasePart") then
-			return poolFrame
-		end
-	elseif slotModel:IsA("BasePart") then
-		return slotModel
-	end
-	return nil
+local function registerIslandShops()
+ local folder=workspace:FindFirstChild("IslandShops")
+ if not folder then return end
+ for _,market in folder:GetChildren() do
+  if IslandShopConfig.IsShopId(market.Name) then
+   local anchor=market:FindFirstChild("InteractionAnchor")
+   if anchor and anchor:IsA("BasePart") then
+    anchor:SetAttribute("ShopZoneId",market.Name)
+    anchor:SetAttribute("MaxBuyDistance",EconomyConstants.SHOP_PROXIMITY_STUDS)
+    anchor:SetAttribute("IslandMarket",true)
+    for _,tag in {EconomyConstants.FISH_BUYER_TAG,EconomyConstants.GEAR_STALL_TAG,EconomyConstants.NET_SHOP_ANCHOR_TAG} do
+     if not CollectionService:HasTag(anchor,tag) then CollectionService:AddTag(anchor,tag) end
+    end
+    if not anchor:FindFirstChild("IslandMarketPrompt") then
+     local prompt=Instance.new("ProximityPrompt")
+   prompt.Name="IslandMarketPrompt";prompt.ActionText="Open Market";prompt.ObjectText=IslandShopConfig.GetMarketTitle(market.Name)
+     prompt.HoldDuration=0;prompt.MaxActivationDistance=12;prompt.RequiresLineOfSight=false;prompt.Parent=anchor
+    end
+   end
+  end
+ end
 end
 
 local function ensureWorldPrompts()
+	registerIslandShops()
 	local sunny = workspace:FindFirstChild("SunnyIsland")
 	local reserved = sunny and sunny:FindFirstChild("ReservedPads")
 
@@ -447,24 +427,7 @@ local function ensureWorldPrompts()
 			end
 		end
 
-		for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
-			local slotPart = findShowcaseSlotPart(idx)
-			if slotPart then
-				local slotParent = slotPart.Parent
-				local existing = if slotParent then slotParent:FindFirstChild("ShowcaseSlotPrompt", true) else nil
-				if not existing then
-					local prompt = Instance.new("ProximityPrompt")
-					prompt.Name = "ShowcaseSlotPrompt"
-					prompt.ActionText = "Place Fish"
-					prompt.ObjectText = "Showcase Slot " .. tostring(idx)
-					prompt.HoldDuration = 0
-					prompt.MaxActivationDistance = 9
-					prompt.RequiresLineOfSight = false
-					prompt:SetAttribute("SlotIndex", idx)
-					prompt.Parent = slotPart
-				end
-			end
-		end
+
 	end
 
 	-- 2. Lantern Harbor & tagged FishBuyer stalls
@@ -477,6 +440,7 @@ local function ensureWorldPrompts()
 		table.insert(buyerSources, harborBuyer)
 	end
 	for _, srcInst in ipairs(buyerSources) do
+		if srcInst:GetAttribute("IslandMarket") == true then continue end
 		local existingPrompt = srcInst:FindFirstChild("SellFishPrompt", true)
 		if existingPrompt and existingPrompt:IsA("ProximityPrompt") then
 			existingPrompt.ObjectText = "Fishmonger"
@@ -516,6 +480,7 @@ local function ensureWorldPrompts()
 		table.insert(gearSources, harborGear)
 	end
 	for _, srcInst in ipairs(gearSources) do
+		if srcInst:GetAttribute("IslandMarket") == true then continue end
 		local existingPrompt = srcInst:FindFirstChild("GearStallPrompt", true)
 		if existingPrompt and existingPrompt:IsA("ProximityPrompt") then
 			existingPrompt.ObjectText = "Pip"
@@ -530,48 +495,6 @@ local function ensureWorldPrompts()
 				prompt.MaxActivationDistance = 12
 				prompt.RequiresLineOfSight = false
 				prompt.Parent = anchor
-			end
-		end
-	end
-
-	-- 3b. Outer-Zone Floating Supply Rafts (NetShopAnchor)
-	local outerWaters = workspace:FindFirstChild("OuterWaters")
-	if outerWaters then
-		for _, raftInfo in ipairs(OUTER_RAFT_FALLBACKS) do
-			local raft = outerWaters:FindFirstChild(raftInfo.name)
-			if raft then
-				if not CollectionService:HasTag(raft, EconomyConstants.NET_SHOP_ANCHOR_TAG) then
-					CollectionService:AddTag(raft, EconomyConstants.NET_SHOP_ANCHOR_TAG)
-				end
-				if raft:GetAttribute("ShopZoneId") == nil then
-					raft:SetAttribute("ShopZoneId", raftInfo.zoneId)
-				end
-				if raft:GetAttribute("MaxBuyDistance") == nil then
-					raft:SetAttribute("MaxBuyDistance", EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
-				end
-				if raft:GetAttribute("IsSupplyRaft") == nil then
-					raft:SetAttribute("IsSupplyRaft", true)
-				end
-				local existingPrompt = raft:FindFirstChild("NetShopPrompt", true)
-				if existingPrompt and existingPrompt:IsA("ProximityPrompt") then
-					existingPrompt.ObjectText = raftInfo.label
-					existingPrompt:SetAttribute("ShopZoneId", raftInfo.zoneId)
-					existingPrompt:SetAttribute("MaxBuyDistance", EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
-				else
-					local anchor = resolveAnchorPart(raft)
-					if anchor then
-						local prompt = Instance.new("ProximityPrompt")
-						prompt.Name = "NetShopPrompt"
-						prompt.ActionText = "Browse Nets"
-						prompt.ObjectText = raftInfo.label
-						prompt.HoldDuration = 0
-						prompt.MaxActivationDistance = 30
-						prompt.RequiresLineOfSight = false
-						prompt:SetAttribute("ShopZoneId", raftInfo.zoneId)
-						prompt:SetAttribute("MaxBuyDistance", EconomyConstants.RAFT_SHOP_PROXIMITY_STUDS)
-						prompt.Parent = anchor
-					end
-				end
 			end
 		end
 	end
@@ -691,7 +614,7 @@ local function onSetShowcaseSlot(player: Player, payload: any)
 	end
 
 	local playerPos = getAlivePlayerPos(player)
-	local slotPart = findShowcaseSlotPart(slotIndex)
+	local slotPart = PlotService.GetOwnedSlot(player, slotIndex)
 	if not playerPos or not slotPart then
 		return
 	end
@@ -718,7 +641,7 @@ local function onClaimShowcaseCoins(player: Player, payload: any)
 	end
 
 	local playerPos = getAlivePlayerPos(player)
-	local slotPart = findShowcaseSlotPart(slotIndex)
+	local slotPart = PlotService.GetOwnedSlot(player, slotIndex)
 	if not playerPos or not slotPart then
 		return
 	end
@@ -1354,6 +1277,7 @@ end
 
 function EconomyService.Init(economyRemotes: EconomyRemotes)
 	remotes = economyRemotes
+	PlotService.Init()
 	ensureWorldPrompts()
 
 	remotes.RequestEconomySync.OnServerEvent:Connect(onRequestEconomySync)

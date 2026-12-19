@@ -27,7 +27,7 @@ function NetCastMotion.FlightPosition(start: Vector3, target: Vector3, velocity:
 	local tangent = velocity * duration
 	local limit = math.max(delta.Magnitude, 1) * 1.8
 	if tangent.Magnitude > limit then tangent = tangent.Unit * limit end
-	local correction = (tangent - initial) * 0.7
+	local correction = (tangent - initial) * 0.9
 	return start:Lerp(target, u) + Vector3.yAxis * (4 * u * (1-u) * peak)
 		+ correction * (u * (1-u) * (1-u))
 end

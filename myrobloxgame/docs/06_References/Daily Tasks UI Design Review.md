@@ -1,6 +1,6 @@
 # Daily Tasks UI Design Review
 
-This review combines source inspection with a Studio Play Solo check of the Drift Isles daily and weekly task panel. No game scripts were changed and the place was not saved.
+This review combines source inspection with a Studio Play Solo check of Horizon daily and weekly task panel. No game scripts were changed and the place was not saved.
 
 ## Evidence and implications
 

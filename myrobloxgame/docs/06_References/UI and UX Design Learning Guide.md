@@ -1955,7 +1955,7 @@ A mediator can also sit on the path from an intervention to an outcome. Adjustin
 
 Randomize the offer when feasible and analyze people by assignment for the effect of offering it. Record nonuse and missing outcomes. Check interference between players, outcome measurement and differential attrition. An effect of actual use requires additional assumptions or a different design.
 
-Run `node assets/ui_ux_study/research/causal-ux.cjs` and `node --test assets/ui_ux_study/research/causal-ux.test.cjs`. The examples use constructed probabilities and counts. They do not estimate an effect in Drift Isles.
+Run `node assets/ui_ux_study/research/causal-ux.cjs` and `node --test assets/ui_ux_study/research/causal-ux.test.cjs`. The examples use constructed probabilities and counts. They do not estimate an effect in Horizon.
 ## 124. Compare interface motion timing
 
 Motion can show a change in position or state. Give the change a clear purpose and keep the final state understandable without animation. Consider whether movement competes with reading, causes discomfort or delays the next action.

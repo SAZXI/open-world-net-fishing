@@ -17,6 +17,8 @@ local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local EnchantsConfig = require(Shared:WaitForChild("EnchantsConfig"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local VisibleFish = require(Shared:WaitForChild("VisibleFishPrototype"))
+local OceanWaterQuery = require(Shared:WaitForChild("OceanWaterQuery"))
 local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
 local HaulPreviewSelection = require(script.Parent:WaitForChild("HaulPreviewSelection"))
@@ -81,6 +83,7 @@ type PlayerSession = {
 	targetPos: Vector3?,
 	targetShadowId: string?,
 	pendingCatches: { FishSpawnerService.CatchEntry },
+	visibleClaims: { string },
 	forcePityNext: boolean,
 	lastCoopKey: string,
 	lastBoatModel: Model?,
@@ -150,6 +153,8 @@ local function emitState(
 		mode: string?,
 		cycleId: number?,
 		targetPos: Vector3?,
+		catchPos: Vector3?,
+		catchMotion: { fishId: string, mutations: { string }, target: Vector3 }?,
 		duration: number?,
 		caughtCount: number?,
 		capacity: number?,
@@ -160,6 +165,8 @@ local function emitState(
 		coop: CoopStatusPayload?,
 	}?
 )
+	-- Keep the ranked mode status aligned with the actual casting session, including failures.
+	SeasonRankService.SetPlayerAutoCastState(session.player, session.autoCastEnabled)
 	local payload: { [string]: any } = {
 		state = session.state,
 		autoCastEnabled = session.autoCastEnabled,
@@ -173,6 +180,10 @@ local function emitState(
 		end
 		if extra.targetPos ~= nil then
 			payload.targetPos = extra.targetPos
+		end
+		if extra.catchMotion ~= nil then
+			payload.catchPos = extra.catchPos
+			payload.catchMotion = extra.catchMotion
 		end
 		if extra.duration ~= nil then
 			payload.duration = extra.duration
@@ -411,60 +422,21 @@ local function getAuthoritativeOrigin(player: Player): (boolean, Vector3?, Vecto
 end
 
 local function buildWaterRaycastParams(): RaycastParams
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.IgnoreWater = false
-
-	local exclude: { Instance } = {}
-	for _, plr in ipairs(Players:GetPlayers()) do
-		if plr.Character then
-			table.insert(exclude, plr.Character)
-		end
-	end
-	for _, folderName in ipairs({ "NetCastingVisuals", "FishShadows", "ActiveBoats" }) do
-		local folder = workspace:FindFirstChild(folderName)
-		if folder then
-			table.insert(exclude, folder)
-		end
-	end
-
-	params.FilterDescendantsInstances = exclude
-	return params
+ local excluded: {Instance} = {}
+ for _, player in Players:GetPlayers() do
+  if player.Character then table.insert(excluded, player.Character) end
+ end
+ for _, name in {"NetCastingVisuals", "FishShadows", "ActiveBoats", "ShowcaseFishVisuals"} do
+  local folder = workspace:FindFirstChild(name)
+  if folder then table.insert(excluded, folder) end
+ end
+ return OceanWaterQuery.CreateParams(excluded)
 end
 
-local function isWaterHit(result: RaycastResult): boolean
-	if result.Material == Enum.Material.Water then
-		return true
-	end
-	local inst = result.Instance
-	if inst then
-		if CollectionService:HasTag(inst, CastingConstants.WATER_TAG) then
-			return true
-		end
-		if string.lower(inst.Name) == "water" then
-			return true
-		end
-	end
-	return false
-end
-
-local function findWaterSurfaceAt(xzPos: Vector3, originY: number, rayParams: RaycastParams): (boolean, Vector3?, string?)
-	local rayOrigin = Vector3.new(xzPos.X, originY + 12, xzPos.Z)
-	local result = workspace:Raycast(rayOrigin, Vector3.new(0, -100, 0), rayParams)
-	if not result or not isWaterHit(result) then
-		return false, nil, nil
-	end
-
-	local hitPos = result.Position
-	local zoneId = ZoneMapConfig.GetZoneAtPosition(hitPos.X, hitPos.Z)
-	if not ZoneMapConfig.IsWithinWorldBounds(hitPos.X, hitPos.Z) and result.Instance then
-		local zoneAttr = result.Instance:GetAttribute("ZoneId")
-		if typeof(zoneAttr) == "string" and zoneAttr ~= "" then
-			zoneId = zoneAttr
-		end
-	end
-
-	return true, hitPos, zoneId
+local function findWaterSurfaceAt(xzPos: Vector3, _originY: number, rayParams: RaycastParams): (boolean, Vector3?, string?)
+ local pos = OceanWaterQuery.GetSurface(xzPos, rayParams)
+ if not pos then return false, nil, nil end
+ return true, pos, ZoneMapConfig.GetZoneAtPosition(pos.X, pos.Z)
 end
 
 local function resolveCastTarget(
@@ -474,10 +446,22 @@ local function resolveCastTarget(
 	suggestedShadowId: string?,
 	requestedTargetPos: Vector3?,
 	reachOverride: number?,
-	rarityCapRankOverride: number?
+	rarityCapRankOverride: number?,
+	manualAim: boolean
 ): (boolean, Vector3?, FishSpawnerService.ShadowRecord?, string?)
 	local rayParams = buildWaterRaycastParams()
 	local effectiveReach = reachOverride or netData.Reach
+
+	-- Challenge casts land only at the player-selected water position.
+	if manualAim then
+		if not requestedTargetPos then return false, nil, nil, nil end
+		local distance = horizontalDistance(originPos, requestedTargetPos)
+		if distance < CastingConstants.MIN_CAST_DISTANCE or distance > effectiveReach + CastingConstants.REACH_LATENCY_TOLERANCE then
+			return false, nil, nil, nil
+		end
+		local hasWater, waterPos, zoneId = findWaterSurfaceAt(requestedTargetPos, originPos.Y, rayParams)
+		return hasWater, waterPos, nil, zoneId
+	end
 
 	if requestedTargetPos then
 		local offsetXZ = Vector3.new(requestedTargetPos.X - originPos.X, 0, requestedTargetPos.Z - originPos.Z)
@@ -569,6 +553,10 @@ local function cancelSession(session: PlayerSession, reason: string?, disableAut
 	session.activeThread = nil
 
 	releaseSessionSoakLock(session)
+	for _, id in ipairs(session.visibleClaims) do
+		FishSpawnerService.FinishVisibleFish(id, false)
+	end
+	table.clear(session.visibleClaims)
 	session.state = CastingConstants.STATES.Idle
 	session.targetPos = nil
 	table.clear(session.pendingCatches)
@@ -608,6 +596,14 @@ local function pickCatchableShadowInRadius(
 	effectiveCapRank: number,
 	lockedShadowId: string?
 ): FishSpawnerService.ShadowRecord?
+	local searchRadius = if VisibleFish.Enabled then math.max(0, radius - VisibleFish.ClaimInset) else radius
+	if VisibleFish.Enabled and lockedShadowId then
+		local selected, pos = FishSpawnerService.GetShadowById(lockedShadowId)
+		if selected and pos and selected.rarityRank <= effectiveCapRank
+			and horizontalDistance(centerPos, pos) <= searchRadius then
+			return selected
+		end
+	end
 	if lockedShadowId then
 		local lockedShadow, lockedPos = FishSpawnerService.GetShadowById(lockedShadowId)
 		if lockedShadow and lockedShadow.isTrophy == true and lockedShadow.rarityRank <= effectiveCapRank and lockedPos then
@@ -617,7 +613,7 @@ local function pickCatchableShadowInRadius(
 		end
 	end
 
-	local inRadius = FishSpawnerService.GetShadowsInRadius(centerPos, radius)
+	local inRadius = FishSpawnerService.GetShadowsInRadius(centerPos, searchRadius)
 	for _, shadow in ipairs(inRadius) do
 		if shadow.rarityRank <= effectiveCapRank then
 			return shadow
@@ -1025,7 +1021,7 @@ local function runCastCycle(
 		while tickElapsed >= catchInterval and #session.pendingCatches < effectiveCapacity do
 			tickElapsed -= catchInterval
 
-			if not session.forcePityNext then
+			if not session.forcePityNext or VisibleFish.Enabled then
 				local shadowNow = pickCatchableShadowInRadius(
 					initialTargetPos,
 					effectiveRadius,
@@ -1069,7 +1065,9 @@ local function runCastCycle(
 				)
 				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * perkMutChanceMult * hotspotMutChanceMult * eventMutChanceMult * coopMutChanceMult
 				local pityState = PlayerInventoryService.GetPityState(player)
-				local catchEntry = if shadowNow
+				local catchEntry = if VisibleFish.Enabled
+					then (if shadowNow then FishSpawnerService.TryClaimVisibleFish(shadowNow.shadowId, initialTargetPos) else nil)
+					elseif shadowNow
 					then FishSpawnerService.RollCatchFromShadow(
 						shadowNow,
 						netData,
@@ -1098,6 +1096,9 @@ local function runCastCycle(
 					)
 
 				if catchEntry then
+					if VisibleFish.Enabled and catchEntry.instanceId then
+						table.insert(session.visibleClaims, catchEntry.instanceId)
+					end
 					recordCatchForPity(
 						player,
 						if shadowNow then shadowNow.zoneId else initialZoneId,
@@ -1106,11 +1107,15 @@ local function runCastCycle(
 					)
 					table.insert(session.pendingCatches, catchEntry)
 
-					if shadowNow then
-						FishSpawnerService.ConsumeShadowStock(shadowNow.shadowId)
+					if shadowNow and not VisibleFish.Enabled then
+						FishSpawnerService.ConsumeShadowStock(shadowNow.shadowId, {
+							fishId = catchEntry.fishId,
+							mutations = catchEntry.mutations,
+							target = initialTargetPos,
+						})
 					end
 
-					if perkChainProcChance > 0 and #session.pendingCatches < effectiveCapacity and math.random() < perkChainProcChance then
+					if not VisibleFish.Enabled and perkChainProcChance > 0 and #session.pendingCatches < effectiveCapacity and math.random() < perkChainProcChance then
 						local chainZoneId = if shadowNow then shadowNow.zoneId else initialZoneId
 						local chainPityState = PlayerInventoryService.GetPityState(player)
 						local chainEntry = FishSpawnerService.RollOpenWaterCatch(
@@ -1138,6 +1143,10 @@ local function runCastCycle(
 						mode = castMode,
 						cycleId = cycleId,
 						targetPos = initialTargetPos,
+						catchPos = if not shadowNow then initialTargetPos + Vector3.new(3, 0, 0) else nil,
+						catchMotion = if not shadowNow then {
+							fishId = catchEntry.fishId, mutations = catchEntry.mutations, target = initialTargetPos,
+						} else nil,
 						caughtCount = #session.pendingCatches,
 						capacity = effectiveCapacity,
 					})
@@ -1178,7 +1187,7 @@ local function runCastCycle(
 	local totalBonusRolls = finalReward.BonusCatchRolls + resistingBonusRollsFinal
 
 	local bonusCatchesAdded = 0
-	if castMode == CastingConstants.MODES.Challenge and totalBonusRolls > 0 and not session.forcePityNext then
+	if not VisibleFish.Enabled and castMode == CastingConstants.MODES.Challenge and totalBonusRolls > 0 and not session.forcePityNext then
 		local activeHotspotFinal, hotspotSpecFinal = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
 		local hotspotBonusLuckFinal = if hotspotSpecFinal then hotspotSpecFinal.BonusLuck else 0
 		local hotspotMutChanceMultFinal = if hotspotSpecFinal then hotspotSpecFinal.MutationChanceMult else 1.0
@@ -1256,7 +1265,7 @@ local function runCastCycle(
 
 	-- Pity floor: guarantee at least 1 Common fish on empty full soak
 	local usedPity = false
-	if #session.pendingCatches == 0 then
+	if #session.pendingCatches == 0 and not VisibleFish.Enabled then
 		table.insert(session.pendingCatches, FishSpawnerService.RollPityCatch(initialZoneId))
 		usedPity = true
 	end
@@ -1321,8 +1330,22 @@ local function runCastCycle(
 	-- Commit catches to server PlayerInventoryService
 	local committedRaw = table.clone(session.pendingCatches)
 	table.clear(session.pendingCatches)
-	local added, autoSoldCount, autoSoldCoins =
+	local added, autoSoldCount, autoSoldCoins, acceptedInstances =
 		PlayerInventoryService.AddCatches(player, committedRaw, initialZoneId, castMode, session.challengeGrade, netData.Id)
+	for _, id in ipairs(session.visibleClaims) do
+		FishSpawnerService.FinishVisibleFish(id, acceptedInstances[id] == true)
+	end
+	table.clear(session.visibleClaims)
+	if VisibleFish.Enabled then
+		-- Only accepted inventory entries should feed haul rewards and progression.
+		local awarded: { FishSpawnerService.CatchEntry } = {}
+		for _, entry in ipairs(committedRaw) do
+			if entry.instanceId and acceptedInstances[entry.instanceId] then
+				table.insert(awarded, entry)
+			end
+		end
+		committedRaw = awarded
+	end
 	if activeBait and (#added > 0 or autoSoldCount > 0) then
 		PlayerInventoryService.ConsumeEquippedBaitCharge(player)
 	end
@@ -1470,7 +1493,8 @@ tryStartCast = function(
 		suggestedShadowId,
 		requestedTargetPos,
 		effectiveReach,
-		effectiveRarityCapRank
+		effectiveRarityCapRank,
+		castMode == CastingConstants.MODES.Challenge
 	)
 	if not foundWater or not targetPos then
 		session.autoCastEnabled = false
@@ -1564,10 +1588,11 @@ local function setupPlayer(player: Player)
 		cycleId = 0,
 		activeThread = nil,
 		lastCastRequestAt = 0,
-		lastAutoCastToggleAt = 0,
+		lastAutoCastToggleAt = -math.huge,
 		targetPos = nil,
 		targetShadowId = nil,
 		pendingCatches = {},
+		visibleClaims = {},
 		forcePityNext = false,
 		lastCoopKey = "",
 		lastBoatModel = getSeatedBoatModel(player),
@@ -1749,10 +1774,6 @@ local function onRequestCast(player: Player, payload: any)
 	end
 	session.lastCastRequestAt = now
 
-	if payload.mode == CastingConstants.MODES.Challenge then
-		session.autoCastEnabled = false
-	end
-
 	local suggestedShadowId: string? = nil
 	if payload.suggestedShadowId ~= nil then
 		if typeof(payload.suggestedShadowId) ~= "string" then
@@ -1779,6 +1800,13 @@ local function onRequestCast(player: Player, payload: any)
 		requestedTargetPos = payload.targetPos
 	end
 
+	if payload.mode == CastingConstants.MODES.Challenge then
+		if not requestedTargetPos then
+			emitState(session, { errorCode = CastingConstants.ERROR_CODES.NO_WATER_IN_RANGE })
+			return
+		end
+		session.autoCastEnabled = false
+	end
 	tryStartCast(player, session, payload.mode, suggestedShadowId, aimHint, requestedTargetPos)
 end
 
@@ -1817,6 +1845,7 @@ local function onSetAutoCast(player: Player, payload: any)
 
 	local now = os.clock()
 	if now - session.lastAutoCastToggleAt < CastingConstants.DEBOUNCE_SECONDS then
+		emitState(session)
 		return
 	end
 	session.lastAutoCastToggleAt = now
@@ -1923,6 +1952,7 @@ local function setupStudioDebugHook()
 				cycleId = session.cycleId,
 				hasActiveThread = session.activeThread ~= nil,
 				pendingCount = #session.pendingCatches,
+				pendingVisibleIds = if VisibleFish.Enabled then table.clone(session.visibleClaims) else nil,
 				targetShadowId = session.targetShadowId,
 				challengeActive = session.challengeActive,
 				challengeResolved = session.challengeResolved,
@@ -1933,6 +1963,12 @@ local function setupStudioDebugHook()
 				connectionsCount = #session.connections,
 				charConnectionsCount = #session.characterConnections,
 			}
+		elseif action == "TestVisibleClaimRace" and VisibleFish.Enabled and typeof(arg.shadowId) == "string" then
+			-- Studio service check: two contenders enter the same nonyielding claim.
+			local first = FishSpawnerService.TryClaimVisibleFish(arg.shadowId)
+			local second = FishSpawnerService.TryClaimVisibleFish(arg.shadowId)
+			if first then FishSpawnerService.FinishVisibleFish(arg.shadowId, false) end
+			return { first = first, second = second, restored = FishSpawnerService.GetShadowById(arg.shadowId) ~= nil }
 		elseif action == "SetForcePity" then
 			session.forcePityNext = arg.enabled == true
 			return session.forcePityNext

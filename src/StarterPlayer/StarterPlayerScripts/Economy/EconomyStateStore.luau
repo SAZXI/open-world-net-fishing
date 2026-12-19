@@ -465,7 +465,7 @@ local function normalizeFishInstance(rawFish: any): FishInstance?
 	local sizeTier = FishConfig.ResolveSizeTier(if typeof(rawFish.sizeTier) == "string" then rawFish.sizeTier else nil).Id
 	local oddsDenom = if typeof(rawFish.oddsDenom) == "number" and rawFish.oddsDenom == rawFish.oddsDenom and rawFish.oddsDenom >= 1
 		then math.floor(rawFish.oddsDenom + 0.5)
-		else FishConfig.ComputeCatchOdds(rarity, muts, sizeTier)
+		else FishConfig.ComputeCatchOdds(rarity, muts, sizeTier, rawFish.fishId)
 	return {
 		uid = if typeof(rawFish.uid) == "string" then rawFish.uid else "",
 		fishId = rawFish.fishId,

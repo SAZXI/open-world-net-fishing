@@ -229,7 +229,7 @@ local TIER_MAIN_REWARDS: { [TierId]: { coins: number, baits: { BaitGrant }, cosm
 		cosmetics = table.freeze({ "Title_SeasonDiamond" }),
 	},
 	Master = {
-		coins = 350000,
+		coins = 1200000,
 		baits = table.freeze({
 			table.freeze({ baitId = "TideLure", charges = 10 }),
 			table.freeze({ baitId = "PredatorChum", charges = 5 }),
@@ -237,7 +237,7 @@ local TIER_MAIN_REWARDS: { [TierId]: { coins: number, baits: { BaitGrant }, cosm
 		cosmetics = table.freeze({ "NetSkin_MasterWeave", "Title_SeasonMaster" }),
 	},
 	Legend = {
-		coins = 650000,
+		coins = 3000000,
 		baits = table.freeze({ table.freeze({ baitId = "PredatorChum", charges = 12 }) }),
 		cosmetics = table.freeze({ "Title_SeasonLegend", "NetSkin_LegendPrism" }),
 	},
@@ -280,7 +280,7 @@ local NETMASTER_SEASON_REWARD: DivisionRewardSpec = table.freeze({
 	DivisionId = "Netmaster",
 	TierId = "Netmaster" :: TierId,
 	DisplayName = "Top 100 Netmaster",
-	Coins = 1000000,
+	Coins = 10000000,
 	Baits = EMPTY_BAITS,
 	CosmeticIds = table.freeze({ "Title_NetmasterCrown" }),
 	IsMiniReward = false,
@@ -419,6 +419,18 @@ end
 
 function SeasonRankConfig.GetRankOrder(divisionId: string?): number
 	return SeasonRankConfig.GetRankSpec(divisionId).Order
+end
+
+-- Division rewards remain earned after a demotion. Netmaster is settled at season end.
+function SeasonRankConfig.IsDivisionRewardClaimable(
+	divisionId: string,
+	peakDivisionId: string,
+	claimedDivisions: { [string]: boolean }
+): boolean
+	return divisionId ~= "Netmaster"
+		and DIVISION_REWARDS[divisionId] ~= nil
+		and claimedDivisions[divisionId] ~= true
+		and SeasonRankConfig.GetRankOrder(peakDivisionId) >= SeasonRankConfig.GetRankOrder(divisionId)
 end
 
 function SeasonRankConfig.GetScaledMinRp(divisionId: string, rpScale: number?): number

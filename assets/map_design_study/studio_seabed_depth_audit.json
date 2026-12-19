@@ -1,0 +1,63 @@
+{
+  "triangles": 1536,
+  "routes": [
+    {
+      "segment": "W1–W2",
+      "shallowestY": -13.98,
+      "deepestY": -21.07
+    },
+    {
+      "segment": "W2–W3",
+      "shallowestY": -19.7,
+      "deepestY": -38.02
+    },
+    {
+      "segment": "W3–W4",
+      "shallowestY": -36.9,
+      "deepestY": -75.15
+    },
+    {
+      "segment": "W4–W5",
+      "shallowestY": -66.21,
+      "deepestY": -79.3
+    },
+    {
+      "segment": "W3–W6",
+      "shallowestY": -23.26,
+      "deepestY": -39.29
+    },
+    {
+      "segment": "W6–W7",
+      "shallowestY": -23,
+      "deepestY": -53.06
+    },
+    {
+      "segment": "W7–W5",
+      "shallowestY": -52.69,
+      "deepestY": -79.3
+    }
+  ],
+  "docks": [
+    {
+      "name": "Sunny",
+      "y": -12.6
+    },
+    {
+      "name": "Harbor",
+      "y": -14.4
+    },
+    {
+      "name": "Driftshore",
+      "y": -18.48
+    },
+    {
+      "name": "DeepRift",
+      "y": -29.74
+    },
+    {
+      "name": "Sunken",
+      "y": -81.53
+    }
+  ],
+  "scope": "Sampled interpolated floor; no live boat or fish tests"
+}

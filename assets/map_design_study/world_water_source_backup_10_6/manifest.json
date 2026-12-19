@@ -1,0 +1,137 @@
+[
+  {
+    "path": "ReplicatedStorage/Shared/IslandShopConfig.luau",
+    "original": null,
+    "installed": "26a412114c2d4ee58626cb547d320c28aa37e5863aed3d39432fb4aecb8a3a1e"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/EconomyConstants.luau",
+    "original": "b2b8d04497f6b1f405c4c17d0078f03801c150ce0d7c19eaa3f0ff293d31dc2e",
+    "installed": "642a2bc6a1e726238ffb454b2220b178765a4dab183888d2f5d7098b0be0a435"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/NetConfig.luau",
+    "original": "947972151c83cea8141701ebd1ea5537ae9cb8be550a534acf988ef72d30504f",
+    "installed": "349f0c51dba0d5f9257588ee33c7e3125742bd1cd0508d734ce4f189da828efa"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/BoatConfig.luau",
+    "original": "76d2ef28ce7063645a95dd256fad1b7427468b67b98b50ee33ac7c6763283440",
+    "installed": "4808f143750c5ed5eed97b8345df22f38dc53fe5791c41df2abd776973b9e2f0"
+  },
+  {
+    "path": "ServerScriptService/Economy/EconomyService.luau",
+    "original": "afcd9f32134ac5469f9ec150680e9df27e76ad4a5560875c855ae6cc62f473c5",
+    "installed": "424e0592fde6d6c8f57e81c81ebc9149c3cc38df6c637584552d5fef0232d215"
+  },
+  {
+    "path": "ServerScriptService/Boats/BoatService.luau",
+    "original": "8796c695e13bec0d5881d1648f9d29484f2d16a772f941ef7308bce60c6373a1",
+    "installed": "cd007312a12f8dcf16fe614ffdbd862c3de0e8332931deefc6a4731dc5872473"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau",
+    "original": "f032f4ab045e4c99c1a9c7d2ee54424e0f7672a93a2713cd2a0cb5b6fa07dab1",
+    "installed": "396ac0699afc24713e1a14794dc9aec7bd5a24e56579fa6bab3ebc1344846d65"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/Economy/EconomyClient.client.luau",
+    "original": "a3ac16ce8e17f9ff2738d31d66cff02287eca55c783105a3448f08c1c7d98575",
+    "installed": "62d4dda6e5c340d38dfaa269d15f96ae6a5aa5003ebe4e463068e6caa9429519"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau",
+    "original": "e8ab3505e842fb4e0f34fa6f3d372e3f4192f7cbaf2fc925519ea7912e14e91d",
+    "installed": "8a852887359e166ef2a49fde08e70f1fc5ba6a810222aa6feb9f281db4cf1287"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau",
+    "original": "a130ff989f4a8449fada2f1233adc447212f7e7cf58ecb4c7e44a9d664325da5",
+    "installed": "22e1a6e54733cb592bd1ca03a31159a7c76a576fddaa1554c87a7c171988c4ae"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/World/DistantLandmarkVfx.luau",
+    "original": "ea188cad2d0863237937d9230411b0dda5a7de791dbc98cb10e3750b8d845f23",
+    "installed": "f9ee32e4a8422b11017696d535bd5d64aae8e1d86233bc00f5361dd586f9f8ac"
+  },
+  {
+    "path": "ServerScriptService/Economy/PlotAllocator.luau",
+    "original": null,
+    "installed": "f1bf83e589008fee4ae2ec0d42fcfa7c6525251b55d363f6375182739d3a6a97"
+  },
+  {
+    "path": "ServerScriptService/Economy/PlotService.luau",
+    "original": null,
+    "installed": "bd57fdc11a16b00388efacc46e9c2baa0631756b3a302837f420094c97bb1dea"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau",
+    "original": "aac5c86721d97c0ea693c3fa00a26a340fc3ec3eb7a3953ff2c86fefc29f880d",
+    "installed": "66c07f16ff338fb8c359213ec27b7cbcda480950b656dda44ec6e6cffed993c3"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/ZoneMapConfig.luau",
+    "original": "b10717c52618a8e0803e78441c30ee775c39aff1e89bba917fa957767e5ad46c",
+    "installed": "af314f181a3b4f3f81c06922eb1c504486bdcdad625ede6aa22a9ea76286f58d"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/OceanWaterQuery.luau",
+    "original": null,
+    "installed": "5cb0ce716c3644bcf0c9290dd85f658ffa62207219540e2182c47ba5e6d70c24"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/SailingRoutePlanner.luau",
+    "original": null,
+    "installed": "a4d26707a91bc4c084546dde2ad07e6c0495e1e927f93b4be3c85523ba6aafce"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/IslandTravelLayout.luau",
+    "original": null,
+    "installed": "e866fafb5e6cd90cbe1553ef876a3e1313d6021bfa590c00110d5b299399a4f1"
+  },
+  {
+    "path": "ServerScriptService/NetCasting/NetCastingService.luau",
+    "original": "3e75764e676e2dc93c4d850fa63667839f11569e7ab701aeac46bbe86742d723",
+    "installed": "ca44b94226bb6ba5b7081a2440b44a9f7bc19308f4afd3b639aec913fa1c9376"
+  },
+  {
+    "path": "ServerScriptService/NetCasting/FishSpawnerService.luau",
+    "original": "8df4433204accf6c5808bd1c4e3e37412b1960ff7f3204487203a2154a5d1ff6",
+    "installed": "d9fa9d46ac27a06319e97657ff409877de6f8db63a1d817e784335f339f01189"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau",
+    "original": "72c015ac56b6f71fe12ec80c47cbea7f215fb66dbdba3f5b68963db3a4845827",
+    "installed": "2c5888a167ac31fbde7199e5c5e7acf509b39cb9e495a08bb43358aba100a1ae"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/OceanWaveMath.luau",
+    "original": "cacf92d9425a13bc5f6267125d85585706a06a4680d171320da907a853192502",
+    "installed": "891b712c03762c9c7067834b8b7b4cb2fd20a051b66a166e59de57c8bac16f94"
+  },
+  {
+    "path": "ReplicatedStorage/Shared/WorldEnvironmentConfig.luau",
+    "original": "6b2dd3c4877df46c0c05fd0fb3cc8056250272359fa22e43d5569f70141bce01",
+    "installed": "68630c3449d477f21bbd8828f02bb545d98237a49b8c909a24314e2e79d832a6"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/World/OceanWaveVisualController.luau",
+    "original": "ee7740d0e4394782bc3b45fd2f68e3daacf560af2e41d7f6f626b0fa03b26ffd",
+    "installed": "b1a8f4cbcd73ef768ecc0a4778d6d13c2e92f2b517ef16fe06efebc02b4bc208"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau",
+    "original": "761e8817bdb5db4c003bdcd41b9efddf93dc35a87ee40baf0fa25d8fc37729b8",
+    "installed": "84b434cf3bf0c8446d0c01db4d53c4fcac4722f1214542846efa6b84db0a2aa6"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau",
+    "original": "acb0c4a855c6eda60b2c37041d7f8c365b982b293864f513901c4a4b453684e4",
+    "installed": "7fb1b5b6ea183629e18738da34b41c74f1c8d7b7a4f6e665ef41369e1c63e0b2"
+  },
+  {
+    "path": "StarterPlayer/StarterPlayerScripts/Boats/BoatsClient.client.luau",
+    "original": "78d7c183628fc73e8017c9083a47b2a15672bfbd908200377b410f45611af718",
+    "installed": "72e7c7e4b6bc11500f6faab9497f53d66ea3c3fed63cc89ff7b230e3f2245f39"
+  }
+]

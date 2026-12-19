@@ -1,0 +1,3530 @@
+{
+  "captured": "2026-12-18",
+  "studio": "NET FISHING GAME DEV_AutoRecovery_0.rbxl",
+  "mode": "Edit",
+  "streamingEnabled": true,
+  "placeId": 0,
+  "maxPlayers": 60,
+  "scope": "Workspace descendant count; detailed inventory for SunnyIsland, LanternHarbor and OuterWaters. Positions and sizes in studs; model sizes are bounding boxes.",
+  "anchors": [
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.SpawnLocation",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "SpawnLocation",
+      "position": [
+        0,
+        3.75,
+        18
+      ],
+      "size": [
+        10,
+        0.5,
+        10
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.MainDock",
+      "attributes": [],
+      "tags": [],
+      "position": [
+        0,
+        -3.75,
+        -45
+      ],
+      "class": "Model",
+      "pivot": [
+        0,
+        2.6,
+        -41
+      ],
+      "size": [
+        24,
+        28.5,
+        50
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.ReservedPads.SellingNpcPad",
+      "attributes": {
+        "MaxBuyDistance": 16,
+        "ShopZoneId": "SunnyIsland"
+      },
+      "tags": [
+        "NetShopAnchor"
+      ],
+      "position": [
+        18.38,
+        6.02,
+        -12
+      ],
+      "class": "Model",
+      "pivot": [
+        18,
+        2.2,
+        -12
+      ],
+      "size": [
+        14.77,
+        8.24,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.ReservedPads.SellingNpcPad.SellingNpcAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        18,
+        2.6,
+        -13.5
+      ],
+      "size": [
+        2.5,
+        0.2,
+        2.5
+      ]
+    },
+    {
+      "class": "Folder",
+      "path": "Workspace.SunnyIsland.ReservedPads.ShowcaseSlots",
+      "attributes": [],
+      "tags": []
+    },
+    {
+      "path": "Workspace.SunnyIsland.ReservedPads.ShowcaseSlots.Slot1",
+      "attributes": {
+        "SlotIndex": 1
+      },
+      "tags": [],
+      "position": [
+        -16,
+        2.84,
+        -14
+      ],
+      "class": "Model",
+      "pivot": [
+        -16,
+        2.8,
+        -14
+      ],
+      "size": [
+        8,
+        0.88,
+        8
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.ReservedPads.ShowcaseSlots.Slot2",
+      "attributes": {
+        "SlotIndex": 2
+      },
+      "tags": [],
+      "position": [
+        -26,
+        2.84,
+        -14
+      ],
+      "class": "Model",
+      "pivot": [
+        -26,
+        2.8,
+        -14
+      ],
+      "size": [
+        8,
+        0.88,
+        8
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.ReservedPads.ShowcaseSlots.Slot3",
+      "attributes": {
+        "SlotIndex": 3
+      },
+      "tags": [],
+      "position": [
+        -36,
+        2.84,
+        -14
+      ],
+      "class": "Model",
+      "pivot": [
+        -36,
+        2.8,
+        -14
+      ],
+      "size": [
+        8,
+        0.88,
+        8
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.ReservedPads.BoatDockPad",
+      "attributes": {
+        "DockId": "SunnyIsland"
+      },
+      "tags": [
+        "BoatDock"
+      ],
+      "position": [
+        39,
+        -5.19,
+        -27.5
+      ],
+      "class": "Model",
+      "pivot": [
+        36,
+        1.8,
+        -34
+      ],
+      "size": [
+        20,
+        25.63,
+        37
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.ReservedPads.BoatDockPad.BoatSpawnMarker",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        46,
+        0.15,
+        -40
+      ],
+      "size": [
+        6,
+        0.25,
+        12
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.ReservedPads.RecordBoardPad",
+      "attributes": [],
+      "tags": [
+        "RecordBoardAnchor"
+      ],
+      "position": [
+        -11,
+        5.96,
+        -4
+      ],
+      "class": "Model",
+      "pivot": [
+        -11,
+        6.5,
+        -4
+      ],
+      "size": [
+        5.6,
+        4.92,
+        0.65
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1",
+      "attributes": {
+        "PlotKey": "Plot_W1",
+        "PadDepth": 52,
+        "Side": "West",
+        "PlotId": 1,
+        "SlotIndex": 1,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        -102,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        -102,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -102,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -102,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -120,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -124,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -100,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -91,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -82,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -100,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -91,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -82,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -102,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W1.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -102,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2",
+      "attributes": {
+        "PlotKey": "Plot_W2",
+        "PadDepth": 52,
+        "Side": "West",
+        "PlotId": 2,
+        "SlotIndex": 2,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        -166,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        -166,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -166,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -166,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -184,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -188,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -164,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -155,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -146,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -164,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -155,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -146,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -166,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W2.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -166,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3",
+      "attributes": {
+        "PlotKey": "Plot_W3",
+        "PadDepth": 52,
+        "Side": "West",
+        "PlotId": 3,
+        "SlotIndex": 3,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        -230,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        -230,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -230,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -230,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -248,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -252,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -228,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -219,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -210,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -228,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -219,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -210,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -230,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W3.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -230,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4",
+      "attributes": {
+        "PlotKey": "Plot_W4",
+        "PadDepth": 52,
+        "Side": "West",
+        "PlotId": 4,
+        "SlotIndex": 4,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        -294,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        -294,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -294,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -294,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -312,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -316,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -292,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -283,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -274,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -292,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -283,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -274,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -294,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W4.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -294,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5",
+      "attributes": {
+        "PlotKey": "Plot_W5",
+        "PadDepth": 52,
+        "Side": "West",
+        "PlotId": 5,
+        "SlotIndex": 5,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        -358,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        -358,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -358,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -358,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -376,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -380,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -356,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -347,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -338,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -356,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -347,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -338,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -358,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_W5.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -358,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1",
+      "attributes": {
+        "PlotKey": "Plot_E1",
+        "PadDepth": 52,
+        "Side": "East",
+        "PlotId": 6,
+        "SlotIndex": 1,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        102,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        102,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        102,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        102,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        84,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        80,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        104,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        113,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        122,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        104,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        113,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        122,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        102,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E1.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        102,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2",
+      "attributes": {
+        "PlotKey": "Plot_E2",
+        "PadDepth": 52,
+        "Side": "East",
+        "PlotId": 7,
+        "SlotIndex": 2,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        166,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        166,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        166,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        166,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        148,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        144,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        168,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        177,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        186,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        168,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        177,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        186,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        166,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E2.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        166,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3",
+      "attributes": {
+        "PlotKey": "Plot_E3",
+        "PadDepth": 52,
+        "Side": "East",
+        "PlotId": 8,
+        "SlotIndex": 3,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        230,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        230,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        230,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        230,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        212,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        208,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        232,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        241,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        250,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        232,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        241,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        250,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        230,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E3.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        230,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4",
+      "attributes": {
+        "PlotKey": "Plot_E4",
+        "PadDepth": 52,
+        "Side": "East",
+        "PlotId": 9,
+        "SlotIndex": 4,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        294,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        294,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        294,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        294,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        276,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        272,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        296,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        305,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        314,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        296,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        305,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        314,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        294,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E4.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        294,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5",
+      "attributes": {
+        "PlotKey": "Plot_E5",
+        "PadDepth": 52,
+        "Side": "East",
+        "PlotId": 10,
+        "SlotIndex": 5,
+        "PadWidth": 52,
+        "PadTopY": 3
+      },
+      "tags": [
+        "PlayerPlot"
+      ],
+      "position": [
+        358,
+        5.5,
+        23
+      ],
+      "class": "Model",
+      "pivot": [
+        358,
+        3,
+        38
+      ],
+      "size": [
+        52,
+        51,
+        82
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.PlotOrigin",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        358,
+        3,
+        38
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.BuildBounds",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        358,
+        17,
+        38
+      ],
+      "size": [
+        52,
+        28,
+        52
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.PlotSpawnAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        340,
+        3.1,
+        17
+      ],
+      "size": [
+        4,
+        0.2,
+        4
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.OwnerSignAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        336,
+        3.1,
+        13.5
+      ],
+      "size": [
+        2,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.ShowcaseAnchors.Slot1",
+      "attributes": {
+        "SlotIndex": 1,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        360,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.ShowcaseAnchors.Slot2",
+      "attributes": {
+        "SlotIndex": 2,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        369,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.ShowcaseAnchors.Slot3",
+      "attributes": {
+        "SlotIndex": 3,
+        "Tier": "Launch"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        378,
+        3.1,
+        19
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.ShowcaseAnchors.Slot4",
+      "attributes": {
+        "SlotIndex": 4,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        360,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.ShowcaseAnchors.Slot5",
+      "attributes": {
+        "SlotIndex": 5,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        369,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.ShowcaseAnchors.Slot6",
+      "attributes": {
+        "SlotIndex": 6,
+        "Tier": "Expansion"
+      },
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        378,
+        3.1,
+        28
+      ],
+      "size": [
+        8,
+        0.2,
+        8
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.Anchors.CastingEdgeAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        358,
+        2.6,
+        -17
+      ],
+      "size": [
+        12,
+        0.2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.SunnyIsland.PlayerPlots.Plot_E5.BlockoutShell.GroundPad",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        358,
+        -8.5,
+        38
+      ],
+      "size": [
+        52,
+        23,
+        52
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.LanternHarbor.ReservedPads.HarborFishBuyerPad",
+      "attributes": [],
+      "tags": [
+        "FishBuyer"
+      ],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -28,
+        4.25,
+        -530
+      ],
+      "size": [
+        18,
+        0.5,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.LanternHarbor.ReservedPads.HarborFishBuyerPad.FishBuyerStall.StallAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -28,
+        7.2,
+        -526
+      ],
+      "size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "canCollide": true,
+      "path": "Workspace.LanternHarbor.ReservedPads.HarborGearStallPad",
+      "attributes": {
+        "MaxBuyDistance": 16,
+        "ShopZoneId": "LanternHarbor"
+      },
+      "tags": [
+        "GearStall",
+        "NetShopAnchor"
+      ],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        28,
+        4.25,
+        -530
+      ],
+      "size": [
+        18,
+        0.5,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.LanternHarbor.ReservedPads.HarborGearStallPad.GearStallModel.StallAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        28,
+        7.2,
+        -526
+      ],
+      "size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "path": "Workspace.LanternHarbor.ReservedPads.RecordBoardPad",
+      "attributes": [],
+      "tags": [
+        "RecordBoardAnchor"
+      ],
+      "position": [
+        12,
+        6.46,
+        -511.5
+      ],
+      "class": "Model",
+      "pivot": [
+        12,
+        7,
+        -511.5
+      ],
+      "size": [
+        5.6,
+        4.92,
+        0.65
+      ]
+    },
+    {
+      "path": "Workspace.LanternHarbor.HarborPier",
+      "attributes": [],
+      "tags": [],
+      "position": [
+        0,
+        -10.7,
+        -483.5
+      ],
+      "class": "Model",
+      "pivot": [
+        0,
+        2.75,
+        -483
+      ],
+      "size": [
+        14,
+        30.6,
+        45
+      ]
+    },
+    {
+      "path": "Workspace.LanternHarbor.HarborBoatDock",
+      "attributes": {
+        "DockId": "LanternHarbor"
+      },
+      "tags": [
+        "BoatDock"
+      ],
+      "position": [
+        39.5,
+        -9.01,
+        -467.5
+      ],
+      "class": "Model",
+      "pivot": [
+        42,
+        2,
+        -452
+      ],
+      "size": [
+        21,
+        33.97,
+        79
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.LanternHarbor.HarborBoatDock.BoatSpawnMarker",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        32,
+        0.15,
+        -434
+      ],
+      "size": [
+        6,
+        0.25,
+        12
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.DriftshoreSupplyRaft",
+      "attributes": {
+        "MaxBuyDistance": 36,
+        "ShopZoneId": "Driftshore",
+        "IsSupplyRaft": true
+      },
+      "tags": [
+        "NetShopAnchor"
+      ],
+      "position": [
+        98,
+        4.13,
+        -1110
+      ],
+      "class": "Model",
+      "pivot": [
+        98,
+        1.6,
+        -1110
+      ],
+      "size": [
+        12,
+        9.45,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.OuterWaters.DriftshoreSupplyRaft.StallAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        98,
+        1.6,
+        -1110
+      ],
+      "size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.BluewideSupplyRaft",
+      "attributes": {
+        "MaxBuyDistance": 36,
+        "ShopZoneId": "Bluewide",
+        "IsSupplyRaft": true
+      },
+      "tags": [
+        "NetShopAnchor"
+      ],
+      "position": [
+        1560,
+        4.13,
+        -1100
+      ],
+      "class": "Model",
+      "pivot": [
+        1560,
+        1.6,
+        -1100
+      ],
+      "size": [
+        12,
+        9.45,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.OuterWaters.BluewideSupplyRaft.StallAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        1560,
+        1.6,
+        -1100
+      ],
+      "size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.DeepReefSupplyRaft",
+      "attributes": {
+        "MaxBuyDistance": 36,
+        "ShopZoneId": "DeepReef",
+        "IsSupplyRaft": true
+      },
+      "tags": [
+        "NetShopAnchor"
+      ],
+      "position": [
+        -390,
+        4.13,
+        -2700
+      ],
+      "class": "Model",
+      "pivot": [
+        -390,
+        1.6,
+        -2700
+      ],
+      "size": [
+        12,
+        9.45,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.OuterWaters.DeepReefSupplyRaft.StallAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -390,
+        1.6,
+        -2700
+      ],
+      "size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.SunkenReachSupplyRaft",
+      "attributes": {
+        "MaxBuyDistance": 36,
+        "ShopZoneId": "SunkenReach",
+        "IsSupplyRaft": true
+      },
+      "tags": [
+        "NetShopAnchor"
+      ],
+      "position": [
+        1320,
+        4.13,
+        -3550
+      ],
+      "class": "Model",
+      "pivot": [
+        1320,
+        1.6,
+        -3550
+      ],
+      "size": [
+        12,
+        9.45,
+        12
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.OuterWaters.SunkenReachSupplyRaft.StallAnchor",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        1320,
+        1.6,
+        -3550
+      ],
+      "size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.DriftIsland",
+      "attributes": [],
+      "tags": [],
+      "position": [
+        0,
+        -6.02,
+        -1120
+      ],
+      "class": "Model",
+      "pivot": [
+        0,
+        -19.31,
+        -1120
+      ],
+      "size": [
+        71.97,
+        117.62,
+        117.62
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.RiftRingIsland",
+      "attributes": [],
+      "tags": [],
+      "position": [
+        -520,
+        -19.07,
+        -2700
+      ],
+      "class": "Model",
+      "pivot": [
+        -588.23,
+        -25.73,
+        -2700
+      ],
+      "size": [
+        180,
+        125.86,
+        190.2
+      ]
+    },
+    {
+      "path": "Workspace.OuterWaters.SunkenIsland",
+      "attributes": [],
+      "tags": [],
+      "position": [
+        1450,
+        -23.65,
+        -3550
+      ],
+      "class": "Model",
+      "pivot": [
+        1450,
+        -49.98,
+        -3550
+      ],
+      "size": [
+        170,
+        160.7,
+        151.79
+      ]
+    },
+    {
+      "canCollide": false,
+      "path": "Workspace.OuterWaters.DriftshoreRift.SchoolMarker",
+      "attributes": [],
+      "tags": [],
+      "anchored": true,
+      "class": "Part",
+      "position": [
+        -949,
+        -7,
+        -1093
+      ],
+      "size": [
+        1.3,
+        1.3,
+        1.3
+      ]
+    }
+  ],
+  "totalDescendants": 17624,
+  "groups": [
+    {
+      "descendants": 0,
+      "class": "Camera",
+      "name": "Camera",
+      "parts": 0
+    },
+    {
+      "descendants": 0,
+      "class": "Terrain",
+      "name": "Terrain",
+      "parts": 0
+    },
+    {
+      "descendants": 699,
+      "name": "SunnyIsland",
+      "class": "Folder",
+      "children": [
+        {
+          "descendants": 7,
+          "class": "Folder",
+          "name": "TerrainBlockout",
+          "parts": 7
+        },
+        {
+          "descendants": 0,
+          "class": "SpawnLocation",
+          "name": "SpawnLocation",
+          "parts": 1
+        },
+        {
+          "descendants": 27,
+          "class": "Model",
+          "name": "MainDock",
+          "parts": 25
+        },
+        {
+          "descendants": 106,
+          "class": "Folder",
+          "name": "ReservedPads",
+          "parts": 66
+        },
+        {
+          "descendants": 18,
+          "class": "Folder",
+          "name": "QuestNpcs",
+          "parts": 16
+        },
+        {
+          "descendants": 535,
+          "class": "Folder",
+          "name": "PlayerPlots",
+          "parts": 424
+        }
+      ],
+      "parts": 539
+    },
+    {
+      "descendants": 201,
+      "name": "LanternHarbor",
+      "class": "Folder",
+      "children": [
+        {
+          "descendants": 21,
+          "class": "Folder",
+          "name": "TerrainBlockout",
+          "parts": 18
+        },
+        {
+          "descendants": 29,
+          "class": "Folder",
+          "name": "Landmarks",
+          "parts": 23
+        },
+        {
+          "descendants": 88,
+          "class": "Folder",
+          "name": "ReservedPads",
+          "parts": 65
+        },
+        {
+          "descendants": 10,
+          "class": "Model",
+          "name": "HarborPier",
+          "parts": 10
+        },
+        {
+          "descendants": 27,
+          "class": "Model",
+          "name": "HarborBoatDock",
+          "parts": 19
+        },
+        {
+          "descendants": 20,
+          "class": "Folder",
+          "name": "QuestNpcs",
+          "parts": 17
+        }
+      ],
+      "parts": 152
+    },
+    {
+      "descendants": 3044,
+      "name": "OuterWaters",
+      "class": "Folder",
+      "children": [
+        {
+          "descendants": 13,
+          "class": "Model",
+          "name": "DriftshoreSupplyRaft",
+          "parts": 7
+        },
+        {
+          "descendants": 13,
+          "class": "Model",
+          "name": "BluewideSupplyRaft",
+          "parts": 7
+        },
+        {
+          "descendants": 13,
+          "class": "Model",
+          "name": "DeepReefSupplyRaft",
+          "parts": 7
+        },
+        {
+          "descendants": 13,
+          "class": "Model",
+          "name": "SunkenReachSupplyRaft",
+          "parts": 7
+        },
+        {
+          "descendants": 11,
+          "class": "Model",
+          "name": "DriftIsland",
+          "parts": 11
+        },
+        {
+          "descendants": 15,
+          "class": "Model",
+          "name": "RiftRingIsland",
+          "parts": 15
+        },
+        {
+          "descendants": 7,
+          "class": "Model",
+          "name": "SunkenIsland",
+          "parts": 7
+        },
+        {
+          "descendants": 12,
+          "class": "Folder",
+          "name": "OceanWaterTiles",
+          "parts": 12
+        },
+        {
+          "descendants": 9,
+          "class": "Folder",
+          "name": "SeaFloorTiles",
+          "parts": 9
+        },
+        {
+          "descendants": 14,
+          "class": "Folder",
+          "name": "WorldBorderMarkers",
+          "parts": 14
+        },
+        {
+          "descendants": 39,
+          "class": "Folder",
+          "name": "ZoneBorderGuides",
+          "parts": 39
+        },
+        {
+          "descendants": 290,
+          "class": "Folder",
+          "name": "SeaFloorLowPoly",
+          "parts": 280
+        },
+        {
+          "descendants": 1801,
+          "class": "Folder",
+          "name": "UnderwaterScenery",
+          "parts": 1664
+        },
+        {
+          "descendants": 443,
+          "class": "Model",
+          "name": "DriftshoreRift",
+          "parts": 375
+        },
+        {
+          "descendants": 336,
+          "class": "Folder",
+          "name": "WildReefs",
+          "parts": 321
+        }
+      ],
+      "parts": 2775
+    },
+    {
+      "descendants": 0,
+      "class": "Folder",
+      "name": "PolyDesign_StudioStudy",
+      "parts": 0
+    }
+  ],
+  "tags": {
+    "BoatDock": 2,
+    "QuestNpc": 2,
+    "Water": 14,
+    "RecordBoardAnchor": 2,
+    "PlayerPlot": 10,
+    "NetShopAnchor": 6,
+    "GearStall": 1,
+    "FishBuyer": 1
+  }
+}

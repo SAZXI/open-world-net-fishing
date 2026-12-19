@@ -395,7 +395,7 @@ def sheet(models):
         obj.rotation_euler = cam.rotation_euler
         obj.location = (4,y,z)
 
-    label("DRIFT ISLES    /    FISH STUDIES",-7.5,4.61,.235,teal)
+    label("Horizon    /    FISH STUDIES",-7.5,4.61,.235,teal)
     label("PROFILE",-.99,4.61,.205,teal)
     label("DORSAL VIEW",4.34,4.61,.205,teal)
     eye = bpy.data.materials.new("Lacquer")

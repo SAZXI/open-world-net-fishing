@@ -1,0 +1,33 @@
+{
+  "stage": "10.6",
+  "status": "candidate, not installed",
+  "files": [
+    "ReplicatedStorage/Shared/IslandShopConfig.luau",
+    "ReplicatedStorage/Shared/EconomyConstants.luau",
+    "ReplicatedStorage/Shared/NetConfig.luau",
+    "ReplicatedStorage/Shared/BoatConfig.luau",
+    "ServerScriptService/Economy/EconomyService.luau",
+    "ServerScriptService/Boats/BoatService.luau",
+    "StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau",
+    "StarterPlayer/StarterPlayerScripts/Economy/EconomyClient.client.luau",
+    "StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau",
+    "StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau",
+    "StarterPlayer/StarterPlayerScripts/World/DistantLandmarkVfx.luau",
+    "ServerScriptService/Economy/PlotAllocator.luau",
+    "ServerScriptService/Economy/PlotService.luau",
+    "StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau",
+    "ReplicatedStorage/Shared/ZoneMapConfig.luau",
+    "ReplicatedStorage/Shared/OceanWaterQuery.luau",
+    "ReplicatedStorage/Shared/SailingRoutePlanner.luau",
+    "ReplicatedStorage/Shared/IslandTravelLayout.luau",
+    "ServerScriptService/NetCasting/NetCastingService.luau",
+    "ServerScriptService/NetCasting/FishSpawnerService.luau",
+    "StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau",
+    "ReplicatedStorage/Shared/OceanWaveMath.luau",
+    "ReplicatedStorage/Shared/WorldEnvironmentConfig.luau",
+    "StarterPlayer/StarterPlayerScripts/World/OceanWaveVisualController.luau",
+    "StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau",
+    "StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau",
+    "StarterPlayer/StarterPlayerScripts/Boats/BoatsClient.client.luau"
+  ]
+}

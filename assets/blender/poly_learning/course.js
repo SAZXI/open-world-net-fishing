@@ -76,7 +76,7 @@ const lessons = [
 if (typeof module !== 'undefined' && module.exports) module.exports = lessons;
 
 if (typeof document !== 'undefined') {
-  const key = 'drift-isles-poly-course-v1';
+  const key = 'horizon-poly-course-v1';
   let state = {done:{}, quiz:{}, notes:{}};
   let storageAvailable = true;
   try { const saved = JSON.parse(localStorage.getItem(key) || 'null'); if (saved) state = {...state, ...saved}; }

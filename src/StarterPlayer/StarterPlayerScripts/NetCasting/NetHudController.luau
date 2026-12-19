@@ -17,7 +17,8 @@ local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
-local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
+local Motion = require(script.Parent.Parent:WaitForChild("HudMotion"))
 
 export type HudCallbacks = {
 	onToggleAutoCast: () -> (),
@@ -57,6 +58,8 @@ local challengeButton: TextButton
 local challengeStroke: UIStroke
 local challengeStatusDot: Frame
 local challengeBtnLabel: TextLabel
+local autoStateLabel: TextLabel
+local challengeStateLabel: TextLabel
 local cancelButton: TextButton
 local challengeBarFrame: Frame
 local challengeBarStroke: UIStroke
@@ -87,6 +90,9 @@ local revealTitle: TextLabel
 local revealMeta: TextLabel
 local revealVersion = 0
 local hudCluster: Frame
+local coopAvailable = false
+local soakPanel: Frame
+local refreshCluster: (() -> ())? = nil
 
 local function isSeatedInTrawler(): boolean
 	local char = localPlayer.Character
@@ -116,10 +122,7 @@ local function showFeedback(message: string, bgColor: Color3)
 	feedbackLabel.Text = message
 	feedbackPill.BackgroundColor3 = bgColor
 	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
-	local storyHud = if playerGui then playerGui:FindFirstChild("StoryHUD") else nil
-	local banner = if storyHud then storyHud:FindFirstChild("StoryUnlockBanner", true) else nil
-	local storyVisible = banner ~= nil and banner:IsA("GuiObject") and banner.Visible
-	feedbackPill.Position = UDim2.new(0.5, 0, 1, if storyVisible then -178 else -94)
+	feedbackPill.Position = UDim2.fromScale(0.5, 0.38)
 	feedbackPill.Visible = true
 	feedbackExpiry = os.clock() + 3.0
 end
@@ -144,7 +147,8 @@ local function refreshNetBadge()
 	if netSpec then
 		if netArt and netArtId ~= netSpec.Id then
 			netArt:Destroy()
-			netArt = Art.Draw(accentDot.Parent :: GuiObject, "Net", UDim2.new(0, 2, 0.5, -23), Vector2.new(48, 46), netSpec.Id, netSpec.Color)
+			netArt = Glyphs.Draw(accentDot.Parent :: GuiObject, "Net", UDim2.new(0, 10, 0.5, -20), 40,
+				NauticalUi.Colors.Cream, netSpec.Color:Lerp(NauticalUi.Colors.LightBrass, 0.45))
 			netArtId = netSpec.Id
 		end
 		netLabel.Text = netSpec.DisplayName
@@ -159,46 +163,35 @@ local function refreshNetBadge()
 end
 
 local function refreshAutoButton()
-	if not autoButton or not autoStatusDot or not autoStroke then
-		return
-	end
-	if currentAutoCast then
-		autoButton.BackgroundColor3 = Color3.fromRGB(38, 168, 114)
-		autoButton.BackgroundTransparency = 0.08
-		autoStatusDot.BackgroundColor3 = Color3.fromRGB(175, 255, 215)
-		autoStroke.Color = Color3.fromRGB(255, 255, 255)
-		autoStroke.Transparency = 0.35
-	else
-		autoButton.BackgroundColor3 = Color3.fromRGB(24, 31, 44)
-		autoButton.BackgroundTransparency = 0.18
-		autoStatusDot.BackgroundColor3 = Color3.fromRGB(130, 142, 160)
-		autoStroke.Color = Color3.fromRGB(115, 140, 165)
-		autoStroke.Transparency = 0.72
+	if not autoButton or not autoStatusDot or not autoStroke then return end
+	autoButton.BackgroundColor3 = if currentAutoCast then Color3.fromRGB(26, 83, 72) else NauticalUi.Colors.Panel
+	autoButton.BackgroundTransparency = 0
+	autoStroke.Color = if currentAutoCast then NauticalUi.Colors.Sea else Color3.fromRGB(65, 91, 91)
+	autoStroke.Transparency = if currentAutoCast then 0.08 else 0.2
+	autoStatusDot.BackgroundColor3 = if currentAutoCast then NauticalUi.Colors.Sea else NauticalUi.Colors.Muted
+	if autoStateLabel then
+		autoStateLabel.Text = if currentAutoCast then "Running" else "Off"
+		autoStateLabel.TextColor3 = if currentAutoCast then NauticalUi.Colors.Sea else NauticalUi.Colors.Muted
 	end
 end
 
 local function refreshChallengeButton()
-	if not challengeButton or not challengeStatusDot or not challengeStroke or not challengeBtnLabel then
-		return
-	end
-	if challengeTimingActive then
-		challengeButton.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
-		challengeButton.BackgroundTransparency = 0.05
-		challengeStatusDot.BackgroundColor3 = Color3.fromRGB(255, 246, 200)
-		challengeStroke.Color = Color3.fromRGB(255, 232, 168)
-		challengeStroke.Transparency = 0.2
-		challengeBtnLabel.Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-			then "Tap!"
-			else "Tap! [Q]"
-		challengeBtnLabel.TextColor3 = Color3.fromRGB(25, 20, 10)
-	else
-		challengeButton.BackgroundColor3 = Color3.fromRGB(24, 31, 44)
-		challengeButton.BackgroundTransparency = 0.18
-		challengeStatusDot.BackgroundColor3 = Color3.fromRGB(248, 204, 104)
-		challengeStroke.Color = Color3.fromRGB(214, 174, 92)
-		challengeStroke.Transparency = 0.65
-		challengeBtnLabel.Text = "Challenge"
-		challengeBtnLabel.TextColor3 = Color3.fromRGB(245, 248, 255)
+	if not challengeButton or not challengeStatusDot or not challengeStroke or not challengeBtnLabel then return end
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	local selected = playerGui and playerGui:GetAttribute("NauticalChallengeSelected") == true
+	challengeButton.BackgroundColor3 = if challengeTimingActive then NauticalUi.Colors.LightBrass
+		elseif selected then Color3.fromRGB(78, 61, 39) else NauticalUi.Colors.Panel
+	challengeButton.BackgroundTransparency = 0
+	challengeStroke.Color = if challengeTimingActive or selected then NauticalUi.Colors.LightBrass else NauticalUi.Colors.Brass
+	challengeStroke.Transparency = if challengeTimingActive or selected then 0 else 0.45
+	challengeBtnLabel.Text = if challengeTimingActive then
+		(if UserInputService.PreferredInput == Enum.PreferredInput.Touch then "Tap!" else "Tap! [Q]")
+		else "Challenge"
+	challengeBtnLabel.TextColor3 = if challengeTimingActive then NauticalUi.Colors.Deep else NauticalUi.Colors.Cream
+	if challengeStateLabel then
+		challengeStateLabel.Text = if challengeTimingActive then "Timing" elseif selected then "Manual aim" else "Precision"
+		challengeStateLabel.TextColor3 = if challengeTimingActive then NauticalUi.Colors.Deep
+			elseif selected then NauticalUi.Colors.LightBrass else NauticalUi.Colors.Muted
 	end
 end
 
@@ -226,7 +219,7 @@ local function buildGui(callbacks: HudCallbacks)
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "NetCastingHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -262,7 +255,7 @@ local function buildGui(callbacks: HudCallbacks)
 	feedbackLabel.Size = UDim2.fromOffset(0, 30)
 	feedbackLabel.AutomaticSize = Enum.AutomaticSize.X
 	feedbackLabel.BackgroundTransparency = 1
-	feedbackLabel.Font = Enum.Font.GothamMedium
+	feedbackLabel.FontFace = NauticalUi.Fonts.Text
 	feedbackLabel.TextSize = 13
 	feedbackLabel.TextColor3 = Color3.fromRGB(245, 248, 255)
 	feedbackLabel.Text = ""
@@ -293,7 +286,7 @@ local function buildGui(callbacks: HudCallbacks)
 	revealTitle.TextXAlignment = Enum.TextXAlignment.Left
 	revealTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	revealTitle.TextTruncate = Enum.TextTruncate.AtEnd
-	revealTitle.Font = Enum.Font.Garamond
+	revealTitle.FontFace = NauticalUi.Fonts.Display
 	revealTitle.TextSize = 20
 	revealTitle.TextColor3 = NauticalUi.Colors.Cream
 	revealTitle.Parent = revealCard
@@ -304,7 +297,7 @@ local function buildGui(callbacks: HudCallbacks)
 	revealMeta.TextXAlignment = Enum.TextXAlignment.Left
 	revealMeta.TextTruncate = Enum.TextTruncate.AtEnd
 	revealMeta.TextTruncate = Enum.TextTruncate.AtEnd
-	revealMeta.Font = Enum.Font.GothamMedium
+	revealMeta.FontFace = NauticalUi.Fonts.Text
 	revealMeta.TextSize = 12
 	revealMeta.TextColor3 = NauticalUi.Colors.Muted
 	revealMeta.Parent = revealCard
@@ -338,7 +331,7 @@ local function buildGui(callbacks: HudCallbacks)
 	challengeResistingLabel.Position = UDim2.new(0.5, 0, 0, -18)
 	challengeResistingLabel.Size = UDim2.fromOffset(140, 16)
 	challengeResistingLabel.BackgroundTransparency = 1
-	challengeResistingLabel.Font = Enum.Font.GothamBold
+	challengeResistingLabel.FontFace = NauticalUi.Fonts.Strong
 	challengeResistingLabel.TextSize = 11
 	challengeResistingLabel.TextColor3 = Color3.fromRGB(255, 132, 112)
 	challengeResistingLabel.Text = "Resisting!"
@@ -389,14 +382,12 @@ local function buildGui(callbacks: HudCallbacks)
 	cursorCorner.CornerRadius = UDim.new(1, 0)
 	cursorCorner.Parent = challengeCursor
 
-	-- Bottom-center pill cluster
+	-- Full-screen transparent layer. Children are anchored to their own safe edges.
 	local cluster = Instance.new("Frame")
 	hudCluster = cluster
 	cluster.Name = "HudCluster"
-	cluster.AnchorPoint = Vector2.new(0.5, 1)
-	cluster.Position = UDim2.new(0.5, 0, 1, -20)
-	cluster.Size = UDim2.fromOffset(0, 38)
-	cluster.AutomaticSize = Enum.AutomaticSize.X
+	cluster.Position = UDim2.fromScale(0, 0)
+	cluster.Size = UDim2.fromScale(1, 1)
 	cluster.BackgroundTransparency = 1
 	cluster.Parent = screenGui
 	local function updateClusterVisibility()
@@ -405,13 +396,43 @@ local function buildGui(callbacks: HudCallbacks)
 	playerGui:GetAttributeChangedSignal("NauticalModalOpen"):Connect(updateClusterVisibility)
 	updateClusterVisibility()
 
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	layout.Padding = UDim.new(0, 8)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = cluster
+	-- Manual Challenge guidance stays visible until the player casts or changes mode.
+	local challengeHint = Instance.new("Frame")
+	challengeHint.Name = "ChallengeAimGuide"
+	challengeHint.AnchorPoint = Vector2.new(1, 1)
+	challengeHint.Size = UDim2.fromOffset(270, 48)
+	challengeHint.BackgroundColor3 = NauticalUi.Colors.Deep
+	challengeHint.BackgroundTransparency = 0.06
+	challengeHint.BorderSizePixel = 0
+	challengeHint.Visible = false
+	challengeHint.Parent = cluster
+	local guideCorner = Instance.new("UICorner")
+	guideCorner.CornerRadius = UDim.new(0, 10)
+	guideCorner.Parent = challengeHint
+	local guideStroke = Instance.new("UIStroke")
+	guideStroke.Color = NauticalUi.Colors.LightBrass
+	guideStroke.Transparency = 0.28
+	guideStroke.Thickness = 1.5
+	guideStroke.Parent = challengeHint
+	local guideTitle = Instance.new("TextLabel")
+	guideTitle.BackgroundTransparency = 1
+	guideTitle.Position = UDim2.fromOffset(12, 3)
+	guideTitle.Size = UDim2.new(1, -24, 0, 19)
+	guideTitle.FontFace = NauticalUi.Fonts.Strong
+	guideTitle.TextSize = 13
+	guideTitle.TextColor3 = NauticalUi.Colors.LightBrass
+	guideTitle.TextXAlignment = Enum.TextXAlignment.Left
+	guideTitle.Text = "CHALLENGE  ·  MANUAL AIM"
+	guideTitle.Parent = challengeHint
+	local guideBody = Instance.new("TextLabel")
+	guideBody.BackgroundTransparency = 1
+	guideBody.Position = UDim2.fromOffset(12, 23)
+	guideBody.Size = UDim2.new(1, -24, 0, 20)
+	guideBody.FontFace = NauticalUi.Fonts.Text
+	guideBody.TextSize = 13
+	guideBody.TextColor3 = NauticalUi.Colors.Cream
+	guideBody.TextXAlignment = Enum.TextXAlignment.Left
+	guideBody.Parent = challengeHint
 
 	-- Compact, non-blocking Co-op Crew / Shared Net Pill (hidden solo)
 	coopPill = Instance.new("Frame")
@@ -463,7 +484,7 @@ local function buildGui(callbacks: HudCallbacks)
 	coopLabel.Size = UDim2.fromOffset(0, 22)
 	coopLabel.AutomaticSize = Enum.AutomaticSize.X
 	coopLabel.BackgroundTransparency = 1
-	coopLabel.Font = Enum.Font.GothamBold
+	coopLabel.FontFace = NauticalUi.Fonts.Strong
 	coopLabel.TextSize = 11
 	coopLabel.TextColor3 = Color3.fromRGB(205, 248, 238)
 	coopLabel.Text = ""
@@ -481,7 +502,7 @@ local function buildGui(callbacks: HudCallbacks)
 	netBadge.Text = ""
 	netBadge.AutoButtonColor = true
 	netBadge.Parent = cluster
-	Art.Feedback(netBadge)
+	Motion.Button(netBadge)
 
 	netBadge.MouseButton1Click:Connect(function()
 		if callbacks.onNetBadgeClicked then
@@ -507,7 +528,7 @@ local function buildGui(callbacks: HudCallbacks)
 	accentDot.BorderSizePixel = 0
 	accentDot.Parent = netBadge
 	accentDot.Visible = false
-	netArt = Art.Draw(netBadge, "Net", UDim2.new(0, 2, 0.5, -23), Vector2.new(48, 46), nil, nil)
+	netArt = Glyphs.Draw(netBadge, "Net", UDim2.new(0, 10, 0.5, -20), 40)
 
 	local dotCorner = Instance.new("UICorner")
 	dotCorner.CornerRadius = UDim.new(1, 0)
@@ -516,10 +537,10 @@ local function buildGui(callbacks: HudCallbacks)
 	netLabel = Instance.new("TextLabel")
 	netLabel.Name = "NetLabel"
 	netLabel.AnchorPoint = Vector2.new(0, 0.5)
-	netLabel.Position = UDim2.new(0, 51, 0.5, -1)
-	netLabel.Size = UDim2.fromOffset(124, 22)
+	netLabel.Position = UDim2.new(0, 56, 0, 8)
+	netLabel.Size = UDim2.new(1, -66, 0, 23)
 	netLabel.BackgroundTransparency = 1
-	netLabel.Font = Enum.Font.Garamond
+	netLabel.FontFace = NauticalUi.Fonts.Display
 	netLabel.TextSize = 18
 	netLabel.TextXAlignment = Enum.TextXAlignment.Left
 	netLabel.TextColor3 = Color3.fromRGB(236, 242, 250)
@@ -528,14 +549,14 @@ local function buildGui(callbacks: HudCallbacks)
 
 	capacityLabel = Instance.new("TextLabel")
 	capacityLabel.Name = "CapacityLabel"
-	capacityLabel.AnchorPoint = Vector2.new(1, 0.5)
-	capacityLabel.Position = UDim2.new(1, -12, 0.5, -1)
-	capacityLabel.Size = UDim2.fromOffset(48, 22)
+	capacityLabel.AnchorPoint = Vector2.zero
+	capacityLabel.Position = UDim2.fromOffset(56, 32)
+	capacityLabel.Size = UDim2.new(1, -66, 0, 18)
 	capacityLabel.BackgroundTransparency = 1
-	capacityLabel.Font = Enum.Font.GothamBold
-	capacityLabel.TextSize = 13
-	capacityLabel.TextXAlignment = Enum.TextXAlignment.Right
-	capacityLabel.TextColor3 = Color3.fromRGB(250, 236, 175)
+	capacityLabel.FontFace = NauticalUi.Fonts.Strong
+	capacityLabel.TextSize = 14
+	capacityLabel.TextXAlignment = Enum.TextXAlignment.Left
+	capacityLabel.TextColor3 = NauticalUi.Colors.Muted
 	capacityLabel.Text = "0/5"
 	capacityLabel.Parent = netBadge
 
@@ -544,23 +565,38 @@ local function buildGui(callbacks: HudCallbacks)
 	phaseLabel.Position = UDim2.fromOffset(51, 27)
 	phaseLabel.Size = UDim2.new(1, -63, 0, 16)
 	phaseLabel.BackgroundTransparency = 1
-	phaseLabel.Font = Enum.Font.GothamMedium
+	phaseLabel.FontFace = NauticalUi.Fonts.Text
 	phaseLabel.TextSize = 11
 	phaseLabel.TextXAlignment = Enum.TextXAlignment.Left
 	phaseLabel.TextColor3 = NauticalUi.Colors.Sea
 	phaseLabel.Visible = false
-	phaseLabel.Parent = netBadge
+	soakPanel = Instance.new("Frame")
+	soakPanel.Name = "SoakStatus"
+	soakPanel.AnchorPoint = Vector2.new(0.5, 1)
+	soakPanel.Position = UDim2.new(0.5, 0, 1, -18)
+	soakPanel.Size = UDim2.fromOffset(272, 60)
+	soakPanel.Visible = false
+	soakPanel.Parent = cluster
+	local soakCorner = Instance.new("UICorner")
+	soakCorner.CornerRadius = UDim.new(0, 12)
+	soakCorner.Parent = soakPanel
+	NauticalUi.Surface(soakPanel, false)
+	Glyphs.Draw(soakPanel, "Wave", UDim2.fromOffset(10, 10), 34)
+	phaseLabel.Position = UDim2.fromOffset(51, 5)
+	phaseLabel.Size = UDim2.new(1, -61, 0, 30)
+	phaseLabel.TextSize = 17
+	phaseLabel.Parent = soakPanel
 
 	-- Subtle bottom progress bar (shown only during Soaking / Hauling)
 	progressTrack = Instance.new("Frame")
 	progressTrack.Name = "ProgressTrack"
 	progressTrack.AnchorPoint = Vector2.new(0.5, 1)
-	progressTrack.Position = UDim2.new(0.5, 0, 1, -3)
-	progressTrack.Size = UDim2.new(1, -22, 0, 4)
+	progressTrack.Position = UDim2.new(0.5, 0, 1, -9)
+	progressTrack.Size = UDim2.new(1, -24, 0, 4)
 	progressTrack.BackgroundColor3 = Color3.fromRGB(45, 56, 72)
 	progressTrack.BorderSizePixel = 0
 	progressTrack.Visible = false
-	progressTrack.Parent = netBadge
+	progressTrack.Parent = soakPanel
 
 	local trackCorner = Instance.new("UICorner")
 	trackCorner.CornerRadius = UDim.new(1, 0)
@@ -577,103 +613,111 @@ local function buildGui(callbacks: HudCallbacks)
 	fillCorner.CornerRadius = UDim.new(1, 0)
 	fillCorner.Parent = progressFill
 
-	-- Sleek "Auto" Toggle Pill Button
-	autoButton = Instance.new("TextButton")
-	autoButton.Name = "AutoButton"
-	autoButton.LayoutOrder = 2
-	autoButton.Size = UDim2.fromOffset(80, 38)
-	autoButton.Text = ""
-	autoButton.AutoButtonColor = true
-	autoButton.Parent = cluster
-	Art.Feedback(autoButton)
+	-- Fishing mode controls share a brass-edged plate when the dock is idle.
+	local modePlate = Instance.new("Frame")
+	modePlate.Name = "FishingModes"
+	modePlate.AnchorPoint = Vector2.new(1, 1)
+	modePlate.BackgroundColor3 = NauticalUi.Colors.Deep
+	modePlate.BorderSizePixel = 0
+	modePlate.Parent = cluster
+	local plateCorner = Instance.new("UICorner")
+	plateCorner.CornerRadius = UDim.new(0, 14)
+	plateCorner.Parent = modePlate
+	local plateEdge = Instance.new("UIStroke")
+	plateEdge.Color = NauticalUi.Colors.Brass
+	plateEdge.Transparency = 0.3
+	plateEdge.Thickness = 1
+	plateEdge.Parent = modePlate
+	local plateTitle = Instance.new("TextLabel")
+	plateTitle.BackgroundTransparency = 1
+	plateTitle.Position = UDim2.fromOffset(12, 2)
+	plateTitle.Size = UDim2.new(1, -24, 0, 21)
+	plateTitle.FontFace = NauticalUi.Fonts.Strong
+	plateTitle.TextSize = 11
+	plateTitle.TextColor3 = NauticalUi.Colors.LightBrass
+	plateTitle.TextXAlignment = Enum.TextXAlignment.Left
+	plateTitle.Text = "FISHING MODES"
+	plateTitle.Parent = modePlate
 
-	local autoCorner = Instance.new("UICorner")
-	autoCorner.CornerRadius = UDim.new(1, 0)
-	autoCorner.Parent = autoButton
+	local function makeModeButton(name: string, title: string, isAuto: boolean): (TextButton, UIStroke, Frame, TextLabel, TextLabel)
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Text = ""
+		button.AutoButtonColor = true
+		button.BackgroundColor3 = NauticalUi.Colors.Panel
+		button.BorderSizePixel = 0
+		button.ZIndex = 2
+		button.Parent = cluster
+		Motion.Button(button)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 10)
+		corner.Parent = button
+		local edge = Instance.new("UIStroke")
+		edge.Thickness = 1.5
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Parent = button
+		local iconPlate = Instance.new("Frame")
+		iconPlate.Name = "IconPlate"
+		iconPlate.AnchorPoint = Vector2.new(0, 0.5)
+		iconPlate.Position = UDim2.new(0, 7, 0.5, 0)
+		iconPlate.Size = UDim2.fromOffset(34, 34)
+		iconPlate.BackgroundColor3 = NauticalUi.Colors.Deep
+		iconPlate.BorderSizePixel = 0
+		iconPlate.ZIndex = 3
+		iconPlate.Parent = button
+		local iconCorner = Instance.new("UICorner")
+		iconCorner.CornerRadius = UDim.new(0, 8)
+		iconCorner.Parent = iconPlate
+		if isAuto then
+			NauticalUi.Icon(iconPlate, "Net", UDim2.fromOffset(4, 4), 26)
+		else
+			Glyphs.Draw(iconPlate, "Compass", UDim2.fromOffset(4, 4), 26, NauticalUi.Colors.LightBrass)
+		end
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromOffset(47, 5)
+		label.Size = UDim2.new(1, -51, 0, 22)
+		label.FontFace = NauticalUi.Fonts.Strong
+		label.TextSize = 16
+		label.TextColor3 = NauticalUi.Colors.Cream
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Text = title
+		label.ZIndex = 3
+		label.Parent = button
+		local dot = Instance.new("Frame")
+		dot.AnchorPoint = Vector2.new(0, 0.5)
+		dot.Position = UDim2.fromOffset(47, 36)
+		dot.Size = UDim2.fromOffset(7, 7)
+		dot.BorderSizePixel = 0
+		dot.ZIndex = 3
+		dot.Parent = button
+		local dotCorner = Instance.new("UICorner")
+		dotCorner.CornerRadius = UDim.new(1, 0)
+		dotCorner.Parent = dot
+		local stateLabel = Instance.new("TextLabel")
+		stateLabel.BackgroundTransparency = 1
+		stateLabel.Position = UDim2.fromOffset(58, 26)
+		stateLabel.Size = UDim2.new(1, -61, 0, 20)
+		stateLabel.FontFace = NauticalUi.Fonts.Text
+		stateLabel.TextSize = 12
+		stateLabel.TextXAlignment = Enum.TextXAlignment.Left
+		stateLabel.TextColor3 = NauticalUi.Colors.Muted
+		stateLabel.ZIndex = 3
+		stateLabel.Parent = button
+		return button, edge, dot, label, stateLabel
+	end
 
-	autoStroke = Instance.new("UIStroke")
-	autoStroke.Thickness = 1
-	autoStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	autoStroke.Parent = autoButton
-
-	autoStatusDot = Instance.new("Frame")
-	autoStatusDot.Name = "StatusDot"
-	autoStatusDot.AnchorPoint = Vector2.new(0, 0.5)
-	autoStatusDot.Position = UDim2.new(0, 14, 0.5, 0)
-	autoStatusDot.Size = UDim2.fromOffset(8, 8)
-	autoStatusDot.BorderSizePixel = 0
-	autoStatusDot.Parent = autoButton
-
-	local statusCorner = Instance.new("UICorner")
-	statusCorner.CornerRadius = UDim.new(1, 0)
-	statusCorner.Parent = autoStatusDot
-
-	local autoLabel = Instance.new("TextLabel")
-	autoLabel.Name = "AutoLabel"
-	autoLabel.AnchorPoint = Vector2.new(1, 0.5)
-	autoLabel.Position = UDim2.new(1, -13, 0.5, 0)
-	autoLabel.Size = UDim2.fromOffset(40, 22)
-	autoLabel.BackgroundTransparency = 1
-	autoLabel.Font = Enum.Font.GothamBold
-	autoLabel.TextSize = 13
-	autoLabel.TextXAlignment = Enum.TextXAlignment.Left
-	autoLabel.TextColor3 = Color3.new(1, 1, 1)
-	autoLabel.Text = "Auto"
-	autoLabel.Parent = autoButton
-
+	local unusedAutoLabel: TextLabel
+	autoButton, autoStroke, autoStatusDot, unusedAutoLabel, autoStateLabel = makeModeButton("AutoButton", "Auto Net", true)
+	challengeButton, challengeStroke, challengeStatusDot, challengeBtnLabel, challengeStateLabel = makeModeButton("ChallengeButton", "Challenge", false)
 	autoButton.Activated:Connect(function()
 		callbacks.onToggleAutoCast()
 	end)
-
-	-- Compact "Challenge" Pill Button (Right alongside Auto)
-	challengeButton = Instance.new("TextButton")
-	challengeButton.Name = "ChallengeButton"
-	challengeButton.LayoutOrder = 3
-	challengeButton.Size = UDim2.fromOffset(108, 38)
-	challengeButton.Text = ""
-	challengeButton.AutoButtonColor = true
-	challengeButton.Parent = cluster
-	Art.Feedback(challengeButton)
-
-	local chCorner = Instance.new("UICorner")
-	chCorner.CornerRadius = UDim.new(1, 0)
-	chCorner.Parent = challengeButton
-
-	challengeStroke = Instance.new("UIStroke")
-	challengeStroke.Thickness = 1
-	challengeStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	challengeStroke.Parent = challengeButton
-
-	challengeStatusDot = Instance.new("Frame")
-	challengeStatusDot.Name = "StatusDot"
-	challengeStatusDot.AnchorPoint = Vector2.new(0, 0.5)
-	challengeStatusDot.Position = UDim2.new(0, 12, 0.5, 0)
-	challengeStatusDot.Size = UDim2.fromOffset(8, 8)
-	challengeStatusDot.BorderSizePixel = 0
-	challengeStatusDot.Parent = challengeButton
-
-	local chDotCorner = Instance.new("UICorner")
-	chDotCorner.CornerRadius = UDim.new(1, 0)
-	chDotCorner.Parent = challengeStatusDot
-
-	challengeBtnLabel = Instance.new("TextLabel")
-	challengeBtnLabel.Name = "ChallengeLabel"
-	challengeBtnLabel.AnchorPoint = Vector2.new(1, 0.5)
-	challengeBtnLabel.Position = UDim2.new(1, -12, 0.5, 0)
-	challengeBtnLabel.Size = UDim2.fromOffset(72, 22)
-	challengeBtnLabel.BackgroundTransparency = 1
-	challengeBtnLabel.Font = Enum.Font.GothamBold
-	challengeBtnLabel.TextSize = 13
-	challengeBtnLabel.TextXAlignment = Enum.TextXAlignment.Left
-	challengeBtnLabel.TextColor3 = Color3.fromRGB(245, 248, 255)
-	challengeBtnLabel.Text = "Challenge"
-	challengeBtnLabel.Parent = challengeButton
-
 	challengeButton.Activated:Connect(function()
-		if callbacks.onChallengeAction then
-			callbacks.onChallengeAction()
-		end
+		if callbacks.onChallengeAction then callbacks.onChallengeAction() end
 	end)
+	refreshAutoButton()
+	refreshChallengeButton()
 
 	-- Touch-accessible Cancel Pill Button (visible only while Casting or Soaking)
 	cancelButton = Instance.new("TextButton")
@@ -682,14 +726,14 @@ local function buildGui(callbacks: HudCallbacks)
 	cancelButton.Size = UDim2.fromOffset(78, 38)
 	cancelButton.BackgroundColor3 = Color3.fromRGB(142, 46, 54)
 	cancelButton.BackgroundTransparency = 0.12
-	cancelButton.Font = Enum.Font.GothamBold
+	cancelButton.FontFace = NauticalUi.Fonts.Strong
 	cancelButton.TextSize = 13
 	cancelButton.TextColor3 = Color3.fromRGB(255, 240, 242)
 	cancelButton.Text = "Cancel"
 	cancelButton.AutoButtonColor = true
 	cancelButton.Visible = false
 	cancelButton.Parent = cluster
-	Art.Feedback(cancelButton)
+	Motion.Button(cancelButton)
 
 	local cancelCorner = Instance.new("UICorner")
 	cancelCorner.CornerRadius = UDim.new(1, 0)
@@ -707,52 +751,78 @@ local function buildGui(callbacks: HudCallbacks)
 	end)
 
 	local function reflowCluster()
-		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 		local camera = workspace.CurrentCamera
-		if touch and camera then
-			revealCard.Size = UDim2.fromOffset(214, 64)
-			cluster.Size = UDim2.fromOffset(math.max(200, math.min(460, camera.ViewportSize.X - 110)), 0)
-			cluster.AutomaticSize = Enum.AutomaticSize.Y
-			cluster.Position = UDim2.new(0.5, 0, 1, -12)
-			layout.Wraps = true
-			layout.Padding = UDim.new(0, 6)
-			netBadge.Size = UDim2.fromOffset(190, 48)
-			netLabel.Size = UDim2.fromOffset(78, 22)
-			netLabel.TextTruncate = Enum.TextTruncate.AtEnd
-			autoButton.Size = UDim2.fromOffset(68, 48)
-			challengeButton.Size = UDim2.fromOffset(98, 48)
-			cancelButton.Size = UDim2.fromOffset(72, 48)
-			autoLabel.Position = UDim2.new(0, 27, 0.5, 0)
-			autoLabel.AnchorPoint = Vector2.new(0, 0.5)
-			autoLabel.Size = UDim2.fromOffset(36, 22)
-			challengeBtnLabel.Position = UDim2.new(0, 26, 0.5, 0)
-			challengeBtnLabel.AnchorPoint = Vector2.new(0, 0.5)
-			challengeBtnLabel.Size = UDim2.fromOffset(70, 22)
-		else
-			revealCard.Size = UDim2.fromOffset(250, 64)
-			cluster.AutomaticSize = Enum.AutomaticSize.X
-			cluster.Size = UDim2.fromOffset(0, 38)
-			cluster.Position = UDim2.new(0.5, 0, 1, -20)
-			layout.Wraps = false
-			layout.Padding = UDim.new(0, 8)
-			netBadge.Size = UDim2.fromOffset(240, 52)
-			netLabel.Size = UDim2.fromOffset(124, 22)
-			autoButton.Size = UDim2.fromOffset(80, 38)
-			challengeButton.Size = UDim2.fromOffset(108, 38)
-			cancelButton.Size = UDim2.fromOffset(78, 38)
-			autoLabel.AnchorPoint = Vector2.new(1, 0.5)
-			autoLabel.Position = UDim2.new(1, -13, 0.5, 0)
-			autoLabel.Size = UDim2.fromOffset(40, 22)
-			challengeBtnLabel.AnchorPoint = Vector2.new(1, 0.5)
-			challengeBtnLabel.Position = UDim2.new(1, -12, 0.5, 0)
-			challengeBtnLabel.Size = UDim2.fromOffset(72, 22)
+		local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			or (camera ~= nil and (camera.ViewportSize.X < 800 or camera.ViewportSize.Y < 500))
+		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
+		local narrowTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch and viewport.X < 500
+		local dockLift = if narrowTouch then (if viewport.Y < 380 then 42 else 82) else 0
+		local short = compact and (viewport.Y < 440 or (narrowTouch and viewport.Y < 520))
+		-- Keep net information above the action dock.
+		netBadge.AnchorPoint = Vector2.new(0, 0)
+		netBadge.Position = UDim2.fromOffset(if compact then 14 else 70, if compact then 160 else 110)
+		netBadge.Size = UDim2.fromOffset(if compact then 186 else 252, 62)
+		netBadge.Visible = not short
+		netLabel.AnchorPoint = Vector2.zero
+		netLabel.Position = UDim2.fromOffset(61, 7)
+		netLabel.Size = UDim2.new(1, -70, 0, 26)
+		netLabel.TextTruncate = Enum.TextTruncate.AtEnd
+		capacityLabel.AnchorPoint = Vector2.zero
+		capacityLabel.Position = UDim2.fromOffset(61, 35)
+		capacityLabel.Size = UDim2.new(1, -70, 0, 20)
+		coopPill.AnchorPoint = Vector2.new(0, 0)
+		coopPill.Position = UDim2.fromOffset(if compact then 14 else 70, if compact then 230 else 180)
+		coopPill.Visible = coopAvailable and not short
+		revealCard.Size = UDim2.fromOffset(if compact then 214 else 250, 64)
+
+		-- Compact devices use a centered dock, leaving both thumb corners free.
+		local function dockRight(offset: number, bottom: number): UDim2
+			return if compact then UDim2.new(0.5, 154 + offset, 1, -bottom - dockLift)
+				else UDim2.new(1, -14 + offset, 1, -bottom)
 		end
+		for _, button in { autoButton, challengeButton, cancelButton } do
+			button.AnchorPoint = Vector2.new(1, 1)
+		end
+		autoButton.Size = UDim2.fromOffset(142, 52)
+		challengeButton.Size = UDim2.fromOffset(148, 52)
+		cancelButton.Size = UDim2.fromOffset(110, if compact then 48 else 44)
+		local idle = currentState == CastingConstants.STATES.Idle
+		modePlate.Position = dockRight(0, 70)
+		modePlate.Size = UDim2.fromOffset(308, 82)
+		modePlate.Visible = idle and not (compact and aimArmed)
+		if idle then
+			autoButton.Position = dockRight(-160, 76)
+			challengeButton.Position = dockRight(-6, 76)
+		elseif challengeTimingActive then
+			challengeButton.Position = dockRight(0, 14)
+			cancelButton.Position = dockRight(-156, 14)
+		else
+			cancelButton.Position = dockRight(0, 14)
+			autoButton.Position = dockRight(-120, 14)
+		end
+		autoButton.Visible = not challengeTimingActive and not (compact and aimArmed)
+		challengeButton.Visible = (idle or challengeTimingActive) and not (compact and aimArmed)
+		soakPanel.AnchorPoint = Vector2.new(1, 1)
+		soakPanel.Position = dockRight(0, 76)
+		soakPanel.Size = UDim2.fromOffset(240, 60)
+		challengeBarFrame.AnchorPoint = Vector2.new(1, 1)
+		soakPanel.Visible = (currentState == CastingConstants.STATES.Soaking or currentState == CastingConstants.STATES.Hauling)
+			and not (short and challengeTimingActive)
+		challengeBarFrame.Position = dockRight(0, if short then 84 else 154)
+		challengeBarFrame.Size = UDim2.fromOffset(240, 18)
+
 	end
+	refreshCluster = reflowCluster
 	local viewportConnection: RBXScriptConnection? = nil
 	local function bindViewport()
 		if viewportConnection then viewportConnection:Disconnect() end
 		local camera = workspace.CurrentCamera
-		if camera then viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(reflowCluster) end
+		if camera then
+			viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				reflowCluster()
+				if refreshAction then refreshAction() end
+			end)
+		end
 		reflowCluster()
 	end
 	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewport)
@@ -763,17 +833,17 @@ local function buildGui(callbacks: HudCallbacks)
 	local actionLayer = Instance.new("ScreenGui")
 	actionLayer.Name = "NauticalCastAction"
 	actionLayer.ResetOnSpawn = false
-	actionLayer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	actionLayer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	actionLayer.DisplayOrder = 15
 	actionLayer.Parent = playerGui
 	screenGui.Destroying:Connect(function() actionLayer:Destroy() end)
 	castAction = Instance.new("TextButton")
 	castAction.Name = "CastNet"
 	castAction.AnchorPoint = Vector2.new(1, 1)
-	castAction.Size = UDim2.fromOffset(156, 56)
-	castAction.BackgroundColor3 = NauticalUi.Colors.Sea
-	castAction.TextColor3 = NauticalUi.Colors.Deep
-	castAction.Font = Enum.Font.Garamond
+	castAction.Size = UDim2.fromOffset(174, 62)
+	castAction.BackgroundColor3 = NauticalUi.Colors.Panel
+	castAction.TextColor3 = NauticalUi.Colors.Cream
+	castAction.FontFace = NauticalUi.Fonts.Display
 	castAction.TextSize = 21
 	castAction.Text = ""
 	castAction.Parent = actionLayer
@@ -781,26 +851,28 @@ local function buildGui(callbacks: HudCallbacks)
 	actionCorner.CornerRadius = UDim.new(0, 14)
 	actionCorner.Parent = castAction
 	local actionStroke = Instance.new("UIStroke")
-	actionStroke.Color = NauticalUi.Colors.LightBrass
-	actionStroke.Thickness = 2
+	actionStroke.Color = NauticalUi.Colors.Brass
+	actionStroke.Transparency = 0.35
+	actionStroke.Thickness = 1.5
 	actionStroke.Parent = castAction
 	NauticalUi.Button(castAction)
-	Art.Feedback(castAction)
+	Motion.Button(castAction)
 	local actionTrim = Instance.new("Frame")
 	actionTrim.Name = "BrassTrim"
 	actionTrim.Position = UDim2.new(0, 14, 1, -5)
 	actionTrim.Size = UDim2.new(1, -28, 0, 2)
 	actionTrim.BackgroundColor3 = NauticalUi.Colors.LightBrass
+	actionTrim.BackgroundTransparency = 0.7
 	actionTrim.BorderSizePixel = 0
 	actionTrim.Parent = castAction
-	Art.Draw(castAction, "Net", UDim2.new(0, 2, 0.5, -24), Vector2.new(48, 48))
+	Glyphs.Draw(castAction, "Net", UDim2.new(0, 10, 0.5, -20), 40)
 	local actionLabel = Instance.new("TextLabel")
 	actionLabel.BackgroundTransparency = 1
-	actionLabel.Position = UDim2.fromOffset(46, 0)
-	actionLabel.Size = UDim2.new(1, -50, 1, 0)
-	actionLabel.Font = Enum.Font.Garamond
-	actionLabel.TextSize = 23
-	actionLabel.TextColor3 = NauticalUi.Colors.Deep
+	actionLabel.Position = UDim2.fromOffset(55, 0)
+	actionLabel.Size = UDim2.new(1, -61, 1, 0)
+	actionLabel.FontFace = NauticalUi.Fonts.Strong
+	actionLabel.TextSize = 19
+	actionLabel.TextColor3 = NauticalUi.Colors.Cream
 	actionLabel.Parent = castAction
 	local aimHint = Instance.new("TextLabel")
 	aimHint.Name = "AimInstruction"
@@ -808,7 +880,7 @@ local function buildGui(callbacks: HudCallbacks)
 	aimHint.Size = UDim2.fromOffset(184, 36)
 	aimHint.BackgroundColor3 = NauticalUi.Colors.Panel
 	aimHint.TextColor3 = NauticalUi.Colors.Cream
-	aimHint.Font = Enum.Font.GothamMedium
+	aimHint.FontFace = NauticalUi.Fonts.Text
 	aimHint.TextSize = 13
 	aimHint.Text = "Hold, aim, then release"
 	aimHint.Parent = actionLayer
@@ -831,16 +903,43 @@ local function buildGui(callbacks: HudCallbacks)
 	reticleStroke.Thickness = 2
 	reticleStroke.Parent = aimReticle
 	local lastPreferred = UserInputService.PreferredInput
+	local aimTween: Tween? = nil
+	local edgeTween: Tween? = nil
+	local function updateAimStyle()
+		local valid = playerGui:GetAttribute("NauticalValidAim") == true
+		local color = if valid then NauticalUi.Colors.Panel:Lerp(NauticalUi.Colors.Sea, 0.22) else NauticalUi.Colors.Panel
+		local edge = if valid then NauticalUi.Colors.Sea else NauticalUi.Colors.Brass
+		if aimTween then aimTween:Cancel() end
+		if edgeTween then edgeTween:Cancel() end
+		if Motion.IsReduced() then
+			castAction.BackgroundColor3 = color
+			actionStroke.Color = edge
+			return
+		end
+		local info = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		aimTween = TweenService:Create(castAction, info, { BackgroundColor3 = color })
+		edgeTween = TweenService:Create(actionStroke, info, { Color = edge })
+		if aimTween then aimTween:Play() end
+		if edgeTween then edgeTween:Play() end
+	end
+	playerGui:GetAttributeChangedSignal("NauticalValidAim"):Connect(updateAimStyle)
+	updateAimStyle()
 	local function updateAction()
 		local preferred = UserInputService.PreferredInput
+		local camera = workspace.CurrentCamera
 		local touch = preferred == Enum.PreferredInput.Touch
+			or (camera ~= nil and (camera.ViewportSize.X < 800 or camera.ViewportSize.Y < 500))
 		local controller = preferred == Enum.PreferredInput.Gamepad
 		if preferred ~= lastPreferred then
 			lastPreferred = preferred
 			aimArmed = false
 			if callbacks.onTouchAimChanged then callbacks.onTouchAimChanged(false) end
 		end
-		castAction.Position = UDim2.new(1, -18, 1, if touch then -145 else -76)
+		castAction.AnchorPoint = if touch then Vector2.new(0.5, 1) else Vector2.new(1, 1)
+		castAction.Size = UDim2.fromOffset(if touch then 160 else 174, 54)
+		local dockLift = if preferred == Enum.PreferredInput.Touch and camera and camera.ViewportSize.X < 500
+			then (if camera.ViewportSize.Y < 380 then 42 else 82) else 0
+		castAction.Position = if touch then UDim2.new(0.5, -12, 1, -14 - dockLift) else UDim2.new(1, -14, 1, -14)
 		castAction.Visible = currentState == CastingConstants.STATES.Idle and not currentAutoCast
 			and localPlayer:GetAttribute("PhotoModeActive") ~= true
 			and playerGui:GetAttribute("NauticalModalOpen") ~= true
@@ -848,16 +947,30 @@ local function buildGui(callbacks: HudCallbacks)
 			aimArmed = false
 			if callbacks.onTouchAimChanged then callbacks.onTouchAimChanged(false) end
 		end
-		actionLabel.Text = if aimArmed then "Cancel Aim" else "Cast Net"
+		local challengeSelected = playerGui:GetAttribute("NauticalChallengeSelected") == true
+		challengeHint.Visible = challengeSelected and not aimArmed and (not touch or (camera ~= nil and camera.ViewportSize.Y >= 440))
+			and dockLift == 0 and (not camera or camera.ViewportSize.Y >= 520) and currentState == CastingConstants.STATES.Idle and not currentAutoCast
+			and localPlayer:GetAttribute("PhotoModeActive") ~= true and playerGui:GetAttribute("NauticalModalOpen") ~= true
+		challengeHint.AnchorPoint = if touch then Vector2.new(0.5, 1) else Vector2.new(1, 1)
+		challengeHint.Position = if touch then UDim2.new(0.5, 0, 1, -160 - dockLift) else UDim2.new(1, -14, 1, -160)
+		guideBody.Text = if touch then "Tap Cast, aim on water, release." elseif controller then "Aim with camera, press R2 to cast." else "Point at water, click to cast."
+		actionLabel.TextSize = if challengeSelected then 15 else 19
+		actionLabel.Text = if aimArmed then "Cancel Aim" elseif challengeSelected then "Cast Challenge" else "Cast Net"
 		aimHint.Text = if touch then "Hold, aim, then release" else "Click water to cast"
-		aimHint.Position = UDim2.new(1, -18, 1, if touch then -207 else -138)
+		aimHint.AnchorPoint = if touch then Vector2.new(0.5, 1) else Vector2.new(1, 1)
+		aimHint.Position = if touch then UDim2.new(0.5, -12, 1, -76 - dockLift) else UDim2.new(1, -14, 1, -76)
 		aimHint.Visible = aimArmed and castAction.Visible
 		aimReticle.Visible = controller and castAction.Visible
+		reflowCluster()
 	end
 	refreshAction = updateAction
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateAction)
 	localPlayer:GetAttributeChangedSignal("PhotoModeActive"):Connect(updateAction)
 	playerGui:GetAttributeChangedSignal("NauticalModalOpen"):Connect(updateAction)
+	playerGui:GetAttributeChangedSignal("NauticalChallengeSelected"):Connect(function()
+		refreshChallengeButton()
+		updateAction()
+	end)
 	castAction.Activated:Connect(function()
 		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 			if callbacks.onCenterCast then
@@ -866,7 +979,7 @@ local function buildGui(callbacks: HudCallbacks)
 			end
 		else
 			aimArmed = not aimArmed
-			if callbacks.onTouchAimChanged and UserInputService.PreferredInput == Enum.PreferredInput.Touch then
+			if callbacks.onTouchAimChanged then
 				callbacks.onTouchAimChanged(aimArmed)
 			end
 			updateAction()
@@ -892,11 +1005,14 @@ local function refreshCoopPill(coop: { [string]: any })
 	local bonusLuckPct = if typeof(coop.bonusLuckPct) == "number" then coop.bonusLuckPct else 0
 
 	if sameBoatAllies <= 0 and sharedAllies <= 0 then
+		coopAvailable = false
 		coopPill.Visible = false
 		return
 	end
 
+	coopAvailable = true
 	coopPill.Visible = true
+	if refreshCluster then refreshCluster() end
 	if sharedAllies > 0 then
 		coopDot.BackgroundColor3 = Color3.fromRGB(255, 212, 92)
 		coopStroke.Color = Color3.fromRGB(255, 212, 92)
@@ -919,6 +1035,8 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 
 	if typeof(payload.autoCastEnabled) == "boolean" then
 		currentAutoCast = payload.autoCastEnabled
+		local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+		if playerGui then playerGui:SetAttribute("NauticalAutoNetEnabled", currentAutoCast) end
 		refreshAutoButton()
 	end
 	if refreshAction then refreshAction() end
@@ -941,8 +1059,7 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 	local showProgress = state == CastingConstants.STATES.Soaking or state == CastingConstants.STATES.Hauling
 	progressTrack.Visible = showProgress
 	phaseLabel.Visible = showProgress
-	netLabel.Position = UDim2.new(0, 51, 0.5, if showProgress then -11 else -1)
-	capacityLabel.Position = UDim2.new(1, -12, 0.5, if showProgress then -11 else -1)
+	soakPanel.Visible = showProgress
 	if showProgress then
 		phaseLabel.Text = if state == CastingConstants.STATES.Soaking then "Soaking" else "Hauling"
 		phaseLabel.TextColor3 = if state == CastingConstants.STATES.Soaking then NauticalUi.Colors.Sea else NauticalUi.Colors.LightBrass
@@ -1042,6 +1159,7 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 		local msg = ERROR_MESSAGES[payload.errorCode] or payload.errorCode
 		showFeedback(msg, Color3.fromRGB(132, 46, 52))
 	end
+	if refreshCluster then refreshCluster() end
 end
 
 function NetHudController.OnHaulCompleted(payload: { [string]: any })
@@ -1144,7 +1262,7 @@ function NetHudController.OnHaulCompleted(payload: { [string]: any })
 	revealMeta.Text = rarity .. weight .. string.format(" · %d C", math.round(totalValue))
 	local edge = revealCard:FindFirstChild("RarityEdge")
 	if edge and edge:IsA("UIStroke") then edge.Color = accent end
-	revealCard.Position = UDim2.new(0.5, 0, 1, hudCluster.Position.Y.Offset - hudCluster.AbsoluteSize.Y - 8)
+	revealCard.Position = UDim2.fromScale(0.5, 0.38)
 	feedbackPill.Visible = false
 	revealCard.Visible = true
 	if playerGui then playerGui:SetAttribute("NauticalCatchReveal", true) end

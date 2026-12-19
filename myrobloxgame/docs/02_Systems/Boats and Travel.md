@@ -2,10 +2,12 @@
 title: Boats and Travel
 status: active
 area: systems
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 # Boats and Travel
+
+World-art and dock production guidance lives in [[Roblox Low Poly Production Pipeline Reference]].
 
 ## 1. Overview & Launch Scope
 Players unlock, spawn, upgrade, and sail boats from either registered dock — Sunny Island's east marina (`BoatDockPad`, `DockId = "SunnyIsland"`) or Lantern Harbor's dock (`HarborBoatDock`, `DockId = "LanternHarbor"`) — to explore open waters and fish directly from the boat when slowed or anchored. See [[Concept_Summary]], [[Upgrades]], [[Sunny Island]], [[Lantern Harbor]], [[Net Casting System]], [[Economy and Showcase System]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
@@ -19,12 +21,12 @@ Players unlock, spawn, upgrade, and sail boats from either registered dock — S
 
 | BoatId           | Display Name     | Price (Coins) | Top Speed (studs/s) | Reverse Speed | Turn Rate (rad/s) | Seat Count                      | Visual Style                                                        |
 | ---------------- | ---------------- | ------------- | ------------------- | ------------- | ----------------- | ------------------------------- | ------------------------------------------------------------------- |
-| `Rowboat`        | Rowboat          | `15,000`      | `22`                | `10`          | `1.8`             | `2` *(1 Driver + 1 Passenger)*  | Warm oak hull, cross-benches, side oar accents                      |
-| `Dinghy`         | Dinghy           | `70,000`      | `34`                | `14`          | `2.3`             | `3` *(1 Driver + 2 Passengers)* | Cream & navy hull, bow windshield, compact outboard motor           |
-| `Sailboat`       | Coastal Sailboat | `275,000`     | `44`                | `16`          | `2.5`             | `4` *(1 Driver + 3 Passengers)* | Crisp white hull, coastal teal trim, mast & sunlit sail             |
-| `FishingSkiff`   | Fishing Skiff    | `925,000`     | `54`                | `20`          | `2.7`             | `4` *(1 Driver + 3 Passengers)* | Deep seafoam hull, wide teak deck, helm console & twin outboards    |
-| `Trawler`        | Trawler          | `2,900,000`   | `60`                | `22`          | `2.6`             | `5` *(1 Driver + 4 Passengers)* | Rust-red hull, slate trim, pilothouse cabin & twin aft gantries     |
-| `LanternGalleon` | Galleon          | `9,750,000`   | `72`                | `26`          | `2.8`             | `6` *(1 Driver + 5 Passengers)* | Mahogany & gold galleon with twin sails & glowing twin bow lanterns |
+| `Rowboat`        | Rowboat          | `18,000`      | `22`                | `10`          | `1.8`             | `2` *(1 Driver + 1 Passenger)*  | Warm oak hull, cross-benches, side oar accents                      |
+| `Dinghy`         | Dinghy           | `95,000`      | `34`                | `14`          | `2.3`             | `3` *(1 Driver + 2 Passengers)* | Cream & navy hull, bow windshield, compact outboard motor           |
+| `Sailboat`       | Coastal Sailboat | `550,000`     | `44`                | `16`          | `2.5`             | `4` *(1 Driver + 3 Passengers)* | Crisp white hull, coastal teal trim, mast & sunlit sail             |
+| `FishingSkiff`   | Fishing Skiff    | `2,500,000`   | `54`                | `20`          | `2.7`             | `4` *(1 Driver + 3 Passengers)* | Deep seafoam hull, wide teak deck, helm console & twin outboards    |
+| `Trawler`        | Trawler          | `12,000,000`  | `60`                | `22`          | `2.6`             | `5` *(1 Driver + 4 Passengers)* | Rust-red hull, slate trim, pilothouse cabin & twin aft gantries     |
+| `LanternGalleon` | Galleon          | `45,000,000`  | `72`                | `26`          | `2.8`             | `6` *(1 Driver + 5 Passengers)* | Mahogany & gold galleon with twin sails & glowing twin bow lanterns |
 
 Each entry also defines read-only `FloatHeight` (target hull center Y above `Y = 0` water), `HullLength`, `HullWidth`, `Description`, and optional `PassivePerk` for the Boat Dock UI.
 

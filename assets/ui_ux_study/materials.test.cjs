@@ -13,7 +13,7 @@ const consistency = path.join(root, "myrobloxgame/docs/06_References/Cross-Inter
 
 test("study documents link to existing local files", () => {
   const references = path.dirname(guide);
-  const recent = ["Drift Isles Game UI and HUD Study Map.md", "UI UX Study Curriculum.md",
+  const recent = ["Fishnett Game UI and HUD Study Map.md", "UI UX Study Curriculum.md",
     "Button Hierarchy Visual Critique.md", "Design Strategy and Resource Use Practice.md",
     "License HUD Responsive Design Review.md", "License HUD Design Decision Memo.md",
     "Keyboard Focus Standards Practice.md", "UI UX Transfer Assessment - Museum Exchanges.md",

@@ -54,6 +54,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `enabled`: `boolean`. Server updates player session flag and emits `CastStateChanged` with the current state and updated `autoCastEnabled`.
 
 #### `CastStateChanged` (`Server → Client`, owner only)
+- `catchPos`, `catchMotion` *(optional)*: cosmetic open-water catch animation using the same fields as shadow catch motion.
 - `state`: `"Idle" | "Casting" | "Soaking" | "Hauling" | "Cooldown"`
 - `mode` *(optional)*: `"Easy" | "Challenge"`
 - `cycleId` *(optional)*: `number` monotonic cycle ID for the active cast
@@ -96,14 +97,18 @@ Architecture and client/server networking contracts for the codebase. Per projec
 | `RequestShadowSnapshot` | `Client → Server` | Request active shadow & hotspot state once client listeners are ready. | *(empty / optional `{}`)* |
 | `ShadowSnapshot` | `Server → Client` *(owner)* | Hydrate all currently active shadows and hotspots for a joining client. | `serverTime: number`, `shadows: ShadowSyncEntry[]`, `hotspots: HotspotSyncEntry[]` |
 | `ShadowSpawned` | `Server → AllClients` | Broadcast a newly spawned fish shadow (or Roaming Trophy) and its initial swim path. | `ShadowSyncEntry` |
-| `ShadowUpdated` | `Server → AllClients` | Replicate a new roam waypoint or stock change on catch. | `shadowId`, `startPos?`, `endPos?`, `moveStartTime?`, `moveDuration?`, `stock?`, `caughtEffect?` |
-| `ShadowDespawned` | `Server → AllClients` | Remove a depleted or expired shadow from clients. | `shadowId: string`, `reason: "Depleted" \| "Expired"` |
+| `ShadowUpdated` | `Server → AllClients` | Replicate a new roam waypoint or stock change on catch. | `shadowId`, `startPos?`, `endPos?`, `moveStartTime?`, `moveDuration?`, `stock?`, `caughtEffect?`, `catchPos?` |
+| `ShadowDespawned` | `Server → AllClients` | Remove a depleted or expired shadow from clients. | `shadowId: string`, `reason: "Depleted" \| "Expired"`, `catchPos: Vector3?` |
 | `HotspotSpawned` | `Server → AllClients` | Broadcast a newly spawned Dynamic Fishing Hotspot surface ring & particle emitter. | `HotspotSyncEntry` |
 | `HotspotDespawned` | `Server → AllClients` | Fade out and remove an expired Dynamic Fishing Hotspot. | `hotspotId: string`, `reason: "Expired"` |
 
 ### Payload Schemas
 
 #### `ShadowSyncEntry` (used in `ShadowSnapshot` and `ShadowSpawned`)
+  - `fishId`: `string?` — species ID for a visible deep swimmer, school member, or the Studio prototype. Ordinary silhouette entries may omit it.
+  - `visualKind`: `"Deep" | "School" | nil` — requests a species model for normal gameplay. Studio prototype entries use their separate renderer.
+  - `visualDepth`: `number?` — depth in studs below the sampled water surface for a normal visible swimmer.
+  - `mutations`: `string[]?` — server assigned mutations for an individual fish or hotspot silhouette. These mutations are retained on catch.
 - `shadowId`: `string`
 - `zoneId`: `string` (`"SunnyIsland" | "LanternHarbor" | "Driftshore" | "Bluewide" | "DeepReef" | "SunkenReach"`)
 - `rarity`: `string` (`"Common"` through `"SuperRare"`; see [[Rarity_Tiers]])
@@ -139,10 +144,14 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `startPos`, `endPos`, `moveStartTime`, `moveDuration` *(optional)*: included whenever the shadow begins a new swim segment.
 - `stock` *(optional)*: updated remaining stock after a net catch.
 - `caughtEffect` *(optional)*: `boolean` (`true` triggers a brief client splash/dart feedback).
+- `catchPos` and `catchMotion` *(optional)*: surface position and cosmetic catch animation data.
 
 #### `ShadowDespawned` (`Server → AllClients`)
 - `shadowId`: `string`
 - `reason`: `"Depleted" | "Expired"`
+- `catchPos` and `catchMotion` *(optional)*: included for a catch that depletes the shadow.
+
+`catchMotion` contains `fishId: string`, `mutations: string[]`, and `target: Vector3`. Clients use it to animate the caught fish toward the net.
 
 ```mermaid
 sequenceDiagram
@@ -230,7 +239,7 @@ sequenceDiagram
 #### `ShowcaseSlotSync`
 - `slotIndex`: `1 | 2 | 3`
 - `fish`: `FishInstance?`
-- `coinsPerSecond`: `number` *(odds-linked `ComputeCoinsPerSecond(oddsDenom) * yieldMult`, `1..25000` base C/sec; client falls back to `ComputeCoinsPerSecond(fish.oddsDenom)` if absent, with `coinsPerMinute = coinsPerSecond * 60` compatibility alias)*
+- `coinsPerSecond`: `number` *(odds-linked `ComputeCoinsPerSecond(oddsDenom) * yieldMult`, uncapped `>= 1` base C/sec; client falls back to `ComputeCoinsPerSecond(fish.oddsDenom)` if absent, with `coinsPerMinute = coinsPerSecond * 60` compatibility alias)*
 - `storedCoins`: `number`
 - `maxStoredCoins`: `number` *(40-minute fill cap: `math.max(500, coinsPerSecond * 2400)`)*
 
@@ -297,6 +306,7 @@ sequenceDiagram
 
 #### `RequestSeasonRankSync`, `AcknowledgeSeasonRecap` (`Client → Server`), & `SeasonRankStateChanged`, `SeasonRankLeaderboardUpdated`, `SeasonRankFeedback` (`Server → Client`)
 - `RequestSeasonRankSync`: Debounced `2.0s` per player; server responds with `SeasonRankStateChanged` and the cached `SeasonRankLeaderboardUpdated` snapshot (see [[Seasonal Ranked Fishing]]).
+- `RequestSeasonRankRewardClaim` *(Client → Server)*: Send a single division ID string. The server enforces a 0.5s per-player debounce, requires a loaded profile and current UTC season, and verifies the division was earned and has not been claimed. Successful claims update inventory and the existing `claimedDivisions` ledger and emit `SeasonRankStateChanged`. Netmaster is excluded and settles automatically at season end. Unclaimed eligible division rewards are granted automatically before the monthly ledger resets.
 - `AcknowledgeSeasonRecap`: Debounced `0.5s` per player; clears `seasonRank.pendingResetRecap` on the server once dismissed and emits updated `SeasonRankStateChanged`.
 - `SeasonRankStateChanged` *(owner only; also mirrors `SeasonRankId` and `SeasonRankRp` attributes on `Player`)*:
   - `seasonKey`: `string` (`YYYY-MM` UTC), `seasonName`: `string`, `rpScale`: `number` (`1.00` baseline, locked per month), `rp`: `number`, `divisionId`: `string` (`"Bronze1"`..`"Legend4"` or `"Netmaster"`), `tierId`: `string`, `division`: `number?` (`1..4` or `nil` for Netmaster), `displayName`: `string`, `colorRGB`: `{ number, number, number }`, `minRankRp`: `number`, `nextRankRp`: `number?`, `goldCapRp`: `number`, `platinumFloorRp`: `number`, `netmasterMinRp`: `number`, `tierThresholds`: `{ { tierId: string, minRp: number } }`, `peakDivisionId`: `string`, `peakDivisionName`: `string`, `careerBestDivisionId`: `string`, `careerBestDivisionName`: `string`, `netmasterSeasons`: `number`, `missStreak`: `number`, `shieldCharges`: `number`, `maxShieldCharges`: `number` (`3` on Platinum 1 / Diamond 1 / Master 1, `0` elsewhere), `isAutoFrozen`: `boolean`, `isGoldClamped`: `boolean`, `globalRank`: `number?` (`1..100` when in Top 100 at `>= netmasterMinRp`), `top100CutoffRp`: `number`, `claimedDivisions`: `{ [divisionId: string]: boolean }`, `pendingResetRecap`: `{ prevSeasonKey, prevSeasonName, prevPeakDivisionId, prevPeakDivisionName, prevFinalRp, prevGlobalRank?, newSeasonKey, newSeasonName, newStartDivisionId, newStartDivisionName, newStartRp, newRpScale, awardedNetmasterCrown, crownCoinsAwarded }?`.

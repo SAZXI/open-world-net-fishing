@@ -193,7 +193,7 @@ The standalone Blender study can be rebuilt with `build_study.py` using Blender 
 
 For traditional principles and acting, read *The Illusion of Life* by Frank Thomas and Ollie Johnston and *The Animator's Survival Kit* by Richard Williams. Compare the examples with your own thumbnails and timing charts. For Blender controls, consult the [animation manual](https://docs.blender.org/manual/en/latest/animation/index.html) and [Graph Editor manual](https://docs.blender.org/manual/en/latest/editors/graph_editor/index.html). For engine-specific behavior, use the current Roblox guides linked above and verify in a separate test place.
 
-## 19. Drift Isles implementation notes
+## 19. Horizon implementation notes
 
 The current source contains several distinct kinds of motion.
 
@@ -500,7 +500,7 @@ Marker events propagate through the graph with their source weights. Events with
 
 The documented hard limits include 256 nodes, 16 nested evaluation levels, 32 inputs per 2D blend, 64 states per machine and 8 outgoing transitions per state. The 16-parameter limit is soft. Prefer short numeric or Boolean parameters and derive other values with expressions when useful. A synchronized blendspace can share playback time when its clips loop at speed 1 without reversal or trimming.
 
-### Drift Isles study proposal
+### Horizon study proposal
 
 For a future humanoid casting graph, consider locomotion with a speed blend and a separate cast state driven by a validated action state. Define entry, interruption and recovery transitions before authoring clips. Use a release marker for visual timing and let the server determine catch eligibility. This is a design proposal. No graph has been created or published.
 
@@ -565,7 +565,7 @@ The [verifier](../../../assets/animation_study/verify_multiplane.py) checks proj
 
 This camera model uses parallel flat planes with no rotation. It cannot reveal the sides of an object as a 3D camera could. For large moves, paint additional views, split layers or use 3D geometry.
 
-## 51. Drift Isles fish animation inspection
+## 51. Horizon fish animation inspection
 
 The [fish visual helper](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) loads swim and optional flop tracks, scales swim speed and adds turn curvature in `PreSimulation`. The [shadow controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishShadowVisualController.luau) supplies horizontal speed and yaw rate from its path and heading updates. It also moves the root separately. The helper uses a shared connection for active turn handles and disconnects it when the set becomes empty.
 
@@ -823,7 +823,7 @@ The [model](../../../assets/animation_study/cast_prediction.js) advances a fixed
 
 Each cue has an action sequence and a name. A local ledger prevents replay from creating a second entry for the same cue. Pending visuals can be corrected when the server rejects an action. An irreversible sound can wait for confirmation and be played once per cue ID. The preview displays cue status and confirmed IDs, and does not play audio.
 
-For Drift Isles, the server should validate cast ownership, cooldown, location and resources before accepting gameplay effects. Treat an animation marker as a visual timing hint. A client marker must never grant a catch or currency. A predicted release can be blended back to idle after rejection. Choose how to handle late confirmation, missed cues and cancellation for each effect.
+For Horizon, the server should validate cast ownership, cooldown, location and resources before accepting gameplay effects. Treat an animation marker as a visual timing hint. A client marker must never grant a catch or currency. A predicted release can be blended back to idle after rejection. Choose how to handle late confirmation, missed cues and cancellation for each effect.
 
 The teaching model uses constant symmetric delay, complete snapshots and a shared tick timeline. Real transports need bounded history, sequence validation, packet ordering and loss handling, clock estimation and a policy for resynchronization. Remote players commonly use buffered interpolation. Roblox replication and animation ownership need separate testing in Studio and under network conditions.
 

@@ -77,8 +77,8 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt,
 	end
 	if anchorPos then
 		local dockTitle = if #prompt.ObjectText > 0 then prompt.ObjectText else "Boat Dock"
-		local harbor = workspace:FindFirstChild("LanternHarbor")
-		local dockId = if harbor and prompt:IsDescendantOf(harbor) then "LanternHarbor" else "SunnyIsland"
+		local dock = if parent then parent:FindFirstAncestorWhichIsA("Model") else nil
+		local dockId = if dock then dock:GetAttribute("DockId") else nil
 		BoatUiController.OpenBoatDockModal(anchorPos, dockTitle, dockId)
 	end
 end)

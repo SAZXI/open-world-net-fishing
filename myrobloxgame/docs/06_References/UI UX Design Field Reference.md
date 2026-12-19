@@ -1,6 +1,6 @@
 # UI/UX design field reference
 
-For in-game applications, use the [Drift Isles game UI and HUD study map](Drift%20Isles%20Game%20UI%20and%20HUD%20Study%20Map.md).
+For in-game applications, use the [Fishnett game UI and HUD study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md).
 
 Start with the user’s task, context and consequences. Choose a method that can answer the current question. Keep the evidence and remaining assumptions visible.
 

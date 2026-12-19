@@ -6,7 +6,7 @@ updated: 2026-12-16
 tags: [underwater, terrain, atmosphere, roblox-studio, blender]
 related:
   - "[[Island Blockout and Map Spec]]"
-  - "[[Drift Isles Map Building Playbook]]"
+  - "[[Horizon Map Building Playbook]]"
   - "[[Tides, Day-Night, and Weather]]"
   - "[[Lore_and_Concept]]"
   - "[[Hybrid World Art and Asset Pipeline Reference]]"
@@ -14,7 +14,7 @@ related:
 
 # Underwater Scene Art Practice Guide
 
-A practical workflow for learning underwater terrain, scenery, and atmosphere in Drift Isles. This guide supports the approved map layouts; use the map blueprint and live Studio anchors as the source for production placement.
+A practical workflow for learning underwater terrain, scenery, and atmosphere in Horizon. This guide supports the approved map layouts; use the map blueprint and live Studio anchors as the source for production placement.
 
 ## 1. Plan the scene before building
 
@@ -88,11 +88,11 @@ The current camera effect has a per-zone blur baseline plus a depth increase: on
 
 When the nearby reef or seabed loses definition, inspect the zone baseline first, then the depth increase. Review `Lighting.Atmosphere` separately: the world phase and weather controller change it globally, while the underwater camera stack applies its own color and blur effects. Hold phase and weather constant so one layer does not hide changes in another.
 
-## 5. Apply the study to Drift Isles in Roblox
+## 5. Apply the study to Horizon in Roblox
 
-The Blender scenes are visual studies, not scale or lighting presets for Studio. Drift Isles already defines its own water, terrain, and underwater camera systems; use those as the implementation anchors:
+The Blender scenes are visual studies, not scale or lighting presets for Studio. Horizon already defines its own water, terrain, and underwater camera systems; use those as the implementation anchors:
 
-| Art decision | Drift Isles starting point | What to review |
+| Art decision | Horizon starting point | What to review |
 |---|---|---|
 | Seabed depth | `ZoneMapConfig` profiles run from `-12` Sunny Island to `-90` Sunken Reach. The world map spec describes the low-poly seafloor and underwater scenery. | Shape a broad shelf and one clear drop-off, and keep imported landmarks aligned to the approved world anchors. |
 | Castable water | Keep the physical surface at `Y = 0`; the surface supports fishing probes and boat buoyancy. | Verify visual props do not block queries or collide with players, boats, or casts. |
@@ -176,7 +176,7 @@ The separate Blender study demonstrates an asymmetric shelf-to-channel seabed, t
 ## Project references
 
 - [[Island Blockout and Map Spec]] — approved spatial ranges, seafloor intent, and water visibility guardrails.
-- [[Drift Isles Map Building Playbook]] — large-to-small form order and shape review.
+- [[Horizon Map Building Playbook]] — large-to-small form order and shape review.
 - [[Tides, Day-Night, and Weather]] — intended depth-aware atmosphere and underwater effect stack.
 - [[Lore_and_Concept]] — the cozy-to-adventure visual arc and zone identities.
 - [[Hybrid World Art and Asset Pipeline Reference]] — modular mesh, mobile, and readability guidance.

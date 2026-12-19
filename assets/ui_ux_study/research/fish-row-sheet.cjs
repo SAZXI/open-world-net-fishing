@@ -48,7 +48,7 @@ function sheet() {
   <title id="title">Fish row component study</title><desc id="desc">Default, selected, keyboard focus and unavailable row states, with a compact layout example.</desc>
   <rect width="1200" height="630" fill="${colors.bg}"/>
   <g font-family="Segoe UI,Arial,sans-serif">
-  ${label(32,32,"DRIFT ISLES  /  COMPONENT STUDY",14,colors.accent,700)}
+  ${label(32,32,"Horizon  /  COMPONENT STUDY",14,colors.accent,700)}
   ${label(32,73,"Fish row",34,colors.text,700)}
   ${label(32,101,"State and layout reference · 44-unit minimum target is a design proposal",17,colors.muted)}
   ${examples}

@@ -6,6 +6,7 @@
 	- Dynamically updates each slot's ProximityPrompt ActionText.
 ]]
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -19,6 +20,7 @@ local ShowcasePulse = require(script.Parent:WaitForChild("ShowcasePulse"))
 local FishVisualRigUtil = require(
 	script.Parent.Parent:WaitForChild("NetCasting"):WaitForChild("FishVisualRigUtil")
 )
+local MutationVfx = require(script.Parent.Parent:WaitForChild("NetCasting"):WaitForChild("MutationVfx"))
 
 type SlotVisual = {
 	slotIndex: number,
@@ -33,6 +35,7 @@ type SlotVisual = {
 	fishBody: Part?,
 	fishTail: Part?,
 	mutationGlow: Part?,
+	mutationEffect: MutationVfx.Effect?,
 	isRainbow: boolean,
 	sizeSpec: FishConfig.ShadowSizeSpec?,
 	visualScale: number,
@@ -93,6 +96,7 @@ local function clearSlotFish(sv: SlotVisual)
 	sv.fishBody = nil
 	sv.fishTail = nil
 	sv.mutationGlow = nil
+	sv.mutationEffect = nil
 	if sv.rigHandle then
 		FishVisualRigUtil.DestroyHandle(sv.rigHandle)
 		sv.rigHandle = nil
@@ -204,20 +208,14 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 
 	local glowPart: Part? = nil
 	if mutColor then
-		local glow = Instance.new("Part")
-		glow.Name = "MutationGlow"
-		glow.Shape = Enum.PartType.Ball
-		glow.Anchored = true
-		glow.CanCollide = false
-		glow.CanQuery = false
-		glow.CastShadow = false
-		glow.Material = Enum.Material.Neon
-		glow.Color = mutColor
-		glow.Transparency = 0.72
-		glow.Size = body.Size * 1.18
-		glow.Parent = model
-		glowPart = glow
+		local highlight = Instance.new("Highlight")
+		highlight.Name = "MutationHighlight"
+		highlight.Adornee = body
+		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+		MutationVfx.StyleHighlight(highlight, fish.mutations[1], secondaryMutColor)
+		highlight.Parent = body
 	end
+	sv.mutationEffect = MutationVfx.Attach(body, fish.mutations)
 
 	model.PrimaryPart = body
 	sv.fishModel = model
@@ -230,19 +228,9 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 	sv.currentUid = fish.uid
 end
 
-local function setupSlotVisuals()
-	local sunny = workspace:WaitForChild("SunnyIsland", 15)
-	if not sunny then
-		return
-	end
-	local reserved = sunny:WaitForChild("ReservedPads", 10)
-	local slotsFolder = if reserved then reserved:WaitForChild("ShowcaseSlots", 10) else nil
-	if not slotsFolder then
-		return
-	end
-
+local function setupSlotVisuals(slotsFolder: Instance)
 	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
-		local slotModel = slotsFolder:WaitForChild("Slot" .. tostring(idx), 10)
+		local slotModel = slotsFolder:FindFirstChild("Slot" .. tostring(idx))
 		if slotModel and slotModel:IsA("Model") then
 			local poolWater = slotModel:FindFirstChild("PoolWater")
 			local poolFrame = slotModel:FindFirstChild("PoolFrame")
@@ -305,7 +293,16 @@ local function setupSlotVisuals()
 				subLabel.Text = "Place a fish to earn Coins"
 				subLabel.Parent = card
 
-				local prompt = slotModel:FindFirstChild("ShowcaseSlotPrompt", true)
+				local prompt = Instance.new("ProximityPrompt")
+				prompt.Name="ShowcaseSlotPrompt"
+				prompt.ActionText="Place Fish"
+				prompt.ObjectText="Showcase Slot "..idx
+				prompt.HoldDuration=0
+				prompt.MaxActivationDistance=9
+				prompt.RequiresLineOfSight=false
+				prompt:SetAttribute("SlotIndex",idx)
+				prompt:SetAttribute("PlotId",Players.LocalPlayer:GetAttribute("ShowcasePlotId"))
+				prompt.Parent=adornee
 				slotVisuals[idx] = {
 					slotIndex = idx,
 					slotModel = slotModel,
@@ -319,6 +316,7 @@ local function setupSlotVisuals()
 					fishBody = nil,
 					fishTail = nil,
 					mutationGlow = nil,
+					mutationEffect = nil,
 					isRainbow = false,
 					sizeSpec = nil,
 					visualScale = 0.62,
@@ -386,7 +384,7 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 						and math.abs(fish.oddsDenom) < math.huge
 						and fish.oddsDenom >= 1
 					then fish.oddsDenom
-					else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, tierSizeSpec.Id)
+					else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, tierSizeSpec.Id, fish.fishId)
 				local yieldMult = UpgradesConfig.GetShowcaseYieldMultiplier(state.showcaseUpgradeLevel)
 				local fallbackRate = math.max(1, math.floor(EconomyConstants.ComputeCoinsPerSecond(oddsDenom) * yieldMult + 0.5))
 				local effectiveRate = if typeof(slotData.coinsPerSecond) == "number"
@@ -438,12 +436,51 @@ local function refreshFromState(state: EconomyStateStore.EconomyClientState)
 	end
 end
 
+local currentSlots: Instance? = nil
+local scheduled = false
+local function reconcileSlots()
+ local id=Players.LocalPlayer:GetAttribute("ShowcasePlotId")
+ local sunny=workspace:FindFirstChild("SunnyIsland")
+ local plots=sunny and sunny:FindFirstChild("Plots")
+ local plot=if plots and typeof(id)=="number" then plots:FindFirstChild(string.format("Plot_%02d",id)) else nil
+ local slots=plot and plot:FindFirstChild("ShowcaseSlots")
+ if slots then
+  for i=1,EconomyConstants.SHOWCASE_SLOT_COUNT do
+   local model=slots:FindFirstChild("Slot"..i)
+   local water=model and model:FindFirstChild("PoolWater")
+   if not model or not model:IsA("Model") or not water or not water:IsA("BasePart") then slots=nil;break end
+  end
+ end
+ if slots==currentSlots then return end
+ for _,sv in slotVisuals do
+  clearSlotFish(sv)
+  if sv.prompt then sv.prompt:Destroy() end
+  sv.statusGui:Destroy()
+ end
+ table.clear(slotVisuals)
+ currentSlots=slots
+ if slots then
+  setupSlotVisuals(slots)
+  refreshFromState(EconomyStateStore.GetState())
+ end
+end
+local function scheduleReconcile()
+ if scheduled then return end
+ scheduled=true
+ task.defer(function() scheduled=false;reconcileSlots() end)
+end
+
 function ShowcaseVisualController.Init()
 	ensureVisualsFolder()
-	task.spawn(function()
-		setupSlotVisuals()
-		refreshFromState(EconomyStateStore.GetState())
-	end)
+ Players.LocalPlayer:GetAttributeChangedSignal("ShowcasePlotId"):Connect(scheduleReconcile)
+ local function changed(inst: Instance)
+  if inst.Name=="ShowcaseSlots" or inst.Name=="PoolWater" or string.match(inst.Name,"^Slot[123]$") then
+   scheduleReconcile()
+  end
+ end
+ workspace.DescendantAdded:Connect(changed)
+ workspace.DescendantRemoving:Connect(changed)
+ scheduleReconcile()
 
 	EconomyStateStore.Subscribe(refreshFromState)
 
@@ -468,9 +505,7 @@ function ShowcaseVisualController.Init()
 				local bankRoll = math.rad(-9)
 				local cf = CFrame.lookAt(pos, pos + tangent) * CFrame.Angles(pitch, 0, bankRoll)
 				sv.rigHandle.rootPart.CFrame = FishVisualRigUtil.ToMeshCFrame(cf)
-				if sv.isRainbow then
-					FishVisualRigUtil.UpdateRainbowHighlight(sv.rigHandle, t, idx * 0.2)
-				end
+				FishVisualRigUtil.UpdateMutationVisuals(sv.rigHandle, t, idx * 0.2)
 			elseif sv.fishBody and sv.fishTail and sv.sizeSpec then
 				local center = sv.poolPart.Position + Vector3.new(0, 1.05, 0)
 				local angle = t * 0.85 + idx * 2.1
@@ -483,6 +518,14 @@ function ShowcaseVisualController.Init()
 				local tangent = Vector3.new(-math.sin(angle), 0, math.cos(angle))
 				local cf = CFrame.lookAt(pos, pos + tangent)
 				sv.fishBody.CFrame = cf
+				MutationVfx.Update(sv.mutationEffect, t, idx * 0.2)
+				if sv.mutationEffect and sv.mutationEffect.mutations[1] == "Rainbow" then
+					local highlight = sv.fishBody:FindFirstChild("MutationHighlight")
+					if highlight and highlight:IsA("Highlight") then
+						local rainbowTime = if sv.mutationEffect.nextUpdate == -1 then 0.5 else t
+						MutationVfx.UpdateRainbowHighlight(highlight, rainbowTime, idx * 0.2)
+					end
+				end
 				if sv.mutationGlow then
 					sv.mutationGlow.CFrame = cf
 					if sv.isRainbow then

@@ -50,5 +50,5 @@ The project audit's four delivery phases and their current status are tracked in
 - No player-to-player trading for now.
 
 ## Open Questions
-- Final game title (working title *Nori's List*)
+- Game title: Fishnett (semi-final)
 - Exact layout sizing for 16-player home land/base plots in Update 1+

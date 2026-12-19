@@ -27,6 +27,7 @@ export type UpgradeStatSpec = {
 }
 
 local COST_SCALE = 1.5
+local SHOWCASE_COST_SCALE = 3.5
 local MIN_CATCH_INTERVAL = 0.8
 local MIN_HAUL_DURATION = 0.6
 local SHOWCASE_MAX_LEVEL = 5
@@ -39,72 +40,72 @@ local NET_TIERS: { [string]: TierRule } = {
 	}),
 	Rope = table.freeze({
 		MaxLevel = 3,
-		CostMult = 2.2,
+		CostMult = 2.5,
 		NextId = "Reed",
 	}),
 	Reed = table.freeze({
 		MaxLevel = 4,
-		CostMult = 4.5,
+		CostMult = 8.0,
 		NextId = "Bamboo",
 	}),
 	Bamboo = table.freeze({
 		MaxLevel = 5,
-		CostMult = 9.0,
+		CostMult = 25.0,
 		NextId = "Iron",
 	}),
 	Iron = table.freeze({
 		MaxLevel = 6,
-		CostMult = 18.0,
+		CostMult = 80.0,
 		NextId = "Steel",
 	}),
 	Steel = table.freeze({
 		MaxLevel = 7,
-		CostMult = 36.0,
+		CostMult = 240.0,
 		NextId = "Silver",
 	}),
 	Silver = table.freeze({
 		MaxLevel = 8,
-		CostMult = 72.0,
+		CostMult = 700.0,
 		NextId = nil,
 	}),
 	LanternNet = table.freeze({
 		MaxLevel = 4,
-		CostMult = 5.0,
+		CostMult = 10.0,
 		NextId = nil,
 	}),
 	NightNet = table.freeze({
 		MaxLevel = 5,
-		CostMult = 8.0,
+		CostMult = 160.0,
 		NextId = nil,
 	}),
 	TideNet = table.freeze({
 		MaxLevel = 5,
-		CostMult = 10.0,
+		CostMult = 22.0,
 		NextId = nil,
 	}),
 	BubbleNet = table.freeze({
 		MaxLevel = 5,
-		CostMult = 12.0,
+		CostMult = 36.0,
 		NextId = nil,
 	}),
 	MagnetNet = table.freeze({
 		MaxLevel = 6,
-		CostMult = 16.0,
+		CostMult = 60.0,
 		NextId = nil,
 	}),
 	StormNet = table.freeze({
 		MaxLevel = 6,
-		CostMult = 22.0,
+		CostMult = 120.0,
 		NextId = nil,
 	}),
 	ChainNet = table.freeze({
 		MaxLevel = 6,
-		CostMult = 26.0,
+		CostMult = 300.0,
 		NextId = nil,
 	}),
 	GoldenNet = table.freeze({
 		MaxLevel = 7,
-		CostMult = 32.0,
+		CostMult = 900.0,
 		NextId = nil,
 	}),
 }
@@ -117,27 +118,27 @@ local BOAT_TIERS: { [string]: TierRule } = {
 	}),
 	Dinghy = table.freeze({
 		MaxLevel = 4,
-		CostMult = 2.2,
+		CostMult = 2.8,
 		NextId = "Sailboat",
 	}),
 	Sailboat = table.freeze({
 		MaxLevel = 5,
-		CostMult = 5.0,
+		CostMult = 10.0,
 		NextId = "FishingSkiff",
 	}),
 	FishingSkiff = table.freeze({
 		MaxLevel = 6,
-		CostMult = 11.0,
+		CostMult = 32.0,
 		NextId = "Trawler",
 	}),
 	Trawler = table.freeze({
 		MaxLevel = 7,
-		CostMult = 24.0,
+		CostMult = 110.0,
 		NextId = "LanternGalleon",
 	}),
 	LanternGalleon = table.freeze({
 		MaxLevel = 8,
-		CostMult = 52.0,
+		CostMult = 360.0,
 		NextId = nil,
 	}),
 }
@@ -220,7 +221,7 @@ local SHOWCASE_UPGRADE: UpgradeStatSpec = table.freeze({
 	DisplayName = "Showcase Pools",
 	Description = "Boosts all 3 Showcase Pools' passive Coins/sec & cap (+10%/lv).",
 	SortOrder = 1,
-	BasePrice = 6000,
+	BasePrice = 20000,
 	BonusPerLevel = 0.10,
 })
 
@@ -247,13 +248,15 @@ local function sanitizeLevel(level: number?, maxLevel: number): number
 	return math.clamp(math.floor(level), 0, maxLevel)
 end
 
-local function computeScaledPrice(basePrice: number, costMult: number, currentLevel: number): number
-	local raw = basePrice * costMult * (COST_SCALE ^ currentLevel)
+local function computeScaledPrice(basePrice: number, costMult: number, currentLevel: number, scaleOverride: number?): number
+	local scale = scaleOverride or COST_SCALE
+	local raw = basePrice * costMult * (scale ^ currentLevel)
 	return math.max(250, math.floor(raw / 250 + 0.5) * 250)
 end
 
 local UpgradesConfig = {
 	COST_SCALE = COST_SCALE,
+	SHOWCASE_COST_SCALE = SHOWCASE_COST_SCALE,
 	MIN_CATCH_INTERVAL = MIN_CATCH_INTERVAL,
 	MIN_HAUL_DURATION = MIN_HAUL_DURATION,
 	SHOWCASE_MAX_LEVEL = SHOWCASE_MAX_LEVEL,
@@ -397,7 +400,7 @@ function UpgradesConfig.GetNextShowcasePrice(currentLevel: number, extraLevels: 
 	if clamped >= maxLevel then
 		return nil
 	end
-	return computeScaledPrice(SHOWCASE_UPGRADE.BasePrice, 1.0, clamped)
+	return computeScaledPrice(SHOWCASE_UPGRADE.BasePrice, 1.0, clamped, SHOWCASE_COST_SCALE)
 end
 
 function UpgradesConfig.GetNetSizeBonus(level: number?): number

@@ -5,10 +5,10 @@ area: vision
 updated: 2026-12-03
 ---
 
-# Open-World Net Fishing Game (Title TBD — working title: *Nori's List*)
+# Fishnett — Open-World Net Fishing
 
 ## Pitch
-Sail or walk across the **Drift Isles** and fish with a **net** instead of a rod. Starts cozy and relaxed on **Sunny Island**, then grows into adventure with storms, deep waters, and the **Glowtide** legend. Fishing is the game; story ([[Story_Bible]]) is optional background delivered via text bubbles and short voice lines.
+Sail or walk across **Horizon** and fish with a **net** instead of a rod. Starts cozy and relaxed on **Sunny Island**, then grows into adventure with storms, deep waters, and the **Glowtide** legend. Fishing is the game; story ([[Story_Bible]]) is optional background delivered via text bubbles and short voice lines.
 
 ## Core Loop
 1. **Cast** the net from the dock or a boat, aimed anywhere on water.
@@ -94,7 +94,7 @@ Floating home dock decoration, showcase aquarium pools, pet companions (seagull,
 - **Collection:** **Fish Book** (`Book • X/65` UI; tied to *Nori's List* story journal) tracking species sketches, best weights/sizes, notes, and mutation sets.
 - **Progression:** Zones, boats, nets, Fishing License (Lv. `1–50`), and **Rebirths** starting at **Lv. 10** (`120` catches).
 - **Mastery:** Challenge records, `1 in X` rare catches, and Career Record Boards.
-- Light backdrop: Fish Book collection milestones warm the Drift Isles' harbor lights and herald the Glowtide (see [[Story_Bible]]). No required cutscenes.
+- Light backdrop: Fish Book collection milestones warm Horizon’s harbor lights and herald the Glowtide (see [[Story_Bible]]). No required cutscenes.
 - Short fishing quests, daily and weekly goals, seasonal events.
 
 ## Social
@@ -107,6 +107,6 @@ Solo and co-op. Trading is out for now.
 - **Co-op & Persistence:** Co-op Crew Aura, Shared Net Casting, optional Season 1 `StoryService` Journal backend, and `PlayerProfile_v1` DataStore persistence.
 
 ## Open Questions
-- Final game title (TBD; working title *Nori's List*) and final update zone names (see [[Story_Bible]])
+- Semi-final game title: Fishnett. Final update zone names (see [[Story_Bible]])
 - Challenge mode polish & feel
 - Co-op features (Update 2)

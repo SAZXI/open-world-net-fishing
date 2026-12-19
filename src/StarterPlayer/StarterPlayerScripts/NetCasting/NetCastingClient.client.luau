@@ -11,6 +11,7 @@ local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 
 local FishShadowVisualController = require(script.Parent:WaitForChild("FishShadowVisualController"))
+local FishCatchAnimation = require(script.Parent:WaitForChild("FishCatchAnimation"))
 local NetAimPreview = require(script.Parent:WaitForChild("NetAimPreview"))
 local NetVisualController = require(script.Parent:WaitForChild("NetVisualController"))
 local FishingCharacterController = require(script.Parent:WaitForChild("FishingCharacterController"))
@@ -80,8 +81,13 @@ CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 	if typeof(payload) ~= "table" then
 		return
 	end
+	FishCatchAnimation.PlayPayload(payload)
 	local state = if typeof(payload.state) == "string" then payload.state else CastingConstants.STATES.Idle
 	local autoEnabled = if typeof(payload.autoCastEnabled) == "boolean" then payload.autoCastEnabled else false
+	-- Local presentation bridge for the Seasonal Ranked modal.
+	if typeof(payload.autoCastEnabled) == "boolean" then
+		localPlayer:SetAttribute("SeasonRankAutoCastEnabled", autoEnabled)
+	end
 	if typeof(payload.challengeGrade) == "string" then
 		FishingCharacterController.OnGrade(payload.challengeGrade)
 	end

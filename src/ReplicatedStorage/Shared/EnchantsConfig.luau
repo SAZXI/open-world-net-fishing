@@ -21,9 +21,9 @@ export type EnchantSpec = {
 local MAX_SLOTS = 3
 
 local SLOT_UNLOCK_COSTS: { [number]: number } = table.freeze({
-	[1] = 12500,
-	[2] = 90000,
-	[3] = 425000,
+	[1] = 15000,
+	[2] = 200000,
+	[3] = 2500000,
 })
 
 local MAX_SLOTS_BY_NET: { [string]: number } = table.freeze({
@@ -46,20 +46,20 @@ local MAX_SLOTS_BY_NET: { [string]: number } = table.freeze({
 
 local ROLL_COST_BY_NET: { [string]: number } = table.freeze({
 	Twine = 5000,
-	Rope = 10000,
-	Reed = 22500,
-	Bamboo = 45000,
-	Iron = 90000,
-	Steel = 175000,
-	Silver = 325000,
-	LanternNet = 25000,
-	NightNet = 42500,
-	TideNet = 52500,
-	BubbleNet = 65000,
-	MagnetNet = 80000,
-	StormNet = 110000,
-	ChainNet = 130000,
-	GoldenNet = 150000,
+	Rope = 12000,
+	Reed = 40000,
+	Bamboo = 175000,
+	Iron = 600000,
+	Steel = 1800000,
+	Silver = 5000000,
+	LanternNet = 45000,
+	NightNet = 1200000,
+	TideNet = 120000,
+	BubbleNet = 200000,
+	MagnetNet = 350000,
+	StormNet = 900000,
+	ChainNet = 2400000,
+	GoldenNet = 7500000,
 })
 
 local DEEP_ZONES: { [string]: boolean } = table.freeze({

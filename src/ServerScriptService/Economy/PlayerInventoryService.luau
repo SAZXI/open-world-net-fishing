@@ -832,7 +832,7 @@ local function computeShowcaseSlotMetrics(fish: FishInstance, showcaseLevel: num
 			and math.abs(fish.oddsDenom) < math.huge
 			and fish.oddsDenom >= 1
 		then fish.oddsDenom
-		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, fish.sizeTier)
+		else FishConfig.ComputeCatchOdds(fish.rarity, fish.mutations, fish.sizeTier, fish.fishId)
 	local mult = UpgradesConfig.GetShowcaseYieldMultiplier(showcaseLevel)
 	local baseRate = EconomyConstants.ComputeCoinsPerSecond(oddsDenom)
 	local rate = math.max(1, math.floor(baseRate * mult + 0.5))
@@ -1091,7 +1091,7 @@ local function sanitizeSavedFish(rawFish: any): (FishInstance?, boolean)
 
 	local oddsDenom = if isFinitePositive(rawFish.oddsDenom)
 		then math.max(1, math.floor(rawFish.oddsDenom + 0.5))
-		else FishConfig.ComputeCatchOdds(spec.Rarity, mutations, sizeTier)
+		else FishConfig.ComputeCatchOdds(spec.Rarity, mutations, sizeTier, spec.Id)
 
 	return {
 		uid = uid,
@@ -2521,13 +2521,13 @@ function PlayerInventoryService.AddCatches(
 	castMode: string?,
 	challengeGrade: string?,
 	netId: string?
-): ({ FishInstance }, number, number)
+): ({ FishInstance }, number, number, { [string]: boolean })
 	if not player.Parent then
-		return {}, 0, 0
+		return {}, 0, 0, {}
 	end
 	local profile = profiles[player]
 	if not profile or not profile.loaded then
-		return {}, 0, 0
+		return {}, 0, 0, {}
 	end
 	local added: { FishInstance } = {}
 	local allCaught: { FishInstance } = {}
@@ -2536,6 +2536,7 @@ function PlayerInventoryService.AddCatches(
 	local effects = computeNetEnchantEffects(profile, netId or profile.equippedNetId)
 	local autoSoldCount = 0
 	local autoSoldCoins = 0
+	local acceptedInstances: { [string]: boolean } = {}
 
 	for _, raw in ipairs(rawCatches) do
 		local rawRarity = tostring(raw.rarity)
@@ -2543,9 +2544,10 @@ function PlayerInventoryService.AddCatches(
 		local sizeTierSpec = FishConfig.ResolveSizeTier(if typeof(raw.sizeTier) == "string" then raw.sizeTier else nil)
 		local oddsDenom = if typeof(raw.oddsDenom) == "number" and raw.oddsDenom == raw.oddsDenom and math.abs(raw.oddsDenom) < math.huge
 			then math.max(1, math.floor(raw.oddsDenom + 0.5))
-			else FishConfig.ComputeCatchOdds(rawRarity, rawMuts, sizeTierSpec.Id)
+			else FishConfig.ComputeCatchOdds(rawRarity, rawMuts, sizeTierSpec.Id, tostring(raw.fishId))
 		local entry: FishInstance = {
-			uid = HttpService:GenerateGUID(false),
+			uid = if typeof(raw.instanceId) == "string" and #raw.instanceId <= 64 and #raw.instanceId > 0
+				then raw.instanceId else HttpService:GenerateGUID(false),
 			fishId = tostring(raw.fishId),
 			rarity = rawRarity,
 			weight = tonumber(raw.weight) or 0,
@@ -2568,6 +2570,9 @@ function PlayerInventoryService.AddCatches(
 			table.insert(allCaught, cloneFish(entry))
 		end
 
+		if typeof(raw.instanceId) == "string" then
+			acceptedInstances[raw.instanceId] = true
+		end
 		updateCareerRecordsForFish(profile.records, entry.fishId, entry.weight, entry.value, entry.mutations)
 		local _, isNewDiscovery =
 			recordFishBookDiscovery(profile, entry.fishId, entry.weight, entry.mutations, true, entry.sizeTier)
@@ -2674,7 +2679,7 @@ function PlayerInventoryService.AddCatches(
 		notifyRecordsChanged(player)
 	end
 
-	return added, autoSoldCount, autoSoldCoins
+	return added, autoSoldCount, autoSoldCoins, acceptedInstances
 end
 
 function PlayerInventoryService.SellFish(player: Player, mode: string, fishUids: { string }?): (number, number, number)
@@ -4020,7 +4025,7 @@ local function setupStudioDebugHook()
 				rarity = spec.Rarity,
 				weight = math.floor(weight * 100 + 0.5) / 100,
 				sizeTier = sizeSpec.Id,
-				oddsDenom = FishConfig.ComputeCatchOdds(spec.Rarity, muts, sizeSpec.Id),
+				oddsDenom = FishConfig.ComputeCatchOdds(spec.Rarity, muts, sizeSpec.Id, spec.Id),
 				mutations = muts,
 				value = value,
 			}

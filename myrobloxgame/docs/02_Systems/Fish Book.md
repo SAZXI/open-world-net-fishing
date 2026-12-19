@@ -8,7 +8,7 @@ updated: 2026-12-03
 # Fish Book
 
 ## 1. Overview & Launch Scope
-The **Fish Book** (UI pill `Book • X/65`, titled *Nori's List* in [[Story_Bible]] lore) is an always-accessible collection log covering all **65 launch species** in `FishConfig.Order` across all 7 active rarity tiers (`Common` through `Super Rare`) and all 6 active zones (**Sunny Island**, **Lantern Harbor**, **Driftshore**, **Bluewide**, **Deep Reef**, **Sunken Reach**). It tracks discovered species, total catch counts, heaviest weight & **best size tier** records (`Small`–`Colossal`), and discovered mutations across the full **10-mutation pool**, hosts the optional Season 1 **Journal** tab ([[Story System]]), feeds live **Career Record Board** `%` completion (`RecordBoardService`), and rewards discovery progress with Coins, License XP, and **Drift Isles harbor lights & Glowtide** visual milestones.
+The **Fish Book** (UI pill `Book • X/65`, titled *Nori's List* in [[Story_Bible]] lore) is an always-accessible collection log covering all **65 launch species** in `FishConfig.Order` across all 7 active rarity tiers (`Common` through `Super Rare`) and all 6 active zones (**Sunny Island**, **Lantern Harbor**, **Driftshore**, **Bluewide**, **Deep Reef**, **Sunken Reach**). It tracks discovered species, total catch counts, heaviest weight & **best size tier** records (`Small`–`Colossal`), and discovered mutations across the full **10-mutation pool**, hosts the optional Season 1 **Journal** tab ([[Story System]]), feeds live **Career Record Board** `%` completion (`RecordBoardService`), and rewards discovery progress with Coins, License XP, and **Horizon’s harbor lights & Glowtide** visual milestones.
 
 See [[Story_Bible]], [[Concept_Summary]], [[Story System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Fishing License]], [[DataStore Persistence]], [[RemoteEvent Contracts]], and [[Roadmap]].
 
@@ -44,8 +44,8 @@ Players can claim Fish Book rewards from anywhere on the map (no dock or NPC pro
 | Milestone ID | Label | Requirement | Reward | Harbor Light / Glowtide Moment |
 |---|---|---|---|---|
 | `SunnyIsland` | Sunny Island Explorer | Discover all `13` Sunny Island species (`7` Common, `6` Uncommon) | `10,000 C` | Sunny Island's `MainDock` lantern burns brighter (`PointLight` brightness & range boost + warm golden shimmer motes) and dusk/night ambient warmth on Sunny Island subtly increases. |
-| `LanternHarbor` | Lantern Harbor Explorer | Discover all `11` Lantern Harbor species (`5` Common, `6` Uncommon) | `15,000 C` | `HarborLighthouse`'s beacon flares stronger (particle sparks + brightness boost) and sweeps smoothly across the Drift Isles harbor waters. |
-| `AllStarter` | Starter Master | Discover all `20` launch starter species | `30,000 C` | The `HarborLighthouse` beam reaches toward the open horizon, calling out across the Drift Isles toward the distant Glowtide. |
+| `LanternHarbor` | Lantern Harbor Explorer | Discover all `11` Lantern Harbor species (`5` Common, `6` Uncommon) | `15,000 C` | `HarborLighthouse`'s beacon flares stronger (particle sparks + brightness boost) and sweeps smoothly across Horizon’s harbor waters. |
+| `AllStarter` | Starter Master | Discover all `20` launch starter species | `30,000 C` | The `HarborLighthouse` beam reaches toward the open horizon, calling out across Horizon toward the distant Glowtide. |
 
 ### One-Click Claim All (`claimType = "All"`)
 - Atomically claims every unlocked, unclaimed species discovery reward and unlocked, unclaimed milestone in a single request and returns the combined Coin payout.

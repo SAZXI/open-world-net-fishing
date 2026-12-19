@@ -53,8 +53,8 @@ type TrackedWater = {
 	baseTransparency: number,
 }
 
-local SUNNY_WARMTH_CENTER_X = 0
-local SUNNY_WARMTH_CENTER_Z = -25
+local SUNNY_WARMTH_CENTER_X = 375
+local SUNNY_WARMTH_CENTER_Z = -405
 local SUNNY_WARMTH_RADIUS = 240
 local SUNNY_WARM_COLOR = Color3.fromRGB(132, 98, 66)
 local SUNNY_ATMO_WARM_COLOR = Color3.fromRGB(244, 196, 134)
@@ -449,10 +449,6 @@ local function scanWorldLightsInFolder(folderName: string)
 	)
 end
 
-local function isShelteredCoveWaterPart(part: BasePart): boolean
-	return part.Name == "SunnyCoveWater" or part.Name == "LanternHarborWater"
-end
-
 local function registerWater(inst: Instance)
 	if not inst:IsA("BasePart") or trackedWaters[inst] then
 		return
@@ -476,7 +472,7 @@ local function registerWater(inst: Instance)
 		baseTransparency = baseTransparency,
 	}
 
-	if outerWaterVisualsSuppressed and not isShelteredCoveWaterPart(inst) then
+	if outerWaterVisualsSuppressed  then
 		inst.Transparency = 1
 	end
 end
@@ -687,7 +683,7 @@ function WorldEnvironmentController.SetOuterWaterVisualsSuppressed(suppressed: b
 	end
 	outerWaterVisualsSuppressed = suppressed
 	for part, entry in pairs(trackedWaters) do
-		if part.Parent and not isShelteredCoveWaterPart(part) then
+		if part.Parent  then
 			if suppressed then
 				part.Transparency = 1
 			else
@@ -780,7 +776,7 @@ local function resolveBeaconCore(): BasePart?
 	end
 	local harbor = workspace:FindFirstChild("LanternHarbor")
 	local lighthouse = harbor and harbor:FindFirstChild("HarborLighthouse", true)
-	local core = lighthouse and lighthouse:FindFirstChild("BeaconCore")
+	local core = lighthouse and lighthouse:FindFirstChild("BeaconCore", true)
 	if core and core:IsA("BasePart") then
 		beaconCorePart = core
 		ensureBeaconFlareEmitter(core)
@@ -1075,7 +1071,7 @@ local function onRenderStepped(dt: number)
 			trackedWaters[part] = nil
 		else
 			local isSuppressedOuter = outerWaterVisualsSuppressed
-				and not isShelteredCoveWaterPart(part)
+				
 
 			local targetColor = entry.baseColor:Lerp(tideSpec.WaterTint, math.clamp(0.35 + shimmer, 0, 1))
 			if surgeBlend > 0.001 then

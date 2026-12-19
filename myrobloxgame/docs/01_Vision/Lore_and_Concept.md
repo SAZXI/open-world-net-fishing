@@ -5,21 +5,21 @@ area: vision
 updated: 2026-12-03
 ---
 
-# Lore and Concept — Drift Isles (*Nori's List*)
+# Lore and Concept — Horizon (Fishnett)
 
-**Working Title:** *Nori's List* (final title TBD; replaces the retired *Lantern Tides* pitch — canonical narrative & cast details live in [[Story_Bible]]). Legacy internal code IDs (`LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, `LanternGalleon`) remain preserved in `src/` for DataStore and RemoteEvent compatibility.
+**Game title:** Fishnett (semi-final). Nori's List remains the in-game Fish Book. Canonical narrative and cast details live in [[Story_Bible]]. Legacy internal code IDs (`LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, `LanternGalleon`) remain preserved in `src/` for DataStore and RemoteEvent compatibility.
 
 See [[Story_Bible]], [[Concept_Summary]], [[Sunny Island]], [[Lantern Harbor]], [[Story System]], [[World Events]], [[Fish Spawner System]], [[Fish Book]], [[Fish_Roster]], [[Net Casting System]], [[Boats and Travel]], [[Fishing License]], [[Island NPC Quests]], and [[Roadmap]].
 
 ## One-Paragraph Pitch
-Sail the **Drift Isles** as a young **Netcaster** ("Knots") fishing with a hand-woven **net** instead of a rod. You start cozy on **Sunny Island** after hauling up a drawn-on driftwood plank—**Nori's List**—and sail outward through calm coves, breezy coasts, open seas, squalls, deep reefs, and trenches toward the legendary **Glowtide**. Fishing is the core game; story ([[Story_Bible]]) is optional, skippable, and never blocks progression.
+Sail **Horizon** as a young **Netcaster** ("Knots") fishing with a hand-woven **net** instead of a rod. You start cozy on **Sunny Island** after hauling up a drawn-on driftwood plank—**Nori's List**—and sail outward through calm coves, breezy coasts, open seas, squalls, deep reefs, and trenches toward the legendary **Glowtide**. Fishing is the core game; story ([[Story_Bible]]) is optional, skippable, and never blocks progression.
 
 ## Design Pillars
 1. **Relaxing first.** Starter waters (`SunnyIsland` and `LanternHarbor`) are safe with no forced failure; danger and Challenge resistance only happen when the player chooses to sail farther or opt in.
 2. **Always one more catch.** Visible underwater fish shadows, Dynamic Hotspots, Roaming Trophy schools, 65 species across 7 active rarity tiers, 10 mutations, **5 Fish Size tiers (`Small`–`Colossal`)**, **`1 in X`** odds, and the **Fish Book** give a constant reason to cast again.
 3. **Fish your way.** Easy mode (auto-aim and auto-haul) supports relaxed AFK play, while optional Challenge mode (manual aim, timing ring, and Resisting Fish tug) boosts luck and bonus fish—solo or with Co-op Crew Aura and Shared Net Casting.
 4. **Fair progress.** Nets, boats, zones, Fishing License ranks (Lv. 1–50 & Rebirths), and Fair-Odds Pity come strictly from playing; Robux never gates progression or sells story revivals.
-5. **Grows through seasons.** Season 1 opens across the Drift Isles, while Seasons 2–6 expand into the Far Reaches, Old Netways, Deep Trench, Star Sea, and The Edge.
+5. **Grows through seasons.** Season 1 opens across Horizon, while Seasons 2–6 expand into the Far Reaches, Old Netways, Deep Trench, Star Sea, and The Edge.
 
 ## Audience and Feel
 - Built for players who enjoy cozy collection games and AFK-friendly progress alongside players chasing Challenge records, trophy schools, and mutation hunting.
@@ -28,10 +28,10 @@ Sail the **Drift Isles** as a young **Netcaster** ("Knots") fishing with a hand-
 
 ---
 
-# Lore of the Drift Isles
+# Lore of Horizon
 
 ## Culture and Netcasters
-- Across the Drift Isles, fishers are **Netcasters** who weave hand-made nets rather than rods because island fish travel in schools that slip away.
+- Across Horizon, fishers are **Netcasters** who weave hand-made nets rather than rods because island fish travel in schools that slip away.
 - Every net carries **knots** tied by friends who helped mend it; Knots's starter `TwineNet` bears an unreadable knot tied by his grandmother.
 - Boats are the roads between islands, docks are the archipelago's gathering spots, and a Netcaster's standing follows the **Fishing License** ladder from **Deckhand** to **Open-Sea Hand** (Lv. 1–50).
 
@@ -67,7 +67,7 @@ Fish carry ecological traces of where and when they swim (up to **two mutations*
 ## Weather, Tides, Squalls, and the Glowtide Surge
 - **Day, Night, and Tides:** Dusk and night deepen harbor lantern warmth and shift surface mood while subtle weather and tide modifiers nudge luck and mutation odds.
 - **Squall Weather:** Periodic dark ocean storms trigger `Squall` conditions, pairing with the `StormNet` and `Storm` mutation surges.
-- **Glowtide Surge (`GlowtideSurge`):** A server-wide oceanic surge (`[[World Events]]`) that cycles from warning to active glow across the sea—boosting luck, raising mutation rates (especially `Star`, `Rainbow`, and `Lantern`), accelerating hotspots, and honoring the Drift Isles' Glowtide lore in live gameplay.
+- **Glowtide Surge (`GlowtideSurge`):** A server-wide oceanic surge (`[[World Events]]`) that cycles from warning to active glow across the sea—boosting luck, raising mutation rates (especially `Star`, `Rainbow`, and `Lantern`), accelerating hotspots, and honoring Horizon’s Glowtide lore in live gameplay.
 
 ## The Lantern Galleon and Beyond Season 1
 - **The Lantern Galleon (`LanternGalleon`):** The legendary flagship and top progression vessel—built as an end-game collector and crew goal.
@@ -79,7 +79,7 @@ Fish carry ecological traces of where and when they swim (up to **two mutations*
 # World and Playable Zones
 
 ## Currently Playable Water Zones (6 Zones + 4 Floating Supply Rafts)
-While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world gameplay groups the Drift Isles into **6 live water zones** plus **4 outer-water Supply Rafts**:
+While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world gameplay groups Horizon into **6 live water zones** plus **4 outer-water Supply Rafts**:
 
 | Zone ID | Story Locales & Feel | Active Rarity Band | Key Anchors |
 |---|---|---|---|
@@ -107,13 +107,13 @@ While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world 
 | Character | Anchor / Where | Role |
 |---|---|---|
 | **Knots** *(Player)* | Starts at `SunnyIsland` | Quiet, patient 18–19-year-old Netcaster afraid of deep water who grows into a steady sea captain |
-| **Nori** | *Patchwork* / Drift Isles | Spirited 18–19-year-old drifter and artist behind **Nori's List**, hunting the Glowtide she saw after the Long Squall |
+| **Nori** | *Patchwork* / Horizon | Spirited 18–19-year-old drifter and artist behind **Nori's List**, hunting the Glowtide she saw after the Long Squall |
 | **Barnaby** (`OldManBarnaby`) | `SunnyIsland` main dock | Wry old angler who gives early Sunny Island quests and teaches patience |
 | **Mira** (`HarborKeeperMira`) | `LanternHarbor` quay | Harbor keeper who tends the Lighthouse, gives Harbor quests, and first shares the Glowtide legend |
 | **Pip** (`HarborGearStallPad`) | `LanternHarbor` market row | Eager harbor kid running bait/gear stalls who grows alongside Knots across seasons |
 | **Fishmonger** (`SellingNpcPad`, `HarborFishBuyerPad`) | `SunnyIsland` & `LanternHarbor` | Buys hauls and anchors early dock trading |
 
-## Drift Isles Supporting Cast (Season 1 Zones)
+## Horizon Supporting Cast (Season 1 Zones)
 | Character | Story Locale | Role |
 |---|---|---|
 | **Hollis** | Willowbend | Ferry keeper who teaches patience |
@@ -163,7 +163,7 @@ Fishing License progression (Lv. 1–50) gives NPCs a natural seafarer ladder to
 ---
 
 # Open Questions
-- **Final game title:** TBD (working title *Nori's List*; additional candidates in `[[Concept_Summary]]`).
+- **Game title:** Fishnett (semi-final).
 - **Audio & voice pass timing:** Currently parked behind core gameplay mechanics polish (`[[Sprint Board]]`).
 - **Seasons 3–6 detailed beats:** Kept high-level in `[[Story_Bible]]` until launch and Season 1 polish wrap up.
 - **Dedicated sub-area geometry:** How future updates split `Driftshore`, `Bluewide`, and `DeepReef` story locales into bespoke islands.

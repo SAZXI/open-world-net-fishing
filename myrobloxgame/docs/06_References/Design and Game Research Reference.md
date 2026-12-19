@@ -1,6 +1,6 @@
 # Design and Game Research Reference
 
-Research for Open-World Net Fishing / Drift Isles, reviewed 17 December 2026. This reference brings together design principles, platform guidance and project context. It records observations and possible directions. Proposed changes require a separate design decision.
+Research for Fishnett, set in Horizon, reviewed 17 December 2026. This reference brings together design principles, platform guidance and project context. It records observations and possible directions. Proposed changes require a separate design decision.
 
 ## The game's identity
 

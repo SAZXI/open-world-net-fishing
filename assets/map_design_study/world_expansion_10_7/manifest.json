@@ -1,0 +1,39 @@
+{
+  "scale": 1.5,
+  "origin": [
+    0,
+    0
+  ],
+  "files": [
+    {
+      "path": "ReplicatedStorage/Shared/ZoneMapConfig.luau",
+      "original": "af314f181a3b4f3f81c06922eb1c504486bdcdad625ede6aa22a9ea76286f58d",
+      "expanded": "d9048921e71c8c8b9d31e7e82e335e8bf0e4d46393824e0d6c9c2c444657a555"
+    },
+    {
+      "path": "ReplicatedStorage/Shared/IslandTravelLayout.luau",
+      "original": "e866fafb5e6cd90cbe1553ef876a3e1313d6021bfa590c00110d5b299399a4f1",
+      "expanded": "c2c24ddddf724f562244f38dcbf90462e1af97ac2503e0462a12daf6682b4ebf"
+    },
+    {
+      "path": "ReplicatedStorage/Shared/BoatConfig.luau",
+      "original": "4808f143750c5ed5eed97b8345df22f38dc53fe5791c41df2abd776973b9e2f0",
+      "expanded": "dc7115bfe8bdda4e1ba3ea1fde9b24f5e036332f81be426575e9f93ea6459d1f"
+    },
+    {
+      "path": "ReplicatedStorage/Shared/OceanWaveMath.luau",
+      "original": "891b712c03762c9c7067834b8b7b4cb2fd20a051b66a166e59de57c8bac16f94",
+      "expanded": "937533426557ddf56baa97d9097bac46bb08f056afcdfb27177c01b8a88acc95"
+    },
+    {
+      "path": "ReplicatedStorage/Shared/WorldEnvironmentConfig.luau",
+      "original": "68630c3449d477f21bbd8828f02bb545d98237a49b8c909a24314e2e79d832a6",
+      "expanded": "3e29ee96e6df519089668f65cc887f4fb2a777295ce382f080ca83e85aa5c278"
+    },
+    {
+      "path": "StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau",
+      "original": "7fb1b5b6ea183629e18738da34b41c74f1c8d7b7a4f6e665ef41369e1c63e0b2",
+      "expanded": "605f30329a6dcc6cbdbe6fd1f359f45a3af9817a815e4ec712de22516f131a6f"
+    }
+  ]
+}

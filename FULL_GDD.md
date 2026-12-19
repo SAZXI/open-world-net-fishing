@@ -1,4 +1,4 @@
-# Open-World Net Fishing — Full Compiled GDD
+# Fishnett — Full Compiled GDD
 
 > Flat single-file mirror of `myrobloxgame/` generated for AI/tool ingestion without modifying the Obsidian vault folder structure (excludes binary/compressed Excalidraw canvas files).
 
@@ -47,12 +47,14 @@
 
 <!-- SOURCE: myrobloxgame/00_Home.md -->
 
-# Open-World Net Fishing — Home
+# Fishnett — Home
+
+**Fishnett** is the semi-final game title. Horizon is the world setting, and Nori’s List is the in-game Fish Book.
 
 ### Vision & Production
-- [[Story_Bible]] *(canonical story, Drift Isles & Glowtide lore, locked cast)*
+- [[Story_Bible]] *(canonical story, Horizon & Glowtide lore, locked cast)*
 - [[Concept_Summary]]
-- [[Lore_and_Concept]] *(aligned Drift Isles & Nori's List lore, pillars, and world overview)*
+- [[Lore_and_Concept]] *(aligned Horizon & Nori's List lore, pillars, and world overview)*
 - [[Roadmap]]
 - [[Release Validation Phases]] *(current four-phase stability, gameplay, presentation, and release plan)*
 - [[Season 1 Mechanics Plan]] *(approved 1-month Season 1 mechanics plan)*
@@ -129,10 +131,10 @@ area: vision
 updated: 2026-12-03
 ---
 
-# Open-World Net Fishing Game (Title TBD — working title: *Nori's List*)
+# Fishnett — Open-World Net Fishing
 
 ## Pitch
-Sail or walk across the **Drift Isles** and fish with a **net** instead of a rod. Starts cozy and relaxed on **Sunny Island**, then grows into adventure with storms, deep waters, and the **Glowtide** legend. Fishing is the game; story ([[Story_Bible]]) is optional background delivered via text bubbles and short voice lines.
+Sail or walk across **Horizon** and fish with a **net** instead of a rod. Starts cozy and relaxed on **Sunny Island**, then grows into adventure with storms, deep waters, and the **Glowtide** legend. Fishing is the game; story ([[Story_Bible]]) is optional background delivered via text bubbles and short voice lines.
 
 ## Core Loop
 1. **Cast** the net from the dock or a boat, aimed anywhere on water.
@@ -218,7 +220,7 @@ Floating home dock decoration, showcase aquarium pools, pet companions (seagull,
 - **Collection:** **Fish Book** (`Book • X/65` UI; tied to *Nori's List* story journal) tracking species sketches, best weights/sizes, notes, and mutation sets.
 - **Progression:** Zones, boats, nets, Fishing License (Lv. `1–50`), and **Rebirths** starting at **Lv. 10** (`120` catches).
 - **Mastery:** Challenge records, `1 in X` rare catches, and Career Record Boards.
-- Light backdrop: Fish Book collection milestones warm the Drift Isles' harbor lights and herald the Glowtide (see [[Story_Bible]]). No required cutscenes.
+- Light backdrop: Fish Book collection milestones warm Horizon’s harbor lights and herald the Glowtide (see [[Story_Bible]]). No required cutscenes.
 - Short fishing quests, daily and weekly goals, seasonal events.
 
 ## Social
@@ -231,7 +233,7 @@ Solo and co-op. Trading is out for now.
 - **Co-op & Persistence:** Co-op Crew Aura, Shared Net Casting, optional Season 1 `StoryService` Journal backend, and `PlayerProfile_v1` DataStore persistence.
 
 ## Open Questions
-- Final game title (TBD; working title *Nori's List*) and final update zone names (see [[Story_Bible]])
+- Semi-final game title: Fishnett. Final update zone names (see [[Story_Bible]])
 - Challenge mode polish & feel
 - Co-op features (Update 2)
 
@@ -246,21 +248,21 @@ area: vision
 updated: 2026-12-03
 ---
 
-# Lore and Concept — Drift Isles (*Nori's List*)
+# Lore and Concept — Horizon (Fishnett)
 
-**Working Title:** *Nori's List* (final title TBD; replaces the retired *Lantern Tides* pitch — canonical narrative & cast details live in [[Story_Bible]]). Legacy internal code IDs (`LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, `LanternGalleon`) remain preserved in `src/` for DataStore and RemoteEvent compatibility.
+**Game title:** Fishnett (semi-final). Nori's List remains the in-game Fish Book. Canonical narrative and cast details live in [[Story_Bible]]. Legacy internal code IDs (`LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, `LanternGalleon`) remain preserved in `src/` for DataStore and RemoteEvent compatibility.
 
 See [[Story_Bible]], [[Concept_Summary]], [[Sunny Island]], [[Lantern Harbor]], [[Story System]], [[World Events]], [[Fish Spawner System]], [[Fish Book]], [[Fish_Roster]], [[Net Casting System]], [[Boats and Travel]], [[Fishing License]], [[Island NPC Quests]], and [[Roadmap]].
 
 ## One-Paragraph Pitch
-Sail the **Drift Isles** as a young **Netcaster** ("Knots") fishing with a hand-woven **net** instead of a rod. You start cozy on **Sunny Island** after hauling up a drawn-on driftwood plank—**Nori's List**—and sail outward through calm coves, breezy coasts, open seas, squalls, deep reefs, and trenches toward the legendary **Glowtide**. Fishing is the core game; story ([[Story_Bible]]) is optional, skippable, and never blocks progression.
+Sail **Horizon** as a young **Netcaster** ("Knots") fishing with a hand-woven **net** instead of a rod. You start cozy on **Sunny Island** after hauling up a drawn-on driftwood plank—**Nori's List**—and sail outward through calm coves, breezy coasts, open seas, squalls, deep reefs, and trenches toward the legendary **Glowtide**. Fishing is the core game; story ([[Story_Bible]]) is optional, skippable, and never blocks progression.
 
 ## Design Pillars
 1. **Relaxing first.** Starter waters (`SunnyIsland` and `LanternHarbor`) are safe with no forced failure; danger and Challenge resistance only happen when the player chooses to sail farther or opt in.
 2. **Always one more catch.** Visible underwater fish shadows, Dynamic Hotspots, Roaming Trophy schools, 65 species across 7 active rarity tiers, 10 mutations, **5 Fish Size tiers (`Small`–`Colossal`)**, **`1 in X`** odds, and the **Fish Book** give a constant reason to cast again.
 3. **Fish your way.** Easy mode (auto-aim and auto-haul) supports relaxed AFK play, while optional Challenge mode (manual aim, timing ring, and Resisting Fish tug) boosts luck and bonus fish—solo or with Co-op Crew Aura and Shared Net Casting.
 4. **Fair progress.** Nets, boats, zones, Fishing License ranks (Lv. 1–50 & Rebirths), and Fair-Odds Pity come strictly from playing; Robux never gates progression or sells story revivals.
-5. **Grows through seasons.** Season 1 opens across the Drift Isles, while Seasons 2–6 expand into the Far Reaches, Old Netways, Deep Trench, Star Sea, and The Edge.
+5. **Grows through seasons.** Season 1 opens across Horizon, while Seasons 2–6 expand into the Far Reaches, Old Netways, Deep Trench, Star Sea, and The Edge.
 
 ## Audience and Feel
 - Built for players who enjoy cozy collection games and AFK-friendly progress alongside players chasing Challenge records, trophy schools, and mutation hunting.
@@ -269,10 +271,10 @@ Sail the **Drift Isles** as a young **Netcaster** ("Knots") fishing with a hand-
 
 ---
 
-# Lore of the Drift Isles
+# Lore of Horizon
 
 ## Culture and Netcasters
-- Across the Drift Isles, fishers are **Netcasters** who weave hand-made nets rather than rods because island fish travel in schools that slip away.
+- Across Horizon, fishers are **Netcasters** who weave hand-made nets rather than rods because island fish travel in schools that slip away.
 - Every net carries **knots** tied by friends who helped mend it; Knots's starter `TwineNet` bears an unreadable knot tied by his grandmother.
 - Boats are the roads between islands, docks are the archipelago's gathering spots, and a Netcaster's standing follows the **Fishing License** ladder from **Deckhand** to **Open-Sea Hand** (Lv. 1–50).
 
@@ -308,7 +310,7 @@ Fish carry ecological traces of where and when they swim (up to **two mutations*
 ## Weather, Tides, Squalls, and the Glowtide Surge
 - **Day, Night, and Tides:** Dusk and night deepen harbor lantern warmth and shift surface mood while subtle weather and tide modifiers nudge luck and mutation odds.
 - **Squall Weather:** Periodic dark ocean storms trigger `Squall` conditions, pairing with the `StormNet` and `Storm` mutation surges.
-- **Glowtide Surge (`GlowtideSurge`):** A server-wide oceanic surge (`[[World Events]]`) that cycles from warning to active glow across the sea—boosting luck, raising mutation rates (especially `Star`, `Rainbow`, and `Lantern`), accelerating hotspots, and honoring the Drift Isles' Glowtide lore in live gameplay.
+- **Glowtide Surge (`GlowtideSurge`):** A server-wide oceanic surge (`[[World Events]]`) that cycles from warning to active glow across the sea—boosting luck, raising mutation rates (especially `Star`, `Rainbow`, and `Lantern`), accelerating hotspots, and honoring Horizon’s Glowtide lore in live gameplay.
 
 ## The Lantern Galleon and Beyond Season 1
 - **The Lantern Galleon (`LanternGalleon`):** The legendary flagship and top progression vessel—built as an end-game collector and crew goal.
@@ -320,7 +322,7 @@ Fish carry ecological traces of where and when they swim (up to **two mutations*
 # World and Playable Zones
 
 ## Currently Playable Water Zones (6 Zones + 4 Floating Supply Rafts)
-While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world gameplay groups the Drift Isles into **6 live water zones** plus **4 outer-water Supply Rafts**:
+While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world gameplay groups Horizon into **6 live water zones** plus **4 outer-water Supply Rafts**:
 
 | Zone ID | Story Locales & Feel | Active Rarity Band | Key Anchors |
 |---|---|---|---|
@@ -348,13 +350,13 @@ While `[[Story_Bible]]` names 12 Season 1 narrative locales, current open-world 
 | Character | Anchor / Where | Role |
 |---|---|---|
 | **Knots** *(Player)* | Starts at `SunnyIsland` | Quiet, patient 18–19-year-old Netcaster afraid of deep water who grows into a steady sea captain |
-| **Nori** | *Patchwork* / Drift Isles | Spirited 18–19-year-old drifter and artist behind **Nori's List**, hunting the Glowtide she saw after the Long Squall |
+| **Nori** | *Patchwork* / Horizon | Spirited 18–19-year-old drifter and artist behind **Nori's List**, hunting the Glowtide she saw after the Long Squall |
 | **Barnaby** (`OldManBarnaby`) | `SunnyIsland` main dock | Wry old angler who gives early Sunny Island quests and teaches patience |
 | **Mira** (`HarborKeeperMira`) | `LanternHarbor` quay | Harbor keeper who tends the Lighthouse, gives Harbor quests, and first shares the Glowtide legend |
 | **Pip** (`HarborGearStallPad`) | `LanternHarbor` market row | Eager harbor kid running bait/gear stalls who grows alongside Knots across seasons |
 | **Fishmonger** (`SellingNpcPad`, `HarborFishBuyerPad`) | `SunnyIsland` & `LanternHarbor` | Buys hauls and anchors early dock trading |
 
-## Drift Isles Supporting Cast (Season 1 Zones)
+## Horizon Supporting Cast (Season 1 Zones)
 | Character | Story Locale | Role |
 |---|---|---|
 | **Hollis** | Willowbend | Ferry keeper who teaches patience |
@@ -404,7 +406,7 @@ Fishing License progression (Lv. 1–50) gives NPCs a natural seafarer ladder to
 ---
 
 # Open Questions
-- **Final game title:** TBD (working title *Nori's List*; additional candidates in `[[Concept_Summary]]`).
+- **Game title:** Fishnett (semi-final).
 - **Audio & voice pass timing:** Currently parked behind core gameplay mechanics polish (`[[Sprint Board]]`).
 - **Seasons 3–6 detailed beats:** Kept high-level in `[[Story_Bible]]` until launch and Season 1 polish wrap up.
 - **Dedicated sub-area geometry:** How future updates split `Driftshore`, `Bluewide`, and `DeepReef` story locales into bespoke islands.
@@ -420,7 +422,7 @@ area: vision
 updated: 2026-12-03
 ---
 
-# Story Bible — Title TBD (working title: *Nori's List*)
+# Fishnett Story Bible
 
 Replaces the earlier *Lantern Tides* lore (note: legacy internal code IDs such as `LanternHarbor`, `LanternFish`, `LanternNet`, `LanternOil`, and `LanternGalleon` remain unchanged in `src/` for DataStore and RemoteEvent compatibility). See also [[Concept_Summary]], [[Lore_and_Concept]], [[Story System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Roadmap]], and [[Upgrades]].
 
@@ -443,7 +445,7 @@ A quiet young man (around 18–19) who is afraid of the deep sea catches a drift
 
 ---
 
-## 3. The World: the Drift Isles
+## 3. The World: Horizon
 An archipelago in a warm, tidal sea. Tides carry driftwood, fish, and news from island to island, and people live by the water.
 
 **Culture**
@@ -708,7 +710,7 @@ Zones: Ember Shoals (1 to 4), Crystal Reach (5 to 8), Dredgeport (9 to 12), Glow
 | Season 2 and beyond | See sections 9 and 10            | As the reserved tiers open                           |
 
 ## 15. Open Questions
-- **Final game title:** TBD (working title *Nori's List*; other name ideas live in [[Concept_Summary]]).
+- **Game title:** Fishnett (semi-final).
 - **Seasons 3 to 6 detailed beats:** TBD later (high-level direction only until the launch game and Season 1 are polished).
 
 ---
@@ -1150,7 +1152,7 @@ updated: 2026-12-03
 # Fish Book
 
 ## 1. Overview & Launch Scope
-The **Fish Book** (UI pill `Book • X/65`, titled *Nori's List* in [[Story_Bible]] lore) is an always-accessible collection log covering all **65 launch species** in `FishConfig.Order` across all 7 active rarity tiers (`Common` through `Super Rare`) and all 6 active zones (**Sunny Island**, **Lantern Harbor**, **Driftshore**, **Bluewide**, **Deep Reef**, **Sunken Reach**). It tracks discovered species, total catch counts, heaviest weight & **best size tier** records (`Small`–`Colossal`), and discovered mutations across the full **10-mutation pool**, hosts the optional Season 1 **Journal** tab ([[Story System]]), feeds live **Career Record Board** `%` completion (`RecordBoardService`), and rewards discovery progress with Coins, License XP, and **Drift Isles harbor lights & Glowtide** visual milestones.
+The **Fish Book** (UI pill `Book • X/65`, titled *Nori's List* in [[Story_Bible]] lore) is an always-accessible collection log covering all **65 launch species** in `FishConfig.Order` across all 7 active rarity tiers (`Common` through `Super Rare`) and all 6 active zones (**Sunny Island**, **Lantern Harbor**, **Driftshore**, **Bluewide**, **Deep Reef**, **Sunken Reach**). It tracks discovered species, total catch counts, heaviest weight & **best size tier** records (`Small`–`Colossal`), and discovered mutations across the full **10-mutation pool**, hosts the optional Season 1 **Journal** tab ([[Story System]]), feeds live **Career Record Board** `%` completion (`RecordBoardService`), and rewards discovery progress with Coins, License XP, and **Horizon’s harbor lights & Glowtide** visual milestones.
 
 See [[Story_Bible]], [[Concept_Summary]], [[Story System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Fishing License]], [[DataStore Persistence]], [[RemoteEvent Contracts]], and [[Roadmap]].
 
@@ -1186,8 +1188,8 @@ Players can claim Fish Book rewards from anywhere on the map (no dock or NPC pro
 | Milestone ID | Label | Requirement | Reward | Harbor Light / Glowtide Moment |
 |---|---|---|---|---|
 | `SunnyIsland` | Sunny Island Explorer | Discover all `13` Sunny Island species (`7` Common, `6` Uncommon) | `10,000 C` | Sunny Island's `MainDock` lantern burns brighter (`PointLight` brightness & range boost + warm golden shimmer motes) and dusk/night ambient warmth on Sunny Island subtly increases. |
-| `LanternHarbor` | Lantern Harbor Explorer | Discover all `11` Lantern Harbor species (`5` Common, `6` Uncommon) | `15,000 C` | `HarborLighthouse`'s beacon flares stronger (particle sparks + brightness boost) and sweeps smoothly across the Drift Isles harbor waters. |
-| `AllStarter` | Starter Master | Discover all `20` launch starter species | `30,000 C` | The `HarborLighthouse` beam reaches toward the open horizon, calling out across the Drift Isles toward the distant Glowtide. |
+| `LanternHarbor` | Lantern Harbor Explorer | Discover all `11` Lantern Harbor species (`5` Common, `6` Uncommon) | `15,000 C` | `HarborLighthouse`'s beacon flares stronger (particle sparks + brightness boost) and sweeps smoothly across Horizon’s harbor waters. |
+| `AllStarter` | Starter Master | Discover all `20` launch starter species | `30,000 C` | The `HarborLighthouse` beam reaches toward the open horizon, calling out across Horizon toward the distant Glowtide. |
 
 ### One-Click Claim All (`claimType = "All"`)
 - Atomically claims every unlocked, unclaimed species discovery reward and unlocked, unclaimed milestone in a single request and returns the combined Coin payout.
@@ -2209,7 +2211,7 @@ End-to-end production specification for all **10 Uncommon fish species** (`Rarit
 See [[Fish_Roster]], [[Rarity_Tiers]], [[Fish Spawner System]], [[Economy and Showcase System]], [[Common Fish Blender Batch Spec]], [[Fish Animation and Locomotion Reference]], and [[Cute Stylized Fantasy Fish Design Reference]].
 
 > [!IMPORTANT]
-> **Binary Asset Boundary & Lore Guardrails:** All `.blend`, `.fbx`, `.png`, and manifest files live strictly outside Obsidian under `assets/blender/uncommon_fish/`—never inside `myrobloxgame/`. Keep all canonical `FishConfig` IDs, `ZoneId`s, `PlayerProfile_v1`, and `RemoteEvent` contracts unchanged (canonical setting is the **Drift Isles** / *Nori's List*, never retired pitch lore).
+> **Binary Asset Boundary & Lore Guardrails:** All `.blend`, `.fbx`, `.png`, and manifest files live strictly outside Obsidian under `assets/blender/uncommon_fish/`—never inside `myrobloxgame/`. Keep all canonical `FishConfig` IDs, `ZoneId`s, `PlayerProfile_v1`, and `RemoteEvent` contracts unchanged (canonical setting is **Horizon** / *Nori's List*, never retired pitch lore).
 
 ---
 
@@ -2586,7 +2588,7 @@ area: world
 updated: 2026-12-04
 ---
 
-# Island Blockout and Map Spec (Drift Isles — Season 1)
+# Island Blockout and Map Spec (Horizon — Season 1)
 
 Master south-to-north spatial layout and greybox placement rules synthesized from our concept map sketch ([[MAP LAYOUT DRAWING]]), live Studio blockout geometry, [[Sunny Island]], [[Lantern Harbor]], [[Boats and Travel]], [[Fish Spawner System]], [[Fish_Roster]], [[Story_Bible]], [[Lore_and_Concept]], and [[Hybrid World Art and Asset Pipeline Reference]].
 
@@ -2658,7 +2660,7 @@ updated: 2026-12-13
 # Lantern Harbor — Blockout & Hub Spec
 
 ## Overview & Travel Pacing
-Lantern Harbor is the second island destination in the **Drift Isles** (see [[Story_Bible]]), positioned north (`-Z`) across open water from Sunny Island. It serves as an atmospheric coastal harbor hub where players meet **Mira** (the harbor keeper who tells the Glowtide legend) and **Pip**, and sail to catch Lantern Harbor's exclusive species (`Anchovy`, `Herring`, `Smelt`, `Mackerel`, `Snapper`, `Lantern Fish`, `Garfish`) alongside shared starter catches (see [[Fish_Roster]]).
+Lantern Harbor is the second island destination in **Horizon** (see [[Story_Bible]]), positioned north (`-Z`) across open water from Sunny Island. It serves as an atmospheric coastal harbor hub where players meet **Mira** (the harbor keeper who tells the Glowtide legend) and **Pip**, and sail to catch Lantern Harbor's exclusive species (`Anchovy`, `Herring`, `Smelt`, `Mackerel`, `Snapper`, `Lantern Fish`, `Garfish`) alongside shared starter catches (see [[Fish_Roster]]).
 
 - **Distance & Sail Time:** From Sunny Island's `MainDock` north tip (`Z = -70`) to Lantern Harbor's south harbor water (`Z ≈ -421`) and `HarborPier` (`Z ≈ -495`), the open-water crossing is ~350–445 studs:
   - **Rowboat (`22` studs/s):** ~16–20 seconds
@@ -2738,7 +2740,7 @@ updated: 2026-12-03
 # Sunny Island
 
 ## 1. Overview & Design Goals
-`Sunny Island` is the calm starter island in the **Drift Isles** (see [[Story_Bible]]) where players first meet **Barnaby** and Nori, learn net casting, sell catches to the Fishmonger, display favorites in showcase pools, and launch their first boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish Spawner System]], [[Fish_Roster]], [[Economy and Showcase System]], and [[Boats and Travel]].
+`Sunny Island` is the calm starter island in **Horizon** (see [[Story_Bible]]) where players first meet **Barnaby** and Nori, learn net casting, sell catches to the Fishmonger, display favorites in showcase pools, and launch their first boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish Spawner System]], [[Fish_Roster]], [[Economy and Showcase System]], and [[Boats and Travel]].
 
 - **Immediate Clarity:** Players spawn overlooking the sandy beach, main wooden fishing pier, and calm turquoise cove so the first cast takes less than 5 seconds.
 - **Compact Hub Loop:** Main pier, Fish Market stall, 3 Showcase Pools, and Boat Dock sit within a 5–10 second walk of `SpawnLocation`.
@@ -3717,7 +3719,7 @@ End-to-end production specification for all **9 Unusual fish species** (`RarityR
 See [[Fish_Roster]], [[Rarity_Tiers]], [[Fish Spawner System]], [[Economy and Showcase System]], [[Common Fish Blender Batch Spec]], [[Uncommon Fish Production Spec]], [[Fish Animation and Locomotion Reference]], and [[Cute Stylized Fantasy Fish Design Reference]].
 
 > [!IMPORTANT]
-> **Binary Asset Boundary & Lore Guardrails:** All `.blend`, `.fbx`, `.png`, and manifest files live strictly outside Obsidian under `assets/blender/unusual_fish/`—never inside `myrobloxgame/`. Keep all canonical `FishConfig` IDs, `ZoneId`s, `PlayerProfile_v1`, and `RemoteEvent` contracts unchanged (canonical setting is the **Drift Isles** / *Nori's List*).
+> **Binary Asset Boundary & Lore Guardrails:** All `.blend`, `.fbx`, `.png`, and manifest files live strictly outside Obsidian under `assets/blender/unusual_fish/`—never inside `myrobloxgame/`. Keep all canonical `FishConfig` IDs, `ZoneId`s, `PlayerProfile_v1`, and `RemoteEvent` contracts unchanged (canonical setting is **Horizon** / *Nori's List*).
 
 ---
 
@@ -3917,7 +3919,7 @@ updated: 2026-12-13
 
 # Phase 2 Fresh-Profile 45-Minute Progression Report
 
-Observational, real-time 45-minute fresh-profile balance playthrough for **Open-World Net Fishing** (`Phase 2 — Gameplay Verification`). See [[Release Validation Phases]], [[Sprint Board]], [[Net Progression and Shop]], [[Boats and Travel]], and [[Economy and Showcase System]].
+Observational, real-time 45-minute fresh-profile balance playthrough for **Fishnett** (`Phase 2 — Gameplay Verification`). See [[Release Validation Phases]], [[Sprint Board]], [[Net Progression and Shop]], [[Boats and Travel]], and [[Economy and Showcase System]].
 
 ---
 
@@ -4131,7 +4133,7 @@ This is the single status overview for the four stabilization and release-readin
 **Status: Not started; gated by Phase 1/2 sign-off and explicit publishing approval.**
 
 ### Remaining
-- [ ] Finalize the game title and release scope.
+- [ ] Confirm Fishnett as the final title and finalize release scope.
 - [ ] Verify Creator Dashboard ownership/permissions for imported asset IDs and resolve animation IDs and GamePass placeholders.
 - [ ] Configure and verify live GamePass IDs, purchase ownership behavior, and Paid Random Items compliance.
 - [ ] Complete production DataStore and server-shutdown sign-off on the latest staging build.
@@ -4205,7 +4207,7 @@ The project audit's four delivery phases and their current status are tracked in
 - No player-to-player trading for now.
 
 ## Open Questions
-- Final game title (working title *Nori's List*)
+- Game title: Fishnett (semi-final)
 - Exact layout sizing for 16-player home land/base plots in Update 1+
 
 ---
@@ -4328,7 +4330,7 @@ Phase status overview: [[Release Validation Phases]]. This board is the task que
 - [ ] [Parked · Story Pending · D4] Nori's Corner Home Dock Keepsakes & Greybox Helper Pets ([[Season 1 Mechanics Plan]], [[Story_Bible]])
 - [ ] [Parked · Skipped for Now · D1] Core Audio / SFX & Hum framework (`AudioConfig` tolerant of blank SoundIds + `SoundController`) ([[Season 1 Mechanics Plan]])
 - [ ] [Parked · Post-Mechanics] 3D World Art & Blender Asset Polish Pass (models, animations, textures, & recorded voice clips) ([[Season 1 Mechanics Plan]], [[Island Blockout and Map Spec]], [[Sunny Island]], [[Lantern Harbor]])
-- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and finalize game title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Monetization]])
+- [ ] [Parked · Post-Mechanics] Pre-publish setup: save AutoRecovery over main .rbxl, enable Studio API Services for live DataStore, configure live Robux GamePass IDs, Paid Random Items compliance, and confirm Fishnett as the final title ([[DataStore Persistence]], [[Cosmetic Shop]], [[Monetization]])
 
 
 ## Post-Launch (Update 1+)
@@ -4370,7 +4372,7 @@ Phase status overview: [[Release Validation Phases]]. This board is the task que
 - [x] [Week 1 · M3] Squall / Storm weather + StormNet side net ([[Season 1 Mechanics Plan]], [[Tides, Day-Night, and Weather]], [[Net Progression and Shop]])
 - [x] [Week 1 · M5] Fair-Odds Pity Timer in NetCastingService / PlayerInventoryService ([[Season 1 Mechanics Plan]], [[Net Casting System]], [[DataStore Persistence]])
 - [x] [Week 1 · Option A] Island & Outer-Zone Net Unlocks (`ShopZoneId`, `NetShopAnchor` validation, & 4 Greybox Floating Supply Rafts) ([[Season 1 Mechanics Plan]], [[Net Progression and Shop]], [[RemoteEvent Contracts]])
-- [x] Sync `Story_Bible.md`, Obsidian vault lore (`Nori's List` / `Drift Isles` / `Glowtide`), and canonical NPC names (`Barnaby`, `Mira`, `Pip`, `Fishmonger`) ([[Story_Bible]], [[Fish Book]], [[Island NPC Quests]], [[Sprint Board]])
+- [x] Sync `Story_Bible.md`, Obsidian vault lore (`Nori's List` / `Horizon` / `Glowtide`), and canonical NPC names (`Barnaby`, `Mira`, `Pip`, `Fishmonger`) ([[Story_Bible]], [[Fish Book]], [[Island NPC Quests]], [[Sprint Board]])
 - [x] Update: Boat Names, License Lv. 1–50 & Ranks, and Rebirth System ([[Fishing License]], [[Island NPC Quests]], [[Boats and Travel]], [[Upgrades]], [[DataStore Persistence]], [[RemoteEvent Contracts]])
 - [x] Core Blockout & Core Mechanics Polish (Pass 1) ([[Boats and Travel]], [[Net Casting System]], [[DataStore Persistence]], [[Island NPC Quests]])
 - [x] Core System: Full 10-Mutation Pool & Special Side Nets ([[Fish_Roster]], [[Net Progression and Shop]], [[Upgrades]], [[DataStore Persistence]])

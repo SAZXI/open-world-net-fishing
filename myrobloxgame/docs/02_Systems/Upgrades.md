@@ -2,7 +2,7 @@
 title: Upgrades
 status: active
 area: systems
-updated: 2026-12-13
+updated: 2026-12-19
 ---
 
 # Upgrades
@@ -24,13 +24,13 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
 - **Where:** `Fishmonger` / `Pip` (`Upgrades` tab), applying per-net to the **currently equipped net**. Each **Rebirth** adds **`+1` extra max upgrade level** to every net tier cap (`ComputeRebirthExtraUpgradeLevels`).
 - **Tier Caps & Cost Multipliers:**
   - **Twine Net** (`Twine`): Max **Lv. 2** (`1.0x` base price) — upgrade cap nudges players toward **Rope Net**.
-  - **Rope Net** (`Rope`): Max **Lv. 3** (`2.2x` base price) — upgrade cap nudges players toward **Reed Net**.
-  - **Reed Net** (`Reed`): Max **Lv. 4** (`4.5x` base price) — upgrade cap nudges players toward **Bamboo Net**.
-  - **Bamboo Net** (`Bamboo`): Max **Lv. 5** (`9.0x` base price) — upgrade cap nudges players toward **Iron Net**.
-  - **Iron Net** (`Iron`): Max **Lv. 6** (`18.0x` base price) — upgrade cap nudges players toward **Steel Net**.
-  - **Steel Net** (`Steel`): Max **Lv. 7** (`36.0x` base price) — upgrade cap nudges players toward **Silver Net**.
-  - **Silver Net** (`Silver`): Max **Lv. 8** (`72.0x` base price).
-  - **Special Side Nets (`IsSpecial = true`):** **Lantern Net** (Max **Lv. 4**, `5.0x`), **Night Net** (Max **Lv. 5**, `8.0x`), **Tide Net** (Max **Lv. 5**, `10.0x`), **Bubble Net** (Max **Lv. 5**, `12.0x`), **Magnet Net** (Max **Lv. 6**, `16.0x`), **Storm Net** (Max **Lv. 6**, `22.0x`), **Chain Net** (Max **Lv. 6**, `26.0x`), **Golden Net** (Max **Lv. 7**, `32.0x`).
+  - **Rope Net** (`Rope`): Max **Lv. 3** (`2.5x` base price) — upgrade cap nudges players toward **Reed Net**.
+  - **Reed Net** (`Reed`): Max **Lv. 4** (`8.0x` base price) — upgrade cap nudges players toward **Bamboo Net**.
+  - **Bamboo Net** (`Bamboo`): Max **Lv. 5** (`25.0x` base price) — upgrade cap nudges players toward **Iron Net**.
+  - **Iron Net** (`Iron`): Max **Lv. 6** (`80.0x` base price) — upgrade cap nudges players toward **Steel Net**.
+  - **Steel Net** (`Steel`): Max **Lv. 7** (`240.0x` base price) — upgrade cap nudges players toward **Silver Net**.
+  - **Silver Net** (`Silver`): Max **Lv. 8** (`700.0x` base price).
+  - **Special Side Nets (`IsSpecial = true`):** **Lantern Net** (Max **Lv. 4**, `10.0x`), **Tide Net** (Max **Lv. 5**, `22.0x`), **Bubble Net** (Max **Lv. 5**, `36.0x`), **Magnet Net** (Max **Lv. 6**, `60.0x`), **Storm Net** (Max **Lv. 6**, `120.0x`), **Night Net** (Max **Lv. 5**, `160.0x`), **Chain Net** (Max **Lv. 6**, `300.0x`), **Golden Net** (Max **Lv. 7**, `900.0x`).
 
 | Stat ID | Display Name | Effect / Level | Base Price (Twine Lv. 1) | Twine (Cap Lv. 2) | Rope (Cap Lv. 3) | Reed (Cap Lv. 4) |
 |---|---|---|---|---|---|---|
@@ -43,11 +43,11 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
 - **Where:** Sunny Island Marina & Lantern Harbor Boat Dock (`Upgrades` tab), applying per-boat to each owned boat (drive/cargo/cabin bonuses reflect the currently equipped/driven boat).
 - **Tier Caps & Cost Multipliers (+1 max level per Rebirth):**
   - **Rowboat** (`Rowboat`): Max **Lv. 2** (`1.0x` base price) — upgrade cap nudges players toward **Dinghy**.
-  - **Dinghy** (`Dinghy`): Max **Lv. 4** (`2.2x` base price) — upgrade cap nudges players toward **Coastal Sailboat**.
-  - **Coastal Sailboat** (`Sailboat`): Max **Lv. 5** (`5.0x` base price) — upgrade cap nudges players toward **Fishing Skiff**.
-  - **Fishing Skiff** (`FishingSkiff`): Max **Lv. 6** (`11.0x` base price) — upgrade cap nudges players toward **Trawler**.
-  - **Trawler** (`Trawler`): Max **Lv. 7** (`24.0x` base price) — upgrade cap nudges players toward **Galleon**.
-  - **Galleon** (`LanternGalleon`): Max **Lv. 8** (`52.0x` base price).
+  - **Dinghy** (`Dinghy`): Max **Lv. 4** (`2.8x` base price) — upgrade cap nudges players toward **Coastal Sailboat**.
+  - **Coastal Sailboat** (`Sailboat`): Max **Lv. 5** (`10.0x` base price) — upgrade cap nudges players toward **Fishing Skiff**.
+  - **Fishing Skiff** (`FishingSkiff`): Max **Lv. 6** (`32.0x` base price) — upgrade cap nudges players toward **Trawler**.
+  - **Trawler** (`Trawler`): Max **Lv. 7** (`110.0x` base price) — upgrade cap nudges players toward **Galleon**.
+  - **Galleon** (`LanternGalleon`): Max **Lv. 8** (`360.0x` base price).
 
 | Upgrade ID | Display Name | Effect / Level | Base Price (Rowboat Lv. 1) | Rowboat (Cap Lv. 2) | Dinghy (Cap Lv. 4) |
 |---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
 ### 1C. Home Dock Showcase Pools (`showcaseUpgradeLevel`)
 - **Where:** `Fishmonger` / `Pip` (`Upgrades` tab, under Home Dock section).
 - **Effect:** `ShowcasePools` (base Lv. `0 → 5`, plus `+1` max level per Rebirth) increases all Showcase Slots' passive **`Coins/sec`** yield and maximum storage cap by `+10%` per level (up to `+50%` base, scaling higher after Rebirth), recomputed live when upgraded and persisted for offline accrual.
-- **Cost (~1.5x scaling from `6,000 C`):** `6,000` → `9,000` → `13,500` → `20,250` → `30,500 C` (and continued `1.5x` scaling for Rebirth-unlocked levels).
+- **Cost (`3.5x` scaling from `20,000 C`):** `20,000` → `70,000` → `245,000` → `857,500` → `3,001,250 C` (and continued `3.5x` scaling for Rebirth-unlocked levels: `10.5M`, `36.8M`, ...).
 
 ### 1D. Per-Net Enchant Slots (`EnchantsConfig`)
 - **Where:** `Fishmonger` / `Pip` (`Upgrades` tab), applying per-net to the currently equipped net.
@@ -67,10 +67,10 @@ Three upgrade families: **nets**, **boats**, and the **home dock** (plus Coin-pu
   - `Reed`, `Bamboo`, & all 8 Special Side Nets (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`): **2 slots** max
   - `Iron`, `Steel`, `Silver`: **3 slots** max
 - **Sequential Unlock & Roll Costs (`EnchantsConfig`):**
-  - Unlocking Slot 1 (`12,500 C`), Slot 2 (`90,000 C`), and Slot 3 (`425,000 C`).
+  - Unlocking Slot 1 (`15,000 C`), Slot 2 (`200,000 C`), and Slot 3 (`2,500,000 C`).
   - Rolling/rerolling an unlocked slot excludes enchants already equipped on other slots of the same net (no duplicate enchants per net):
-    - **Main Ladder:** `Twine` `5,000 C` • `Rope` `10,000 C` • `Reed` `22,500 C` • `Bamboo` `45,000 C` • `Iron` `90,000 C` • `Steel` `175,000 C` • `Silver` `325,000 C`.
-    - **Side Nets:** `LanternNet` `25,000 C` • `NightNet` `42,500 C` • `TideNet` `52,500 C` • `BubbleNet` `65,000 C` • `MagnetNet` `80,000 C` • `StormNet` `110,000 C` • `ChainNet` `130,000 C` • `GoldenNet` `150,000 C`.
+    - **Main Ladder:** `Twine` `5,000 C` • `Rope` `12,000 C` • `Reed` `40,000 C` • `Bamboo` `175,000 C` • `Iron` `600,000 C` • `Steel` `1,800,000 C` • `Silver` `5,000,000 C`.
+    - **Side Nets:** `LanternNet` `45,000 C` • `TideNet` `120,000 C` • `BubbleNet` `200,000 C` • `MagnetNet` `350,000 C` • `StormNet` `900,000 C` • `NightNet` `1,200,000 C` • `ChainNet` `2,400,000 C` • `GoldenNet` `7,500,000 C`.
 - **Enchant Pool (`6` Passive Perks & Weights):**
   - `SwiftMesh` *(W = 20)*: `-6%` bite interval during soaking
   - `LongLine` *(W = 20)*: `+4` studs cast reach

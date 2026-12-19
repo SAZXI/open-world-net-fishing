@@ -2,7 +2,7 @@
 
 ## Plan a small formative study
 
-For Drift Isles, investigate whether new players can make their first cast and understand the result. Recruit people who have not seen the interface. Seek variation in Roblox experience, input device and relevant access needs. A small purposive sample can reveal difficulties and their causes. It cannot estimate how common those difficulties are among all players.
+For Horizon, investigate whether new players can make their first cast and understand the result. Recruit people who have not seen the interface. Seek variation in Roblox experience, input device and relevant access needs. A small purposive sample can reveal difficulties and their causes. It cannot estimate how common those difficulties are among all players.
 
 | Question | Planning decision |
 | --- | --- |

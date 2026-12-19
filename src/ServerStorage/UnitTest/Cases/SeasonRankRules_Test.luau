@@ -224,7 +224,7 @@ cases["MonthlySoftReset_MultiMonth_And_NetmasterSettlement"] = function()
 	expectEqual(nmNext.rp, 65000, "Legend 1 floor at 1.25x = 65,000 RP")
 	assert(nmNext.pendingResetRecap ~= nil, "pendingResetRecap populated")
 	expectEqual((nmNext.pendingResetRecap :: any).awardedNetmasterCrown, true, "Recap flags crown")
-	expectEqual((nmNext.pendingResetRecap :: any).crownCoinsAwarded, 1000000, "Recap records 1M Coins")
+	expectEqual((nmNext.pendingResetRecap :: any).crownCoinsAwarded, 10000000, "Recap records 10M Coins")
 
 	-- Multi-month absence: Diamond 3 absent 2 months -> Gold 3 (9,000 RP @ 1.00x)
 	local d3 = SeasonRankConfig.CreateDefaultState("2026-12")
@@ -240,6 +240,35 @@ cases["MonthlySoftReset_MultiMonth_And_NetmasterSettlement"] = function()
 	local b4Next = SeasonRankService.ApplyMonthlySoftResetToState(b4, "2027-01", nil, 1.00, 1.00)
 	expectEqual(b4Next.peakDivisionId, "Bronze1", "Bronze 4 -> Bronze 1")
 	expectEqual(b4Next.rp, 0, "Bronze 1 -> 0 RP")
+end
+
+cases["Top100MergedLeaderboard_IncludesNonNetmasterLeaders"] = function()
+	local ordered = {
+		{ rank = 1, userId = 101, displayName = "StaleLead", rp = 4200 },
+		{ rank = 2, userId = 102, displayName = "Rival", rp = 250 },
+	}
+	local live = {
+		-- Live score overrides stale OrderedDataStore value for userId 101
+		{ rank = 0, userId = 101, displayName = "StaleLead", rp = 5100 },
+		-- Brand-new Bronze 1 player with 19 RP appears immediately on Top 100
+		{ rank = 0, userId = 103, displayName = "NewAngler", rp = 19 },
+		-- 0 RP player does not clutter Top 100
+		{ rank = 0, userId = 104, displayName = "ZeroRp", rp = 0 },
+	}
+
+	local entries, rankMap = SeasonRankService.BuildMergedLeaderboard(ordered, live, 100)
+	expectEqual(#entries, 3, "3 ranked players with RP > 0 appear in Top 100")
+	expectEqual(entries[1].userId, 101, "#1 is highest RP")
+	expectEqual(entries[1].rp, 5100, "Live RP overrides stale OrderedDataStore RP")
+	expectEqual(entries[2].userId, 102, "#2 is Rival")
+	expectEqual(entries[3].userId, 103, "#3 is 19 RP Bronze 1 player")
+	expectEqual(rankMap[101], 1, "rankMap tracks #1 even below Netmaster")
+	expectEqual(rankMap[103], 3, "rankMap tracks #3 even at 19 RP")
+	expectEqual(rankMap[104], nil, "0 RP excluded from Top 100")
+
+	-- Having globalRank #1 below 80,000 RP must still resolve to Silver 4 (NOT Netmaster)
+	expectEqual(SeasonRankConfig.ResolveRankFromRp(entries[1].rp, rankMap[101], 1.00).Id, "Silver4", "5,100 RP #1 stays Silver4")
+	expectEqual(SeasonRankConfig.ResolveRankFromRp(entries[3].rp, rankMap[103], 1.00).Id, "Bronze1", "19 RP #3 stays Bronze1")
 end
 
 return cases

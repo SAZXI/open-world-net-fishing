@@ -227,7 +227,7 @@ local function refreshModal()
 
 		local card = Instance.new("Frame")
 		card.Name = "Item_" .. spec.Id
-		card.Size = UDim2.new(1, -6, 0, 68)
+		card.Size = UDim2.new(1, -6, 0, 76)
 		card.LayoutOrder = idx
 		card.BackgroundColor3 = if equipped then Color3.fromRGB(24, 38, 48) else Color3.fromRGB(24, 32, 44)
 		card.Parent = listContainer
@@ -252,7 +252,8 @@ local function refreshModal()
 		local nameLabel = Instance.new("TextLabel")
 		nameLabel.Name = "NameLabel"
 		nameLabel.Position = UDim2.fromOffset(64, 10)
-		nameLabel.Size = UDim2.new(1, -182, 0, 18)
+		nameLabel.Size = UDim2.new(1, -166, 0, 18)
+		nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		nameLabel.BackgroundTransparency = 1
 		nameLabel.Font = Enum.Font.GothamBold
 		nameLabel.TextSize = 13
@@ -264,7 +265,7 @@ local function refreshModal()
 		local descLabel = Instance.new("TextLabel")
 		descLabel.Name = "DescLabel"
 		descLabel.Position = UDim2.fromOffset(64, 28)
-		descLabel.Size = UDim2.new(1, -182, 0, 16)
+		descLabel.Size = UDim2.new(1, -166, 0, 16)
 		descLabel.BackgroundTransparency = 1
 		descLabel.Font = Enum.Font.Gotham
 		descLabel.TextSize = 11
@@ -277,7 +278,8 @@ local function refreshModal()
 		local priceLabel = Instance.new("TextLabel")
 		priceLabel.Name = "PriceLabel"
 		priceLabel.Position = UDim2.fromOffset(64, 46)
-		priceLabel.Size = UDim2.new(1, -182, 0, 14)
+		priceLabel.Size = UDim2.new(1, -166, 0, 14)
+		priceLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		priceLabel.BackgroundTransparency = 1
 		priceLabel.Font = Enum.Font.GothamBold
 		priceLabel.TextSize = 11
@@ -305,7 +307,7 @@ local function refreshModal()
 		cta.Name = "ActionButton"
 		cta.AnchorPoint = Vector2.new(1, 0.5)
 		cta.Position = UDim2.new(1, -12, 0.5, 0)
-		cta.Size = UDim2.fromOffset(96, 34)
+		cta.Size = UDim2.fromOffset(88, 44)
 		cta.Font = Enum.Font.GothamBold
 		cta.TextSize = 12
 		cta.Parent = card
@@ -384,7 +386,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "CosmeticShopHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 40
+	screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -431,7 +434,10 @@ local function buildGui()
 	modalFrame.Name = "CosmeticShopModal"
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
-	modalFrame.Size = UDim2.fromOffset(460, 360)
+	modalFrame.Size = UDim2.fromScale(0.92, 0.9)
+	local modalBounds = Instance.new("UISizeConstraint")
+	modalBounds.MaxSize = Vector2.new(460, 360)
+	modalBounds.Parent = modalFrame
 	modalFrame.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
 	modalFrame.BackgroundTransparency = 0.06
 	modalFrame.Visible = false
@@ -466,8 +472,8 @@ local function buildGui()
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "CloseButton"
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -14, 0, 14)
-	closeBtn.Size = UDim2.fromOffset(28, 28)
+	closeBtn.Position = UDim2.new(1, -10, 0, 8)
+	closeBtn.Size = UDim2.fromOffset(44, 44)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(34, 44, 60)
 	closeBtn.Font = Enum.Font.GothamBold
 	closeBtn.TextSize = 14
@@ -477,13 +483,22 @@ local function buildGui()
 	createCorner(closeBtn, UDim.new(0, 8))
 	closeBtn.MouseButton1Click:Connect(closeModal)
 
+	local function arrangeHeader()
+		local narrow = modalFrame.AbsoluteSize.X < 420
+		fairBadge.Visible = not narrow
+		headerTitle.Text = if narrow then "Cosmetics · No stat boosts" else "Cosmetic Shop"
+		headerTitle.TextSize = if narrow then 15 else 18
+		headerTitle.Size = if narrow then UDim2.new(1, -78, 0, 24) else UDim2.fromOffset(160, 22)
+	end
+	modalFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeHeader)
+	arrangeHeader()
+
 	-- 3 Category Tabs
-	local tabWidth = 136
 	for idx, slot in ipairs(CosmeticsConfig.SLOTS) do
 		local tabBtn = Instance.new("TextButton")
 		tabBtn.Name = "Tab_" .. slot
-		tabBtn.Position = UDim2.fromOffset(18 + (idx - 1) * (tabWidth + 8), 50)
-		tabBtn.Size = UDim2.fromOffset(tabWidth, 30)
+		tabBtn.Position = UDim2.new((idx - 1) / #CosmeticsConfig.SLOTS, 12 + (idx - 1) * 2, 0, 56)
+		tabBtn.Size = UDim2.new(1 / #CosmeticsConfig.SLOTS, -12, 0, 44)
 		tabBtn.Font = Enum.Font.GothamBold
 		tabBtn.TextSize = 12
 		tabBtn.Text = CosmeticsConfig.SLOT_LABELS[slot]
@@ -498,8 +513,8 @@ local function buildGui()
 
 	listContainer = Instance.new("ScrollingFrame")
 	listContainer.Name = "ItemsList"
-	listContainer.Position = UDim2.fromOffset(18, 92)
-	listContainer.Size = UDim2.new(1, -36, 1, -108)
+	listContainer.Position = UDim2.fromOffset(12, 110)
+	listContainer.Size = UDim2.new(1, -24, 1, -120)
 	listContainer.BackgroundTransparency = 1
 	listContainer.BorderSizePixel = 0
 	listContainer.ScrollBarThickness = 5

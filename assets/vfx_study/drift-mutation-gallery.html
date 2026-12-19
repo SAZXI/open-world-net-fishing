@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizon · Mutation gallery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081924;color:#e3f4f5;font:16px system-ui,sans-serif}
+main{max-width:1400px;margin:auto;padding:32px 38px 38px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.eyebrow{color:#75c9c9;letter-spacing:.22em;font-size:12px;font-weight:750;text-transform:uppercase}
+h1{font-size:clamp(32px,4vw,58px);letter-spacing:-.045em;line-height:1;margin:8px 0}
+header p{color:#9eb8c3;margin:6px 0 0;font-size:15px}button{background:#183b49;color:#dff8f5;border:1px solid #40717c;border-radius:9px;padding:10px 15px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+article{position:relative;overflow:hidden;border:1px solid #294653;border-radius:17px;background:radial-gradient(ellipse at 50% 62%,#214758,#102735 66%,#10232f)}
+article:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 65px,#b2e5e906 66px 76px,transparent 78px 125px)}
+.cardhead{position:relative;display:flex;align-items:center;gap:10px;padding:13px 18px 0}
+.num{font-size:12px;color:var(--light);border:1px solid var(--base);border-radius:7px;padding:4px 7px;font-weight:750}
+h2{font-size:23px;line-height:1;margin:0;color:#f0f7f5;letter-spacing:-.03em}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.caption{position:relative;color:#a9c0c7;font-size:13px;padding:0 18px 13px}
+.fish{transform-origin:280px 115px;animation:swim 4s ease-in-out infinite}
+.shine{stroke-dasharray:12 110;animation:glide 3s linear infinite}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite}
+.bubble{transform-box:fill-box;transform-origin:center;animation:rise 2.8s ease-in-out infinite}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-in-out infinite}
+.rain{animation:hues 12s linear infinite}
+@keyframes swim{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes glide{to{stroke-dashoffset:-244}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes rise{0%,100%{transform:translateY(3px) scale(.85);opacity:.45}50%{transform:translateY(-9px) scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+@keyframes hues{to{filter:hue-rotate(360deg)}}
+.paused *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:700px){main{padding:18px}.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div><div class="eyebrow">Horizon · Visual development</div><h1>Mutation gallery</h1><p>Illustrated motion studies of the ten original treatments. Studio appearance may vary.</p></div><button id="pause">Pause motion</button></header>
+<section class="grid" id="gallery"></section>
+</main>
+<script>
+const data=[
+['Gold','#f6ad27','#ffeb96','#9d5216','Overlapping brass scales · traveling glint'],
+['Bubble','#27bcdc','#bdfffd','#1a69b1','Water cells · rising bubbles'],
+['Moss','#3f9748','#b0e26c','#1b5e47','Kelp leaves · swaying crown'],
+['Frost','#70bff9','#e0faff','#4666cd','Faceted seam · dorsal ice shards'],
+['Lantern','#ee791f','#ffe47d','#9f4219','Warm currents · swinging lure'],
+['Coral','#ee5c73','#ffb59d','#a13469','Reef branches · swaying fan'],
+['Storm','#4977f7','#c2ebff','#5b3ac6','Outlined lightning · moving glint'],
+['Star','#7957da','#ffe6a0','#473695','Four-point stars · constellation'],
+['Shadow','#4b2e75','#b684ef','#271948','Deep violet sweep · slow glint'],
+['Rainbow','#ec64b2','#ffeab1','#635dcd','Prismatic bands · cycling hues']
+];
+const star=(x,y,r,c)=>`<path d="M${x} ${y-r} Q${x+2} ${y-2} ${x+r*.7} ${y} Q${x+2} ${y+2} ${x} ${y+r} Q${x-2} ${y+2} ${x-r*.7} ${y} Q${x-2} ${y-2} ${x} ${y-r}" fill="${c}"/>`;
+function effect(id,b,l,d){
+const line=(path,color,w,extra='')=>`<path d="${path}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const glint=p=>line(p,l,3,'class="shine"');
+switch(id){
+case 'Gold':return [0,1,2,3].map((n)=>`<g transform="translate(${194+n*29} ${108+Math.sin(n)*3}) rotate(-22)"><path d="M-15 0 0-16 16 0 0 16Z" fill="${d}" stroke="#603b18" stroke-width="2"/><path d="M-11 0 0-12 12 0 0 12Z" fill="${b}"/><path d="M-11 0 0-12 3 0 0 12Z" fill="${l}" opacity=".7"/></g>`).join('')+glint('M175 126 Q235 148 302 119');
+case 'Bubble':return [0,1,2].map(n=>`<g><circle cx="${191+n*46}" cy="${112+(n===1?-7:4)}" r="${n===1?17:12}" fill="${b}" fill-opacity=".25" stroke="${l}" stroke-width="3"/><path d="M${186+n*46} 105 l5 -3" stroke="white" stroke-width="2" stroke-linecap="round"/></g>`).join('')+[0,1,2].map(n=>`<g class="bubble" style="animation-delay:-${n*.8}s"><circle cx="${220+n*32}" cy="${66-n*7}" r="${6-n}" fill="${b}" fill-opacity=".55" stroke="${l}" stroke-width="1.5"/></g>`).join('');
+case 'Moss':return line('M169 126 Q220 144 302 88',d,8)+line('M169 126 Q220 144 302 88',l,2)+[0,1,2,3].map(n=>`<path d="M${190+n*25} ${129-n*8} q-17 ${n%2?-18:13} -22 ${n%2?-25:22} q24 1 22 ${n%2?25:-22}" fill="${b}" stroke="${l}" stroke-width="1.5"/>`).join('')+`<g class="sway" fill="${b}" stroke="${l}" stroke-width="1.4"><path d="M242 90 242 64" stroke="${d}" stroke-width="7"/>${[-2,-1,0,1,2].map(n=>`<ellipse cx="${242+n*7}" cy="${55+Math.abs(n)*4}" rx="6" ry="17" transform="rotate(${n*24} 242 75)"/>`).join('')}</g>`;
+case 'Frost':return `<g fill="${b}" stroke="${l}" stroke-width="2"><path d="M198 83 205 52 215 84Z"/><path d="M221 86 233 37 246 88Z"/><path d="M248 91 262 50 269 94Z"/></g>`+line('M170 120 207 91 233 128 263 96 302 115',d,10)+line('M170 120 207 91 233 128 263 96 302 115',l,4)+glint('M170 120 207 91 233 128 263 96 302 115');
+case 'Lantern':return line('M168 128 Q220 145 307 119',l,5)+line('M182 106 Q240 80 297 108',b,5)+`<g class="sway">${line('M193 79 Q181 44 154 47 Q141 50 145 62',d,7)}${line('M193 79 Q181 44 154 47 Q141 50 145 62',b,3)}<g class="pulse"><circle cx="145" cy="65" r="16" fill="${b}" opacity=".25"/><circle cx="145" cy="65" r="9" fill="${l}" stroke="${b}" stroke-width="3"/></g></g>`;
+case 'Coral':return [0,-1,1].map((n)=>line(`M231 131 Q${229+n*10} 111 ${230+n*30} ${n===0?90:101}`,b,7)).join('')+line('M231 132 231 111',l,3)+`<g class="sway" stroke="${b}" stroke-width="6" fill="none" stroke-linecap="round"><path d="M246 91 246 53 M246 65 228 45 M246 62 261 43 M239 57 237 41 M253 55 270 50"/></g>`;
+case 'Storm':return line('M163 103 202 132 225 91 257 128 305 99',d,13)+line('M163 103 202 132 225 91 257 128 305 99',l,5)+glint('M163 103 202 132 225 91 257 128 305 99');
+case 'Star':return line('M177 117 230 98 293 124',l,2)+star(177,117,10,l)+star(230,98,20,l)+star(293,124,12,l);
+case 'Shadow':return `<path d="M162 132 Q205 74 260 92 Q286 105 312 100 Q258 135 222 116 Q195 112 162 132" fill="${d}" stroke="${b}" stroke-width="2"/>`+glint('M171 129 Q214 88 258 106 Q284 116 302 103');
+case 'Rainbow':return `<g class="rain">`+['#ef6b9d','#f9bd56','#7cde94','#60c8ef','#a68bfa'].map((c,n)=>line(`M${170+n*27} 136 Q${190+n*27} 110 ${200+n*27} 87`,c,13)).join('')+'</g>';
+}}
+function fish(id,b,l,d,i){
+const clip='clip'+i;
+return `<svg viewBox="0 0 420 174" role="img" aria-label="${id} illustrated mutation">
+<defs><linearGradient id="body${i}" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="${l}"/><stop offset=".38" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+<linearGradient id="fin${i}" x2="0" y2="1"><stop stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+<clipPath id="${clip}"><path d="M64 108 Q72 79 111 71 Q165 58 220 77 Q259 86 309 101 Q321 105 326 109 Q303 123 276 132 Q211 154 154 146 Q96 145 72 126 Q62 118 64 108Z"/></clipPath></defs>
+<g class="fish"><path d="M300 103 Q330 101 365 69 L353 104 369 137 Q335 119 306 119Z" fill="url(#fin${i})" stroke="${d}" stroke-width="2"/>
+<path d="M321 110 357 84 M322 112 359 130 M327 112 350 109" stroke="${l}" opacity=".5" stroke-width="1.5"/>
+<path d="M142 78 Q154 51 185 47 L218 78Z M197 140 228 158 258 132Z" fill="url(#fin${i})" stroke="${d}" stroke-width="2"/>
+<path d="M64 108 Q72 79 111 71 Q165 58 220 77 Q259 86 309 101 Q321 105 326 109 Q303 123 276 132 Q211 154 154 146 Q96 145 72 126 Q62 118 64 108Z" fill="url(#body${i})" stroke="${d}" stroke-width="2.5"/>
+<g clip-path="url(#${clip})"><path d="M64 112 126 79 190 89 229 72 297 102 236 98 165 116 107 133Z" fill="${l}" opacity=".22"/><path d="M107 133 165 116 236 98 311 109 245 136 158 149Z" fill="${d}" opacity=".32"/></g>
+<path d="M119 84 Q135 102 121 128" stroke="${d}" fill="none" stroke-width="3" opacity=".8"/>
+<path d="M128 115 161 123 140 135Z" fill="${d}" stroke="${b}" stroke-width="1.5"/>
+<circle cx="91" cy="101" r="10" fill="${l}"/><circle cx="91" cy="101" r="7" fill="#14232b"/><circle cx="88" cy="98" r="2.6" fill="#fff"/>
+<path d="M65 116 Q73 120 82 117" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/>
+${effect(id,b,l,d)}</g></svg>`;
+}
+document.querySelector('#gallery').innerHTML=data.map(([id,b,l,d,caption],i)=>`<article style="--base:${b};--light:${l}"><div class="cardhead"><span class="num">${String(i+1).padStart(2,'0')}</span><h2>${id}</h2></div>${fish(id,b,l,d,i)}<div class="caption">${caption}</div></article>`).join('');
+document.querySelector('#pause').onclick=e=>{document.body.classList.toggle('paused');e.target.textContent=document.body.classList.contains('paused')?'Resume motion':'Pause motion'};
+</script>
+</html>

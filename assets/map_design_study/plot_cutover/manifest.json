@@ -1,0 +1,7 @@
+[
+  "ServerScriptService/Economy/PlotAllocator.luau",
+  "ServerScriptService/Economy/PlotService.luau",
+  "ServerScriptService/Economy/EconomyService.luau",
+  "StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau",
+  "StarterPlayer/StarterPlayerScripts/Economy/EconomyClient.client.luau"
+]

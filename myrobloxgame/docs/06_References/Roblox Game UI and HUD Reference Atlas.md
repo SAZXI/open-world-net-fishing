@@ -7,7 +7,7 @@ updated: 2026-12-18
 
 # Roblox Game UI and HUD Reference Atlas
 
-Use this atlas to compare interface directions for Drift Isles. The genre entries are design suggestions and viewing prompts. Search links lead to examples whose content and ranking can change. Search snippets alone cannot establish exact layouts, interaction behavior or accessibility.
+Use this atlas to compare interface directions for Horizon. The genre entries are design suggestions and viewing prompts. Search links lead to examples whose content and ranking can change. Search snippets alone cannot establish exact layouts, interaction behavior or accessibility.
 
 ## References found
 
@@ -58,7 +58,7 @@ Compare restrained minimal HUDs, rounded toy-like cards, illustrated fantasy pan
 - [UI styling](https://create.roblox.com/docs/en-us/ui/styling) describes style rules, tokens, themes and conditional queries.
 - [List and flex layouts](https://create.roblox.com/docs/en-us/ui/list-flex-layouts) and [grid and table layouts](https://create.roblox.com/docs/en-us/ui/grid-table-layouts) support structured collections.
 
-## Takeaways for Drift Isles
+## Takeaways for Horizon
 
 1. Keep the world and cast target visible. Reserve the strongest contrast for the active fishing action and its result.
 2. Use the collection grid approach for [[Fish Book]] and compare readable names, filters and rarity labels on compact screens.
@@ -66,4 +66,4 @@ Compare restrained minimal HUDs, rounded toy-like cards, illustrated fantasy pan
 4. Keep currency, progression and equipment visually consistent across [[Net Progression and Shop]] and [[Fishing License]].
 5. Prototype a cozy rounded direction and a restrained nautical direction with the same task. Test comprehension, touch accuracy and interruption recovery before choosing.
 
-The [game UI study map](Drift%20Isles%20Game%20UI%20and%20HUD%20Study%20Map.md) links the existing project-specific reviews. No production UI changes are proposed as approved here.
+The [game UI study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) links the existing project-specific reviews. No production UI changes are proposed as approved here.

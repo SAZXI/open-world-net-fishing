@@ -12,24 +12,18 @@ type Cue = { source: Instance, anchor: Part, gui: BillboardGui, core: Frame, rim
 local landmarks: { Landmark } = {
 	{ name = "HarborLighthouse", color = Color3.fromRGB(255, 211, 134), beacon = true },
 	{ name = "SunnyMainDock", color = Color3.fromRGB(255, 218, 151), beacon = false },
-	{ name = "DriftshoreSupplyRaft", color = Color3.fromRGB(147, 224, 207), beacon = false },
-	{ name = "BluewideSupplyRaft", color = Color3.fromRGB(142, 202, 255), beacon = false },
-	{ name = "DeepReefSupplyRaft", color = Color3.fromRGB(123, 229, 196), beacon = false },
-	{ name = "SunkenReachSupplyRaft", color = Color3.fromRGB(184, 173, 255), beacon = false },
 }
 
 local function resolve(name: string): Instance?
 	if name == "SunnyMainDock" then
 		local sunny = workspace:FindFirstChild("SunnyIsland")
-		return if sunny then sunny:FindFirstChild("MainDock", true) else nil
+		return if sunny then sunny:FindFirstChild("BoatDock_Deck", true) else nil
 	end
 	if name == "HarborLighthouse" then
 		local harbor = workspace:FindFirstChild("LanternHarbor")
-		local landmarks = if harbor then harbor:FindFirstChild("Landmarks") else nil
-		return if landmarks then landmarks:FindFirstChild(name) else nil
+		return if harbor then harbor:FindFirstChild(name, true) else nil
 	end
-	local outer = workspace:FindFirstChild("OuterWaters")
-	return if outer then outer:FindFirstChild(name) else nil
+	return nil
 end
 
 local function positionOf(source: Instance, beacon: boolean): Vector3?

@@ -2156,7 +2156,7 @@ def render_contact_sheet(heroes, shadows, atlas, output):
         obj.location = (4,y,z)
 
     for offset in (-8,8):
-        label("DRIFT ISLES    /    COMMON",offset-7.52,10.69,.235,teal)
+        label("Horizon    /    COMMON",offset-7.52,10.69,.235,teal)
         label("PROFILE",offset-.92,10.69,.21,teal)
         label("DORSAL VIEW",offset+4.36,10.69,.21,teal)
     eye = bpy.data.materials.new("Lacquer")

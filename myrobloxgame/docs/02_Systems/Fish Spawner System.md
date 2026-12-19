@@ -50,7 +50,7 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
   - **Dynamic Cadence & `PreSimulation` Turn Flex:** `FishVisualRigUtil.ComputeSwimSpeed` scales `Swim_Loop` smoothly from a `0.42` idle/hover floor up through cruise and burst speeds (weighted by species `BaseAnimSpeed` and inverse size/trophy scale), while a centralized `RunService.PreSimulation` loop applies archetype-weighted rotation-only yaw curvature to `Spine_Mid`, `Spine_Tail`, and `Tail_Fin` (leaving `Spine_Head` untouched).
 
 ### Lifecycle
-1. **Spawning:** The spawner loop ticks every `0.25s`, enforcing a staggered `1.5s–3.0s` delay between individual spawns per zone so fish enter gradually rather than in a batch. When `activeCount < MaxShadows`, it probes candidate points within the zone's water bounds (verifying a downward water hit and `>= 4` stud clearance from docks/shoreline/anchors), rolls an active rarity from the zone's species weights (`Common`/`Uncommon` in starter coves up to `SuperRare` in `SunkenReach`), assigns `stock` and natural lifetime (`55s–95s`), pauses briefly while fading in, and broadcasts `ShadowSpawned`.
+1. **Spawning:** The spawner loop ticks every `0.25s`. Below the zone cap it attempts batches of 2–4 fish every `0.6s–1.2s`, checking water and spacing. Zone caps range from 39 to 45. Fish receive a rarity, stock and a `55s–95s` lifetime before `ShadowSpawned` is broadcast.
 2. **Roaming:** Shadows glide calmly at `0.9–1.7 studs/s` along `6–13` stud in-water waypoints, pausing gently (`2.0s–4.5s` drift) between segments before the server picks the next valid water waypoint and broadcasts `ShadowUpdated`.
 3. **Despawning:** A shadow despawns when `stock <= 0` (`Depleted`) or when its natural lifetime expires (`Expired`, deferred while a player's net is actively soaking on it). The server broadcasts `ShadowDespawned` (clients fade out over `1.5s`) and respects the staggered `1.5s–3.0s` spawn pacing before replacing it.
 
@@ -62,7 +62,9 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
   - On `RequestCast`, `NetCastingService` queries `FishSpawnerService` using live server-evaluated shadow positions (`workspace:GetServerTimeNow()`) for aim soft-snap (`AIM_SHADOW_SNAP_RADIUS = 6`) or Easy Auto-Cast priority targeting.
 - **Radius Detection During Soaking:**
   - On each soak catch tick, `NetCastingService` queries `FishSpawnerService.GetShadowsInRadius(targetPos, netRadius + 1.5)` for any shadows currently inside or swimming through the net's landing radius.
-  - **Shadow Inside Radius:** Evaluates at the faster shadow `CatchInterval` with `SHADOW_BITE_CHANCE` (`0.85`), selects the highest catchable shadow (`rarityRank <= net.RarityCapRank`), rolls a species matching that shadow's rarity and zone along with `weight` and `mutations`, decrements shadow `stock` by `1` (`ShadowUpdated` / `ShadowDespawned`), and records `{ fishId, rarity, weight, mutations, estimatedValue }`.
+  - **Shadow Inside Radius:** Evaluates at the shadow `CatchInterval` with `SHADOW_BITE_CHANCE` (`0.85`). The server selects a catchable shadow and rolls weight and mutations. Silhouettes roll a species from the zone and rarity. Visible swimmers retain their displayed species. A successful bite decrements stock.
+  - **Deep swimmers:** On ordinary spawns, 60% attempt to display a species model 4–9 studs below the surface. They can be caught by the same horizontal net check as shadows. Each visible swimmer has one stock.
+  - **Catch feedback:** Successful shadow catches show a surface ripple and a short splash at the server's catch position.
   - **Empty Radius / Mid-Soak Departure:** If no catchable shadow is inside the net's radius (or a shadow swims out / depletes mid-soak), the net seamlessly falls back to open-water soaking (`CatchInterval * 1.25`, `0.65` bite chance, zone pool capped by `net.RarityCapRank`).
   - **Pity Floor:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Common zone fish (`usedPity = true`) with a rolled weight and no mutations.
 - **Client Aim Sync:** The client's shadow renderer tags locally interpolated shadow models with `"FishShadow"` and maintains `ShadowId`, `Rarity`, `ZoneId`, `Stock`, and `IsTrophy` attributes so `NetAimPreview` snaps smoothly onto live swimming shadows with zero extra network calls.
@@ -72,11 +74,12 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
 ## 5. Dynamic Fishing Hotspots & Roaming Trophy Shadows (D2)
 
 ### Dynamic Fishing Hotspots (`FeedingFrenzy` & `ShimmeringSchool`)
-- **Concurrency & Cadence:** Max **2** active hotspots server-wide (at most **1 per zone**). First hotspot spawns `15s–25s` after startup; subsequent spawns occur every `75s–110s` when below cap. Active lifetime is `90s` (`2.0s` client fade-in/out; expiry waits if any attached shadow has `soakLocks > 0`).
+- **Concurrency & Cadence:** Up to **4** active hotspots server-wide (at most **1 per zone**, before event modifiers). First hotspot spawns `15s–25s` after startup; subsequent spawns occur every `35s–55s` when below cap. Active lifetime is `90s`.
 - **Placement & Safety (`Y = 0`):** Zones with a player within `220` studs receive `3x` weight (`1x` otherwise). Radius is `14` studs (`SunnyIsland`/`LanternHarbor`) or `16` studs (outer zones). `probeHotspotWaterPoint` checks center + 8 perimeter rays at `radius + 4` studs for `Water`, keeps `radius + EDGE_MARGIN` inside zone bounds, maintains `>= radius + 16` studs clearance from `NetShopAnchor` supply rafts/docks, and separates hotspots by `>= 40` studs.
 - **Hotspot Types & Bonuses (Net radius within `hotspot.radius + netRadius * 0.5`):**
-  - **`FeedingFrenzy` (65% — Gold Ring):** `0.80x` catch interval (`-20%`), `+0.30` bonus luck, `1.20x` mutation chance, spawns `2–3` extra hotspot shadows with `+1` stock each (cap `6`).
-  - **`ShimmeringSchool` (35% — Cyan Ring):** `0.90x` catch interval (`-10%`), `+0.45` bonus luck, `1.50x` mutation chance (`2.0x` on `Gold`, `Bubble`, `Star`, `Rainbow`), spawns `2` extra shadows biased toward `RarityRank >= 2`.
+  - **`FeedingFrenzy` (65% — Gold Ring):** `0.80x` catch interval, `+0.30` bonus luck, `1.20x` mutation chance. Attempts to spawn 30–40 silhouettes and 20–28 visible fish.
+  - **`ShimmeringSchool` (35% — Cyan Ring):** `0.90x` catch interval, `+0.45` bonus luck, `1.50x` mutation chance (`2.0x` on `Gold`, `Bubble`, `Star`, `Rainbow`). Attempts to spawn 16–24 silhouettes and 28–36 visible fish.
+  - Both hotspot types mix silhouettes and visible fish in batches. Visible fish share a species within each hotspot and retain that species on catch. Each hotspot fish has one stock.
 - **Clean Cleanup & Raycast Safety:** When an expired hotspot retires (`soakLocks == 0`), all remaining `hotspotId` shadows are despawned cleanly so standard zone shadow counts stay strictly `<= maxShadows`. All hotspot visual parts (`CanQuery = false`, `CanCollide = false`) live inside raycast-excluded `workspace.FishShadows`.
 
 ### Roaming Trophy Shadows

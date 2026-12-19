@@ -2,7 +2,7 @@
 
 ## Frame the decision
 
-Product discovery asks which user problem is worth solving and which assumptions need testing. For this exercise, the decision is what to investigate next in the Drift Isles market. The desired outcome is that players can sell the intended fish and return to fishing with confidence.
+Product discovery asks which user problem is worth solving and which assumptions need testing. For this exercise, the decision is what to investigate next in Horizon market. The desired outcome is that players can sell the intended fish and return to fishing with confidence.
 
 The [market review](Market%20UI%20Design%20Review.md) reports a desktop banner overlap and compact simulated button measurements. It also identifies a possible silent rejection from source inspection. The [design brief](Market%20UI%20Design%20Brief.md) describes a temporary compact preview. These records support investigation. They do not establish the frequency of mistakes on physical devices.
 

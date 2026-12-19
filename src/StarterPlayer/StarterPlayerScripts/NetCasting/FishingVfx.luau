@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
+local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
 
 local FishingVfx = {}
 local activeImpacts = 0
@@ -114,7 +115,7 @@ function FishingVfx.Attach(center: BasePart, netId: string, color: Color3): Hand
 	sparks.LightEmission = 0.35
 	if netId == "Iron" or netId == "Steel" or netId == "Silver" or netId == "LanternNet"
 		or netId == "NightNet" or netId == "StormNet" or netId == "GoldenNet" then
-		sparks.Texture = "rbxasset://textures/particle/sparkles_main.dds"
+		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	end
 	if netId == "TideNet" or netId == "StormNet" then
 		sparks.EmissionDirection = Enum.NormalId.Right
@@ -135,6 +136,73 @@ end
 function FishingVfx.Bite(handle: Handle)
 	handle.drips:Emit(6)
 	if handle.sparks.Rate > 0 then handle.sparks:Emit(2) end
+end
+
+-- A short, layered particle bloom celebrates a mutated catch.
+local activeMutationBursts = 0
+
+function FishingVfx.MutationBurst(root: BasePart, mutations: { string })
+	if not MutationVfx.Color(mutations[1] or "") or activeMutationBursts >= 3 then return end
+	local reduced = Players.LocalPlayer:GetAttribute("NauticalReducedMotion") == true
+	activeMutationBursts += 1
+	local unit = math.clamp(root.Size.Magnitude / 3.5, 0.4, 2)
+	for i = 1, math.min(2, #mutations) do
+		local color = MutationVfx.Color(mutations[i])
+		if not color then continue end
+		local source = Instance.new("Attachment")
+		source.Name = "MutationReveal"
+		source.Position = Vector3.new((if i == 1 then -0.22 else 0.22) * root.Size.X, root.Size.Y * 0.12, 0)
+		source.Parent = root
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Name = "MutationBurst"
+		sparks.Enabled = false
+		sparks.Texture = "rbxasset://textures/particle/sparkles_main.dds"
+		sparks.Color = ColorSequence.new(color, color:Lerp(Color3.new(1, 1, 1), 0.65))
+		sparks.Lifetime = NumberRange.new(0.55, 0.95)
+		sparks.Speed = NumberRange.new(unit * 1.5, unit * 4)
+		sparks.SpreadAngle = Vector2.new(180, 180)
+		sparks.Rotation = NumberRange.new(0, 360)
+		sparks.RotSpeed = NumberRange.new(-70, 70)
+		sparks.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, unit * 0.04),
+			NumberSequenceKeypoint.new(0.2, unit * 0.26),
+			NumberSequenceKeypoint.new(1, unit * 0.01),
+		})
+		sparks.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.15, 0.08),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		sparks.LightEmission, sparks.LightInfluence = 0.85, 0
+		sparks.Parent = source
+		sparks:Emit(if reduced then 4 elseif i == 1 then 32 else 14)
+		if not reduced then
+			local mist = Instance.new("ParticleEmitter")
+			mist.Name = "MutationBloom"
+			mist.Enabled = false
+			mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			mist.Color = ColorSequence.new(color)
+			mist.Lifetime = NumberRange.new(0.65, 1.1)
+			mist.Speed = NumberRange.new(unit * 0.8, unit * 2)
+			mist.SpreadAngle = Vector2.new(180, 180)
+			mist.Rotation = NumberRange.new(0, 360)
+			mist.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, unit * 0.2),
+				NumberSequenceKeypoint.new(0.4, unit * 0.85),
+				NumberSequenceKeypoint.new(1, unit * 1.1),
+			})
+			mist.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 1),
+				NumberSequenceKeypoint.new(0.25, 0.76),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			mist.LightEmission, mist.LightInfluence = 0.6, 0
+			mist.Parent = source
+			mist:Emit(if i == 1 then 10 else 4)
+		end
+		Debris:AddItem(source, 1.4)
+	end
+	task.delay(1.4, function() activeMutationBursts = math.max(0, activeMutationBursts - 1) end)
 end
 
 -- Small streams of water follow the fish as it breaks the surface. Attachments

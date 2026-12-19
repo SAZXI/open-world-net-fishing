@@ -2,7 +2,7 @@
 
 ## Scope
 
-This source-based review examines finding fish, understanding progress and claiming rewards in Drift Isles. It proposes design exercises. No game code was changed and no player or device testing was performed.
+This source-based review examines finding fish, understanding progress and claiming rewards in Horizon. It proposes design exercises. No game code was changed and no player or device testing was performed.
 
 ## Task and evidence
 

@@ -1,6 +1,6 @@
 # Cross-Interface UI Consistency Review
 
-This source review compares the Drift Isles market, boat dock and fish book. It identifies design questions for a playtest. No gameplay scripts or place file were changed.
+This source review compares Horizon market, boat dock and fish book. It identifies design questions for a playtest. No gameplay scripts or place file were changed.
 
 ## Shared conventions
 

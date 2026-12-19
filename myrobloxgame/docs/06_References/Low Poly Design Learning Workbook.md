@@ -10,7 +10,7 @@ tags: [reference, low-poly, blender, learning]
 
 For a browsable version with previews, practice notes and knowledge checks, open the [interactive course](../../../assets/blender/poly_learning/course.html). Progress is stored locally in the browser when storage is available. The checkboxes record your own practice status.
 
-Practice in a separate Blender file. Use a small object from Drift Isles for each exercise. Save versions as you go and inspect every model from the front, side, top and a three-quarter view. Keep the original reference beside the viewport.
+Practice in a separate Blender file. Use a small object from Horizon for each exercise. Save versions as you go and inspect every model from the front, side, top and a three-quarter view. Keep the original reference beside the viewport.
 
 ## 1. Shapes and visual design
 

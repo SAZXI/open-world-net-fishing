@@ -16,6 +16,7 @@ Record what must remain recognizable and what the user rejected. Check actual
 files and Studio state where relevant. Separate approved designs from studies.
 Read [net design lessons](references/nets.md) for nets and
 [production and review](references/production.md) for modeling and delivery.
+For fish, read [fish detail design](../../../myrobloxgame/docs/06_References/Drift%20Isles%20Fish%20Detail%20Design%20Guide.md) and inspect the current species spec and renders.
 
 ## Design
 

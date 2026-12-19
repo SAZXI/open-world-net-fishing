@@ -122,6 +122,7 @@ local visualFolder: Folder? = nil
 local activeTile: EditableTileState? = nil
 local horizonSkirtParts: { Part } = {}
 local fallbackPlane: Part? = nil
+local fallbackTiles: {Part} = {}
 local fallbackTexA: Texture? = nil
 local fallbackTexB: Texture? = nil
 local rainRipplePart: Part? = nil
@@ -333,53 +334,48 @@ local function updateHorizonSkirt(originX: number, originZ: number, tileHalfExte
 end
 
 local function destroyFallbackPlane()
-	if fallbackPlane and fallbackPlane.Parent then
-		fallbackPlane:Destroy()
-	end
-	fallbackPlane = nil
-	fallbackTexA = nil
-	fallbackTexB = nil
+ for _, tile in fallbackTiles do
+  if tile.Parent then tile:Destroy() end
+ end
+ table.clear(fallbackTiles)
+ fallbackPlane=nil
+ fallbackTexA=nil
+ fallbackTexB=nil
 end
 
 local function ensureFallbackPlane(folder: Folder)
-	if fallbackPlane and fallbackPlane.Parent then
-		return
-	end
-	local part = Instance.new("Part")
-	part.Name = "OceanFallbackPlane"
-	part.Size = Vector3.new(1200, 0.2, 1800)
-	part.CFrame = CFrame.new(0, FALLBACK_PLANE_Y - 0.1, -600)
-	part.Material = Enum.Material.SmoothPlastic
-	part.Color = liveOceanColor
-	part.Transparency = if PBR_ASSETS.FallbackWaveTextureId ~= "" then 0.85 else 1
-	part.TopSurface = Enum.SurfaceType.Smooth
-	part.BottomSurface = Enum.SurfaceType.Smooth
-	configureVisualOnlyPart(part)
-
-	if PBR_ASSETS.FallbackWaveTextureId ~= "" then
-		local texA = Instance.new("Texture")
-		texA.Name = "WaveScrollPrimary"
-		texA.Face = Enum.NormalId.Top
-		texA.Texture = PBR_ASSETS.FallbackWaveTextureId
-		texA.StudsPerTileU = 48
-		texA.StudsPerTileV = 48
-		texA.Transparency = 0.72
-		texA.Parent = part
-		fallbackTexA = texA
-
-		local texB = Instance.new("Texture")
-		texB.Name = "WaveScrollCross"
-		texB.Face = Enum.NormalId.Top
-		texB.Texture = PBR_ASSETS.FallbackWaveTextureId
-		texB.StudsPerTileU = 30
-		texB.StudsPerTileV = 30
-		texB.Transparency = 0.82
-		texB.Parent = part
-		fallbackTexB = texB
-	end
-
-	part.Parent = folder
-	fallbackPlane = part
+ if fallbackPlane and fallbackPlane.Parent then return end
+ destroyFallbackPlane()
+ local minX,maxX=ZoneMapConfig.WORLD_MIN_X,ZoneMapConfig.WORLD_MAX_X
+ local minZ,maxZ=ZoneMapConfig.WORLD_MIN_Z,ZoneMapConfig.WORLD_MAX_Z
+ local width,depth=(maxX-minX)/4,(maxZ-minZ)/4
+ for x=0,3 do
+  for z=0,3 do
+   local tile=Instance.new("Part")
+   tile.Name=string.format("OceanFallback_%d_%d",x,z)
+   tile.Size=Vector3.new(width,0.2,depth)
+   tile.CFrame=CFrame.new(minX+(x+0.5)*width,FALLBACK_PLANE_Y-0.1,minZ+(z+0.5)*depth)
+   tile.Material=Enum.Material.SmoothPlastic
+   tile.Color=liveOceanColor
+   tile.Transparency=FALLBACK_WATER_TRANSPARENCY
+   tile.TopSurface=Enum.SurfaceType.Smooth
+   tile.BottomSurface=Enum.SurfaceType.Smooth
+   configureVisualOnlyPart(tile)
+   tile.Parent=folder
+   table.insert(fallbackTiles,tile)
+   if PBR_ASSETS.FallbackWaveTextureId~="" then
+    local texture=Instance.new("Texture")
+    texture.Name="WaveScrollPrimary"
+    texture.Face=Enum.NormalId.Top
+    texture.Texture=PBR_ASSETS.FallbackWaveTextureId
+    texture.StudsPerTileU=48
+    texture.StudsPerTileV=48
+    texture.Transparency=0.72
+    texture.Parent=tile
+   end
+  end
+ end
+ fallbackPlane=fallbackTiles[1]
 end
 
 local function ensureUnderwaterEffects()
@@ -987,15 +983,14 @@ local function updateOceanVisuals(dt: number)
 			updateHorizonSkirt(originX, originZ, tile.halfExtent, liveOceanColor)
 		end
 	elseif fallbackPlane and fallbackPlane.Parent then
-		fallbackPlane.Color = liveOceanColor
-		if fallbackTexA then
-			fallbackTexA.OffsetStudsU = (fallbackTexA.OffsetStudsU + OceanWaveMath.PRIMARY_WIND_DIR_X * liveUvScrollSpeed * UV_TILE_STUDS * dt) % 48
-			fallbackTexA.OffsetStudsV = (fallbackTexA.OffsetStudsV + OceanWaveMath.PRIMARY_WIND_DIR_Z * liveUvScrollSpeed * UV_TILE_STUDS * dt) % 48
-		end
-		if fallbackTexB then
-			fallbackTexB.OffsetStudsU = (fallbackTexB.OffsetStudsU - OceanWaveMath.PRIMARY_WIND_DIR_Z * liveUvScrollSpeed * 24 * dt) % 30
-			fallbackTexB.OffsetStudsV = (fallbackTexB.OffsetStudsV + OceanWaveMath.PRIMARY_WIND_DIR_X * liveUvScrollSpeed * 24 * dt) % 30
-		end
+  for _, tilePart in fallbackTiles do
+   tilePart.Color=liveOceanColor
+   local texture=tilePart:FindFirstChild("WaveScrollPrimary")
+   if texture and texture:IsA("Texture") then
+    texture.OffsetStudsU=uvAccumU*48
+    texture.OffsetStudsV=uvAccumV*48
+   end
+  end
 	end
 
 	-- 2. Distance-culled raindrop surface ripples (1 draw call, High/Medium only)
@@ -1115,6 +1110,15 @@ local function updateOceanVisuals(dt: number)
 			end
 		end
 	end
+end
+
+function OceanWaveVisualController.SampleVisibleHeight(x: number, z: number, t: number): number
+	local tile = activeTile
+	if not tile or not tile.meshPart.Parent then return 0 end
+	local center = tile.meshPart.Position
+	if math.abs(x - center.X) > tile.halfExtent or math.abs(z - center.Z) > tile.halfExtent then return 0 end
+	return OceanWaveMath.SampleHeight(x, z, t, liveAmplitude, OceanWaveMath.GetSpatialScale(x, z))
+		+ OceanWaveMath.GetCoveDepression(x, z)
 end
 
 function OceanWaveVisualController.GetLiveWaveParams(): LiveWaveParams

@@ -10,6 +10,8 @@ updated: 2026-12-03
 ## 1. Overview & Launch Scope
 Players fish by casting a net from a dock, shoreline, or boat rather than a traditional fishing rod. See [[Concept_Summary]], [[Net Progression and Shop]], [[Upgrades]], [[Fish_Roster]], [[Rarity_Tiers]], [[Fish Spawner System]], [[Boats and Travel]], [[Economy and Showcase System]], and [[RemoteEvent Contracts]].
 
+The approved visual direction is documented in [Fishnett Approved HUD Interaction Concept](../06_References/Fishnett%20Approved%20HUD%20Interaction%20Concept.md).
+
 - **Easy (AFK) Mode:** One-tap cast from dock or boat → auto-aim at nearby fish shadows (with open-water fallback) → soak and collect catches → auto-haul when full or when the soak timer expires → optional AFK auto-recast loop.
 - **Challenge Mode (Active Timing):** Optional active-play cast (`mode = "Challenge"`) featuring a server-timed release window during `Casting` / `Soaking` for faster catch ticks, bonus luck, faster haul, and bonus catch rolls (~2.5x active pace vs. Easy Auto), while missed timings fall back seamlessly to normal Easy-mode rates (cozy, zero-punishment design).
 

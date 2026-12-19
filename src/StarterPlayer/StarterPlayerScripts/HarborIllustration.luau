@@ -5,7 +5,7 @@ local Art = {}
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
-export type Kind = "Book" | "Net" | "Boat" | "Tasks" | "Settings"
+export type Kind = "Book" | "Net" | "Boat" | "Tasks" | "Settings" | "Shop" | "Camera" | "Coin" | "Gear"
 local ink = Color3.fromRGB(22, 40, 51)
 local gold = Color3.fromRGB(224, 164, 76)
 local light = Color3.fromRGB(255, 219, 143)
@@ -157,6 +157,33 @@ function Art.Draw(parent: GuiObject, kind: Kind, position: UDim2, size: Vector2,
 	elseif kind == "Book" then book(canvas)
 	elseif kind == "Boat" then boat(canvas, accent)
 	elseif kind == "Tasks" then tasks(canvas)
+	elseif kind == "Shop" then
+		part(canvas, 60, 49, 70, 47, ink, 7)
+		part(canvas, 60, 49, 62, 39, gold, 5)
+		part(canvas, 60, 49, 50, 27, sea, 4)
+		stroke(canvas, 40, 32, 44, 19, 5, gold)
+		stroke(canvas, 44, 19, 76, 19, 5, gold)
+		stroke(canvas, 76, 19, 80, 32, 5, gold)
+	elseif kind == "Camera" then
+		part(canvas, 60, 43, 78, 47, ink, 9)
+		part(canvas, 60, 43, 70, 39, gold, 7)
+		part(canvas, 48, 21, 22, 10, gold, 3)
+		part(canvas, 64, 43, 32, 32, ink, 16)
+		part(canvas, 64, 43, 23, 23, sea, 12)
+		part(canvas, 59, 38, 7, 7, paper, 4)
+	elseif kind == "Coin" then
+		part(canvas, 60, 44, 52, 52, ink, 26)
+		part(canvas, 60, 44, 46, 46, gold, 23)
+		part(canvas, 60, 44, 34, 34, light, 17)
+		stroke(canvas, 60, 33, 60, 55, 5, gold)
+		stroke(canvas, 53, 40, 67, 40, 4, gold)
+		stroke(canvas, 53, 49, 67, 49, 4, gold)
+	elseif kind == "Gear" then
+		stroke(canvas, 36, 65, 76, 25, 12, ink)
+		stroke(canvas, 36, 65, 76, 25, 8, gold)
+		part(canvas, 78, 25, 26, 26, gold, 13)
+		part(canvas, 84, 19, 15, 15, ink, 7)
+		part(canvas, 36, 65, 13, 13, sea, 7)
 	else settings(canvas) end
 	return holder
 end

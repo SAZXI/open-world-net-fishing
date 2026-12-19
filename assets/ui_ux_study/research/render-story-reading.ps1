@@ -50,7 +50,7 @@ function Draw-Coast($x, $y) {
 }
 try {
     Fill-Box 0 0 1400 790 "#10232E"
-    Draw-Label "DRIFT ISLES  /  INTERFACE STUDY" 32 20 700 24 15 "#A8D4D5" $true
+    Draw-Label "Horizon  /  INTERFACE STUDY" 32 20 700 24 15 "#A8D4D5" $true
     Draw-Label "Dialogue reading layouts" 32 46 900 52 36 "#F3F5EF" $true
     Draw-Label "Episode 15  ·  Line 4 of 4  ·  Concept comparison" 32 100 1000 28 18 "#C7D9DB"
     Draw-Label "A  /  Compact panel" 32 145 650 36 23 "#F3F5EF" $true

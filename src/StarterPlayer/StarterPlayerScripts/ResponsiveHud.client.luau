@@ -20,11 +20,11 @@ local MANAGED_GUI_NAMES: { [string]: boolean } = {
 	LicenseHUD = true,
 	DailyTasksHUD = true,
 	NpcQuestHUD = true,
-	CosmeticShopHUD = true,
+	-- Cosmetic Shop sizes its modal and controls at native pixel sizes.
 	RecordBoardHUD = true,
-	PhotoModeHUD = true,
+	-- Photo controls use native touch sizes.
 	BoatHUD = true,
-	WorldStatusHUD = true,
+	-- WorldStatusHUD uses its own layout to stay aligned with navigation.
 	StoryHUD = true,
 }
 

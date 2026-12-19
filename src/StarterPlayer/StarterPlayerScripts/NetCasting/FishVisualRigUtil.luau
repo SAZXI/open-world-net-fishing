@@ -12,7 +12,10 @@
 
 local KeyframeSequenceProvider = game:GetService("KeyframeSequenceProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
+local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
@@ -22,6 +25,7 @@ export type AnimMode = "Swim" | "Flop"
 export type RiggedFishHandle = {
 	model: Model,
 	rootPart: MeshPart,
+	baseColor: Color3,
 	animator: Animator?,
 	swimTrack: AnimationTrack?,
 	flopTrack: AnimationTrack?,
@@ -32,6 +36,7 @@ export type RiggedFishHandle = {
 	shadowGroup: FishConfig.ShadowGroupId,
 	highlight: Highlight?,
 	particles: ParticleEmitter?,
+	mutationEffect: MutationVfx.Effect?,
 	fillLight: PointLight?,
 	isRainbow: boolean,
 	mode: AnimMode,
@@ -183,23 +188,12 @@ local function ensurePreSimulationLoop()
 	end)
 end
 
-local MUTATION_COLORS: { [string]: Color3 } = {
-	Gold = Color3.fromRGB(255, 210, 72),
-	Bubble = Color3.fromRGB(115, 232, 255),
-	Moss = Color3.fromRGB(108, 224, 132),
-	Frost = Color3.fromRGB(172, 232, 255),
-	Lantern = Color3.fromRGB(255, 194, 92),
-	Coral = Color3.fromRGB(255, 132, 148),
-	Storm = Color3.fromRGB(132, 168, 255),
-	Star = Color3.fromRGB(255, 242, 152),
-	Shadow = Color3.fromRGB(136, 98, 208),
-	Rainbow = Color3.fromRGB(255, 168, 236),
-}
+
 
 local FishVisualRigUtil = {}
 
 function FishVisualRigUtil.GetMutationColor(mutation: string): Color3?
-	return MUTATION_COLORS[mutation]
+	return MutationVfx.Color(mutation)
 end
 
 -- Imported Studio FBX meshes are authored with Spine_Head at -Z and Tail_Fin at +Z,
@@ -462,6 +456,7 @@ local function prepareClone(
 	local handle: RiggedFishHandle = {
 		model = clone,
 		rootPart = rootPart,
+		baseColor = rootPart.Color,
 		animator = animator,
 		swimTrack = swimTrack,
 		flopTrack = flopTrack,
@@ -472,6 +467,7 @@ local function prepareClone(
 		shadowGroup = shadowGroup,
 		highlight = nil,
 		particles = nil,
+		mutationEffect = nil,
 		fillLight = nil,
 		isRainbow = false,
 		mode = "Swim",
@@ -542,6 +538,14 @@ function FishVisualRigUtil.AttachSoftFillLight(handle: RiggedFishHandle, brightn
 end
 
 function FishVisualRigUtil.ApplyMutationVisuals(handle: RiggedFishHandle, mutations: { string }?)
+	if handle.highlight then handle.highlight:Destroy() end
+	if handle.mutationEffect then
+		for _, part in handle.mutationEffect.parts do part:Destroy() end
+	end
+	handle.highlight = nil
+	handle.mutationEffect = nil
+	handle.isRainbow = false
+	handle.rootPart.Color = handle.baseColor
 	if not mutations or #mutations == 0 then
 		return
 	end
@@ -554,62 +558,33 @@ function FishVisualRigUtil.ApplyMutationVisuals(handle: RiggedFishHandle, mutati
 	end
 	handle.isRainbow = isRainbow
 
-	local primaryColor: Color3? = nil
-	local secondaryColor: Color3? = nil
-	if #mutations >= 2 then
-		local c1 = MUTATION_COLORS[mutations[1]]
-		local c2 = MUTATION_COLORS[mutations[2]]
-		primaryColor = if c1 and c2 then c1:Lerp(c2, 0.5) else (c1 or c2)
-		secondaryColor = c2 or c1
-	else
-		primaryColor = MUTATION_COLORS[mutations[1]]
-	end
+	local primaryColor = MutationVfx.Color(mutations[1])
+	local secondaryColor = if mutations[2] then MutationVfx.Color(mutations[2]) else nil
 
 	if not primaryColor then
 		return
 	end
+	-- A body tint remains visible even when highlights or particles are culled.
+	handle.rootPart.Color = handle.baseColor:Lerp(primaryColor, if isRainbow then 0.2 else 0.55)
 
-	-- Preserve embedded palette texture via light Highlight fill + crisp outline (never darken TextureID)
+	-- Tint the body while retaining the underlying species texture.
 	local hl = Instance.new("Highlight")
 	hl.Name = "MutationHighlight"
-	hl.Adornee = handle.model
+	hl.Adornee = handle.rootPart
 	hl.DepthMode = Enum.HighlightDepthMode.Occluded
-	hl.FillColor = primaryColor
-	hl.FillTransparency = 0.92
-	hl.OutlineColor = secondaryColor or primaryColor
-	hl.OutlineTransparency = 0.15
+	MutationVfx.StyleHighlight(hl, mutations[1], secondaryColor)
 	hl.Parent = handle.model
 	handle.highlight = hl
 
-	-- Subtle shimmer emitter for mutated fish
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Name = "MutationSparkles"
-	emitter.Rate = if #mutations >= 2 or isRainbow then 9 else 5
-	emitter.Lifetime = NumberRange.new(0.55, 0.95)
-	emitter.Speed = NumberRange.new(0.4, 1.1)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Color = ColorSequence.new(primaryColor, secondaryColor or primaryColor)
-	emitter.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.12),
-		NumberSequenceKeypoint.new(1, 0.02),
-	})
-	emitter.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.25),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	emitter.LightEmission = 0.75
-	emitter.Parent = handle.rootPart
-	handle.particles = emitter
+	handle.mutationEffect = MutationVfx.Attach(handle.rootPart, mutations)
 end
 
-function FishVisualRigUtil.UpdateRainbowHighlight(handle: RiggedFishHandle, timeNow: number, phaseOffset: number)
-	if not handle.isRainbow or not handle.highlight then
-		return
+function FishVisualRigUtil.UpdateMutationVisuals(handle: RiggedFishHandle, timeNow: number, phaseOffset: number)
+	MutationVfx.Update(handle.mutationEffect, timeNow, phaseOffset)
+	if handle.highlight and handle.mutationEffect and handle.mutationEffect.mutations[1] == "Rainbow" then
+		local t = if GuiService.ReducedMotionEnabled or Players.LocalPlayer:GetAttribute("NauticalReducedMotion") == true then 0.5 else timeNow
+		MutationVfx.UpdateRainbowHighlight(handle.highlight, t, phaseOffset)
 	end
-	local hue = (timeNow * 0.25 + phaseOffset) % 1
-	local c = Color3.fromHSV(hue, 0.78, 1)
-	handle.highlight.FillColor = c
-	handle.highlight.OutlineColor = Color3.fromHSV((hue + 0.14) % 1, 0.82, 1)
 end
 
 function FishVisualRigUtil.ComputeSwimSpeed(

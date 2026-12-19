@@ -1,12 +1,12 @@
 # Roblox UI accessibility guidance review
 
-Reviewed 18 December 2026. Use the [game UI and HUD study map](Drift%20Isles%20Game%20UI%20and%20HUD%20Study%20Map.md) alongside this review.
+Reviewed 18 December 2026. Use the [game UI and HUD study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) alongside this review.
 
 ## Platform guidance
 
 The [Roblox accessibility guide](https://create.roblox.com/docs/production/publishing/accessibility) recommends sufficient text contrast, distinctions beyond color and sound, and support for player preferences. The guide identifies these properties on GuiService.
 
-| Preference | Roblox guidance | Drift Isles review |
+| Preference | Roblox guidance | Horizon review |
 | --- | --- | --- |
 | Background transparency | Multiply a background's intended transparency by PreferredTransparency. A value of zero makes it opaque. | Inspect HUD pills and modal panels over bright water. Preserve intentional transparent containers and apply the preference to readable surfaces. |
 | Text size | PreferredTextSize affects the engine's text rendering. TextScaled text does not follow it, and text constraints can limit the result. | Check fixed-size labels at the largest setting. The catch reveal uses TextScaled. Check long fish names and mutation lines for clipping. |

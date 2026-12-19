@@ -1,0 +1,20 @@
+{
+  "parts": 1037,
+  "triangles": 483,
+  "boxes": 71,
+  "maxBoxVertexError": 0.005912054176610014,
+  "maxTrailGrade": 0.2550479047486283,
+  "dockConnectionsChecked": 5,
+  "exampleGalleonBerth": {
+    "center": [
+      -350,
+      -900
+    ],
+    "hull": [
+      26.5,
+      10.6
+    ],
+    "dockHeadGap": 6.75
+  },
+  "errors": []
+}

@@ -29,6 +29,7 @@ local localPlayer = Players.LocalPlayer
 local remotes: InputRemotes
 local currentState = CastingConstants.STATES.Idle
 local autoCastEnabled = false
+local challengeSelected = false
 local activeChallengeCycleId: number? = nil
 local touchAimArmed = false
 local aimingTouch: InputObject? = nil
@@ -51,6 +52,17 @@ function NetInputController.SetState(state: string, autoEnabled: boolean, challe
 	end
 end
 
+local function setChallengeSelected(selected: boolean)
+	challengeSelected = selected
+	NetAimPreview.SetManualAim(selected)
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	if playerGui then
+		playerGui:SetAttribute("NauticalChallengeSelected", selected)
+	end
+end
+
+-- Selecting Challenge never casts or equips a net. During a timing window,
+-- the same action submits the timing input.
 function NetInputController.RequestChallengeCast()
 	if not remotes then
 		return
@@ -58,26 +70,27 @@ function NetInputController.RequestChallengeCast()
 	if activeChallengeCycleId ~= nil then
 		local cid = activeChallengeCycleId
 		activeChallengeCycleId = nil
-		remotes.SubmitChallengeTiming:FireServer({
-			cycleId = cid,
-		})
+		remotes.SubmitChallengeTiming:FireServer({ cycleId = cid })
 		return
 	end
-	if currentState == CastingConstants.STATES.Idle then
-		local target = NetAimPreview.GetCurrentTarget()
-		remotes.RequestCast:FireServer({
-			mode = CastingConstants.MODES.Challenge,
-			targetPos = if target.isValid then target.targetPos else nil,
-			aimDirection = target.aimDirection,
-			suggestedShadowId = target.suggestedShadowId,
-		})
+	if currentState ~= CastingConstants.STATES.Idle then
+		return
 	end
+	setChallengeSelected(not challengeSelected)
+	if challengeSelected and autoCastEnabled then
+		remotes.SetAutoCast:FireServer({ enabled = false })
+	end
+end
+
+local function castMode(): string
+	return if challengeSelected then CastingConstants.MODES.Challenge else CastingConstants.MODES.Easy
 end
 
 function NetInputController.RequestToggleAutoCast()
 	if not remotes then
 		return
 	end
+	if not autoCastEnabled then setChallengeSelected(false) end
 	remotes.SetAutoCast:FireServer({
 		enabled = not autoCastEnabled,
 	})
@@ -98,7 +111,7 @@ function NetInputController.RequestCastAtCenter(): (boolean, string?)
 		return false, target.invalidReason or "Aim at water"
 	end
 	remotes.RequestCast:FireServer({
-		mode = CastingConstants.MODES.Easy,
+		mode = castMode(),
 		targetPos = target.targetPos,
 		aimDirection = target.aimDirection,
 		suggestedShadowId = target.suggestedShadowId,
@@ -139,7 +152,7 @@ function NetInputController.Init(inputRemotes: InputRemotes, onAimRejected: (str
 				local target = NetAimPreview.GetCurrentTarget()
 				if target.isValid and target.targetPos then
 					remotes.RequestCast:FireServer({
-						mode = CastingConstants.MODES.Easy,
+						mode = castMode(),
 						targetPos = target.targetPos,
 						aimDirection = target.aimDirection,
 						suggestedShadowId = target.suggestedShadowId,
@@ -188,7 +201,7 @@ function NetInputController.Init(inputRemotes: InputRemotes, onAimRejected: (str
 		if target.isValid and target.targetPos then
 			NetInputController.SetTouchAimArmed(false)
 			remotes.RequestCast:FireServer({
-				mode = CastingConstants.MODES.Easy,
+				mode = castMode(),
 				targetPos = target.targetPos,
 				aimDirection = target.aimDirection,
 				suggestedShadowId = target.suggestedShadowId,

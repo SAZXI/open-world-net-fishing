@@ -1,0 +1,8 @@
+{
+  "tested": 1536,
+  "max": 0.0001220703125,
+  "bad": [],
+  "parts": 3072,
+  "sample": "Interior barycentric point per triangle",
+  "seamAdjustment": "Second wedge aligned beneath surface"
+}

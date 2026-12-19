@@ -1,0 +1,14 @@
+{
+  "stage": "8.5",
+  "parts": 2132,
+  "uniqueParts": 2132,
+  "triangles": 1066,
+  "boxes": 33,
+  "raycast": {
+    "tested": 1066,
+    "max": 0.30046960711479187,
+    "fail": []
+  },
+  "studioMode": "Edit",
+  "saved": false
+}

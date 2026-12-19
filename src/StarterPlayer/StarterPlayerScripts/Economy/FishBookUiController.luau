@@ -332,7 +332,19 @@ local function inspectSpecimen(spec: FishConfig.FishSpec, entry: any, rarityColo
 	createStroke(plate, rarityColor, 0.35)
 	-- Reserved for the approved fish artwork.
 	label(scroll, spec.DisplayName, UDim2.fromOffset(4, 184), UDim2.new(1, -12, 0, 32), Enum.Font.Garamond, 24, Color3.fromRGB(246, 225, 175))
-	label(scroll, (RARITY_LABELS[spec.Rarity] or spec.Rarity) .. "  •  " .. getZoneTag(spec), UDim2.fromOffset(4, 218), UDim2.new(1, -12, 0, 24), Enum.Font.GothamMedium, 14, rarityColor)
+	label(
+		scroll,
+		(RARITY_LABELS[spec.Rarity] or spec.Rarity)
+			.. "  •  "
+			.. FishConfig.FormatOdds(FishConfig.GetSpeciesBaseOdds(spec.Id, spec.Rarity))
+			.. "  •  "
+			.. getZoneTag(spec),
+		UDim2.fromOffset(4, 218),
+		UDim2.new(1, -12, 0, 24),
+		Enum.Font.GothamMedium,
+		14,
+		rarityColor
+	)
 	label(scroll, string.format("Caught: %d     Best: %.2f kg", entry.count, entry.bestWeight), UDim2.fromOffset(4, 248), UDim2.new(1, -12, 0, 28), Enum.Font.GothamBold, 15, Color3.fromRGB(244, 241, 223))
 	label(scroll, spec.Flavor or "", UDim2.fromOffset(4, 280), UDim2.new(1, -12, 0, 54), Enum.Font.Gotham, 14, Color3.fromRGB(184, 204, 210))
 	local mutations = if #entry.mutations > 0 then table.concat(entry.mutations, ", ") else "None recorded"
@@ -895,7 +907,7 @@ local function buildGui()
 	screenGui.Name = "FishBookHUD"
 	screenGui.ResetOnSpawn = false
 	screenGui.DisplayOrder = 40
-	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 

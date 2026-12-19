@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="690" viewBox="0 0 820 690">
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#18365b"/><stop offset="1" stop-color="#217e91"/></linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#ffe1a1"/></marker>
+    <marker id="branch" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#9de5e3"/></marker>
+  </defs>
+  <rect width="820" height="690" rx="14" fill="#102735"/>
+  <g font-family="Arial,sans-serif" fill="#edf6f4">
+    <text x="24" y="34" font-size="23" font-weight="bold">Horizon — proposed world layout</text>
+    <text x="24" y="57" font-size="14">Concept only • positions and distances are open</text>
+    <rect x="24" y="75" width="772" height="560" rx="10" fill="url(#sea)"/>
+    <g fill="none" stroke="#68b7c2" opacity=".28">
+      <path d="M40 170 Q180 130 310 170 T560 155 T780 160"/>
+      <path d="M40 295 Q180 255 310 295 T560 280 T780 285"/>
+      <path d="M40 420 Q180 380 310 420 T560 405 T780 410"/>
+      <path d="M40 545 Q180 505 310 545 T560 530 T780 535"/>
+    </g>
+    <g fill="#a99463" stroke="#e2c88d" stroke-width="2">
+      <path d="M428 557 L451 536 L495 532 L527 549 L541 575 L510 595 L464 599 L434 584 Z"/>
+      <path d="M160 463 L184 438 L218 431 L243 443 L261 467 L245 485 L210 483 L196 499 L171 487 Z"/>
+      <path d="M407 343 L431 314 L466 303 L495 319 L505 343 L484 362 L448 369 L420 359 Z"/>
+      <path fill-rule="evenodd" d="M173 223 L194 194 L232 181 L271 196 L286 224 L271 247 L233 263 L197 253 Z M209 222 L220 238 L247 236 L258 217 L239 207 L220 210 Z"/>
+      <path d="M476 136 L493 112 L515 120 L529 102 L558 118 L574 144 L555 158 L530 153 L510 169 L484 157 Z"/>
+    </g>
+    <g fill="#637d55" opacity=".95">
+      <path d="M449 556 L465 542 L494 540 L514 552 L498 569 L464 574 Z"/>
+      <path d="M181 459 L199 443 L220 442 L238 454 L220 468 L191 475 Z"/>
+      <path d="M425 338 L439 319 L466 313 L486 326 L469 344 L440 350 Z"/>
+      <path d="M191 218 L204 201 L231 191 L251 200 L223 201 L205 223 Z"/>
+      <path d="M488 136 L500 119 L515 128 L531 112 L548 125 L528 138 L502 144 Z"/>
+    </g>
+    <g fill="none" stroke="#ffe1a1" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow)">
+      <path d="M438 552 Q348 527 273 475"/>
+      <path d="M252 438 Q315 373 402 350"/>
+      <path d="M405 320 Q332 264 290 239"/>
+      <path d="M284 194 Q370 132 474 139"/>
+    </g>
+    <g fill="none" stroke="#9de5e3" stroke-width="3" stroke-dasharray="5 6" marker-end="url(#branch)">
+      <path d="M509 342 Q599 352 655 407"/>
+      <path d="M656 390 Q565 260 290 225"/>
+      <path d="M668 374 Q654 207 576 155"/>
+    </g>
+    <g font-size="16" font-weight="bold" stroke="#102735" stroke-width="3" paint-order="stroke">
+      <text x="488" y="619" text-anchor="middle">Sunny Island</text>
+      <text x="87" y="516">Lantern Harbor</text>
+      <text x="420" y="390">Driftshore</text>
+      <text x="111" y="182">Deep Rift</text>
+      <text x="492" y="96">Sunken Reach</text>
+      <text x="613" y="441">Bluewide</text>
+    </g>
+    <g fill="#f2bd64" stroke="#573b22" stroke-width="1.5">
+      <rect x="485" y="550" width="10" height="8"/>
+      <rect x="207" y="449" width="10" height="8"/>
+      <rect x="461" y="327" width="10" height="8"/>
+      <rect x="197" y="204" width="10" height="8"/>
+      <rect x="523" y="120" width="10" height="8"/>
+    </g>
+    <g fill="#edf6f4" font-size="13">
+      <path d="M752 117 L744 141 L760 141 Z" fill="#edf6f4"/>
+      <text x="752" y="109" text-anchor="middle">N</text>
+      <text x="24" y="659" fill="#ffe1a1">— —  Suggested route</text>
+      <text x="234" y="659" fill="#9de5e3">— —  Optional sailing links</text>
+      <rect x="490" y="650" width="13" height="8" fill="#f2bd64"/>
+      <text x="510" y="659">Island shop</text>
+      <text x="24" y="680">Island silhouettes and routes are illustrative. No fixed coordinates or scale.</text>
+    </g>
+  </g>
+</svg>

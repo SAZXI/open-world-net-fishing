@@ -2,7 +2,7 @@
 
 ## Scope
 
-This is a source review of the first casting interaction in Drift Isles. It identifies questions for a usability test. No new-player session or device test was conducted for this review.
+This is a source review of the first casting interaction in Horizon. It identifies questions for a usability test. No new-player session or device test was conducted for this review.
 
 ## Walk through the interaction
 

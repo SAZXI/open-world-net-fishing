@@ -1,0 +1,11 @@
+{
+  "candidateFiles": 27,
+  "sharedDependencies": 62,
+  "worldStuds": [
+    4000,
+    4800
+  ],
+  "fallbackTiles": 16,
+  "coveredArea": 19200000,
+  "scope": "Disk structure and planar coverage only. Studio compilation and runtime remain unverified."
+}

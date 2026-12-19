@@ -1,6 +1,6 @@
 # Season Rank UI Study
 
-Source-based design exercise for Drift Isles. The [record board controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/RecordBoardUiController.luau) and [season rules](../02_Systems/Seasonal%20Ranked%20Fishing.md) are the starting points. The observations below describe code paths. No live player sessions or rendered measurements were performed for this review.
+Source-based design exercise for Horizon. The [record board controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/RecordBoardUiController.luau) and [season rules](../02_Systems/Seasonal%20Ranked%20Fishing.md) are the starting points. The observations below describe code paths. No live player sessions or rendered measurements were performed for this review.
 
 ## Player goals
 

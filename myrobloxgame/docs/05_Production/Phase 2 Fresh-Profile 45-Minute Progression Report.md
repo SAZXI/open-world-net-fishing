@@ -7,7 +7,7 @@ updated: 2026-12-13
 
 # Phase 2 Fresh-Profile 45-Minute Progression Report
 
-Observational, real-time 45-minute fresh-profile balance playthrough for **Open-World Net Fishing** (`Phase 2 — Gameplay Verification`). See [[Release Validation Phases]], [[Sprint Board]], [[Net Progression and Shop]], [[Boats and Travel]], and [[Economy and Showcase System]].
+Observational, real-time 45-minute fresh-profile balance playthrough for **Fishnett** (`Phase 2 — Gameplay Verification`). See [[Release Validation Phases]], [[Sprint Board]], [[Net Progression and Shop]], [[Boats and Travel]], and [[Economy and Showcase System]].
 
 ---
 

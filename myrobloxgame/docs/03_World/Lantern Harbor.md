@@ -8,7 +8,7 @@ updated: 2026-12-15
 # Lantern Harbor — Blockout & Hub Spec
 
 ## Overview & Travel Pacing
-Lantern Harbor is the second island destination in the **Drift Isles** (see [[Story_Bible]]), positioned north (`-Z`) across open water from Sunny Island. It serves as an atmospheric coastal harbor hub where players meet **Mira** (the harbor keeper who tells the Glowtide legend) and **Pip**, and sail to catch Lantern Harbor's exclusive species (`Anchovy`, `Herring`, `Smelt`, `Mackerel`, `Snapper`, `Lantern Fish`, `Garfish`) alongside shared starter catches (see [[Fish_Roster]]).
+Lantern Harbor is the second island destination in **Horizon** (see [[Story_Bible]]), positioned north (`-Z`) across open water from Sunny Island. It serves as an atmospheric coastal harbor hub where players meet **Mira** (the harbor keeper who tells the Glowtide legend) and **Pip**, and sail to catch Lantern Harbor's exclusive species (`Anchovy`, `Herring`, `Smelt`, `Mackerel`, `Snapper`, `Lantern Fish`, `Garfish`) alongside shared starter catches (see [[Fish_Roster]]).
 
 - **Distance & Sail Time:** From Sunny Island's `MainDock` north tip (`Z = -70`) to Lantern Harbor's south harbor water (`Z ≈ -421`) and `HarborPier` (`Z ≈ -495`), the open-water crossing is ~350–445 studs:
   - **Rowboat (`22` studs/s):** ~16–20 seconds

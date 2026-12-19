@@ -1,6 +1,6 @@
 # UI/UX Study Curriculum
 
-For the game-specific learning path, start with the [Drift Isles game UI and HUD study map](Drift%20Isles%20Game%20UI%20and%20HUD%20Study%20Map.md). Apply the methods below to fishing, navigation, progression and other in-game interfaces.
+For the game-specific learning path, start with the [Fishnett game UI and HUD study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md). Apply the methods below to fishing, navigation, progression and other in-game interfaces.
 
 For day-to-day decisions, keep the [design field reference](UI%20UX%20Design%20Field%20Reference.md) nearby.
 

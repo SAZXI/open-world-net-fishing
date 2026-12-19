@@ -1,0 +1,45 @@
+{
+  "shopChecks": [
+    {
+      "region": "Sunny",
+      "shop": "ShopPad",
+      "minGround": 2.8,
+      "maxGround": 2.8,
+      "unsupported": 0,
+      "protruding": 0
+    },
+    {
+      "region": "Harbor",
+      "shop": "ShopPad",
+      "minGround": 2.29,
+      "maxGround": 2.8,
+      "unsupported": 0,
+      "protruding": 0
+    },
+    {
+      "region": "Outer",
+      "shop": "Driftshore_ShopPad",
+      "minGround": 2.8,
+      "maxGround": 2.8,
+      "unsupported": 0,
+      "protruding": 0
+    },
+    {
+      "region": "Outer",
+      "shop": "DeepRift_ShopPad",
+      "minGround": 2.8,
+      "maxGround": 2.8,
+      "unsupported": 0,
+      "protruding": 0
+    },
+    {
+      "region": "Outer",
+      "shop": "SunkenReach_ShopPad",
+      "minGround": 2.8,
+      "maxGround": 2.8,
+      "unsupported": 0,
+      "protruding": 0
+    }
+  ],
+  "scope": "Planar sampled ground beneath shop pads; runtime access remains untested"
+}

@@ -87,7 +87,7 @@ This is the single status overview for the four stabilization and release-readin
 **Status: Not started; gated by Phase 1/2 sign-off and explicit publishing approval.**
 
 ### Remaining
-- [ ] Finalize the game title and release scope.
+- [ ] Confirm Fishnett as the final title and finalize release scope.
 - [ ] Verify Creator Dashboard ownership/permissions for imported asset IDs and resolve animation IDs and GamePass placeholders.
 - [ ] Configure and verify live GamePass IDs, purchase ownership behavior, and Paid Random Items compliance.
 - [ ] Complete production DataStore and server-shutdown sign-off on the latest staging build.

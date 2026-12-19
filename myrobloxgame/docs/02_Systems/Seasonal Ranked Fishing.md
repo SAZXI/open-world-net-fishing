@@ -2,7 +2,7 @@
 title: Seasonal Ranked Fishing
 status: active
 area: systems
-updated: 2026-12-17
+updated: 2026-12-19
 ---
 
 # Seasonal Ranked Fishing
@@ -86,7 +86,7 @@ $$\text{FishRP} = \text{RarityBaseRP} \times \text{SizeTierMult} \times \text{Mu
 
 ## 4. `OrderedDataStore` Budget, Monthly Soft Reset & Rewards
 - **Store Name:** `SeasonRank_<YYYY-MM>`, integer RP values keyed by `tostring(player.UserId)`.
-- **Safe Budget:** Never writes per catch; dirty-tracked scores flush on a `240s` sweep, autosave piggyback (`>= 180s` throttle), and `PlayerRemoving` / `BindToClose`. One server-wide `GetSortedAsync(false, 100)` poll every `105s` refreshes Top 100 + live `#100 Cutoff`. Studio Memory-Only fallback matches `DataStorePersistenceService`.
+- **Safe Budget & Live Top 100 Leaders:** Never writes per catch; dirty-tracked scores flush on a `240s` sweep, autosave piggyback (`>= 180s` throttle), and `PlayerRemoving` / `BindToClose`. One server-wide `GetSortedAsync(false, 100)` poll every `105s` refreshes the `OrderedDataStore` snapshot, which is merged live with connected players' current RP (`> 0 RP`) so **Global Top 100** always displays who is leading regardless of rank (`Bronze 1` → `Netmaster`), while the **Netmaster** tier itself still requires `80,000+ * rpScale` RP and Top 100. Studio Memory-Only fallback matches `DataStorePersistenceService`.
 - **Monthly Soft Reset (`00:00 UTC` Live Rollover + Lazy Login):**
   - Drops **1 full rank by Division ID per missed month** (`Netmaster → Legend 1`, `Diamond 3 → Platinum 3`, `Bronze 1–4 → Bronze 1`), then sets `rp` to the new month's `rpScale`-adjusted floor for that division.
   - Verifies Final Top 100 against the closed `SeasonRank_<prevYYYY-MM>` store to award `Title_NetmasterCrown` + `1,000,000 C` and increment `netmasterSeasons`.
@@ -103,19 +103,20 @@ $$\text{FishRP} = \text{RarityBaseRP} \times \text{SizeTierMult} \times \text{Mu
 | **Platinum 2–4** *(each)* | `18,000 C` *(20%)* | — | — |
 | **Diamond 1** | `180,000 C` | `8x PredatorChum` | `Title_SeasonDiamond` *(Badge/Title)* |
 | **Diamond 2–4** *(each)* | `36,000 C` *(20%)* | — | — |
-| **Master 1** | `350,000 C` | `10x TideLure` + `5x PredatorChum` | `NetSkin_MasterWeave`, `Title_SeasonMaster` |
-| **Master 2–4** *(each)* | `70,000 C` *(20%)* | — | — |
-| **Legend 1** | `650,000 C` | `12x PredatorChum` | `Title_SeasonLegend`, `NetSkin_LegendPrism` |
-| **Legend 2–4** *(each)* | `130,000 C` *(20%)* | — | — |
-| **Netmaster** *(Prev Month Final Top 100)* | `1,000,000 C` | — | `Title_NetmasterCrown` *(Title & Glowing Crown)* |
+| **Master 1** | `1,200,000 C` | `10x TideLure` + `5x PredatorChum` | `NetSkin_MasterWeave`, `Title_SeasonMaster` |
+| **Master 2–4** *(each)* | `240,000 C` *(20%)* | — | — |
+| **Legend 1** | `3,000,000 C` | `12x PredatorChum` | `Title_SeasonLegend`, `NetSkin_LegendPrism` |
+| **Legend 2–4** *(each)* | `600,000 C` *(20%)* | — | — |
+| **Netmaster** *(Prev Month Final Top 100)* | `10,000,000 C` | — | `Title_NetmasterCrown` *(Title & Glowing Crown)* |
 
 - Rewards unlock permanently on first reach (`claimedDivisions[divId] = true`). Veterans who soft-reset into a higher division auto-claim all unclaimed divisions below/at their start on their **first haul of the new month**.
 
 ---
 
 ## 5. UI, Networking & Studio Debug Commands
-- **Career Record Board (`RecordBoardUiController`):** **`Season Rank`** tab displays personal rank/division progress bar, active Season Name & `rpScale`, active month scaled tier thresholds, 3-charge shield status, Auto-Freeze / Gold-Cap badges, live `#100 Cutoff`, Global Top 100, and the one-time **New Season Recap** modal (`SeasonResetRecapModal`).
-- **Feedback Toasts:** Compact bottom-center `SeasonRankToast` banner (zero clutter on the minimal top HUD).
+- **Seasonal Ranked screen (`RecordBoardUiController`):** The independent `SeasonRankModal` opens from the live rank HUD. It displays division progress, season name and `rpScale`, monthly thresholds, shield and mode status, the live `#100 Cutoff`, and Global Top 100. Career contains My Records and Server Board. The one-time **New Season Recap** remains in `SeasonResetRecapModal`.
+- **Live HUD:** The top-right seasonal rank tracker shows the current division, RP progress and relevant shield or mode status. Selecting it opens the standalone Seasonal Ranked screen. It uses the existing server state and hides while another modal or Photo Mode is active.
+- **Feedback Toasts:** Compact bottom-center `SeasonRankToast` banner for rank changes and feedback.
 - **RemoteEvents:** `RequestSeasonRankSync`, `AcknowledgeSeasonRecap`, `SeasonRankStateChanged`, `SeasonRankLeaderboardUpdated`, and `SeasonRankFeedback` under `ReplicatedStorage/Remotes/Economy` (see [[RemoteEvent Contracts]]).
 - **Studio-Only Debug Commands (`RunService:IsStudio()` only, unregistered live):**
   - Chat (`/rank ...`) & `ServerScriptService/Economy/SeasonRankDebug` `BindableFunction`: `/rank add <delta>`, `/rank set <rp>`, `/rank miss [escape]`, `/rank reset [months] [top100]`, `/rank scale <mult>`, `/rank status`.

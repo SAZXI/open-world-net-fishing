@@ -1,4 +1,6 @@
-# Open-World Net Fishing
+# Fishnett
+
+**Fishnett** is the semi-final game title. Horizon is the world setting, and Nori’s List is the in-game Fish Book.
 
 Roblox project built from the file-backed Argon project in `robloxgame.project.json`. Luau source under `src/` is the script source of truth; Studio-only world content remains in the local place unless it is brought into the project tree.
 

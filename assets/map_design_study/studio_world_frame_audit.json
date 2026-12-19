@@ -1,0 +1,10 @@
+{
+  "stage": "8.2",
+  "waterTiles": 16,
+  "guideSegments": 381,
+  "labels": 23,
+  "maxEndpointErrorStuds": 0.198,
+  "issues": [],
+  "preview": "Temporary Workspace preview removed. Studio screen captures returned blank.",
+  "verification": "Studio geometry readback compared with the blueprint manifest."
+}

@@ -1,16 +1,18 @@
 ---
-title: Open-World Net Fishing — Home
+title: Fishnett — Home
 status: active
 area: index
 updated: 2026-12-17
 ---
 
-# Open-World Net Fishing — Home
+# Fishnett — Home
+
+**Fishnett** is the semi-final game title. Horizon is the world setting, and Nori’s List is the in-game Fish Book.
 
 ### Vision (`01_Vision`)
-- [[Story_Bible]] *(canonical story, Drift Isles & Glowtide lore, locked cast)*
+- [[Story_Bible]] *(canonical story, Horizon & Glowtide lore, locked cast)*
 - [[Concept_Summary]] *(core pillars, loop & design guardrails)*
-- [[Lore_and_Concept]] *(aligned Drift Isles & Nori's List lore and world overview)*
+- [[Lore_and_Concept]] *(aligned Horizon & Nori's List lore and world overview)*
 
 ### Systems (`02_Systems`)
 

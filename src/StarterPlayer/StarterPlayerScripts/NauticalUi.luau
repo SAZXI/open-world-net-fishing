@@ -2,15 +2,23 @@
 -- Lightweight, asset-free nautical UI ornament. All decoration is non-interactive.
 local Ui = {}
 
+-- Display type carries the maritime character. Controls and small labels use
+-- a clear sans serif at consistent weights.
+Ui.Fonts = table.freeze({
+	Display = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.SemiBold),
+	Text = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium),
+	Strong = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.SemiBold),
+})
+
 Ui.Colors = table.freeze({
-	Deep = Color3.fromRGB(16, 41, 56),
-	Panel = Color3.fromRGB(24, 55, 73),
-	Brass = Color3.fromRGB(232, 174, 84),
-	LightBrass = Color3.fromRGB(255, 215, 137),
-	Cream = Color3.fromRGB(244, 241, 223),
-	Muted = Color3.fromRGB(184, 204, 210),
-	Sea = Color3.fromRGB(83, 214, 193),
-	Coral = Color3.fromRGB(255, 142, 136),
+	Deep = Color3.fromRGB(12, 29, 34),
+	Panel = Color3.fromRGB(21, 44, 49),
+	Brass = Color3.fromRGB(167, 139, 97),
+	LightBrass = Color3.fromRGB(221, 192, 143),
+	Cream = Color3.fromRGB(244, 236, 217),
+	Muted = Color3.fromRGB(169, 191, 191),
+	Sea = Color3.fromRGB(91, 222, 185),
+	Coral = Color3.fromRGB(249, 137, 119),
 })
 local C = Ui.Colors
 
@@ -130,7 +138,7 @@ local function edging(target: GuiObject, thickness: number)
 		stroke.Parent = target
 	end
 	stroke.Color = C.Brass
-	stroke.Transparency = 0.22
+	stroke.Transparency = 0.48
 	stroke.Thickness = thickness
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 end
@@ -142,20 +150,12 @@ function Ui.Surface(target: GuiObject, panel: boolean)
 	target.BackgroundColor3 = C.Panel
 	target.BackgroundTransparency = 0.04
 	target.BorderSizePixel = 0
-	edging(target, if panel then 2 else 1.5)
+	edging(target, if panel then 1.5 else 1)
 	local shade = Instance.new("UIGradient")
 	shade.Name = "NauticalShade"
 	shade.Rotation = 90
 	shade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(170, 197, 209))
 	shade.Parent = target
-	if panel then
-		-- Short inlaid corner studs keep the title and content clear.
-		for _, position in ipairs({ UDim2.fromOffset(5, 5), UDim2.new(1, -10, 0, 5),
-			UDim2.new(0, 5, 1, -10), UDim2.new(1, -10, 1, -10) }) do
-			local stud = shape(target, 0, 0, 5, 5, C.LightBrass, 3)
-			stud.Position = position
-		end
-	end
 end
 
 function Ui.Button(button: GuiButton)

@@ -198,7 +198,7 @@ local function buildUi()
 	photoGui.Name = "PhotoModeHUD"
 	photoGui.DisplayOrder = 40
 	photoGui.ResetOnSpawn = false
-	photoGui.IgnoreGuiInset = false
+	photoGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	photoGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	photoGui.Parent = playerGui
 
@@ -224,7 +224,10 @@ local function buildUi()
 	controlBar.Name = "PhotoControlBar"
 	controlBar.AnchorPoint = Vector2.new(0.5, 1)
 	controlBar.Position = UDim2.new(0.5, 0, 1, -18)
-	controlBar.Size = UDim2.fromOffset(420, 40)
+	controlBar.Size = UDim2.new(1, -24, 0, 54)
+	local barBounds = Instance.new("UISizeConstraint")
+	barBounds.MaxSize = Vector2.new(420, 54)
+	barBounds.Parent = controlBar
 	controlBar.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
 	controlBar.BackgroundTransparency = 0.2
 	controlBar.Visible = false
@@ -236,13 +239,16 @@ local function buildUi()
 	layout.FillDirection = Enum.FillDirection.Horizontal
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
-	layout.Padding = UDim.new(0, 8)
+	layout.Padding = UDim.new(0, 4)
 	layout.Parent = controlBar
 
 	local function makeBarBtn(name: string, text: string, width: number, bg: Color3): TextButton
 		local btn = Instance.new("TextButton")
 		btn.Name = name
-		btn.Size = UDim2.fromOffset(width, 28)
+		btn.Size = UDim2.new(width / 358, -4, 0, 44)
+		local touchBounds = Instance.new("UISizeConstraint")
+		touchBounds.MinSize = Vector2.new(44, 44)
+		touchBounds.Parent = btn
 		btn.BackgroundColor3 = bg
 		btn.Font = Enum.Font.GothamBold
 		btn.TextSize = 11
@@ -277,6 +283,10 @@ local function buildUi()
 
 	local exitBtn = makeBarBtn("ExitPhotoBtn", if isTouchOnlyDevice() then "Exit" else "Exit [P]", 76, Color3.fromRGB(168, 68, 72))
 	exitBtn.MouseButton1Click:Connect(exitPhotoMode)
+end
+
+function PhotoModeController.Enter()
+	enterPhotoMode()
 end
 
 function PhotoModeController.Init()

@@ -1,15 +1,5 @@
 --!strict
---[[
-	Shared read-only 2D irregular polygon zone map for the 3,600 x 4,400 open-world sea
-	(X in [-1100, +2500], Z in [-4320, +80]).
-
-	Decouples curved zone boundaries from the flat <= 2048-stud physical "Water" tile grid:
-	- Every interior seam (S1..S5) is shared verbatim by its two adjacent polygons so the
-	  6 canonical zones form an exact 100%-coverage, 0-gap, 0-overlap planar partition.
-	- Land-exclusion cutouts keep shadows, hotspots, and trophies out of solid islands.
-	- Preserves all 6 canonical ZoneId keys:
-	  SunnyIsland, LanternHarbor, Driftshore, Bluewide, DeepReef, SunkenReach.
-]]
+-- Proposed Step 10.1 layout. Review before replacing the live ZoneMapConfig.
 
 export type Point2D = {
 	X: number,
@@ -18,7 +8,8 @@ export type Point2D = {
 
 export type LandCutout = {
 	Id: string,
-	Shape: "Box" | "Circle",
+	Shape: "Box" | "Circle" | "Polygon",
+	Polygon: { Point2D }?,
 	MinX: number?,
 	MaxX: number?,
 	MinZ: number?,
@@ -71,10 +62,10 @@ export type SeamSpec = {
 	Points: { Point2D },
 }
 
-local WORLD_MIN_X = -1100
-local WORLD_MAX_X = 2500
-local WORLD_MIN_Z = -4320
-local WORLD_MAX_Z = 80
+local WORLD_MIN_X = -1950
+local WORLD_MAX_X = 4050
+local WORLD_MIN_Z = -6780
+local WORLD_MAX_Z = 420
 local WATER_SURFACE_Y = 0
 local MAP_CENTER_X = (WORLD_MIN_X + WORLD_MAX_X) * 0.5
 local MAP_CENTER_Z = (WORLD_MIN_Z + WORLD_MAX_Z) * 0.5
@@ -119,105 +110,14 @@ local function computeBounds(poly: { Point2D }): (number, number, number, number
 	return minX, maxX, minZ, maxZ
 end
 
--- Shared curved interior seam polylines (West -> East) matching MAP LAYOUT DRAWING.md
--- S1: SunnyIsland <-> LanternHarbor (low wide dome hugging south border Z = +80)
-local SEAM_S1: { Point2D } = table.freeze({
-	pt(-560, 80),
-	pt(-500, -30),
-	pt(-360, -145),
-	pt(-190, -220),
-	pt(0, -245),
-	pt(190, -215),
-	pt(350, -140),
-	pt(470, -25),
-	pt(520, 80),
-})
-
--- S2: LanternHarbor <-> Driftshore (idx 1..8) / Bluewide (idx 8..10)
-local SEAM_S2: { Point2D } = table.freeze({
-	pt(-1100, -440),
-	pt(-840, -540),
-	pt(-560, -640),
-	pt(-280, -700),
-	pt(0, -720),
-	pt(280, -670),
-	pt(540, -540),
-	pt(760, -340), -- idx 8: triple-point junction of LanternHarbor, Driftshore, Bluewide
-	pt(900, -120),
-	pt(960, 80),
-})
-
--- S3: Driftshore <-> Bluewide (large sweeping west dome around DriftIsland (0, -1120) down-right to S2[8])
-local SEAM_S3: { Point2D } = table.freeze({
-	pt(-1100, -1480),
-	pt(-800, -1620),
-	pt(-460, -1700),
-	pt(-120, -1720),
-	pt(220, -1660),
-	pt(520, -1480),
-	pt(720, -1140),
-	pt(800, -740),
-	pt(760, -340), -- matches SEAM_S2[8]
-})
-
--- S4: Bluewide <-> DeepReef (full-width wavy border near Z = -2200)
-local SEAM_S4: { Point2D } = table.freeze({
-	pt(-1100, -2140),
-	pt(-640, -2220),
-	pt(-140, -2280),
-	pt(420, -2210),
-	pt(980, -2120),
-	pt(1540, -2190),
-	pt(2040, -2260),
-	pt(2500, -2180),
-})
-
--- S5: DeepReef <-> SunkenReach (full-width wavy border near Z = -3260)
-local SEAM_S5: { Point2D } = table.freeze({
-	pt(-1100, -3220),
-	pt(-580, -3310),
-	pt(-40, -3250),
-	pt(540, -3190),
-	pt(1120, -3270),
-	pt(1700, -3330),
-	pt(2140, -3260),
-	pt(2500, -3210),
-})
-
 local SEAMS: { SeamSpec } = table.freeze({
-	table.freeze({
-		Id = "S1",
-		Label = "SunnyIsland_LanternHarbor",
-		Color = Color3.fromRGB(255, 224, 102),
-		Points = SEAM_S1,
-	}),
-	table.freeze({
-		Id = "S2",
-		Label = "LanternHarbor_DriftshoreBluewide",
-		Color = Color3.fromRGB(255, 162, 82),
-		Points = SEAM_S2,
-	}),
-	table.freeze({
-		Id = "S3",
-		Label = "Driftshore_Bluewide",
-		Color = Color3.fromRGB(102, 232, 198),
-		Points = SEAM_S3,
-	}),
-	table.freeze({
-		Id = "S4",
-		Label = "Bluewide_DeepReef",
-		Color = Color3.fromRGB(122, 178, 255),
-		Points = SEAM_S4,
-	}),
-	table.freeze({
-		Id = "S5",
-		Label = "DeepReef_SunkenReach",
-		Color = Color3.fromRGB(196, 134, 255),
-		Points = SEAM_S5,
-	}),
+	table.freeze({ Id = "S1", Label = "SunnyIsland_LanternHarbor", Color = Color3.fromRGB(120, 190, 210), Points = table.freeze({ pt(-1950, -930), pt(-1650, -930), pt(-750, -1050), pt(150, -1020), pt(900, -975), pt(1500, -1005) }) }),
+	table.freeze({ Id = "S2", Label = "LanternHarbor_Driftshore", Color = Color3.fromRGB(120, 190, 210), Points = table.freeze({ pt(-1950, -1785), pt(-1650, -1785), pt(-750, -1860), pt(0, -1920), pt(750, -1845), pt(1500, -1875) }) }),
+	table.freeze({ Id = "S3", Label = "Inner_OuterWaters", Color = Color3.fromRGB(120, 190, 210), Points = table.freeze({ pt(-1950, -3225), pt(-1650, -3225), pt(-750, -3315), pt(300, -3375), pt(1500, -3300), pt(2625, -3225), pt(3750, -3300), pt(4050, -3300) }) }),
+	table.freeze({ Id = "S4", Label = "Bluewide_DeepReef", Color = Color3.fromRGB(120, 190, 210), Points = table.freeze({ pt(-1950, -4890), pt(-1650, -4890), pt(-600, -4980), pt(600, -4920), pt(1800, -5025), pt(2850, -4935), pt(3750, -4950), pt(4050, -4950) }) }),
+	table.freeze({ Id = "S5", Label = "DeepReef_SunkenReach", Color = Color3.fromRGB(120, 190, 210), Points = table.freeze({ pt(1500, 420), pt(1500, -1005), pt(1500, -1875), pt(1500, -3300) }) }),
 })
 
--- Assemble the 6 exact closed zone polygons from shared seams + world border edges
 local function buildZoneSpec(
 	id: string,
 	displayName: string,
@@ -251,49 +151,28 @@ local function buildZoneSpec(
 	})
 end
 
-local sunnyPoly: { Point2D } = {}
-appendChain(sunnyPoly, SEAM_S1, 1, #SEAM_S1)
-
-local harborPoly: { Point2D } = { pt(WORLD_MIN_X, WORLD_MAX_Z) }
-appendChain(harborPoly, SEAM_S2, 1, #SEAM_S2)
-appendChain(harborPoly, SEAM_S1, #SEAM_S1, 1)
-
-local driftPoly: { Point2D } = {}
-appendChain(driftPoly, SEAM_S2, 1, 8)
-appendChain(driftPoly, SEAM_S3, #SEAM_S3, 1)
-
-local bluewidePoly: { Point2D } = {
-	pt(960, WORLD_MAX_Z),
-	pt(WORLD_MAX_X, WORLD_MAX_Z),
-}
-appendChain(bluewidePoly, SEAM_S4, #SEAM_S4, 1)
-appendChain(bluewidePoly, SEAM_S3, 1, #SEAM_S3)
-appendChain(bluewidePoly, SEAM_S2, 9, #SEAM_S2)
-
-local deepReefPoly: { Point2D } = {}
-appendChain(deepReefPoly, SEAM_S4, 1, #SEAM_S4)
-appendChain(deepReefPoly, SEAM_S5, #SEAM_S5, 1)
-
-local sunkenPoly: { Point2D } = {}
-appendChain(sunkenPoly, SEAM_S5, 1, #SEAM_S5)
-table.insert(sunkenPoly, pt(WORLD_MAX_X, WORLD_MIN_Z))
-table.insert(sunkenPoly, pt(WORLD_MIN_X, WORLD_MIN_Z))
+local SunnyIslandPoly: { Point2D } = { pt(-1950, 420), pt(1500, 420), pt(1500, -1005), pt(900, -975), pt(150, -1020), pt(-750, -1050), pt(-1650, -930), pt(-1950, -930) }
+local LanternHarborPoly: { Point2D } = { pt(-1950, -930), pt(-1650, -930), pt(-750, -1050), pt(150, -1020), pt(900, -975), pt(1500, -1005), pt(1500, -1875), pt(750, -1845), pt(0, -1920), pt(-750, -1860), pt(-1650, -1785), pt(-1950, -1785) }
+local DriftshorePoly: { Point2D } = { pt(-1950, -1785), pt(-1650, -1785), pt(-750, -1860), pt(0, -1920), pt(750, -1845), pt(1500, -1875), pt(1500, -3300), pt(300, -3375), pt(-750, -3315), pt(-1650, -3225), pt(-1950, -3225) }
+local BluewidePoly: { Point2D } = { pt(1500, 420), pt(4050, 420), pt(4050, -3300), pt(3750, -3300), pt(2625, -3225), pt(1500, -3300) }
+local DeepReefPoly: { Point2D } = { pt(-1950, -3225), pt(-1650, -3225), pt(-750, -3315), pt(300, -3375), pt(1500, -3300), pt(2625, -3225), pt(3750, -3300), pt(4050, -3300), pt(4050, -4950), pt(3750, -4950), pt(2850, -4935), pt(1800, -5025), pt(600, -4920), pt(-600, -4980), pt(-1650, -4890), pt(-1950, -4890) }
+local SunkenReachPoly: { Point2D } = { pt(-1950, -4890), pt(-1650, -4890), pt(-600, -4980), pt(600, -4920), pt(1800, -5025), pt(2850, -4935), pt(3750, -4950), pt(4050, -4950), pt(4050, -6780), pt(-1950, -6780) }
 
 local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 	SunnyIsland = buildZoneSpec(
 		"SunnyIsland",
 		"Sunny Island",
 		1,
-		14,
+		42,
 		Color3.fromRGB(70, 198, 232),
-		Vector3.new(0, 0, -72),
-		sunnyPoly,
+		Vector3.new(375, 0, -405),
+		SunnyIslandPoly,
 		{
-			MinX = -65,
-			MaxX = 65,
-			MinZ = -112,
-			MaxZ = -32,
-			Chance = 0.70,
+			MinX = 195,
+			MaxX = 695,
+			MinZ = -765,
+			MaxZ = -675,
+			Chance = 0.72,
 		},
 		{
 			SeafloorY = -12,
@@ -311,15 +190,15 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		"LanternHarbor",
 		"Lantern Harbor",
 		2,
-		14,
+		42,
 		Color3.fromRGB(255, 196, 108),
-		Vector3.new(0, 0, -463),
-		harborPoly,
+		Vector3.new(-840, 0, -1395),
+		LanternHarborPoly,
 		{
-			MinX = -53,
-			MaxX = 53,
-			MinZ = -500,
-			MaxZ = -426,
+			MinX = -690,
+			MaxX = -560,
+			MinZ = -1420,
+			MaxZ = -1320,
 			Chance = 0.70,
 		},
 		{
@@ -338,10 +217,10 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		"Driftshore",
 		"Driftshore",
 		3,
-		13,
+		39,
 		Color3.fromRGB(48, 174, 214),
-		Vector3.new(180, 0, -1120),
-		driftPoly,
+		Vector3.new(675, 0, -2430),
+		DriftshorePoly,
 		nil,
 		{
 			SeafloorY = -30,
@@ -359,10 +238,10 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		"Bluewide",
 		"Bluewide",
 		4,
-		15,
+		45,
 		Color3.fromRGB(28, 122, 196),
-		Vector3.new(1620, 0, -1240),
-		bluewidePoly,
+		Vector3.new(2475, 0, -2925),
+		BluewidePoly,
 		nil,
 		{
 			SeafloorY = -45,
@@ -380,10 +259,10 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		"DeepReef",
 		"Deep Reef",
 		5,
-		13,
+		39,
 		Color3.fromRGB(36, 92, 172),
-		Vector3.new(-260, 0, -2700),
-		deepReefPoly,
+		Vector3.new(-810, 0, -4050),
+		DeepReefPoly,
 		nil,
 		{
 			SeafloorY = -65,
@@ -401,10 +280,10 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		"SunkenReach",
 		"Sunken Reach",
 		6,
-		13,
+		39,
 		Color3.fromRGB(24, 58, 128),
-		Vector3.new(1180, 0, -3550),
-		sunkenPoly,
+		Vector3.new(1200, 0, -5625),
+		SunkenReachPoly,
 		nil,
 		{
 			SeafloorY = -90,
@@ -438,61 +317,12 @@ local ORDERED_ZONES: { ZoneSpec } = table.freeze({
 	ZONES_BY_ID.SunkenReach,
 })
 
--- Solid island footprints excluded from fish shadow, hotspot, and trophy placement
 local LAND_CUTOUTS: { LandCutout } = table.freeze({
-	table.freeze({
-		Id = "SunnyIslandLand",
-		Shape = "Box" :: "Box",
-		MinX = -58,
-		MaxX = 58,
-		MinZ = -36,
-		MaxZ = 80,
-	}),
-	table.freeze({
-		Id = "LanternHarborQuayAndHill",
-		Shape = "Box" :: "Box",
-		MinX = -84,
-		MaxX = 88,
-		MinZ = -630,
-		MaxZ = -505,
-	}),
-	table.freeze({
-		Id = "LanternHarborWestBreakwater",
-		Shape = "Box" :: "Box",
-		MinX = -84,
-		MaxX = -58,
-		MinZ = -505,
-		MaxZ = -426,
-	}),
-	table.freeze({
-		Id = "LanternHarborEastHeadland",
-		Shape = "Box" :: "Box",
-		MinX = 58,
-		MaxX = 88,
-		MinZ = -505,
-		MaxZ = -432,
-	}),
-	table.freeze({
-		Id = "DriftIsland",
-		Shape = "Circle" :: "Circle",
-		CenterX = 0,
-		CenterZ = -1120,
-		Radius = 82,
-	}),
-	table.freeze({
-		Id = "RiftRingIsland",
-		Shape = "Circle" :: "Circle",
-		CenterX = -520,
-		CenterZ = -2700,
-		Radius = 112,
-	}),
-	table.freeze({
-		Id = "SunkenIsland",
-		Shape = "Circle" :: "Circle",
-		CenterX = 1450,
-		CenterZ = -3550,
-		Radius = 104,
-	}),
+	table.freeze({ Id = "ALand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(201.667, -691), pt(275, -636), pt(375, -619.5), pt(475, -636), pt(548.333, -691), pt(615, -658), pt(668.333, -603), pt(761.667, -564.5), pt(841.667, -520.5), pt(915, -465.5), pt(948.333, -405), pt(908.333, -273), pt(801.667, -234.5), pt(641.667, -229), pt(521.667, -240), pt(468.333, -251), pt(375, -212.5), pt(281.667, -251), pt(228.333, -240), pt(81.667, -229), pt(-51.667, -234.5), pt(-158.333, -273), pt(-198.333, -405), pt(-165, -465.5), pt(-51.667, -520.5), pt(81.667, -570), pt(135, -658) }) }),
+	table.freeze({ Id = "BLand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(-1030, -1405), pt(-1002, -1495), pt(-930, -1555), pt(-840, -1575), pt(-745, -1535), pt(-680, -1495), pt(-630, -1465), pt(-610, -1440), pt(-680, -1435), pt(-750, -1425), pt(-770, -1395), pt(-750, -1370), pt(-725, -1365), pt(-700, -1345), pt(-630, -1340), pt(-670, -1290), pt(-760, -1230), pt(-880, -1215), pt(-980, -1255), pt(-1030, -1330) }) }),
+	table.freeze({ Id = "CLand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(515, -2465), pt(565, -2540), pt(660, -2575), pt(755, -2545), pt(830, -2490), pt(845, -2410), pt(795, -2340), pt(695, -2290), pt(605, -2325), pt(550, -2370) }) }),
+	table.freeze({ Id = "DLand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(-882.727, -4064), pt(-871.818, -4093.75), pt(-833.636, -4111.25), pt(-793.636, -4109.5), pt(-755.455, -4092), pt(-739.091, -4064), pt(-755.455, -4069.25), pt(-771.818, -4065.75), pt(-777.273, -4072.75), pt(-799.091, -4086.75), pt(-830, -4083.25), pt(-840.909, -4062.25), pt(-844.545, -4037.75), pt(-824.545, -4016.75), pt(-793.636, -4018.5), pt(-771.818, -4043), pt(-755.455, -4053.5), pt(-744.545, -4030.75), pt(-771.818, -4001), pt(-811.818, -3988.75), pt(-851.818, -3999.25), pt(-880.909, -4025.5) }) }),
+	table.freeze({ Id = "ELand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(1010, -5655), pt(1055, -5750), pt(1135, -5810), pt(1185, -5745), pt(1235, -5795), pt(1325, -5740), pt(1390, -5645), pt(1340, -5570), pt(1295, -5500), pt(1205, -5465), pt(1115, -5500), pt(1040, -5560) }) }),
 })
 
 local function pointInPolygon(x: number, z: number, poly: { Point2D }): boolean
@@ -649,7 +479,14 @@ function ZoneMapConfig.IsInsideLandCutout(x: number, z: number, extraMargin: num
 	local margin = math.max(0, extraMargin or 0)
 	for i = 1, #LAND_CUTOUTS do
 		local cutout = LAND_CUTOUTS[i]
-		if cutout.Shape == "Circle" then
+		if cutout.Shape == "Polygon" then
+			local poly = cutout.Polygon :: { Point2D }
+			if pointInPolygon(x, z, poly) then return true end
+			for j = 1, #poly do
+				local a, b = poly[j], poly[j % #poly + 1]
+				if distSqPointToSegment(x, z, a.X, a.Z, b.X, b.Z) <= margin * margin + 1e-8 then return true end
+			end
+		elseif cutout.Shape == "Circle" then
 			local dx = x - (cutout.CenterX :: number)
 			local dz = z - (cutout.CenterZ :: number)
 			local r = (cutout.Radius :: number) + margin

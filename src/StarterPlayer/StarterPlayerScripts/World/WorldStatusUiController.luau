@@ -1,7 +1,7 @@
 --!strict
 --[[
 	Client HUD controller for Tides, Day/Night, and Weather:
-	- Top-left frosted WorldStatusPill (216x36 at 232,16, 10px right of LicensePill).
+	- Persistent top-left WorldStatusPill below the navigation or location header.
 	- Clickable WorldStatusPopover showing Time, Weather, Tide, and active modifiers.
 ]]
 
@@ -166,6 +166,10 @@ local function togglePopover()
 	end
 end
 
+function WorldStatusUiController.OpenPopover()
+	if popoverFrame and not popoverFrame.Visible then togglePopover() end
+end
+
 local function buildGui()
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 	local existing = playerGui:FindFirstChild("WorldStatusHUD")
@@ -176,6 +180,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "WorldStatusHUD"
 	screenGui.ResetOnSpawn = false
+	screenGui.Enabled = true
+	screenGui.DisplayOrder = 17
 	screenGui.IgnoreGuiInset = false
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
@@ -320,6 +326,34 @@ local function buildGui()
 	eventToastLabel.Text = ""
 	eventToastLabel.Active = false
 	eventToastLabel.Parent = eventToastFrame
+
+	-- Match the navigation layout while keeping the world readout visible.
+	local viewportConnection: RBXScriptConnection? = nil
+	local function updateLayout()
+		local camera = workspace.CurrentCamera
+		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
+		local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			or viewport.X < 800 or viewport.Y < 500
+		local x = if compact then 14 else 70
+		local y = if compact then 116 else 62
+		pillBtn.Position = UDim2.fromOffset(x, y)
+		popoverFrame.Position = UDim2.fromOffset(x, y + 42)
+		pillBtn.Visible = true
+	end
+	local function bindViewport()
+		if viewportConnection then viewportConnection:Disconnect() end
+		local camera = workspace.CurrentCamera
+		viewportConnection = if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateLayout) else nil
+		updateLayout()
+	end
+	local cameraConnection = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewport)
+	local inputConnection = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateLayout)
+	screenGui.Destroying:Connect(function()
+		if viewportConnection then viewportConnection:Disconnect() end
+		cameraConnection:Disconnect()
+		inputConnection:Disconnect()
+	end)
+	bindViewport()
 end
 
 function WorldStatusUiController.Init()

@@ -85,11 +85,9 @@ local EconomyConstants = {
 	MAX_BAG_CAPACITY = 100,
 	SHOWCASE_SLOT_COUNT = 3,
 	SHOWCASE_CAP_SECONDS = 2400,
-	SHOWCASE_MAX_BASE_CPS = 25000,
 	SHOWCASE_MAX_OFFLINE_SECONDS = 86400,
 	PASSIVE_TICK_SECONDS = 2,
 	SHOP_PROXIMITY_STUDS = 16,
-	RAFT_SHOP_PROXIMITY_STUDS = 36,
 	SELL_PROXIMITY_STUDS = 16,
 	SHOWCASE_PROXIMITY_STUDS = 14,
 	QUEST_PROXIMITY_STUDS = 16,
@@ -105,11 +103,11 @@ local EconomyConstants = {
 	FISH_BOOK_DISCOVERY_REWARDS = table.freeze({
 		Common = 625,
 		Uncommon = 1750,
-		Unusual = 4500,
-		Fine = 11000,
-		Rare = 27500,
-		DoubleRare = 70000,
-		SuperRare = 160000,
+		Unusual = 6000,
+		Fine = 20000,
+		Rare = 75000,
+		DoubleRare = 250000,
+		SuperRare = 750000,
 	}),
 	FISH_BOOK_MILESTONE_ORDER = table.freeze({ "SunnyIsland", "LanternHarbor", "AllStarter" }),
 	FISH_BOOK_MILESTONES = table.freeze({
@@ -126,9 +124,9 @@ local EconomyConstants = {
 			Id = "LanternHarbor",
 			Label = "Lantern Harbor Explorer",
 			ZoneId = "LanternHarbor",
-			Reward = 15000,
+			Reward = 20000,
 			LanternTitle = "Harbor Beacon Lit",
-			LanternFlavor = "Mira's Lighthouse flares brightly and sweeps across the Drift Isles.",
+			LanternFlavor = "Mira's Lighthouse flares brightly and sweeps across Horizon.",
 			CardHint = "Flares & sweeps Mira's Lighthouse",
 		}),
 		AllStarter = table.freeze({
@@ -136,7 +134,7 @@ local EconomyConstants = {
 			Label = "Starter Master",
 			ZoneId = nil,
 			Zones = table.freeze({ "SunnyIsland", "LanternHarbor" }),
-			Reward = 30000,
+			Reward = 45000,
 			LanternTitle = "Glowtide Horizon",
 			LanternFlavor = "The Lighthouse beam sweeps far out to sea, calling toward the distant Glowtide.",
 			CardHint = "Sweeps beam toward the Glowtide",
@@ -185,7 +183,7 @@ function EconomyConstants.ComputeCoinsPerSecondFromOdds(oddsDenom: number): numb
 	local safeOdds = if typeof(oddsDenom) == "number" and oddsDenom == oddsDenom and math.abs(oddsDenom) < math.huge
 		then math.max(1, oddsDenom)
 		else 1
-	return math.clamp(math.floor(math.sqrt(safeOdds) + 0.5), 1, EconomyConstants.SHOWCASE_MAX_BASE_CPS)
+	return math.max(1, math.floor(math.sqrt(safeOdds) + 0.5))
 end
 
 function EconomyConstants.ComputeCoinsPerSecond(oddsDenom: number): number

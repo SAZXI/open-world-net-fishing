@@ -1,0 +1,55 @@
+{
+  "scope": "Minimum distances between authored land exclusion polygons in studs",
+  "gaps": [
+    {
+      "pair": "ALand–BLand",
+      "before": 473.9,
+      "after": 966.1
+    },
+    {
+      "pair": "ALand–CLand",
+      "before": 925.2,
+      "after": 1605.7
+    },
+    {
+      "pair": "ALand–DLand",
+      "before": 2172.6,
+      "after": 3450
+    },
+    {
+      "pair": "ALand–ELand",
+      "before": 3057.9,
+      "after": 4819
+    },
+    {
+      "pair": "BLand–CLand",
+      "before": 877.1,
+      "after": 1486.8
+    },
+    {
+      "pair": "BLand–DLand",
+      "before": 1528.9,
+      "after": 2413.9
+    },
+    {
+      "pair": "BLand–ELand",
+      "before": 2814.3,
+      "after": 4379.6
+    },
+    {
+      "pair": "CLand–DLand",
+      "before": 1247.8,
+      "after": 1980.3
+    },
+    {
+      "pair": "CLand–ELand",
+      "before": 1862.1,
+      "after": 2940.9
+    },
+    {
+      "pair": "DLand–ELand",
+      "before": 1468.3,
+      "after": 2319.2
+    }
+  ]
+}

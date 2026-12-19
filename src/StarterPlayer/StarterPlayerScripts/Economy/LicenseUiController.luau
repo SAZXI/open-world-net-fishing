@@ -237,6 +237,10 @@ local function togglePopover()
 	end
 end
 
+function LicenseUiController.OpenPopover()
+	if popoverFrame and not popoverFrame.Visible then togglePopover() end
+end
+
 local function showRebirthToast(res: EconomyStateStore.RebirthResultPayload)
 	if not toastFrame or not toastLabel then
 		return

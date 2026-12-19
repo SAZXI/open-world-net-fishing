@@ -5,9 +5,9 @@ area: systems
 updated: 2026-12-14
 ---
 	
-# Open-World Net Fishing — All Mechanics Reference (Live `src/` Audit)
+# Fishnett — All Mechanics Reference (Live `src/` Audit)
 
-Complete master technical reference of every implemented mechanic in **Open-World Net Fishing**, audited directly from the live Luau source tree (`src/ReplicatedStorage/Shared/`, `src/ServerScriptService/`, and `src/StarterPlayer/StarterPlayerScripts/`).
+Complete master technical reference of every implemented mechanic in **Fishnett**, audited directly from the live Luau source tree (`src/ReplicatedStorage/Shared/`, `src/ServerScriptService/`, and `src/StarterPlayer/StarterPlayerScripts/`).
 
 > [!NOTE] Related System & Architecture Docs
 > Cross-linked with [[Concept_Summary]], [[Net Casting System]], [[Fish Spawner System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Net Progression and Shop]], [[Upgrades]], [[Economy and Showcase System]], [[Fishing License]], [[Fish Book]], [[Daily Tasks]], [[Island NPC Quests]], [[Story System]], [[Cosmetic Shop]], [[Monetization]], [[Boats and Travel]], [[Tides, Day-Night, and Weather]], [[World Events]], [[Island Blockout and Map Spec]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].
@@ -259,7 +259,7 @@ $$p = 0.14 \cdot \frac{w_1}{W} \cdot \left[0.04 \cdot \frac{w_2}{\max(1, W - w_1
 - **Worked Examples:**
   1. *Normal unmutated Common Minnow:* $2 \times 1 \times 1 = 2$ → **`1 in 2`** (`1 C/s` showcase).
   2. *Huge Gold Rare Tuna:* $120 \times (1 / (0.14 \cdot 22/212)) \times 28.57 = 235{,}981$ → **`1 in 236.0K`** (`486 C/s` showcase).
-  3. *Colossal Rainbow + Shadow Super Rare Coelacanth:* $1500 \times 397{,}500 \times 200 = 119{,}250{,}000{,}000$ → **`1 in 119.25B`** (capped at `25,000 C/s` base showcase).
+  3. *Colossal Rainbow + Shadow Super Rare Coelacanth:* $5000 \times 382{,}357 \times 200 \approx 382{,}357{,}142{,}857$ → **`1 in 382.36B`** (`618,350 C/s` uncapped base showcase).
 
 ### 2.6 D2 Dynamic Hotspots & Roaming Trophy Shadows
 - **Dynamic Fishing Hotspots (`FishConfig.HotspotSettings`):**
@@ -354,7 +354,7 @@ Max stack `50` charges per bait; consumes `1` charge per completed haul with cat
   - *Robux GamePasses (3):* `NetSkin_LanternGold` (`149 R$`), `BoatTrim_MidnightLantern` (`199 R$`), `Title_HarborSupporter` (`99 R$`). Studio mock purchase allowed only when `RunService:IsStudio() and ALLOW_STUDIO_MOCK_ROBUX`; production strictly rejects `GamePassId == 0` (`PASS_NOT_CONFIGURED`).
 
 ### 4.2 Three Personal Showcase Slots
-- **Base Passive Rate:** $\text{baseCPS} = \text{clamp}(\lfloor \sqrt{\max(1, \text{oddsDenom})} + 0.5 \rfloor,\, 1,\, 25{,}000)$ (`SHOWCASE_MAX_BASE_CPS = 25,000`).
+- **Base Passive Rate:** $\text{baseCPS} = \max(1,\, \lfloor \sqrt{\max(1, \text{oddsDenom})} + 0.5 \rfloor)$ *(uncapped for long-term rarity/economy scaling)*.
 - **Upgraded Rate & Storage Cap (`SHOWCASE_CAP_SECONDS = 2,400s` = 40 minutes):**
   - $\text{rate} = \max(1, \lfloor \text{baseCPS} \times (1 + 0.10 \times \text{showcaseUpgradeLevel}) + 0.5 \rfloor)$
   - $\text{maxStoredCoins} = \max(500,\, \text{rate} \times 2{,}400)$

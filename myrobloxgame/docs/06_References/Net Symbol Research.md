@@ -1,6 +1,6 @@
 # Net Symbol Research
 
-Research for the 15 active fishing nets in Drift Isles, 17 December 2026. The refined symbol collection is now documented in [[Net Design Collection]]. These are design options for review. No net models, motifs or game code were changed by this study.
+Research for the 15 active fishing nets in Horizon, 17 December 2026. The refined symbol collection is now documented in [[Net Design Collection]]. These are design options for review. No net models, motifs or game code were changed by this study.
 
 ## What a mark should communicate
 
