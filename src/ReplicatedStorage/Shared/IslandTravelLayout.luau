@@ -1,5 +1,6 @@
 --!strict
 -- Proposed Step 10.2 layout. Install only with the matching world geometry.
+local RiftCoasts = require(script.Parent:WaitForChild("RiftIslandCoasts"))
 local Layout = {}
 Layout.Shops = {
 	SunnyIsland = { Interaction = Vector3.new(482, 5, -564.5), Arrival = Vector3.new(482, 6.5, -568), NetZoneIds = { "SunnyIsland" } },
@@ -37,7 +38,6 @@ Layout.Obstacles = {
 	{ Id = "SunnyIsland", MinX = -224, MaxX = 974, MinZ = -716, MaxZ = -187 },
 	{ Id = "LanternHarbor", MinX = -1055, MaxX = -585, MinZ = -1600, MaxZ = -1190 },
 	{ Id = "Driftshore", MinX = 490, MaxX = 870, MinZ = -2600, MaxZ = -2265 },
-	{ Id = "DeepReef", MinX = -908, MaxX = -714, MinZ = -4137, MaxZ = -3963 },
 	{ Id = "SunkenReach", MinX = 985, MaxX = 1415, MinZ = -5835, MaxZ = -5440 },
 }
 
@@ -51,6 +51,55 @@ for _, box in {
 } do table.insert(Layout.Obstacles, box) end
 
 export type Obstacle = { Id: string, MinX: number, MaxX: number, MinZ: number, MaxZ: number }
+
+local function cross(ax: number, az: number, bx: number, bz: number): number
+	return ax*bz-az*bx
+end
+
+local function pointSegment(x: number,z: number,ax: number,az: number,bx: number,bz: number): number
+	local dx,dz=bx-ax,bz-az
+	local t=math.clamp(((x-ax)*dx+(z-az)*dz)/math.max(dx*dx+dz*dz,1e-9),0,1)
+	return (x-ax-t*dx)^2+(z-az-t*dz)^2
+end
+
+local function insideRift(x: number,z: number): boolean
+	for _,coast in RiftCoasts do
+		local poly=coast.Polygon
+		local inside=false
+		for i,a in poly do
+			local b=poly[i%#poly+1]
+			if (a.Z>z)~=(b.Z>z) and x<(b.X-a.X)*(z-a.Z)/(b.Z-a.Z)+a.X then inside=not inside end
+		end
+		if inside then return true end
+	end
+	return false
+end
+
+local function clearRift(a: Vector3,b: Vector3): boolean
+	if math.max(a.X,b.X)<-1100 or math.min(a.X,b.X)>-250
+		or math.max(a.Z,b.Z)<-4555 or math.min(a.Z,b.Z)>-3630 then return true end
+	if insideRift(a.X,a.Z) or insideRift(b.X,b.Z) then return false end
+	local dx,dz=b.X-a.X,b.Z-a.Z
+	local clearanceSq=18^2
+	for _,coast in RiftCoasts do
+		local poly=coast.Polygon
+		for i,p in poly do
+			local q=poly[i%#poly+1]
+			local ex,ez=q.X-p.X,q.Z-p.Z
+			local den=cross(dx,dz,ex,ez)
+			if math.abs(den)>1e-8 then
+				local t=cross(p.X-a.X,p.Z-a.Z,ex,ez)/den
+				local u=cross(p.X-a.X,p.Z-a.Z,dx,dz)/den
+				if t>=0 and t<=1 and u>=0 and u<=1 then return false end
+			end
+			if pointSegment(a.X,a.Z,p.X,p.Z,q.X,q.Z)<clearanceSq
+				or pointSegment(b.X,b.Z,p.X,p.Z,q.X,q.Z)<clearanceSq
+				or pointSegment(p.X,p.Z,a.X,a.Z,b.X,b.Z)<clearanceSq
+				or pointSegment(q.X,q.Z,a.X,a.Z,b.X,b.Z)<clearanceSq then return false end
+		end
+	end
+	return true
+end
 
 local function intersects(a: Vector3, b: Vector3, box: Obstacle): boolean
  local lo,hi=0,1
@@ -72,7 +121,7 @@ function Layout.IsClear(a: Vector3,b: Vector3): boolean
  for _,box in Layout.Obstacles do
   if intersects(a,b,box) then return false end
  end
- return true
+ return clearRift(a,b)
 end
 
 -- Returns nil when either endpoint lies inside a padded obstacle.
@@ -93,6 +142,35 @@ function Layout.PlanRoute(start: Vector3,goal: Vector3): { Vector3 }?
     if Layout.IsClear(p,p) then table.insert(nodes,p) end
    end
   end
+ end
+ -- Add offshore candidates around the curved Deep Rift coast.
+ for _,coast in RiftCoasts do
+  local poly=coast.Polygon
+  local area=0
+  for i,p in poly do
+   local q=poly[i%#poly+1]
+   area+=p.X*q.Z-q.X*p.Z
+  end
+  for i=1,#poly,8 do
+   local p=poly[i]
+   local prev=poly[(i-2)%#poly+1]
+   local after=poly[i%#poly+1]
+   local tangent=Vector3.new(after.X-prev.X,0,after.Z-prev.Z).Unit
+   local outward=Vector3.new(tangent.Z,0,-tangent.X)*(if area>0 then 1 else -1)
+   local candidate=Vector3.new(p.X,0,p.Z)+outward*30
+   if Layout.IsClear(candidate,candidate) then table.insert(nodes,candidate) end
+  end
+ end
+ for _,p in {
+  Vector3.new(-1130,0,-4350),Vector3.new(-1080,0,-3900),
+  Vector3.new(-1140,0,-4600),Vector3.new(-850,0,-4600),
+  Vector3.new(-550,0,-4600),Vector3.new(-210,0,-4600),
+  Vector3.new(-210,0,-4330),Vector3.new(-210,0,-4050),
+  Vector3.new(-210,0,-3780),Vector3.new(-210,0,-3600),
+  Vector3.new(-550,0,-3600),Vector3.new(-850,0,-3600),
+  Vector3.new(-1080,0,-3600),
+ } do
+  if Layout.IsClear(p,p) then table.insert(nodes,p) end
  end
  local dist: { [number]: number }={[1]=0}
  local previous: { [number]: number }={}

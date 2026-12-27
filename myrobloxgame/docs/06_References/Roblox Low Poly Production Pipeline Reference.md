@@ -26,7 +26,7 @@ The article gives little HUD guidance. For our world, inspect spawn and boat vie
 ### Phase 1 — Blueprint
 
 - Pair a top-down plan with an elevated three-quarter view. Use north, coordinates and scale on the plan. Add side views for height and separate views for asymmetric landmarks.
-- Keep the approved [[MAP LAYOUT DRAWING]] and [[Island Blockout and Map Spec]] as the spatial reference. A concept render can suggest form while the plan fixes placement.
+- Use [[Island Blockout and Map Spec]] and matching Studio geometry as the spatial reference; [[MAP LAYOUT DRAWING]] is historical. A concept render can suggest form while the plan fixes placement.
 - Call out repeatable pieces such as dock sections, stalls, rocks and palms. Keep the public routes, private plots and boat approaches visible.
 
 ### Phase 2 — Scale and greybox

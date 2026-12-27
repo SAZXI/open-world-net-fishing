@@ -109,11 +109,15 @@ local IDLE_HOVER_CADENCE = 0.42
 
 local activeTurnHandles: { [RiggedFishHandle]: boolean } = {}
 local preSimulationConn: RBXScriptConnection? = nil
+local preAnimationConn: RBXScriptConnection? = nil
+local boneBases: { [RiggedFishHandle]: { [Bone]: CFrame } } = {}
 
 local function stopPreSimulationIfEmpty()
 	if preSimulationConn and next(activeTurnHandles) == nil then
 		preSimulationConn:Disconnect()
 		preSimulationConn = nil
+		if preAnimationConn then preAnimationConn:Disconnect(); preAnimationConn = nil end
+		table.clear(boneBases)
 	end
 end
 
@@ -121,6 +125,16 @@ local function ensurePreSimulationLoop()
 	if preSimulationConn then
 		return
 	end
+	-- Restore the evaluated base before the Animator runs, including skipped evaluations.
+	preAnimationConn = RunService.PreAnimation:Connect(function()
+		for handle, bases in boneBases do
+			for bone, base in bases do
+				if bone.Parent then bone.Transform = base end
+			end
+			table.clear(bases)
+			if not activeTurnHandles[handle] then boneBases[handle] = nil end
+		end
+	end)
 	preSimulationConn = RunService.PreSimulation:Connect(function(dt: number)
 		local safeDt = math.clamp(dt, 1 / 240, 0.1)
 		local turnAlpha = 1 - math.exp(-TURN_SMOOTH_RATE * safeDt)
@@ -138,6 +152,12 @@ local function ensurePreSimulationLoop()
 			local target = if handle.mode == "Flop" then 0 else handle.targetTurn
 			handle.smoothedTurn += (target - handle.smoothedTurn) * turnAlpha
 
+			local bases: { [Bone]: CFrame } = boneBases[handle] or {}
+			boneBases[handle] = bases
+			local function setBone(bone: Bone, transform: CFrame)
+				if not bases[bone] then bases[bone] = bone.Transform end
+				bone.Transform = transform
+			end
 			local turnVal = handle.smoothedTurn
 			if handle.shadowGroup == "Flat" and handle.mode == "Swim" then
 				-- Flatfish (Flounder, Sole, Shadow_Flat) rest horizontally in XZ (+Y ocular side up):
@@ -153,7 +173,7 @@ local function ensurePreSimulationLoop()
 						return
 					end
 					local _, _, rz = bone.Transform:ToEulerAnglesXYZ()
-					bone.Transform = CFrame.Angles(rz * FLATFISH_PITCH_SCALE, 0, totalBend * turnWeight)
+					setBone(bone, CFrame.Angles(rz * FLATFISH_PITCH_SCALE, 0, totalBend * turnWeight))
 				end
 
 				remapFlatBone(handle.spineHead, 0)
@@ -168,13 +188,13 @@ local function ensurePreSimulationLoop()
 				-- positive theta bends tail left into a +yawRate left turn, negative right into a -yawRate right turn).
 				-- Spine_Head is never mutated so facial features stay strictly locked.
 				if handle.spineMid then
-					handle.spineMid.Transform = handle.spineMid.Transform * CFrame.Angles(0, 0, totalBend * profile.midWeight)
+					setBone(handle.spineMid, handle.spineMid.Transform * CFrame.Angles(0, 0, totalBend * profile.midWeight))
 				end
 				if handle.spineTail then
-					handle.spineTail.Transform = handle.spineTail.Transform * CFrame.Angles(0, 0, totalBend * profile.tailWeight)
+					setBone(handle.spineTail, handle.spineTail.Transform * CFrame.Angles(0, 0, totalBend * profile.tailWeight))
 				end
 				if handle.tailFin then
-					handle.tailFin.Transform = handle.tailFin.Transform * CFrame.Angles(0, 0, totalBend * profile.finWeight)
+					setBone(handle.tailFin, handle.tailFin.Transform * CFrame.Angles(0, 0, totalBend * profile.finWeight))
 				end
 			end
 		end
@@ -683,6 +703,7 @@ function FishVisualRigUtil.DestroyHandle(handle: RiggedFishHandle?)
 		return
 	end
 	activeTurnHandles[handle] = nil
+	boneBases[handle] = nil
 	stopPreSimulationIfEmpty()
 	handle.spineHead = nil
 	handle.spineMid = nil

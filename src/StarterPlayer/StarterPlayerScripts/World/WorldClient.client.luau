@@ -23,18 +23,15 @@ local WorldEventStateChanged = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
 local OceanWaveVisualController = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 local WaterSwimController = require(script.Parent:WaitForChild("WaterSwimController"))
+local PlayerRunController = require(script.Parent:WaitForChild("PlayerRunController"))
 local WorldStatusUiController = require(script.Parent:WaitForChild("WorldStatusUiController"))
-local OceanSurfaceVfx = require(script.Parent:WaitForChild("OceanSurfaceVfx"))
-local UnderwaterDetailVfx = require(script.Parent:WaitForChild("UnderwaterDetailVfx"))
 local DistantLandmarkVfx = require(script.Parent:WaitForChild("DistantLandmarkVfx"))
 local ShorelineVfx = require(script.Parent:WaitForChild("ShorelineVfx"))
 
 WorldEnvironmentController.Init()
-OceanSurfaceVfx.Init()
-UnderwaterDetailVfx.Init()
 DistantLandmarkVfx.Init()
-ShorelineVfx.Init()
 WaterSwimController.Init()
+PlayerRunController.Init()
 WorldStatusUiController.Init()
 
 WorldStateChanged.OnClientEvent:Connect(function(payload: any)
@@ -48,9 +45,14 @@ end)
 RequestWorldState:FireServer()
 RequestWorldEventSync:FireServer()
 
+-- Initialize the visual ocean after the environment bootstrap. A failed mesh
+-- must not prevent the rest of the world controllers from starting.
 task.spawn(function()
 	local ok, err = pcall(OceanWaveVisualController.Init)
 	if not ok then
 		warn("[WorldClient] OceanWaveVisualController.Init failed: " .. tostring(err))
+		OceanWaveVisualController.Destroy()
+	else
+		ShorelineVfx.Init()
 	end
 end)

@@ -4,6 +4,7 @@
 	(Sunny Island Marina & Lantern Harbor Dock).
 ]]
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -19,6 +20,10 @@ local EconomyStateStore = require(
 )
 local BoatDriveController = require(script.Parent:WaitForChild("BoatDriveController"))
 local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
+local Harbor = require(script.Parent.Parent:WaitForChild("HarborSignal")).Colors
+local Motion = require(script.Parent.Parent:WaitForChild("HudMotion"))
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 export type BoatUiRemotes = {
 	BuyBoat: RemoteEvent,
@@ -79,6 +84,14 @@ local currentDockId = "SunnyIsland"
 local fastTravelFooterBtn: TextButton
 local despawnFooterBtn: TextButton
 local courseFrame: Frame
+local helmReadout: Frame
+local helmButtons: Frame
+local helmBoat: TextLabel
+local helmSpeed: TextLabel
+local helmFill: Frame
+local toggleCourse: TextButton
+local courseOpen = false
+local lastHelmUpdate = 0
 local courseStatusLabel: TextLabel
 local cancelCourseBtn: TextButton
 local waypointButtons: { [string]: TextButton } = {}
@@ -293,7 +306,7 @@ local function refreshUpgradesTab(state: EconomyStateStore.EconomyClientState)
 		createCorner(card, UDim.new(0, 12))
 		createStroke(
 			card,
-			if isCapped then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(120, 155, 190),
+			if isCapped then Harbor.Sea else Harbor.Edge,
 			if isCapped then 0.35 else 0.78
 		)
 
@@ -383,11 +396,59 @@ local function resolveFastTravelTargetDockId(): string
 	return if currentDockId == "SunnyIsland" then "LanternHarbor" else "SunnyIsland"
 end
 
+local function refreshHelm()
+	if not helmButtons then return end
+	local visible = BoatDriveController.IsDriving()
+		and not ModalInput.GetOwner() and localPlayer:GetAttribute("PhotoModeActive") ~= true
+	if not visible then
+		courseOpen = false
+		local selected = GuiService.SelectedObject
+		if selected and (selected:IsDescendantOf(courseFrame) or selected:IsDescendantOf(helmButtons)) then
+			GuiService.SelectedObject = nil
+		end
+	end
+	helmButtons.Visible = visible and not courseOpen
+	helmReadout.Visible = visible
+	courseFrame.Visible = visible and courseOpen
+	toggleCourse.Text = if courseOpen then "Close Course" else "Set Course"
+	if not visible then return end
+
+	local camera = workspace.CurrentCamera
+	local size = if camera then camera.ViewportSize else Vector2.new(1024, 768)
+	local compact = size.X < 800 or size.Y < 500 or UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	helmReadout.AnchorPoint = if compact then Vector2.zero else Vector2.new(0, 1)
+	helmReadout.Position = if compact then UDim2.fromOffset(14, 111) else UDim2.new(0, 14, 1, -68)
+	helmButtons.AnchorPoint = if compact then Vector2.new(1, 0) else Vector2.new(1, 1)
+	helmButtons.Position = if compact then UDim2.new(1, -14, 0, 116) else UDim2.new(1, -14, 1, -152)
+	local character = localPlayer.Character
+	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+	local seat = if humanoid then humanoid.SeatPart else nil
+	local boat = if seat then seat.Parent else nil
+	local id = if boat then boat:GetAttribute("BoatId") else nil
+	local spec = BoatConfig.Get(if typeof(id) == "string" then id else nil)
+	local hull = if boat and boat:IsA("Model") then boat.PrimaryPart else nil
+	local velocity = if hull then hull.AssemblyLinearVelocity else Vector3.zero
+	local speed = Vector2.new(velocity.X, velocity.Z).Magnitude
+	helmBoat.Text = if spec then spec.DisplayName else "Helm"
+	helmSpeed.Text = string.format("%.1f studs / s", speed)
+	local upgrades = if typeof(id) == "string" then EconomyStateStore.GetState().boatUpgrades[id] else nil
+	local topSpeed = if spec then spec.TopSpeed * UpgradesConfig.GetBoatSpeedMultiplier(if upgrades then upgrades.Engine or 0 else 0) else 1
+	helmFill.Size = UDim2.fromScale(math.clamp(speed / math.max(1, topSpeed), 0, 1), 1)
+end
+
+local function closeHelmCourse()
+	courseOpen = false
+	refreshHelm()
+	if helmButtons.Visible and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = toggleCourse
+	end
+end
+
 local function refreshCoursePanel(driveState: BoatDriveController.DriveState)
 	if not courseFrame then
 		return
 	end
-	courseFrame.Visible = driveState.isDriving
+	refreshHelm()
 	if not driveState.isDriving then
 		return
 	end
@@ -398,14 +459,12 @@ local function refreshCoursePanel(driveState: BoatDriveController.DriveState)
 		courseStatusLabel.Text = string.format("%s • %dm", activeWp.DisplayName, math.max(0, math.floor(driveState.distanceRemaining + 0.5)))
 		courseStatusLabel.TextColor3 = Color3.fromRGB(130, 224, 186)
 		cancelCourseBtn.Visible = true
-		courseFrame.Size = UDim2.fromOffset(196, if waypointButtons.RiftGate then 283 else 254)
 	else
 		courseStatusLabel.Text = if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 		then "Manual Helm"
 		else "Manual Helm (WASD)"
 		courseStatusLabel.TextColor3 = Color3.fromRGB(165, 192, 218)
 		cancelCourseBtn.Visible = false
-		courseFrame.Size = UDim2.fromOffset(196, if waypointButtons.RiftGate then 253 else 224)
 	end
 
 	for wpId, btn in pairs(waypointButtons) do
@@ -429,32 +488,30 @@ local function refreshModal()
 		else "Fast Travel"
 	fastTravelFooterBtn.Visible = true
 
-	modalFrame.Size = UDim2.fromOffset(432, 316)
+	-- Size is safe-inset constrained; the two scrollers resize with the panel.
 	if state.hasActiveBoat then
 		despawnFooterBtn.Visible = true
 		despawnFooterBtn.AnchorPoint = Vector2.new(1, 1)
 		despawnFooterBtn.Position = UDim2.new(1, -16, 1, -14)
-		despawnFooterBtn.Size = UDim2.new(0.5, -20, 0, 34)
+		despawnFooterBtn.Size = UDim2.new(0.5, -20, 0, 44)
 
 		fastTravelFooterBtn.AnchorPoint = Vector2.new(0, 1)
 		fastTravelFooterBtn.Position = UDim2.new(0, 16, 1, -14)
-		fastTravelFooterBtn.Size = UDim2.new(0.5, -20, 0, 34)
+		fastTravelFooterBtn.Size = UDim2.new(0.5, -20, 0, 44)
 	else
 		despawnFooterBtn.Visible = false
 		fastTravelFooterBtn.AnchorPoint = Vector2.new(0.5, 1)
 		fastTravelFooterBtn.Position = UDim2.new(0.5, 0, 1, -14)
-		fastTravelFooterBtn.Size = UDim2.new(1, -32, 0, 34)
+		fastTravelFooterBtn.Size = UDim2.new(1, -32, 0, 44)
 	end
 
 	listFrame.Visible = activeBoatTab == "Boats"
 	upgradesListFrame.Visible = activeBoatTab == "Upgrades"
 
-	boatsTabButton.BackgroundColor3 = if activeBoatTab == "Boats"
-		then Color3.fromRGB(46, 114, 168)
-		else Color3.fromRGB(32, 42, 56)
-	upgradesTabButton.BackgroundColor3 = if activeBoatTab == "Upgrades"
-		then Color3.fromRGB(46, 114, 168)
-		else Color3.fromRGB(32, 42, 56)
+	boatsTabButton.BackgroundColor3 = if activeBoatTab == "Boats" then Harbor.Sea else Harbor.Raised
+	upgradesTabButton.BackgroundColor3 = if activeBoatTab == "Upgrades" then Harbor.Sea else Harbor.Raised
+	boatsTabButton.TextColor3 = if activeBoatTab == "Boats" then Harbor.Panel else Harbor.Shell
+	upgradesTabButton.TextColor3 = if activeBoatTab == "Upgrades" then Harbor.Panel else Harbor.Shell
 
 	if activeBoatTab == "Upgrades" then
 		refreshUpgradesTab(state)
@@ -487,17 +544,25 @@ local function refreshModal()
 			card.Name = "BoatCard_" .. boatId
 			card.LayoutOrder = i
 			card.Size = UDim2.new(1, -4, 0, if perk then 112 else 96)
-			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
-			card.BackgroundTransparency = 0.1
+			card.BackgroundColor3 = Harbor.Raised
+			card.BackgroundTransparency = 0
 			card.Parent = listFrame
-			createCorner(card, UDim.new(0, 12))
+			createCorner(card, UDim.new(0, 7))
 			createStroke(
 				card,
 				if isEquipped then Color3.fromRGB(95, 225, 165) else Color3.fromRGB(120, 155, 190),
 				if isEquipped then 0.3 else 0.78
 			)
 
-			Art.Draw(card, "Boat", UDim2.new(0, 4, 0.5, -26), Vector2.new(52, 52), boatId, spec.AccentColor)
+			local artTile = Instance.new("Frame")
+			artTile.Name = "BoatIconWell"
+			artTile.Position = UDim2.new(0, 7, 0.5, -23)
+			artTile.Size = UDim2.fromOffset(46, 46)
+			artTile.BorderSizePixel = 0
+			artTile.BackgroundColor3 = Harbor.Panel
+			artTile.Parent = card
+			createCorner(artTile, UDim.new(0, 7))
+			Art.Draw(artTile, "Boat", UDim2.fromOffset(2, 2), Vector2.new(42, 42), boatId, spec.AccentColor)
 
 			local titleLbl = Instance.new("TextLabel")
 			titleLbl.Position = UDim2.fromOffset(60, 9)
@@ -615,8 +680,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "BoatHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.DisplayOrder = 15
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 25
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -652,32 +717,50 @@ local function buildGui()
 	modalFrame.Name = "BoatDockModal"
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
-	modalFrame.Size = UDim2.fromOffset(432, 274)
-	modalFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
-	modalFrame.BackgroundTransparency = 0.08
+	modalFrame.Size = UDim2.new(1, -24, 1, -20)
+	modalFrame.BackgroundColor3 = Harbor.Panel
+	modalFrame.BackgroundTransparency = 0
+	modalFrame.BorderSizePixel = 0
 	modalFrame.Visible = false
 	modalFrame.Parent = screenGui
-	createCorner(modalFrame, UDim.new(0, 16))
-	createStroke(modalFrame)
+	createCorner(modalFrame, UDim.new(0, 14))
+	local bounds = Instance.new("UISizeConstraint")
+	bounds.MaxSize = Vector2.new(444, 380)
+	bounds.Parent = modalFrame
+	Glyphs.Tile(modalFrame, "Boat", UDim2.fromOffset(13, 14), 29)
 
 	local titleLbl = Instance.new("TextLabel")
-	titleLbl.Position = UDim2.fromOffset(18, 14)
-	titleLbl.Size = UDim2.fromOffset(172, 24)
+	titleLbl.Position = UDim2.fromOffset(54, 13)
+	titleLbl.Size = UDim2.new(1, -138, 0, 24)
 	titleLbl.BackgroundTransparency = 1
 	titleLbl.Font = Enum.Font.GothamBold
 	titleLbl.TextSize = 15
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	titleLbl.TextColor3 = Color3.fromRGB(242, 247, 255)
-	titleLbl.Text = "Boat Dock"
+	titleLbl.Text = "Dock & Fleet"
+	titleLbl.TextSize = 18
+	titleLbl.TextColor3 = Harbor.Shell
 	titleLbl.Parent = modalFrame
-	modalTitleLabel = titleLbl
+	local dockCaption = Instance.new("TextLabel")
+	dockCaption.Name = "DockCaption"
+	dockCaption.BackgroundTransparency = 1
+	dockCaption.Position = UDim2.fromOffset(54, 37)
+	dockCaption.Size = UDim2.new(1, -138, 0, 16)
+	dockCaption.Font = Enum.Font.GothamMedium
+	dockCaption.TextSize = 11
+	dockCaption.TextColor3 = Harbor.Muted
+	dockCaption.TextTruncate = Enum.TextTruncate.AtEnd
+	dockCaption.TextXAlignment = Enum.TextXAlignment.Left
+	dockCaption.Text = "Choose a boat or upgrade your fleet"
+	dockCaption.Parent = modalFrame
+	modalTitleLabel = dockCaption
 
 	local tabsFrame = Instance.new("Frame")
 	tabsFrame.Name = "BoatTabs"
-	tabsFrame.AnchorPoint = Vector2.new(0.5, 0)
-	tabsFrame.Position = UDim2.new(0.5, 58, 0, 12)
-	tabsFrame.Size = UDim2.fromOffset(146, 28)
+	tabsFrame.AnchorPoint = Vector2.zero
+	tabsFrame.Position = UDim2.fromOffset(13, 62)
+	tabsFrame.Size = UDim2.new(1, -26, 0, 44)
 	tabsFrame.BackgroundTransparency = 1
 	tabsFrame.Parent = modalFrame
 
@@ -690,55 +773,62 @@ local function buildGui()
 	boatsTabButton = Instance.new("TextButton")
 	boatsTabButton.Name = "BoatsTab"
 	boatsTabButton.LayoutOrder = 1
-	boatsTabButton.Size = UDim2.fromOffset(64, 28)
+	boatsTabButton.Size = UDim2.new(0.5, -3, 1, 0)
 	boatsTabButton.BackgroundColor3 = Color3.fromRGB(46, 114, 168)
 	boatsTabButton.Font = Enum.Font.GothamBold
 	boatsTabButton.TextSize = 12
 	boatsTabButton.TextColor3 = Color3.new(1, 1, 1)
 	boatsTabButton.Text = "Boats"
 	boatsTabButton.Parent = tabsFrame
-	createCorner(boatsTabButton, UDim.new(1, 0))
+	createCorner(boatsTabButton, UDim.new(0, 7))
+	Motion.Button(boatsTabButton)
 
 	upgradesTabButton = Instance.new("TextButton")
 	upgradesTabButton.Name = "UpgradesTab"
 	upgradesTabButton.LayoutOrder = 2
-	upgradesTabButton.Size = UDim2.fromOffset(76, 28)
+	upgradesTabButton.Size = UDim2.new(0.5, -3, 1, 0)
 	upgradesTabButton.BackgroundColor3 = Color3.fromRGB(32, 42, 56)
 	upgradesTabButton.Font = Enum.Font.GothamBold
 	upgradesTabButton.TextSize = 12
 	upgradesTabButton.TextColor3 = Color3.new(1, 1, 1)
 	upgradesTabButton.Text = "Upgrades"
 	upgradesTabButton.Parent = tabsFrame
-	createCorner(upgradesTabButton, UDim.new(1, 0))
+	createCorner(upgradesTabButton, UDim.new(0, 7))
+	Motion.Button(upgradesTabButton)
 
-	boatsTabButton.MouseButton1Click:Connect(function()
+	boatsTabButton.Activated:Connect(function()
 		activeBoatTab = "Boats"
 		refreshModal()
 	end)
-	upgradesTabButton.MouseButton1Click:Connect(function()
+	upgradesTabButton.Activated:Connect(function()
 		activeBoatTab = "Upgrades"
 		refreshModal()
 	end)
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -14, 0, 12)
-	closeBtn.Size = UDim2.fromOffset(28, 28)
-	closeBtn.BackgroundColor3 = Color3.fromRGB(38, 48, 62)
+	closeBtn.Name = "Close"
+	closeBtn.Position = UDim2.new(1, -13, 0, 9)
+	closeBtn.Size = UDim2.fromOffset(63, 44)
+	closeBtn.BackgroundColor3 = Harbor.Raised
 	closeBtn.Font = Enum.Font.GothamBold
 	closeBtn.TextSize = 14
 	closeBtn.TextColor3 = Color3.fromRGB(220, 230, 242)
-	closeBtn.Text = "×"
+	closeBtn.Text = "Close"
+	closeBtn.TextSize = 12
 	closeBtn.Parent = modalFrame
-	createCorner(closeBtn, UDim.new(1, 0))
-	closeBtn.MouseButton1Click:Connect(closeModal)
+	createCorner(closeBtn, UDim.new(0, 8))
+	Motion.Button(closeBtn)
+	closeBtn.Activated:Connect(closeModal)
+	ModalInput.Register(modalFrame, closeModal, closeBtn, true)
 
 	listFrame = Instance.new("ScrollingFrame")
-	listFrame.Position = UDim2.fromOffset(16, 52)
-	listFrame.Size = UDim2.new(1, -32, 0, 206)
+	listFrame.Position = UDim2.fromOffset(13, 114)
+	listFrame.Size = UDim2.new(1, -26, 1, -176)
 	listFrame.BackgroundTransparency = 1
 	listFrame.BorderSizePixel = 0
-	listFrame.ScrollBarThickness = 4
+	listFrame.ScrollBarThickness = 3
+	listFrame.ScrollBarImageColor3 = Harbor.Edge
 	listFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	listFrame.CanvasSize = UDim2.fromOffset(0, 0)
 	listFrame.Parent = modalFrame
@@ -749,8 +839,8 @@ local function buildGui()
 	layout.Parent = listFrame
 
 	upgradesListFrame = Instance.new("ScrollingFrame")
-	upgradesListFrame.Position = UDim2.fromOffset(16, 52)
-	upgradesListFrame.Size = UDim2.new(1, -32, 0, 206)
+	upgradesListFrame.Position = UDim2.fromOffset(13, 114)
+	upgradesListFrame.Size = UDim2.new(1, -26, 1, -176)
 	upgradesListFrame.BackgroundTransparency = 1
 	upgradesListFrame.BorderSizePixel = 0
 	upgradesListFrame.ScrollBarThickness = 4
@@ -768,7 +858,7 @@ local function buildGui()
 	fastTravelFooterBtn.Name = "FastTravelButton"
 	fastTravelFooterBtn.AnchorPoint = Vector2.new(0.5, 1)
 	fastTravelFooterBtn.Position = UDim2.new(0.5, 0, 1, -14)
-	fastTravelFooterBtn.Size = UDim2.new(1, -32, 0, 34)
+	fastTravelFooterBtn.Size = UDim2.new(1, -32, 0, 44)
 	fastTravelFooterBtn.BackgroundColor3 = Color3.fromRGB(44, 118, 166)
 	fastTravelFooterBtn.Font = Enum.Font.GothamBold
 	fastTravelFooterBtn.TextSize = 12
@@ -787,7 +877,7 @@ local function buildGui()
 	despawnFooterBtn.Name = "DespawnButton"
 	despawnFooterBtn.AnchorPoint = Vector2.new(1, 1)
 	despawnFooterBtn.Position = UDim2.new(1, -16, 1, -14)
-	despawnFooterBtn.Size = UDim2.new(0.5, -20, 0, 34)
+	despawnFooterBtn.Size = UDim2.new(0.5, -20, 0, 44)
 	despawnFooterBtn.BackgroundColor3 = Color3.fromRGB(168, 62, 62)
 	despawnFooterBtn.Font = Enum.Font.GothamBold
 	despawnFooterBtn.TextSize = 12
@@ -805,31 +895,47 @@ local function buildGui()
 	table.clear(waypointButtons)
 	courseFrame = Instance.new("Frame")
 	courseFrame.Name = "SetCoursePanel"
-	courseFrame.AnchorPoint = Vector2.new(1, 0.5)
-	courseFrame.Position = UDim2.new(1, -18, 0.5, 0)
-	courseFrame.Size = UDim2.fromOffset(196, 224)
-	courseFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
+	courseFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	courseFrame.Position = UDim2.fromScale(0.5, 0.5)
+	courseFrame.Size = UDim2.new(0, 196, 0.8, 0)
+	local courseBounds = Instance.new("UISizeConstraint")
+	courseBounds.MaxSize = Vector2.new(196, 325)
+	courseBounds.Parent = courseFrame
+	courseFrame.BackgroundColor3 = Color3.fromRGB(20, 43, 52)
 	courseFrame.BackgroundTransparency = 0.1
 	courseFrame.Visible = false
 	courseFrame.Parent = screenGui
 	createCorner(courseFrame, UDim.new(0, 12))
-	createStroke(courseFrame, Color3.fromRGB(110, 165, 208), 0.65)
+	createStroke(courseFrame, Color3.fromRGB(69, 98, 107), 0.3)
 
 	local courseHeader = Instance.new("TextLabel")
 	courseHeader.Position = UDim2.fromOffset(12, 8)
-	courseHeader.Size = UDim2.fromOffset(172, 16)
+	courseHeader.Size = UDim2.fromOffset(110, 16)
 	courseHeader.BackgroundTransparency = 1
 	courseHeader.Font = Enum.Font.GothamBold
 	courseHeader.TextSize = 13
 	courseHeader.TextXAlignment = Enum.TextXAlignment.Left
-	courseHeader.TextColor3 = Color3.fromRGB(240, 246, 255)
+	courseHeader.TextColor3 = Color3.fromRGB(255, 243, 220)
 	courseHeader.Text = "Set Course"
 	courseHeader.Parent = courseFrame
+	local closeCourse = Instance.new("TextButton")
+	closeCourse.Name = "CloseCourse"
+	closeCourse.AnchorPoint = Vector2.new(1, 0)
+	closeCourse.Position = UDim2.new(1, -6, 0, 4)
+	closeCourse.Size = UDim2.fromOffset(58, 44)
+	closeCourse.BackgroundColor3 = Harbor.Raised
+	closeCourse.Font = Enum.Font.GothamBold
+	closeCourse.TextSize = 11
+	closeCourse.TextColor3 = Harbor.Shell
+	closeCourse.Text = "Close"
+	closeCourse.Parent = courseFrame
+	createCorner(closeCourse, UDim.new(0, 7))
+	closeCourse.Activated:Connect(closeHelmCourse)
 
 	courseStatusLabel = Instance.new("TextLabel")
 	courseStatusLabel.Name = "CourseStatus"
 	courseStatusLabel.Position = UDim2.fromOffset(12, 26)
-	courseStatusLabel.Size = UDim2.fromOffset(172, 14)
+	courseStatusLabel.Size = UDim2.fromOffset(118, 14)
 	courseStatusLabel.BackgroundTransparency = 1
 	courseStatusLabel.Font = Enum.Font.GothamMedium
 	courseStatusLabel.TextSize = 10
@@ -841,10 +947,14 @@ local function buildGui()
 		else "Manual Helm (WASD)"
 	courseStatusLabel.Parent = courseFrame
 
-	local wpContainer = Instance.new("Frame")
+	local wpContainer = Instance.new("ScrollingFrame")
+	wpContainer.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	wpContainer.CanvasSize = UDim2.fromOffset(0, 0)
+	wpContainer.ScrollBarThickness = 3
+	wpContainer.BorderSizePixel = 0
 	wpContainer.Name = "WaypointList"
-	wpContainer.Position = UDim2.fromOffset(10, 44)
-	wpContainer.Size = UDim2.new(0, 176, 1, -53)
+	wpContainer.Position = UDim2.fromOffset(10, 53)
+	wpContainer.Size = UDim2.new(1, -20, 1, -108)
 	wpContainer.BackgroundTransparency = 1
 	wpContainer.Parent = courseFrame
 
@@ -862,7 +972,7 @@ local function buildGui()
 			local wpBtn = Instance.new("TextButton")
 			wpBtn.Name = "Waypoint_" .. wp.Id
 			wpBtn.LayoutOrder = idx
-			wpBtn.Size = UDim2.new(1, 0, 0, 26)
+			wpBtn.Size = UDim2.new(1, -4, 0, 44)
 			wpBtn.BackgroundColor3 = Color3.fromRGB(26, 35, 48)
 			wpBtn.Text = ""
 			wpBtn.Parent = wpContainer
@@ -892,8 +1002,10 @@ local function buildGui()
 			zoneLbl.Text = wp.ZoneLabel
 			zoneLbl.Parent = wpBtn
 
-			wpBtn.MouseButton1Click:Connect(function()
-				BoatDriveController.SetCourse(wp.Id)
+			wpBtn.Activated:Connect(function()
+				if BoatDriveController.SetCourse(wp.Id) then
+					closeHelmCourse()
+				end
 			end)
 			waypointButtons[wp.Id] = wpBtn
 		end
@@ -903,7 +1015,7 @@ local function buildGui()
 	cancelCourseBtn.Name = "CancelCourseButton"
 	cancelCourseBtn.AnchorPoint = Vector2.new(0.5, 1)
 	cancelCourseBtn.Position = UDim2.new(0.5, 0, 1, -9)
-	cancelCourseBtn.Size = UDim2.new(1, -20, 0, 24)
+	cancelCourseBtn.Size = UDim2.new(1, -20, 0, 44)
 	cancelCourseBtn.BackgroundColor3 = Color3.fromRGB(148, 56, 56)
 	cancelCourseBtn.Font = Enum.Font.GothamBold
 	cancelCourseBtn.TextSize = 11
@@ -913,8 +1025,85 @@ local function buildGui()
 	cancelCourseBtn.Parent = courseFrame
 	createCorner(cancelCourseBtn, UDim.new(0, 7))
 
-	cancelCourseBtn.MouseButton1Click:Connect(function()
+	cancelCourseBtn.Activated:Connect(function()
 		BoatDriveController.CancelCourse("Cancelled")
+	end)
+
+	-- Harbor Signal helm status and actions stay separate from the course picker.
+	helmReadout = Instance.new("Frame")
+	helmReadout.Name = "HarborHelmStatus"
+	helmReadout.Size = UDim2.fromOffset(156, 81)
+	helmReadout.BackgroundColor3 = Harbor.Panel
+	helmReadout.Visible = false
+	helmReadout.Parent = screenGui
+	createCorner(helmReadout, UDim.new(0, 12))
+	createStroke(helmReadout, Harbor.Edge, 0.35)
+	Glyphs.Tile(helmReadout, "Boat", UDim2.fromOffset(9, 9), 25)
+	local function readoutLabel(y: number, textSize: number, title: boolean): TextLabel
+		local label = Instance.new("TextLabel")
+		label.Position = UDim2.fromOffset(43, y)
+		label.Size = UDim2.new(1, -51, 0, 18)
+		label.BackgroundTransparency = 1
+		label.Font = if title then Enum.Font.GothamBold else Enum.Font.GothamMedium
+		label.TextSize = textSize
+		label.TextColor3 = if title then Harbor.Shell else Harbor.Muted
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		label.Parent = helmReadout
+		return label
+	end
+	helmBoat = readoutLabel(9, 14, true)
+	helmSpeed = readoutLabel(29, 11, false)
+	local track = Instance.new("Frame")
+	track.Position = UDim2.fromOffset(10, 59)
+	track.Size = UDim2.new(1, -20, 0, 7)
+	track.BackgroundColor3 = Harbor.Raised
+	track.BorderSizePixel = 0
+	track.Parent = helmReadout
+	createCorner(track, UDim.new(1, 0))
+	helmFill = Instance.new("Frame")
+	helmFill.Size = UDim2.fromScale(0, 1)
+	helmFill.BackgroundColor3 = Harbor.Sea
+	helmFill.BorderSizePixel = 0
+	helmFill.Parent = track
+	createCorner(helmFill, UDim.new(1, 0))
+
+	helmButtons = Instance.new("Frame")
+	helmButtons.Name = "HarborHelmActions"
+	helmButtons.Size = UDim2.fromOffset(106, 94)
+	helmButtons.BackgroundTransparency = 1
+	helmButtons.Visible = false
+	helmButtons.Parent = screenGui
+	local function helmButton(name: string, label: string, y: number): TextButton
+		local button = Instance.new("TextButton")
+		button.Name = name
+		button.Position = UDim2.fromOffset(0, y)
+		button.Size = UDim2.new(1, 0, 0, 44)
+		button.BackgroundColor3 = Harbor.Raised
+		button.Font = Enum.Font.GothamBold
+		button.Text = label
+		button.TextSize = 11
+		button.TextColor3 = Harbor.Shell
+		button.Parent = helmButtons
+		createCorner(button, UDim.new(0, 8))
+		createStroke(button, Harbor.Edge, 0.4)
+		Motion.Button(button)
+		return button
+	end
+	helmButton("LeaveHelm", "Leave Helm", 0).Activated:Connect(function()
+		if not BoatDriveController.IsDriving() then return end
+		local character = localPlayer.Character
+		local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
+		if humanoid then humanoid.Sit = false end
+	end)
+	toggleCourse = helmButton("ToggleCourse", "Set Course", 50)
+	toggleCourse.Activated:Connect(function()
+		if not BoatDriveController.IsDriving() then return end
+		courseOpen = true
+		refreshHelm()
+		if courseFrame.Visible and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			GuiService.SelectedObject = closeCourse
+		end
 	end)
 
 	-- Side-by-side Nearest Sell & Gear Shop Teleport pills (directly under CoinPill)
@@ -1094,6 +1283,20 @@ local function refreshShopTeleportPills(now: number)
 	end
 end
 
+function BoatUiController.CanSetCourse(): boolean
+	return BoatDriveController.IsDriving()
+end
+
+function BoatUiController.OpenCoursePicker()
+	if not BoatDriveController.IsDriving() then return end
+	courseOpen = true
+	refreshHelm()
+	if courseFrame.Visible and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		local close = courseFrame:FindFirstChild("CloseCourse")
+		if close and close:IsA("GuiButton") then GuiService.SelectedObject = close end
+	end
+end
+
 function BoatUiController.OpenBoatDockModal(anchorPos: Vector3, dockTitle: string?, dockId: string?)
 	dockAnchorPos = anchorPos
 	currentDockId = dockId or "SunnyIsland"
@@ -1166,6 +1369,7 @@ function BoatUiController.Init(boatRemotes: BoatUiRemotes)
 		refreshModal()
 	end)
 
+	local courseDestinationId: string? = nil
 	BoatDriveController.OnStateChanged(function(driveState: BoatDriveController.DriveState, reason: BoatDriveController.AutopilotReason)
 		refreshCoursePanel(driveState)
 		if reason == "Started" and driveState.activeWaypointId then
@@ -1175,12 +1379,17 @@ function BoatUiController.Init(boatRemotes: BoatUiRemotes)
 				Color3.fromRGB(40, 96, 142)
 			)
 		elseif reason == "Arrived" then
-			showToast("Arrived at destination! Ready to cast.", Color3.fromRGB(32, 92, 68))
+			if courseDestinationId == "LanternHarbor" then
+				showToast("Swim around the dock's end to the shallows. Walk on from shore.", Color3.fromRGB(32, 92, 68))
+			else
+				showToast("Arrived at destination! Ready to cast.", Color3.fromRGB(32, 92, 68))
+			end
 		elseif reason == "ManualOverride" then
 			showToast("Manual helm engaged", Color3.fromRGB(46, 58, 76))
 		elseif reason == "Cancelled" then
 			showToast("Course cancelled", Color3.fromRGB(46, 58, 76))
 		end
+		courseDestinationId = driveState.activeWaypointId
 	end)
 
 	EconomyStateStore.OnUpgradeActionResult(function(res)
@@ -1202,15 +1411,6 @@ function BoatUiController.Init(boatRemotes: BoatUiRemotes)
 
 	localPlayer.CharacterRemoving:Connect(closeModal)
 
-	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if gameProcessed then
-			return
-		end
-		if input.KeyCode == Enum.KeyCode.Escape then
-			closeModal()
-		end
-	end)
-
 	RunService.RenderStepped:Connect(function()
 		local now = os.clock()
 		if toastFrame and toastFrame.Visible and now >= toastExpiry then
@@ -1220,6 +1420,11 @@ function BoatUiController.Init(boatRemotes: BoatUiRemotes)
 		if now - lastShopPreviewRefresh >= 0.4 then
 			lastShopPreviewRefresh = now
 			refreshShopTeleportPills(now)
+		end
+
+		if now - lastHelmUpdate >= 0.125 then
+			lastHelmUpdate = now
+			refreshHelm()
 		end
 
 		if courseFrame and courseFrame.Visible then

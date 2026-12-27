@@ -2,10 +2,12 @@
 title: All Mechanics Reference
 status: active
 area: systems
-updated: 2026-12-14
+updated: 2026-12-27
 ---
-	
+
 # Fishnett — All Mechanics Reference (Live `src/` Audit)
+
+> See [[Current Build and Next Steps]] for the distinction between code, saved Studio content, and runtime verification. The Plot 01 catch crate and Rare art are not evidence that the pilot or Rare models have been tested in gameplay.
 
 Complete master technical reference of every implemented mechanic in **Fishnett**, audited directly from the live Luau source tree (`src/ReplicatedStorage/Shared/`, `src/ServerScriptService/`, and `src/StarterPlayer/StarterPlayerScripts/`).
 
@@ -71,8 +73,8 @@ stateDiagram-v2
 
 | Challenge Grade | Catch Interval Mult | Haul Duration Mult | Bonus Luck | Bonus Catch Rolls | Extra Mutation Modifiers (`FishSpawnerService`) |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`Perfect`** | `0.55×` | `0.75×` | `+0.45x` | `+2` (`+3` if Resisting) | `+8%` additive first-mutation base (`+0.08`) & `+18%` additive dual-mutation chance (`+0.18`) |
-| **`Good`** | `0.75×` | `0.88×` | `+0.20x` | `+1` (`+2` if Resisting) | Standard mutation roll |
+| **`Perfect`** | `0.75×` | `0.90×` | `+0.30x` | `+2` (`+3` if Resisting) | `+8%` additive first-mutation base (`+0.08`) & `+3%` additive dual-mutation chance (`+0.03`) |
+| **`Good`** | `0.86×` | `0.94×` | `+0.15x` | `+1` (`+2` if Resisting) | Standard mutation roll |
 | **`Miss`** | `1.00×` | `1.00×` | `+0.00x` | `0` | Standard mutation roll |
 
 - **Complete Resisting Predator Species List (12 Species in `FishConfig.luau`):**
@@ -228,27 +230,27 @@ Let $\Delta L = \max(0, \text{effectiveLuck} - 1.0)$. Total base weight = `1,000
 | **`Colossal`** | `5` (`0.5%`) | $5 \cdot \min(5.0,\, 1 + 1.40\Delta L)$ | `2.15–3.00×` | `3.50×` | `1.85×` | `200` |
 
 ### 2.4 Ten Mutations & Dual-Mutation Rolls
-Total base mutation weight = **`212`**. Rare mutations (`Weight <= 16`) gain a luck tilt factor: $\min(3.0,\, 1 + \Delta L \cdot (16 / \text{Weight}) \cdot 0.12)$.
+Total base mutation weight = **`212`**. Stacked mutation weight multipliers cap at **`5.0×`**, and rare mutations (`Weight <= 16`) gain a restrained luck tilt factor: $\min(1.4,\, 1 + \Delta L \cdot (16 / \text{Weight}) \cdot 0.025)$ using soft-compressed effective luck (`compressEffectiveLuck`: linear `1:1` up to `2.5`, then `2.5 + excess / (1 + excess * 0.25)`).
 
 | Mutation | Value Mult | Base Weight | Contextual World/Zone Weight Boosts (`buildContextualMutationMults`) |
 | :--- | :---: | :---: | :--- |
 | **`Moss`** | `1.50×` | `40` | Low Tide `1.10×`, DeepFrenzy `2.4×` (`×1.3` outer) |
-| **`Bubble`** | `1.75×` | `34` | LightRain `1.50×`, Squall `1.35×`, NightDrift `2.8×` |
+| **`Bubble`** | `1.75×` | `34` | LightRain `1.50×`, Squall `1.50×`, NightDrift `2.8×` |
 | **`Frost`** | `2.00×` | `26` | DeepReef `1.8×`, SunkenReach `2.4×`, NightDrift `3.0×` |
 | **`Coral`** | `2.00×` | `26` | Driftshore `1.9×`, DeepReef `2.3×`, DeepFrenzy `2.6×` (`×1.4` outer) |
 | **`Lantern`** | `2.25×` | `24` | Night `2.2×`, Dusk `1.6×`, GlowtideSurge `2.5×`, Galleon `1.35×` |
 | **`Gold`** | `2.50×` | `22` | Misty `1.35×`, ShimmeringSchool `2.0×` |
-| **`Storm`** | `3.00×` | `16` | Squall `3.50×`, LightRain `2.2×`, Bluewide `1.8×`, SunkenReach `2.0×`, StormSurge `3.8×` |
+| **`Storm`** | `3.00×` | `16` | Squall `3.20×`, LightRain `2.2×`, Bluewide `1.8×`, SunkenReach `2.0×`, StormSurge `3.8×` |
 | **`Star`** | `3.50×` | `12` | Night `2.5×`, Dusk `1.5×`, GlowtideSurge `4.0×` (`×1.5` SunkenReach) |
 | **`Shadow`** | `4.00×` | `10` | Night `2.0×`, SunkenReach `2.4×` |
-| **`Rainbow`** | `10.00×` | `2` | GlowtideSurge `4.5×` (`×1.5` SunkenReach), ShimmeringSchool `2.0×` |
+| **`Rainbow`** | `10.00×` | `2` | GlowtideSurge `2.2×` (`×1.2` SunkenReach), ShimmeringSchool `1.35×` |
 
 - **Single & Dual Roll Formulas (`rollMutations`):**
-  - First mutation chance: `firstChance = clamp((0.14 * luck + (0.08 if Perfect else 0)) * chanceScale, 0, 0.72)` (then pity ramp up to `0.95`, or `1.00` at `mutationDryStreak >= 20`).
+  - First mutation chance: `firstChance = clamp((0.14 * compressedLuck + (0.08 if Perfect else 0)) * chanceScale, 0, 0.45)` (then pity ramp up to `0.95`, or `1.00` at `mutationDryStreak >= 20`).
   - Dual mutation chance (only if first succeeds; second mutation cannot duplicate first):
-    - `highLuckDual = clamp(0.04 + (luck - 1.25) * 0.08, 0.04, 0.28)` if `luck >= 1.25` else `0`
-    - `perfectDual = 0.18` if `isPerfectChallenge` else `0`
-    - `secondChance = clamp((highLuckDual + perfectDual) * chanceScale, 0, 0.40)`
+    - `highLuckDual = clamp(0.02 + (compressedLuck - 1.25) * 0.03, 0.02, 0.06)` if `compressedLuck >= 1.25` else `0`
+    - `perfectDual = 0.03` if `isPerfectChallenge` else `0`
+    - `secondChance = clamp((highLuckDual + perfectDual) * chanceScale, 0, 0.10)`
     - Value multipliers multiply together (e.g., `Rainbow × Shadow = 40.0×`).
 
 ### 2.5 Exact 1-in-X Catch Odds (`ComputeCatchOdds` & `FormatOdds`)
@@ -265,7 +267,7 @@ $$p = 0.14 \cdot \frac{w_1}{W} \cdot \left[0.04 \cdot \frac{w_2}{\max(1, W - w_1
 - **Dynamic Fishing Hotspots (`FishConfig.HotspotSettings`):**
   - `MAX_ACTIVE = 2` (`+1` during active M4 Ocean Surge), initial spawn `15–25s`, cadence `75–110s` (scaled by surge `HotspotIntervalMult`), duration `90s` (expiry deferred while any hotspot shadow has `soakLocks > 0`), radius `14` studs (starter) / `16` studs (outer), minimum separation `40` studs, `EXTRA_STOCK_CAP = 6`, player-near weight `3` vs base `1` within `220` studs.
   - **`FeedingFrenzy` (weight `65`):** `0.80×` catch interval, `+0.30x` luck, `1.20×` mutation chance, `2–3` extra shadows, `+1` bonus stock.
-  - **`ShimmeringSchool` (weight `35`):** `0.90×` catch interval, `+0.45x` luck, `1.50×` mutation chance, `2.0×` weight for `Gold`/`Bubble`/`Star`/`Rainbow`, `2` extra shadows, `MinRarityRankBias = 2`.
+  - **`ShimmeringSchool` (weight `35`):** `0.90×` catch interval, `+0.45x` luck, `1.50×` mutation chance, `2.0×` weight for `Gold`/`Bubble`/`Star` (`1.35×` `Rainbow`), `2` extra shadows, `MinRarityRankBias = 2`.
 - **Roaming Trophy Shadows (`FishConfig.TrophySettings`):**
   - `MAX_ACTIVE = 1`, initial spawn `45–65s`, respawn `120–165s`, lifetime `120s`, `STOCK = 1`, forced max zone rarity (`SizeClass = "L"`, `IsResisting = true`), sweeping leg length `22–42` studs at `2.6–3.4 studs/s` (`0.8–1.4s` pause), `BITE_CHANCE = 0.95`, `+0.60x` luck, `1.65×` mutation chance, **guaranteed `Big`/`Huge`/`Colossal` size tier** (`Small` and `Normal` weights forced to `0`), base weight floor `WEIGHT_MIN_T = 0.65`, `VISUAL_SCALE = 1.45×`, `LOCK_CATCH_GRACE_STUDS = 4.5`.
 - **Spawner Budget & Hero Cap:** `82` total ambient shadows across the 6 `ZoneMapConfig` polygons (`FishShadowVisualController` caps rendered 3D hero swimmers to `6` within `95` studs).
@@ -297,7 +299,7 @@ $$p = 0.14 \cdot \frac{w_1}{W} \cdot \left[0.04 \cdot \frac{w_2}{\max(1, W - w_1
 | `MagnetNet` | Driftshore Raft | `1,600,000` | `18` (`+2`) | `58` | `17s` | `1.50s` | `1.00s` | `1.55x` | `+2` haul capacity, `1.0×` open-water interval (no `1.25×` penalty), `Storm 2.0×` |
 | `StormNet` | Bluewide Raft | `2,400,000` | `20` | `62` | `18s` | `1.45s` | `0.96s` | `1.68x` | `Storm 4.0×`; Squall/StormSurge: `0.78×` interval, `+0.30x` luck, `1.0×` open-water; LightRain: `0.88×` interval & `+0.14x` luck |
 | `ChainNet` | Deep Reef Raft | `3,100,000` | `21` | `60` | `18s` | `1.46s` | `0.96s` | `1.72x` | `28%` chain-pull bonus fish per catch, `Shadow 2.2×`, `Frost 2.0×`; `+0.15x` luck in Hotspot / Bluewide / DeepReef / SunkenReach |
-| `GoldenNet` | Sunken Reach Raft | `4,250,000` | `22` | `64` | `18s` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` luck, `Gold 3.5×`, `Rainbow 4.0×` |
+| `GoldenNet` | Sunken Reach Raft | `95,000,000` | `22` | `64` | `18s` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` luck, `Gold 3.5×`, `Rainbow 2.0×` |
 
 ### 3.3 Tier-Capped Upgrades (`UpgradesConfig.luau`)
 - **Price Formula:** $\text{Price} = \max\!\big(250,\,\text{round}(\text{BasePrice} \times \text{CostMult} \times 1.5^{\text{currentLevel}} / 250) \times 250\big)$.
@@ -334,10 +336,10 @@ Max stack `50` charges per bait; consumes `1` charge per completed haul with cat
 
 | Bait ID | Display Name | Price (C) | Pack Size | Effect |
 | :--- | :--- | :---: | :---: | :--- |
-| `QuickChum` | Quick Chum | `6,000` | `15` | `0.85×` (`-15%`) bite interval |
-| `TideLure` | Tide Lure | `12,000` | `12` | `+0.14x` luck; `Coral 1.6×`, `Bubble 1.6×` |
-| `LanternOil` | Lantern Oil | `21,000` | `10` | `+0.10x` luck; `Lantern 2.2×`, `Star 1.8×`, `Gold 1.5×` |
-| `PredatorChum` | Predator Chum | `32,500` | `10` | `+0.12x` luck; `+75%` (`1.75×`) resisting predator species weight |
+| `QuickChum` | Quick Chum | `4,500` | `15` | `0.90×` (`-10%`) bite interval & `+0.06x` luck |
+| `TideLure` | Tide Lure | `12,000` | `12` | `+0.30x` luck; `Coral 2.0×`, `Bubble 2.0×` |
+| `LanternOil` | Lantern Oil | `35,000` | `10` | `+0.25x` luck; `Lantern 2.2×`, `Star 1.8×`, `Gold 1.5×` |
+| `PredatorChum` | Predator Chum | `85,000` | `10` | `+0.28x` luck; `2.0×` resisting predator species weight |
 
 ---
 
@@ -474,7 +476,7 @@ Initial delay `420–540s`; cooldown `900–1200s`; wave overlap uses a **non-do
 
 | Surge ID | Wt | Warn / Active | Base Luck & MutMult | Special Modifiers | Wave `(Amp / Steep / Uv / Emissive W→A)` |
 | :--- | :---: | :---: | :---: | :--- | :---: |
-| `GlowtideSurge` | `30` | `20s / 180s` | `+0.35x` / `1.45×` | `Star 4.0×`, `Rainbow 4.5×`, `Lantern 2.5×`; SunkenReach extra `+0.20x` luck & `Star/Rainbow 1.5×`; Hotspot `0.5×` cd, `2.0×` Shimmer | `0.90 / 0.55 / 0.14` (`0.35 → 1.00`) |
+| `GlowtideSurge` | `30` | `20s / 180s` | `+0.35x` / `1.45×` | `Star 4.0×`, `Rainbow 2.2×`, `Lantern 2.5×`; SunkenReach extra `+0.20x` luck, `Star 1.5×`, `Rainbow 1.2×`; Hotspot `0.5×` cd, `2.0×` Shimmer | `0.90 / 0.55 / 0.14` (`0.35 → 1.00`) |
 | `NightDrift` | `25` | `15s / 150s` | `+0.20x` / `1.25×` | `Bubble 2.8×`, `Frost 3.0×`; `0.92×` interval (`0.85×` outer, `+0.10x` outer luck); Hotspot `0.75×` cd, `1.5×` outer | `0.65 / 0.46 / 0.12` (`0.20 → 0.55`) |
 | `DeepFrenzy` | `25` | `15s / 150s` | `+0.18x` / `1.20×` | `Coral 2.6×`, `Moss 2.4×`; outer extra `+0.22x` luck, `0.90×` interval, `Coral 1.4×`, `Moss 1.3×`; Hotspot `0.65×` cd, `2.5×` outer | `1.25 / 0.65 / 0.18` (`0.25 → 0.70`) |
 | `StormSurge` | `20` | `15s / 150s` | `+0.22x` / `1.30×` | `Storm 3.8×`, `0.95×` interval, `ForceSquallVisuals = true`, `+20%` Challenge window (`1.20×`) & `+0.18x` Challenge luck | `3.00 / 0.92 / 0.36` (`0.25 → 0.65`) |
@@ -512,11 +514,15 @@ Initial delay `420–540s`; cooldown `900–1200s`; wave overlap uses a **non-do
 - **Hotkeys & Controls:** `P` (or bottom-right `Photo [P]` pill) enters/exits, `Esc` exits, `H` hides/shows control bar (tap screen to restore bar on touch), `FOV -` / `FOV +` adjusts `Camera.FieldOfView` in `5°` steps across **`50°–85°`** (default `70°`).
 - **State Protection:** Sets `localPlayer:SetAttribute("PhotoModeActive", true)` (guards net casting input), snapshots and hides all other `PlayerGui` `ScreenGui`s + CoreGui (`PlayerList`, `Backpack`, `Chat`, `EmotesMenu`), hides any dynamically added `ScreenGui` while active, and restores everything cleanly on exit or `CharacterRemoving`.
 
+### 8.4 Interactive Fish Pull-Out (`HeldFishService.luau` + `HeldFishController.luau`)
+- **Pull-Out & Stow:** Players can tap any fish row in **Fish Bag** (`HudBagPanel`) or use the compact **`Hold Fish` / `Tap to put away`** HUD pill (`HeldFishHUD`) to hold a fish in 3D in their hand.
+- **Server-Replicated Visuals:** `NetCasting/SetHeldFish` (`0.20s` debounce) validates species, size tier, weight bounds, and mutations and replicates via `Player` attributes (`HeldFishUid`, `HeldFishId`, `HeldFishSizeTier`, `HeldFishWeight`, `HeldFishMutations`). All clients render the real rigged species model (`FishVisualRigUtil.CloneHeroFish`) scaled by `SizeClass × SizeTier.VisualScale`, with mutation VFX and an eased R15 right-arm raise (two-handed cradle for `Huge`/`Colossal`). Stays visible in Photo Mode; auto-stows on cast, boat seat, death/respawn, or selling/moving the fish.
+
 ---
 
-## 9. Complete RemoteEvent Directory (`64` Active Remotes)
+## 9. Complete RemoteEvent Directory (`65` Active Remotes)
 
-All 64 `RemoteEvent` instances are created at server startup in `src/ServerScriptService/NetCasting/NetCastingServer.server.luau` under `ReplicatedStorage/Remotes/`:
+All 65 `RemoteEvent` instances are created at server startup in `src/ServerScriptService/NetCasting/NetCastingServer.server.luau` under `ReplicatedStorage/Remotes/`:
 
 | Folder | RemoteEvent Name | Direction | Debounce / Throttle | Purpose |
 | :--- | :--- | :---: | :---: | :--- |
@@ -527,6 +533,7 @@ All 64 `RemoteEvent` instances are created at server startup in `src/ServerScrip
 | `NetCasting` | `CastStateChanged` | `S → C` | State transitions | Sync cast state, challenge window/grade, & `coop` payload |
 | `NetCasting` | `HaulCompleted` | `S → C` | Per-haul | Deliver committed/auto-sold catches & haul summary |
 | `NetCasting` | `NetVisualSync` | `S → C` | All clients | Broadcast Cast/Splash/Haul/Cancel 3D net VFX |
+| `NetCasting` | `SetHeldFish` | `C → S` | `0.2s` | Pull out or stow a fish in hand (replicated via `Player` attributes) |
 | `FishShadows` | `RequestShadowSnapshot` | `C → S` | `2.0s` | Request full active shadow & hotspot snapshot |
 | `FishShadows` | `ShadowSnapshot` | `S → C` | On request | Initial list of active shadows & hotspots |
 | `FishShadows` | `ShadowSpawned` | `S → C` | All clients | Replicate newly spawned shadow or Trophy |

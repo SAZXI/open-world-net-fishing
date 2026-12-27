@@ -7,6 +7,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -470,6 +471,116 @@ local function scheduleReconcile()
  task.defer(function() scheduled=false;reconcileSlots() end)
 end
 
+-- Only players who used the pilot publish this display. Resolve their current
+-- plot at render time so a rejoin can use a different set of existing slots.
+type VisitorDisplay = {
+ folder: Folder,
+ handles: { FishVisualRigUtil.RiggedFishHandle },
+ connection: RBXScriptConnection,
+}
+local visitorDisplays: { [Player]: VisitorDisplay } = {}
+local visitorWatches: { [Player]: { RBXScriptConnection } } = {}
+
+local function clearVisitor(player: Player)
+ local display=visitorDisplays[player]
+ if not display then return end
+ display.connection:Disconnect()
+ for _,handle in display.handles do FishVisualRigUtil.DestroyHandle(handle) end
+ display.folder:Destroy()
+ visitorDisplays[player]=nil
+end
+
+local function refreshVisitor(player: Player)
+ clearVisitor(player)
+ if player==Players.LocalPlayer then return end
+ local id=player:GetAttribute("ShowcasePlotId")
+ local encoded=player:GetAttribute("PilotPublicDisplay")
+ if typeof(id)~="number" or typeof(encoded)~="string" then return end
+ local sunny=workspace:FindFirstChild("SunnyIsland")
+ local plots=sunny and sunny:FindFirstChild("Plots")
+ local plot=plots and plots:FindFirstChild(string.format("Plot_%02d",id))
+ local slots=plot and plot:FindFirstChild("ShowcaseSlots")
+ if not slots then return end
+ local ok,data=pcall(function() return HttpService:JSONDecode(encoded) end)
+ if not ok or typeof(data)~="table" then return end
+ local folder=Instance.new("Folder")
+ folder.Name="LocalPilotVisitorFish"
+ folder.Parent=workspace
+ local handles: { FishVisualRigUtil.RiggedFishHandle }={}
+ local swimmers: { {root: BasePart, center: Vector3, index: number} }={}
+ for index=1,3 do
+  local fish=data[tostring(index)]
+  local slot=slots:FindFirstChild("Slot"..index)
+  local water=slot and slot:FindFirstChild("PoolWater")
+  if typeof(fish)=="table" and typeof(fish.fishId)=="string" and water and water:IsA("BasePart") then
+   local spec=FishConfig.Get(fish.fishId)
+   if spec then
+    local scale=math.clamp(0.68*FishConfig.ResolveSizeTier(fish.sizeTier).VisualScale,0.48,1.25)
+    local handle=FishVisualRigUtil.CloneHeroFish(spec.Id,scale,folder,"VisitorFish"..index,false)
+    local root: BasePart
+    if handle then
+     table.insert(handles,handle)
+     if typeof(fish.mutations)=="table" then FishVisualRigUtil.ApplyMutationVisuals(handle,fish.mutations) end
+     root=handle.rootPart
+    else
+     local body=Instance.new("Part")
+     body.Shape=Enum.PartType.Ball
+     body.Size=Vector3.new(0.75,0.6,1.5)*scale/0.68
+     body.Anchored=true
+     body.CanCollide=false;body.CanTouch=false;body.CanQuery=false
+     body.Color=RARITY_BASE_COLORS[spec.Rarity] or RARITY_BASE_COLORS.Common
+     body.Material=Enum.Material.SmoothPlastic
+     body.Parent=folder
+     root=body
+    end
+    table.insert(swimmers,{root=root,center=water.Position+Vector3.new(0,0.8,0),index=index})
+   end
+  end
+ end
+ local connection=RunService.RenderStepped:Connect(function()
+  local t=os.clock()*0.85
+  for _,swimmer in swimmers do
+   local angle=t+swimmer.index*2.1
+   local pos=swimmer.center+Vector3.new(math.cos(angle),math.sin(angle*2)*0.1,math.sin(angle)*1.1)
+   local tangent=Vector3.new(-math.sin(angle),0,math.cos(angle))
+   local cf=CFrame.lookAt(pos,pos+tangent)
+   swimmer.root.CFrame=if swimmer.root:IsA("MeshPart") then FishVisualRigUtil.ToMeshCFrame(cf) else cf
+  end
+ end)
+ visitorDisplays[player]={folder=folder,handles=handles,connection=connection}
+end
+
+local function initVisitorDisplays()
+ local function watch(player: Player)
+  if player==Players.LocalPlayer or visitorWatches[player] then return end
+  visitorWatches[player]={
+   player:GetAttributeChangedSignal("PilotPublicDisplay"):Connect(function() refreshVisitor(player) end),
+   player:GetAttributeChangedSignal("ShowcasePlotId"):Connect(function() refreshVisitor(player) end),
+  }
+  refreshVisitor(player)
+ end
+ Players.PlayerAdded:Connect(watch)
+ Players.PlayerRemoving:Connect(function(player)
+  clearVisitor(player)
+  local connections=visitorWatches[player]
+  if connections then for _,connection in connections do connection:Disconnect() end end
+  visitorWatches[player]=nil
+ end)
+ for _,player in Players:GetPlayers() do watch(player) end
+ local scheduledRefresh=false
+ local function changed(inst: Instance)
+  if inst.Name~="ShowcaseSlots" and inst.Name~="PoolWater" and not string.match(inst.Name,"^Plot_%d%d$") then return end
+  if scheduledRefresh then return end
+  scheduledRefresh=true
+  task.defer(function()
+   scheduledRefresh=false
+   for player in visitorWatches do refreshVisitor(player) end
+  end)
+ end
+ workspace.DescendantAdded:Connect(changed)
+ workspace.DescendantRemoving:Connect(changed)
+end
+
 function ShowcaseVisualController.Init()
 	ensureVisualsFolder()
  Players.LocalPlayer:GetAttributeChangedSignal("ShowcasePlotId"):Connect(scheduleReconcile)
@@ -480,6 +591,7 @@ function ShowcaseVisualController.Init()
  end
  workspace.DescendantAdded:Connect(changed)
  workspace.DescendantRemoving:Connect(changed)
+ initVisitorDisplays()
  scheduleReconcile()
 
 	EconomyStateStore.Subscribe(refreshFromState)

@@ -11,6 +11,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local Harbor = require(script.Parent.Parent:WaitForChild("HarborSignal")).Colors
+local Motion = require(script.Parent.Parent:WaitForChild("HudMotion"))
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
@@ -44,11 +48,21 @@ local recordsHaulsLabel: TextLabel
 local recordsPerfectLabel: TextLabel
 local recordsHeaviestLabel: TextLabel
 local recordsBestValLabel: TextLabel
-local rebirthHeaderLabel: TextLabel
-local rebirthBonusLabel: TextLabel
-local rebirthReqLabel: TextLabel
-local rebirthButton: TextButton
-local rebirthConfirmPending = false
+type RebirthResult = EconomyStateStore.RebirthResultPayload
+type Page = "License" | "Requirements" | "Review" | "Complete"
+type StatRow = { label: TextLabel, value: TextLabel }
+type LicenseView = {
+	title: TextLabel, intro: TextLabel, errorText: TextLabel, overview: Frame, rebirthBody: Frame,
+	rows: { StatRow }, section: TextLabel, detail: TextLabel, detailSmall: TextLabel,
+	action: TextButton, back: TextButton, close: TextButton, scroller: ScrollingFrame,
+}
+local view: LicenseView? = nil
+local page: Page = "License"
+local rebirthSubmitting = false
+local rebirthRequestId = 0
+local completed: RebirthResult? = nil
+local errorMessage: string? = nil
+local lastPage: Page? = nil
 
 local toastFrame: Frame
 local toastLabel: TextLabel
@@ -80,6 +94,26 @@ local function createStroke(parent: Instance, color: Color3?, transparency: numb
 	s.Thickness = 1
 	s.Parent = parent
 	return s
+end
+
+
+local function stat(row: StatRow, label: string, value: string, accent: Color3)
+	row.label.Text = label
+	row.value.Text = value
+	row.value.TextColor3 = accent
+end
+
+local function focus(control: GuiObject)
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and control.Visible and control.Selectable then
+		GuiService.SelectedObject = control
+	end
+end
+
+local function setEnabled(button: TextButton, enabled: boolean)
+	button.Active = enabled
+	button.Interactable = enabled
+	button.Selectable = enabled
+	button.AutoButtonColor = enabled
 end
 
 local function refreshUi()
@@ -171,74 +205,119 @@ local function refreshUi()
 			recordsBestValLabel.Text = "Best Catch: —"
 		end
 
-		local extraUpg = EconomyConstants.ComputeRebirthExtraUpgradeLevels(rebirths)
+
+		local panel = view
+		if not panel then return end
 		local reqLv = EconomyConstants.GetRebirthRequiredLicenseLevel(rebirths)
 		local reqCatches = EconomyConstants.GetRebirthRequiredTotalCatches(rebirths)
-		local canRebirth = lic.level >= reqLv and rec.totalCatches >= reqCatches
-		if not canRebirth then
-			rebirthConfirmPending = false
+		local levelMet = lic.level >= reqLv
+		local catchesMet = rec.totalCatches >= reqCatches
+		local ready = levelMet and catchesMet
+		if page == "Review" and not ready and not rebirthSubmitting then page = "Requirements" end
+		if lastPage ~= page then
+			lastPage = page
+			panel.scroller.CanvasPosition = Vector2.zero
 		end
 
-		rebirthHeaderLabel.Text = string.format("Rebirth %d → %d", rebirths, rebirths + 1)
-		rebirthBonusLabel.Text = string.format(
-			"Perks: +%.2fx Luck • +%d Max Upgrade Lv",
-			rebirthLuck,
-			extraUpg
-		)
-		rebirthReqLabel.Text = string.format(
-			"Req: Lv. %d/%d  •  Catches %s/%s",
-			lic.level,
-			reqLv,
-			formatNumber(rec.totalCatches),
-			formatNumber(reqCatches)
-		)
-		rebirthReqLabel.TextColor3 = if canRebirth
-			then Color3.fromRGB(145, 232, 180)
-			else Color3.fromRGB(168, 184, 206)
+		panel.overview.Visible = page == "License"
+		panel.rebirthBody.Visible = page ~= "License"
+		local step = if page == "Complete" and completed then completed.rebirths or rebirths else rebirths + 1
+		local showBack = page == "Requirements" or page == "Review"
+		panel.back.Visible = showBack
+		setEnabled(panel.back, showBack and not rebirthSubmitting)
+		panel.back.Text = "Back"
+		ModalInput.SetFocusOverride(popoverFrame, if showBack and not rebirthSubmitting then panel.back elseif page == "Complete" then panel.action else panel.close)
+		panel.action.Position = UDim2.fromOffset(if showBack then 123 else 16, 0)
+		panel.action.Size = UDim2.new(1, if showBack then -139 else -32, 1, 0)
+		panel.errorText.Visible = errorMessage ~= nil and page ~= "License"
+		panel.errorText.Text = errorMessage or ""
+		panel.intro.TextColor3 = Harbor.Muted
+		panel.action.BackgroundColor3 = Harbor.Sea
+		panel.action.TextColor3 = Harbor.Panel
+		panel.section.TextColor3 = Harbor.Sea
+		setEnabled(panel.action, not rebirthSubmitting)
 
-		if canRebirth then
-			rebirthButton.Active = true
-			rebirthButton.AutoButtonColor = true
-			if rebirthConfirmPending then
-				rebirthButton.Text = "Confirm Rebirth? (Resets Coins & Lv.)"
-				rebirthButton.BackgroundColor3 = Color3.fromRGB(204, 88, 62)
-			else
-				rebirthButton.Text = "Rebirth (+0.03x Luck • +1 Cap)"
-				rebirthButton.BackgroundColor3 = Color3.fromRGB(54, 134, 212)
-			end
-			rebirthButton.TextColor3 = Color3.new(1, 1, 1)
+		local currentLuck = EconomyConstants.ComputeRebirthLuckBonus(rebirths)
+		local currentUpgrade = EconomyConstants.ComputeRebirthExtraUpgradeLevels(rebirths)
+		local nextLuck = EconomyConstants.ComputeRebirthLuckBonus(rebirths + 1) - currentLuck
+		local nextUpgrade = EconomyConstants.ComputeRebirthExtraUpgradeLevels(rebirths + 1) - currentUpgrade
+		if page == "License" then
+			panel.title.Text = "Fishing License"
+			panel.action.Text = "Rebirth"
+		elseif page == "Review" then
+			panel.title.Text = string.format("Confirm Rebirth %d?", step)
+			panel.intro.Text = if rebirthSubmitting then "Waiting for server confirmation…" else "This can’t be undone."
+			panel.intro.TextColor3 = Harbor.Warning
+			stat(panel.rows[1], "Spendable Coins", formatNumber(state.coins) .. " C → 0 C", Harbor.Warning)
+			stat(panel.rows[2], "Current License + XP", "Level 1 · 0 XP", Harbor.Warning)
+			panel.section.Text = "YOU KEEP"
+			panel.detail.Text = "Nets, boats, fish, Fish Book and records"
+			panel.detailSmall.Text = "Highest License level remains on record."
+			panel.action.Text = if rebirthSubmitting then "Submitting…" else "Confirm Rebirth"
+			panel.action.BackgroundColor3 = if rebirthSubmitting then Harbor.Raised else Harbor.Coral
+			panel.action.TextColor3 = if rebirthSubmitting then Harbor.Muted else Harbor.Panel
+		elseif page == "Complete" then
+			panel.title.Text = "Rebirth complete"
+			panel.intro.Text = string.format("Rebirth %d unlocked.", step)
+			panel.intro.TextColor3 = Harbor.Sea
+			local success = completed
+			local luck = if success and success.rebirthLuckBonus then success.rebirthLuckBonus else EconomyConstants.ComputeRebirthLuckBonus(step)
+			local upgrades = if success and success.extraUpgradeLevels then success.extraUpgradeLevels else EconomyConstants.ComputeRebirthExtraUpgradeLevels(step)
+			stat(panel.rows[1], "Luck multiplier bonus", string.format("+%.2f", luck), Harbor.Sea)
+			stat(panel.rows[2], "Max upgrade level", string.format("+%d", upgrades), Harbor.Sea)
+			panel.section.Text = "NEXT MILESTONE"
+			panel.detail.Text = string.format("License %d · %s lifetime catches", EconomyConstants.GetRebirthRequiredLicenseLevel(step), formatNumber(EconomyConstants.GetRebirthRequiredTotalCatches(step)))
+			panel.detailSmall.Text = "Your permanent perks are active."
+			panel.action.Text = "Back to License"
+			panel.action.BackgroundColor3 = Harbor.Raised
+			panel.action.TextColor3 = Harbor.Shell
 		else
-			rebirthButton.Active = false
-			rebirthButton.AutoButtonColor = false
-			rebirthButton.Text = string.format("Need Lv.%d & %s Catches", reqLv, formatNumber(reqCatches))
-			rebirthButton.BackgroundColor3 = Color3.fromRGB(40, 48, 62)
-			rebirthButton.TextColor3 = Color3.fromRGB(145, 160, 182)
+			panel.title.Text = string.format("Rebirth %d → %d", rebirths, step)
+			panel.intro.Text = if ready then "Both requirements met." else "Meet both requirements to unlock Rebirth."
+			stat(panel.rows[1], "Fishing License", string.format("%d / %d", lic.level, reqLv), if levelMet then Harbor.Sea else Harbor.Gold)
+			stat(panel.rows[2], "Lifetime catches", formatNumber(rec.totalCatches) .. " / " .. formatNumber(reqCatches), if catchesMet then Harbor.Sea else Harbor.Gold)
+			panel.section.Text = "PERMANENT PERKS"
+			panel.detail.Text = string.format("+%.2f to luck multiplier", nextLuck)
+			panel.detailSmall.Text = string.format("+%d max upgrade level", nextUpgrade)
+			panel.action.Text = if ready then "Review Rebirth" else "Requirements not met"
+			panel.action.BackgroundColor3 = if ready then Harbor.Sea else Harbor.Raised
+			panel.action.TextColor3 = if ready then Harbor.Panel else Harbor.Muted
+			setEnabled(panel.action, ready and not rebirthSubmitting)
 		end
 	end
 end
 
 local function closePopover()
-	rebirthConfirmPending = false
-	if popoverFrame then
-		popoverFrame.Visible = false
-	end
-end
-
-local function togglePopover()
-	if not popoverFrame then
-		return
-	end
-	popoverFrame.Visible = not popoverFrame.Visible
-	if not popoverFrame.Visible then
-		rebirthConfirmPending = false
-	end
-	if popoverFrame.Visible then
-		refreshUi()
+	if popoverFrame then popoverFrame.Visible = false end
+	if not rebirthSubmitting then
+		page = "License"
+		completed = nil
+		errorMessage = nil
 	end
 end
 
 function LicenseUiController.OpenPopover()
-	if popoverFrame and not popoverFrame.Visible then togglePopover() end
+	if not popoverFrame or popoverFrame.Visible then return end
+	popoverFrame.Visible = true
+	refreshUi()
+	local panel = view
+	if panel then focus(panel.close) end
+end
+
+local function togglePopover()
+	if not popoverFrame then return end
+	if popoverFrame.Visible then closePopover() else LicenseUiController.OpenPopover() end
+end
+
+local function back()
+	if rebirthSubmitting then return end
+	if page == "Review" then page = "Requirements" else page = "License"; completed = nil end
+	errorMessage = nil
+	refreshUi()
+	local panel = view
+	if panel then
+		if panel.action.Selectable then focus(panel.action) else focus(panel.back) end
+	end
 end
 
 local function showRebirthToast(res: EconomyStateStore.RebirthResultPayload)
@@ -290,7 +369,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "LicenseHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.IgnoreGuiInset = false
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	screenGui.DisplayOrder = 21
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -302,6 +382,7 @@ local function buildGui()
 	pillBtn.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
 	pillBtn.BackgroundTransparency = 0.18
 	pillBtn.Text = ""
+	pillBtn.Visible = false -- License opens from Explore rather than occupying another HUD slot.
 	pillBtn.AutoButtonColor = true
 	pillBtn.Parent = screenGui
 	createCorner(pillBtn, UDim.new(0, 12))
@@ -374,153 +455,176 @@ local function buildGui()
 
 	pillBtn.MouseButton1Click:Connect(togglePopover)
 
-	-- Lightweight Perks Popover + Career Records + Rebirth
+
+	-- Harbor Signal board 03: four Rebirth states, inside the License panel only.
 	popoverFrame = Instance.new("Frame")
 	popoverFrame.Name = "LicensePopover"
-	popoverFrame.Position = UDim2.fromOffset(18, 64)
-	popoverFrame.Size = UDim2.fromOffset(266, 336)
-	popoverFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
-	popoverFrame.BackgroundTransparency = 0.08
+	popoverFrame:SetAttribute("HarborSignalStyled", true)
+	popoverFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	popoverFrame.Position = UDim2.fromScale(0.5, 0.5)
+	popoverFrame.Size = UDim2.new(1, -24, 1, -20)
+	popoverFrame.BackgroundColor3 = Harbor.Panel
+	popoverFrame.BackgroundTransparency = 0
+	popoverFrame.BorderSizePixel = 0
+	popoverFrame.Active = true
 	popoverFrame.Visible = false
 	popoverFrame.Parent = screenGui
-	createCorner(popoverFrame, UDim.new(0, 12))
-	createStroke(popoverFrame)
+	local bounds = Instance.new("UISizeConstraint")
+	bounds.MaxSize = Vector2.new(356, 383)
+	bounds.Parent = popoverFrame
+	createCorner(popoverFrame, UDim.new(0, 14))
 
-	popoverHeaderLabel = Instance.new("TextLabel")
-	popoverHeaderLabel.Position = UDim2.fromOffset(14, 10)
-	popoverHeaderLabel.Size = UDim2.new(1, -28, 0, 20)
-	popoverHeaderLabel.BackgroundTransparency = 1
-	popoverHeaderLabel.Font = Enum.Font.GothamBold
-	popoverHeaderLabel.TextSize = 13
-	popoverHeaderLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverHeaderLabel.TextColor3 = Color3.fromRGB(165, 205, 238)
-	popoverHeaderLabel.Text = "Lv. 1 • Deckhand"
-	popoverHeaderLabel.Parent = popoverFrame
-
-	popoverBagLabel = Instance.new("TextLabel")
-	popoverBagLabel.Position = UDim2.fromOffset(14, 36)
-	popoverBagLabel.Size = UDim2.new(1, -28, 0, 18)
-	popoverBagLabel.BackgroundTransparency = 1
-	popoverBagLabel.Font = Enum.Font.GothamMedium
-	popoverBagLabel.TextSize = 12
-	popoverBagLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverBagLabel.TextColor3 = Color3.fromRGB(220, 232, 246)
-	popoverBagLabel.Text = "Bag Capacity: 100 (+0)"
-	popoverBagLabel.Parent = popoverFrame
-
-	popoverLuckLabel = Instance.new("TextLabel")
-	popoverLuckLabel.Position = UDim2.fromOffset(14, 58)
-	popoverLuckLabel.Size = UDim2.new(1, -28, 0, 18)
-	popoverLuckLabel.BackgroundTransparency = 1
-	popoverLuckLabel.Font = Enum.Font.GothamMedium
-	popoverLuckLabel.TextSize = 12
-	popoverLuckLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverLuckLabel.TextColor3 = Color3.fromRGB(130, 225, 180)
-	popoverLuckLabel.Text = "Passive Luck: +0%"
-	popoverLuckLabel.Parent = popoverFrame
-
-	popoverNextLabel = Instance.new("TextLabel")
-	popoverNextLabel.Position = UDim2.fromOffset(14, 82)
-	popoverNextLabel.Size = UDim2.new(1, -28, 0, 18)
-	popoverNextLabel.BackgroundTransparency = 1
-	popoverNextLabel.Font = Enum.Font.Gotham
-	popoverNextLabel.TextSize = 11
-	popoverNextLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverNextLabel.TextColor3 = Color3.fromRGB(152, 170, 195)
-	popoverNextLabel.Text = "Next Rank: Netter (Lv. 3)"
-	popoverNextLabel.Parent = popoverFrame
-
-	local divider = Instance.new("Frame")
-	divider.Name = "RecordsDivider"
-	divider.Position = UDim2.fromOffset(14, 108)
-	divider.Size = UDim2.new(1, -28, 0, 1)
-	divider.BackgroundColor3 = Color3.fromRGB(115, 145, 178)
-	divider.BackgroundTransparency = 0.72
-	divider.BorderSizePixel = 0
-	divider.Parent = popoverFrame
-
-	recordsHeaderLabel = Instance.new("TextLabel")
-	recordsHeaderLabel.Name = "RecordsHeaderLabel"
-	recordsHeaderLabel.Position = UDim2.fromOffset(14, 116)
-	recordsHeaderLabel.Size = UDim2.new(1, -28, 0, 18)
-	recordsHeaderLabel.BackgroundTransparency = 1
-	recordsHeaderLabel.Font = Enum.Font.GothamBold
-	recordsHeaderLabel.TextSize = 12
-	recordsHeaderLabel.TextXAlignment = Enum.TextXAlignment.Left
-	recordsHeaderLabel.TextColor3 = Color3.fromRGB(255, 218, 122)
-	recordsHeaderLabel.Text = "Career Records"
-	recordsHeaderLabel.Parent = popoverFrame
-
-	local function makeRecordLabel(name: string, yOffset: number, color: Color3): TextLabel
-		local lbl = Instance.new("TextLabel")
-		lbl.Name = name
-		lbl.Position = UDim2.fromOffset(14, yOffset)
-		lbl.Size = UDim2.new(1, -28, 0, 18)
-		lbl.BackgroundTransparency = 1
-		lbl.Font = Enum.Font.GothamMedium
-		lbl.TextSize = 11
-		lbl.TextXAlignment = Enum.TextXAlignment.Left
-		lbl.TextTruncate = Enum.TextTruncate.AtEnd
-		lbl.TextColor3 = color
-		lbl.Parent = popoverFrame
-		return lbl
+	local function label(parent: Instance, name: string, x: number, y: number, right: number, height: number, px: number, ink: Color3, strong: boolean): TextLabel
+		local text = Instance.new("TextLabel")
+		text.Name = name
+		text.BackgroundTransparency = 1
+		text.Position = UDim2.fromOffset(x, y)
+		text.Size = UDim2.new(1, -x - right, 0, height)
+		text.Font = if strong then Enum.Font.GothamBold else Enum.Font.GothamMedium
+		text.TextSize = px
+		text.TextColor3 = ink
+		text.TextXAlignment = Enum.TextXAlignment.Left
+		text.TextTruncate = Enum.TextTruncate.AtEnd
+		text.Text = ""
+		text.Parent = parent
+		return text
 	end
+	local function frame(parent: Instance, name: string, position: UDim2, size: UDim2, color: Color3?, radius: number?): Frame
+		local f = Instance.new("Frame")
+		f.Name = name
+		f.Position = position
+		f.Size = size
+		f.BorderSizePixel = 0
+		f.BackgroundTransparency = if color then 0 else 1
+		if color then f.BackgroundColor3 = color end
+		if radius then createCorner(f, UDim.new(0, radius)) end
+		f.Parent = parent
+		return f
+	end
+	local function button(parent: Instance, name: string, text: string, pos: UDim2, size: UDim2): TextButton
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.Position = pos
+		b.Size = size
+		b.BackgroundColor3 = Harbor.Raised
+		b.BorderSizePixel = 0
+		b.Font = Enum.Font.GothamBold
+		b.TextSize = 13
+		b.TextColor3 = Harbor.Shell
+		b.Text = text
+		b.Parent = parent
+		createCorner(b, UDim.new(0, 9))
+		Motion.Button(b)
+		return b
+	end
+	local icon = frame(popoverFrame, "RebirthIconSlot", UDim2.fromOffset(16, 16), UDim2.fromOffset(32, 32), Harbor.Raised, 7)
+	local plus = label(icon, "PlaceholderMark", 0, 0, 0, 32, 16, Harbor.Sea, true)
+	plus.Text = "+"
+	plus.TextXAlignment = Enum.TextXAlignment.Center
+	local titleLabel = label(popoverFrame, "LicenseTitle", 58, 14, 61, 34, 20, Harbor.Shell, true)
+	local close = button(popoverFrame, "Close", "×", UDim2.new(1, -51, 0, 6), UDim2.fromOffset(44, 44))
+	close.TextSize = 23
+	close.BackgroundTransparency = 0.45
 
-	recordsHaulsLabel = makeRecordLabel("RecordsHaulsLabel", 138, Color3.fromRGB(220, 232, 246))
-	recordsPerfectLabel = makeRecordLabel("RecordsPerfectLabel", 160, Color3.fromRGB(145, 224, 190))
-	recordsHeaviestLabel = makeRecordLabel("RecordsHeaviestLabel", 182, Color3.fromRGB(165, 210, 250))
-	recordsBestValLabel = makeRecordLabel("RecordsBestValLabel", 204, Color3.fromRGB(255, 224, 132))
+	local footer = frame(popoverFrame, "Actions", UDim2.new(0, 0, 1, -70), UDim2.new(1, 0, 0, 46))
+	local go = button(footer, "RebirthAction", "Rebirth", UDim2.fromOffset(16, 0), UDim2.new(1, -32, 1, 0))
+	local previous = button(footer, "Back", "Back", UDim2.fromOffset(16, 0), UDim2.fromOffset(99, 46))
+	previous.Visible = false
 
-	local rebirthDivider = Instance.new("Frame")
-	rebirthDivider.Name = "RebirthDivider"
-	rebirthDivider.Position = UDim2.fromOffset(14, 228)
-	rebirthDivider.Size = UDim2.new(1, -28, 0, 1)
-	rebirthDivider.BackgroundColor3 = Color3.fromRGB(115, 145, 178)
-	rebirthDivider.BackgroundTransparency = 0.72
-	rebirthDivider.BorderSizePixel = 0
-	rebirthDivider.Parent = popoverFrame
+	local content = Instance.new("ScrollingFrame")
+	content.Name = "LicenseScrollBody"
+	content.Position = UDim2.fromOffset(0, 55)
+	content.Size = UDim2.new(1, 0, 1, -131)
+	content.BackgroundTransparency = 1
+	content.BorderSizePixel = 0
+	content.ScrollBarThickness = 3
+	content.ScrollBarImageColor3 = Harbor.Edge
+	content.ScrollingDirection = Enum.ScrollingDirection.Y
+	content.CanvasSize = UDim2.fromOffset(0, 242)
+	content.Parent = popoverFrame
+	local overview = frame(content, "Overview", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 242))
+	popoverHeaderLabel = label(overview, "LicenseRank", 16, 3, 16, 24, 16, Harbor.Sea, true)
+	popoverBagLabel = label(overview, "BagCapacity", 16, 33, 16, 21, 13, Harbor.Shell, false)
+	popoverLuckLabel = label(overview, "Luck", 16, 57, 16, 21, 13, Harbor.Shell, false)
+	popoverNextLabel = label(overview, "NextRank", 16, 81, 16, 21, 12, Harbor.Muted, false)
+	frame(overview, "CareerDivider", UDim2.fromOffset(16, 113), UDim2.new(1, -32, 0, 1), Harbor.Edge)
+	recordsHeaderLabel = label(overview, "CareerRecords", 16, 124, 16, 16, 10, Harbor.Sea, true)
+	recordsHaulsLabel = label(overview, "RecordHauls", 16, 145, 16, 20, 12, Harbor.Shell, false)
+	recordsPerfectLabel = label(overview, "RecordPerfect", 16, 168, 16, 20, 12, Harbor.Shell, false)
+	recordsHeaviestLabel = label(overview, "RecordWeight", 16, 191, 16, 20, 12, Harbor.Shell, false)
+	recordsBestValLabel = label(overview, "RecordValue", 16, 214, 16, 20, 12, Harbor.Shell, false)
 
-	rebirthHeaderLabel = makeRecordLabel("RebirthHeaderLabel", 236, Color3.fromRGB(130, 218, 255))
-	rebirthHeaderLabel.Font = Enum.Font.GothamBold
-	rebirthHeaderLabel.TextSize = 12
-	rebirthHeaderLabel.Text = "Rebirth 0 → 1"
+	local rebirthBody = frame(content, "RebirthBody", UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 242))
+	rebirthBody.Visible = false
+	local intro = label(rebirthBody, "StateIntro", 16, 0, 16, 28, 13, Harbor.Muted, false)
+	intro.TextWrapped = true
+	intro.TextTruncate = Enum.TextTruncate.None
+	local rows: { StatRow } = {}
+	for i = 1, 2 do
+		local row = frame(rebirthBody, "RebirthRow" .. i, UDim2.fromOffset(16, 36 + (i - 1) * 49), UDim2.new(1, -32, 0, 43), Harbor.Raised, 7)
+		local caption = label(row, "Caption", 10, 0, 0, 43, 12, Harbor.Shell, true)
+		caption.Size = UDim2.new(0.56, -12, 1, 0)
+		local value = label(row, "Value", 0, 0, 9, 43, 12, Harbor.Sea, true)
+		value.Position = UDim2.fromScale(0.54, 0)
+		value.Size = UDim2.new(0.46, -9, 1, 0)
+		value.TextXAlignment = Enum.TextXAlignment.Right
+		value.TextScaled = true
+		local sizeLimit = Instance.new("UITextSizeConstraint")
+		sizeLimit.MinTextSize = 9
+		sizeLimit.MaxTextSize = 13
+		sizeLimit.Parent = value
+		table.insert(rows, { label = caption, value = value })
+	end
+	local section = label(rebirthBody, "Section", 16, 151, 16, 18, 10, Harbor.Sea, true)
+	local detail = label(rebirthBody, "Detail", 16, 173, 16, 21, 13, Harbor.Shell, true)
+	local detailSmall = label(rebirthBody, "DetailSmall", 16, 199, 16, 18, 12, Harbor.Muted, false)
+	local errorLabel = label(rebirthBody, "RequestMessage", 16, 218, 16, 20, 11, Harbor.Warning, false)
+	errorLabel.Visible = false
+	view = {
+		title = titleLabel, intro = intro, errorText = errorLabel, overview = overview, rebirthBody = rebirthBody,
+		rows = rows, section = section, detail = detail, detailSmall = detailSmall,
+		action = go, back = previous, close = close, scroller = content,
+	}
 
-	rebirthBonusLabel = makeRecordLabel("RebirthBonusLabel", 256, Color3.fromRGB(165, 224, 188))
-	rebirthBonusLabel.TextSize = 10
-	rebirthBonusLabel.Text = "Perks: +0.00x Luck • +0 Max Upgrade Lv"
-
-	rebirthReqLabel = makeRecordLabel("RebirthReqLabel", 274, Color3.fromRGB(168, 184, 206))
-	rebirthReqLabel.TextSize = 10
-	rebirthReqLabel.Text = "Req: Lv. 1/10  •  Catches 0/120"
-
-	rebirthButton = Instance.new("TextButton")
-	rebirthButton.Name = "RebirthButton"
-	rebirthButton.Position = UDim2.fromOffset(14, 296)
-	rebirthButton.Size = UDim2.new(1, -28, 0, 28)
-	rebirthButton.BackgroundColor3 = Color3.fromRGB(40, 48, 62)
-	rebirthButton.Font = Enum.Font.GothamBold
-	rebirthButton.TextSize = 11
-	rebirthButton.TextColor3 = Color3.fromRGB(145, 160, 182)
-	rebirthButton.Text = "Need Lv.10 & 120 Catches"
-	rebirthButton.Active = false
-	rebirthButton.AutoButtonColor = false
-	rebirthButton.Parent = popoverFrame
-	createCorner(rebirthButton, UDim.new(0, 8))
-
-	rebirthButton.MouseButton1Click:Connect(function()
-		if not rebirthButton.Active then
-			return
-		end
-		if not rebirthConfirmPending then
-			rebirthConfirmPending = true
+	ModalInput.Register(popoverFrame, closePopover, close, true)
+	close.Activated:Connect(closePopover)
+	previous.Activated:Connect(back)
+	go.Activated:Connect(function()
+		if not go.Active or rebirthSubmitting then return end
+		errorMessage = nil
+		if page == "License" then
+			page = "Requirements"
 			refreshUi()
-			return
+			focus(previous)
+		elseif page == "Requirements" then
+			page = "Review"
+			refreshUi()
+			focus(previous)
+		elseif page == "Complete" then
+			back()
+		elseif page == "Review" then
+			local remote = if remotes then remotes.RequestRebirth else nil
+			if not remote then errorMessage = "Rebirth is not available right now."; refreshUi(); return end
+			rebirthSubmitting = true
+			rebirthRequestId += 1
+			local requestId = rebirthRequestId
+			refreshUi()
+			remote:FireServer()
+			task.delay(8, function()
+				if rebirthRequestId ~= requestId or not rebirthSubmitting then return end
+				rebirthSubmitting = false
+				errorMessage = "No server response. Check your License before trying again."
+				refreshUi()
+			end)
 		end
-		rebirthConfirmPending = false
-		if remotes and remotes.RequestRebirth then
-			remotes.RequestRebirth:FireServer()
+	end)
+	popoverFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not popoverFrame.Visible and not rebirthSubmitting then
+			page = "License"
+			completed = nil
+			errorMessage = nil
+			lastPage = nil
 		end
-		refreshUi()
 	end)
 
 	-- Celebratory Level-Up Toast
@@ -567,8 +671,27 @@ function LicenseUiController.Init(licenseRemotes: LicenseUiRemotes?)
 	end)
 
 	EconomyStateStore.OnRebirthResult(function(payload: EconomyStateStore.RebirthResultPayload)
-		showRebirthToast(payload)
-		refreshUi()
+		rebirthSubmitting = false
+		rebirthRequestId += 1
+		if popoverFrame and popoverFrame.Visible then
+			if payload.ok then
+				completed = payload
+				errorMessage = nil
+				page = "Complete"
+			else
+				page = "Requirements"
+				errorMessage = if payload.errorCode == "REQUIREMENTS_NOT_MET"
+					then "Both requirements must be met before rebirth." else "Rebirth didn’t go through. Please try again."
+			end
+			refreshUi()
+			local panel = view
+			if panel then
+				if payload.ok then focus(panel.action) else focus(panel.back) end
+			end
+		else
+			page = "License"
+			showRebirthToast(payload)
+		end
 	end)
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
@@ -576,7 +699,7 @@ function LicenseUiController.Init(licenseRemotes: LicenseUiRemotes?)
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.Escape then
-			closePopover()
+			if popoverFrame then ModalInput.CloseIfActive(popoverFrame, closePopover) end
 		end
 	end)
 

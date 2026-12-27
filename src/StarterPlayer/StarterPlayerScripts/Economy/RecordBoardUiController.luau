@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
@@ -735,8 +736,8 @@ local function buildUi()
 	screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "RecordBoardHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.DisplayOrder = 15
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 25
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -775,7 +776,7 @@ local function buildUi()
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
 	modalFrame.Size = UDim2.fromOffset(540, 430)
-	modalFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
+	modalFrame.BackgroundColor3 = require(script.Parent.Parent:WaitForChild("HarborSignal")).Colors.Panel
 	modalFrame.BackgroundTransparency = 0.06
 	modalFrame.Visible = false
 	modalFrame.Parent = screenGui
@@ -796,16 +797,18 @@ local function buildUi()
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "CloseButton"
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -14, 0, 12)
-	closeBtn.Size = UDim2.fromOffset(28, 28)
+	closeBtn.Position = UDim2.new(1, -10, 0, 8)
+	closeBtn.Size = UDim2.fromOffset(44, 44)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(36, 46, 62)
 	closeBtn.Font = Enum.Font.GothamBold
-	closeBtn.TextSize = 14
+	closeBtn.TextSize = 18
 	closeBtn.TextColor3 = Color3.fromRGB(220, 232, 246)
 	closeBtn.Text = "×"
+	closeBtn.ZIndex = 10
 	closeBtn.Parent = modalFrame
 	createCorner(closeBtn, UDim.new(0, 8))
-	closeBtn.MouseButton1Click:Connect(RecordBoardUiController.CloseModal)
+	closeBtn.Activated:Connect(RecordBoardUiController.CloseModal)
+	ModalInput.Register(modalFrame, RecordBoardUiController.CloseModal, closeBtn, true)
 
 	myTabBtn = Instance.new("TextButton")
 	myTabBtn.Name = "MyRecordsTab"
@@ -913,6 +916,7 @@ local function buildUi()
 	Glyphs.Draw(seasonClose, "Close", UDim2.fromOffset(11, 11), 22)
 	Motion.Button(seasonClose)
 	seasonClose.Activated:Connect(RecordBoardUiController.CloseSeasonRank)
+	ModalInput.Register(seasonModal, RecordBoardUiController.CloseSeasonRank, seasonClose, true)
 	seasonRankScroll = createScrollPane("SeasonRankScroll", seasonModal)
 	seasonRankScroll.Visible = true
 	buildSeasonShell()
@@ -1062,15 +1066,15 @@ function RecordBoardUiController.Init(uiRemotes: RecordBoardUiRemotes)
 	end)
 
 	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessedEvent: boolean)
-		if seasonModal and seasonModal.Visible and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB) then
-			RecordBoardUiController.CloseSeasonRank()
+		if seasonModal and ModalInput.Owns(seasonModal) and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB) then
+			ModalInput.CloseIfActive(seasonModal, RecordBoardUiController.CloseSeasonRank)
 			return
 		end
 		if gameProcessedEvent then
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.Escape and modalFrame and modalFrame.Visible then
-			RecordBoardUiController.CloseModal()
+			if modalFrame then ModalInput.CloseIfActive(modalFrame, RecordBoardUiController.CloseModal) end
 		end
 	end)
 

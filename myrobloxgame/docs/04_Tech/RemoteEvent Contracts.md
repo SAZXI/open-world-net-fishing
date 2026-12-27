@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: active
 area: tech
-updated: 2026-12-17
+updated: 2026-12-27
 ---
 
 # RemoteEvent Contracts
@@ -35,6 +35,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 | `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
 | `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
 | `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?`, `previewCatches?`, `castMode?` |
+| `SetHeldFish` | `Client → Server` | Pull out or stow a fish in the player's hand (replicated to all clients via `Player` attributes). | `nil` (stow) or `{ uid?: string, fishId: string, sizeTier?: string, weight?: number, mutations?: string[] }` |
 
 ### Payload Schemas
 
@@ -87,6 +88,12 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `duration` *(optional)*: `number`
 - `castMode` *(optional, on Cast)*: `"Easy" | "Challenge"`. Selects the character's visual anticipation. Gameplay timing remains server owned.
 - `previewCatches` *(optional, included on `action == "Haul"`)*: array of up to `3` `{ fishId: string, sizeTier?: string, mutations?: string[] }` entries. The server selects the highest rarity from the full haul first, breaking ties by mutation count and then catch order. `NetVisualController` renders the previews as the net rises. Selection does not change awarded catches.
+
+#### `SetHeldFish` (`Client → Server`)
+- `payload == nil`: Stows any currently held fish and clears replicated attributes.
+- `payload` *(table)*: `{ uid?: string, fishId: string, sizeTier?: string, weight?: number, mutations?: string[] }`.
+  - Server enforces a `0.20s` per-player debounce, rejects seated/dead characters, validates `fishId` against `FishConfig.Get`, resolves `sizeTier` via `FishConfig.ResolveSizeTier`, clamps finite `weight` to species/tier bounds, and sanitizes `mutations` to at most 2 distinct valid IDs.
+  - Replicates to all clients (including late-joiners) via `Player` attributes: `HeldFishUid`, `HeldFishId`, `HeldFishSizeTier`, `HeldFishWeight`, and `HeldFishMutations` (comma-joined string). Automatically cleared on cast (`NetCastingService`), boat seat, death, or respawn.
 
 ---
 
@@ -186,8 +193,8 @@ sequenceDiagram
 | `EconomyStateChanged` | `Server → Client` *(owner)* | Sync authoritative coins, bag fish, showcase slots, nets, boats, Fish Book, License, Rebirths, Daily/Weekly Tasks, Quests, Cosmetics, Upgrades, Net Enchants, Bait, and Career Records. | `coins`, `bagCapacity`, `fish?`, `showcase?`, `ownedNets?`, `equippedNetId?`, `ownedBoats?`, `equippedBoatId?`, `fishBook?`, `license?`, `highestLicenseLevel?`, `rebirths?`, `dailyTasks?`, `weeklyTasks?`, `quests?`, `cosmetics?`, `netUpgrades?`, `boatUpgrades?`, `showcaseUpgradeLevel?`, `netEnchants?`, `records?`, `baitCharges?`, `equippedBaitId?` |
 | `SellFish` | `Client → Server` | Sell all or selected bag fish at the Selling NPC. | `mode: "All" \| "Selected"`, `fishUids?: string[]` |
 | `SellCompleted` | `Server → Client` *(owner)* | Confirm sale totals for UI feedback. | `soldCount: number`, `coinsEarned: number`, `newCoins: number` |
-| `SetShowcaseSlot` | `Client → Server` | Place, swap, or remove a showcased fish in `Slot1`–`Slot3`. | `slotIndex: 1 \| 2 \| 3`, `fishUid: string?` |
-| `ClaimShowcaseCoins` | `Client → Server` | Collect accrued passive coins from a showcase slot. | `slotIndex: 1 \| 2 \| 3` |
+| `SetShowcaseSlot` | `Client ↔ Server` *(owner)* | Place, swap, or remove a showcased fish, or transfer a fish at the Plot 01 catch crate. | Showcase request `slotIndex`, `fishUid?`. Crate request `crateAction: "Deposit" | "Withdraw"`, `fishUid`. Reply `kind`, `ok`, `errorCode?`, and `slotIndex?` or `action?`. State changes arrive through `EconomyStateChanged`. |
+| `ClaimShowcaseCoins` | `Client → Server`, `Server → Client` *(owner)* | Collect accrued passive coins from a showcase slot. | Request `slotIndex`. Reply `slotIndex`, `ok`, `coinsAwarded` |
 | `BuyNet` | `Client → Server` | Purchase and auto-equip a net upgrade at the Fish Market. | `netId: string` |
 | `EquipNet` | `Client → Server` | Equip an already-owned net anywhere on the map. | `netId: string` |
 | `NetShopResult` | `Server → Client` *(owner)* | Confirm net purchase/equip result or validation error. | `action: "Buy" \| "Equip"`, `ok: boolean`, `netId: string`, `coinsSpent?`, `errorCode?` |
@@ -251,10 +258,14 @@ sequenceDiagram
 - `fishUids` *(required when `mode == "Selected"`)*: array of `string` UIDs (validated non-empty, bounded length).
 - Server enforces `0.3s` debounce and proximity `<= 16` studs to `SellingNpcAnchor`.
 
-#### `SetShowcaseSlot` & `ClaimShowcaseCoins` (`Client → Server`)
+#### `SetShowcaseSlot` & `ClaimShowcaseCoins`
+
+The Plot 01 catch crate uses `SetShowcaseSlot` with `crateAction` and a fish UID. The server resolves the player's assigned plot and checks proximity to its crate. The crate holds 20 fish; transfers preserve the server-owned fish entry and reject full destinations or missing UIDs. Crate contents are stored in the player's profile as `catchCrate` and returned to that player as `crate` in economy state. Validated requests return `kind: "Crate" | "Showcase"`, `ok` and optional `errorCode`. Invalid, distant, or rate-limited requests may be ignored.
 - `slotIndex`: integer `1`, `2`, or `3`.
 - `fishUid` *(for `SetShowcaseSlot`, optional)*: `string` UID from active bag to place/swap, or `nil` to remove back to bag (auto-claims accrued `storedCoins` on swap/remove).
 - Server enforces `0.3s` debounce and proximity `<= 14` studs to the target `SlotN` pool.
+- `SetShowcaseSlot` replies to validated requests with `kind`, `ok`, optional `errorCode`, and the requested `slotIndex` or crate `action`.
+- `ClaimShowcaseCoins` replies to the requesting player with `slotIndex`, `ok` and `coinsAwarded`. A rejected or empty claim awards zero Coins.
 
 #### `BuyNet` & `EquipNet` (`Client → Server`)
 - `netId`: `string` (canonical ID in `NetConfig`: ladder `Twine`..`Silver` and special side nets `LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`).
@@ -630,6 +641,12 @@ sequenceDiagram
 ---
 
 ## 8. Server Validation & Security Rules
+
+### Plot 01 showcase replication
+
+The crate uses the existing `SetShowcaseSlot` RemoteEvent described above; `NetShedCrate.client.luau` is a station-prompt script, not a separate RemoteFunction. The profile field is `catchCrate`.
+
+For aquarium rendering, `PlotService` currently publishes a fish descriptor through the assigned slot’s `PublicDisplay` attribute and the owner player’s `PilotPublicDisplay` attribute. It contains `uid`, `fishId`, `rarity`, `weight`, `sizeTier` and `mutations`, not the owner’s bag or crate. Before release, review whether the replicated UID is necessary; keep authorization and inventory transfers on the server. See [[Current Build and Next Steps]].
 - **Type & Sanity Checks:** Validate every incoming argument with `typeof`; drop malformed packets or `NaN`/infinite vectors silently.
 - **Rate Limiting:** Enforce a `0.3s` per-player debounce on `RequestCast` and `SetAutoCast`; reject casts when `state ~= "Idle"` with `BUSY`.
 - **Origin & Range Authority:** Never trust client-supplied positions. Derive origin from server-side `HumanoidRootPart` or boat seat, verify boat speed `<= 6 studs/s`, and verify water target `<= net.Reach`.

@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 Step 5 of [[Horizon Map Production Plan]]. The [[Horizon Spatial Blueprint Proposal]] sets the island reservations and sailing routes. These silhouettes establish the outer regions before the seabed and art passes.
 
-![Outer region silhouettes](../../../assets/map_design_study/outer-regions-spatial-proposal.svg)
+![Outer region silhouettes](../../../../assets/map_design_study/outer-regions-spatial-proposal.svg)
 
 ## Regional layouts
 
@@ -26,7 +26,7 @@ Coordinates are X, Z in studs. North is negative Z. The island shapes are propos
 
 The user described Sunken Reach as a pillar of spikes. Shape one dominant column with a jagged crown and smaller spikes growing from its sides. Keep the base broad enough for a walkable ledge and a boat landing.
 
-![Sunken Reach pillar silhouette](../../../assets/map_design_study/sunken-reach-pillar-study.svg)
+![Sunken Reach pillar silhouette](../../../../assets/map_design_study/sunken-reach-pillar-study.svg)
 
 The side view shows the intended silhouette. Heights and spike placement remain open for the detail pass.
 

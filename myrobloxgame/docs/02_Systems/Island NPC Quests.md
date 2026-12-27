@@ -7,6 +7,8 @@ updated: 2026-12-03
 
 # Island NPC Quests
 
+For proposed landmark and path placement around the Sunny Island hub, see [[Sunny Island Environment Reference]].
+
 ## 1. Overview & Cozy Design Goals
 Simple fishing-first delivery quests from friendly island locals give players gentle goals across **Sunny Island** and **Lantern Harbor** without heavy quest logs, timers, or combat.
 

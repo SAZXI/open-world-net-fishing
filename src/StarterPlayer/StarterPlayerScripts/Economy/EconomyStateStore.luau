@@ -211,6 +211,7 @@ export type EconomyClientState = {
 	coins: number,
 	bagCapacity: number,
 	fish: { FishInstance },
+	crate: { FishInstance },
 	showcase: { [number]: ShowcaseSlotState },
 	ownedNets: { [string]: boolean },
 	equippedNetId: string,
@@ -314,6 +315,7 @@ local state: EconomyClientState = {
 	coins = 0,
 	bagCapacity = 100,
 	fish = {},
+	crate = {},
 	showcase = {
 		[1] = { slotIndex = 1, fish = nil, coinsPerSecond = 0, storedCoins = 0, maxStoredCoins = 0 },
 		[2] = { slotIndex = 2, fish = nil, coinsPerSecond = 0, storedCoins = 0, maxStoredCoins = 0 },
@@ -498,6 +500,14 @@ function EconomyStateStore.Init(remotes: EconomyClientRemotes)
 				end
 			end
 			state.fish = nextFish
+		end
+		if typeof(payload.crate) == "table" then
+			local nextCrate: { FishInstance } = {}
+			for _, rawFish in ipairs(payload.crate) do
+				local fish = normalizeFishInstance(rawFish)
+				if fish then table.insert(nextCrate, fish) end
+			end
+			state.crate = nextCrate
 		end
 		if typeof(payload.showcaseUpgradeLevel) == "number" then
 			state.showcaseUpgradeLevel = payload.showcaseUpgradeLevel

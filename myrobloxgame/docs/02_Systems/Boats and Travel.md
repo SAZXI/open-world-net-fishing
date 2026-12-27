@@ -7,6 +7,8 @@ updated: 2026-12-19
 
 # Boats and Travel
 
+For marina appearance and clear boat approaches, see [[Sunny Island Environment Reference]].
+
 World-art and dock production guidance lives in [[Roblox Low Poly Production Pipeline Reference]].
 
 ## 1. Overview & Launch Scope
@@ -108,3 +110,7 @@ Applied automatically whenever fishing from the boat (`NetCastingService` / `Fis
 - Uses the reserved `ownedBoats` and `equippedBoatId` fields already defined in `PlayerProfile_v1` (`[[DataStore Persistence]]`).
 - `PlayerInventoryService.BuyBoat` validates price & ownership, deducts Coins (mirrored to `leaderstats.Coins`), unlocks and auto-equips the boat, marks `dirty = true`, and emits `EconomyStateChanged`.
 - `PlayerInventoryService.EquipBoat` verifies ownership, updates `equippedBoatId`, marks `dirty = true`, and emits `EconomyStateChanged`.
+
+## Island approach visuals
+
+See [[Forest Grass and Rock Reference]] for the grass and exposed rock design used around island approaches. Keep docks and travel sightlines clear.

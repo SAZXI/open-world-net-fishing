@@ -22,6 +22,10 @@ export type Handle = {
 	localFrames: { CFrame },
 	restPoints: { Vector3 },
 	mappedPoints: { Vector3 },
+	targetSizes: { Vector3 },
+	renderFrames: { CFrame }?,
+	blendFromFrames: { CFrame }?,
+	blendFromSizes: { Vector3 }?,
 }
 
 local NetNetModel = {}
@@ -233,6 +237,8 @@ function NetNetModel.Build(
 		pieces = pieces, moveParts = moveParts, moveFrames = table.create(#moveParts),
 		localFrames = table.create(#moveParts),
 		restPoints = points, mappedPoints = table.create(#points),
+		targetSizes = table.create(#pieces),
+		renderFrames = nil, blendFromFrames = nil, blendFromSizes = nil,
 	}
 end
 
@@ -243,7 +249,7 @@ function NetNetModel.Move(handle: Handle, frame: CFrame)
 	workspace:BulkMoveTo(handle.moveParts, handle.moveFrames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-function NetNetModel.Pose(handle: Handle, frame: CFrame, shape: Deformation.Shape)
+local function prepareShape(handle: Handle, shape: Deformation.Shape)
 	local radius = handle.radius
 	local frames = handle.localFrames
 	-- The tether follows the actual central weave point.
@@ -274,11 +280,46 @@ function NetNetModel.Pose(handle: Handle, frame: CFrame, shape: Deformation.Shap
 			cf = CFrame.new(handle.mappedPoints[piece.aIndex]) * piece.frame.Rotation
 			size = piece.size * thickness
 		end
-		if (piece.part.Size - size).Magnitude > 0.002 then piece.part.Size = size end
+		handle.targetSizes[i] = size
 		frames[i + 1] = cf
 	end
-	NetNetModel.Move(handle, frame)
 	handle.scale = shape.scale
+end
+
+function NetNetModel.Pose(handle: Handle, frame: CFrame, shape: Deformation.Shape)
+	handle.renderFrames, handle.blendFromFrames, handle.blendFromSizes = nil, nil, nil
+	prepareShape(handle, shape)
+	for i, piece in handle.pieces do
+		local size = handle.targetSizes[i]
+		if (piece.part.Size - size).Magnitude > 0.002 then piece.part.Size = size end
+	end
+	NetNetModel.Move(handle, frame)
+end
+
+-- Deform at a lower rate, then interpolate the local weave on every render.
+function NetNetModel.BeginBlend(handle: Handle, shape: Deformation.Shape)
+	local rendered = handle.renderFrames or table.clone(handle.localFrames)
+	handle.renderFrames = rendered
+	handle.blendFromFrames = table.clone(rendered)
+	local sizes: { Vector3 } = table.create(#handle.pieces)
+	for i, piece in handle.pieces do sizes[i] = piece.part.Size end
+	handle.blendFromSizes = sizes
+	prepareShape(handle, shape)
+end
+
+function NetNetModel.MoveBlended(handle: Handle, frame: CFrame, alpha: number)
+	local rendered, from, sizes = handle.renderFrames, handle.blendFromFrames, handle.blendFromSizes
+	if not rendered or not from or not sizes then return end
+	for i, target in handle.localFrames do
+		local localFrame = from[i]:Lerp(target, alpha)
+		rendered[i] = localFrame
+		handle.moveFrames[i] = frame * localFrame
+	end
+	for i, piece in handle.pieces do
+		local size = sizes[i]:Lerp(handle.targetSizes[i], alpha)
+		if (piece.part.Size - size).Magnitude > 0.002 then piece.part.Size = size end
+	end
+	workspace:BulkMoveTo(handle.moveParts, handle.moveFrames, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
 return NetNetModel

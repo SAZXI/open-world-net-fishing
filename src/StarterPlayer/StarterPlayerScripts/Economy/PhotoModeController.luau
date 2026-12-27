@@ -41,7 +41,8 @@ local savedFov: number = DEFAULT_FOV
 local childAddedConn: RBXScriptConnection? = nil
 
 local function isTouchOnlyDevice(): boolean
-	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
 end
 
 local function createCorner(parent: Instance, radius: UDim)
@@ -198,7 +199,7 @@ local function buildUi()
 	photoGui.Name = "PhotoModeHUD"
 	photoGui.DisplayOrder = 40
 	photoGui.ResetOnSpawn = false
-	photoGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	photoGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	photoGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	photoGui.Parent = playerGui
 
@@ -207,7 +208,7 @@ local function buildUi()
 	photoPill.Name = "PhotoPill"
 	photoPill.AnchorPoint = Vector2.new(1, 1)
 	photoPill.Position = UDim2.new(1, -122, 1, -18)
-	photoPill.Size = UDim2.fromOffset(88, 36)
+	photoPill.Size = UDim2.fromOffset(88, 44)
 	photoPill.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
 	photoPill.BackgroundTransparency = 0.18
 	photoPill.Font = Enum.Font.GothamBold

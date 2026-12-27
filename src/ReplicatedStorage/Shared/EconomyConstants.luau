@@ -183,7 +183,14 @@ function EconomyConstants.ComputeCoinsPerSecondFromOdds(oddsDenom: number): numb
 	local safeOdds = if typeof(oddsDenom) == "number" and oddsDenom == oddsDenom and math.abs(oddsDenom) < math.huge
 		then math.max(1, oddsDenom)
 		else 1
-	return math.max(1, math.floor(math.sqrt(safeOdds) + 0.5))
+	-- Value-proportional Showcase curve (~3-5% of active tier EPM per slot) that scales
+	-- cleanly with species base odds, size tier, and mutations, with a gentle taper above
+	-- 1 in 5,000 so rare mutated trophies feel rewarding without breaking endgame pacing.
+	if safeOdds <= 5000 then
+		return math.max(1, math.floor(2.0 * (safeOdds ^ 0.885) + 0.5))
+	end
+	local baseAt5k = 2.0 * (5000 ^ 0.885)
+	return math.max(1, math.floor(baseAt5k * ((safeOdds / 5000) ^ 0.45) + 0.5))
 end
 
 function EconomyConstants.ComputeCoinsPerSecond(oddsDenom: number): number

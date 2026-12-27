@@ -10,7 +10,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BaitConfig = require(Shared:WaitForChild("BaitConfig"))
@@ -24,6 +24,7 @@ local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
 local FishInventoryPreview = require(script.Parent:WaitForChild("FishInventoryPreview"))
 local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
 
 export type EconomyUiRemotes = {
@@ -116,6 +117,12 @@ local showcaseBody: Frame
 local activeShowcaseSlot: number? = nil
 local showcaseSlotPos: Vector3? = nil
 local showcasePickerMode = false
+local crateModal: Frame? = nil
+local crateAnchor: Vector3? = nil
+local function closeCrate()
+	if crateModal then crateModal.Visible=false end
+	crateAnchor=nil
+end
 
 local function formatNumber(n: number): string
 	if typeof(n) ~= "number" or n ~= n or math.abs(n) == math.huge then
@@ -453,8 +460,53 @@ local function refreshSellTab()
 	sellAllBtn.Active = #sorted > 0
 end
 
+local function focusNearestMarketControl(position: Vector2, previous: GuiObject)
+	task.spawn(function()
+		-- Net cards are rebuilt on refresh. Wait for their layout to settle.
+		RunService.RenderStepped:Wait()
+		if not ModalInput.Owns(marketModal) or activeMarketTab ~= "Nets" then return end
+		local current = GuiService.SelectedObject
+		if current and current ~= previous and current:IsDescendantOf(marketModal)
+			and ModalInput.CanFocus(current) and current.Active then return end
+
+		local nearest: GuiButton? = nil
+		local distance = math.huge
+		for _, item in marketModal:GetDescendants() do
+			if item:IsA("GuiButton") and item.Active and ModalInput.CanFocus(item) then
+				local center = item.AbsolutePosition + item.AbsoluteSize / 2
+				local visible = true
+				local parent = item.Parent
+				while parent and parent ~= marketModal do
+					if parent:IsA("ScrollingFrame") then
+						local p, s = parent.AbsolutePosition, parent.AbsoluteSize
+						if center.X < p.X or center.X > p.X + s.X or center.Y < p.Y or center.Y > p.Y + s.Y then
+							visible = false
+							break
+						end
+					end
+					parent = parent.Parent
+				end
+				local d = (center - position).Magnitude
+				if visible and d < distance then nearest, distance = item, d end
+			end
+		end
+		local fallback = marketModal:FindFirstChild("CloseMarketButton")
+		if nearest then
+			GuiService.SelectedObject = nearest
+		elseif fallback and fallback:IsA("GuiButton") and ModalInput.CanFocus(fallback) then
+			GuiService.SelectedObject = fallback
+		end
+	end)
+end
+
 local function refreshNetsTab()
 	local state = EconomyStateStore.GetState()
+	local selected = GuiService.SelectedObject
+	local becomingEquipped = selected ~= nil and selected:IsA("GuiButton")
+		and selected:IsDescendantOf(netsListFrame) and selected.Parent ~= nil
+		and selected.Parent.Name == "NetCard_" .. state.equippedNetId
+	local previousPosition = if becomingEquipped and selected
+		then selected.AbsolutePosition + selected.AbsoluteSize / 2 else nil
 	clearChildrenOfClass(netsListFrame, "Frame")
 	local equippedSpec = NetConfig.Get(state.equippedNetId)
 	local equippedUpgrades = state.netUpgrades[state.equippedNetId]
@@ -589,6 +641,7 @@ local function refreshNetsTab()
 			actionBtn.Font = Enum.Font.GothamBold
 			actionBtn.TextSize = 12
 			actionBtn.TextColor3 = Color3.new(1, 1, 1)
+			actionBtn.Selectable = true
 			actionBtn.Parent = card
 			createCorner(actionBtn, UDim.new(0, 10))
 
@@ -597,6 +650,7 @@ local function refreshNetsTab()
 				actionBtn.BackgroundColor3 = Color3.fromRGB(36, 134, 92)
 				actionBtn.AutoButtonColor = false
 				actionBtn.Active = false
+				actionBtn.Selectable = false
 			elseif isOwned then
 				actionBtn.Text = "Equip"
 				actionBtn.BackgroundColor3 = Color3.fromRGB(48, 114, 172)
@@ -624,6 +678,9 @@ local function refreshNetsTab()
 				actionBtn.Active = false
 			end
 		end
+	end
+	if previousPosition and selected then
+		focusNearestMarketControl(previousPosition, selected)
 	end
 end
 
@@ -1550,7 +1607,7 @@ local function buildGui()
 	screenGui.Name = "EconomyHUD"
 	screenGui.ResetOnSpawn = false
 	screenGui.DisplayOrder = 15
-	screenGui.IgnoreGuiInset = false
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -1737,6 +1794,7 @@ local function buildGui()
 	closeMarketBtn.Parent = marketModal
 	createCorner(closeMarketBtn, UDim.new(1, 0))
 	closeMarketBtn.MouseButton1Click:Connect(closeMarketModal)
+	ModalInput.Register(marketModal, closeMarketModal, closeMarketBtn, true)
 
 	-- Sell Tab Content
 	sellTabContent = Instance.new("Frame")
@@ -1904,6 +1962,7 @@ local function buildGui()
 	closeShowBtn.Parent = showcaseModal
 	createCorner(closeShowBtn, UDim.new(1, 0))
 	closeShowBtn.MouseButton1Click:Connect(closeShowcaseModal)
+	ModalInput.Register(showcaseModal, closeShowcaseModal, closeShowBtn)
 
 	showcaseBody = Instance.new("Frame")
 	showcaseBody.Position = UDim2.fromOffset(16, 48)
@@ -1922,6 +1981,7 @@ function EconomyUiController.OpenMarketModal(
 	shopZoneId: string?,
 	maxProximityStuds: number?
 )
+	closeCrate()
 	closeShowcaseModal()
 	table.clear(selectedUids)
 	marketAnchorPos = anchorPos
@@ -1944,6 +2004,7 @@ function EconomyUiController.OpenSellModal(anchorPos: Vector3)
 end
 
 function EconomyUiController.OpenNetQuickSwitcher()
+	closeCrate()
 	if marketModal and marketModal.Visible and marketRemoteQuickSwitch then
 		closeMarketModal()
 		return
@@ -1962,6 +2023,7 @@ function EconomyUiController.OpenNetQuickSwitcher()
 end
 
 function EconomyUiController.OpenShowcaseSlot(slotIndex: number, slotPos: Vector3)
+	closeCrate()
 	closeMarketModal()
 	activeShowcaseSlot = slotIndex
 	showcaseSlotPos = slotPos
@@ -1970,11 +2032,110 @@ function EconomyUiController.OpenShowcaseSlot(slotIndex: number, slotPos: Vector
 	refreshShowcaseModal()
 end
 
+local crateList: ScrollingFrame? = nil
+local crateTitle: TextLabel? = nil
+
+local function refreshCrate()
+ if not crateModal or not crateModal.Visible or not crateList or not crateTitle then return end
+ local state=EconomyStateStore.GetState()
+ crateTitle.Text=string.format("Catch Crate  ·  %d / 20",#state.crate)
+ for _,child in crateList:GetChildren() do
+  if child:IsA("GuiObject") then child:Destroy() end
+ end
+ local order=0
+ local function row(text: string, action: string?, uid: string?)
+  order+=1
+  local button=Instance.new("TextButton")
+  button.LayoutOrder=order
+  button.Size=UDim2.new(1,-12,0,44)
+  button.BackgroundColor3=Color3.fromRGB(34,57,66)
+  button.TextColor3=Color3.fromRGB(239,245,241)
+  button.Font=Enum.Font.GothamMedium
+  button.TextSize=14
+  button.TextWrapped=true
+  button.Text=text
+  button.Parent=crateList
+  if action and uid then
+   button.Activated:Connect(function()
+    remotes.SetShowcaseSlot:FireServer({crateAction=action,fishUid=uid})
+   end)
+  else
+   button.Active=false
+   button.AutoButtonColor=false
+  end
+ end
+ local function nameOf(fish: EconomyStateStore.FishInstance): string
+  local spec=FishConfig.Get(fish.fishId)
+  return string.format("%s · %s · %.2f kg",if spec then spec.DisplayName else fish.fishId,fish.rarity,fish.weight)
+ end
+ row("In crate — select to withdraw",nil,nil)
+ for _,fish in state.crate do
+  if #state.fish>=state.bagCapacity then row(nameOf(fish).." · Bag full",nil,nil)
+  else row("Withdraw · "..nameOf(fish),"Withdraw",fish.uid) end
+ end
+ row("In bag — select to deposit",nil,nil)
+ for _,fish in state.fish do
+  if #state.crate>=20 then row(nameOf(fish).." · Crate full",nil,nil)
+  else row("Deposit · "..nameOf(fish),"Deposit",fish.uid) end
+ end
+end
+
+function EconomyUiController.OpenCatchCrate(anchorPos: Vector3)
+ closeMarketModal()
+ closeShowcaseModal()
+ if not crateModal then
+  local hud=localPlayer:WaitForChild("PlayerGui"):WaitForChild("EconomyHUD")
+  local frame=Instance.new("Frame")
+  frame.Name="PilotCatchCrate"
+  frame.AnchorPoint=Vector2.new(0.5,0.5)
+  frame.Position=UDim2.fromScale(0.5,0.5)
+  frame.Size=UDim2.fromScale(0.78,0.76)
+  frame.BackgroundColor3=Color3.fromRGB(23,37,47)
+  frame.Parent=hud
+  local limit=Instance.new("UISizeConstraint")
+  limit.MaxSize=Vector2.new(540,620)
+  limit.Parent=frame
+  local title=Instance.new("TextLabel")
+  title.Position=UDim2.fromOffset(12,0)
+  title.Size=UDim2.new(1,-60,0,46)
+  title.BackgroundTransparency=1
+  title.TextColor3=Color3.fromRGB(244,224,177)
+  title.Font=Enum.Font.GothamBold
+  title.TextSize=18
+  title.Parent=frame
+  local close=Instance.new("TextButton")
+  close.Position=UDim2.new(1,-44,0,4)
+  close.Size=UDim2.fromOffset(44,44)
+  close.Text="×"
+  close.TextSize=22
+  close.Parent=frame
+  close.Activated:Connect(closeCrate)
+  ModalInput.Register(frame,closeCrate,close,true)
+  local list=Instance.new("ScrollingFrame")
+  list.Position=UDim2.fromOffset(10,48)
+  list.Size=UDim2.new(1,-20,1,-58)
+  list.BackgroundTransparency=1
+  list.CanvasSize=UDim2.new()
+  list.AutomaticCanvasSize=Enum.AutomaticSize.Y
+  list.ScrollBarThickness=5
+  list.Parent=frame
+  local layout=Instance.new("UIListLayout")
+  layout.Padding=UDim.new(0,5)
+  layout.SortOrder=Enum.SortOrder.LayoutOrder
+  layout.Parent=list
+  crateModal=frame; crateList=list; crateTitle=title
+ end
+ crateAnchor=anchorPos
+ crateModal.Visible=true
+ refreshCrate()
+end
+
 function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 	remotes = economyRemotes
 	buildGui()
 
 	EconomyStateStore.Subscribe(function(state)
+		refreshCrate()
 		refreshCoinPill(state)
 		refreshMarketModal()
 		refreshShowcaseModal()
@@ -2071,16 +2232,6 @@ function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 		refreshMarketModal()
 	end)
 
-	UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
-		if gameProcessed then
-			return
-		end
-		if input.KeyCode == Enum.KeyCode.Escape then
-			closeMarketModal()
-			closeShowcaseModal()
-		end
-	end)
-
 	RunService.RenderStepped:Connect(function()
 		local now = os.clock()
 		if toastFrame and toastFrame.Visible and now >= toastExpiry then
@@ -2090,6 +2241,9 @@ function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 		local char = localPlayer.Character
 		local hrp = if char then char:FindFirstChild("HumanoidRootPart") else nil
 		if hrp and hrp:IsA("BasePart") then
+			if crateModal and crateModal.Visible and crateAnchor and (hrp.Position-crateAnchor).Magnitude>10 then
+				closeCrate()
+			end
 			if marketModal and marketModal.Visible and not marketRemoteQuickSwitch and marketAnchorPos then
 				if (hrp.Position - marketAnchorPos).Magnitude > marketMaxProximityStuds then
 					closeMarketModal()
@@ -2100,6 +2254,8 @@ function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)
 					closeShowcaseModal()
 				end
 			end
+		elseif crateModal and crateModal.Visible then
+			closeCrate()
 		end
 	end)
 end

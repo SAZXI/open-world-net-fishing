@@ -31,6 +31,17 @@ local EconomyStateChanged = economyFolder:WaitForChild(EconomyConstants.REMOTE_N
 local SellFish = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SellFish) :: RemoteEvent
 local SellCompleted = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SellCompleted) :: RemoteEvent
 local SetShowcaseSlot = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.SetShowcaseSlot) :: RemoteEvent
+SetShowcaseSlot.OnClientEvent:Connect(function(result: any)
+	if typeof(result)~="table" or (result.kind~="Crate" and result.kind~="Showcase") then return end
+	if result.ok==false then
+		local message=if result.errorCode=="DESTINATION_FULL" or result.errorCode=="BAG_FULL" then "Destination full."
+			elseif result.errorCode=="FISH_NOT_FOUND" then "That fish is no longer available."
+			else "Please check your selection and try again."
+		Feedback.Show("Story","Fish not moved",message)
+	elseif result.ok==true and result.kind=="Crate" then
+		Feedback.Show("Reward",if result.action=="Deposit" then "Fish stored" else "Fish withdrawn",nil)
+	end
+end)
 local ClaimShowcaseCoins = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.ClaimShowcaseCoins) :: RemoteEvent
 local BuyNet = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.BuyNet) :: RemoteEvent
 local EquipNet = economyFolder:WaitForChild(EconomyConstants.REMOTE_NAMES.EquipNet) :: RemoteEvent
@@ -247,7 +258,17 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 		return
 	end
 
-	if prompt.Name == "IslandMarketPrompt" then
+	if prompt.Name == "NetShedStationPrompt" then
+		local sunny=workspace:FindFirstChild("SunnyIsland")
+		local plots=sunny and sunny:FindFirstChild("Plots")
+		local plot=plots and plots:FindFirstChild("Plot_01")
+		if not plot or not prompt:IsDescendantOf(plot) or plot:GetAttribute("OwnerUserId")~=Players.LocalPlayer.UserId then return end
+		if prompt:GetAttribute("Station")=="NetBench" then
+			EconomyUiController.OpenNetQuickSwitcher()
+		elseif prompt:GetAttribute("Station")=="CatchCrate" then
+			EconomyUiController.OpenCatchCrate(anchorPos)
+		end
+	elseif prompt.Name == "IslandMarketPrompt" then
   local shopZoneId,maxDist=resolveNetShopMeta(prompt)
   EconomyUiController.OpenMarketModal(anchorPos,"Sell",prompt.ObjectText,false,false,false,shopZoneId,maxDist)
  elseif prompt.Name == "SellFishPrompt" then

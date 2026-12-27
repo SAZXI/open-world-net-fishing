@@ -11,6 +11,7 @@ local VisibleFish = require(Shared:WaitForChild("VisibleFishPrototype"))
 local Rig = require(script.Parent:WaitForChild("FishVisualRigUtil"))
 local FishCatchAnimation = require(script.Parent:WaitForChild("FishCatchAnimation"))
 local SurfaceSampling = require(script.Parent:WaitForChild("FishSurfaceSampling"))
+local BedClearance = require(script.Parent:WaitForChild("FishBedClearance"))
 
 type Record = {
 	id: string,
@@ -23,6 +24,7 @@ type Record = {
 	phaseSeed: number,
 	surfaceHeight: number,
 	nextWaveSampleAt: number,
+	bedCache: BedClearance.Cache,
 	handle: Rig.RiggedFishHandle?,
 }
 
@@ -80,6 +82,7 @@ local function upsert(data: any)
 		moveStartTime = if typeof(data.moveStartTime) == "number" then data.moveStartTime else 0,
 		moveDuration = if typeof(data.moveDuration) == "number" then data.moveDuration else 0,
 		yaw = 0, phaseSeed = math.random() * 100, surfaceHeight = 0, nextWaveSampleAt = 0, handle = nil,
+		bedCache = BedClearance.NewCache(),
 	}
 end
 
@@ -197,9 +200,14 @@ function Controller.Init(remotes: {
 				if Vector3.new(dir.X, 0, dir.Z).Magnitude > 0.001 then
 					record.yaw = math.atan2(-dir.X, -dir.Z)
 				end
-				-- Server positions are just below the water surface.
-				handle.rootPart.CFrame = Rig.ToMeshCFrame(CFrame.new(pos.X, 0.015 + surfaceHeight - handle.rootPart.Size.Y * 0.5, pos.Z)
-					* CFrame.Angles(0, record.yaw, 0))
+				local surfaceY = 0.015 + surfaceHeight
+				local y = BedClearance.CenterY(record.bedCache, pos, record.yaw, handle.rootPart.Size,
+					surfaceY, surfaceY - handle.rootPart.Size.Y * 0.5, clockNow)
+				Rig.SetTransparency(handle, if y then 0 else 1)
+				if y then
+					handle.rootPart.CFrame = Rig.ToMeshCFrame(CFrame.new(pos.X, y, pos.Z)
+						* CFrame.Angles(0, record.yaw, 0))
+				end
 			end
 		end
 	end)

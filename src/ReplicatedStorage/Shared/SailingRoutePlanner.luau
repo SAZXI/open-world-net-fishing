@@ -75,7 +75,14 @@ function Planner.PlanCourse(position: Vector3, destinationId: string, params: Ra
 		for id, d in distance do
 			if not used[id] and d < best then current = id; best = d end
 		end
-		if not current then return nil end
+		if not current then
+			local route = Layout.PlanRoute(entry, nodes[target])
+			if not route then return nil end
+			local result: { Vector3 } = {}
+			if (entry - start).Magnitude > 0.01 then append(result, entry) end
+			for _, p in route do append(result, p) end
+			return result
+		end
 		if current == target then
 			local chain: { string } = { current }
 			while previous[current] do

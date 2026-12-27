@@ -1,4 +1,5 @@
 --!strict
+local RiftIslandCoasts = require(script.Parent:WaitForChild("RiftIslandCoasts"))
 -- Proposed Step 10.1 layout. Review before replacing the live ZoneMapConfig.
 
 export type Point2D = {
@@ -180,10 +181,10 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterTint = Color3.fromRGB(152, 224, 238),
 			UnderwaterBrightness = -0.02,
 			UnderwaterBlurSize = 0.5,
-			UnderwaterAtmoColor = Color3.fromRGB(58, 168, 198),
-			UnderwaterAtmoDecay = Color3.fromRGB(22, 88, 126),
-			UnderwaterAtmoDensity = 0.36,
-			UnderwaterAtmoHaze = 1.6,
+			UnderwaterAtmoColor = Color3.fromRGB(52, 164, 198),
+			UnderwaterAtmoDecay = Color3.fromRGB(20, 82, 122),
+			UnderwaterAtmoDensity = 0.44,
+			UnderwaterAtmoHaze = 2.2,
 		}
 	),
 	LanternHarbor = buildZoneSpec(
@@ -321,7 +322,6 @@ local LAND_CUTOUTS: { LandCutout } = table.freeze({
 	table.freeze({ Id = "ALand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(201.667, -691), pt(275, -636), pt(375, -619.5), pt(475, -636), pt(548.333, -691), pt(615, -658), pt(668.333, -603), pt(761.667, -564.5), pt(841.667, -520.5), pt(915, -465.5), pt(948.333, -405), pt(908.333, -273), pt(801.667, -234.5), pt(641.667, -229), pt(521.667, -240), pt(468.333, -251), pt(375, -212.5), pt(281.667, -251), pt(228.333, -240), pt(81.667, -229), pt(-51.667, -234.5), pt(-158.333, -273), pt(-198.333, -405), pt(-165, -465.5), pt(-51.667, -520.5), pt(81.667, -570), pt(135, -658) }) }),
 	table.freeze({ Id = "BLand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(-1030, -1405), pt(-1002, -1495), pt(-930, -1555), pt(-840, -1575), pt(-745, -1535), pt(-680, -1495), pt(-630, -1465), pt(-610, -1440), pt(-680, -1435), pt(-750, -1425), pt(-770, -1395), pt(-750, -1370), pt(-725, -1365), pt(-700, -1345), pt(-630, -1340), pt(-670, -1290), pt(-760, -1230), pt(-880, -1215), pt(-980, -1255), pt(-1030, -1330) }) }),
 	table.freeze({ Id = "CLand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(515, -2465), pt(565, -2540), pt(660, -2575), pt(755, -2545), pt(830, -2490), pt(845, -2410), pt(795, -2340), pt(695, -2290), pt(605, -2325), pt(550, -2370) }) }),
-	table.freeze({ Id = "DLand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(-882.727, -4064), pt(-871.818, -4093.75), pt(-833.636, -4111.25), pt(-793.636, -4109.5), pt(-755.455, -4092), pt(-739.091, -4064), pt(-755.455, -4069.25), pt(-771.818, -4065.75), pt(-777.273, -4072.75), pt(-799.091, -4086.75), pt(-830, -4083.25), pt(-840.909, -4062.25), pt(-844.545, -4037.75), pt(-824.545, -4016.75), pt(-793.636, -4018.5), pt(-771.818, -4043), pt(-755.455, -4053.5), pt(-744.545, -4030.75), pt(-771.818, -4001), pt(-811.818, -3988.75), pt(-851.818, -3999.25), pt(-880.909, -4025.5) }) }),
 	table.freeze({ Id = "ELand", Shape = "Polygon" :: "Polygon", Polygon = table.freeze({ pt(1010, -5655), pt(1055, -5750), pt(1135, -5810), pt(1185, -5745), pt(1235, -5795), pt(1325, -5740), pt(1390, -5645), pt(1340, -5570), pt(1295, -5500), pt(1205, -5465), pt(1115, -5500), pt(1040, -5560) }) }),
 })
 
@@ -477,6 +477,16 @@ function ZoneMapConfig.IsInsideLandCutout(x: number, z: number, extraMargin: num
 		return true
 	end
 	local margin = math.max(0, extraMargin or 0)
+	if x >= -1100-margin and x <= -250+margin and z >= -4555-margin and z <= -3630+margin then
+		for _, coast in RiftIslandCoasts do
+			local poly = coast.Polygon
+			if pointInPolygon(x, z, poly) then return true end
+			for j, a in poly do
+				local b = poly[j % #poly + 1]
+				if distSqPointToSegment(x, z, a.X, a.Z, b.X, b.Z) <= margin*margin + 1e-8 then return true end
+			end
+		end
+	end
 	for i = 1, #LAND_CUTOUTS do
 		local cutout = LAND_CUTOUTS[i]
 		if cutout.Shape == "Polygon" then

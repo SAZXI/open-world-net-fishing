@@ -2,10 +2,12 @@
 title: Net Progression and Shop
 status: active
 area: systems
-updated: 2026-12-19
+updated: 2026-12-27
 ---
 
 # Net Progression and Shop
+
+> **Shop UI:** Sunny Market, My Nets and Cosmetics use the Harbor Signal palette and `ShopTheme` for tagged controls, with hover/press feedback and a compact-wallet layout. Existing prices and purchase rules are not changed by styling. Device and transaction QA is tracked in [[Current Build and Next Steps]].
 
 ## 1. Overview & Launch Scope
 Gives players a clear Coin sink and progression ladder across the **7 active main-ladder nets** (`Twine` → `Rope` → `Reed` → `Bamboo` → `Iron` → `Steel` → `Silver`) plus **8 Special Side Nets** (`LanternNet`, `NightNet`, `TideNet`, `BubbleNet`, `MagnetNet`, `StormNet`, `ChainNet`, `GoldenNet`), with an intended first net upgrade (`Rope Net`) target of roughly 3–5 minutes of casual fishing. In the 2026-12-13 fresh-profile run, combined liquid Coins and unsold bag value crossed the `24,000 C` price at `4m29s`, but spendable balance at that time was not verified; Rope was purchased at `8m09s` after story UI and test-control overhead. The run therefore does not confirm the purchase-time target. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. See [[Concept_Summary]], [[Rarity_Tiers]], [[Net Casting System]], [[Upgrades]], [[Economy and Showcase System]], [[Sunny Island]], and [[RemoteEvent Contracts]].
@@ -41,7 +43,7 @@ Side nets (`IsSpecial = true`) are situational alternatives outside the main lad
 | `MagnetNet` | Magnet Net | Driftshore Raft | `2,800,000` | `18` *(+2)* | `58` | `1.50s` | `1.00s` | `1.55x` | `+2` haul capacity, full-speed open-water soaking & `+2.0x` `Storm` odds |
 | `StormNet` | Storm Net | Bluewide Raft | `7,500,000` | `20` | `62` | `1.45s` | `0.96s` | `1.68x` | `+4.0x` `Storm` odds; `-22%` bite interval, `+0.30x` luck & full-speed open water in `Squall` (`-12%` / `+0.14x` in `LightRain`) |
 | `ChainNet` | Chain Net | Deep Reef Raft | `22,000,000` | `21` | `60` | `1.46s` | `0.96s` | `1.72x` | `28%` chance per soak catch (with spare capacity) to chain-pull `+1` bonus catch, `+2.2x` `Shadow`/`Frost` & `+0.15x` Hotspot/Deep luck |
-| `GoldenNet` | Golden Net | Sunken Reach Raft | `95,000,000` | `22` | `64` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` bonus luck & `+3.5x` `Gold` / `+4.0x` `Rainbow` mutation odds |
+| `GoldenNet` | Golden Net | Sunken Reach Raft | `95,000,000` | `22` | `64` | `1.40s` | `0.95s` | `1.85x` | `+0.20x` bonus luck & `+3.5x` `Gold` / `+2.0x` `Rainbow` mutation odds |
 
 ---
 

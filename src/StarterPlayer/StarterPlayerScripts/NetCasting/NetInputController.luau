@@ -8,6 +8,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -34,6 +35,23 @@ local activeChallengeCycleId: number? = nil
 local touchAimArmed = false
 local aimingTouch: InputObject? = nil
 local aimRejected: ((string) -> ())? = nil
+local nextDesktopAimFeedback = 0
+
+-- The driving HUD is nonmodal. Keep its pointer interactions out of fishing input,
+-- including a touch that starts on the water and ends over a course control.
+local function isOverCoursePanel(position: Vector3): boolean
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	if not playerGui then return false end
+	local inset = GuiService:GetGuiInset()
+	local screenPos = Vector2.new(position.X, position.Y) - inset
+	for _, object in playerGui:GetGuiObjectsAtPosition(screenPos.X, screenPos.Y) do
+		if object.Name == "SetCoursePanel" or object:FindFirstAncestor("SetCoursePanel")
+			or object.Name == "HarborHelmActions" or object:FindFirstAncestor("HarborHelmActions") then
+			return true
+		end
+	end
+	return false
+end
 
 function NetInputController.SetTouchAimArmed(armed: boolean)
 	touchAimArmed = armed
@@ -80,6 +98,12 @@ function NetInputController.RequestChallengeCast()
 	if challengeSelected and autoCastEnabled then
 		remotes.SetAutoCast:FireServer({ enabled = false })
 	end
+end
+
+-- Explore changes the idle mode only. Timing input stays on the fishing HUD.
+function NetInputController.RequestToggleChallenge()
+	if currentState ~= CastingConstants.STATES.Idle or activeChallengeCycleId ~= nil then return end
+	NetInputController.RequestChallengeCast()
 end
 
 local function castMode(): string
@@ -142,6 +166,8 @@ function NetInputController.Init(inputRemotes: InputRemotes, onAimRejected: (str
 		if playerGui and playerGui:GetAttribute("NauticalModalOpen") == true then
 			return
 		end
+		if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch)
+			and isOverCoursePanel(input.Position) then return end
 
 		if input.UserInputType == Enum.UserInputType.MouseButton1 then
 			if activeChallengeCycleId ~= nil then
@@ -157,6 +183,12 @@ function NetInputController.Init(inputRemotes: InputRemotes, onAimRejected: (str
 						aimDirection = target.aimDirection,
 						suggestedShadowId = target.suggestedShadowId,
 					})
+				elseif UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse and aimRejected then
+					local now = os.clock()
+					if now >= nextDesktopAimFeedback then
+						nextDesktopAimFeedback = now + 3
+						aimRejected(target.invalidReason or "Aim at water")
+					end
 				end
 			end
 		elseif input.UserInputType == Enum.UserInputType.Touch then
@@ -196,7 +228,8 @@ function NetInputController.Init(inputRemotes: InputRemotes, onAimRejected: (str
 		local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
 		if not touchAimArmed or currentState ~= CastingConstants.STATES.Idle or autoCastEnabled
 			or localPlayer:GetAttribute("PhotoModeActive") == true
-			or (playerGui and playerGui:GetAttribute("NauticalModalOpen") == true) then return end
+			or (playerGui and playerGui:GetAttribute("NauticalModalOpen") == true)
+			or isOverCoursePanel(input.Position) then return end
 		local target = NetAimPreview.EvaluateScreenPoint(input.Position)
 		if target.isValid and target.targetPos then
 			NetInputController.SetTouchAimArmed(false)

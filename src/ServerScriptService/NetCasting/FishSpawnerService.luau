@@ -203,7 +203,7 @@ local function buildWaterRaycastParams(): RaycastParams
  for _, player in Players:GetPlayers() do
   if player.Character then table.insert(excluded, player.Character) end
  end
- for _, name in {"NetCastingVisuals", "FishShadows", "ActiveBoats", "ShowcaseFishVisuals"} do
+ for _, name in {"NetCastingVisuals", "FishShadows", "ActiveBoats", "ShowcaseFishVisuals", "HeldFishVisuals"} do
   local folder = workspace:FindFirstChild(name)
   if folder then table.insert(excluded, folder) end
  end
@@ -451,14 +451,14 @@ local function rollSpawnMutations(chance: number): { string }
 	return result
 end
 
-local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
+local function spawnShadowInZone(zone: ZoneRecord, now: number, refillNear: Vector3?): boolean
 	if VisibleFish.Enabled and (zone.zoneId ~= VisibleFish.ZoneId or #visibleSpecies == 0) then
 		return false
 	end
 	local rayParams = buildWaterRaycastParams()
 	local topY = ZoneMapConfig.WATER_SURFACE_Y
 	local nearPos: Vector3? = nil
-	if rng:NextNumber() < OUTER_PLAYER_PROXIMITY_CHANCE then
+	if not refillNear and rng:NextNumber() < OUTER_PLAYER_PROXIMITY_CHANCE then
 		local nearPlayers = getPlayersInOrNearZone(zone.zoneId, OUTER_PLAYER_ZONE_SEARCH_RADIUS)
 		if #nearPlayers > 0 then
 			nearPos = nearPlayers[rng:NextInteger(1, #nearPlayers)]
@@ -466,14 +466,25 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number): boolean
 	end
 
 	for _ = 1, 12 do
-		local sx, sz = ZoneMapConfig.SampleWaterPointInZone(
-			zone.zoneId,
-			rng,
-			EDGE_MARGIN,
-			nearPos,
-			if zone.spec.CoveBias then COVE_PLAYER_NEAR_MIN_RADIUS else OUTER_PLAYER_NEAR_MIN_RADIUS,
-			if zone.spec.CoveBias then COVE_PLAYER_NEAR_MAX_RADIUS else OUTER_PLAYER_NEAR_MAX_RADIUS
-		)
+		local sx: number?, sz: number?
+		if refillNear then
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local distance = rng:NextNumber(12, 80)
+			local x = refillNear.X + math.cos(angle) * distance
+			local z = refillNear.Z + math.sin(angle) * distance
+			if ZoneMapConfig.IsValidWaterPositionInZone(zone.zoneId, x, z, EDGE_MARGIN) then
+				sx, sz = x, z
+			end
+		else
+			sx, sz = ZoneMapConfig.SampleWaterPointInZone(
+				zone.zoneId,
+				rng,
+				EDGE_MARGIN,
+				nearPos,
+				if zone.spec.CoveBias then COVE_PLAYER_NEAR_MIN_RADIUS else OUTER_PLAYER_NEAR_MIN_RADIUS,
+				if zone.spec.CoveBias then COVE_PLAYER_NEAR_MAX_RADIUS else OUTER_PLAYER_NEAR_MAX_RADIUS
+			)
+		end
 		if sx == nil or sz == nil then
 			continue
 		end
@@ -961,7 +972,7 @@ local function despawnShadow(shadow: ShadowRecord, reason: string, now: number, 
 			nextTrophySpawnAt,
 			now + rng:NextNumber(FishConfig.TrophySettings.RESPAWN_MIN, FishConfig.TrophySettings.RESPAWN_MAX)
 		)
-	elseif shadow.hotspotId == nil then
+	elseif shadow.hotspotId == nil and reason ~= "Rebalanced" then
 		local zone = zones[shadow.zoneId]
 		if zone then
 			zone.nextSpawnAt = math.max(zone.nextSpawnAt, now + rng:NextNumber(1.5, 3.0))
@@ -1115,10 +1126,66 @@ local function updateRift(now: number)
 	end
 end
 
+local nextNearbyRefillAt = 0
+local refillPlayerIndex = 0
+local function refillNearbyFish(now: number)
+	if now < nextNearbyRefillAt then return end
+	nextNearbyRefillAt = now + 0.5
+	local positions: { Vector3 } = {}
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then table.insert(positions, root.Position) end
+	end
+	if #positions == 0 then return end
+
+	-- Rotate the starting player and limit work per pass.
+	local attempts = 0
+	for offset = 1, #positions do
+		if attempts >= 6 then break end
+		local pos = positions[(refillPlayerIndex + offset - 1) % #positions + 1]
+		local zoneId = ZoneMapConfig.GetZoneAtPosition(pos.X, pos.Z)
+		local zone = zones[zoneId]
+		if not zone or (VisibleFish.Enabled and zoneId ~= VisibleFish.ZoneId) then continue end
+		local nearby = 0
+		for _, shadow in pairs(shadows) do
+			if shadow.zoneId == zoneId and not shadow.hotspotId and not shadow.isTrophy
+				and horizontalDistance(pos, evaluateShadowPos(shadow, now)) <= 100 then
+				nearby += 1
+			end
+		end
+		local cap = if VisibleFish.Enabled then math.min(zone.maxShadows, VisibleFish.MaxRecords) else zone.maxShadows
+		local count = countShadowsInZone(zoneId)
+		for _ = 1, math.min(3, 8 - nearby) do
+			if attempts >= 6 then break end
+			local replace: ShadowRecord? = nil
+			if count >= cap then
+				local farthest = 220
+				for _, shadow in pairs(shadows) do
+					if shadow.zoneId ~= zoneId or shadow.hotspotId or shadow.isTrophy or shadow.soakLocks > 0 then continue end
+					local p = evaluateShadowPos(shadow, now)
+					local nearest = math.huge
+					for _, other in positions do nearest = math.min(nearest, horizontalDistance(p, other)) end
+					if nearest > farthest then replace, farthest = shadow, nearest end
+				end
+				if not replace then break end
+			end
+			attempts += 1
+			if not spawnShadowInZone(zone, now, pos) then break end
+			if replace then
+				despawnShadow(replace, "Rebalanced", now, nil)
+			else
+				count += 1
+			end
+		end
+	end
+	refillPlayerIndex = (refillPlayerIndex + 1) % #positions
+end
+
 local function runSpawnerLoop()
 	while true do
 		task.wait(SPAWNER_TICK_SECONDS)
 		local now = workspace:GetServerTimeNow()
+		refillNearbyFish(now)
 
 		-- 1. Spawn small batches while each zone is below its population cap.
 		for _, spec in ipairs(ZoneMapConfig.ORDERED_ZONES) do
@@ -1246,6 +1313,15 @@ function FishSpawnerService.GetZoneTargetRarityRank(zoneId: string, effectiveCap
 	return computeZoneTargetRarityRank(zoneId, effectiveCapRank)
 end
 
+local function compressEffectiveLuck(rawLuck: number): number
+	local clamped = math.max(1.0, rawLuck)
+	if clamped <= 2.5 then
+		return clamped
+	end
+	local excess = clamped - 2.5
+	return 2.5 + excess / (1 + excess * 0.25)
+end
+
 local function pickWeightedFish(
 	candidates: { FishConfig.FishSpec },
 	luck: number,
@@ -1287,15 +1363,23 @@ local function pickWeightedFish(
 		end
 	end
 
+	local compressedLuck = compressEffectiveLuck(effectiveLuck)
+	local minRank = math.huge
+	for _, spec in ipairs(activeCandidates) do
+		if spec.RarityRank < minRank then
+			minRank = spec.RarityRank
+		end
+	end
+
 	local totalWeight = 0
 	local weights = table.create(#activeCandidates)
 
 	for i, spec in ipairs(activeCandidates) do
 		local w = spec.SpawnWeight
-		if spec.RarityRank > 1 then
+		if spec.RarityRank > minRank then
 			local boost = if isShadow then 1.35 else 0.75
-			local rankPower = math.max(0, spec.RarityRank - 1) * 0.45
-			w = w * math.pow(math.max(1.0, effectiveLuck), rankPower) * boost
+			local rankPower = math.max(0, spec.RarityRank - minRank) * 0.45
+			w = w * math.pow(compressedLuck, rankPower) * boost
 		end
 		if targetWeightBoost > 1 and targetRarityRank and spec.RarityRank >= targetRarityRank then
 			w *= targetWeightBoost
@@ -1335,11 +1419,11 @@ local function pickWeightedMutation(
 			if mutationWeightMults then
 				local rawMult = mutationWeightMults[mut.Id]
 				if typeof(rawMult) == "number" and rawMult > 0 then
-					mult = rawMult
+					mult = math.min(5.0, rawMult)
 				end
 			end
 			local rareTilt = if mut.Weight <= 16 and luckDelta > 0
-				then math.min(3.0, 1 + luckDelta * (16 / mut.Weight) * 0.12)
+				then math.min(1.4, 1 + luckDelta * (16 / mut.Weight) * 0.025)
 				else 1.0
 			local effWeight = mut.Weight * mult * rareTilt
 			table.insert(candidates, mut)
@@ -1407,6 +1491,9 @@ local function buildContextualMutationMults(
 
 	if weather == "LightRain" then
 		boost("Storm", 2.2)
+	elseif weather == "Squall" then
+		boost("Storm", 3.2)
+		boost("Bubble", 1.5)
 	end
 
 	return out
@@ -1426,7 +1513,8 @@ local function rollMutations(
 		then mutationChanceMult
 		else 1.0
 
-	local firstChance = firstChanceOverride or math.clamp((0.14 * luck + (if isPerfectChallenge then 0.08 else 0)) * chanceScale, 0, 0.72)
+	local compressedLuck = compressEffectiveLuck(luck)
+	local firstChance = firstChanceOverride or math.clamp((0.14 * compressedLuck + (if isPerfectChallenge then 0.08 else 0)) * chanceScale, 0, 0.45)
 	if typeof(mutationDryStreak) == "number" then
 		if mutationDryStreak >= CastingConstants.PITY_MUTATION_HARD_FLOOR then
 			firstChance = 1.0
@@ -1436,16 +1524,16 @@ local function rollMutations(
 		end
 	end
 	if rng:NextNumber() < firstChance then
-		local first = pickWeightedMutation(nil, mutationWeightMults, luck)
+		local first = pickWeightedMutation(nil, mutationWeightMults, compressedLuck)
 		if first then
 			table.insert(mutations, first.Id)
 			totalMult *= first.Multiplier
 
-			local highLuckDual = if luck >= 1.25 then math.clamp(0.04 + (luck - 1.25) * 0.08, 0.04, 0.28) else 0
-			local perfectDual = if isPerfectChallenge then 0.18 else 0
-			local secondChance = math.clamp((highLuckDual + perfectDual) * chanceScale, 0, 0.40)
+			local highLuckDual = if compressedLuck >= 1.25 then math.clamp(0.02 + (compressedLuck - 1.25) * 0.03, 0.02, 0.06) else 0
+			local perfectDual = if isPerfectChallenge then 0.03 else 0
+			local secondChance = math.clamp((highLuckDual + perfectDual) * chanceScale, 0, 0.10)
 			if secondChance > 0 and rng:NextNumber() < secondChance then
-				local second = pickWeightedMutation(first.Id, mutationWeightMults, luck)
+				local second = pickWeightedMutation(first.Id, mutationWeightMults, compressedLuck)
 				if second then
 					table.insert(mutations, second.Id)
 					totalMult *= second.Multiplier
@@ -1458,7 +1546,7 @@ local function rollMutations(
 end
 
 local function rollSizeTier(effectiveLuck: number, isTrophy: boolean?): FishConfig.SizeTierSpec
-	local luckDelta = math.max(0, effectiveLuck - 1.0)
+	local luckDelta = math.max(0, compressEffectiveLuck(effectiveLuck) - 1.0)
 	local weights: { number } = table.create(#FishConfig.SizeTierOrder)
 	local total = 0
 
@@ -1474,9 +1562,9 @@ local function rollSizeTier(effectiveLuck: number, isTrophy: boolean?): FishConf
 		elseif sizeId == "Big" then
 			w = spec.Weight * (1 + luckDelta * 0.45)
 		elseif sizeId == "Huge" then
-			w = spec.Weight * (1 + luckDelta * 0.85)
+			w = spec.Weight * (1 + luckDelta * 0.65)
 		elseif sizeId == "Colossal" then
-			w = spec.Weight * math.min(5.0, 1 + luckDelta * 1.40)
+			w = spec.Weight * math.min(1.6, 1 + luckDelta * 0.25)
 		end
 		weights[i] = w
 		total += w
@@ -1512,7 +1600,8 @@ function FishSpawnerService.FindNearestShadow(
 	originPos: Vector3,
 	maxReach: number,
 	maxSnapRadius: number,
-	preferredShadowId: string?
+	preferredShadowId: string?,
+	maxRarityRank: number?
 ): (ShadowRecord?, Vector3?)
 	local now = workspace:GetServerTimeNow()
 	local best: ShadowRecord? = nil
@@ -1521,7 +1610,7 @@ function FishSpawnerService.FindNearestShadow(
 	local bestDist = math.huge
 
 	for _, shadow in pairs(shadows) do
-		if shadow.stock > 0 then
+		if shadow.stock > 0 and (maxRarityRank == nil or shadow.rarityRank <= maxRarityRank) then
 			local pos = evaluateShadowPos(shadow, now)
 			local originDist = horizontalDistance(originPos, pos)
 			if originDist <= maxReach then
@@ -1611,6 +1700,7 @@ function FishSpawnerService.FindBestAutoAimShadow(
 		end
 	end
 
+	if not bestCatchable then return nil, nil end
 	return best, bestPos
 end
 
@@ -1935,11 +2025,25 @@ function FishSpawnerService.RollBonusChallengeCatch(
 end
 
 function FishSpawnerService.RollPityCatch(zoneId: string): CatchEntry
-	local commons = FishConfig.GetZoneFishByRarity(zoneId, "Common")
-	if #commons == 0 then
-		commons = FishConfig.GetZoneFishByRarity(CastingConstants.DEFAULT_ZONE_ID, "Common")
+	local zonePool = FishConfig.GetZoneFish(zoneId, 7)
+	local candidates: { FishConfig.FishSpec } = {}
+	if #zonePool > 0 then
+		local minRank = math.huge
+		for _, spec in ipairs(zonePool) do
+			if spec.RarityRank < minRank then
+				minRank = spec.RarityRank
+			end
+		end
+		for _, spec in ipairs(zonePool) do
+			if spec.RarityRank == minRank then
+				table.insert(candidates, spec)
+			end
+		end
 	end
-	local chosen = commons[rng:NextInteger(1, #commons)]
+	if #candidates == 0 then
+		candidates = FishConfig.GetZoneFishByRarity(CastingConstants.DEFAULT_ZONE_ID, "Common")
+	end
+	local chosen = candidates[rng:NextInteger(1, #candidates)]
 	local sizeSpec = FishConfig.SizeTiers.Normal
 	local weight = rollWeight(chosen, sizeSpec, false)
 	local estimatedValue = FishConfig.ComputeEstimatedValue(chosen, weight, 1, sizeSpec.Id)

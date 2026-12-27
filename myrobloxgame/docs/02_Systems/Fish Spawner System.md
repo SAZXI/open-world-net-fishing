@@ -2,10 +2,12 @@
 title: Fish Spawner System
 status: active
 area: systems
-updated: 2026-12-10
+updated: 2026-12-27
 ---
 
 # Fish Spawner System
+
+> The nine imported Rare models are hero art, not a new spawner or shadow system. Keep shadow-family assignments, fish IDs, and spawn/catch rules unchanged when wiring them. See [[Fish_Roster]] and [[Current Build and Next Steps]].
 
 ## 1. Overview & Launch Scope
 Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero swimmers) that players locate and net from docks, shorelines, or boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish_Roster]], [[Rarity_Tiers]], [[Tides, Day-Night, and Weather]], [[World Events]], [[RemoteEvent Contracts]], [[Common Fish Blender Batch Spec]], and [[Fish Animation and Locomotion Reference]].
@@ -22,10 +24,11 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
   - `withinTierMult = 0.90 + 0.20 * ((weight - tierMin) / (tierMax - tierMin))`.
   - `estimatedValue = math.max(1, math.round(BaseValue * withinTierMult * SizeTier.ValueMult * totalMutationMult))` (`SizeTier.ValueMult` scales `0.85x` Small to `3.50x` Colossal).
   - `oddsDenom = FishConfig.ComputeCatchOdds(rarity, mutations, sizeTier)` combines `rarity × mutation × size` into a unified `1 in X` display value.
-- **Unified Luck Alignment (`luckDelta = math.max(0, effectiveLuck - 1.0)`):**
-  - **Rarity Weights:** Non-Common fish scale by `effectiveLuck ^ ((RarityRank - 1) * 0.45)`.
-  - **Mutations & Dual-Mutations:** First mutation roll caps at `0.72` (`luck >= 1.25` unlocks dual mutations), while rare mutations (`Weight <= 16`: `Storm`, `Star`, `Shadow`, `Rainbow`) receive an extra Luck tilt (`up to 3.0x`).
-  - **Size Tiers:** `Small` divides by `1 + 0.35 * luckDelta`, while `Big` (`1 + 0.45x`), `Huge` (`1 + 0.85x`), and `Colossal` (`min(5.0, 1 + 1.40x)`) scale up cleanly.
+- **Unified Luck Alignment (`effectiveLuck = compressEffectiveLuck(rawLuck)`, `luckDelta = math.max(0, effectiveLuck - 1.0)`):**
+  - **Soft Luck Compression (`compressEffectiveLuck`):** Linear `1:1` up to `2.5` raw luck; above `2.5`, excess luck compresses smoothly via `2.5 + excess / (1 + excess * 0.25)` (approaches `6.5` asymptotically) so endgame stacks (Best Net + Enchant + Bait + Hotspot + Challenge + World Event + Pity) remain rewarding without saturating rarity, mutation, or size-tier rolls.
+  - **Zone-Relative Rarity Weights & Shadow Boost:** Each catch computes `minRank` across the active candidate pool (`zone + netRarityCap`) so outer zones without `Common` fish still scale properly. Above-baseline species (`RarityRank > minRank`) receive the Shadow (`1.35x`) or Open-Water (`0.75x`) boost and scale by `effectiveLuck ^ ((RarityRank - minRank) * 0.45)`.
+  - **Mutations & Dual-Mutations:** First mutation roll caps at `0.45` (`effectiveLuck >= 1.25` unlocks dual mutations, capping at `0.10` with `+0.03` from Perfect Challenge), stacked mutation weight multipliers cap at `5.0x`, and rare mutations (`Weight <= 16`: `Storm`, `Star`, `Shadow`, `Rainbow`) receive a restrained Luck tilt (`up to 1.4x`). Contextual weather boosts include `Rain` (`Bubble 1.8x`, `Storm 1.5x`), `Squall` (`Storm 3.2x`, `Bubble 1.5x`), and `Storm` (`Storm 4.0x`, `Bubble 1.4x`).
+  - **Size Tiers:** `Small` divides by `1 + 0.35 * luckDelta`, while `Big` (`1 + 0.45x`), `Huge` (`1 + 0.65x`), and `Colossal` (`min(1.6, 1 + 0.25x)`) scale up cleanly.
 - **10 Active Mutations (`FishConfig.Mutations`):** `Gold` (`2.5x`, W=`22`), `Bubble` (`1.75x`, W=`34`), `Moss` (`1.5x`, W=`40`), `Frost` (`2.0x`, W=`26`), `Lantern` (`2.25x`, W=`24`), `Coral` (`2.0x`, W=`26`), `Storm` (`3.0x`, W=`16`), `Star` (`3.5x`, W=`12`), `Shadow` (`4.0x`, W=`10`), and `Rainbow` (`10.0x`, W=`2`). Up to **2 distinct mutations** may roll on a single catch (multiplicative multipliers).
 - **Fair-Odds Pity (`PlayerProfile_v1.pity` — server-only):**
   - **Rarity Dry-Streak Pity:** When `targetRank > 1`, `rarityDryStreak > 12` (`PITY_RARITY_SOFT_START`) adds `+0.06` luck/dry catch (capped `+1.20`) and `+8%` target-rank weight/dry catch; at `>= 35` (`PITY_RARITY_HARD_FLOOR`) the next catch guarantees the zone's highest catchable rarity (`<= targetRank`).
@@ -66,7 +69,7 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
   - **Deep swimmers:** On ordinary spawns, 60% attempt to display a species model 4–9 studs below the surface. They can be caught by the same horizontal net check as shadows. Each visible swimmer has one stock.
   - **Catch feedback:** Successful shadow catches show a surface ripple and a short splash at the server's catch position.
   - **Empty Radius / Mid-Soak Departure:** If no catchable shadow is inside the net's radius (or a shadow swims out / depletes mid-soak), the net seamlessly falls back to open-water soaking (`CatchInterval * 1.25`, `0.65` bite chance, zone pool capped by `net.RarityCapRank`).
-  - **Pity Floor:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Common zone fish (`usedPity = true`) with a rolled weight and no mutations.
+  - **Pity Floor:** If `MaxSoakTime` expires with `0` catches, the server awards `1` baseline-rarity fish from the current zone (`usedPity = true`, falling back to `Common` only if the zone pool is empty) with a rolled weight and no mutations.
 - **Client Aim Sync:** The client's shadow renderer tags locally interpolated shadow models with `"FishShadow"` and maintains `ShadowId`, `Rarity`, `ZoneId`, `Stock`, and `IsTrophy` attributes so `NetAimPreview` snaps smoothly onto live swimming shadows with zero extra network calls.
 
 ---
@@ -78,7 +81,7 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
 - **Placement & Safety (`Y = 0`):** Zones with a player within `220` studs receive `3x` weight (`1x` otherwise). Radius is `14` studs (`SunnyIsland`/`LanternHarbor`) or `16` studs (outer zones). `probeHotspotWaterPoint` checks center + 8 perimeter rays at `radius + 4` studs for `Water`, keeps `radius + EDGE_MARGIN` inside zone bounds, maintains `>= radius + 16` studs clearance from `NetShopAnchor` supply rafts/docks, and separates hotspots by `>= 40` studs.
 - **Hotspot Types & Bonuses (Net radius within `hotspot.radius + netRadius * 0.5`):**
   - **`FeedingFrenzy` (65% — Gold Ring):** `0.80x` catch interval, `+0.30` bonus luck, `1.20x` mutation chance. Attempts to spawn 30–40 silhouettes and 20–28 visible fish.
-  - **`ShimmeringSchool` (35% — Cyan Ring):** `0.90x` catch interval, `+0.45` bonus luck, `1.50x` mutation chance (`2.0x` on `Gold`, `Bubble`, `Star`, `Rainbow`). Attempts to spawn 16–24 silhouettes and 28–36 visible fish.
+  - **`ShimmeringSchool` (35% — Cyan Ring):** `0.90x` catch interval, `+0.45` bonus luck, `1.50x` mutation chance (`2.0x` on `Gold`, `Bubble`, `Star`; `1.35x` on `Rainbow`). Attempts to spawn 16–24 silhouettes and 28–36 visible fish.
   - Both hotspot types mix silhouettes and visible fish in batches. Visible fish share a species within each hotspot and retain that species on catch. Each hotspot fish has one stock.
 - **Clean Cleanup & Raycast Safety:** When an expired hotspot retires (`soakLocks == 0`), all remaining `hotspotId` shadows are despawned cleanly so standard zone shadow counts stay strictly `<= maxShadows`. All hotspot visual parts (`CanQuery = false`, `CanCollide = false`) live inside raycast-excluded `workspace.FishShadows`.
 
@@ -96,6 +99,6 @@ Wild fish appear as animated water-surface shadows (and nearby submerged 3D hero
 ---
 
 ## 6. Reproducible Offline RNG Model & Runtime Verification Scope
-- **In-Repo Simulator:** `tools/phase2_rng_economy_sim.py` (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`) parses `FishConfig`, `BaitConfig`, `NetConfig`, `BoatConfig`, `CastingConstants`, `WorldEnvironmentConfig`, and `WorldEventConfig` directly from `src/ReplicatedStorage/Shared/` and enforces `18/18` startup formula parity checks against `FishSpawnerService.luau` and `NetCastingService.luau`.
-- **Verified Offline (`N = 200,000`, deterministic across identical seeds):** Zone rarity pools (Open-Water `0.75x` & Shadow `1.35x`), 5 size tiers + Trophy `Big+` floor, 10 mutations + `luck >= 1.25` dual-mutation gate + `rareTilt`, `PredatorChum` `1.75x` `IsResisting` species weight, contextual zone/time/event multipliers, and sequential rarity/mutation pity (`N = 100,000`).
+- **In-Repo Simulator:** `tools/phase2_rng_economy_sim.py` (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`) parses `FishConfig`, `BaitConfig`, `NetConfig`, `BoatConfig`, `CastingConstants`, `WorldEnvironmentConfig`, and `WorldEventConfig` directly from `src/ReplicatedStorage/Shared/` and enforces `20/20` startup formula parity checks against `FishSpawnerService.luau` and `NetCastingService.luau`.
+- **Verified Offline (`N = 200,000`, deterministic across identical seeds):** Soft-compressed `effectiveLuck` (`<= 2.5` linear, asymptotic `6.5` cap), zone-relative `minRank` rarity pools (Open-Water `0.75x` & Shadow `1.35x` active in all 6 zones), 5 size tiers + Trophy `Big+` floor, 10 mutations + `effectiveLuck >= 1.25` dual-mutation gate + `rareTilt`, `PredatorChum` `2.0x` `IsResisting` species weight, contextual zone/time/weather (`Rain`/`Squall`/`Storm`)/event multipliers, and sequential rarity/mutation pity (`N = 100,000`).
 - **Runtime Checks Still Required:** Offline Python MT19937 modeling validates config weights and mathematical parity, not live Roblox server `Random.new()` execution, real-time shadow stock contention across multiple players, or long-session pity/telemetry behavior in Studio/live servers.

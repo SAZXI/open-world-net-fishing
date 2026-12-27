@@ -9,6 +9,7 @@
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,6 +20,7 @@ local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
 local WorldEventConfig = require(Shared:WaitForChild("WorldEventConfig"))
 local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
+local AmbientQuality = require(script.Parent:WaitForChild("AmbientQuality"))
 
 local EconomyStateStore = require(
 	script.Parent.Parent:WaitForChild("Economy"):WaitForChild("EconomyStateStore")
@@ -96,12 +98,16 @@ local trackedWaters: { [BasePart]: TrackedWater } = {}
 local connections: { RBXScriptConnection } = {}
 
 local atmosphere: Atmosphere? = nil
+local bloomEffect: BloomEffect? = nil
+local baseBloomIntensity = 0.25
+local capturedBaseBloom = false
 local vfxPart: Part? = nil
 local rainEmitter: ParticleEmitter? = nil
 local stormRainEmitter: ParticleEmitter? = nil
 local breezeEmitter: ParticleEmitter? = nil
 local surgeVfxPart: Part? = nil
 local surgeMotesEmitter: ParticleEmitter? = nil
+local surgeAccentEmitter: ParticleEmitter? = nil
 local surgeBlend = 0
 local outerWaterVisualsSuppressed = false
 local cameraUnderwater = false
@@ -511,6 +517,289 @@ local function attachVfxToCamera()
 	end
 end
 
+local function isReducedMotion(): boolean
+	return GuiService.ReducedMotionEnabled or localPlayer:GetAttribute("NauticalReducedMotion") == true
+end
+
+local function getQualityRateScale(): number
+	local level = AmbientQuality.GetLevel()
+	if level == "Low" then
+		return 0.35
+	elseif level == "Medium" then
+		return 0.65
+	end
+	return 1.0
+end
+
+type SurgeVisualProfile = {
+	ambientLerp: number,
+	outdoorLerp: number,
+	atmoLerp: number,
+	densityAdd: number,
+	hazeAdd: number,
+	waterLerpMax: number,
+	bloomAdd: number,
+	dayLift: number,
+	nightLift: number,
+	primaryRate: number,
+	accentRate: number,
+}
+
+local SURGE_VISUAL_PROFILES: { [WorldEventConfig.WorldEventId]: SurgeVisualProfile } = table.freeze({
+	GlowtideSurge = table.freeze({
+		ambientLerp = 0.28,
+		outdoorLerp = 0.34,
+		atmoLerp = 0.48,
+		densityAdd = 0.02,
+		hazeAdd = 0.55,
+		waterLerpMax = 0.66,
+		bloomAdd = 0.18,
+		dayLift = 0.12,
+		nightLift = 0.26,
+		primaryRate = 58,
+		accentRate = 20,
+	}),
+	NightDrift = table.freeze({
+		ambientLerp = 0.34,
+		outdoorLerp = 0.38,
+		atmoLerp = 0.50,
+		densityAdd = 0.05,
+		hazeAdd = 0.85,
+		waterLerpMax = 0.64,
+		bloomAdd = 0.06,
+		dayLift = -0.10,
+		nightLift = 0.14,
+		primaryRate = 28,
+		accentRate = 40,
+	}),
+	DeepFrenzy = table.freeze({
+		ambientLerp = 0.28,
+		outdoorLerp = 0.32,
+		atmoLerp = 0.46,
+		densityAdd = 0.03,
+		hazeAdd = 0.45,
+		waterLerpMax = 0.64,
+		bloomAdd = 0.10,
+		dayLift = 0.04,
+		nightLift = 0.18,
+		primaryRate = 64,
+		accentRate = 26,
+	}),
+	StormSurge = table.freeze({
+		ambientLerp = 0.34,
+		outdoorLerp = 0.38,
+		atmoLerp = 0.54,
+		densityAdd = 0.09,
+		hazeAdd = 1.45,
+		waterLerpMax = 0.62,
+		bloomAdd = 0.04,
+		dayLift = -0.22,
+		nightLift = 0.04,
+		primaryRate = 56,
+		accentRate = 18,
+	}),
+})
+
+local function applySurgeEmitterProfile(eventSpec: WorldEventConfig.WorldEventSpec)
+	local primary = surgeMotesEmitter
+	local accent = surgeAccentEmitter
+	if not primary or not accent then
+		return
+	end
+
+	local id = eventSpec.Id
+	if id == "GlowtideSurge" then
+		-- Luminous rising bioluminescent orbs + tall vertical tide shimmer wisps
+		primary.Lifetime = NumberRange.new(1.8, 2.8)
+		primary.Speed = NumberRange.new(2.4, 5.2)
+		primary.EmissionDirection = Enum.NormalId.Top
+		primary.SpreadAngle = Vector2.new(22, 22)
+		primary.Acceleration = Vector3.new(0, 1.4, 0)
+		primary.Drag = 0.4
+		primary.LightEmission = 1.0
+		primary.Squash = NumberSequence.new(0)
+		primary.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.42),
+			NumberSequenceKeypoint.new(0.45, 0.82),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		primary.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, eventSpec.MoteColorStart),
+			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(162, 250, 255)),
+			ColorSequenceKeypoint.new(1, eventSpec.MoteColorEnd),
+		})
+		primary.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.55),
+			NumberSequenceKeypoint.new(0.35, 0.08),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+
+		accent.Lifetime = NumberRange.new(1.2, 2.0)
+		accent.Speed = NumberRange.new(1.8, 3.6)
+		accent.EmissionDirection = Enum.NormalId.Top
+		accent.SpreadAngle = Vector2.new(12, 12)
+		accent.Acceleration = Vector3.new(0, 2.2, 0)
+		accent.Drag = 0.2
+		accent.LightEmission = 1.0
+		accent.Squash = NumberSequence.new(-2.2)
+		accent.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.45),
+			NumberSequenceKeypoint.new(0.5, 0.90),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		accent.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 248, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 236, 152)),
+		})
+		accent.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.65),
+			NumberSequenceKeypoint.new(0.4, 0.18),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+	elseif id == "NightDrift" then
+		-- Horizontal skimming moon-mist ribbons + crisp drifting silver-blue fireflies
+		primary.Lifetime = NumberRange.new(2.6, 3.8)
+		primary.Speed = NumberRange.new(1.2, 2.4)
+		primary.EmissionDirection = Enum.NormalId.Top
+		primary.SpreadAngle = Vector2.new(35, 35)
+		primary.Acceleration = Vector3.new(4.8, 0.12, 1.8)
+		primary.Drag = 0.8
+		primary.LightEmission = 0.35
+		primary.Squash = NumberSequence.new(0.62)
+		primary.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1.8),
+			NumberSequenceKeypoint.new(0.5, 3.4),
+			NumberSequenceKeypoint.new(1, 2.6),
+		})
+		primary.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(142, 198, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(218, 238, 255)),
+		})
+		primary.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.94),
+			NumberSequenceKeypoint.new(0.45, 0.72),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+
+		accent.Lifetime = NumberRange.new(2.0, 3.2)
+		accent.Speed = NumberRange.new(1.6, 3.2)
+		accent.EmissionDirection = Enum.NormalId.Top
+		accent.SpreadAngle = Vector2.new(45, 45)
+		accent.Acceleration = Vector3.new(6.2, 0.35, 2.4)
+		accent.Drag = 0.5
+		accent.LightEmission = 0.95
+		accent.Squash = NumberSequence.new(0)
+		accent.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.28),
+			NumberSequenceKeypoint.new(0.45, 0.52),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		accent.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, eventSpec.MoteColorStart),
+			ColorSequenceKeypoint.new(1, eventSpec.MoteColorEnd),
+		})
+		accent.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.6),
+			NumberSequenceKeypoint.new(0.35, 0.12),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+	elseif id == "DeepFrenzy" then
+		-- Energetic arcing emerald upwelling spray + bright coral-amber churn glints
+		primary.Lifetime = NumberRange.new(1.1, 1.8)
+		primary.Speed = NumberRange.new(4.8, 8.6)
+		primary.EmissionDirection = Enum.NormalId.Top
+		primary.SpreadAngle = Vector2.new(38, 38)
+		primary.Acceleration = Vector3.new(0, -4.2, 0)
+		primary.Drag = 0.3
+		primary.LightEmission = 0.75
+		primary.Squash = NumberSequence.new(0)
+		primary.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.36),
+			NumberSequenceKeypoint.new(0.4, 0.72),
+			NumberSequenceKeypoint.new(1, 0.12),
+		})
+		primary.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(84, 242, 192)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(168, 255, 224)),
+		})
+		primary.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.5),
+			NumberSequenceKeypoint.new(0.35, 0.14),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+
+		accent.Lifetime = NumberRange.new(0.9, 1.5)
+		accent.Speed = NumberRange.new(3.5, 6.8)
+		accent.EmissionDirection = Enum.NormalId.Top
+		accent.SpreadAngle = Vector2.new(42, 42)
+		accent.Acceleration = Vector3.new(0, -2.6, 0)
+		accent.Drag = 0.25
+		accent.LightEmission = 0.95
+		accent.Squash = NumberSequence.new(-0.8)
+		accent.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.38),
+			NumberSequenceKeypoint.new(0.45, 0.66),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		accent.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 168, 140)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 218, 148)),
+		})
+		accent.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.5),
+			NumberSequenceKeypoint.new(0.35, 0.12),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+	else
+		-- StormSurge: wind-whipped sea spray streaks + electric sky-blue static sparks
+		primary.Lifetime = NumberRange.new(0.85, 1.4)
+		primary.Speed = NumberRange.new(5.5, 10.5)
+		primary.EmissionDirection = Enum.NormalId.Top
+		primary.SpreadAngle = Vector2.new(48, 48)
+		primary.Acceleration = Vector3.new(16, 1.2, 7)
+		primary.Drag = 0.4
+		primary.LightEmission = 0.25
+		primary.Squash = NumberSequence.new(1.15)
+		primary.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.55),
+			NumberSequenceKeypoint.new(0.4, 0.95),
+			NumberSequenceKeypoint.new(1, 0.2),
+		})
+		primary.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(190, 224, 250)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(230, 244, 255)),
+		})
+		primary.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.72),
+			NumberSequenceKeypoint.new(0.35, 0.35),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+
+		accent.Lifetime = NumberRange.new(0.28, 0.55)
+		accent.Speed = NumberRange.new(3.0, 6.0)
+		accent.EmissionDirection = Enum.NormalId.Top
+		accent.SpreadAngle = Vector2.new(30, 30)
+		accent.Acceleration = Vector3.new(10, 4.0, 4)
+		accent.Drag = 0.1
+		accent.LightEmission = 1.0
+		accent.Squash = NumberSequence.new(-2.4)
+		accent.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.24),
+			NumberSequenceKeypoint.new(0.45, 0.56),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		accent.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 222, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(238, 248, 255)),
+		})
+		accent.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.4),
+			NumberSequenceKeypoint.new(0.3, 0.06),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+	end
+end
+
 local function ensureSurgeVfx()
 	if surgeVfxPart and surgeVfxPart.Parent then
 		return
@@ -524,36 +813,24 @@ local function ensureSurgeVfx()
 	part.CanTouch = false
 	part.CastShadow = false
 	part.Transparency = 1
-	part.Size = Vector3.new(90, 0.2, 90)
+	part.Size = Vector3.new(64, 0.2, 64)
 
 	local motes = Instance.new("ParticleEmitter")
 	motes.Name = "GlowtideMotesEmitter"
 	motes.Enabled = false
-	motes.Rate = 22
-	motes.Lifetime = NumberRange.new(1.4, 2.2)
-	motes.Speed = NumberRange.new(1.2, 2.8)
-	motes.EmissionDirection = Enum.NormalId.Top
-	motes.SpreadAngle = Vector2.new(25, 25)
-	motes.Acceleration = Vector3.new(0, 0.5, 0)
-	motes.LightEmission = 0.85
-	motes.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.24),
-		NumberSequenceKeypoint.new(0.6, 0.34),
-		NumberSequenceKeypoint.new(1, 0),
-	})
-	motes.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(92, 238, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 232, 148)),
-	})
-	motes.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.8),
-		NumberSequenceKeypoint.new(0.45, 0.25),
-		NumberSequenceKeypoint.new(1, 1),
-	})
+	motes.Rate = 48
 	motes.Parent = part
+
+	local accent = Instance.new("ParticleEmitter")
+	accent.Name = "SurgeAccentEmitter"
+	accent.Enabled = false
+	accent.Rate = 20
+	accent.Parent = part
 
 	surgeVfxPart = part
 	surgeMotesEmitter = motes
+	surgeAccentEmitter = accent
+	lastAppliedMoteEventId = nil
 	attachVfxToCamera()
 end
 
@@ -812,11 +1089,14 @@ local function onRenderStepped(dt: number)
 	end
 
 	local activeEventSpec = WorldEventConfig.GetSpec(currentEventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
-	local isSquall = currentState.weather == "Squall"
-		or (currentEventState.phase == "Active" and activeEventSpec.ForceSquallVisuals == true)
+	local isStormSurgeActive = currentEventState.phase == "Active" and activeEventSpec.ForceSquallVisuals == true
+	local isSquall = currentState.weather == "Squall" or isStormSurgeActive
 	local outerStorm = if isSquall and refPos
 		then WorldEnvironmentConfig.GetOuterStormFactor(refPos.Z)
 		else 0
+	-- Keep Sunny Island wave safety cozy, while giving StormSurge visible rain/haze/horizon lightning everywhere
+	local visualStorm = if isStormSurgeActive then math.max(outerStorm, 0.48) else outerStorm
+	local reducedMotion = isReducedMotion()
 
 	local alpha = math.clamp(1 - math.exp(-dt * 2.5), 0, 1)
 
@@ -826,19 +1106,19 @@ local function onRenderStepped(dt: number)
 	local effectiveAtmoTint = weatherSpec.AtmosphereTint
 	if isSquall then
 		local cozySpec = WorldEnvironmentConfig.WEATHERS.LightRain
-		effectiveBrightnessMult = cozySpec.BrightnessMult + (weatherSpec.BrightnessMult - cozySpec.BrightnessMult) * outerStorm
-		effectiveDensityAdd = cozySpec.DensityAdd + (weatherSpec.DensityAdd - cozySpec.DensityAdd) * outerStorm
-		effectiveHazeAdd = cozySpec.HazeAdd + (weatherSpec.HazeAdd - cozySpec.HazeAdd) * outerStorm
+		effectiveBrightnessMult = cozySpec.BrightnessMult + (weatherSpec.BrightnessMult - cozySpec.BrightnessMult) * visualStorm
+		effectiveDensityAdd = cozySpec.DensityAdd + (weatherSpec.DensityAdd - cozySpec.DensityAdd) * visualStorm
+		effectiveHazeAdd = cozySpec.HazeAdd + (weatherSpec.HazeAdd - cozySpec.HazeAdd) * visualStorm
 		if cozySpec.AtmosphereTint and weatherSpec.AtmosphereTint then
-			effectiveAtmoTint = cozySpec.AtmosphereTint:Lerp(weatherSpec.AtmosphereTint, outerStorm)
+			effectiveAtmoTint = cozySpec.AtmosphereTint:Lerp(weatherSpec.AtmosphereTint, visualStorm)
 		end
 	end
 
-	if isSquall and outerStorm > 0.25 then
+	if isSquall and visualStorm > 0.25 and not reducedMotion then
 		if nextLightningAt == 0 then
 			nextLightningAt = nowClock + lightningRng:NextNumber(4, 9)
 		elseif nowClock >= nextLightningAt then
-			lightningFlashAlpha = outerStorm
+			lightningFlashAlpha = visualStorm
 			nextLightningAt = nowClock + lightningRng:NextNumber(7, 14)
 		end
 	else
@@ -870,7 +1150,8 @@ local function onRenderStepped(dt: number)
 		end
 	end
 
-	-- M4: Composable Ocean Surge atmosphere/ambient tint (~3s smooth blend) without breaking Day/Night/Squall
+	-- M4: Composable Ocean Surge atmosphere/ambient/bloom tint (~3s smooth blend) without breaking Day/Night/Squall
+	local surgeProfile = SURGE_VISUAL_PROFILES[activeEventSpec.Id] or SURGE_VISUAL_PROFILES.GlowtideSurge
 	local targetSurgeBlend = if currentEventState.phase == "Active"
 		then 1.0
 		elseif currentEventState.phase == "Warning" then 0.35
@@ -878,11 +1159,27 @@ local function onRenderStepped(dt: number)
 	local surgeAlpha = math.clamp(1 - math.exp(-dt * 1.1), 0, 1)
 	surgeBlend = surgeBlend + (targetSurgeBlend - surgeBlend) * surgeAlpha
 	if surgeBlend > 0.001 then
-		local nightLift = if livePhase == "Night" or livePhase == "Dusk" then 0.18 else 0.06
-		targetBrightness += nightLift * surgeBlend
-		targetAmbient = targetAmbient:Lerp(activeEventSpec.AmbientTint, 0.24 * surgeBlend)
-		targetOutdoorAmbient = targetOutdoorAmbient:Lerp(activeEventSpec.AmbientTint, 0.28 * surgeBlend)
-		targetAtmoColor = targetAtmoColor:Lerp(activeEventSpec.AtmosphereTint, 0.36 * surgeBlend)
+		local lift = if livePhase == "Night" or livePhase == "Dusk"
+			then surgeProfile.nightLift
+			else surgeProfile.dayLift
+		targetBrightness = math.max(0.45, targetBrightness + lift * surgeBlend)
+		targetAmbient = targetAmbient:Lerp(activeEventSpec.AmbientTint, surgeProfile.ambientLerp * surgeBlend)
+		targetOutdoorAmbient = targetOutdoorAmbient:Lerp(activeEventSpec.AmbientTint, surgeProfile.outdoorLerp * surgeBlend)
+		targetAtmoColor = targetAtmoColor:Lerp(activeEventSpec.AtmosphereTint, surgeProfile.atmoLerp * surgeBlend)
+		effectiveDensityAdd += surgeProfile.densityAdd * surgeBlend
+		effectiveHazeAdd += surgeProfile.hazeAdd * surgeBlend
+	end
+
+	if not bloomEffect or not bloomEffect.Parent then
+		bloomEffect = Lighting:FindFirstChildOfClass("BloomEffect")
+		if bloomEffect and not capturedBaseBloom then
+			capturedBaseBloom = true
+			baseBloomIntensity = bloomEffect.Intensity
+		end
+	end
+	if bloomEffect then
+		local targetBloom = baseBloomIntensity + surgeProfile.bloomAdd * surgeBlend
+		bloomEffect.Intensity = bloomEffect.Intensity + (targetBloom - bloomEffect.Intensity) * alpha
 	end
 
 	local atmo = ensureAtmosphere()
@@ -1063,9 +1360,9 @@ local function onRenderStepped(dt: number)
 		end
 	end
 
-	-- Subtle Tide + composable Glowtide Surge visual cue on Water-tagged parts (never move Y = 0!)
+	-- Subtle Tide + composable Ocean Surge visual cue on Water-tagged parts (never move Y = 0!)
 	local shimmer = 0.04 * math.sin(now * 0.9)
-	local surgeWave = 0.42 + 0.06 * math.sin(now * 1.8)
+	local surgeWave = (surgeProfile.waterLerpMax - 0.06) + 0.06 * math.sin(now * 1.8)
 	for part, entry in pairs(trackedWaters) do
 		if not part.Parent then
 			trackedWaters[part] = nil
@@ -1075,7 +1372,7 @@ local function onRenderStepped(dt: number)
 
 			local targetColor = entry.baseColor:Lerp(tideSpec.WaterTint, math.clamp(0.35 + shimmer, 0, 1))
 			if surgeBlend > 0.001 then
-				targetColor = targetColor:Lerp(activeEventSpec.WaterTint, math.clamp(surgeWave * surgeBlend, 0, 0.58))
+				targetColor = targetColor:Lerp(activeEventSpec.WaterTint, math.clamp(surgeWave * surgeBlend, 0, surgeProfile.waterLerpMax))
 			end
 			part.Color = part.Color:Lerp(targetColor, alpha)
 
@@ -1088,45 +1385,52 @@ local function onRenderStepped(dt: number)
 		end
 	end
 
-	-- Track camera with weather & Glowtide surge surface emitters
+	-- Track camera with weather & Ocean Surge surface emitters (offset forward along look vector)
 	ensureWeatherVfx()
 	ensureSurgeVfx()
 	local cam = workspace.CurrentCamera
 	if cam then
 		attachVfxToCamera()
+		local camPos = cam.CFrame.Position
 		if vfxPart then
-			vfxPart.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 26, 0))
+			vfxPart.CFrame = CFrame.new(camPos + Vector3.new(0, 26, 0))
 		end
 		if surgeVfxPart then
-			local camPos = cam.CFrame.Position
-			surgeVfxPart.CFrame = CFrame.new(Vector3.new(camPos.X, 0.25, camPos.Z))
+			local look = cam.CFrame.LookVector
+			local flatLook = Vector3.new(look.X, 0, look.Z)
+			local forward = if flatLook.Magnitude > 0.01 then flatLook.Unit * 26 else Vector3.zero
+			surgeVfxPart.CFrame = CFrame.new(Vector3.new(camPos.X + forward.X, 0.45, camPos.Z + forward.Z))
 		end
 	end
-	if surgeMotesEmitter then
-		if currentEventState.phase == "Active" or currentEventState.phase == "Warning" then
+	if surgeMotesEmitter and surgeAccentEmitter then
+		if (currentEventState.phase == "Active" or currentEventState.phase == "Warning") and not cameraUnderwater then
 			if lastAppliedMoteEventId ~= activeEventSpec.Id then
 				lastAppliedMoteEventId = activeEventSpec.Id
-				surgeMotesEmitter.Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, activeEventSpec.MoteColorStart),
-					ColorSequenceKeypoint.new(1, activeEventSpec.MoteColorEnd),
-				})
+				applySurgeEmitterProfile(activeEventSpec)
 			end
+			local qualityScale = getQualityRateScale() * (if reducedMotion then 0.45 else 1.0)
+			local phaseScale = if currentEventState.phase == "Active" then 1.0 else 0.35
+			local totalScale = qualityScale * phaseScale
 			surgeMotesEmitter.Enabled = true
-			surgeMotesEmitter.Rate = if currentEventState.phase == "Active" then 22 else 8
+			surgeAccentEmitter.Enabled = not reducedMotion
+			surgeMotesEmitter.Rate = math.max(6, math.floor(surgeProfile.primaryRate * totalScale + 0.5))
+			surgeAccentEmitter.Rate = math.max(4, math.floor(surgeProfile.accentRate * totalScale + 0.5))
 		else
 			surgeMotesEmitter.Enabled = false
+			surgeAccentEmitter.Enabled = false
 		end
 	end
 	if rainEmitter then
-		rainEmitter.Enabled = (currentState.weather == "LightRain") or (isSquall and outerStorm < 0.35)
+		rainEmitter.Enabled = (currentState.weather == "LightRain") or (isSquall and visualStorm < 0.35)
 		if rainEmitter.Enabled then
-			rainEmitter.Rate = if isSquall then 110 else 95
+			rainEmitter.Rate = if isSquall then 120 else 95
 		end
 	end
 	if stormRainEmitter then
-		stormRainEmitter.Enabled = isSquall and outerStorm >= 0.35
+		stormRainEmitter.Enabled = isSquall and visualStorm >= 0.35
 		if stormRainEmitter.Enabled then
-			stormRainEmitter.Rate = math.floor(140 + 140 * outerStorm)
+			local rainScale = getQualityRateScale() * (if reducedMotion then 0.55 else 1.0)
+			stormRainEmitter.Rate = math.max(60, math.floor((145 + 145 * visualStorm) * rainScale))
 		end
 	end
 	if breezeEmitter then

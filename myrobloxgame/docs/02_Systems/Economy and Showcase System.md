@@ -2,10 +2,12 @@
 title: Economy and Showcase System
 status: active
 area: systems
-updated: 2026-12-19
+updated: 2026-12-27
 ---
 
 # Economy and Showcase System
+
+> **Plot 01 pilot:** One glass-front aquarium presents the existing three logical showcase slots. The owner can add, swap, or remove fish; visitors can view the display. The owner-only bench opens the existing Nets menu, and the 20-fish catch crate transfers existing fish between the bag and player storage. Pilot runtime and rejoin tests remain open. See [[Current Build and Next Steps]] and [[RemoteEvent Contracts]].
 
 ## 1. Overview & Launch Scope
 Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harbor's Fish Markets, display prize catches inside **3 Showcase Slots** on Sunny Island's west promenade for passive Coin income, buy Coin-only **Bait & Chum** consumables, track server crowns on **Career Record Boards**, and capture clean shots in **Photo Mode**. See [[Concept_Summary]], [[Rarity_Tiers]], [[Upgrades]], [[Fishing License]], [[Monetization]], [[Net Casting System]], [[Fish Spawner System]], [[Sunny Island]], [[Lantern Harbor]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].
@@ -51,15 +53,15 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
   - **Occupied Slot:** Opens a minimal Slot Action bar with **`Claim +X C`** (enabled when `storedCoins > 0`), **`Swap Fish`**, and **`Remove`**.
 
 ### Passive Income, Upgrades & Auto-Claim Safety (`Coins/sec`)
-- **Odds-Linked Passive Rate (Uncapped):** Base passive rate scales directly with each fish's `1 in X` catch odds (`oddsDenom` from species `BaseOddsDenom × mutation × size`, with `FishConfig.ComputeCatchOdds` fallback if absent): `baseRate = math.max(1, math.floor(math.sqrt(oddsDenom) + 0.5))` (no artificial CPS ceiling, keeping future higher rarity tiers and economy scaling open). Final rate applies `UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)` (`1 + 0.10 * level`), accrued every `PASSIVE_TICK_SECONDS = 2` online and per second offline clamped to `SHOWCASE_MAX_OFFLINE_SECONDS = 86400` (`24h`), with `maxStoredCoins = math.max(500, rate * 2400)` (`SHOWCASE_CAP_SECONDS = 2400`, a `40`-minute fill window).
+- **Odds-Linked Passive Rate (Value-Proportional, Uncapped):** Base passive rate scales directly with each fish's `1 in X` catch odds (`oddsDenom` from species `BaseOddsDenom × mutation × size`, with `Small.OddsDenom = 0.85` so smaller fish scale down cleanly and `FishConfig.ComputeCatchOdds` fallback if absent): `baseRate = math.max(1, math.floor(2.0 * (oddsDenom ^ 0.885) + 0.5))` up to `1 in 5,000`, with a smooth `^0.45` taper above `5,000` (`baseAt5k * ((oddsDenom / 5000) ^ 0.45)`) so trophy mutated catches stay exciting without breaking endgame pacing. Final rate applies `UpgradesConfig.GetShowcaseYieldMultiplier(showcaseUpgradeLevel)` (`1 + 0.10 * level`), accrued every `PASSIVE_TICK_SECONDS = 2` online and per second offline clamped to `SHOWCASE_MAX_OFFLINE_SECONDS = 86400` (`24h`), with `maxStoredCoins = math.max(500, rate * 2400)` (`SHOWCASE_CAP_SECONDS = 2400`, a `40`-minute fill window).
 - **Sample Odds → Base Showcase Rates (Lv. 0 `ShowcasePools`):**
-  - `Minnow`, `Normal` (`1 in 2`): **`1 C/sec`** (cap `2,400 C`)
-  - `Carp`, `Normal` (`1 in 11`): **`3 C/sec`** (cap `7,200 C`)
-  - `Sturgeon`, `Normal` (`1 in 620`): **`25 C/sec`** (cap `60,000 C`)
-  - `Coelacanth`, `Normal` (`1 in 5,000`): **`71 C/sec`** (cap `170,400 C`)
-  - `Coelacanth`, `Colossal` (`1 in 1.00M`): **`1,000 C/sec`** (cap `2,400,000 C`)
-  - `Coelacanth`, `Colossal`, `Rainbow` (`1 in 757.14M`): **`27,516 C/sec`** (cap `66,038,400 C`)
-  - `Coelacanth`, `Colossal`, `Shadow` + `Rainbow` (`1 in 382.36B`): **`618,350 C/sec`** (cap `1,484,040,000 C`)
+  - `Minnow`, `Normal` (`1 in 2`): **`4 C/sec`** (cap `9,600 C`)
+  - `Goby`, `Small` (`1 in 5`) / `Normal` (`1 in 6`): **`8 C/sec`** / **`10 C/sec`**
+  - `Carp`, `Normal` (`1 in 11`): **`17 C/sec`** (cap `40,800 C`)
+  - `Sturgeon`, `Normal` (`1 in 620`): **`592 C/sec`** (cap `1,420,800 C`)
+  - `Coelacanth`, `Normal` (`1 in 5,000`): **`3,755 C/sec`** (cap `9,012,000 C`)
+  - `Huge Star KelpEel` (`1 in 144,210`): **`17,046 C/sec`** (cap `40,910,400 C`)
+  - `Rainbow Coelacanth` (`1 in 500,000`): **`29,828 C/sec`** (cap `71,587,200 C`)
 - **Showcase Pools Upgrade & Rebirth Sync:** `ShowcasePools` Lv. `0 → 5` (`+1` max level per Rebirth) multiplies yield rate and scales storage cap proportionally (`rate * 2400`). Both `BuyShowcaseUpgrade` and `PerformRebirth` recompute occupied slot rates/caps immediately while preserving existing `storedCoins` up to the new cap ([[Upgrades]]).
 - **Auto-Claim on Swap/Remove:** Swapping or removing a showcased fish automatically claims any uncollected `storedCoins` into the player's `coins` balance so earned passive income is never lost.
 
@@ -68,10 +70,10 @@ Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harb
 ## 5. Coin-Purchased Bait & Chum (`BaitConfig`)
 Players can buy **Coin-only consumables** inside `MarketModal`'s `Upgrades` tab (`Bait & Chum` section) when within `16` studs of the Fish Market or Gear Stall (`BuyBait`), and equip or unequip owned charges anywhere (`EquipBait`):
 - **Active Bait Lineup (`BaitConfig`, max `50` charges per type):**
-  - `QuickChum` (`9,000 C`, `15` charges): `-15%` bite interval.
-  - `TideLure` (`24,000 C`, `12` charges): `+0.22x` luck & `2.0x` `Coral`/`Bubble` mutation weight boost.
-  - `LanternOil` (`65,000 C`, `10` charges): `+0.10x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
-  - `PredatorChum` (`150,000 C`, `10` charges): `+0.12x` luck & `+75%` weight toward `IsResisting` predator species.
+  - `QuickChum` (`4,500 C`, `15` charges): `-10%` bite interval & `+0.06x` luck.
+  - `TideLure` (`12,000 C`, `12` charges): `+0.30x` luck & `2.0x` `Coral`/`Bubble` mutation weight boost.
+  - `LanternOil` (`35,000 C`, `10` charges): `+0.25x` luck & `Lantern`/`Star`/`Gold` mutation weight boost.
+  - `PredatorChum` (`85,000 C`, `10` charges): `+0.28x` luck & `2.0x` weight toward `IsResisting` predator species.
 - **Charge Consumption:** `NetCastingService` consumes `1` charge of the player's `equippedBaitId` whenever a completed haul commits `>= 1` catch (`ConsumeEquippedBaitCharge`). Empty stacks automatically clear `equippedBaitId`.
 
 ---

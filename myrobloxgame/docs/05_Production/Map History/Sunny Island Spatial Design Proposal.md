@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 Step 3 of [[Horizon Map Production Plan]]. Design the starting island inside the expanded footprint A of the [[Horizon Spatial Blueprint Proposal]]. The expansion is proposed for review. All positions and heights below are proposals.
 
-![Sunny Island plan, side view and player view](../../../assets/map_design_study/sunny-island-spatial-proposal.svg)
+![Sunny Island plan, side view and player view](../../../../assets/map_design_study/sunny-island-spatial-proposal.svg)
 
 ## Island shape
 
@@ -39,7 +39,7 @@ The first view should frame the pier and water between the cove shores. A path l
 
 Each player plot contains its own showcase area. Reserve three starting pools and space for three future pools, with room for a cabin, entry path and decorations.
 
-![Enlarged player plot layout](../../../assets/map_design_study/sunny-player-plot-detail.svg)
+![Enlarged player plot layout](../../../../assets/map_design_study/sunny-player-plot-detail.svg)
 
 The proposed 80 × 80 pad has about 2.37 times the area of the previous 52 × 52 pad.
 

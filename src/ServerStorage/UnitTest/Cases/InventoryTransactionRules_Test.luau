@@ -1,11 +1,51 @@
 --!strict
 -- Covers selected and all fish sale behavior, plus coin balance normalization.
 
+local ServerScriptService = game:GetService("ServerScriptService")
+local ProfileFinalization = require(ServerScriptService.Economy.ProfileFinalization)
+
 return function(t)
-	local economy = game:GetService("ServerScriptService").Economy
+	local economy = ServerScriptService.Economy
 	local rules = require(economy.InventoryTransactionRules)
 	local sessions = require(economy.ProfileSessionStore)
 	local expect = t.expect
+
+	t.test("crate transfers preserve the same fish and repeated input is a no-op", function()
+		local fish = { uid="unique", fishId="Perch", rarity="Common", weight=1.25, mutations={"Gold"} }
+		local bag,crate={fish},{}
+		expect.truthy(rules.TransferFish(bag,crate,"unique",20))
+		expect.equal(#bag,0)
+		expect.equal(crate[1],fish)
+		expect.falsy(rules.TransferFish(bag,crate,"unique",20))
+		expect.truthy(rules.TransferFish(crate,bag,"unique",10))
+		expect.equal(bag[1],fish)
+		expect.falsy(rules.TransferFish(crate,bag,"unique",10))
+		expect.equal(#bag,1)
+	end)
+
+	t.test("full destinations and invalid selections leave both containers unchanged", function()
+		local fish={uid="a"}
+		local bag,crate={fish},{{uid="b"}}
+		expect.falsy(rules.TransferFish(bag,crate,"a",1))
+		expect.falsy(rules.TransferFish(crate,bag,"b",1))
+		expect.falsy(rules.TransferFish(bag,crate,"missing",20))
+		expect.falsy(rules.TransferFish(bag,crate,"",20))
+		expect.equal(bag[1],fish)
+		expect.equal(#crate,1)
+	end)
+
+	t.test("allocator queues and promotes without sharing plots", function()
+		local allocator=require(economy.PlotAllocator).new(2)
+		expect.equal(allocator.Assign(101),1)
+		expect.equal(allocator.Assign(102),2)
+		expect.equal(allocator.Assign(103),nil)
+		expect.truthy(allocator.IsQueued(103))
+		local freed,promoted=allocator.Release(101)
+		expect.equal(freed,1)
+		expect.equal(promoted,103)
+		expect.equal(allocator.GetOwner(1),103)
+		expect.equal(allocator.GetPlot(102),2)
+	end)
 
 	-- A duplicate UID in the request and an unknown UID must not sell extra fish.
 	t.test("selected sale removes each requested fish at most once", function()
@@ -139,24 +179,30 @@ return function(t)
 		local persistence = require(economy.DataStorePersistenceService)
 		local events: { string } = {}
 		local fakePlayer = { UserId = -99001 } :: any
+		local state: ProfileFinalization.State = {}
+		local dirty = true
 		local summary = persistence.RunShutdownFlush({
 			getActivePlayers = function()
 				return { fakePlayer }
 			end,
-			flushPlayer = function(plr: any, waitIfBusy: boolean)
+			finalizePlayer = function(plr: any, deadline: number)
 				expect.equal(plr.UserId, -99001)
-				expect.truthy(waitIfBusy)
-				table.insert(events, "flush_start")
-				task.wait(0.05)
-				table.insert(events, "flush_end")
-				return true
+				return ProfileFinalization.Run(state, deadline, function()
+					return false
+				end, function()
+					return dirty
+				end, function()
+					table.insert(events, "flush_start")
+					task.wait(0.05)
+					dirty = false
+					table.insert(events, "flush_end")
+					return true
+				end, function()
+					table.insert(events, "release")
+					return true
+				end)
 			end,
-			onSessionLost = function() end,
-		}, 2, function(userId: number)
-			expect.equal(userId, -99001)
-			table.insert(events, "release")
-			return true
-		end)
+		}, 2)
 		expect.equal(summary.active, 1)
 		expect.equal(summary.flushCallsSucceeded, 1)
 		expect.equal(summary.releaseCallsSucceeded, 1)
@@ -171,7 +217,7 @@ return function(t)
 		local persistence = require(economy.DataStorePersistenceService)
 		local fakePlayer = { UserId = -99002 } :: any
 		local isSaving = true
-		local dirty = false
+		local state: ProfileFinalization.State = {}
 		local saveFinishedAt = 0
 		local releaseCalledAt = 0
 
@@ -185,22 +231,19 @@ return function(t)
 			getActivePlayers = function()
 				return { fakePlayer }
 			end,
-			flushPlayer = function(_plr: any, waitIfBusy: boolean)
-				if isSaving and waitIfBusy then
-					while isSaving do
-						task.wait(0.02)
-					end
-				end
-				if not dirty then
+			finalizePlayer = function(_plr: any, deadline: number)
+				return ProfileFinalization.Run(state, deadline, function()
+					return isSaving
+				end, function()
+					return false
+				end, function()
+					error("Clean profile should not be saved")
+				end, function()
+					releaseCalledAt = os.clock()
 					return true
-				end
-				return true
+				end)
 			end,
-			onSessionLost = function() end,
-		}, 2, function(_userId: number)
-			releaseCalledAt = os.clock()
-			return true
-		end)
+		}, 2)
 		expect.equal(summary.active, 1)
 		expect.equal(summary.flushCallsSucceeded, 1)
 		expect.equal(summary.releaseCallsSucceeded, 1)
@@ -214,19 +257,24 @@ return function(t)
 		local persistence = require(economy.DataStorePersistenceService)
 		local fakePlayer = { UserId = -99003 } :: any
 		local releaseCalled = false
+		local state: ProfileFinalization.State = {}
 		local summary = persistence.RunShutdownFlush({
 			getActivePlayers = function()
 				return { fakePlayer }
 			end,
-			flushPlayer = function(_plr: any, waitIfBusy: boolean)
-				expect.truthy(waitIfBusy)
-				return false
+			finalizePlayer = function(_plr: any, deadline: number)
+				return ProfileFinalization.Run(state, deadline, function()
+					return false
+				end, function()
+					return true
+				end, function()
+					return false
+				end, function()
+					releaseCalled = true
+					return true
+				end)
 			end,
-			onSessionLost = function() end,
-		}, 2, function(_userId: number)
-			releaseCalled = true
-			return true
-		end)
+		}, 2)
 		expect.equal(summary.flushCallsSucceeded, 0)
 		expect.equal(summary.releaseCallsSucceeded, 0)
 		expect.equal(summary.remaining, 0)

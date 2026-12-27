@@ -2,7 +2,7 @@
 title: Daily Tasks
 status: active
 area: systems
-updated: 2026-12-13
+updated: 2026-12-27
 ---
 
 # Daily & Weekly Tasks
@@ -54,10 +54,10 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 ### Weekly Task Pool (12 Templates)
 | Task ID | Title | Pool | Min Lv. | Objective | Target | Coins | License XP |
 |---|---|---|---|---|---|---|---|
-| `Weekly_CatchAny_45` | Catch 45 Fish | Starter | `1` | `CatchAny` | `45` | `15,000 C` | `140 XP` |
-| `Weekly_HaulNets_15` | Complete 15 Net Hauls | Starter | `1` | `HaulCount` | `15` | `13,000 C` | `125 XP` |
-| `Weekly_CatchMutated_5` | Catch 5 Mutated Fish | Starter | `1` | `CatchMutated` | `5` | `21,000 C` | `165 XP` |
-| `Weekly_ChallengeCatch_12` | Catch 12 Fish in Challenge Mode | Starter | `1` | `ChallengeCatch` | `12` | `19,000 C` | `155 XP` |
+| `Weekly_CatchAny_45` | Catch 120 Fish | Starter | `1` | `CatchAny` | `120` | `15,000 C` | `140 XP` |
+| `Weekly_HaulNets_15` | Complete 40 Net Hauls | Starter | `1` | `HaulCount` | `40` | `13,000 C` | `125 XP` |
+| `Weekly_CatchMutated_5` | Catch 12 Mutated Fish | Starter | `1` | `CatchMutated` | `12` | `21,000 C` | `165 XP` |
+| `Weekly_ChallengeCatch_12` | Catch 30 Fish in Challenge Mode | Starter | `1` | `ChallengeCatch` | `30` | `19,000 C` | `155 XP` |
 | `Weekly_CatchUnusual_10` | Catch 10 Unusual Fish | Mid | `5` | `CatchRarity` (`Unusual`) | `10` | `42,500 C` | `240 XP` |
 | `Weekly_EarnCoins_45000` | Earn 225,000 Coins from Sales | Mid | `6` | `SellCoins` | `225,000` | `47,500 C` | `260 XP` |
 | `Weekly_ChallengeCatch_25` | Catch 25 Fish in Challenge Mode | Mid | `6` | `ChallengeCatch` | `25` | `45,000 C` | `250 XP` |
@@ -67,8 +67,8 @@ See [[Concept_Summary]], [[Roadmap]], [[Fishing License]], [[Fish Book]], [[Data
 | `Weekly_CatchDoubleRare_4` | Catch 4 Double Rare Fish | Endgame | `12` | `CatchRarity` (`DoubleRare`) | `4` | `210,000 C` | `480 XP` |
 | `Weekly_DeepReef_20` | Catch 20 Deep-Water Fish (Deep Reef+) | Endgame | `14` | `CatchZones` (`DeepReef`+) | `20` | `240,000 C` | `520 XP` |
 
-### Fresh-Profile Playtest Observation (2026-12-13)
-- A memory-only 45-minute Easy/Auto playthrough completed the three rolled Starter weekly tasks (`Weekly_CatchAny_45`, `Weekly_HaulNets_15`, `Weekly_CatchMutated_5`) and claimed all task rewards plus the weekly bonus at `18m39s`, receiving `+109,000 C` in total (`15,000 + 13,000 + 21,000 + 60,000`). The payout materially accelerated the mid-game unlock sequence; this is flagged for a design decision, not treated as proof that the configured reward is incorrect. No task values were changed. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
+### Fresh-Profile Playtest Observation (2026-12-13) & Rebalance (2026-12-27)
+- A memory-only 45-minute Easy/Auto playthrough completed the three rolled Starter weekly tasks and claimed `+109,000 C` at `18m39s`. On **2026-12-27**, Starter weekly targets were scaled up (`45→120` fish, `15→40` hauls, `5→12` mutated, `12→30` Challenge) while preserving the exact task IDs for DataStore compatibility so weekly payouts feel earned over multi-day play instead of spiking early progression. See [[Phase 2 Fresh-Profile 45-Minute Progression Report]].
 
 ---
 

@@ -26,6 +26,7 @@ local NetThemeVfx = require(script.Parent:WaitForChild("NetThemeVfx"))
 local NetNetModel = require(script.Parent:WaitForChild("NetNetModel"))
 local NetDeformation = require(script.Parent:WaitForChild("NetDeformation"))
 local CastMotion = require(script.Parent:WaitForChild("NetCastMotion"))
+local HaulMotion = require(script.Parent:WaitForChild("NetHaulMotion"))
 local NetWaterSurface = require(script.Parent:WaitForChild("NetWaterSurface"))
 local NetVisualGeometry = require(script.Parent:WaitForChild("NetNamedVisualGeometry"))
 
@@ -38,6 +39,8 @@ type HaulFishVisual = {
 	accents: { ParticleEmitter },
 	fallbackMutation: MutationVfx.Effect?,
 	burstPlayed: boolean,
+	flopSpeed: number,
+	airborne: boolean,
 }
 
 type VisualEntry = {
@@ -72,12 +75,17 @@ type VisualEntry = {
 	heading: Vector3,
 	lastFrame: CFrame,
 	lastShape: NetDeformation.Shape,
+	haulStart: Vector3?,
 	transitionFrame: CFrame?,
 	transitionShape: NetDeformation.Shape?,
 	nextPoseAt: number,
+	blendStartedAt: number?,
+	blendFromShape: NetDeformation.Shape?,
+	blendToShape: NetDeformation.Shape?,
 	released: boolean,
 	catchPulseAt: number?,
 	nextSoakRippleAt: number,
+	nextRunoffAt: number,
 	lastWakePos: Vector3?,
 	conn: RBXScriptConnection?,
 }
@@ -110,13 +118,6 @@ local function easeOutCubic(t: number): number
 	return 1 - inv * inv * inv
 end
 
-local function easeInOutQuad(t: number): number
-	if t < 0.5 then
-		return 2 * t * t
-	end
-	return 1 - ((-2 * t + 2) ^ 2) / 2
-end
-
 local function smooth(t: number): number
 	local x = math.clamp(t, 0, 1)
 	return x * x * (3 - 2 * x)
@@ -129,7 +130,7 @@ local function blendShape(a: NetDeformation.Shape, b: NetDeformation.Shape, t: n
 		sag = a.sag + (b.sag - a.sag) * t,
 		ripple = a.ripple + (b.ripple - a.ripple) * t,
 		drag = a.drag + (b.drag - a.drag) * t,
-		phase = b.phase,
+		phase = a.phase + (b.phase - a.phase) * t,
 	}
 end
 
@@ -342,6 +343,8 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 				accents = accents,
 				fallbackMutation = nil,
 				burstPlayed = false,
+				flopSpeed = 1,
+				airborne = false,
 			})
 			activeHaulFish += 1
 		else
@@ -365,6 +368,8 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 				accents = accents,
 				fallbackMutation = MutationVfx.Attach(fallback, mutations),
 				burstPlayed = false,
+				flopSpeed = 1,
+				airborne = false,
 			})
 			activeHaulFish += 1
 		end
@@ -372,36 +377,38 @@ local function spawnHaulFishVisuals(entry: VisualEntry, previewCatches: any)
 end
 
 local function updateHaulFishPoses(entry: VisualEntry, netCF: CFrame, netScale: number, now: number)
-	if #entry.haulFish == 0 then
-		return
-	end
-	local spread = math.clamp(netScale, 0.35, 1.0)
-	for _, hf in ipairs(entry.haulFish) do
+	if #entry.haulFish == 0 then return end
+	local phase = math.clamp((now - entry.startedAt) / math.max(entry.duration, 0.05), 0, 1)
+	local spread = math.clamp(netScale, 0.35, 1)
+	for index, hf in ipairs(entry.haulFish) do
+		local effort = if reducedMotion() then 0 else HaulMotion.FishEffort(phase, index)
+		local kick = math.sin(phase * 48 + hf.phase) * effort
 		local pocketOffset = Vector3.new(hf.localOffset.X * spread, hf.localOffset.Y, hf.localOffset.Z * spread)
-		local fishCF = netCF
-			* CFrame.new(pocketOffset)
-			* CFrame.Angles(0, hf.yawOffset + math.sin(now * 3.0 + hf.phase) * 0.18, 0)
-		local worldY = fishCF.Position.Y
+		local fishCF = netCF * CFrame.new(pocketOffset)
+			* CFrame.Angles(kick * 0.28, hf.yawOffset + kick * 0.38, kick * 0.20)
+		local aboveWater = fishCF.Position.Y - entry.waterTarget.Y
+		-- Hysteresis prevents swim/flop flicker as the fish crosses the surface.
+		if aboveWater > 0.16 then hf.airborne = true
+		elseif aboveWater < -0.12 then hf.airborne = false end
 		for _, emitter in hf.accents do
-			local enabled = not reducedMotion() and worldY > 0.05 and cameraDistance(fishCF.Position) < 70
+			local enabled = not reducedMotion() and hf.airborne and cameraDistance(fishCF.Position) < 70
 			if emitter.Enabled ~= enabled then emitter.Enabled = enabled end
 		end
-
 		if hf.rigHandle and hf.rigHandle.model.Parent then
-			-- Crossfade Swim_Loop -> Flop_Loop smoothly once lifted above water surface Y = 0
-			if worldY > 0.05 then
-				FishVisualRigUtil.CrossfadeMode(hf.rigHandle, "Flop", 0.22)
-			else
-				FishVisualRigUtil.CrossfadeMode(hf.rigHandle, "Swim", 0.15)
+			FishVisualRigUtil.CrossfadeMode(hf.rigHandle, if hf.airborne then "Flop" else "Swim", 0.22)
+			local speed = 0.08 + effort * 1.12
+			local track = hf.rigHandle.flopTrack
+			if track and math.abs(speed - hf.flopSpeed) > 0.04 then
+				track:AdjustSpeed(speed)
+				hf.flopSpeed = speed
 			end
 			hf.rigHandle.rootPart.CFrame = FishVisualRigUtil.ToMeshCFrame(fishCF)
 			FishVisualRigUtil.UpdateMutationVisuals(hf.rigHandle, now, hf.phase)
 		elseif hf.fallbackPart and hf.fallbackPart.Parent then
-			local wriggle = if worldY > 0.05 then math.sin(now * 16 + hf.phase) * math.rad(24) else 0
-			hf.fallbackPart.CFrame = fishCF * CFrame.Angles(0, wriggle, wriggle * 0.5)
+			hf.fallbackPart.CFrame = fishCF
 			MutationVfx.Update(hf.fallbackMutation, now, hf.phase)
 		end
-		if worldY > 0.05 and not hf.burstPlayed then
+		if hf.airborne and not hf.burstPlayed then
 			hf.burstPlayed = true
 			local root = if hf.rigHandle then hf.rigHandle.rootPart else hf.fallbackPart
 			local effect = if hf.rigHandle then hf.rigHandle.mutationEffect else hf.fallbackMutation
@@ -435,27 +442,46 @@ end
 local function poseNetAssembly(entry: VisualEntry, centerCF: CFrame, shape: NetDeformation.Shape, force: boolean?)
 	local now = os.clock()
 	local distance = cameraDistance(centerCF.Position)
-	-- Nearby throws are brief, so evaluate them on every render.
+	-- Move the nearby net every render while blending its more expensive weave deformation.
+	local smoothHaul = not force and (entry.phase == "Haul" or entry.phase == "Cancel")
+		and (entry.playerId == Players.LocalPlayer.UserId or distance < 70)
 	local smoothCast = entry.phase == "Cast" and (entry.playerId == Players.LocalPlayer.UserId or distance < 70)
-	if not force and not smoothCast and now < entry.nextPoseAt then return end
-	entry.nextPoseAt = now + (if distance < 55 then 1 / 30 else 1 / 12)
+	if not force and not smoothCast and not smoothHaul and now < entry.nextPoseAt then return end
 	if reducedMotion() then
 		shape = {
 			scale = shape.scale, lag = shape.lag * 0.4, sag = shape.sag * 0.55,
 			ripple = 0, drag = 0, phase = 0,
 		}
 	end
-	NetNetModel.Pose(entry.assembly, centerCF, shape)
+	local appliedShape = shape
+	if smoothHaul then
+		if not entry.blendStartedAt or now >= entry.nextPoseAt then
+			entry.blendFromShape = entry.lastShape
+			entry.blendToShape = shape
+			entry.blendStartedAt = now
+			entry.nextPoseAt = now + 1 / 30
+			NetNetModel.BeginBlend(entry.assembly, shape)
+		end
+		local alpha = math.clamp((now - (entry.blendStartedAt :: number)) * 30, 0, 1)
+		NetNetModel.MoveBlended(entry.assembly, centerCF, alpha)
+		if entry.blendFromShape and entry.blendToShape then
+			appliedShape = blendShape(entry.blendFromShape, entry.blendToShape, alpha)
+		end
+	else
+		entry.blendStartedAt, entry.blendFromShape, entry.blendToShape = nil, nil, nil
+		entry.nextPoseAt = now + (if distance < 55 then 1 / 30 else 1 / 12)
+		NetNetModel.Pose(entry.assembly, centerCF, shape)
+	end
 	if entry.phase == "Haul" or entry.phase == "Cancel" then
 		for i, source in entry.fishingVfx.haulSources do
 			local angle = (i - 1) * math.pi * 2 / #entry.fishingVfx.haulSources
 			local rest = Vector3.new(math.cos(angle), 0, math.sin(angle)) * entry.baseRadius * 0.9
-			local worldPoint = centerCF:PointToWorldSpace(NetDeformation.Map(rest, entry.baseRadius, shape))
+			local worldPoint = centerCF:PointToWorldSpace(NetDeformation.Map(rest, entry.baseRadius, appliedShape))
 			source.Position = entry.centerPart.CFrame:PointToObjectSpace(worldPoint)
 		end
 	end
 	entry.lastFrame = centerCF
-	entry.lastShape = shape
+	entry.lastShape = appliedShape
 end
 
 local function spawnHollowRipple(centerPos: Vector3, baseHeight: number, color: Color3, startRadius: number, endRadius: number, duration: number, delaySeconds: number?)
@@ -590,15 +616,8 @@ local function updateTetherAttachment(entry: VisualEntry, fallbackPos: Vector3)
 	local origin = if hrp then hrp.CFrame:PointToWorldSpace(Vector3.new(0.45, 0.15, -0.35)) else fallbackPos
 	if hrp and hand and hand:IsA("BasePart") then
 		local grip = hand.CFrame:PointToWorldSpace(Vector3.new(0, -hand.Size.Y * 0.35, 0))
-		if entry.phase == "Haul" and player and player.Character then
-			local left = player.Character:FindFirstChild("LeftHand")
-			if left and left:IsA("BasePart") then
-				local phase = math.clamp((os.clock() - entry.startedAt) / math.max(entry.duration, 0.05), 0, 1)
-				local transfer = math.clamp(1 - math.abs(phase - 0.52) / 0.25, 0, 1)
-				transfer = transfer * transfer * (3 - 2 * transfer)
-				grip = grip:Lerp(left.CFrame:PointToWorldSpace(Vector3.new(0, -left.Size.Y * 0.35, 0)), transfer)
-			end
-		end
+		-- The right hand holds the line while the left gathers it. Keep the tether
+		-- attached to that grip throughout the transfer.
 		origin = grip
 	end
 	-- Beam curves follow each attachment's X axis. Orient both ends along
@@ -732,12 +751,15 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 		heading = heading(originPos, targetPos),
 		lastFrame = initialFrame,
 		lastShape = FLAT_SHAPE,
+		haulStart = nil,
 		transitionFrame = nil,
 		transitionShape = nil,
 		nextPoseAt = 0,
+		blendStartedAt = nil, blendFromShape = nil, blendToShape = nil,
 		released = true,
 		catchPulseAt = nil,
 		nextSoakRippleAt = os.clock() + 2.4,
+		nextRunoffAt = 0,
 		lastWakePos = nil,
 		conn = nil,
 	}
@@ -839,28 +861,35 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 		elseif entry.phase == "Haul" or entry.phase == "Cancel" then
 			if entry.phase == "Haul" then refreshSurface(entry, now) end
 			local alpha = math.clamp((now - entry.startedAt) / math.max(entry.duration, 0.05), 0, 1)
-			local dripping = nearby and not reducedMotion() and alpha > 0.25 and alpha < 0.85
+			local dripping = entry.phase == "Haul" and nearby and not reducedMotion() and alpha > 0.12 and alpha < 0.98
 			FishingVfx.SetHaulDrips(entry.fishingVfx, dripping)
+			if dripping and now >= entry.nextRunoffAt then
+				local rate = (if isTouchDevice() then 4 else 3) * HaulMotion.Runoff(alpha)
+				for _, stream in entry.fishingVfx.haulDrips do stream.Rate = rate end
+				entry.nextRunoffAt = now + 0.1
+			end
 			local hrpNow = findPlayerRoot(entry.playerId)
 			local dest = (if hrpNow then hrpNow.Position else entry.originPos) + Vector3.new(0, 1.3, 0)
 			local owner = Players:GetPlayerByUserId(entry.playerId)
 			local hand = if owner and owner.Character then owner.Character:FindFirstChild("RightHand") else nil
 			if hand and hand:IsA("BasePart") then
-				local lift = math.clamp((alpha - 0.65) / 0.35, 0, 1)
-				dest = dest:Lerp(hand.Position, lift * lift * (3 - 2 * lift))
+				local lift = math.clamp((alpha - 0.35) / 0.60, 0, 1)
+				local grip = CastMotion.GripFrame(hand).Position - Vector3.yAxis * 0.18
+				dest = dest:Lerp(grip, lift * lift * (3 - 2 * lift))
 			end
 
 			-- Two pulls move the net in bursts, with a brief pause between strokes.
-			local stroke = math.clamp(alpha - math.sin(alpha * math.pi * 4) * 0.045, 0, 1)
-			local skimAlpha = easeInOutQuad(stroke)
-			local liftAlpha = math.pow(alpha, 1.6)
-			local start = if entry.phase == "Cancel" and entry.transitionFrame then entry.transitionFrame.Position else entry.waterTarget
+			local skimAlpha = if entry.phase == "Cancel" then HaulMotion.Cancel(alpha) else HaulMotion.Pull(alpha)
+			local liftAlpha = skimAlpha
+			local start = if entry.phase == "Cancel" and entry.transitionFrame then entry.transitionFrame.Position
+				elseif entry.phase == "Haul" and entry.haulStart then entry.haulStart
+				else entry.waterTarget + Vector3.new(0, 0.08, 0)
 			local x = start.X + (dest.X - start.X) * skimAlpha
 			local z = start.Z + (dest.Z - start.Z) * skimAlpha
 			local y = start.Y + (dest.Y - start.Y) * liftAlpha
-			local pos = Vector3.new(x, y + 0.08, z)
+			local pos = Vector3.new(x, y, z)
 
-			local cinchAlpha = smooth(alpha / 0.48)
+			local cinchAlpha = if entry.phase == "Cancel" then smooth(alpha) else smooth(skimAlpha / 0.52)
 			local scale = 1.0 - 0.68 * cinchAlpha
 
 			local pullDirection = entry.heading
@@ -880,19 +909,30 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 
 			-- The center rises first, with the weighted rim trailing into a bag.
 			local shape: NetDeformation.Shape = {
-				scale = scale, lag = 0.08 * math.sin(alpha * math.pi),
+				scale = scale, lag = 0.08 * math.sin(skimAlpha * math.pi),
 				sag = -0.72 * cinchAlpha,
 				ripple = 0.025 * (1 - alpha),
-				drag = 0.28 * math.sin(alpha * math.pi), phase = alpha * 4,
+				drag = 0.28 * math.sin(skimAlpha * math.pi), phase = skimAlpha * 4,
 			}
 			if entry.transitionFrame and entry.transitionShape then
 				local blend = smooth(alpha / 0.18)
-				cf = entry.transitionFrame:Lerp(cf, blend)
+				cf = if entry.phase == "Haul" then CFrame.new(pos) * entry.transitionFrame.Rotation:Lerp(cf.Rotation, blend)
+					else entry.transitionFrame:Lerp(cf, blend)
 				shape = blendShape(entry.transitionShape, shape, blend)
 				if blend >= 1 and entry.phase ~= "Cancel" then entry.transitionFrame, entry.transitionShape = nil, nil end
 			end
 			poseNetAssembly(entry, cf, shape)
 			updateHaulFishPoses(entry, cf, scale, now)
+			-- Let the gathered net disappear into the hand over the recovery beat.
+			if alpha > 0.88 then
+				local fade = smooth((alpha - 0.88) / 0.12)
+				for _, part in entry.assembly.moveParts do part.LocalTransparencyModifier = fade end
+				for _, fish in entry.haulFish do
+					if fish.rigHandle then FishVisualRigUtil.SetTransparency(fish.rigHandle, fade) end
+					if fish.fallbackPart then fish.fallbackPart.LocalTransparencyModifier = fade end
+					for _, emitter in fish.accents do emitter.Enabled = false end
+				end
+			end
 
 			if alpha >= 1 then
 				destroyVisual(playerId)
@@ -1023,10 +1063,12 @@ local function onVisualSync(payload: any)
 		end
 		entry.targetPos = payload.targetPos
 		beginTransition(entry)
+		entry.haulStart = entry.lastFrame.Position
 		entry.phase = "Haul"
 		entry.startedAt = os.clock()
 		entry.duration = if typeof(payload.duration) == "number" then payload.duration else 1.2
 		entry.lastWakePos = nil
+		entry.nextRunoffAt = 0
 		entry.nextSoakRippleAt = os.clock() + 0.18
 		entry.waterBase = NetWaterSurface.BaseHeight(payload.targetPos)
 		entry.nextSurfaceAt = 0

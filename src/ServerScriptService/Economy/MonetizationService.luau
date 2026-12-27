@@ -53,9 +53,12 @@ function MonetizationService.RequestRobuxCosmetic(
 		local ok, ownsPass = pcall(function()
 			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, spec.GamePassId)
 		end)
+		if not PlayerInventoryService.IsProfileLoaded(player) then
+			return "Buy", false, spec.GamePassId, false, "NO_PROFILE"
+		end
 		if ok and ownsPass then
-			PlayerInventoryService.GrantCosmetic(player, spec.Id, true)
-			return "Buy", true, spec.GamePassId, false, nil
+			local granted, errCode = PlayerInventoryService.GrantCosmetic(player, spec.Id, true)
+			return "Buy", granted, spec.GamePassId, false, errCode
 		end
 		return "PromptPass", true, spec.GamePassId, false, nil
 	end

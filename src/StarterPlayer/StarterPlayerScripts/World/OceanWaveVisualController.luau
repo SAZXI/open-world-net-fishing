@@ -6,9 +6,8 @@
 	  with wavelengths/frequencies locked permanently (zero phase snapping).
 	- Shelters SunnyIsland and LanternHarbor coves cleanly below Y = 0 (-0.35 * shelterFactor,
 	  0.04 wave floor -> max StormSurge crest <= -0.23 studs under cove Water slabs).
-	- Uses AssetService:CreateMeshPartAsync(Content.fromObject(em)) and AssetService:CreateSurfaceAppearanceAsync
-	  when owned PBR textures are configured (never assigning restricted texture properties directly at runtime).
-	- 3-Tier Mobile LOD (High 40x40@60Hz / Medium 24x24@30Hz / Low static dual-scrolling Texture plane)
+	- Uses a clear, transparent mesh with animated vertices and normals.
+	- 3-Tier Mobile LOD (High / Medium / Low flat fallback)
 	  combining TouchEnabled + rolling 2s frame-time monitor, restoring SunnyIsland.TerrainBlockout.Water
 	  and outer Water slabs seamlessly on Low/Fallback.
 	- Lightweight underwater camera ColorCorrection + Blur and distance-culled raindrop surface ripples.
@@ -41,7 +40,7 @@ export type LiveWaveParams = {
 type TierSpec = {
 	gridCount: number,
 	halfExtent: number,
-	updateStride: number,
+	updateInterval: number,
 }
 
 type EditableTileState = {
@@ -49,10 +48,12 @@ type EditableTileState = {
 	gridCount: number,
 	halfExtent: number,
 	cellSize: number,
-	updateStride: number,
+	updateInterval: number,
+	updateElapsed: number,
+	cacheOriginX: number?,
+	cacheOriginZ: number?,
 	editableMesh: EditableMesh,
 	meshPart: MeshPart,
-	surfaceAppearance: SurfaceAppearance?,
 	vertIds: { number },
 	normIds: { number },
 	uvIds: { number },
@@ -60,16 +61,13 @@ type EditableTileState = {
 	baseLocalZ: { number },
 	baseU: { number },
 	baseV: { number },
+	spatialScales: { number },
+	depressions: { number },
 }
 
--- Placeholder-safe owned asset slots (leave "" until verified owned assets are published)
-local PBR_ASSETS = table.freeze({
+-- Optional mesh template and rain effect assets.
+local OPTIONAL_ASSETS = table.freeze({
 	TemplateGridAssetId = "",
-	ColorMap = "",
-	NormalMap = "",
-	RoughnessMap = "",
-	EmissiveMask = "",
-	FallbackWaveTextureId = "",
 	RainRippleFlipbookId = "",
 })
 
@@ -77,32 +75,41 @@ local TIER_SPECS: { [QualityTier]: TierSpec } = table.freeze({
 	High = table.freeze({
 		gridCount = 40,
 		halfExtent = 280,
-		updateStride = 1,
+		updateInterval = 0,
 	}),
 	Medium = table.freeze({
 		gridCount = 24,
 		halfExtent = 180,
-		updateStride = 2,
+		updateInterval = 1 / 30,
 	}),
 	Low = table.freeze({
 		gridCount = 0,
 		halfExtent = 0,
-		updateStride = 1,
+		updateInterval = 0,
 	}),
 })
 
 local BASE_OCEAN_COLOR = Color3.fromRGB(28, 128, 184)
 local OPEN_WATER_MESH_TRANSPARENCY = 0.24
+local UNDERWATER_MESH_TRANSPARENCY = 0.22
 local HORIZON_SKIRT_TRANSPARENCY = 0.20
+local UNDERWATER_CEILING_TINT = Color3.fromRGB(142, 236, 248)
 local DEEP_ABYSS_TINT = Color3.fromRGB(24, 52, 108)
 local TRANSITION_TAU_SECONDS = 1.2 -- ~3.5s to reach ~95% of target
 local UV_TILE_STUDS = 48
 local HORIZON_EXTENT_STUDS = 900
-local HORIZON_SKIRT_Y = -0.35
-local FALLBACK_PLANE_Y = -0.20
-local FALLBACK_WATER_TRANSPARENCY = 0.20
+local HORIZON_SKIRT_Y = -0.02
+local FALLBACK_PLANE_Y = -0.06
+local FALLBACK_WATER_TRANSPARENCY = 0.18
 local RAIN_RIPPLE_MAX_RADIUS = 45
 local RAIN_RIPPLE_Y_OFFSET = 0.04
+-- Visual-only open-water wave sets. The effect is deliberately absent from the
+-- shared wave parameters so boats and other gameplay consumers keep their baseline.
+local WAVE_SET_PERIOD_SECONDS = 86
+local WAVE_SET_RISE_SECONDS = 14
+local WAVE_SET_HOLD_END_SECONDS = 36
+local WAVE_SET_FADE_END_SECONDS = 50
+local WAVE_SET_MAX_EXTRA_AMPLITUDE = 1.0
 
 -- Rolling dt LOD hysteresis thresholds
 local LOD_DOWNGRADE_DT = 1 / 36 -- ~27.8ms avg frame time
@@ -116,32 +123,26 @@ local initialized = false
 local editableMeshSupported = true
 local activeTier: QualityTier = "High"
 local renderConn: RBXScriptConnection? = nil
-local frameCounter = 0
 
 local visualFolder: Folder? = nil
 local activeTile: EditableTileState? = nil
 local horizonSkirtParts: { Part } = {}
 local fallbackPlane: Part? = nil
 local fallbackTiles: {Part} = {}
-local fallbackTexA: Texture? = nil
-local fallbackTexB: Texture? = nil
 local rainRipplePart: Part? = nil
 local rainRippleEmitter: ParticleEmitter? = nil
 local underwaterColorCorrection: ColorCorrectionEffect? = nil
 local underwaterBlur: BlurEffect? = nil
 local isUnderwater = false
+local underwaterSurfaceBlend = 0
 local underwaterVfxPart: Part? = nil
 local underwaterMotesEmitter: ParticleEmitter? = nil
-local underwaterShaftBeams: { Beam } = {}
-local underwaterShaftTopAtts: { Attachment } = {}
-local underwaterShaftBotAtts: { Attachment } = {}
 
 -- Smoothly interpolated live wave parameters (shared read-only with BoatDriveController)
 local liveAmplitude = OceanWaveMath.PROFILES.Clear.Amplitude
 local liveSteepness = OceanWaveMath.PROFILES.Clear.Steepness
 local liveUvScrollSpeed = OceanWaveMath.PROFILES.Clear.UvScrollSpeed
 local liveEmissiveStrength = 0
-local liveEmissiveTint = Color3.fromRGB(92, 238, 255)
 local liveOceanColor = BASE_OCEAN_COLOR
 local uvAccumU = 0
 local uvAccumV = 0
@@ -157,6 +158,24 @@ local function configureVisualOnlyPart(part: BasePart)
 	part.CanQuery = false
 	part.CanTouch = false
 	part.CastShadow = false
+end
+
+local function smoothstep01(value: number): number
+	local t = math.clamp(value, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+local function getOpenWaterWaveSetStrength(serverTime: number): number
+	local phase = serverTime % WAVE_SET_PERIOD_SECONDS
+	if phase < WAVE_SET_RISE_SECONDS then
+		return smoothstep01(phase / WAVE_SET_RISE_SECONDS)
+	elseif phase < WAVE_SET_HOLD_END_SECONDS then
+		return 1
+	elseif phase < WAVE_SET_FADE_END_SECONDS then
+		return 1 - smoothstep01((phase - WAVE_SET_HOLD_END_SECONDS)
+			/ (WAVE_SET_FADE_END_SECONDS - WAVE_SET_HOLD_END_SECONDS))
+	end
+	return 0
 end
 
 local function ensureVisualFolder(): Folder
@@ -195,53 +214,6 @@ local function syncBackdropAndOuterWaterVisibility(useEditableWaveMesh: boolean)
 	end
 end
 
-local function trySetSurfaceEmissive(sa: SurfaceAppearance, strength: number, tint: Color3)
-	pcall(function()
-		(sa :: any).EmissiveStrength = strength
-	end)
-	pcall(function()
-		(sa :: any).EmissiveTint = tint
-	end)
-end
-
-local function createOceanSurfaceAppearance(parentMesh: MeshPart): SurfaceAppearance?
-	local hasCustomPbr = PBR_ASSETS.ColorMap ~= ""
-		or PBR_ASSETS.NormalMap ~= ""
-		or PBR_ASSETS.RoughnessMap ~= ""
-		or PBR_ASSETS.EmissiveMask ~= ""
-
-	if hasCustomPbr then
-		local opts: { [string]: any } = {
-			AlphaMode = Enum.AlphaMode.Opaque,
-		}
-		if PBR_ASSETS.ColorMap ~= "" then
-			opts.ColorMap = Content.fromUri(PBR_ASSETS.ColorMap)
-		end
-		if PBR_ASSETS.NormalMap ~= "" then
-			opts.NormalMap = Content.fromUri(PBR_ASSETS.NormalMap)
-		end
-		if PBR_ASSETS.RoughnessMap ~= "" then
-			opts.RoughnessMap = Content.fromUri(PBR_ASSETS.RoughnessMap)
-		end
-		if PBR_ASSETS.EmissiveMask ~= "" then
-			opts.EmissiveMask = Content.fromUri(PBR_ASSETS.EmissiveMask)
-		end
-
-		local ok, created = pcall(function()
-			return (AssetService :: any):CreateSurfaceAppearanceAsync(opts)
-		end)
-		if ok and typeof(created) == "Instance" and created:IsA("SurfaceAppearance") then
-			created.Color = liveOceanColor
-			trySetSurfaceEmissive(created, liveEmissiveStrength, liveEmissiveTint)
-			created.Parent = parentMesh
-			return created
-		end
-	end
-
-	-- When no custom PBR maps are assigned yet, omit opaque SurfaceAppearance so MeshPart.Transparency
-	-- lets players see the deepened seafloor shelves, island cliffs, and depth-haze layers below.
-	return nil
-end
 
 local function destroyEditableTile()
 	local tile = activeTile
@@ -331,6 +303,7 @@ local function updateHorizonSkirt(originX: number, originZ: number, tileHalfExte
 	west.Size = Vector3.new(stripDepth, thickness, inner * 2)
 	west.CFrame = CFrame.new(originX - inner - stripDepth * 0.5, y, originZ)
 	west.Color = color
+
 end
 
 local function destroyFallbackPlane()
@@ -339,8 +312,6 @@ local function destroyFallbackPlane()
  end
  table.clear(fallbackTiles)
  fallbackPlane=nil
- fallbackTexA=nil
- fallbackTexB=nil
 end
 
 local function ensureFallbackPlane(folder: Folder)
@@ -363,16 +334,6 @@ local function ensureFallbackPlane(folder: Folder)
    configureVisualOnlyPart(tile)
    tile.Parent=folder
    table.insert(fallbackTiles,tile)
-   if PBR_ASSETS.FallbackWaveTextureId~="" then
-    local texture=Instance.new("Texture")
-    texture.Name="WaveScrollPrimary"
-    texture.Face=Enum.NormalId.Top
-    texture.Texture=PBR_ASSETS.FallbackWaveTextureId
-    texture.StudsPerTileU=48
-    texture.StudsPerTileV=48
-    texture.Transparency=0.72
-    texture.Parent=tile
-   end
   end
  end
  fallbackPlane=fallbackTiles[1]
@@ -447,8 +408,8 @@ local function ensureRainRippleVfx(folder: Folder)
 		NumberSequenceKeypoint.new(0.65, 0.72),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	if PBR_ASSETS.RainRippleFlipbookId ~= "" then
-		emitter.Texture = PBR_ASSETS.RainRippleFlipbookId
+	if OPTIONAL_ASSETS.RainRippleFlipbookId ~= "" then
+		emitter.Texture = OPTIONAL_ASSETS.RainRippleFlipbookId
 		emitter.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
 		emitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	end
@@ -458,12 +419,6 @@ local function ensureRainRippleVfx(folder: Folder)
 	rainRipplePart = part
 	rainRippleEmitter = emitter
 end
-
-local SHAFT_OFFSETS: { Vector3 } = {
-	Vector3.new(-9, 0, -14),
-	Vector3.new(11, 0, -18),
-	Vector3.new(-2, 0, -26),
-}
 
 local function ensureUnderwaterAmbientVfx(folder: Folder)
 	if underwaterVfxPart and underwaterVfxPart.Parent then
@@ -505,45 +460,6 @@ local function ensureUnderwaterAmbientVfx(folder: Folder)
 	})
 	motes.Parent = part
 
-	table.clear(underwaterShaftBeams)
-	table.clear(underwaterShaftTopAtts)
-	table.clear(underwaterShaftBotAtts)
-
-	for i, offset in ipairs(SHAFT_OFFSETS) do
-		local topAtt = Instance.new("Attachment")
-		topAtt.Name = string.format("ShaftTop_%d", i)
-		topAtt.Position = offset + Vector3.new(-2.2, 14, -1.0)
-		topAtt.Parent = part
-
-		local botAtt = Instance.new("Attachment")
-		botAtt.Name = string.format("ShaftBot_%d", i)
-		botAtt.Position = offset + Vector3.new(2.6, -15, 1.4)
-		botAtt.Parent = part
-
-		local beam = Instance.new("Beam")
-		beam.Name = string.format("SunShaft_%d", i)
-		beam.Attachment0 = topAtt
-		beam.Attachment1 = botAtt
-		beam.FaceCamera = true
-		beam.Enabled = false
-		beam.LightEmission = 0.45
-		beam.LightInfluence = 0.35
-		beam.Width0 = 3.6 + i * 0.7
-		beam.Width1 = 6.8 + i * 1.1
-		beam.Color = ColorSequence.new(Color3.fromRGB(186, 238, 255))
-		beam.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.22, 0.86),
-			NumberSequenceKeypoint.new(0.72, 0.91),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		beam.Parent = part
-
-		table.insert(underwaterShaftTopAtts, topAtt)
-		table.insert(underwaterShaftBotAtts, botAtt)
-		table.insert(underwaterShaftBeams, beam)
-	end
-
 	part.Parent = folder
 	underwaterVfxPart = part
 	underwaterMotesEmitter = motes
@@ -556,10 +472,10 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 	end
 
 	local em: EditableMesh? = nil
-	if PBR_ASSETS.TemplateGridAssetId ~= "" then
+	if OPTIONAL_ASSETS.TemplateGridAssetId ~= "" then
 		local okTemplate, loaded = pcall(function()
 			return (AssetService :: any):CreateEditableMeshAsync(
-				Content.fromUri(PBR_ASSETS.TemplateGridAssetId),
+				Content.fromUri(OPTIONAL_ASSETS.TemplateGridAssetId),
 				{ FixedSize = true }
 			)
 		end)
@@ -597,21 +513,21 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 		local idx = 0
 		for iz = 0, gridCount - 1 do
 			local lz = -halfExtent + iz * cellSize
-			local vCoord = lz / UV_TILE_STUDS
+			local v = lz / UV_TILE_STUDS
 			for ix = 0, gridCount - 1 do
 				idx += 1
 				local lx = -halfExtent + ix * cellSize
-				local uCoord = lx / UV_TILE_STUDS
+				local u = lx / UV_TILE_STUDS
 				-- Tiny non-zero Y epsilon prevents degenerate 0-thickness MeshSize on creation
 				local epsY = if (ix + iz) % 2 == 0 then 0.01 else -0.01
 
 				vertIds[idx] = mesh:AddVertex(Vector3.new(lx, epsY, lz))
 				normIds[idx] = mesh:AddNormal(Vector3.yAxis)
-				uvIds[idx] = mesh:AddUV(Vector2.new(uCoord, vCoord))
+				uvIds[idx] = mesh:AddUV(Vector2.new(u, v))
 				baseLocalX[idx] = lx
 				baseLocalZ[idx] = lz
-				baseU[idx] = uCoord
-				baseV[idx] = vCoord
+				baseU[idx] = u
+				baseV[idx] = v
 			end
 		end
 
@@ -661,14 +577,14 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 	meshPart.Name = "OceanWaveMesh_" .. tier
 	meshPart.Material = Enum.Material.SmoothPlastic
 	meshPart.Color = liveOceanColor
+	meshPart.DoubleSided = true
 	configureVisualOnlyPart(meshPart)
 	-- Match MeshSize 1:1 so local EditableMesh displacements render in exact studs
 	if meshPart.MeshSize.Magnitude > 1e-3 then
 		meshPart.Size = meshPart.MeshSize
 	end
 
-	local sa = createOceanSurfaceAppearance(meshPart)
-	meshPart.Transparency = if sa then 0 else OPEN_WATER_MESH_TRANSPARENCY
+	meshPart.Transparency = OPEN_WATER_MESH_TRANSPARENCY
 	meshPart.Parent = ensureVisualFolder()
 
 	return {
@@ -676,10 +592,12 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 		gridCount = gridCount,
 		halfExtent = halfExtent,
 		cellSize = cellSize,
-		updateStride = spec.updateStride,
+		updateInterval = spec.updateInterval,
+		updateElapsed = 0,
+		cacheOriginX = nil,
+		cacheOriginZ = nil,
 		editableMesh = mesh,
 		meshPart = meshPart,
-		surfaceAppearance = sa,
 		vertIds = vertIds,
 		normIds = normIds,
 		uvIds = uvIds,
@@ -687,7 +605,25 @@ local function buildEditableTile(tier: QualityTier): EditableTileState?
 		baseLocalZ = baseLocalZ,
 		baseU = baseU,
 		baseV = baseV,
+		spatialScales = table.create(totalVerts),
+		depressions = table.create(totalVerts),
 	}
+end
+
+local function refreshSpatialCache(tile: EditableTileState, originX: number, originZ: number)
+	if tile.cacheOriginX == originX and tile.cacheOriginZ == originZ then
+		return
+	end
+
+	-- Spatial factors depend on world XZ. Each new tile starts with an empty cache.
+	for i = 1, #tile.vertIds do
+		local wx = originX + tile.baseLocalX[i]
+		local wz = originZ + tile.baseLocalZ[i]
+		tile.spatialScales[i] = OceanWaveMath.GetSpatialScale(wx, wz)
+		tile.depressions[i] = OceanWaveMath.GetCoveDepression(wx, wz)
+	end
+	tile.cacheOriginX = originX
+	tile.cacheOriginZ = originZ
 end
 
 local function applyQualityTier(desiredTier: QualityTier)
@@ -898,7 +834,6 @@ local function updateRiftVisuals(pos: Vector3, now: number, weather: string)
 end
 
 local function updateOceanVisuals(dt: number)
-	frameCounter += 1
 	updateLodMonitor(dt)
 
 	local env = WorldEnvironmentController.GetOceanSnapshot()
@@ -909,9 +844,10 @@ local function updateOceanVisuals(dt: number)
 	liveSteepness += (targetProfile.Steepness - liveSteepness) * blendAlpha
 	liveUvScrollSpeed += (targetProfile.UvScrollSpeed - liveUvScrollSpeed) * blendAlpha
 	liveEmissiveStrength += (targetProfile.EmissiveStrength - liveEmissiveStrength) * blendAlpha
-	if targetProfile.EmissiveTint then
-		liveEmissiveTint = liveEmissiveTint:Lerp(targetProfile.EmissiveTint, blendAlpha)
-	end
+	-- Integrate the blended speed to preserve UV phase through weather changes.
+	local scrollDelta = liveUvScrollSpeed * dt
+	uvAccumU = (uvAccumU + OceanWaveMath.PRIMARY_WIND_DIR_X * scrollDelta) % 1
+	uvAccumV = (uvAccumV + OceanWaveMath.PRIMARY_WIND_DIR_Z * scrollDelta) % 1
 
 	local cam = workspace.CurrentCamera
 	local camPos = if cam then cam.CFrame.Position else Vector3.new(0, 12, -50)
@@ -923,28 +859,56 @@ local function updateOceanVisuals(dt: number)
 	if env.surgeBlend > 0.001 and env.activeEventSpec then
 		targetColor = targetColor:Lerp(env.activeEventSpec.WaterTint, math.clamp(0.45 * env.surgeBlend, 0, 0.58))
 	end
+	-- Keep the zone colors while giving the clear water a slightly deeper tone.
+	targetColor = targetColor:Lerp(Color3.new(0, 0, 0), 0.07)
 	liveOceanColor = liveOceanColor:Lerp(targetColor, blendAlpha)
 
-	-- Advance UV scroll offsets along dominant swell direction (modulo 1 for precision)
-	local scrollDelta = liveUvScrollSpeed * dt
-	uvAccumU = (uvAccumU + OceanWaveMath.PRIMARY_WIND_DIR_X * scrollDelta) % 1
-	uvAccumV = (uvAccumV + OceanWaveMath.PRIMARY_WIND_DIR_Z * scrollDelta) % 1
+	local camSpatial = OceanWaveMath.GetSpatialScale(camPos.X, camPos.Z)
+	local surfaceY = OceanWaveMath.SampleHeight(camPos.X, camPos.Z, serverTime, liveAmplitude, camSpatial)
+		+ OceanWaveMath.GetCoveDepression(camPos.X, camPos.Z)
+	local nowUnderwater = camPos.Y < (surfaceY - 0.12)
+	local uwSurfaceAlpha = math.clamp(1 - math.exp(-dt * 10), 0, 1)
+	underwaterSurfaceBlend += ((if nowUnderwater then 1 else 0) - underwaterSurfaceBlend) * uwSurfaceAlpha
+	-- Scale extra visual swell by the existing spatial exposure field. This keeps
+	-- Sunny Island and harbor water quiet, blends continuously across shelter edges,
+	-- and lets deterministic stronger sets emerge only in exposed open water.
+	local openWaterExposure = math.clamp(
+		(camSpatial - OceanWaveMath.OPEN_INNER_FLOOR) / (1 - OceanWaveMath.OPEN_INNER_FLOOR),
+		0,
+		1
+	)
+	local waveSetStrength = getOpenWaterWaveSetStrength(serverTime)
+	local visualAmplitude = liveAmplitude * (1 + WAVE_SET_MAX_EXTRA_AMPLITUDE
+		* waveSetStrength * openWaterExposure * (1 - underwaterSurfaceBlend))
 
-	-- 1. Active EditableMesh (High / Medium LOD) or Low/Fallback scrolling plane
+	local clockHour = Lighting.ClockTime
+	local daylightFactor = if clockHour >= 7.0 and clockHour <= 17.5
+		then 1.0
+		elseif clockHour >= 5.5 and clockHour < 7.0 then 0.25 + 0.75 * ((clockHour - 5.5) / 1.5)
+		elseif clockHour > 17.5 and clockHour <= 19.5 then 1.0 - 0.75 * ((clockHour - 17.5) / 2.0)
+		else 0.25
+	local renderedOceanColor = liveOceanColor:Lerp(
+		UNDERWATER_CEILING_TINT,
+		0.46 * underwaterSurfaceBlend * daylightFactor
+	)
+	local renderedMeshTransparency = OPEN_WATER_MESH_TRANSPARENCY
+		+ (UNDERWATER_MESH_TRANSPARENCY - OPEN_WATER_MESH_TRANSPARENCY) * underwaterSurfaceBlend
+
+	-- 1. Animated clear mesh (High / Medium) or flat Low fallback
 	local tile = activeTile
 	if tile and tile.meshPart.Parent then
-		tile.meshPart.Color = liveOceanColor
-		if tile.surfaceAppearance then
-			tile.surfaceAppearance.Color = liveOceanColor
-			trySetSurfaceEmissive(tile.surfaceAppearance, liveEmissiveStrength, liveEmissiveTint)
-		end
+		tile.meshPart.Color = renderedOceanColor
+		tile.meshPart.Transparency = renderedMeshTransparency
 
-		if frameCounter % tile.updateStride == 0 then
+		tile.updateElapsed += dt
+		if tile.cacheOriginX == nil or tile.updateInterval == 0 or tile.updateElapsed >= tile.updateInterval then
+			tile.updateElapsed = if tile.updateInterval > 0 then tile.updateElapsed % tile.updateInterval else 0
 			-- Snap tile origin to integer cell grid around camera XZ to eliminate distant FP jitter
 			local cell = tile.cellSize
 			local originX = math.floor(camPos.X / cell + 0.5) * cell
 			local originZ = math.floor(camPos.Z / cell + 0.5) * cell
 			tile.meshPart.CFrame = CFrame.new(originX, 0, originZ)
+			refreshSpatialCache(tile, originX, originZ)
 
 			local em = tile.editableMesh
 			local vertIds = tile.vertIds
@@ -952,9 +916,8 @@ local function updateOceanVisuals(dt: number)
 			local uvIds = tile.uvIds
 			local baseLocalX = tile.baseLocalX
 			local baseLocalZ = tile.baseLocalZ
-			local baseU = tile.baseU
-			local baseV = tile.baseV
-
+			local baseU, baseV = tile.baseU, tile.baseV
+			local spatialScales, depressions = tile.spatialScales, tile.depressions
 			local originU = (originX / UV_TILE_STUDS + uvAccumU) % 1
 			local originV = (originZ / UV_TILE_STUDS + uvAccumV) % 1
 
@@ -964,13 +927,13 @@ local function updateOceanVisuals(dt: number)
 				local wx = originX + lx
 				local wz = originZ + lz
 
-				local spatialScale = OceanWaveMath.GetSpatialScale(wx, wz)
-				local depression = OceanWaveMath.GetCoveDepression(wx, wz)
+				local spatialScale = spatialScales[i]
+				local depression = depressions[i]
 				local disp, normal = OceanWaveMath.EvaluateSurface(
 					wx,
 					wz,
 					serverTime,
-					liveAmplitude,
+					visualAmplitude,
 					liveSteepness,
 					spatialScale
 				)
@@ -980,16 +943,11 @@ local function updateOceanVisuals(dt: number)
 				em:SetUV(uvIds[i], Vector2.new(baseU[i] + originU, baseV[i] + originV))
 			end
 
-			updateHorizonSkirt(originX, originZ, tile.halfExtent, liveOceanColor)
+			updateHorizonSkirt(originX, originZ, tile.halfExtent, renderedOceanColor)
 		end
 	elseif fallbackPlane and fallbackPlane.Parent then
   for _, tilePart in fallbackTiles do
-   tilePart.Color=liveOceanColor
-   local texture=tilePart:FindFirstChild("WaveScrollPrimary")
-   if texture and texture:IsA("Texture") then
-    texture.OffsetStudsU=uvAccumU*48
-    texture.OffsetStudsV=uvAccumV*48
-   end
+   tilePart.Color=renderedOceanColor
   end
 	end
 
@@ -1002,10 +960,7 @@ local function updateOceanVisuals(dt: number)
 		local enableRipples = isRaining and nearSurface and activeTier ~= "Low"
 		rainRippleEmitter.Enabled = enableRipples
 		if enableRipples then
-			local camSpatial = OceanWaveMath.GetSpatialScale(camPos.X, camPos.Z)
-			local camWaveY = OceanWaveMath.SampleHeight(camPos.X, camPos.Z, serverTime, liveAmplitude, camSpatial)
-			local camDep = OceanWaveMath.GetCoveDepression(camPos.X, camPos.Z)
-			local rippleY = math.max(0, camWaveY + camDep) + RAIN_RIPPLE_Y_OFFSET
+			local rippleY = math.max(0, surfaceY) + RAIN_RIPPLE_Y_OFFSET
 			-- Exact upright CFrame.new(x, y, z) required for VelocityPerpendicular stability
 			rainRipplePart.CFrame = CFrame.new(camPos.X, rippleY, camPos.Z)
 			rainRippleEmitter.Rate = if env.weather == "Squall" or env.eventId == "StormSurge" then 42 else 22
@@ -1013,10 +968,6 @@ local function updateOceanVisuals(dt: number)
 	end
 
 	-- 3. Depth- & zone-aware underwater camera ColorCorrection + restrained Blur + composable Atmosphere
-	local camSpatial = OceanWaveMath.GetSpatialScale(camPos.X, camPos.Z)
-	local surfaceY = OceanWaveMath.SampleHeight(camPos.X, camPos.Z, serverTime, liveAmplitude, camSpatial)
-		+ OceanWaveMath.GetCoveDepression(camPos.X, camPos.Z)
-	local nowUnderwater = camPos.Y < (surfaceY - 0.12)
 	if nowUnderwater ~= isUnderwater then
 		isUnderwater = nowUnderwater
 		if underwaterColorCorrection then
@@ -1029,9 +980,6 @@ local function updateOceanVisuals(dt: number)
 			WorldEnvironmentController.SetCameraUnderwaterState(false, 0, nil)
 			if underwaterMotesEmitter then
 				underwaterMotesEmitter.Enabled = false
-			end
-			for _, beam in ipairs(underwaterShaftBeams) do
-				beam.Enabled = false
 			end
 		end
 	end
@@ -1068,7 +1016,7 @@ local function updateOceanVisuals(dt: number)
 			underwaterBlur.Size += (targetBlur - underwaterBlur.Size) * blendAlpha
 		end
 
-		-- Sparse plankton motes & shallow daytime sun shafts (culled on Low quality tier)
+		-- Sparse plankton motes underwater (culled on Low quality tier)
 		if underwaterVfxPart and underwaterVfxPart.Parent then
 			local camLook = if cam then cam.CFrame.LookVector else Vector3.new(0, 0, -1)
 			local flatForward = Vector3.new(camLook.X, 0, camLook.Z)
@@ -1086,28 +1034,6 @@ local function updateOceanVisuals(dt: number)
 					underwaterMotesEmitter.Rate = if activeTier == "High" then 11 else 6
 				end
 			end
-
-			local isClearDay = (env.weather == "Clear" or env.weather == "Breezy")
-				and Lighting.ClockTime >= 7.0
-				and Lighting.ClockTime <= 17.5
-			local shaftVis = if allowVfx and isClearDay and depthBelow < 32
-				then math.clamp(1 - (depthBelow - 4) / 26, 0, 1) * math.clamp(depthBelow / 2.2, 0, 1)
-				else 0
-			for i, beam in ipairs(underwaterShaftBeams) do
-				if shaftVis > 0.04 then
-					beam.Enabled = true
-					local pulse = 0.88 + 0.12 * math.sin(serverTime * 1.1 + i * 1.7)
-					local peakAlpha = math.clamp(1 - (0.14 * shaftVis * pulse), 0.80, 0.99)
-					beam.Transparency = NumberSequence.new({
-						NumberSequenceKeypoint.new(0, 1),
-						NumberSequenceKeypoint.new(0.24, peakAlpha),
-						NumberSequenceKeypoint.new(0.74, math.min(0.995, peakAlpha + 0.04)),
-						NumberSequenceKeypoint.new(1, 1),
-					})
-				else
-					beam.Enabled = false
-				end
-			end
 		end
 	end
 end
@@ -1122,6 +1048,16 @@ function OceanWaveVisualController.SampleVisibleHeight(x: number, z: number, t: 
 end
 
 function OceanWaveVisualController.GetLiveWaveParams(): LiveWaveParams
+	-- The original water tiles are the active surface when the renderer is off.
+	if not initialized then
+		return {
+			amplitude = 0,
+			steepness = 0,
+			uvScrollSpeed = 0,
+			emissiveStrength = 0,
+			tier = "Low",
+		}
+	end
 	return {
 		amplitude = liveAmplitude,
 		steepness = liveSteepness,
@@ -1167,9 +1103,6 @@ function OceanWaveVisualController.Destroy()
 	end
 	underwaterVfxPart = nil
 	underwaterMotesEmitter = nil
-	table.clear(underwaterShaftBeams)
-	table.clear(underwaterShaftTopAtts)
-	table.clear(underwaterShaftBotAtts)
 	WorldEnvironmentController.SetCameraUnderwaterState(false, 0, nil)
 	if underwaterColorCorrection then
 		underwaterColorCorrection.Enabled = false
@@ -1178,6 +1111,7 @@ function OceanWaveVisualController.Destroy()
 		underwaterBlur.Enabled = false
 	end
 	isUnderwater = false
+	underwaterSurfaceBlend = 0
 	initialized = false
 end
 

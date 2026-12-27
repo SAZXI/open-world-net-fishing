@@ -35,6 +35,7 @@ local StoryFolder = ServerScriptService:WaitForChild("Story")
 local StoryService = require(StoryFolder:WaitForChild("StoryService"))
 
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
+local HeldFishService = require(script.Parent:WaitForChild("HeldFishService"))
 local NetCastingService = require(script.Parent:WaitForChild("NetCastingService"))
 
 local function ensureFolder(parent: Instance, name: string): Folder
@@ -147,6 +148,10 @@ local netCastingRemotes: NetCastingService.RemotesTable = {
 	NetVisualSync = ensureRemoteEvent(netCastingFolder, CastingConstants.REMOTE_NAMES.NetVisualSync),
 }
 
+local heldFishRemotes: HeldFishService.HeldFishRemotes = {
+	SetHeldFish = ensureRemoteEvent(netCastingFolder, CastingConstants.REMOTE_NAMES.SetHeldFish),
+}
+
 local worldRemotes: WorldEnvironmentService.WorldRemotes = {
 	RequestWorldState = ensureRemoteEvent(worldRemotesFolder, WorldEnvironmentConfig.REMOTE_NAMES.RequestWorldState),
 	WorldStateChanged = ensureRemoteEvent(worldRemotesFolder, WorldEnvironmentConfig.REMOTE_NAMES.WorldStateChanged),
@@ -186,3 +191,4 @@ WorldEventService.Init(worldEventRemotes, {
 	end,
 })
 NetCastingService.Init(netCastingRemotes)
+HeldFishService.Init(heldFishRemotes)

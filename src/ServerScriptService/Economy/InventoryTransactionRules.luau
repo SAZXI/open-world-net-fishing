@@ -9,6 +9,24 @@ export type SaleSelection = {
 
 local InventoryTransactionRules = {}
 
+-- Move the original entry only after all checks pass. This function never yields.
+function InventoryTransactionRules.TransferFish(
+ source: { any }, destination: { any }, uid: string, capacity: number
+): (boolean,string?)
+ if typeof(uid)~="string" or #uid==0 or #uid>64 then return false,"INVALID_UID" end
+ if #destination>=capacity then return false,"DESTINATION_FULL" end
+ for _,fish in destination do
+  if fish.uid==uid then return false,"DUPLICATE_UID" end
+ end
+ for index,fish in source do
+  if fish.uid==uid then
+   table.insert(destination,table.remove(source,index))
+   return true,nil
+  end
+ end
+ return false,"FISH_NOT_FOUND"
+end
+
 local function normalizeValue(value: any): number
 	if typeof(value) ~= "number" or value ~= value or math.abs(value) >= math.huge then
 		return 0

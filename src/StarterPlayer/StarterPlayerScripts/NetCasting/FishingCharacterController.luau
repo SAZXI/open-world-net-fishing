@@ -9,6 +9,7 @@ local NetNetModel = require(script.Parent:WaitForChild("NetNetModel"))
 local CastMotion = require(script.Parent:WaitForChild("NetCastMotion"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local NetConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("NetConfig"))
+local FishConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FishConfig"))
 local CosmeticsConfig = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CosmeticsConfig"))
 
 local Controller = {}
@@ -20,6 +21,7 @@ type Session = {
 	character: Model, joints: { [string]: Joint }, previous: { [string]: CFrame },
 	clip: string, started: number, duration: number, from: Pose?, blend: number,
 	target: Vector3?, seated: boolean, strength: number, expires: number?,
+	visualYaw: number,
 	bundle: NetNetModel.Handle?, bundleId: string?,
 	gradeAt: number?, grade: string?,
 	challenge: boolean?,
@@ -90,10 +92,14 @@ local function sample(session: Session, now: number): Pose
 		local v = {}
 		for axis = 1, 3 do
 			local x, y = a.pose[name][axis], b.pose[name][axis]
-			if session.clip == "NetIdle" or session.clip == "SeatedIdle" then x, y = 0, 0 end
 			local s2, s3 = alpha * alpha, alpha * alpha * alpha
 			local value = (2*s3-3*s2+1)*x + (s3-2*s2+alpha)*span*tangent(index, axis)
 				+ (-2*s3+3*s2)*y + (s3-s2)*span*tangent(index + 1, axis)
+			if session.clip == "NetIdle" or session.clip == "SeatedIdle" then value = 0 end
+			if (session.clip == "Haul" or session.clip == "SeatedHaul") and name == "Waist" and axis == 1 then
+				local phase = math.clamp(elapsed / session.duration, 0, 1)
+				value += (session.strength - 1) * 30 * math.sin(math.pi * phase) ^ 2
+			end
 			v[axis] = if from then from[axis] + (value - from[axis]) * blend else value
 		end
 		result[name] = v
@@ -134,7 +140,7 @@ local function getSession(id: number): Session?
 	local session: Session = {
 		character = character, joints = joints, previous = {}, clip = "NetIdle",
 		started = os.clock(), duration = 2, from = nil, blend = 0,
-		target = nil, seated = false, strength = 1,
+		target = nil, seated = false, strength = 1, visualYaw = 0,
 	}
 	sessions[id] = session
 	return session
@@ -159,7 +165,8 @@ local function play(id: number, clip: string, duration: number?, target: Vector3
 	session.clip = clip
 	session.started = now
 	session.duration = math.max(duration or library[clip].duration, 0.05)
-	session.blend = if clip == "Cast" or clip == "SeatedCast" then 0.06 else 0.12
+	session.blend = if clip == "Cast" or clip == "SeatedCast" then 0.06
+		elseif clip == "Haul" or clip == "SeatedHaul" then math.min(0.12, session.duration * 0.12) else 0.18
 	session.target = if clip == "NetIdle" or clip == "SeatedIdle" then nil else target or session.target
 	session.strength = math.clamp(strength or 1, 0.75, 1.2)
 	session.expires = nil
@@ -230,9 +237,20 @@ function Controller.OnVisual(payload: any)
 	elseif action == "Splash" then
 		play(id, "SoakIdle", nil, target)
 	elseif action == "Haul" then
-		local count = if typeof(payload.previewCatches) == "table" then #payload.previewCatches else 1
+		-- Preview entries are capped at three. Size and count estimate visual effort.
+		local count, sizeSum = 0, 0
+		if typeof(payload.previewCatches) == "table" then
+			for _, item in ipairs(payload.previewCatches) do
+				if typeof(item) == "table" then
+					local tier = FishConfig.ResolveSizeTier(if typeof(item.sizeTier) == "string" then item.sizeTier else nil)
+					count += 1
+					sizeSum += (tier.SortOrder - 1) / 4
+				end
+			end
+		end
+		local effort = if count > 0 then math.clamp(0.55 * (count - 1) / 2 + 0.45 * sizeSum / count, 0, 1) else 0
 		play(id, "Haul", if typeof(payload.duration) == "number" then payload.duration else nil,
-			target, if count >= 3 then 1.15 else 0.9)
+			target, 1 + effort * 0.16)
 	elseif action == "Cancel" and sessions[id] then
 		play(id, "Retrieve", nil, target)
 		sessions[id].expires = os.clock() + library.Retrieve.duration + 0.15
@@ -257,7 +275,7 @@ function Controller.Init(remote: RemoteEvent)
 		for _, session in sessions do clearOffsets(session) end
 	end)
 	local nextNearbyScan = 0
-	RunService.PreSimulation:Connect(function()
+	RunService.PreSimulation:Connect(function(dt: number)
 		local now = os.clock()
 		if now >= nextNearbyScan then
 			nextNearbyScan = now + 0.75
@@ -300,10 +318,9 @@ function Controller.Init(remote: RemoteEvent)
 					play(id, "SoakIdle")
 				elseif session.clip == "Haul" or session.clip == "SeatedHaul" then
 					play(id, "NetIdle")
-					session.expires = now + 0.3
+					session.expires = now + 0.65
 				elseif session.clip == "Retrieve" then
-					remove(id)
-					continue
+					play(id, "NetIdle")
 				end
 			end
 			local pose = sample(session, now)
@@ -326,20 +343,24 @@ function Controller.Init(remote: RemoteEvent)
 					yaw = math.clamp(math.atan2(-d.X, -d.Z), -0.65, 0.65)
 				end
 			end
+			-- Keep the look direction continuous through haul and idle transitions.
+			session.visualYaw += (yaw - session.visualYaw) * (1 - math.exp(-9 * math.clamp(dt, 0, 0.1)))
+			yaw = session.visualYaw
 			for name, angles in pose do
 				local joint = session.joints[name]
 				if not joint or not joint.Parent then continue end
 				-- Free idle uses the avatar's normal animation. While the net soaks,
 				-- look toward the water and let both arms hang naturally.
 				if (session.clip == "NetIdle" or session.clip == "SeatedIdle")
-					and now - session.started >= session.blend then continue end
+					and now - session.started >= session.blend and math.abs(yaw) < 0.001 then continue end
 				if session.clip == "SoakIdle" and now - session.started >= session.blend
 					and (string.find(name, "Shoulder") or string.find(name, "Elbow")
 						or string.find(name, "Wrist")) then continue end
 				local leg = string.find(name, "Hip") or string.find(name, "Knee") or string.find(name, "Ankle")
 				-- Keep locomotion and seat contacts under the base Animator's control.
 				local moving = humanoid.MoveDirection.Magnitude > 0.1
-				if leg and (session.seated or moving or clip.loop or session.clip == "Aim") then continue end
+				if leg and (session.seated or moving or (clip.loop and now - session.started >= session.blend)
+					or session.clip == "Aim") then continue end
 				local basis = CFrame.identity
 				if joint:IsA("Motor6D") then
 					basis = joint.C0.Rotation
@@ -347,13 +368,12 @@ function Controller.Init(remote: RemoteEvent)
 					basis = joint.Attachment0.CFrame.Rotation
 				end
 				local turn = if name == "Waist" then yaw * 0.65 elseif name == "Neck" then yaw * 0.35 else 0
-				local power = if string.find(name, "Hip") or string.find(name, "Knee") then 1 else session.strength
 				local accent = if name == "LeftShoulder" or name == "RightShoulder" then 9 * gradePulse else 0
 				if session.challenge and (session.clip == "Cast" or session.clip == "SeatedCast") then
 					local wind = math.sin(math.clamp((now - session.started) / session.duration / 0.4, 0, 1) * math.pi)
 					if name == "Waist" then accent = 4 * wind end
 				end
-				local rotation = CFrame.Angles(math.rad(angles[1] * power + accent), math.rad(angles[2]) + turn, math.rad(angles[3]))
+				local rotation = CFrame.Angles(math.rad(angles[1] + accent), math.rad(angles[2]) + turn, math.rad(angles[3]))
 				local offset = basis:Inverse() * rotation * basis
 				joint.Transform = offset * joint.Transform
 				session.previous[name] = offset

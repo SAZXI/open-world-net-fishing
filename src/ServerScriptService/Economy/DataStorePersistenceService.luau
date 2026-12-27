@@ -13,10 +13,16 @@ local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local HttpService = game:GetService("HttpService")
 local ProfileSessionStore = require(script.Parent:WaitForChild("ProfileSessionStore"))
+local ProfileFinalization = require(script.Parent:WaitForChild("ProfileFinalization"))
 
-export type PersistenceCallbacks = {
+type ShutdownCallbacks = {
 	getActivePlayers: () -> { Player },
+	finalizePlayer: (Player, number) -> ProfileFinalization.Result,
+}
+
+export type PersistenceCallbacks = ShutdownCallbacks & {
 	flushPlayer: (Player, boolean) -> boolean,
+	isClosing: (Player) -> boolean,
 	onSessionLost: (Player) -> (),
 }
 
@@ -208,14 +214,17 @@ function DataStorePersistenceService.RenewPlayerSession(userId: number): boolean
 	return ok and renewed == true
 end
 
+function DataStorePersistenceService.GetFinalizationDeadline(timeoutOverride: number?): number
+	local timeout = timeoutOverride or (if RunService:IsStudio() then BIND_TO_CLOSE_TIMEOUT_STUDIO else BIND_TO_CLOSE_TIMEOUT_LIVE)
+	return os.clock() + timeout
+end
+
 function DataStorePersistenceService.RunShutdownFlush(
-	callbacks: PersistenceCallbacks,
-	timeoutOverride: number?,
-	releaseFn: ((number) -> boolean)?
+	callbacks: ShutdownCallbacks,
+	timeoutOverride: number?
 ): { active: number, flushCallsSucceeded: number, releaseCallsSucceeded: number, remaining: number }
-	if memoryOnlyMode and releaseFn == nil then
-		return { active = 0, flushCallsSucceeded = 0, releaseCallsSucceeded = 0, remaining = 0 }
-	end
+	local started = os.clock()
+	local deadline = DataStorePersistenceService.GetFinalizationDeadline(timeoutOverride)
 
 	local active = callbacks.getActivePlayers()
 	if #active == 0 then
@@ -225,18 +234,16 @@ function DataStorePersistenceService.RunShutdownFlush(
 		return { active = 0, flushCallsSucceeded = 0, releaseCallsSucceeded = 0, remaining = 0 }
 	end
 
-	local doRelease = releaseFn or DataStorePersistenceService.ReleasePlayerSession
 	local remaining = 0
 	local flushCallsSucceeded = 0
 	local releaseCallsSucceeded = 0
 	for _, player in ipairs(active) do
 		remaining += 1
 		task.spawn(function()
-			local fOk, flushed = pcall(callbacks.flushPlayer, player, true)
-			if fOk and flushed then
+			local ok, result = pcall(callbacks.finalizePlayer, player, deadline)
+			if ok and result.saved then
 				flushCallsSucceeded += 1
-				local rOk, released = pcall(doRelease, player.UserId)
-				if rOk and released then
+				if result.released then
 					releaseCallsSucceeded += 1
 				end
 			else
@@ -249,12 +256,7 @@ function DataStorePersistenceService.RunShutdownFlush(
 		end)
 	end
 
-	local timeout = if typeof(timeoutOverride) == "number"
-		then timeoutOverride
-		elseif RunService:IsStudio() then BIND_TO_CLOSE_TIMEOUT_STUDIO
-		else BIND_TO_CLOSE_TIMEOUT_LIVE
-	local started = os.clock()
-	while remaining > 0 and os.clock() - started < timeout do
+	while remaining > 0 and os.clock() < deadline do
 		task.wait(0.1)
 	end
 	if RunService:IsStudio() then
@@ -304,8 +306,8 @@ function DataStorePersistenceService.Init(callbacks: PersistenceCallbacks)
 			if not memoryOnlyMode then
 				local active = callbacks.getActivePlayers()
 				for _, player in ipairs(active) do
-					if player.Parent then
-						if not DataStorePersistenceService.RenewPlayerSession(player.UserId) then
+					if player.Parent and not callbacks.isClosing(player) then
+						if not DataStorePersistenceService.RenewPlayerSession(player.UserId) and not callbacks.isClosing(player) then
 							callbacks.onSessionLost(player)
 						end
 						task.spawn(function()

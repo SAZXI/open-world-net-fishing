@@ -95,7 +95,7 @@ WorldEventConfig.EVENTS = table.freeze({
 		MutationChanceMult = 1.45,
 		MutationWeightMults = table.freeze({
 			Star = 4.0,
-			Rainbow = 4.5,
+			Rainbow = 2.2,
 			Lantern = 2.5,
 		}),
 		IntervalMultiplier = 1.0,
@@ -106,7 +106,7 @@ WorldEventConfig.EVENTS = table.freeze({
 		DeepExtraBonusLuck = 0.20,
 		DeepExtraMutationWeightMults = table.freeze({
 			Star = 1.5,
-			Rainbow = 1.5,
+			Rainbow = 1.2,
 		}),
 		ChallengeWindowScale = 1.0,
 		ChallengeBonusLuck = 0,

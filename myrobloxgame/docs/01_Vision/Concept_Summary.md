@@ -2,10 +2,12 @@
 title: Concept Summary
 status: active
 area: vision
-updated: 2026-12-03
+updated: 2026-12-27
 ---
 
 # Fishnett — Open-World Net Fishing
+
+> For the current release state, see [[Current Build and Next Steps]]. Story is optional in the design and its player-facing UI is deferred for this release. The one glass-front aquarium is a Plot 01 pilot; the three logical showcase slots remain.
 
 ## Pitch
 Sail or walk across **Horizon** and fish with a **net** instead of a rod. Starts cozy and relaxed on **Sunny Island**, then grows into adventure with storms, deep waters, and the **Glowtide** legend. Fishing is the game; story ([[Story_Bible]]) is optional background delivered via text bubbles and short voice lines.

@@ -8,6 +8,8 @@ tags: [vfx, roblox, art-direction]
 
 # Fishnett VFX Design Studies
 
+> **Catch result:** Glowtide Crest is the signature reveal for Double Rare and Super Rare only. It is not a permanent HUD or a new rarity mechanic. Low FX and Reduced Motion remain in scope; physical low-end phone and live audio checks are open. See [[Current Build and Next Steps]].
+
 These are proposed art studies for the fishing game. They describe possible visual treatments and review methods. They do not change gameplay, balance, assets or the current implementation. See [[VFX Learning Reference]] for the underlying techniques.
 
 ## 1. Casting and hauling

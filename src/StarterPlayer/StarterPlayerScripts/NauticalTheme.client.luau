@@ -44,6 +44,7 @@ local function decorate(item: Instance)
 	if not item.Parent or not item:IsA("GuiObject") or not inGameScreen(item) then
 		return
 	end
+	if item:GetAttribute("HarborSignalStyled") == true then return end
 	if panels[item.Name] then
 		Ui.Surface(item, true)
 		local accent = panelAccents[item.Name]

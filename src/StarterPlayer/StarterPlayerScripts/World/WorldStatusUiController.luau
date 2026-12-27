@@ -8,6 +8,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
+local Harbor = require(script.Parent.Parent:WaitForChild("HarborSignal")).Colors
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local WorldEnvironmentConfig = require(Shared:WaitForChild("WorldEnvironmentConfig"))
@@ -27,12 +30,33 @@ local popoverHeaderLabel: TextLabel
 local popoverWeatherLabel: TextLabel
 local popoverTideLabel: TextLabel
 local popoverEventLabel: TextLabel
+local popoverEventPhase: TextLabel
+local popoverEventDetail: TextLabel
+local popoverCountdown: TextLabel
+local popoverCountdownCaption: TextLabel
+local popoverClockCard: Frame
+local popoverProgress: Frame
+local popoverProgressTrack: Frame
+local popoverBody: ScrollingFrame
 local popoverModifiersLabel: TextLabel
 local eventToastFrame: Frame
 local eventToastLabel: TextLabel
+local eventToastPhase: TextLabel
+local eventToastDetail: TextLabel
+local eventToastClock: TextLabel
+local eventToastClockMode: TextLabel
+local eventToastClockPanel: Frame
+local eventToastAccent: Frame
+local eventToastGui: PlayerGui?
+local eventPill: TextButton
+local eventPillIcon: Frame
+local reservesStatus = false
+local hasWorldEvent = false
+local eventToastEndsAt = 0
+local previousEvent: WorldEventConfig.WorldEventStatePayload? = nil
 local eventToastStroke: UIStroke
 local eventToastExpiry = 0
-local lastToastedKey = "Idle:"
+
 
 local initialized = false
 
@@ -52,34 +76,57 @@ local function createStroke(parent: Instance, color: Color3?, transparency: numb
 	return s
 end
 
-local function showEventToast(msg: string, accentColor: Color3)
-	if not eventToastFrame or not eventToastLabel or not eventToastStroke then
-		return
+local function setToastVisible(visible: boolean)
+	eventToastFrame.Visible = visible
+	eventPill.Visible = hasWorldEvent and not (reservesStatus and visible)
+		and localPlayer:GetAttribute("PhotoModeActive") ~= true
+		and (not eventToastGui or eventToastGui:GetAttribute("NauticalModalOpen") ~= true)
+	local gui = eventToastGui
+	if gui then
+		gui:SetAttribute("TideSignalBannerVisible", visible)
+		gui:SetAttribute("TideSignalBannerReservesStatus", reservesStatus and visible)
 	end
-	eventToastLabel.Text = msg
-	eventToastStroke.Color = accentColor
-	eventToastFrame.Visible = true
-	eventToastExpiry = os.clock() + 5.0
+end
+
+local function showEventToast(spec: WorldEventConfig.WorldEventSpec, phase: string, endsAt: number)
+	local gui = eventToastGui
+	if not gui or gui:GetAttribute("NauticalModalOpen") == true
+		or localPlayer:GetAttribute("PhotoModeActive") == true then return end
+	local upcoming = phase == "Warning"
+	local ended = phase == "Ended"
+	local accent = if upcoming then Harbor.Gold elseif ended then Harbor.Muted else spec.AccentColor
+	eventToastPhase.Text = if upcoming then "WORLD EVENT  /  UPCOMING" elseif ended then "WORLD EVENT  /  ENDED" else "WORLD EVENT  /  LIVE"
+	eventToastPhase.TextColor3 = accent
+	eventToastLabel.Text = if ended then spec.DisplayName .. " ended" else spec.DisplayName
+	eventToastDetail.Text = if upcoming then "A new event is about to start"
+		elseif ended then "Normal fishing conditions restored"
+		else (string.split(spec.SummaryText, utf8.char(0x2022))[1]:gsub("%s+$", ""))
+	eventToastStroke.Color = accent
+	eventToastAccent.BackgroundColor3 = accent
+	eventToastClock.TextColor3 = accent
+	eventToastClockMode.Text = if upcoming then "UNTIL START" else "LEFT"
+	eventToastClockPanel.Visible = not ended
+	eventToastEndsAt = endsAt
+	eventToastClock.Text = if ended then "" else WorldEventConfig.FormatCountdown(endsAt - workspace:GetServerTimeNow())
+	eventToastExpiry = os.clock() + (if ended then 4 else 6)
+	setToastVisible(true)
 end
 
 local function handleEventTransitionToast(eventState: WorldEventConfig.WorldEventStatePayload)
-	local nextPhase = eventState.phase
-	local toastKey = nextPhase .. ":" .. tostring(eventState.eventId)
-	if toastKey ~= lastToastedKey then
-		lastToastedKey = toastKey
-		local spec = WorldEventConfig.GetSpec(eventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge
-		if nextPhase == "Warning" then
-			local rem = math.max(0, eventState.phaseEndsAt - workspace:GetServerTimeNow())
-			showEventToast(
-				string.format("%s approaching in %s!", spec.DisplayName, WorldEventConfig.FormatCountdown(rem)),
-				spec.AccentColor
-			)
-		elseif nextPhase == "Active" then
-			showEventToast(
-				string.format("%s Active! %s", spec.DisplayName, spec.SummaryText),
-				spec.AccentColor
-			)
+	local previous = previousEvent
+	previousEvent = eventState
+	-- The first snapshot hydrates the persistent status, not the announcement queue.
+	if not previous then return end
+	if previous.phase == eventState.phase and previous.eventId == eventState.eventId
+		and previous.phaseStartedAt == eventState.phaseStartedAt then return end
+	local spec = WorldEventConfig.GetSpec(eventState.eventId)
+	if spec and (eventState.phase == "Warning" or eventState.phase == "Active") then
+		if eventState.phaseEndsAt > workspace:GetServerTimeNow() then
+			showEventToast(spec, eventState.phase, eventState.phaseEndsAt)
 		end
+	elseif eventState.phase == "Idle" and previous.phase == "Active" then
+		local ended = WorldEventConfig.GetSpec(previous.eventId)
+		if ended then showEventToast(ended, "Ended", 0) end
 	end
 end
 
@@ -90,18 +137,24 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 	local weatherSpec = WorldEnvironmentConfig.WEATHERS[activeState.weather] or WorldEnvironmentConfig.WEATHERS.Clear
 	local tideSpec = WorldEnvironmentConfig.TIDES[activeState.tide] or WorldEnvironmentConfig.TIDES.Mid
 
-	local isEventWarning = eventState.phase == "Warning"
-	local isEventActive = eventState.phase == "Active"
-	local eventSpec = if isEventWarning or isEventActive
-		then (WorldEventConfig.GetSpec(eventState.eventId) or WorldEventConfig.EVENTS.GlowtideSurge)
-		else nil
+	local now = workspace:GetServerTimeNow()
+	local isEventWarning = eventState.phase == "Warning" and eventState.phaseEndsAt > now
+	local isEventActive = eventState.phase == "Active" and eventState.phaseEndsAt > now
+	local eventSpec = if isEventWarning or isEventActive then WorldEventConfig.GetSpec(eventState.eventId) else nil
+	if eventToastGui then
+		eventToastGui:SetAttribute("HarborWeatherAndTide", weatherSpec.DisplayName .. " · " .. tideSpec.DisplayName)
+	end
+	hasWorldEvent = eventSpec ~= nil
+	if eventPill and eventToastFrame then setToastVisible(eventToastFrame.Visible) end
 	local remainingSeconds = if eventSpec
-		then math.max(0, eventState.phaseEndsAt - workspace:GetServerTimeNow())
+		then math.max(0, eventState.phaseEndsAt - now)
 		else 0
 	local countdownStr = if eventSpec then WorldEventConfig.FormatCountdown(remainingSeconds) else ""
 
 	if phaseDot then
-		phaseDot.BackgroundColor3 = if eventSpec then eventSpec.AccentColor else phaseSpec.DotColor
+		phaseDot.BackgroundColor3 = phaseSpec.DotColor
+		phaseDot.Visible = eventSpec == nil
+		eventPillIcon.Visible = eventSpec ~= nil
 	end
 	if pillStroke then
 		pillStroke.Color = if eventSpec then eventSpec.AccentColor else Color3.fromRGB(130, 175, 210)
@@ -109,44 +162,39 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 	end
 	if statusLabel then
 		if isEventActive and eventSpec then
-			statusLabel.Text = string.format("%s %s • %s", eventSpec.ShortLabel, countdownStr, phaseSpec.DisplayName)
+			statusLabel.Text = string.format("%s · %s", eventSpec.ShortLabel, countdownStr)
 		elseif isEventWarning and eventSpec then
-			statusLabel.Text = string.format("%s in %s • %s", eventSpec.ShortLabel, countdownStr, phaseSpec.DisplayName)
+			statusLabel.Text = string.format("%s  |  in %s", eventSpec.ShortLabel, countdownStr)
 		else
 			statusLabel.Text = string.format("%s • %s • %s", phaseSpec.DisplayName, weatherSpec.DisplayName, tideSpec.DisplayName)
 		end
 	end
 
 	if popoverFrame and popoverFrame.Visible then
-		local clockStr = WorldEnvironmentConfig.FormatClockTime(WorldEnvironmentController.GetCurrentClockTime())
-		popoverHeaderLabel.Text = string.format("%s • %s", phaseSpec.DisplayName, clockStr)
-		popoverHeaderLabel.TextColor3 = phaseSpec.DotColor
-		popoverWeatherLabel.Text = string.format("Weather: %s", weatherSpec.DisplayName)
-		popoverWeatherLabel.TextColor3 = if activeState.weather == "Squall"
-			then Color3.fromRGB(152, 196, 255)
-			else Color3.fromRGB(220, 232, 246)
-		popoverTideLabel.Text = string.format("Tide: %s", tideSpec.DisplayName)
+		local clock = WorldEnvironmentConfig.FormatClockTime(WorldEnvironmentController.GetCurrentClockTime())
+		popoverHeaderLabel.Text = phaseSpec.DisplayName .. "  " .. clock
+		popoverWeatherLabel.Text = weatherSpec.DisplayName
+		popoverTideLabel.Text = tideSpec.DisplayName
 
-		if popoverEventLabel then
-			if isEventActive and eventSpec then
-				popoverEventLabel.Text = string.format("Event: %s (%s)", eventSpec.DisplayName, countdownStr)
-				popoverEventLabel.TextColor3 = eventSpec.AccentColor
-			elseif isEventWarning and eventSpec then
-				popoverEventLabel.Text = string.format("Event: %s in %s", eventSpec.DisplayName, countdownStr)
-				popoverEventLabel.TextColor3 = eventSpec.AccentColor
-			else
-				popoverEventLabel.Text = "Event: Calm Waters"
-				popoverEventLabel.TextColor3 = Color3.fromRGB(165, 184, 206)
-			end
+		local nextEventIn = if eventState.phase == "Idle" then eventState.nextEventAt - now else 0
+		local accent = if eventSpec then (if isEventWarning then Harbor.Gold else Harbor.Sea) else Harbor.Muted
+		popoverEventPhase.Text = if eventSpec then (if isEventWarning then "UPCOMING" else "LIVE") else "WORLD EVENTS"
+		popoverEventPhase.TextColor3 = accent
+		popoverEventLabel.Text = if eventSpec then eventSpec.DisplayName else "No active event"
+		popoverEventDetail.Text = if eventSpec then eventSpec.SummaryText else "No event bonuses are active."
+		popoverClockCard.Visible = eventSpec ~= nil or nextEventIn > 0
+		popoverCountdown.Text = if eventSpec then countdownStr else WorldEventConfig.FormatCountdown(nextEventIn)
+		popoverCountdown.TextColor3 = accent
+		popoverCountdownCaption.Text = if not eventSpec then "NEXT EVENT" elseif isEventWarning then "STARTS IN" else "TIME LEFT"
+		popoverProgressTrack.Visible = eventSpec ~= nil
+		if eventSpec then
+			local duration = math.max(1, eventState.phaseEndsAt - eventState.phaseStartedAt)
+			popoverProgress.BackgroundColor3 = accent
+			popoverProgress.Size = UDim2.fromScale(math.clamp(remainingSeconds / duration, 0, 1), 1)
 		end
 
-		local modSummary = WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather)
-		if isEventActive and eventSpec then
-			modSummary = if modSummary == "Calm coastal baseline"
-				then eventSpec.SummaryText
-				else (modSummary .. " • " .. eventSpec.SummaryText)
-		end
-		popoverModifiersLabel.Text = string.format("Modifiers: %s", modSummary)
+		local summary = WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather)
+		popoverModifiersLabel.Text = if summary == "Calm coastal baseline" then "No weather or tide bonuses." else summary
 	end
 end
 
@@ -162,6 +210,7 @@ local function togglePopover()
 	end
 	popoverFrame.Visible = not popoverFrame.Visible
 	if popoverFrame.Visible then
+		popoverBody.CanvasPosition = Vector2.zero
 		refreshUi(nil)
 	end
 end
@@ -171,7 +220,7 @@ function WorldStatusUiController.OpenPopover()
 end
 
 local function buildGui()
-	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	local playerGui = localPlayer:WaitForChild("PlayerGui") :: PlayerGui
 	local existing = playerGui:FindFirstChild("WorldStatusHUD")
 	if existing then
 		existing:Destroy()
@@ -182,16 +231,21 @@ local function buildGui()
 	screenGui.ResetOnSpawn = false
 	screenGui.Enabled = true
 	screenGui.DisplayOrder = 17
-	screenGui.IgnoreGuiInset = false
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
 	local pillBtn = Instance.new("TextButton")
 	pillBtn.Name = "WorldStatusPill"
+	pillBtn:SetAttribute("HarborSignalStyled", true)
+	pillBtn.Visible = false
 	pillBtn.Position = UDim2.fromOffset(232, 16)
 	pillBtn.Size = UDim2.fromOffset(216, 36)
-	pillBtn.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
-	pillBtn.BackgroundTransparency = 0.18
+	pillBtn.BackgroundColor3 = Harbor.Panel
+	pillBtn.BackgroundTransparency = 0.26
+	pillBtn.BorderSizePixel = 0
+	eventPill = pillBtn
+	eventToastGui = playerGui
 	pillBtn.Text = ""
 	pillBtn.AutoButtonColor = true
 	pillBtn.Parent = screenGui
@@ -207,125 +261,198 @@ local function buildGui()
 	phaseDot.BorderSizePixel = 0
 	phaseDot.Parent = pillBtn
 	createCorner(phaseDot, UDim.new(1, 0))
+	eventPillIcon = Glyphs.Draw(pillBtn, "TideSignal", UDim2.new(0, 5, 0.5, -10), 20, Harbor.Sea, Harbor.Gold)
+	eventPillIcon.Visible = false
 
 	statusLabel = Instance.new("TextLabel")
 	statusLabel.Name = "StatusLabel"
-	statusLabel.Position = UDim2.fromOffset(28, 0)
+	statusLabel.Position = UDim2.fromOffset(35, 0)
 	statusLabel.Size = UDim2.new(1, -38, 1, 0)
 	statusLabel.BackgroundTransparency = 1
 	statusLabel.Font = Enum.Font.GothamMedium
-	statusLabel.TextSize = 12
+	statusLabel.TextSize = 10
 	statusLabel.TextXAlignment = Enum.TextXAlignment.Left
-	statusLabel.TextColor3 = Color3.fromRGB(232, 240, 252)
+	statusLabel.TextColor3 = Harbor.Shell
 	statusLabel.Text = "Day • Clear • High Tide"
 	statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	statusLabel.Parent = pillBtn
 
-	pillBtn.MouseButton1Click:Connect(togglePopover)
+	pillBtn.Activated:Connect(togglePopover)
 
 	popoverFrame = Instance.new("Frame")
 	popoverFrame.Name = "WorldStatusPopover"
-	popoverFrame.Position = UDim2.fromOffset(232, 58)
-	popoverFrame.Size = UDim2.fromOffset(272, 166)
-	popoverFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
-	popoverFrame.BackgroundTransparency = 0.08
+	popoverFrame:SetAttribute("HarborSignalStyled", true)
+	popoverFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	popoverFrame.Position = UDim2.fromScale(0.5, 0.5)
+	popoverFrame.Size = UDim2.new(1, -24, 1, -22)
+	popoverFrame.BackgroundColor3 = Harbor.Panel
+	popoverFrame.BorderSizePixel = 0
+	popoverFrame.Active = true
 	popoverFrame.Visible = false
 	popoverFrame.Parent = screenGui
-	createCorner(popoverFrame, UDim.new(0, 12))
-	createStroke(popoverFrame)
+	createCorner(popoverFrame, UDim.new(0, 14))
+	createStroke(popoverFrame, Harbor.Edge, 0.24)
+	local bounds = Instance.new("UISizeConstraint")
+	bounds.MaxSize = Vector2.new(436, 325)
+	bounds.Parent = popoverFrame
 
-	popoverHeaderLabel = Instance.new("TextLabel")
-	popoverHeaderLabel.Name = "HeaderLabel"
-	popoverHeaderLabel.Position = UDim2.fromOffset(14, 10)
-	popoverHeaderLabel.Size = UDim2.new(1, -28, 0, 20)
-	popoverHeaderLabel.BackgroundTransparency = 1
-	popoverHeaderLabel.Font = Enum.Font.GothamBold
-	popoverHeaderLabel.TextSize = 13
-	popoverHeaderLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverHeaderLabel.TextColor3 = Color3.fromRGB(255, 224, 118)
-	popoverHeaderLabel.Text = "Day • 14:30"
-	popoverHeaderLabel.Parent = popoverFrame
+	local function panelText(parent: GuiObject, name: string, value: string, x: number, y: number, h: number, size: number, color: Color3, bold: boolean, inset: number?): TextLabel
+		local label = Instance.new("TextLabel")
+		label.Name = name
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromOffset(x, y)
+		label.Size = UDim2.new(1, -x - (inset or 8), 0, h)
+		label.Text = value
+		label.Font = if bold then Enum.Font.GothamBold else Enum.Font.GothamMedium
+		label.TextColor3 = color
+		label.TextSize = size
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		label.Parent = parent
+		return label
+	end
+	local function card(parent: GuiObject, name: string, position: UDim2, size: UDim2): Frame
+		local surface = Instance.new("Frame")
+		surface.Name = name
+		surface.Position = position
+		surface.Size = size
+		surface.BackgroundColor3 = Harbor.Raised
+		surface.BorderSizePixel = 0
+		surface.Parent = parent
+		createCorner(surface, UDim.new(0, 9))
+		return surface
+	end
 
-	popoverWeatherLabel = Instance.new("TextLabel")
-	popoverWeatherLabel.Name = "WeatherLabel"
-	popoverWeatherLabel.Position = UDim2.fromOffset(14, 34)
-	popoverWeatherLabel.Size = UDim2.new(1, -28, 0, 18)
-	popoverWeatherLabel.BackgroundTransparency = 1
-	popoverWeatherLabel.Font = Enum.Font.GothamMedium
-	popoverWeatherLabel.TextSize = 12
-	popoverWeatherLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverWeatherLabel.TextColor3 = Color3.fromRGB(220, 232, 246)
-	popoverWeatherLabel.Text = "Weather: Clear"
-	popoverWeatherLabel.Parent = popoverFrame
+	Glyphs.Tile(popoverFrame, "TideSignal", UDim2.fromOffset(13, 10), 34)
+	panelText(popoverFrame, "PanelTitle", "World Status", 58, 6, 42, 20, Harbor.Shell, true, 64)
+	local closeButton = Instance.new("TextButton")
+	closeButton.Name = "Close"
+	closeButton:SetAttribute("HarborSignalStyled", true)
+	closeButton.AnchorPoint = Vector2.new(1, 0)
+	closeButton.Position = UDim2.new(1, -8, 0, 6)
+	closeButton.Size = UDim2.fromOffset(44, 44)
+	closeButton.Text = ""
+	closeButton.BackgroundColor3 = Harbor.Raised
+	closeButton.BorderSizePixel = 0
+	closeButton.Selectable = true
+	closeButton.Parent = popoverFrame
+	createCorner(closeButton, UDim.new(0, 9))
+	Glyphs.Draw(closeButton, "Close", UDim2.fromOffset(11, 11), 22)
+	closeButton.Activated:Connect(closePopover)
+	ModalInput.Register(popoverFrame, closePopover, closeButton, true)
 
-	popoverTideLabel = Instance.new("TextLabel")
-	popoverTideLabel.Name = "TideLabel"
-	popoverTideLabel.Position = UDim2.fromOffset(14, 54)
-	popoverTideLabel.Size = UDim2.new(1, -28, 0, 18)
-	popoverTideLabel.BackgroundTransparency = 1
-	popoverTideLabel.Font = Enum.Font.GothamMedium
-	popoverTideLabel.TextSize = 12
-	popoverTideLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverTideLabel.TextColor3 = Color3.fromRGB(142, 210, 246)
-	popoverTideLabel.Text = "Tide: High Tide"
-	popoverTideLabel.Parent = popoverFrame
+	popoverBody = Instance.new("ScrollingFrame")
+	popoverBody.Name = "WorldStatusBody"
+	popoverBody.Position = UDim2.fromOffset(13, 57)
+	popoverBody.Size = UDim2.new(1, -26, 1, -68)
+	popoverBody.CanvasSize = UDim2.fromOffset(0, 254)
+	popoverBody.BackgroundTransparency = 1
+	popoverBody.BorderSizePixel = 0
+	popoverBody.ScrollBarThickness = 3
+	popoverBody.ScrollBarImageColor3 = Harbor.Edge
+	popoverBody.ScrollingDirection = Enum.ScrollingDirection.Y
+	popoverBody.Parent = popoverFrame
+	local content = Instance.new("Frame")
+	content.Name = "Readout"
+	content.Size = UDim2.new(1, -5, 0, 254)
+	content.BackgroundTransparency = 1
+	content.Parent = popoverBody
 
-	popoverEventLabel = Instance.new("TextLabel")
-	popoverEventLabel.Name = "EventLabel"
-	popoverEventLabel.Position = UDim2.fromOffset(14, 74)
-	popoverEventLabel.Size = UDim2.new(1, -28, 0, 18)
-	popoverEventLabel.BackgroundTransparency = 1
-	popoverEventLabel.Font = Enum.Font.GothamBold
-	popoverEventLabel.TextSize = 12
-	popoverEventLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverEventLabel.TextColor3 = Color3.fromRGB(165, 184, 206)
-	popoverEventLabel.Text = "Event: Calm Waters"
-	popoverEventLabel.Parent = popoverFrame
+	panelText(content, "ConditionsHeading", "CURRENT CONDITIONS", 1, 0, 14, 10, Harbor.Sea, true)
+	local function tile(index: number, title: string): TextLabel
+		local cell = card(content, title, UDim2.new((index - 1) / 3, if index == 1 then 0 else 2, 0, 20), UDim2.new(1 / 3, -5, 0, 51))
+		panelText(cell, "Caption", string.upper(title), 8, 5, 15, 9, Harbor.Muted, true)
+		return panelText(cell, "Value", "", 8, 22, 22, 12, Harbor.Shell, true)
+	end
+	popoverHeaderLabel = tile(1, "Time")
+	popoverWeatherLabel = tile(2, "Weather")
+	popoverTideLabel = tile(3, "Tide")
 
-	popoverModifiersLabel = Instance.new("TextLabel")
-	popoverModifiersLabel.Name = "ModifiersLabel"
-	popoverModifiersLabel.Position = UDim2.fromOffset(14, 96)
-	popoverModifiersLabel.Size = UDim2.new(1, -28, 0, 58)
-	popoverModifiersLabel.BackgroundTransparency = 1
-	popoverModifiersLabel.Font = Enum.Font.GothamMedium
-	popoverModifiersLabel.TextSize = 11
-	popoverModifiersLabel.TextXAlignment = Enum.TextXAlignment.Left
-	popoverModifiersLabel.TextYAlignment = Enum.TextYAlignment.Top
+	local event = card(content, "Event", UDim2.fromOffset(0, 80), UDim2.new(1, 0, 0, 97))
+	popoverEventPhase = panelText(event, "Phase", "", 11, 6, 15, 10, Harbor.Sea, true, 94)
+	popoverEventLabel = panelText(event, "EventName", "", 11, 22, 22, 16, Harbor.Shell, true, 94)
+	popoverEventDetail = panelText(event, "EventEffects", "", 11, 46, 33, 11, Harbor.Muted, false, 11)
+	popoverEventDetail.TextTruncate = Enum.TextTruncate.None
+	popoverEventDetail.TextWrapped = true
+	popoverEventDetail.TextYAlignment = Enum.TextYAlignment.Top
+
+	popoverClockCard = card(event, "EventClock", UDim2.new(1, -84, 0, 7), UDim2.fromOffset(75, 38))
+	popoverClockCard.BackgroundColor3 = Harbor.Panel
+	popoverCountdown = panelText(popoverClockCard, "Countdown", "", 0, 2, 20, 15, Harbor.Sea, true, 0)
+	popoverCountdown.TextXAlignment = Enum.TextXAlignment.Center
+	popoverCountdownCaption = panelText(popoverClockCard, "ClockCaption", "", 0, 21, 13, 8, Harbor.Muted, true, 0)
+	popoverCountdownCaption.TextXAlignment = Enum.TextXAlignment.Center
+	popoverProgressTrack = card(event, "RemainingTimeTrack", UDim2.new(0, 11, 1, -11), UDim2.new(1, -22, 0, 4))
+	popoverProgressTrack.BackgroundColor3 = Harbor.Panel
+	popoverProgress = card(popoverProgressTrack, "RemainingTime", UDim2.fromOffset(0, 0), UDim2.fromScale(0, 1))
+	popoverProgress.BackgroundColor3 = Harbor.Sea
+
+	local effects = card(content, "ConditionsEffects", UDim2.fromOffset(0, 185), UDim2.new(1, 0, 0, 65))
+	panelText(effects, "Heading", "WEATHER & TIDE BONUSES", 11, 5, 16, 10, Harbor.Sea, true)
+	popoverModifiersLabel = panelText(effects, "ModifiersLabel", "", 11, 25, 35, 11, Harbor.Shell, false, 11)
+	popoverModifiersLabel.TextTruncate = Enum.TextTruncate.None
 	popoverModifiersLabel.TextWrapped = true
-	popoverModifiersLabel.TextColor3 = Color3.fromRGB(168, 224, 186)
-	popoverModifiersLabel.Text = "Modifiers: +8% Luck"
-	popoverModifiersLabel.Parent = popoverFrame
+	popoverModifiersLabel.TextYAlignment = Enum.TextYAlignment.Top
 
-	-- Non-blocking top-center WorldEventToast clear of top HUD bars
+	-- One non-interactive banner, reused across all phases and events.
 	eventToastFrame = Instance.new("Frame")
 	eventToastFrame.Name = "WorldEventToast"
 	eventToastFrame.AnchorPoint = Vector2.new(0.5, 0)
-	eventToastFrame.Position = UDim2.new(0.5, 0, 0, 62)
-	eventToastFrame.Size = UDim2.fromOffset(0, 34)
-	eventToastFrame.AutomaticSize = Enum.AutomaticSize.X
-	eventToastFrame.BackgroundColor3 = Color3.fromRGB(16, 26, 38)
-	eventToastFrame.BackgroundTransparency = 0.08
+	eventToastFrame.BackgroundColor3 = Harbor.Panel
+	eventToastFrame.BorderSizePixel = 0
 	eventToastFrame.Active = false
 	eventToastFrame.Visible = false
+	eventToastFrame.ZIndex = 8
 	eventToastFrame.Parent = screenGui
-	createCorner(eventToastFrame, UDim.new(1, 0))
-	eventToastStroke = createStroke(eventToastFrame, Color3.fromRGB(108, 238, 232), 0.3)
+	createCorner(eventToastFrame, UDim.new(0, 13))
+	eventToastStroke = createStroke(eventToastFrame, Harbor.Edge, 0.28)
 
-	local toastPad = Instance.new("UIPadding")
-	toastPad.PaddingLeft = UDim.new(0, 16)
-	toastPad.PaddingRight = UDim.new(0, 16)
-	toastPad.Parent = eventToastFrame
+	eventToastAccent = Instance.new("Frame")
+	eventToastAccent.Name = "PhaseAccent"
+	eventToastAccent.Position = UDim2.fromOffset(2, 12)
+	eventToastAccent.Size = UDim2.new(0, 3, 1, -24)
+	eventToastAccent.BorderSizePixel = 0
+	eventToastAccent.ZIndex = 9
+	eventToastAccent.Parent = eventToastFrame
+	createCorner(eventToastAccent, UDim.new(0, 2))
+	Glyphs.Draw(eventToastFrame, "TideSignal", UDim2.new(0, 11, 0.5, -13), 26, Harbor.Sea, Harbor.Gold)
 
-	eventToastLabel = Instance.new("TextLabel")
-	eventToastLabel.Size = UDim2.fromOffset(0, 34)
-	eventToastLabel.AutomaticSize = Enum.AutomaticSize.X
-	eventToastLabel.BackgroundTransparency = 1
-	eventToastLabel.Font = Enum.Font.GothamBold
-	eventToastLabel.TextSize = 13
-	eventToastLabel.TextColor3 = Color3.fromRGB(220, 250, 255)
-	eventToastLabel.Text = ""
-	eventToastLabel.Active = false
-	eventToastLabel.Parent = eventToastFrame
+	local function toastText(parent: GuiObject, name: string, size: number, bold: boolean): TextLabel
+		local label = Instance.new("TextLabel")
+		label.Name = name
+		label.BackgroundTransparency = 1
+		label.Text = ""
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		label.TextColor3 = Harbor.Shell
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextSize = size
+		label.Font = if bold then Enum.Font.GothamBold else Enum.Font.GothamMedium
+		label.ZIndex = 10
+		label.Parent = parent
+		return label
+	end
+	eventToastPhase = toastText(eventToastFrame, "Phase", 10, true)
+	eventToastLabel = toastText(eventToastFrame, "EventName", 20, true)
+	eventToastDetail = toastText(eventToastFrame, "EventEffect", 11, false)
+	eventToastDetail.TextColor3 = Harbor.Muted
+	eventToastClockPanel = Instance.new("Frame")
+	eventToastClockPanel.Name = "Countdown"
+	eventToastClockPanel.AnchorPoint = Vector2.new(1, 0.5)
+	eventToastClockPanel.Position = UDim2.new(1, -9, 0.5, 0)
+	eventToastClockPanel.Size = UDim2.fromOffset(60, 38)
+	eventToastClockPanel.BackgroundColor3 = Harbor.Raised
+	eventToastClockPanel.BorderSizePixel = 0
+	eventToastClockPanel.ZIndex = 9
+	eventToastClockPanel.Parent = eventToastFrame
+	createCorner(eventToastClockPanel, UDim.new(0, 8))
+	eventToastClock = toastText(eventToastClockPanel, "TimeRemaining", 15, true)
+	eventToastClock.Position = UDim2.fromOffset(0, 4)
+	eventToastClock.Size = UDim2.new(1, 0, 0, 19)
+	eventToastClock.TextXAlignment = Enum.TextXAlignment.Center
+	eventToastClockMode = toastText(eventToastClockPanel, "ClockMode", 8, true)
+	eventToastClockMode.Position = UDim2.fromOffset(0, 23)
+	eventToastClockMode.Size = UDim2.new(1, 0, 0, 11)
+	eventToastClockMode.TextXAlignment = Enum.TextXAlignment.Center
 
 	-- Match the navigation layout while keeping the world readout visible.
 	local viewportConnection: RBXScriptConnection? = nil
@@ -334,11 +461,32 @@ local function buildGui()
 		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
 		local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 			or viewport.X < 800 or viewport.Y < 500
-		local x = if compact then 14 else 70
-		local y = if compact then 116 else 62
+		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		local x = if touch and viewport.X >= 360 then 14 else 70
+		local y = if touch and viewport.X >= 360 then 110 else 59
 		pillBtn.Position = UDim2.fromOffset(x, y)
-		popoverFrame.Position = UDim2.fromOffset(x, y + 42)
-		pillBtn.Visible = true
+		pillBtn.Size = UDim2.fromOffset(if compact then 154 else 178, if touch then 35 else 32)
+		local safeWidth = if screenGui.AbsoluteSize.X > 0 then math.min(viewport.X, screenGui.AbsoluteSize.X) else viewport.X
+		reservesStatus = safeWidth < 600
+		local wide = not compact and safeWidth >= 950
+		local midsize = not compact and not wide
+		local bannerWidth = if wide then math.min(406, safeWidth - 580)
+			elseif reservesStatus then math.min(300, safeWidth - 24)
+			elseif midsize then math.clamp(safeWidth - 576, 216, 320)
+			else math.min(300, safeWidth - 360)
+		local bannerHeight = if wide then 74 else 67
+		eventToastFrame.Position = UDim2.new(0.5, 0, 0, if reservesStatus then (if touch then 158 else 84) elseif midsize then 77 else 8)
+		eventToastFrame.Size = UDim2.fromOffset(bannerWidth, bannerHeight)
+		local textX = if wide then 55 else 44
+		eventToastClockPanel.Size = UDim2.fromOffset(if wide then 69 else 54, 34)
+		eventToastPhase.Position = UDim2.fromOffset(textX, 9)
+		eventToastPhase.Size = UDim2.new(1, -121, 0, 13)
+		eventToastLabel.Position = UDim2.fromOffset(textX, 24)
+		eventToastLabel.Size = UDim2.new(1, -121, 0, 23)
+		eventToastLabel.TextSize = if wide then 20 else 15
+		eventToastDetail.Position = UDim2.fromOffset(textX, if wide then 51 else 47)
+		eventToastDetail.Size = UDim2.new(1, -121, 0, 14)
+		setToastVisible(eventToastFrame.Visible)
 	end
 	local function bindViewport()
 		if viewportConnection then viewportConnection:Disconnect() end
@@ -379,15 +527,22 @@ function WorldStatusUiController.Init()
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.Escape and popoverFrame and popoverFrame.Visible then
-			closePopover()
+			ModalInput.CloseIfActive(popoverFrame, closePopover)
 		end
 	end)
 
 	task.spawn(function()
 		while true do
 			task.wait(0.5)
-			if eventToastFrame and eventToastFrame.Visible and os.clock() >= eventToastExpiry then
-				eventToastFrame.Visible = false
+			if eventToastFrame and eventToastFrame.Visible then
+				local hiddenByMode = localPlayer:GetAttribute("PhotoModeActive") == true
+					or (eventToastGui ~= nil and eventToastGui:GetAttribute("NauticalModalOpen") == true)
+				local remaining = eventToastEndsAt - workspace:GetServerTimeNow()
+				if hiddenByMode or os.clock() >= eventToastExpiry or (eventToastEndsAt > 0 and remaining <= 0) then
+					setToastVisible(false)
+				elseif eventToastClockPanel.Visible then
+					eventToastClock.Text = WorldEventConfig.FormatCountdown(remaining)
+				end
 			end
 			if (popoverFrame and popoverFrame.Visible) or WorldEnvironmentController.GetEventState().phase ~= "Idle" then
 				refreshUi(nil)

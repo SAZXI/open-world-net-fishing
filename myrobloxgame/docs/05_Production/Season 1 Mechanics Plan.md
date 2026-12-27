@@ -2,10 +2,12 @@
 title: Season 1 Mechanics Plan
 status: approved
 area: production
-updated: 2026-12-13
+updated: 2026-12-27
 ---
 
 # Season 1 Mechanics Plan (*Nori's List* — 1-Month Sprint)
+
+> **Release scope:** Story-facing UI remains deferred. The Plot 01 pilot is the scope of current base work; there is no all-plot rollout or new claim interaction. See [[Current Build and Next Steps]] for the current order.
 
 > [!NOTE] Pure Gameplay Mechanics Pivot (Story & Audio Paused)
 > **Option A**, **M3** (`Squall` + `StormNet`), **M5** (Fair-Odds Pity), **M1** (Story Episode Engine & Replay Journal), **D2** (Dynamic Hotspots & Roaming Trophy Schools), **M4-Lite** (Glowtide Surge Mechanics), **D3** (Co-op Crew Bonuses & Shared Net Casting), **D5** (Career Record Board, Photo Mode & `BubbleNet`/`ChainNet`), and **Core Blockout & Mechanics Polish Passes** are implemented. **M4** Multi-Event Ocean Surges (`Glowtide Surge`, `Night Drift`, `Deep Frenzy`, `Storm Surge`) remains in progress. The two-player verification run and follow-up co-op status-sync retest passed for simultaneous casts/profile isolation, seating/leave cleanup, record-board updates, symmetric Crew Aura and Shared Net results, both cast orders, and distance/seating boundaries in memory-only Studio. Bounded two-player remote/load stress (`2,254` requests across `37` client-to-server remotes), Studio local-server Luau RNG telemetry (`220,000` rolls; `14/14` checks), and the 45-minute fresh-profile progression run also completed in memory-only Studio. Mobile HUD/modal defects found in Device Simulator, physical touch-device playtesting, and deployed public-server RNG telemetry remain open. The progression run flagged the Day-1 Weekly Task reward burst and navigation/UI/world-access issues; economy and UX decisions remain open pending review of [[Phase 2 Fresh-Profile 45-Minute Progression Report]]. All story/dialogue work (**M2**, **M6**, **M4 climax story scenes**, **D4**) and audio (**D1**) remain parked. See [[Release Validation Phases]], [[Sprint Board]], [[Story_Bible]], [[Roadmap]], [[RemoteEvent Contracts]], and [[DataStore Persistence]].

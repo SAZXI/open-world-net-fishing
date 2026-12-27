@@ -2,37 +2,30 @@
 title: Horizon Map Reference Index
 status: active
 area: references
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Horizon Map Reference Index
 
-## World specifications
+## Start here
 
-- [[Island Blockout and Map Spec]] — master layout, zones, coordinates and gameplay anchors.
-- [[MAP LAYOUT DRAWING]] — visual world plan.
-- [[Sunny Island]] — starter island layout.
-- [[Lantern Harbor]] — harbor layout.
+1. [[Island Blockout and Map Spec]]: current gameplay layout and source links.
+2. [[Horizon Map Redesign Brief]]: current visual direction and Sunny Island pilot.
+3. [[Sunny Island]] and [[Lantern Harbor]]: local routes, anchors and constraints.
+4. [Fishnett map-building skill](../../../.agents/skills/fishnett-map-building/SKILL.md): build and validation workflow.
 
-## Design and production
+## Methods and references
 
-- [[Horizon Low Poly Map Design Workbook]] — primary guide to designing and building the world.
-- [[Roblox Low Poly Production Pipeline Reference]] — technical import, collision and optimization guidance.
-- [[Natural Seabed Formation and Horizon]] — natural processes and seabed design.
-- [[Underwater Scene Art Practice Guide]] — visual terrain and reef comparisons.
+- [[Horizon Low Poly Map Design Workbook]] and [[Roblox Low Poly Production Pipeline Reference]]: modeling, import, collision and performance.
+- [[Horizon Seabed Spatial Proposal]], [[Natural Seabed Formation and Horizon]] and [[Underwater Scene Art Practice Guide]]: depth profiles, shelves and sparse reef dressing. Verify any example against the active map before reuse.
+- [[Vegetation Performance Plan]] and [[Ocean Wave Animation and Performance Study]]: prior measurements and hypotheses, not proof of a current bottleneck.
+- [[Boats and Travel]], [[Fish Spawner System]], [[Net Casting System]] and [[Tides, Day-Night, and Weather]]: related gameplay behavior. Use active source for coordinates and identifiers.
 
-## Essential working files
+## Historical or optional
 
-- [Zone map configuration](../../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau) — executable zone boundaries, land exclusions and depth profiles.
-- [Map study assets](../../../assets/map_design_study/) — diagrams and editable cove exercise.
-- [Underwater Blender study](../../../assets/blender/underwater_study/underwater_terrain_study_v9.blend) — editable seabed study.
-- [Driftshore Rift recovery](../../../assets/roblox/driftshore/DriftshoreRift.md) and [Wild Reefs recovery](../../../assets/roblox/driftshore/WildReefs.md) — use only when the matching recovery preconditions are met.
+- [[MAP LAYOUT DRAWING]], [[Horizon Spatial Blueprint Proposal]], [[Sunny Island Spatial Design Proposal]], [[Lantern Harbor Spatial Design Proposal]] and [[Outer Regions Spatial Design Proposal]]: earlier diagrams and proposals in [Map History](../05_Production/Map%20History/README.md). Useful for intent, not live coordinates.
+- [[Horizon Map Production Plan]] and [[Horizon Studio Blockout Plan]]: implementation history, audit records and recovery notes. Later verified milestones supersede earlier stages.
+- [[Horizon Environment Asset Kit Proposal]] and [map study assets](../../../assets/map_design_study/): optional reusable shapes and practice work, not an asset rollout list. Older loose screenshots are in [visual reviews](../../../assets/map_design_study/archive/visual-reviews/README.md).
+- [Driftshore Rift recovery](../../../assets/roblox/driftshore/DriftshoreRift.md) and [Wild Reefs recovery](../../../assets/roblox/driftshore/WildReefs.md): recovery only, when their preconditions match the place.
 
-## When checking gameplay
-
-- [[Boats and Travel]] — docks and sailing routes.
-- [[Fish Spawner System]] — fish placement.
-- [[Net Casting System]] — castable water and validation.
-- [[Tides, Day-Night, and Weather]] — environmental changes.
-
-Check actual Studio geometry alongside the specifications. Studio-only world content may be absent from the synced source.
+Check the installed Studio place and active source before placing art. Older snapshots, prototype water, and recovery or cutover scripts are not instructions to change the current map.

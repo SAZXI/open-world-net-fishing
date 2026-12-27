@@ -2,10 +2,12 @@
 title: Horizon Seabed Spatial Proposal
 status: approved
 area: production
-updated: 2026-12-18
+updated: 2026-12-27
 ---
 
 # Horizon Seabed Spatial Proposal
+
+> This remains a proposal. Keep proposed seabed geometry separate from the current authored baseline described in [[Current Build and Next Steps]] until casting, boat routes, shoreline exits and performance are verified.
 
 Step 6 of [[Horizon Map Production Plan]]. Shape the seabed around the approved island locations and sailing routes. Use the formation processes in [[Natural Seabed Formation and Horizon]] to guide the shapes.
 

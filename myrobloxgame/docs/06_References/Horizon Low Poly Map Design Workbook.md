@@ -7,7 +7,7 @@ updated: 2026-12-18
 
 # Horizon Low Poly Map Design Workbook
 
-This study covers the complete environment pipeline for our fishing world. Use [[Island Blockout and Map Spec]] and [[MAP LAYOUT DRAWING]] for approved spatial intent, and inspect the current Studio place before changing anything. This workbook proposes methods and exercises. It does not approve a new layout or replace the world specification.
+This study covers the complete environment pipeline for our fishing world. Use [[Island Blockout and Map Spec]] for the current layout and [[Horizon Map Redesign Brief]] for art direction, and inspect the current Studio place before changing anything. This workbook proposes methods and exercises. It does not approve a new layout or replace the world specification.
 
 ## 1. Think in playable space
 

@@ -11,6 +11,16 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local ShopTheme = require(script.Parent:WaitForChild("ShopTheme"))
+local ShopColors = ShopTheme.Colors
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
+local HarborPanel = Color3.fromRGB(20, 43, 52)
+local HarborCard = Color3.fromRGB(32, 61, 71)
+local HarborBorder = Color3.fromRGB(69, 98, 107)
+local HarborCream = Color3.fromRGB(255, 243, 220)
+local HarborMuted = Color3.fromRGB(194, 211, 205)
+local HarborMint = Color3.fromRGB(118, 216, 199)
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
@@ -29,6 +39,7 @@ local remotes: CosmeticShopRemotes
 
 local modalFrame: Frame
 local listContainer: ScrollingFrame
+local walletSummary: TextLabel
 local tabButtons: { [CosmeticsConfig.CosmeticSlot]: TextButton } = {}
 local selectedTab: CosmeticsConfig.CosmeticSlot = "netSkin"
 
@@ -198,8 +209,8 @@ end
 local function refreshTabsVisuals()
 	for slot, btn in pairs(tabButtons) do
 		local active = (slot == selectedTab)
-		btn.BackgroundColor3 = if active then Color3.fromRGB(52, 128, 206) else Color3.fromRGB(28, 36, 50)
-		btn.TextColor3 = if active then Color3.fromRGB(246, 250, 255) else Color3.fromRGB(178, 196, 218)
+		btn.BackgroundColor3 = if active then ShopColors.Teal else ShopColors.Quiet
+		btn.TextColor3 = if active then ShopColors.Ink else ShopColors.Muted
 	end
 end
 
@@ -217,6 +228,7 @@ local function refreshModal()
 	end
 
 	local state = EconomyStateStore.GetState()
+	walletSummary.Text = string.format("Wallet  ·  %s C", formatNumber(state.coins))
 	local items = CosmeticsConfig.GetItemsBySlot(selectedTab)
 	local equippedId = state.cosmetics.equippedCosmetics[selectedTab]
 	local isStudio = RunService:IsStudio()
@@ -227,11 +239,11 @@ local function refreshModal()
 
 		local card = Instance.new("Frame")
 		card.Name = "Item_" .. spec.Id
-		card.Size = UDim2.new(1, -6, 0, 76)
+		card.Size = UDim2.new(1, -6, 0, 66)
 		card.LayoutOrder = idx
-		card.BackgroundColor3 = if equipped then Color3.fromRGB(24, 38, 48) else Color3.fromRGB(24, 32, 44)
+		card.BackgroundColor3 = if equipped then Color3.fromRGB(35, 71, 75) else HarborCard
 		card.Parent = listContainer
-		createCorner(card, UDim.new(0, 10))
+		createCorner(card, UDim.new(0, 7))
 		createStroke(
 			card,
 			if equipped then Color3.fromRGB(108, 224, 168) else Color3.fromRGB(98, 134, 174),
@@ -242,50 +254,59 @@ local function refreshModal()
 		local swatch = Instance.new("Frame")
 		swatch.Name = "Swatch"
 		swatch.AnchorPoint = Vector2.new(0, 0.5)
-		swatch.Position = UDim2.new(0, 12, 0.5, 0)
-		swatch.Size = UDim2.fromOffset(40, 40)
-		swatch.BackgroundColor3 = spec.PrimaryColor
+		swatch.Position = UDim2.new(0, 8, 0.5, 0)
+		swatch.Size = UDim2.fromOffset(32, 32)
+		swatch.BackgroundColor3 = HarborPanel
 		swatch.Parent = card
 		createCorner(swatch, UDim.new(0, 10))
-		createStroke(swatch, spec.AccentColor or Color3.new(1, 1, 1), 0.35, 1.5)
+		createStroke(swatch, spec.AccentColor or HarborMuted, 0.68, 1)
+		local tone = Instance.new("Frame")
+		tone.Name = "PrimaryColor"
+		tone.Position = UDim2.fromOffset(7, 7)
+		tone.Size = UDim2.new(1, -14, 1, -14)
+		tone.BackgroundColor3 = spec.PrimaryColor
+		tone.BorderSizePixel = 0
+		tone.Parent = swatch
+		createCorner(tone, UDim.new(0, 6))
+		createStroke(tone, spec.AccentColor or HarborCream, 0.35, 1)
 
 		local nameLabel = Instance.new("TextLabel")
 		nameLabel.Name = "NameLabel"
-		nameLabel.Position = UDim2.fromOffset(64, 10)
-		nameLabel.Size = UDim2.new(1, -166, 0, 18)
+		nameLabel.Position = UDim2.fromOffset(47, 7)
+		nameLabel.Size = UDim2.new(1, -147, 0, 18)
 		nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		nameLabel.BackgroundTransparency = 1
 		nameLabel.Font = Enum.Font.GothamBold
 		nameLabel.TextSize = 13
 		nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-		nameLabel.TextColor3 = Color3.fromRGB(238, 244, 255)
+		nameLabel.TextColor3 = HarborCream
 		nameLabel.Text = spec.DisplayName
 		nameLabel.Parent = card
 
 		local descLabel = Instance.new("TextLabel")
 		descLabel.Name = "DescLabel"
-		descLabel.Position = UDim2.fromOffset(64, 28)
-		descLabel.Size = UDim2.new(1, -166, 0, 16)
+		descLabel.Position = UDim2.fromOffset(47, 25)
+		descLabel.Size = UDim2.new(1, -147, 0, 16)
 		descLabel.BackgroundTransparency = 1
 		descLabel.Font = Enum.Font.Gotham
 		descLabel.TextSize = 11
 		descLabel.TextXAlignment = Enum.TextXAlignment.Left
-		descLabel.TextColor3 = Color3.fromRGB(166, 184, 208)
+		descLabel.TextColor3 = HarborMuted
 		descLabel.Text = spec.Description
 		descLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		descLabel.Parent = card
 
 		local priceLabel = Instance.new("TextLabel")
 		priceLabel.Name = "PriceLabel"
-		priceLabel.Position = UDim2.fromOffset(64, 46)
-		priceLabel.Size = UDim2.new(1, -166, 0, 14)
+		priceLabel.Position = UDim2.fromOffset(47, 43)
+		priceLabel.Size = UDim2.new(1, -147, 0, 14)
 		priceLabel.TextTruncate = Enum.TextTruncate.AtEnd
 		priceLabel.BackgroundTransparency = 1
 		priceLabel.Font = Enum.Font.GothamBold
 		priceLabel.TextSize = 11
 		priceLabel.TextXAlignment = Enum.TextXAlignment.Left
 		if owned then
-			priceLabel.TextColor3 = Color3.fromRGB(124, 230, 174)
+			priceLabel.TextColor3 = HarborMint
 			priceLabel.Text = if equipped then "Equipped" else "Owned"
 		elseif spec.Currency == "Reward" then
 			priceLabel.TextColor3 = Color3.fromRGB(255, 212, 118)
@@ -315,35 +336,36 @@ local function refreshModal()
 
 		if equipped then
 			cta.Text = "Unequip"
-			cta.BackgroundColor3 = Color3.fromRGB(54, 66, 86)
-			cta.TextColor3 = Color3.fromRGB(232, 240, 252)
-			cta.MouseButton1Click:Connect(function()
+			cta.BackgroundColor3 = ShopColors.Quiet
+			cta.TextColor3 = ShopColors.Ink
+			cta.Activated:Connect(function()
 				remotes.EquipCosmetic:FireServer({ slot = spec.Slot, cosmeticId = nil })
 			end)
 		elseif owned then
 			cta.Text = "Equip"
-			cta.BackgroundColor3 = Color3.fromRGB(48, 168, 108)
+			cta.BackgroundColor3 = ShopColors.Green
 			cta.TextColor3 = Color3.fromRGB(246, 255, 248)
-			cta.MouseButton1Click:Connect(function()
+			cta.Activated:Connect(function()
 				remotes.EquipCosmetic:FireServer({ slot = spec.Slot, cosmeticId = spec.Id })
 			end)
 		elseif spec.Currency == "Reward" then
 			cta.Text = "Rank Reward"
 			cta.AutoButtonColor = false
 			cta.Active = false
-			cta.BackgroundColor3 = Color3.fromRGB(40, 48, 62)
+			cta.BackgroundColor3 = ShopColors.Disabled
 			cta.TextColor3 = Color3.fromRGB(168, 182, 202)
 		else
 			local canAffordCoins = spec.Currency ~= "Coins" or state.coins >= spec.CoinPrice
-			cta.Text = if spec.Currency == "Robux" then string.format("%d R$", spec.RobuxPrice) else "Buy"
+			cta.Text = if not canAffordCoins then "Can't afford"
+				elseif spec.Currency == "Robux" then string.format("%d R$", spec.RobuxPrice) else "Buy"
 			cta.BackgroundColor3 = if not canAffordCoins
 				then Color3.fromRGB(46, 56, 74)
 				elseif spec.Currency == "Robux" then Color3.fromRGB(44, 152, 98)
 				else Color3.fromRGB(52, 132, 214)
 			cta.TextColor3 = if canAffordCoins
-				then Color3.fromRGB(246, 250, 255)
+				then ShopColors.Ink
 				else Color3.fromRGB(162, 178, 198)
-			cta.MouseButton1Click:Connect(function()
+			cta.Activated:Connect(function()
 				remotes.BuyCosmetic:FireServer({ cosmeticId = spec.Id })
 			end)
 		end
@@ -387,30 +409,32 @@ local function buildGui()
 	screenGui.Name = "CosmeticShopHUD"
 	screenGui.ResetOnSpawn = false
 	screenGui.DisplayOrder = 40
-	screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
+	if playerGui:IsA("PlayerGui") then ShopTheme.Start(playerGui) end
 
 	-- Compact Bottom-Right Frosted Shop Pill
 	local shopPill = Instance.new("TextButton")
 	shopPill.Name = "ShopPill"
 	shopPill.AnchorPoint = Vector2.new(1, 1)
 	shopPill.Position = UDim2.new(1, -18, 1, -18)
-	shopPill.Size = UDim2.fromOffset(96, 36)
-	shopPill.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
+	shopPill.Size = UDim2.fromOffset(96, 44)
+	shopPill.BackgroundColor3 = ShopColors.Panel
 	shopPill.BackgroundTransparency = 0.18
 	shopPill.Text = ""
 	shopPill.AutoButtonColor = true
 	shopPill.Parent = screenGui
 	createCorner(shopPill, UDim.new(0, 12))
-	createStroke(shopPill)
+	createStroke(shopPill, ShopColors.Edge, 0.45)
+	ShopTheme.Tag(shopPill, ShopTheme.Tags.Button)
 
 	local shopDot = Instance.new("Frame")
 	shopDot.Name = "SparkleDot"
 	shopDot.AnchorPoint = Vector2.new(0, 0.5)
 	shopDot.Position = UDim2.new(0, 12, 0.5, 0)
 	shopDot.Size = UDim2.fromOffset(10, 10)
-	shopDot.BackgroundColor3 = Color3.fromRGB(255, 212, 102)
+	shopDot.BackgroundColor3 = ShopColors.Gold
 	shopDot.BorderSizePixel = 0
 	shopDot.Parent = shopPill
 	createCorner(shopDot, UDim.new(1, 0))
@@ -423,89 +447,110 @@ local function buildGui()
 	shopLabel.Font = Enum.Font.GothamBold
 	shopLabel.TextSize = 13
 	shopLabel.TextXAlignment = Enum.TextXAlignment.Left
-	shopLabel.TextColor3 = Color3.fromRGB(232, 240, 252)
+	shopLabel.TextColor3 = ShopColors.Ink
 	shopLabel.Text = "Shop"
 	shopLabel.Parent = shopPill
 
-	shopPill.MouseButton1Click:Connect(toggleModal)
+	shopPill.Activated:Connect(toggleModal)
 
 	-- Centered Cosmetic Shop Modal (460 x 360)
 	modalFrame = Instance.new("Frame")
 	modalFrame.Name = "CosmeticShopModal"
+	modalFrame:SetAttribute("FishnettShopWalletInHeader", true)
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
 	modalFrame.Size = UDim2.fromScale(0.92, 0.9)
 	local modalBounds = Instance.new("UISizeConstraint")
-	modalBounds.MaxSize = Vector2.new(460, 360)
+	modalBounds.MaxSize = Vector2.new(444, 360)
 	modalBounds.Parent = modalFrame
-	modalFrame.BackgroundColor3 = Color3.fromRGB(18, 24, 34)
-	modalFrame.BackgroundTransparency = 0.06
+	modalFrame.BackgroundColor3 = HarborPanel
+	modalFrame.BackgroundTransparency = 0
 	modalFrame.Visible = false
 	modalFrame.Parent = screenGui
-	createCorner(modalFrame, UDim.new(0, 14))
-	createStroke(modalFrame, Color3.fromRGB(130, 175, 210), 0.55, 1)
+	createCorner(modalFrame, UDim.new(0, 11))
+	createStroke(modalFrame, HarborBorder, 0, 1)
+	ShopTheme.WatchButtons(modalFrame)
 
 	local headerTitle = Instance.new("TextLabel")
 	headerTitle.Name = "TitleLabel"
-	headerTitle.Position = UDim2.fromOffset(18, 14)
-	headerTitle.Size = UDim2.fromOffset(160, 22)
+	headerTitle.Position = UDim2.fromOffset(54, 12)
+	headerTitle.Size = UDim2.new(1, -152, 0, 26)
 	headerTitle.BackgroundTransparency = 1
 	headerTitle.Font = Enum.Font.GothamBold
-	headerTitle.TextSize = 18
+	headerTitle.TextSize = 19
 	headerTitle.TextXAlignment = Enum.TextXAlignment.Left
-	headerTitle.TextColor3 = Color3.fromRGB(242, 246, 255)
+	headerTitle.TextColor3 = HarborCream
+	headerTitle.TextTruncate = Enum.TextTruncate.AtEnd
 	headerTitle.Text = "Cosmetic Shop"
 	headerTitle.Parent = modalFrame
 
+	Glyphs.Tile(modalFrame, "Shop", UDim2.fromOffset(13, 14), 29)
+
+	walletSummary = Instance.new("TextLabel")
+	walletSummary.Name = "WalletSummary"
+	walletSummary.Position = UDim2.fromOffset(54, 39)
+	walletSummary.Size = UDim2.new(1, -152, 0, 16)
+	walletSummary.BackgroundTransparency = 1
+	walletSummary.Font = Enum.Font.GothamMedium
+	walletSummary.TextSize = 11
+	walletSummary.TextColor3 = HarborMuted
+	walletSummary.TextXAlignment = Enum.TextXAlignment.Left
+	walletSummary.TextTruncate = Enum.TextTruncate.AtEnd
+	walletSummary.Parent = modalFrame
+
 	local fairBadge = Instance.new("TextLabel")
 	fairBadge.Name = "FairnessBadge"
-	fairBadge.Position = UDim2.fromOffset(176, 16)
-	fairBadge.Size = UDim2.fromOffset(214, 20)
-	fairBadge.BackgroundColor3 = Color3.fromRGB(26, 44, 38)
+	fairBadge.Position = UDim2.fromOffset(13, 56)
+	fairBadge.Size = UDim2.new(1, -26, 0, 22)
+	fairBadge.BackgroundColor3 = HarborCard
 	fairBadge.Font = Enum.Font.GothamBold
-	fairBadge.TextSize = 10
-	fairBadge.TextColor3 = Color3.fromRGB(134, 234, 182)
-	fairBadge.Text = "Cosmetics Only • Zero Stat Boosts"
+	fairBadge.TextSize = 11
+	fairBadge.TextColor3 = HarborMint
+	fairBadge.Text = "Cosmetics only  ·  No stat boosts"
 	fairBadge.Parent = modalFrame
-	createCorner(fairBadge, UDim.new(1, 0))
+	createCorner(fairBadge, UDim.new(0, 7))
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "CloseButton"
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -10, 0, 8)
-	closeBtn.Size = UDim2.fromOffset(44, 44)
-	closeBtn.BackgroundColor3 = Color3.fromRGB(34, 44, 60)
+	closeBtn.Position = UDim2.new(1, -14, 0, 6)
+	closeBtn.Size = UDim2.fromOffset(63, 44)
+	closeBtn.BackgroundTransparency = 1
 	closeBtn.Font = Enum.Font.GothamBold
 	closeBtn.TextSize = 14
-	closeBtn.TextColor3 = Color3.fromRGB(220, 232, 248)
-	closeBtn.Text = "X"
+	closeBtn.TextColor3 = ShopColors.Ink
+	closeBtn.Text = ""
 	closeBtn.Parent = modalFrame
-	createCorner(closeBtn, UDim.new(0, 8))
-	closeBtn.MouseButton1Click:Connect(closeModal)
+	local closeFace = Instance.new("TextLabel")
+	closeFace.Name = ShopTheme.ButtonFaceName
+	closeFace.Position = UDim2.fromOffset(0, 8)
+	closeFace.Size = UDim2.new(1, 0, 0, 28)
+	closeFace.BackgroundColor3 = HarborCard
+	closeFace.Text = "Close"
+	closeFace.Font = Enum.Font.GothamBold
+	closeFace.TextSize = 12
+	closeFace.TextColor3 = HarborCream
+	closeFace.Parent = closeBtn
+	createCorner(closeFace, UDim.new(0, 7))
+	createStroke(closeFace, HarborBorder, 0, 1)
+	closeBtn.Activated:Connect(closeModal)
+	ModalInput.Register(modalFrame, closeModal, closeBtn, true)
 
-	local function arrangeHeader()
-		local narrow = modalFrame.AbsoluteSize.X < 420
-		fairBadge.Visible = not narrow
-		headerTitle.Text = if narrow then "Cosmetics · No stat boosts" else "Cosmetic Shop"
-		headerTitle.TextSize = if narrow then 15 else 18
-		headerTitle.Size = if narrow then UDim2.new(1, -78, 0, 24) else UDim2.fromOffset(160, 22)
-	end
-	modalFrame:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeHeader)
-	arrangeHeader()
-
-	-- 3 Category Tabs
+	local tabCount = #CosmeticsConfig.SLOTS
+	local tabInset, tabGap = 13, 8
+	local tabOffsets = (2 * tabInset + (tabCount - 1) * tabGap) / tabCount
 	for idx, slot in ipairs(CosmeticsConfig.SLOTS) do
 		local tabBtn = Instance.new("TextButton")
 		tabBtn.Name = "Tab_" .. slot
-		tabBtn.Position = UDim2.new((idx - 1) / #CosmeticsConfig.SLOTS, 12 + (idx - 1) * 2, 0, 56)
-		tabBtn.Size = UDim2.new(1 / #CosmeticsConfig.SLOTS, -12, 0, 44)
+		tabBtn.Position = UDim2.new((idx - 1) / tabCount, tabInset + (idx - 1) * (tabGap - tabOffsets), 0, 85)
+		tabBtn.Size = UDim2.new(1 / tabCount, -tabOffsets, 0, 44)
 		tabBtn.Font = Enum.Font.GothamBold
 		tabBtn.TextSize = 12
 		tabBtn.Text = CosmeticsConfig.SLOT_LABELS[slot]
 		tabBtn.Parent = modalFrame
 		createCorner(tabBtn, UDim.new(0, 8))
 		tabButtons[slot] = tabBtn
-		tabBtn.MouseButton1Click:Connect(function()
+		tabBtn.Activated:Connect(function()
 			selectedTab = slot
 			refreshModal()
 		end)
@@ -513,8 +558,8 @@ local function buildGui()
 
 	listContainer = Instance.new("ScrollingFrame")
 	listContainer.Name = "ItemsList"
-	listContainer.Position = UDim2.fromOffset(12, 110)
-	listContainer.Size = UDim2.new(1, -24, 1, -120)
+	listContainer.Position = UDim2.fromOffset(12, 137)
+	listContainer.Size = UDim2.new(1, -24, 1, -148)
 	listContainer.BackgroundTransparency = 1
 	listContainer.BorderSizePixel = 0
 	listContainer.ScrollBarThickness = 5
@@ -531,7 +576,10 @@ local function buildGui()
 	toastFrame.Name = "CosmeticToast"
 	toastFrame.AnchorPoint = Vector2.new(0.5, 0)
 	toastFrame.Position = UDim2.new(0.5, 0, 0, 72)
-	toastFrame.Size = UDim2.fromOffset(360, 38)
+	toastFrame.Size = UDim2.new(0.92, 0, 0, 38)
+	local toastBounds = Instance.new("UISizeConstraint")
+	toastBounds.MaxSize = Vector2.new(360, 38)
+	toastBounds.Parent = toastFrame
 	toastFrame.BackgroundColor3 = Color3.fromRGB(18, 26, 36)
 	toastFrame.BackgroundTransparency = 0.08
 	toastFrame.Visible = false
@@ -614,7 +662,7 @@ function CosmeticShopUiController.Init(shopRemotes: CosmeticShopRemotes)
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.Escape and modalFrame and modalFrame.Visible then
-			closeModal()
+			if modalFrame then ModalInput.CloseIfActive(modalFrame, closeModal) end
 		end
 	end)
 

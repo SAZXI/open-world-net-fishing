@@ -21,6 +21,7 @@ local function getGui(): ScreenGui
 	local g = Instance.new("ScreenGui")
 	g.Name = "NauticalFeedback"
 	g.ResetOnSpawn = false
+	g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	g.DisplayOrder = 18
 	g.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	gui = g

@@ -21,6 +21,8 @@ local VisibleFish = require(Shared:WaitForChild("VisibleFishPrototype"))
 local OceanWaterQuery = require(Shared:WaitForChild("OceanWaterQuery"))
 local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local FishSpawnerService = require(script.Parent:WaitForChild("FishSpawnerService"))
+local HeldFishService = require(script.Parent:WaitForChild("HeldFishService"))
+local ChallengeRound = require(script.Parent:WaitForChild("ChallengeRound"))
 local HaulPreviewSelection = require(script.Parent:WaitForChild("HaulPreviewSelection"))
 local PlayerInventoryService = require(
 	ServerScriptService:WaitForChild("Economy"):WaitForChild("PlayerInventoryService")
@@ -460,7 +462,17 @@ local function resolveCastTarget(
 			return false, nil, nil, nil
 		end
 		local hasWater, waterPos, zoneId = findWaterSurfaceAt(requestedTargetPos, originPos.Y, rayParams)
-		return hasWater, waterPos, nil, zoneId
+		if not hasWater or not waterPos then return false, nil, nil, nil end
+		-- Preserve the player's landing point while identifying a catchable fish
+		-- for resisting and trophy challenge rules.
+		local cap = rarityCapRankOverride or netData.RarityCapRank
+		local radius = netData.RingDiameter * 0.5 + 1.5
+		for _, shadow in ipairs(FishSpawnerService.GetShadowsInRadius(waterPos, radius)) do
+			if shadow.rarityRank <= cap then
+				return true, waterPos, shadow, zoneId
+			end
+		end
+		return true, waterPos, nil, zoneId
 	end
 
 	if requestedTargetPos then
@@ -480,7 +492,8 @@ local function resolveCastTarget(
 			originPos,
 			effectiveReach + CastingConstants.REACH_LATENCY_TOLERANCE,
 			CastingConstants.AIM_SHADOW_SNAP_RADIUS,
-			suggestedShadowId
+			suggestedShadowId,
+			rarityCapRankOverride or netData.RarityCapRank
 		)
 		if matchedShadow and shadowPos then
 			return true, shadowPos, matchedShadow, matchedShadow.zoneId
@@ -529,22 +542,9 @@ local function releaseSessionSoakLock(session: PlayerSession)
 	end
 end
 
-local function resetChallengeFields(session: PlayerSession)
-	session.castMode = CastingConstants.MODES.Easy
-	session.challengeActive = false
-	session.challengeResolved = false
-	session.challengeGrade = nil
-	session.challengeWindowStartAt = 0
-	session.challengeWindowDuration = 0
-	session.challengeTargetCenter = 0.5
-	session.challengeIsResisting = false
-	session.challengePerfectHalfWidth = CastingConstants.CHALLENGE_PERFECT_HALF_WIDTH
-	session.challengeGoodHalfWidth = CastingConstants.CHALLENGE_GOOD_HALF_WIDTH
-end
-
 local function cancelSession(session: PlayerSession, reason: string?, disableAutoCast: boolean, errorCode: string?)
 	local wasActive = session.state ~= CastingConstants.STATES.Idle
-	session.cycleId += 1
+	ChallengeRound.InvalidateCycle(session)
 
 	local running = coroutine.running()
 	if session.activeThread and session.activeThread ~= running then
@@ -560,7 +560,7 @@ local function cancelSession(session: PlayerSession, reason: string?, disableAut
 	session.state = CastingConstants.STATES.Idle
 	session.targetPos = nil
 	table.clear(session.pendingCatches)
-	resetChallengeFields(session)
+	ChallengeRound.Reset(session)
 
 	if disableAutoCast then
 		session.autoCastEnabled = false
@@ -715,7 +715,7 @@ local function computeSpecialNetPerks(
 	elseif perk == "Golden" then
 		bonusLuck = 0.20
 		mutMults.Gold = 3.5
-		mutMults.Rainbow = 4.0
+		mutMults.Rainbow = 2.0
 	end
 
 	return capacityBonus, bonusLuck, intervalMult, openWaterMult, mutMults, mutChanceMult, chainProcChance
@@ -736,6 +736,24 @@ local function recordCatchForPity(
 		caughtRank >= targetRank,
 		#catchEntry.mutations > 0
 	)
+end
+
+-- Roll against a local copy until the haul is accepted by the inventory.
+local function advancePityPreview(
+	state: PlayerInventoryService.PityState,
+	zoneId: string,
+	capRank: number,
+	entry: FishSpawnerService.CatchEntry
+)
+	local targetRank = FishSpawnerService.GetZoneTargetRarityRank(zoneId, capRank)
+	local spec = FishConfig.Get(entry.fishId)
+	local maxStreak = CastingConstants.PITY_MAX_STORED_STREAK
+	if targetRank > 1 then
+		state.rarityDryStreak = if spec and spec.RarityRank >= targetRank
+			then 0 else math.min(maxStreak, state.rarityDryStreak + 1)
+	end
+	state.mutationDryStreak = if #entry.mutations > 0
+		then 0 else math.min(maxStreak, state.mutationDryStreak + 1)
 end
 
 local function computeBoatPassivePerks(boatId: string?, timePhase: string?): (number, number, number, { [string]: number }?)
@@ -845,7 +863,7 @@ local function runCastCycle(
 			isResisting = isResisting,
 		}
 	else
-		resetChallengeFields(session)
+		ChallengeRound.Reset(session)
 	end
 
 	emitState(session, {
@@ -921,6 +939,8 @@ local function runCastCycle(
 
 	local soakElapsed = 0
 	local tickElapsed = 0
+	local pityPreview = PlayerInventoryService.GetPityState(player)
+	local pityZones: { [number]: string } = {}
 
 	while soakElapsed < netData.MaxSoakTime and #session.pendingCatches < effectiveCapacity do
 		local step = math.min(CastingConstants.MONITOR_STEP_SECONDS, netData.MaxSoakTime - soakElapsed)
@@ -941,14 +961,7 @@ local function runCastCycle(
 			return
 		end
 
-		if
-			session.challengeActive
-			and workspace:GetServerTimeNow()
-				> session.challengeWindowStartAt + session.challengeWindowDuration + CastingConstants.CHALLENGE_LATENCY_GRACE
-		then
-			session.challengeActive = false
-			session.challengeResolved = true
-			session.challengeGrade = CastingConstants.CHALLENGE_GRADES.Miss
+		if session.challengeActive and ChallengeRound.Expire(session, workspace:GetServerTimeNow()) then
 			emitState(session, {
 				mode = castMode,
 				cycleId = cycleId,
@@ -1064,7 +1077,7 @@ local function runCastCycle(
 					eventMutMults
 				)
 				local effectiveMutChanceMult = enchantEffects.mutationChanceMult * perkMutChanceMult * hotspotMutChanceMult * eventMutChanceMult * coopMutChanceMult
-				local pityState = PlayerInventoryService.GetPityState(player)
+				local pityState = pityPreview
 				local catchEntry = if VisibleFish.Enabled
 					then (if shadowNow then FishSpawnerService.TryClaimVisibleFish(shadowNow.shadowId, initialTargetPos) else nil)
 					elseif shadowNow
@@ -1099,13 +1112,10 @@ local function runCastCycle(
 					if VisibleFish.Enabled and catchEntry.instanceId then
 						table.insert(session.visibleClaims, catchEntry.instanceId)
 					end
-					recordCatchForPity(
-						player,
-						if shadowNow then shadowNow.zoneId else initialZoneId,
-						effectiveRarityCapRank,
-						catchEntry
-					)
 					table.insert(session.pendingCatches, catchEntry)
+					local pityZone = if shadowNow then shadowNow.zoneId else initialZoneId
+					pityZones[#session.pendingCatches] = pityZone
+					advancePityPreview(pityPreview, pityZone, effectiveRarityCapRank, catchEntry)
 
 					if shadowNow and not VisibleFish.Enabled then
 						FishSpawnerService.ConsumeShadowStock(shadowNow.shadowId, {
@@ -1117,7 +1127,7 @@ local function runCastCycle(
 
 					if not VisibleFish.Enabled and perkChainProcChance > 0 and #session.pendingCatches < effectiveCapacity and math.random() < perkChainProcChance then
 						local chainZoneId = if shadowNow then shadowNow.zoneId else initialZoneId
-						local chainPityState = PlayerInventoryService.GetPityState(player)
+						local chainPityState = pityPreview
 						local chainEntry = FishSpawnerService.RollOpenWaterCatch(
 							chainZoneId,
 							netData,
@@ -1133,8 +1143,9 @@ local function runCastCycle(
 							true
 						)
 						if chainEntry then
-							recordCatchForPity(player, chainZoneId, effectiveRarityCapRank, chainEntry)
 							table.insert(session.pendingCatches, chainEntry)
+							pityZones[#session.pendingCatches] = chainZoneId
+							advancePityPreview(pityPreview, chainZoneId, effectiveRarityCapRank, chainEntry)
 						end
 					end
 					broadcastVisual(player, CastingConstants.VISUAL_ACTIONS.Bite, session.netId, nil, initialTargetPos, nil, nil)
@@ -1158,9 +1169,7 @@ local function runCastCycle(
 	releaseSessionSoakLock(session)
 
 	if session.challengeActive then
-		session.challengeActive = false
-		session.challengeResolved = true
-		session.challengeGrade = CastingConstants.CHALLENGE_GRADES.Miss
+		ChallengeRound.ResolveMiss(session)
 		emitState(session, {
 			mode = castMode,
 			cycleId = cycleId,
@@ -1240,7 +1249,7 @@ local function runCastCycle(
 			+ resistingBonusLuckFinal
 			+ challengeEventLuckFinal
 		for _ = 1, totalBonusRolls do
-			local pityState = PlayerInventoryService.GetPityState(player)
+			local pityState = pityPreview
 			local bonusEntry = FishSpawnerService.RollBonusChallengeCatch(
 				initialZoneId,
 				netData,
@@ -1256,8 +1265,9 @@ local function runCastCycle(
 				pityState
 			)
 			if bonusEntry then
-				recordCatchForPity(player, initialZoneId, effectiveRarityCapRank, bonusEntry)
 				table.insert(session.pendingCatches, bonusEntry)
+				pityZones[#session.pendingCatches] = initialZoneId
+				advancePityPreview(pityPreview, initialZoneId, effectiveRarityCapRank, bonusEntry)
 				bonusCatchesAdded += 1
 			end
 		end
@@ -1328,24 +1338,28 @@ local function runCastCycle(
 	end
 
 	-- Commit catches to server PlayerInventoryService
+	if not PlayerInventoryService.IsProfileLoaded(player) then
+		cancelSession(session, "ProfileUnavailable", true, nil)
+		return
+	end
 	local committedRaw = table.clone(session.pendingCatches)
 	table.clear(session.pendingCatches)
-	local added, autoSoldCount, autoSoldCoins, acceptedInstances =
+	local added, autoSoldCount, autoSoldCoins, acceptedInstances, acceptedIndices =
 		PlayerInventoryService.AddCatches(player, committedRaw, initialZoneId, castMode, session.challengeGrade, netData.Id)
 	for _, id in ipairs(session.visibleClaims) do
 		FishSpawnerService.FinishVisibleFish(id, acceptedInstances[id] == true)
 	end
 	table.clear(session.visibleClaims)
-	if VisibleFish.Enabled then
-		-- Only accepted inventory entries should feed haul rewards and progression.
-		local awarded: { FishSpawnerService.CatchEntry } = {}
-		for _, entry in ipairs(committedRaw) do
-			if entry.instanceId and acceptedInstances[entry.instanceId] then
-				table.insert(awarded, entry)
-			end
+	-- Include accepted auto-sold fish, but exclude catches rejected by a full bag.
+	local awarded: { FishSpawnerService.CatchEntry } = {}
+	for _, index in ipairs(acceptedIndices) do
+		table.insert(awarded, committedRaw[index])
+		local pityZone = pityZones[index]
+		if pityZone then
+			recordCatchForPity(player, pityZone, effectiveRarityCapRank, committedRaw[index])
 		end
-		committedRaw = awarded
 	end
+	committedRaw = awarded
 	if activeBait and (#added > 0 or autoSoldCount > 0) then
 		PlayerInventoryService.ConsumeEquippedBaitCharge(player)
 	end
@@ -1417,7 +1431,7 @@ local function runCastCycle(
 	session.state = CastingConstants.STATES.Cooldown
 	session.targetPos = nil
 	session.targetShadowId = nil
-	resetChallengeFields(session)
+	ChallengeRound.Reset(session)
 	emitState(session, {
 		duration = CastingConstants.COOLDOWN_DURATION,
 		errorCode = if pausedForFullBag then CastingConstants.ERROR_CODES.INVENTORY_FULL else nil,
@@ -1767,6 +1781,7 @@ local function onRequestCast(player: Player, payload: any)
 		emitState(session)
 		return
 	end
+	HeldFishService.ClearHeldFish(player)
 
 	local now = os.clock()
 	if now - session.lastCastRequestAt < CastingConstants.DEBOUNCE_SECONDS then
@@ -1842,6 +1857,10 @@ local function onSetAutoCast(player: Player, payload: any)
 	if typeof(payload) ~= "table" or typeof(payload.enabled) ~= "boolean" then
 		return
 	end
+	if payload.enabled and not PlayerInventoryService.IsProfileLoaded(player) then
+		emitState(session)
+		return
+	end
 
 	local now = os.clock()
 	if now - session.lastAutoCastToggleAt < CastingConstants.DEBOUNCE_SECONDS then
@@ -1869,41 +1888,11 @@ end
 
 local function onSubmitChallengeTiming(player: Player, payload: any)
 	local session = sessions[player]
-	if not session then
-		return
-	end
-	if typeof(payload) ~= "table" then
-		return
-	end
-	local cycleId = payload.cycleId
-	if not isFiniteNumber(cycleId) or math.floor(cycleId) ~= cycleId then
-		return
-	end
-	if cycleId ~= session.cycleId then
-		return
-	end
-	if session.castMode ~= CastingConstants.MODES.Challenge or not session.challengeActive or session.challengeResolved then
-		return
-	end
-	if session.state ~= CastingConstants.STATES.Casting and session.state ~= CastingConstants.STATES.Soaking then
+	if not session or not ChallengeRound.CanSubmit(session, payload) then
 		return
 	end
 
-	local elapsed = workspace:GetServerTimeNow() - session.challengeWindowStartAt
-	local grade = CastingConstants.CHALLENGE_GRADES.Miss
-	if elapsed >= 0 and elapsed <= session.challengeWindowDuration + CastingConstants.CHALLENGE_LATENCY_GRACE then
-		local progress = math.clamp(elapsed / math.max(session.challengeWindowDuration, 0.1), 0, 1)
-		local delta = math.abs(progress - session.challengeTargetCenter)
-		if delta <= session.challengePerfectHalfWidth then
-			grade = CastingConstants.CHALLENGE_GRADES.Perfect
-		elseif delta <= session.challengeGoodHalfWidth then
-			grade = CastingConstants.CHALLENGE_GRADES.Good
-		end
-	end
-
-	session.challengeActive = false
-	session.challengeResolved = true
-	session.challengeGrade = grade
+	local grade = ChallengeRound.ResolveSubmission(session, workspace:GetServerTimeNow())
 
 	emitState(session, {
 		mode = session.castMode,

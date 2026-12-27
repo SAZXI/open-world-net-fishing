@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local DailyTasksConfig = require(Shared:WaitForChild("DailyTasksConfig"))
@@ -17,6 +18,9 @@ local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
 local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
+local Harbor = require(script.Parent.Parent:WaitForChild("HarborSignal")).Colors
+local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
 
 export type DailyTasksRemotes = {
 	ClaimDailyTaskReward: RemoteEvent,
@@ -48,7 +52,7 @@ local weeklyTabBtn: TextButton
 local activeTab: "Daily" | "Weekly" = "Daily"
 local resetTimerLabel: TextLabel
 local claimAllBtn: TextButton
-local tasksListFrame: Frame
+local tasksListFrame: ScrollingFrame
 local bonusCardFrame: Frame
 local bonusTitleLabel: TextLabel
 local bonusStatusLabel: TextLabel
@@ -182,9 +186,8 @@ local function refreshAll()
 	end
 
 	local isWeekly = activeTab == "Weekly"
-	modalTitleLabel.Text = if isWeekly then "Weekly Tasks" else "Daily Tasks"
-	dailyTabBtn.BackgroundColor3 = if not isWeekly then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(32, 42, 56)
-	weeklyTabBtn.BackgroundColor3 = if isWeekly then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(32, 42, 56)
+	dailyTabBtn.BackgroundColor3 = if not isWeekly then Harbor.Edge else Harbor.Raised
+	weeklyTabBtn.BackgroundColor3 = if isWeekly then Harbor.Edge else Harbor.Raised
 
 	lastTimerSec = -1
 	updateResetCountdown()
@@ -197,6 +200,10 @@ local function refreshAll()
 	local claimRemote = if isWeekly then remotes.ClaimWeeklyTaskReward else remotes.ClaimDailyTaskReward
 
 	claimAllBtn.Visible = activeClaimable > 0
+	local tabBar = dailyTabBtn.Parent
+	if tabBar and tabBar:IsA("Frame") then
+		tabBar.Size = UDim2.new(1, if claimAllBtn.Visible then -118 else -26, 0, 44)
+	end
 	if activeClaimable > 0 then
 		claimAllBtn.Text = string.format("Claim All (%d)", activeClaimable)
 	end
@@ -211,10 +218,11 @@ local function refreshAll()
 			local card = Instance.new("Frame")
 			card.Name = "TaskCard_" .. spec.Id
 			card.LayoutOrder = i
-			card.Size = UDim2.new(1, 0, 0, 68)
-			card.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			card.Size = UDim2.new(1, -5, 0, 64)
+			card.BackgroundColor3 = Harbor.Raised
 			card.BackgroundTransparency = 0.08
 			card.Parent = tasksListFrame
+			Glyphs.Tile(card, "HarborTasks", UDim2.fromOffset(7, 9), 24)
 			createCorner(card, UDim.new(0, 12))
 			createStroke(
 				card,
@@ -226,8 +234,8 @@ local function refreshAll()
 			)
 
 			local titleLbl = Instance.new("TextLabel")
-			titleLbl.Position = UDim2.fromOffset(12, 8)
-			titleLbl.Size = UDim2.new(1, -130, 0, 18)
+			titleLbl.Position = UDim2.fromOffset(40, 7)
+			titleLbl.Size = UDim2.new(1, -158, 0, 18)
 			titleLbl.BackgroundTransparency = 1
 			titleLbl.Font = Enum.Font.GothamBold
 			titleLbl.TextSize = 13
@@ -238,19 +246,20 @@ local function refreshAll()
 			titleLbl.Parent = card
 
 			local rewardLbl = Instance.new("TextLabel")
-			rewardLbl.Position = UDim2.fromOffset(12, 26)
-			rewardLbl.Size = UDim2.new(1, -130, 0, 14)
+			rewardLbl.Position = UDim2.fromOffset(40, 24)
+			rewardLbl.Size = UDim2.new(1, -158, 0, 14)
 			rewardLbl.BackgroundTransparency = 1
 			rewardLbl.Font = Enum.Font.GothamMedium
 			rewardLbl.TextSize = 11
 			rewardLbl.TextXAlignment = Enum.TextXAlignment.Left
-			rewardLbl.TextColor3 = Color3.fromRGB(172, 202, 228)
+			rewardLbl.TextColor3 = Harbor.Muted
 			rewardLbl.Text = string.format("%s / %s  •  +%s C  •  +%d XP", formatNumber(entry.progress), formatNumber(spec.Target), formatNumber(spec.RewardCoins), spec.RewardXp)
+			rewardLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			rewardLbl.Parent = card
 
 			local barTrack = Instance.new("Frame")
-			barTrack.Position = UDim2.fromOffset(12, 49)
-			barTrack.Size = UDim2.new(1, -134, 0, 5)
+			barTrack.Position = UDim2.fromOffset(40, 45)
+			barTrack.Size = UDim2.new(1, -158, 0, 5)
 			barTrack.BackgroundColor3 = Color3.fromRGB(36, 46, 62)
 			barTrack.BorderSizePixel = 0
 			barTrack.Parent = card
@@ -261,7 +270,7 @@ local function refreshAll()
 			barFill.BackgroundColor3 = if isClaimed
 				then Color3.fromRGB(95, 225, 165)
 				elseif done then Color3.fromRGB(255, 208, 72)
-				else Color3.fromRGB(95, 198, 255)
+				else Harbor.Sea
 			barFill.BorderSizePixel = 0
 			barFill.Parent = barTrack
 			createCorner(barFill, UDim.new(1, 0))
@@ -269,7 +278,7 @@ local function refreshAll()
 			local btn = Instance.new("TextButton")
 			btn.AnchorPoint = Vector2.new(1, 0.5)
 			btn.Position = UDim2.new(1, -12, 0.5, 0)
-			btn.Size = UDim2.fromOffset(96, 30)
+			btn.Size = UDim2.fromOffset(96, 44)
 			btn.Font = Enum.Font.GothamBold
 			btn.TextSize = 12
 			btn.TextColor3 = Color3.new(1, 1, 1)
@@ -284,7 +293,7 @@ local function refreshAll()
 			elseif done then
 				btn.Text = "Claim"
 				btn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
-				btn.MouseButton1Click:Connect(function()
+				btn.Activated:Connect(function()
 					claimRemote:FireServer({
 						claimType = "Task",
 						targetId = spec.Id,
@@ -358,7 +367,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "DailyTasksHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 25
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -398,7 +408,7 @@ local function buildGui()
 	pillNotifyDot.Parent = pillBtn
 	createCorner(pillNotifyDot, UDim.new(1, 0))
 
-	pillBtn.MouseButton1Click:Connect(toggleModal)
+	pillBtn.Activated:Connect(toggleModal)
 
 	-- Toast pill
 	toastFrame = Instance.new("Frame")
@@ -432,75 +442,81 @@ local function buildGui()
 	-- Main Daily / Weekly Tasks Modal
 	modalFrame = Instance.new("Frame")
 	modalFrame.Name = "DailyTasksModal"
+	modalFrame:SetAttribute("HarborSignalStyled", true)
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
-	modalFrame.Size = UDim2.fromOffset(440, 412)
-	modalFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
-	modalFrame.BackgroundTransparency = 0.08
+	modalFrame.Size = UDim2.new(1, -24, 1, -12)
+	local bounds = Instance.new("UISizeConstraint")
+	bounds.MaxSize = Vector2.new(444, 430)
+	bounds.Parent = modalFrame
+	modalFrame.BackgroundColor3 = Harbor.Panel
+	modalFrame.BackgroundTransparency = 0
+	modalFrame.BorderSizePixel = 0
 	modalFrame.Visible = false
 	modalFrame.Parent = screenGui
-	createCorner(modalFrame, UDim.new(0, 16))
-	createStroke(modalFrame)
+	createCorner(modalFrame, UDim.new(0, 11))
+	createStroke(modalFrame, Harbor.Edge, 0.35)
 
 	modalTitleLabel = Instance.new("TextLabel")
-	Art.Draw(modalFrame, "Tasks", UDim2.fromOffset(10, 5), Vector2.new(36, 34))
-	modalTitleLabel.Position = UDim2.fromOffset(48, 12)
+	Glyphs.Tile(modalFrame, "HarborTasks", UDim2.fromOffset(13, 14), 29)
+	modalTitleLabel.Position = UDim2.fromOffset(54, 12)
 	modalTitleLabel.Size = UDim2.fromOffset(92, 24)
 	modalTitleLabel.BackgroundTransparency = 1
-	modalTitleLabel.Font = Enum.Font.GothamBold
-	modalTitleLabel.TextSize = 16
+	modalTitleLabel.FontFace = NauticalUi.Fonts.Strong
+	modalTitleLabel.TextSize = 19
 	modalTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-	modalTitleLabel.TextColor3 = Color3.fromRGB(242, 247, 255)
-	modalTitleLabel.Text = "Daily Tasks"
+	modalTitleLabel.TextColor3 = Harbor.Shell
+	modalTitleLabel.Text = "Tasks"
 	modalTitleLabel.Parent = modalFrame
 
 	resetTimerLabel = Instance.new("TextLabel")
 	resetTimerLabel.Name = "ResetTimerLabel"
-	resetTimerLabel.Position = UDim2.fromOffset(142, 15)
+	resetTimerLabel.Position = UDim2.fromOffset(54, 38)
 	resetTimerLabel.Size = UDim2.fromOffset(146, 20)
 	resetTimerLabel.BackgroundTransparency = 1
-	resetTimerLabel.Font = Enum.Font.GothamMedium
+	resetTimerLabel.FontFace = NauticalUi.Fonts.Text
 	resetTimerLabel.TextSize = 11
 	resetTimerLabel.TextXAlignment = Enum.TextXAlignment.Left
-	resetTimerLabel.TextColor3 = Color3.fromRGB(158, 182, 210)
+	resetTimerLabel.TextColor3 = Harbor.Muted
 	resetTimerLabel.Text = "Resets in 00:00:00"
 	resetTimerLabel.Parent = modalFrame
 
 	claimAllBtn = Instance.new("TextButton")
 	claimAllBtn.Name = "ClaimAllButton"
 	claimAllBtn.AnchorPoint = Vector2.new(1, 0)
-	claimAllBtn.Position = UDim2.new(1, -50, 0, 12)
-	claimAllBtn.Size = UDim2.fromOffset(102, 28)
+	claimAllBtn.Position = UDim2.new(1, -13, 0, 61)
+	claimAllBtn.Size = UDim2.fromOffset(90, 44)
 	claimAllBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
-	claimAllBtn.Font = Enum.Font.GothamBold
+	claimAllBtn.FontFace = NauticalUi.Fonts.Strong
 	claimAllBtn.TextSize = 12
-	claimAllBtn.TextColor3 = Color3.new(1, 1, 1)
+	claimAllBtn.TextColor3 = Harbor.Panel
 	claimAllBtn.Text = "Claim All"
 	claimAllBtn.Visible = false
 	claimAllBtn.Parent = modalFrame
-	createCorner(claimAllBtn, UDim.new(1, 0))
-	claimAllBtn.MouseButton1Click:Connect(function()
+	createCorner(claimAllBtn, UDim.new(0, 7))
+	claimAllBtn.Activated:Connect(function()
 		local targetRemote = if activeTab == "Weekly" then remotes.ClaimWeeklyTaskReward else remotes.ClaimDailyTaskReward
 		targetRemote:FireServer({ claimType = "All" })
 	end)
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -14, 0, 12)
-	closeBtn.Size = UDim2.fromOffset(28, 28)
-	closeBtn.BackgroundColor3 = Color3.fromRGB(38, 48, 62)
-	closeBtn.Font = Enum.Font.GothamBold
-	closeBtn.TextSize = 14
-	closeBtn.TextColor3 = Color3.fromRGB(220, 230, 242)
+	closeBtn.Position = UDim2.new(1, -13, 0, 9)
+	closeBtn.Size = UDim2.fromOffset(63, 44)
+	closeBtn.BackgroundColor3 = Harbor.Raised
+	closeBtn.FontFace = NauticalUi.Fonts.Strong
+	closeBtn.TextSize = 13
+	closeBtn.TextColor3 = Harbor.Shell
 	closeBtn.Text = "×"
 	closeBtn.Parent = modalFrame
-	createCorner(closeBtn, UDim.new(1, 0))
-	closeBtn.MouseButton1Click:Connect(closeModal)
+	createCorner(closeBtn, UDim.new(0, 7))
+	closeBtn.Activated:Connect(closeModal)
+	ModalInput.Register(modalFrame, closeModal, closeBtn, true)
 
 	local tabsRow = Instance.new("Frame")
 	tabsRow.Name = "TaskTabs"
-	tabsRow.Position = UDim2.fromOffset(16, 44)
-	tabsRow.Size = UDim2.fromOffset(170, 26)
+	tabsRow.Position = UDim2.fromOffset(13, 61)
+	tabsRow.Size = UDim2.new(1, -118, 0, 44)
 	tabsRow.BackgroundTransparency = 1
 	tabsRow.Parent = modalFrame
 
@@ -513,45 +529,52 @@ local function buildGui()
 	dailyTabBtn = Instance.new("TextButton")
 	dailyTabBtn.Name = "DailyTab"
 	dailyTabBtn.LayoutOrder = 1
-	dailyTabBtn.Size = UDim2.fromOffset(78, 26)
-	dailyTabBtn.BackgroundColor3 = Color3.fromRGB(46, 114, 168)
-	dailyTabBtn.Font = Enum.Font.GothamBold
+	dailyTabBtn.Size = UDim2.new(0.5, -3, 1, 0)
+	dailyTabBtn.BackgroundColor3 = Harbor.Edge
+	dailyTabBtn.FontFace = NauticalUi.Fonts.Strong
 	dailyTabBtn.TextSize = 12
 	dailyTabBtn.TextColor3 = Color3.new(1, 1, 1)
-	dailyTabBtn.Text = "Daily"
+	dailyTabBtn.Text = "Daily tasks"
 	dailyTabBtn.Parent = tabsRow
-	createCorner(dailyTabBtn, UDim.new(1, 0))
+	createCorner(dailyTabBtn, UDim.new(0, 7))
 
 	weeklyTabBtn = Instance.new("TextButton")
 	weeklyTabBtn.Name = "WeeklyTab"
 	weeklyTabBtn.LayoutOrder = 2
-	weeklyTabBtn.Size = UDim2.fromOffset(82, 26)
-	weeklyTabBtn.BackgroundColor3 = Color3.fromRGB(32, 42, 56)
-	weeklyTabBtn.Font = Enum.Font.GothamBold
+	weeklyTabBtn.Size = UDim2.new(0.5, -3, 1, 0)
+	weeklyTabBtn.BackgroundColor3 = Harbor.Raised
+	weeklyTabBtn.FontFace = NauticalUi.Fonts.Strong
 	weeklyTabBtn.TextSize = 12
 	weeklyTabBtn.TextColor3 = Color3.new(1, 1, 1)
-	weeklyTabBtn.Text = "Weekly"
+	weeklyTabBtn.Text = "Weekly tasks"
 	weeklyTabBtn.Parent = tabsRow
-	createCorner(weeklyTabBtn, UDim.new(1, 0))
+	createCorner(weeklyTabBtn, UDim.new(0, 7))
 
-	dailyTabBtn.MouseButton1Click:Connect(function()
+	dailyTabBtn.Activated:Connect(function()
 		activeTab = "Daily"
+		tasksListFrame.CanvasPosition = Vector2.zero
 		refreshAll()
 	end)
-	weeklyTabBtn.MouseButton1Click:Connect(function()
+	weeklyTabBtn.Activated:Connect(function()
 		activeTab = "Weekly"
+		tasksListFrame.CanvasPosition = Vector2.zero
 		refreshAll()
 	end)
 
-	tasksListFrame = Instance.new("Frame")
+	tasksListFrame = Instance.new("ScrollingFrame")
+	tasksListFrame.BorderSizePixel = 0
+	tasksListFrame.CanvasSize = UDim2.new()
+	tasksListFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	tasksListFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+	tasksListFrame.ScrollBarThickness = 3
 	tasksListFrame.Name = "TasksList"
-	tasksListFrame.Position = UDim2.fromOffset(16, 80)
-	tasksListFrame.Size = UDim2.new(1, -32, 0, 224)
+	tasksListFrame.Position = UDim2.fromOffset(13, 112)
+	tasksListFrame.Size = UDim2.new(1, -26, 1, -188)
 	tasksListFrame.BackgroundTransparency = 1
 	tasksListFrame.Parent = modalFrame
 
 	local listLayout = Instance.new("UIListLayout")
-	listLayout.Padding = UDim.new(0, 10)
+	listLayout.Padding = UDim.new(0, 7)
 	listLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	listLayout.Parent = tasksListFrame
 
@@ -559,56 +582,58 @@ local function buildGui()
 	bonusCardFrame = Instance.new("Frame")
 	bonusCardFrame.Name = "DailyBonusCard"
 	bonusCardFrame.AnchorPoint = Vector2.new(0.5, 1)
-	bonusCardFrame.Position = UDim2.new(0.5, 0, 1, -16)
-	bonusCardFrame.Size = UDim2.new(1, -32, 0, 74)
-	bonusCardFrame.BackgroundColor3 = Color3.fromRGB(24, 38, 56)
+	bonusCardFrame.Position = UDim2.new(0.5, 0, 1, -10)
+	bonusCardFrame.Size = UDim2.new(1, -26, 0, 56)
+	bonusCardFrame.BackgroundColor3 = Harbor.Raised
 	bonusCardFrame.BackgroundTransparency = 0.08
 	bonusCardFrame.Parent = modalFrame
 	createCorner(bonusCardFrame, UDim.new(0, 12))
 	createStroke(bonusCardFrame, Color3.fromRGB(255, 208, 72), 0.55)
 
 	bonusTitleLabel = Instance.new("TextLabel")
-	bonusTitleLabel.Position = UDim2.fromOffset(14, 12)
+	bonusTitleLabel.Position = UDim2.fromOffset(14, 7)
 	bonusTitleLabel.Size = UDim2.new(1, -138, 0, 20)
 	bonusTitleLabel.BackgroundTransparency = 1
-	bonusTitleLabel.Font = Enum.Font.GothamBold
+	bonusTitleLabel.FontFace = NauticalUi.Fonts.Strong
 	bonusTitleLabel.TextSize = 14
 	bonusTitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-	bonusTitleLabel.TextColor3 = Color3.fromRGB(255, 232, 154)
+	bonusTitleLabel.TextColor3 = Harbor.Shell
 	bonusTitleLabel.Text = "All 3 Daily Tasks Bonus"
 	bonusTitleLabel.Parent = bonusCardFrame
 
 	bonusStatusLabel = Instance.new("TextLabel")
-	bonusStatusLabel.Position = UDim2.fromOffset(14, 36)
+	bonusStatusLabel.Position = UDim2.fromOffset(14, 29)
 	bonusStatusLabel.Size = UDim2.new(1, -138, 0, 18)
 	bonusStatusLabel.BackgroundTransparency = 1
-	bonusStatusLabel.Font = Enum.Font.GothamMedium
+	bonusStatusLabel.FontFace = NauticalUi.Fonts.Text
 	bonusStatusLabel.TextSize = 11
 	bonusStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
-	bonusStatusLabel.TextColor3 = Color3.fromRGB(186, 208, 234)
+	bonusStatusLabel.TextColor3 = Harbor.Muted
 	bonusStatusLabel.Text = "Complete all 3 tasks (0/3)  •  +1,200 C  •  +90 XP"
+	bonusStatusLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	bonusStatusLabel.Parent = bonusCardFrame
 
 	bonusClaimBtn = Instance.new("TextButton")
 	bonusClaimBtn.Name = "BonusClaimButton"
 	bonusClaimBtn.AnchorPoint = Vector2.new(1, 0.5)
 	bonusClaimBtn.Position = UDim2.new(1, -12, 0.5, 0)
-	bonusClaimBtn.Size = UDim2.fromOffset(102, 34)
+	bonusClaimBtn.Size = UDim2.fromOffset(102, 44)
 	bonusClaimBtn.BackgroundColor3 = Color3.fromRGB(44, 54, 68)
-	bonusClaimBtn.Font = Enum.Font.GothamBold
+	bonusClaimBtn.FontFace = NauticalUi.Fonts.Strong
 	bonusClaimBtn.TextSize = 12
 	bonusClaimBtn.TextColor3 = Color3.fromRGB(148, 162, 182)
 	bonusClaimBtn.Text = "Locked"
 	bonusClaimBtn.Parent = bonusCardFrame
 	createCorner(bonusClaimBtn, UDim.new(0, 10))
-	bonusClaimBtn.MouseButton1Click:Connect(function()
+	bonusClaimBtn.Activated:Connect(function()
 		local targetRemote = if activeTab == "Weekly" then remotes.ClaimWeeklyTaskReward else remotes.ClaimDailyTaskReward
 		targetRemote:FireServer({ claimType = "Bonus" })
 	end)
 end
 
-function DailyTasksUiController.OpenModal()
+function DailyTasksUiController.OpenModal(tab: ("Daily" | "Weekly")?)
 	if modalFrame then
+		if tab then activeTab = tab end
 		modalFrame.Visible = true
 		refreshAll()
 	end
@@ -649,7 +674,7 @@ function DailyTasksUiController.Init(dailyRemotes: DailyTasksRemotes)
 		if input.KeyCode == Enum.KeyCode.T then
 			toggleModal()
 		elseif input.KeyCode == Enum.KeyCode.Escape then
-			closeModal()
+			if modalFrame then ModalInput.CloseIfActive(modalFrame, closeModal) end
 		end
 	end)
 

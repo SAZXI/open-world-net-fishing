@@ -28,6 +28,9 @@ local WeeklyTasksConfig = require(Shared:WaitForChild("WeeklyTasksConfig"))
 
 local DataStorePersistenceService = require(script.Parent:WaitForChild("DataStorePersistenceService"))
 local InventoryTransactionRules = require(script.Parent:WaitForChild("InventoryTransactionRules"))
+local ProfileFinalization = require(script.Parent:WaitForChild("ProfileFinalization"))
+local PlotService = require(script.Parent:WaitForChild("PlotService"))
+local CRATE_CAPACITY = 20
 
 export type FishInstance = {
 	uid: string,
@@ -171,6 +174,8 @@ type PlayerProfile = {
 	coins: number,
 	coinsValueObj: IntValue?,
 	fish: { FishInstance },
+	crate: { FishInstance },
+	pilotDisplay: boolean,
 	showcase: { [number]: ShowcaseSlotState },
 	ownedNets: { [string]: boolean },
 	equippedNetId: string,
@@ -199,6 +204,8 @@ type PlayerProfile = {
 	loadFailed: boolean,
 	dirty: boolean,
 	isSaving: boolean,
+	isLoading: boolean,
+	finalization: ProfileFinalization.State,
 }
 
 local VALID_MUTATIONS: { [string]: boolean } = {}
@@ -209,6 +216,14 @@ end
 local PlayerInventoryService = {}
 
 local profiles: { [Player]: PlayerProfile } = {}
+
+local function getMutableProfile(player: Player): PlayerProfile?
+	local profile = profiles[player]
+	if profile and not ProfileFinalization.IsClosing(profile.finalization) then
+		return profile
+	end
+	return nil
+end
 local stateChangedRemote: RemoteEvent? = nil
 local licenseLevelUpRemote: RemoteEvent? = nil
 local storyEventSink: ((Player, string) -> ())? = nil
@@ -967,9 +982,17 @@ local function emitEconomyState(
 	}
 	if includeFish then
 		payload.fish = serializeFishList(profile.fish)
+		payload.crate = serializeFishList(profile.crate)
 	end
 	if includeShowcase then
 		payload.showcase = serializeShowcase(profile.showcase, profile.showcaseUpgradeLevel)
+		if profile.loaded then
+			if profile.player:GetAttribute("ShowcasePlotId")==1 and not profile.pilotDisplay then
+				profile.pilotDisplay=true
+				profile.dirty=true
+			end
+			if profile.pilotDisplay then PlotService.PublishDisplay(profile.player,profile.showcase) end
+		end
 	end
 	if includeNets then
 		payload.ownedNets = serializeOwnedNets(profile.ownedNets)
@@ -1258,6 +1281,8 @@ local function buildSaveSnapshot(profile: PlayerProfile): { [string]: any }
 		schemaVersion = DataStorePersistenceService.CURRENT_SCHEMA_VERSION,
 		coins = profile.coins,
 		fishBag = serializeFishList(profile.fish),
+		catchCrate = serializeFishList(profile.crate),
+		pilotDisplay = profile.pilotDisplay,
 		showcaseSlots = savedSlots,
 		ownedNets = serializeOwnedNets(profile.ownedNets),
 		equippedNetId = profile.equippedNetId,
@@ -1308,6 +1333,7 @@ local function buildSaveSnapshot(profile: PlayerProfile): { [string]: any }
 end
 
 local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any })
+	profile.pilotDisplay=rawData.pilotDisplay==true
 	local version = if typeof(rawData.schemaVersion) == "number" then rawData.schemaVersion else 1
 	if version < DataStorePersistenceService.CURRENT_SCHEMA_VERSION then
 		-- Forward migration hook for future schema versions
@@ -1613,6 +1639,24 @@ local function hydrateProfile(profile: PlayerProfile, rawData: { [string]: any }
 		claimedMilestones = claimedMilestones,
 	}
 
+	-- Legacy profiles have no crate. Reject duplicate UIDs across all containers.
+	table.clear(profile.crate)
+	if typeof(rawData.catchCrate)=="table" then
+		local used: { [string]: boolean }={}
+		for _,fish in profile.fish do used[fish.uid]=true end
+		for _,slot in profile.showcase do if slot.fish then used[slot.fish.uid]=true end end
+		for _,rawFish in ipairs(rawData.catchCrate) do
+			if #profile.crate>=CRATE_CAPACITY then break end
+			local fish,changed=sanitizeSavedFish(rawFish)
+			if fish and not used[fish.uid] then
+				used[fish.uid]=true
+				table.insert(profile.crate,fish)
+				if changed then migrated=true end
+			else
+				migrated=true
+			end
+		end
+	end
 	-- Backfill any existing bag or showcase fish into Fish Book discoveries
 	for _, bagFish in ipairs(profile.fish) do
 		if recordFishBookDiscovery(profile, bagFish.fishId, bagFish.weight, bagFish.mutations, false, bagFish.sizeTier) then
@@ -2093,6 +2137,8 @@ local function createProfile(player: Player): PlayerProfile
 		coins = 0,
 		coinsValueObj = coinsVal,
 		fish = {},
+		crate = {},
+		pilotDisplay = false,
 		showcase = showcase,
 		ownedNets = ownedNets,
 		equippedNetId = NetConfig.DefaultNetId,
@@ -2139,6 +2185,8 @@ local function createProfile(player: Player): PlayerProfile
 		loadFailed = false,
 		dirty = false,
 		isSaving = false,
+		isLoading = true,
+		finalization = {},
 	}
 	profiles[player] = profile
 	syncCosmeticAttributes(profile)
@@ -2146,12 +2194,29 @@ local function createProfile(player: Player): PlayerProfile
 	return profile
 end
 
+local finalizePlayer: (Player, number) -> ProfileFinalization.Result
+
 local function setupPlayer(player: Player)
 	local profile = createProfile(player)
+	player:GetAttributeChangedSignal("ShowcasePlotId"):Connect(function()
+		if profiles[player]~=profile or not profile.loaded then return end
+		if player:GetAttribute("ShowcasePlotId")==1 and not profile.pilotDisplay then
+			profile.pilotDisplay=true
+			profile.dirty=true
+		end
+		if profile.pilotDisplay then PlotService.PublishDisplay(player,profile.showcase) end
+	end)
 	task.spawn(function()
 		local ok, rawData = DataStorePersistenceService.LoadPlayerData(player.UserId)
-		if not player.Parent or profiles[player] ~= profile then
-			DataStorePersistenceService.ReleasePlayerSession(player.UserId)
+		profile.isLoading = false
+		if ProfileFinalization.IsClosing(profile.finalization) then
+			return
+		end
+		if profiles[player] ~= profile then
+			return
+		end
+		if not player.Parent then
+			finalizePlayer(player, DataStorePersistenceService.GetFinalizationDeadline())
 			return
 		end
 
@@ -2179,12 +2244,25 @@ local function setupPlayer(player: Player)
 	end)
 end
 
+local function saveDirtyProfile(profile: PlayerProfile): boolean
+	local player = profile.player
+	profile.isSaving = true
+	profile.dirty = false
+	local snapshot = buildSaveSnapshot(profile)
+	local saved = DataStorePersistenceService.SavePlayerData(player.UserId, snapshot)
+	if not saved then
+		profile.dirty = true
+	end
+	profile.isSaving = false
+	if saved and seasonRankHooks and seasonRankHooks.onProfileFlushed then
+		task.spawn(seasonRankHooks.onProfileFlushed, player, false)
+	end
+	return saved
+end
+
 function PlayerInventoryService.FlushPlayer(player: Player, waitIfBusy: boolean): boolean
 	local profile = profiles[player]
-	if not profile then
-		return true
-	end
-	if not profile.loaded or profile.loadFailed then
+	if not profile or not profile.loaded or profile.loadFailed then
 		return true
 	end
 
@@ -2202,34 +2280,33 @@ function PlayerInventoryService.FlushPlayer(player: Player, waitIfBusy: boolean)
 		end
 	end
 
-	if not profile.dirty then
-		return true
+	if ProfileFinalization.IsClosing(profile.finalization) then
+		return false
+	end
+	return not profile.dirty or saveDirtyProfile(profile)
+end
+
+finalizePlayer = function(player: Player, deadline: number): ProfileFinalization.Result
+	local profile = profiles[player]
+	if not profile then
+		return { saved = true, released = true }
 	end
 
-	profile.isSaving = true
-	profile.dirty = false
-	local snapshot = buildSaveSnapshot(profile)
-	local saved = DataStorePersistenceService.SavePlayerData(player.UserId, snapshot)
-	if not saved then
-		profile.dirty = true
-	end
-	profile.isSaving = false
-	if saved and seasonRankHooks and seasonRankHooks.onProfileFlushed then
-		task.spawn(seasonRankHooks.onProfileFlushed, player, false)
-	end
-	return saved
+	return ProfileFinalization.Run(profile.finalization, deadline, function()
+		return profile.isLoading or profile.isSaving
+	end, function()
+		return profile.loaded and not profile.loadFailed and profile.dirty
+	end, function()
+		return saveDirtyProfile(profile)
+	end, function()
+		return DataStorePersistenceService.ReleasePlayerSession(player.UserId)
+	end)
 end
 
 local function cleanupPlayer(player: Player)
 	local started = os.clock()
-	if seasonRankHooks and seasonRankHooks.onProfileFlushed then
-		pcall(seasonRankHooks.onProfileFlushed, player, true)
-	end
-	local flushed = PlayerInventoryService.FlushPlayer(player, true)
-	local released = false
-	if flushed then
-		released = DataStorePersistenceService.ReleasePlayerSession(player.UserId)
-	else
+	local result = finalizePlayer(player, DataStorePersistenceService.GetFinalizationDeadline())
+	if not result.saved then
 		warn(string.format(
 			"[PlayerInventory] Retaining the session lease for %d after PlayerRemoving flush failed; it will expire naturally",
 			player.UserId
@@ -2238,13 +2315,16 @@ local function cleanupPlayer(player: Player)
 	if RunService:IsStudio() and not DataStorePersistenceService.IsMemoryOnly() then
 		print(string.format(
 			"[PlayerInventory][Studio] PlayerRemoving finished (flushCallSucceeded=%s, releaseCallSucceeded=%s, %.2fs)",
-			tostring(flushed),
-			tostring(released),
+			tostring(result.saved),
+			tostring(result.released),
 			os.clock() - started
 		))
 	end
 	profiles[player] = nil
 	notifyRecordsChanged(player)
+	if seasonRankHooks and seasonRankHooks.onProfileFlushed then
+		pcall(seasonRankHooks.onProfileFlushed, player, true)
+	end
 end
 
 local function runPassiveAccrualLoop()
@@ -2253,7 +2333,7 @@ local function runPassiveAccrualLoop()
 		local dtSeconds = EconomyConstants.PASSIVE_TICK_SECONDS
 
 		for _, profile in pairs(profiles) do
-			if profile.player.Parent and profile.loaded then
+			if profile.player.Parent and profile.loaded and not ProfileFinalization.IsClosing(profile.finalization) then
 				local anyChanged = false
 				for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 					local slot = profile.showcase[idx]
@@ -2327,7 +2407,7 @@ function PlayerInventoryService.GetRebirthLuckBonus(player: Player): number
 end
 
 function PlayerInventoryService.PerformRebirth(player: Player): (boolean, { [string]: any })
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, { ok = false, errorCode = "NO_PROFILE" }
 	end
@@ -2385,7 +2465,7 @@ function PlayerInventoryService.GetEffectiveNetRarityCapRank(player: Player, net
 end
 
 function PlayerInventoryService.GrantLicenseXp(player: Player, amount: number): (boolean, boolean)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, false
 	end
@@ -2521,13 +2601,13 @@ function PlayerInventoryService.AddCatches(
 	castMode: string?,
 	challengeGrade: string?,
 	netId: string?
-): ({ FishInstance }, number, number, { [string]: boolean })
+): ({ FishInstance }, number, number, { [string]: boolean }, { number })
 	if not player.Parent then
-		return {}, 0, 0, {}
+		return {}, 0, 0, {}, {}
 	end
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
-		return {}, 0, 0, {}
+		return {}, 0, 0, {}, {}
 	end
 	local added: { FishInstance } = {}
 	local allCaught: { FishInstance } = {}
@@ -2537,8 +2617,9 @@ function PlayerInventoryService.AddCatches(
 	local autoSoldCount = 0
 	local autoSoldCoins = 0
 	local acceptedInstances: { [string]: boolean } = {}
+	local acceptedIndices: { number } = {}
 
-	for _, raw in ipairs(rawCatches) do
+	for index, raw in ipairs(rawCatches) do
 		local rawRarity = tostring(raw.rarity)
 		local rawMuts = if typeof(raw.mutations) == "table" then table.clone(raw.mutations) else {}
 		local sizeTierSpec = FishConfig.ResolveSizeTier(if typeof(raw.sizeTier) == "string" then raw.sizeTier else nil)
@@ -2573,6 +2654,7 @@ function PlayerInventoryService.AddCatches(
 		if typeof(raw.instanceId) == "string" then
 			acceptedInstances[raw.instanceId] = true
 		end
+		table.insert(acceptedIndices, index)
 		updateCareerRecordsForFish(profile.records, entry.fishId, entry.weight, entry.value, entry.mutations)
 		local _, isNewDiscovery =
 			recordFishBookDiscovery(profile, entry.fishId, entry.weight, entry.mutations, true, entry.sizeTier)
@@ -2679,11 +2761,11 @@ function PlayerInventoryService.AddCatches(
 		notifyRecordsChanged(player)
 	end
 
-	return added, autoSoldCount, autoSoldCoins, acceptedInstances
+	return added, autoSoldCount, autoSoldCoins, acceptedInstances, acceptedIndices
 end
 
 function PlayerInventoryService.SellFish(player: Player, mode: string, fishUids: { string }?): (number, number, number)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return 0, 0, 0
 	end
@@ -2718,12 +2800,36 @@ function PlayerInventoryService.SellFish(player: Player, mode: string, fishUids:
 	return soldCount, coinsEarned, profile.coins
 end
 
+-- Transfer the same server-owned fish object. No yielding occurs between validation and mutation.
+function PlayerInventoryService.TransferPilotCrate(player: Player, action: string, uid: string): (boolean,string?)
+	local profile=getMutableProfile(player)
+	if not profile or not profile.loaded then return false,"NO_PROFILE" end
+	if typeof(uid)~="string" or #uid==0 or #uid>64 then return false,"INVALID_UID" end
+	local source: { FishInstance }
+	local destination: { FishInstance }
+	local capacity: number
+	if action=="Deposit" then
+		source=profile.fish; destination=profile.crate
+		capacity=CRATE_CAPACITY
+	elseif action=="Withdraw" then
+		source=profile.crate; destination=profile.fish
+		capacity=getProfileBagCapacity(profile)
+	else
+		return false,"INVALID_ACTION"
+	end
+	local ok,err=InventoryTransactionRules.TransferFish(source,destination,uid,capacity)
+	if not ok then return false,err end
+	profile.dirty=true
+	emitEconomyState(profile,true,false)
+	return true,nil
+end
+
 function PlayerInventoryService.SetShowcaseSlot(
 	player: Player,
 	slotIndex: number,
 	fishUid: string?
 ): (boolean, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, 0, "NO_PROFILE"
 	end
@@ -2796,7 +2902,7 @@ function PlayerInventoryService.SetShowcaseSlot(
 end
 
 function PlayerInventoryService.ClaimShowcaseCoins(player: Player, slotIndex: number): (boolean, number)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, 0
 	end
@@ -2818,7 +2924,7 @@ function PlayerInventoryService.ClaimShowcaseCoins(player: Player, slotIndex: nu
 end
 
 function PlayerInventoryService.BuyNet(player: Player, netId: string): (boolean, string?, number)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, "NO_PROFILE", 0
 	end
@@ -2847,7 +2953,7 @@ function PlayerInventoryService.BuyNet(player: Player, netId: string): (boolean,
 end
 
 function PlayerInventoryService.EquipNet(player: Player, netId: string): (boolean, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, "NO_PROFILE"
 	end
@@ -2885,7 +2991,7 @@ function PlayerInventoryService.GetEquippedBoatId(player: Player): string?
 end
 
 function PlayerInventoryService.BuyBoat(player: Player, boatId: string): (boolean, string?, number)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, "NO_PROFILE", 0
 	end
@@ -2912,7 +3018,7 @@ function PlayerInventoryService.BuyBoat(player: Player, boatId: string): (boolea
 end
 
 function PlayerInventoryService.EquipBoat(player: Player, boatId: string): (boolean, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, "NO_PROFILE"
 	end
@@ -2990,7 +3096,7 @@ function PlayerInventoryService.ClaimFishBookReward(
 	claimType: string,
 	targetId: string?
 ): (boolean, number, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, 0, 0, "NO_PROFILE"
 	end
@@ -3097,7 +3203,7 @@ function PlayerInventoryService.ClaimDailyTaskReward(
 	claimType: string,
 	targetId: string?
 ): (boolean, number, number, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, 0, 0, 0, "NO_PROFILE"
 	end
@@ -3210,7 +3316,7 @@ function PlayerInventoryService.ClaimWeeklyTaskReward(
 	claimType: string,
 	targetId: string?
 ): (boolean, number, number, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, 0, 0, 0, "NO_PROFILE"
 	end
@@ -3318,7 +3424,7 @@ function PlayerInventoryService.GetEquippedBaitSpec(player: Player): BaitConfig.
 end
 
 function PlayerInventoryService.ConsumeEquippedBaitCharge(player: Player): (boolean, string?, number)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.equippedBaitId then
 		return false, nil, 0
 	end
@@ -3346,7 +3452,7 @@ function PlayerInventoryService.ConsumeEquippedBaitCharge(player: Player): (bool
 end
 
 function PlayerInventoryService.BuyBait(player: Player, baitId: string): (boolean, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, 0, "NO_PROFILE"
 	end
@@ -3374,7 +3480,7 @@ function PlayerInventoryService.BuyBait(player: Player, baitId: string): (boolea
 end
 
 function PlayerInventoryService.EquipBait(player: Player, baitId: string?): (boolean, string?, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, nil, 0, "NO_PROFILE"
 	end
@@ -3399,7 +3505,7 @@ function PlayerInventoryService.EquipBait(player: Player, baitId: string?): (boo
 end
 
 function PlayerInventoryService.AcceptNpcQuest(player: Player, questId: string): (boolean, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, "NO_PROFILE"
 	end
@@ -3445,7 +3551,7 @@ function PlayerInventoryService.AcceptNpcQuest(player: Player, questId: string):
 end
 
 function PlayerInventoryService.TurnInNpcQuest(player: Player, questId: string): (boolean, number, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, 0, 0, "NO_PROFILE"
 	end
@@ -3516,7 +3622,7 @@ function PlayerInventoryService.GrantCosmetic(
 	cosmeticId: string,
 	autoEquip: boolean?
 ): (boolean, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, "NO_PROFILE"
 	end
@@ -3536,7 +3642,7 @@ function PlayerInventoryService.GrantCosmetic(
 end
 
 function PlayerInventoryService.BuyCoinCosmetic(player: Player, cosmeticId: string): (boolean, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, "NO_PROFILE"
 	end
@@ -3565,7 +3671,7 @@ function PlayerInventoryService.EquipCosmetic(
 	slot: string,
 	cosmeticId: string?
 ): (boolean, string, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, "Equip", "NO_PROFILE"
 	end
@@ -3687,7 +3793,7 @@ function PlayerInventoryService.GetNetEnchantEffects(player: Player, netId: stri
 end
 
 function PlayerInventoryService.UnlockNetEnchantSlot(player: Player, rawNetId: string): (boolean, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, 0, 0, "NO_PROFILE"
 	end
@@ -3737,7 +3843,7 @@ function PlayerInventoryService.RollNetEnchant(
 	rawNetId: string,
 	slotIndex: number
 ): (boolean, string?, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, nil, 0, 0, "NO_PROFILE"
 	end
@@ -3830,7 +3936,7 @@ function PlayerInventoryService.BuyNetUpgrade(
 	rawNetId: string,
 	statId: string
 ): (boolean, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, 0, 0, "NO_PROFILE"
 	end
@@ -3881,7 +3987,7 @@ function PlayerInventoryService.BuyBoatUpgrade(
 	rawBoatId: string,
 	upgradeId: string
 ): (boolean, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false, 0, 0, "NO_PROFILE"
 	end
@@ -3929,7 +4035,7 @@ function PlayerInventoryService.BuyBoatUpgrade(
 end
 
 function PlayerInventoryService.BuyShowcaseUpgrade(player: Player): (boolean, number, number, string?)
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return false, 0, 0, "NO_PROFILE"
 	end
@@ -3961,7 +4067,10 @@ function PlayerInventoryService.SyncPlayer(player: Player, includeFish: boolean?
 	if not player.Parent then
 		return
 	end
-	local profile = profiles[player] or createProfile(player)
+	local profile = getMutableProfile(player)
+	if not profile then
+		return
+	end
 	ensureDailyTasksCurrent(profile)
 	ensureWeeklyTasksCurrent(profile)
 	emitEconomyState(profile, includeFish ~= false, includeShowcase ~= false, true, true, true, true, true, true, true, true, true, true, true, true)
@@ -3992,6 +4101,9 @@ local function setupStudioDebugHook()
 		local plr = Players:GetPlayerByUserId(arg.userId)
 		local profile = if plr then profiles[plr] else nil
 		if not plr or not profile then
+			return nil
+		end
+		if action ~= "GetProfileSummary" and ProfileFinalization.IsClosing(profile.finalization) then
 			return nil
 		end
 
@@ -4138,6 +4250,8 @@ local function setupStudioDebugHook()
 				coins = 0,
 				coinsValueObj = nil,
 				fish = {},
+				crate = {},
+				pilotDisplay = false,
 				showcase = scratchShowcase,
 				ownedNets = { [NetConfig.DefaultNetId] = true },
 				equippedNetId = NetConfig.DefaultNetId,
@@ -4166,6 +4280,8 @@ local function setupStudioDebugHook()
 				loadFailed = false,
 				dirty = false,
 				isSaving = false,
+				isLoading = false,
+				finalization = {},
 			}
 			local snapshot = buildSaveSnapshot(profile)
 			hydrateProfile(tempProfile, {
@@ -4184,8 +4300,22 @@ local function setupStudioDebugHook()
 					},
 				},
 			})
+			-- Exercise the actual snapshot/hydration path on the disposable fixture.
+			local fixture=sanitizeSavedFish({
+				uid="crate-roundtrip-fixture",fishId="Perch",weight=0.7,
+				sizeTier="Normal",mutations={"Gold"},value=100,
+			})
+			if fixture then table.insert(tempProfile.crate,fixture) end
+			local roundTrip=buildSaveSnapshot(tempProfile)
+			table.clear(tempProfile.crate)
+			hydrateProfile(tempProfile,roundTrip)
+			local restoredCrate=tempProfile.crate[1]
 			dummyPlayer:Destroy()
 			return {
+				crateRoundTrip=restoredCrate~=nil and fixture~=nil
+					and restoredCrate.uid==fixture.uid and restoredCrate.fishId==fixture.fishId
+					and restoredCrate.weight==fixture.weight and restoredCrate.sizeTier==fixture.sizeTier
+					and restoredCrate.rarity==fixture.rarity and restoredCrate.mutations[1]==fixture.mutations[1],
 				snapshotSchema = snapshot.schemaVersion,
 				coins = tempProfile.coins,
 				equippedNetId = tempProfile.equippedNetId,
@@ -4221,7 +4351,7 @@ function PlayerInventoryService.RecordCatchPityOutcome(
 	hitHighRarity: boolean,
 	hitMutation: boolean
 )
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile then
 		return
 	end
@@ -4247,7 +4377,7 @@ function PlayerInventoryService.SetSeasonRankHooks(hooks: SeasonRankHooks?)
 end
 
 function PlayerInventoryService.GetSeasonRankState(player: Player): SeasonRankConfig.SeasonRankPersistenceState?
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return nil
 	end
@@ -4270,7 +4400,7 @@ function PlayerInventoryService.SetSeasonRankState(
 	player: Player,
 	nextState: SeasonRankConfig.SeasonRankPersistenceState
 ): boolean
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false
 	end
@@ -4296,7 +4426,7 @@ function PlayerInventoryService.GrantSeasonMilestoneRewards(
 	baitGrants: { SeasonRankConfig.BaitGrant }?,
 	cosmeticIds: { string }?
 ): boolean
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false
 	end
@@ -4373,7 +4503,7 @@ function PlayerInventoryService.GetStoryState(player: Player): StoryPersistenceS
 end
 
 function PlayerInventoryService.UnlockStoryEpisode(player: Player, episodeId: string): boolean
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false
 	end
@@ -4402,7 +4532,7 @@ function PlayerInventoryService.UnlockStoryEpisode(player: Player, episodeId: st
 end
 
 function PlayerInventoryService.MarkStoryEpisodeCompleted(player: Player, episodeId: string): boolean
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false
 	end
@@ -4443,7 +4573,7 @@ function PlayerInventoryService.MarkStoryEpisodeCompleted(player: Player, episod
 end
 
 function PlayerInventoryService.ResetStoryState(player: Player): boolean
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	if not profile or not profile.loaded then
 		return false
 	end
@@ -4499,7 +4629,7 @@ function PlayerInventoryService.GetStoryEvalSnapshot(player: Player): StoryEvalS
 end
 
 function PlayerInventoryService.IsProfileLoaded(player: Player): boolean
-	local profile = profiles[player]
+	local profile = getMutableProfile(player)
 	return profile ~= nil and profile.loaded == true and profile.loadFailed == false
 end
 
@@ -4550,6 +4680,10 @@ function PlayerInventoryService.Init(economyStateChangedRemote: RemoteEvent, lev
 			return list
 		end,
 		flushPlayer = PlayerInventoryService.FlushPlayer,
+		finalizePlayer = finalizePlayer,
+		isClosing = function(player: Player): boolean
+			return getMutableProfile(player) == nil
+		end,
 		onSessionLost = function(player: Player)
 			warn(string.format("[PlayerInventory] Persistence session lock lost for %d; ending session", player.UserId))
 			player:Kick("Your data session moved to another server. Please reconnect so your progress stays safe.")

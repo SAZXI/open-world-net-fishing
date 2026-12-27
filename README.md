@@ -4,6 +4,8 @@
 
 Roblox project built from the file-backed Argon project in `robloxgame.project.json`. Luau source under `src/` is the script source of truth; Studio-only world content remains in the local place unless it is brought into the project tree.
 
+The authored local place, `Documents/NET FISHING GAME DEV.rbxl`, includes Studio-only world geometry and imported fish. The repository-root `Fishnett.rbxl` is a source-only build, not a replacement for that place. See [Current Build and Next Steps](myrobloxgame/docs/05_Production/Current%20Build%20and%20Next%20Steps.md) for the audited baseline and open checks.
+
 ## Prerequisites
 
 - Roblox Studio

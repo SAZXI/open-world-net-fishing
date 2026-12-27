@@ -2,10 +2,12 @@
 title: Fishnett UI and HUD Design Plan
 status: approved-refinement-planned
 area: production
-updated: 2026-12-18
+updated: 2026-12-27
 ---
 
 # Fishnett UI and HUD Design Plan
+
+> **Current visual direction:** Harbor Signal with Playful Modern icons supersedes the earlier brass-heavy mockup below. Keep coral for Cast, mint for active states, and the 1–5 desktop shortcuts. Explore, World Status, shop, and rarity feedback work do not imply every Figma state or device has been signed off. See [[Current Build and Next Steps]].
 
 ## Approved interaction concept
 

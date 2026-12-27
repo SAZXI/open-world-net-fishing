@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 Step 7 of [[Horizon Map Production Plan]]. Plan reusable low-poly pieces for the approved island layouts and seabed. Dimensions below are starting sizes for review.
 
-![Environment asset concept sheet](../../../assets/map_design_study/environment-kit-concept.svg)
+![Environment asset concept sheet](../../../../assets/map_design_study/environment-kit-concept.svg)
 
 ## Asset families
 

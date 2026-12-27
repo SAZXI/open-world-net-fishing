@@ -1,6 +1,7 @@
 --!strict
 -- Lightweight, asset-free nautical UI ornament. All decoration is non-interactive.
 local Ui = {}
+local Harbor = require(script.Parent:WaitForChild("HarborSignal")).Colors
 
 -- Display type carries the maritime character. Controls and small labels use
 -- a clear sans serif at consistent weights.
@@ -12,13 +13,13 @@ Ui.Fonts = table.freeze({
 
 Ui.Colors = table.freeze({
 	Deep = Color3.fromRGB(12, 29, 34),
-	Panel = Color3.fromRGB(21, 44, 49),
+	Panel = Harbor.Panel,
 	Brass = Color3.fromRGB(167, 139, 97),
-	LightBrass = Color3.fromRGB(221, 192, 143),
-	Cream = Color3.fromRGB(244, 236, 217),
-	Muted = Color3.fromRGB(169, 191, 191),
-	Sea = Color3.fromRGB(91, 222, 185),
-	Coral = Color3.fromRGB(249, 137, 119),
+	LightBrass = Harbor.Gold,
+	Cream = Harbor.Shell,
+	Muted = Harbor.Muted,
+	Sea = Harbor.Sea,
+	Coral = Harbor.Coral,
 })
 local C = Ui.Colors
 

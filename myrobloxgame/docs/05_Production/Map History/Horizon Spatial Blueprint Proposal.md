@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 Step 2 of [[Horizon Map Production Plan]]. The world concept is approved. These coordinates are proposed for review before any production geometry or zone configuration changes.
 
-![Proposed scaled world blueprint](../../../assets/map_design_study/redesign-blueprint.svg)
+![Proposed scaled world blueprint](../../../../assets/map_design_study/redesign-blueprint.svg)
 
 ## World frame
 
@@ -87,7 +87,7 @@ The main route is approximately 3,667 studs. At the configured base top speeds o
 
 ## Planning checks
 
-The [blueprint generator](../../../assets/map_design_study/build_redesign_blueprint.cjs) checks the proposed zone area, sampled island containment, shop centers and route distances against 720-point ellipse outlines.
+The [blueprint generator](../../../../assets/map_design_study/build_redesign_blueprint.cjs) checks the proposed zone area, sampled island containment, shop centers and route distances against 720-point ellipse outlines.
 
 - Zone areas sum to 19,200,000 square studs, about 21% more than the previous frame. Shared seams define the proposed partition.
 - All five sampled island footprints and five shop centers fall in their intended zones.

@@ -1,11 +1,15 @@
 ---
 title: Horizon Map Production Plan
-status: draft
+status: studio-validation-reviewed
 area: production
-updated: 2026-12-18
+updated: 2026-12-27
 ---
 
 # Horizon Map Production Plan
+
+> **Current baseline:** Work against the authored Studio place identified in [[Current Build and Next Steps]]. Do not promote blockouts, reference layouts or art pilots as the shipped world without route, collision and runtime checks.
+
+> Historical build record. For current work use [[Horizon Map Redesign Brief]] and [[Island Blockout and Map Spec]].
 
 Redesign the complete fishing world as a connected archipelago. Review one stage at a time, with a clear deliverable and approval before moving on. The user selected a world layout redesign. The layout below is the proposal for review.
 
@@ -107,6 +111,22 @@ The user requested a larger world. The staged frame now covers 4,000 × 4,800 st
 **8.3–8.6 staged.** Sunny Island, Lantern Harbor, the outer islands and the seabed are isolated in Studio's ServerStorage.
 
 **8.7 reviewed.** The [assembled review](Horizon Studio Blockout Plan.md#87-assembled-review) records the landing correction and remaining integration work. Art assembly awaits approval.
+
+## Step 9 — Art assembly
+
+The [Studio blockout plan](Horizon Studio Blockout Plan.md) records the Sunny Island, Lantern Harbor, outer-region and underwater art passes. The later island terrain pass adds landforms, groves, rock formations and coastal details around the approved routes and facilities. Bluewide remains open water.
+
+Art is assembled in Studio. The wedge-heavy geometry still needs consolidation and device profiling before release.
+
+## Step 10 — Integration
+
+The world, expanded bounds, water queries, zone configuration, island shops, travel routes and twelve player plots are integrated. The [Studio plan](Horizon Studio Blockout Plan.md#1010-dock-and-showcase-checks) records the dock and showcase checks. Supply raft interactions were retired during the world cutover.
+
+## Step 11 — Final validation
+
+The [Studio validation](Horizon Studio Blockout Plan.md#11-final-validation) covers casting, dock access, market routes, showcases, streamed arrivals, a phone HUD simulation and scene measurements. The Studio pass is reviewed. Continuous sailing with streaming, multiplayer, physical-device testing and geometry consolidation remain open release checks.
+
+The place remains unsaved in Studio Edit mode.
 
 ## References
 

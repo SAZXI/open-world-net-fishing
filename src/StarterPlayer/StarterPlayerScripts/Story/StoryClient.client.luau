@@ -11,6 +11,8 @@ local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 
 local StoryUiController = require(script.Parent:WaitForChild("StoryUiController"))
 
+if not StoryUiController.IsEnabled() then return end
+
 local remotesRoot = ReplicatedStorage:WaitForChild(StoryEpisodesConfig.REMOTES_ROOT)
 local storyFolder = remotesRoot:WaitForChild(StoryEpisodesConfig.REMOTES_FOLDER)
 

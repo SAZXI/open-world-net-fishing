@@ -103,7 +103,8 @@ function DistantLandmarkVfx.Init()
 		end
 		local night = Lighting.ClockTime < 6 or Lighting.ClockTime > 17.5
 		local weather = Environment.GetOceanSnapshot().weather
-		local low = Waves.GetLiveWaveParams().tier == "Low"
+		local wave = Waves.GetLiveWaveParams()
+		local low = wave.tier == "Low" and wave.amplitude > 0
 		local now = os.clock()
 		for i, cue in cues do
 			local distance = (camera.CFrame.Position - cue.anchor.Position).Magnitude
@@ -113,6 +114,9 @@ function DistantLandmarkVfx.Init()
 			cue.gui.Enabled = fade > 0.02
 			if cue.gui.Enabled then
 				local light = if night then 1 else 0.48
+				-- The harbor beacon leads the distant view. Keep the dock cue quieter
+				-- until the player approaches it and the world geometry takes over.
+				if not spec.beacon then light *= 0.55 end
 				if weather == "Misty" or weather == "Squall" then light *= 0.7 end
 				local pulse = if spec.beacon then 0.82 + 0.18 * math.sin(now * 1.6) else 1
 				local size = if spec.beacon then 16 else 9

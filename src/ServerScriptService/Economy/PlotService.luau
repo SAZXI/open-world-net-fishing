@@ -1,6 +1,7 @@
 --!strict
 -- Server-only showcase plot assignment for the redesigned Sunny Island.
 local Players=game:GetService("Players")
+local HttpService=game:GetService("HttpService")
 local PlotAllocator=require(script.Parent:WaitForChild("PlotAllocator"))
 
 local PlotService={}
@@ -8,12 +9,30 @@ local allocator=PlotAllocator.new(12)
 local plots: { [number]: Instance }={}
 local playersById: { [number]: Player }={}
 local initialized=false
+local publicDisplays: { [number]: string }={}
+
+local function updatePilotSign(plot: Instance, player: Player?)
+ if plot.Name~="Plot_01" then return end
+ local pilot=plot:FindFirstChild("OpenNetShed_Pilot")
+ local sign=pilot and pilot:FindFirstChild("OwnerSign")
+ local label=sign and sign:FindFirstChildWhichIsA("TextLabel",true)
+ if label then label.Text=if player then player.DisplayName.."'s Base" else "Available Base" end
+end
+
+local function applyDisplay(plot: Instance, userId: number?)
+ local slots=plot:FindFirstChild("ShowcaseSlots")
+ if slots then slots:SetAttribute("PublicDisplay",if userId then publicDisplays[userId] else nil) end
+end
 
 local function publish(player: Player)
  local id=allocator.GetPlot(player.UserId)
  player:SetAttribute("ShowcasePlotId",id)
  player:SetAttribute("ShowcasePlotQueued",allocator.IsQueued(player.UserId))
- if id and plots[id] then plots[id]:SetAttribute("OwnerUserId",player.UserId) end
+ if id and plots[id] then
+  plots[id]:SetAttribute("OwnerUserId",player.UserId)
+  updatePilotSign(plots[id],player)
+  if id==1 then applyDisplay(plots[id],player.UserId) end
+ end
 end
 
 local function addPlayer(player: Player)
@@ -24,12 +43,42 @@ end
 
 local function removePlayer(player: Player)
  playersById[player.UserId]=nil
+ publicDisplays[player.UserId]=nil
+ player:SetAttribute("PilotPublicDisplay",nil)
  local freed,promoted=allocator.Release(player.UserId)
- if freed and plots[freed] then plots[freed]:SetAttribute("OwnerUserId",0) end
+ if freed and plots[freed] then
+  plots[freed]:SetAttribute("OwnerUserId",0)
+  updatePilotSign(plots[freed],nil)
+  if freed==1 then applyDisplay(plots[freed],nil) end
+ end
  if promoted then
   local nextPlayer=playersById[promoted]
   if nextPlayer then publish(nextPlayer) end
  end
+end
+
+function PlotService.PublishDisplay(player: Player, slots: { [number]: any })
+ local display={}
+ for index=1,3 do
+  local slot=slots[index]
+  if slot and slot.fish then
+   local fish=slot.fish
+   display[tostring(index)]={uid=fish.uid,fishId=fish.fishId,rarity=fish.rarity,weight=fish.weight,sizeTier=fish.sizeTier,mutations=fish.mutations}
+  end
+ end
+ local encoded=HttpService:JSONEncode(display)
+ publicDisplays[player.UserId]=encoded
+ player:SetAttribute("PilotPublicDisplay",encoded)
+ local id=allocator.GetPlot(player.UserId)
+ if id==1 and plots[id] and allocator.GetOwner(id)==player.UserId then applyDisplay(plots[id],player.UserId) end
+end
+
+function PlotService.GetOwnedPilotCrate(player: Player): BasePart?
+ if allocator.GetPlot(player.UserId)~=1 or allocator.GetOwner(1)~=player.UserId then return nil end
+ if not plots[1] or not plots[1]:IsDescendantOf(workspace) then return nil end
+ local pilot=plots[1] and plots[1]:FindFirstChild("OpenNetShed_Pilot")
+ local crate=pilot and pilot:FindFirstChild("CatchCrate")
+ return if crate and crate:IsA("BasePart") then crate else nil
 end
 
 function PlotService.Init(): boolean
@@ -50,7 +99,27 @@ function PlotService.Init(): boolean
   found[id]=plot
  end
  plots=found
- for _,plot in plots do plot:SetAttribute("OwnerUserId",0) end
+ for _,plot in plots do
+  plot:SetAttribute("OwnerUserId",0)
+  if plot.Name=="Plot_01" then applyDisplay(plot,nil) end
+  updatePilotSign(plot,nil)
+ end
+ local pilot=plots[1]:FindFirstChild("OpenNetShed_Pilot")
+ if pilot then
+  for name,action in {NetBench="Open Nets",CatchCrate="Open Catch Crate"} do
+   local part=pilot:FindFirstChild(name)
+   if part and part:IsA("BasePart") and not part:FindFirstChild("NetShedStationPrompt") then
+    local prompt=Instance.new("ProximityPrompt")
+    prompt.Name="NetShedStationPrompt"
+    prompt.ActionText=action
+    prompt.ObjectText=name
+    prompt.MaxActivationDistance=10
+    prompt.RequiresLineOfSight=false
+    prompt:SetAttribute("Station",name)
+    prompt.Parent=part
+   end
+  end
+ end
  initialized=true
  Players.PlayerAdded:Connect(addPlayer)
  Players.PlayerRemoving:Connect(removePlayer)

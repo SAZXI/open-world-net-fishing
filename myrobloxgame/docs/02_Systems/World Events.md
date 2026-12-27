@@ -2,10 +2,12 @@
 title: World Events
 status: active
 area: systems
-updated: 2026-12-14
+updated: 2026-12-27
 ---
 
 # World Events — Ocean Surges (M4)
+
+> **Presentation:** World Status separates time, weather and tide from event effects. Harbor Signal’s Tide Signal is a temporary announcement with the active event available afterward in World Status. End-to-end live-event presentation still needs verification. See [[Fishnett UI and HUD Design Plan]].
 
 Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], [[Story System]], [[Lore_and_Concept]], and [[RemoteEvent Contracts]]. *(Mechanics-only at launch: companion audio playback and animated climax cutscenes remain deferred).*
 
@@ -24,7 +26,7 @@ Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and W
 
 | Event ID | Display Name | Weight | Warn / Active | Core Fishing & World Modifiers | D2 Hotspot Boosts |
 |---|---|---|---|---|---|
-| `GlowtideSurge` | **Glowtide Surge** | `30` | `20s` / `180s` | `+0.35` Luck, `1.45x` Mut Chance, `Star 4.0x`, `Rainbow 4.5x`, `Lantern 2.5x`; `SunkenReach` gets `+0.20` extra Luck & `1.5x` `Star`/`Rainbow`; triggers `M4_Glowtide` | Cap `2 → 3`, `0.5x` interval, `2.0x` `ShimmeringSchool` weight (`70`) |
+| `GlowtideSurge` | **Glowtide Surge** | `30` | `20s` / `180s` | `+0.35` Luck, `1.45x` Mut Chance, `Star 4.0x`, `Rainbow 2.2x`, `Lantern 2.5x`; `SunkenReach` gets `+0.20` extra Luck & `1.5x` `Star` / `1.2x` `Rainbow`; triggers `M4_Glowtide` | Cap `2 → 3`, `0.5x` interval, `2.0x` `ShimmeringSchool` weight (`70`) |
 | `NightDrift` | **Night Drift** | `25` | `15s` / `150s` | `+0.20` Luck, `1.25x` Mut Chance, `0.92x` soak interval, `Bubble 2.8x`, `Frost 3.0x`; outer zones (`Driftshore`–`SunkenReach`) get `0.85x` interval & `+0.10` extra Luck | Cap `2 → 3`, `0.75x` interval, `1.25x` Shimmer weight, `1.5x` outer weight |
 | `DeepFrenzy` | **Deep Frenzy** | `25` | `15s` / `150s` | `+0.18` Luck, `1.20x` Mut Chance, `0.92x` soak interval, `Coral 2.6x`, `Moss 2.4x`; outer zones get `+0.22` extra Luck (`+0.40` total), `0.90x` interval, `1.4x` `Coral` / `1.3x` `Moss` | Cap `2 → 3`, `0.65x` interval, `2.5x` outer-zone spawn weight |
 | `StormSurge` | **Storm Surge** | `20` | `15s` / `150s` | `+0.22` Luck, `1.30x` Mut Chance, `0.95x` soak interval, `Storm 3.8x`, `+20%` Challenge window scale (`1.20x`), `+0.18` Challenge Good/Perfect Luck, `ForceSquallVisuals = true`, activates `StormNet` storm perk | Cap `2 → 3`, `0.70x` interval, `1.2x` Shimmer weight, `1.5x` outer weight |

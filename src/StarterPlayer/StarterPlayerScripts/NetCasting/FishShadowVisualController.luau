@@ -23,6 +23,7 @@ local FishVisualRigUtil = require(script.Parent:WaitForChild("FishVisualRigUtil"
 local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
 local FishCatchAnimation = require(script.Parent:WaitForChild("FishCatchAnimation"))
 local SurfaceSampling = require(script.Parent:WaitForChild("FishSurfaceSampling"))
+local BedClearance = require(script.Parent:WaitForChild("FishBedClearance"))
 
 export type FishShadowRemotes = {
 	RequestShadowSnapshot: RemoteEvent,
@@ -57,10 +58,13 @@ type ClientShadowEntry = {
 	model: Model,
 	rigHandle: FishVisualRigUtil.RiggedFishHandle?,
 	heroHandle: FishVisualRigUtil.RiggedFishHandle?,
+	bedCache: BedClearance.Cache,
+	heroClear: boolean,
 	bodyPart: BasePart,
 	tailPart: Part?,
 	shimmerPart: Part?,
 	yaw: number,
+	yawVelocity: number,
 	pitch: number,
 	roll: number,
 	prevPos: Vector3,
@@ -100,7 +104,7 @@ local SHADOW_HERO_TRANSPARENCY = 0.50
 local SHADOW_SURFACE_Y = 0.015
 local SHIMMER_TRANSPARENCY = 0.78
 local TROPHY_SHIMMER_COLOR = Color3.fromRGB(255, 240, 150)
-local FADE_IN_DURATION = 1.5
+local FADE_IN_DURATION = 0.45
 local FADE_OUT_DURATION = 1.5
 local HOTSPOT_FADE_DURATION = 2.0
 local HOTSPOT_OUTER_SEGMENTS = 24
@@ -136,6 +140,7 @@ local pendingShadows: { [string]: { [string]: any } } = {}
 local activeHotspots: { [string]: ClientHotspotEntry } = {}
 local shadowsFolder: Folder
 local nextHeroBudgetRefreshAt = 0
+local nextPendingRefreshAt = 0
 local nextWaveTierCheckAt = 0
 local lowWaveSampling = false
 local nextVisualUpdateAt = 0
@@ -150,9 +155,22 @@ local function easeOutQuad(t: number): number
 	return 1 - inv * inv
 end
 
-local function lerpAngle(a: number, b: number, t: number): number
-	local diff = ((b - a + math.pi) % (math.pi * 2)) - math.pi
-	return a + diff * t
+-- Ease angular velocity as well as heading so a new waypoint has a soft entry.
+local function stepHeading(yaw: number, velocity: number, target: number?, rate: number, dt: number): (number, number)
+	local step = math.clamp(dt, 1 / 240, 0.1)
+	local errorAngle = if target then ((target - yaw + math.pi) % (2 * math.pi)) - math.pi else 0
+	if math.abs(errorAngle) > math.pi - 0.08 and velocity * errorAngle < 0 then
+		errorAngle += math.sign(velocity) * 2 * math.pi
+	end
+	local desired = if target then math.clamp(errorAngle * 3.5, -rate, rate) else 0
+	local nextVelocity = velocity + (desired - velocity) * (1 - math.exp(-8 * step))
+	local turn = (velocity + nextVelocity) * 0.5 * step
+	if target and turn * errorAngle > 0 and math.abs(turn) >= math.abs(errorAngle) then
+		turn, nextVelocity = errorAngle, 0
+	elseif not target then
+		turn = 0
+	end
+	return yaw + turn, nextVelocity
 end
 
 local function ensureShadowsFolder(): Folder
@@ -396,7 +414,7 @@ local function applyFade(entry: ClientShadowEntry, pulseT: number?)
 		end
 	end
 	if entry.heroHandle then
-		FishVisualRigUtil.SetTransparency(entry.heroHandle, 1 - alpha)
+		FishVisualRigUtil.SetTransparency(entry.heroHandle, if entry.heroClear then 1 - alpha else 1)
 	end
 	if entry.shimmerPart then
 		local shimmerBase = if entry.isTrophy and pulseT
@@ -748,10 +766,13 @@ local function createOrUpdateShadow(data: { [string]: any })
 		model = model,
 		rigHandle = rigHandle,
 		heroHandle = nil,
+		bedCache = BedClearance.NewCache(),
+		heroClear = false,
 		bodyPart = bodyPart,
 		tailPart = tailPart,
 		shimmerPart = shimmerPart,
 		yaw = initialYaw,
+		yawVelocity = 0,
 		pitch = 0,
 		roll = 0,
 		prevPos = data.startPos,
@@ -794,8 +815,8 @@ local function onRenderStepped(dt: number)
 	lastVisualUpdateAt = clockNow
 	nextVisualUpdateAt = math.max(nextVisualUpdateAt + interval, clockNow)
 
-	if clockNow >= nextHeroBudgetRefreshAt then
-		nextHeroBudgetRefreshAt = clockNow + HERO_BUDGET_REFRESH_INTERVAL
+	if clockNow >= nextPendingRefreshAt then
+		nextPendingRefreshAt = clockNow + 0.15
 		local viewer = getViewerAnchorPosition()
 		if viewer then
 			for id, data in pairs(pendingShadows) do
@@ -810,6 +831,9 @@ local function onRenderStepped(dt: number)
 				end
 			end
 		end
+	end
+	if clockNow >= nextHeroBudgetRefreshAt then
+		nextHeroBudgetRefreshAt = clockNow + HERO_BUDGET_REFRESH_INTERVAL
 		refreshVisibleHeroSwimmerBudget()
 	end
 
@@ -847,7 +871,6 @@ local function onRenderStepped(dt: number)
 				entry.fadeAlpha = easeOutQuad(fadeInProgress)
 			end
 			local t = clockNow + entry.phaseSeed
-			applyFade(entry, t)
 
 			-- Waypoint interpolation
 			local isMoving = entry.moveDuration > 0 and serverNow < entry.moveStartTime + entry.moveDuration
@@ -865,23 +888,26 @@ local function onRenderStepped(dt: number)
 			entry.prevPos = basePos
 
 			local effectiveTurnRate = entry.behavior.TurnRate * entry.sizeScalar.TurnMultiplier
-			local prevYaw = entry.yaw
-			if isMoving then
+			local targetYaw: number? = nil
+			if entry.moveDuration > 0 then
 				local dir = entry.endPos - entry.startPos
 				local flatDir = Vector3.new(dir.X, 0, dir.Z)
 				if flatDir.Magnitude > 1e-3 then
-					local wander = math.sin(t * 1.45) * entry.behavior.WanderNoise * 0.16
-					local targetYaw = math.atan2(-flatDir.X, -flatDir.Z) + wander
-					entry.yaw = lerpAngle(entry.yaw, targetYaw, 1 - math.exp(-effectiveTurnRate * safeDt))
+					local phase = math.clamp((serverNow - entry.moveStartTime) / entry.moveDuration, 0, 1)
+					local wander = math.sin(t * 1.45) * entry.behavior.WanderNoise * 0.10 * math.sin(math.pi * phase)
+					targetYaw = math.atan2(-flatDir.X, -flatDir.Z) + wander
 				end
 			end
+			local prevYaw = entry.yaw
+			entry.yaw, entry.yawVelocity = stepHeading(entry.yaw, entry.yawVelocity, targetYaw, effectiveTurnRate, safeDt)
+			local yawDiff = ((entry.yaw - prevYaw + math.pi) % (2 * math.pi)) - math.pi
+			local yawRate = yawDiff / math.clamp(safeDt, 1 / 240, 0.1)
 
-			-- Smooth banking roll into turns and subtle underwater pitch without bone-fighting
-			local yawDiff = ((entry.yaw - prevYaw + math.pi) % (math.pi * 2)) - math.pi
-			local yawRate = yawDiff / safeDt
-			local targetRoll = math.clamp(-yawRate * 0.14, math.rad(-10), math.rad(10))
+			-- Positive yaw turns the fish left. Positive roll banks its top left.
+			local bankLimit = if entry.shadowGroup == "Flat" then 4 elseif entry.shadowGroup == "Disky" then 7 else 14
+			local targetRoll = math.clamp(yawRate * 0.10, math.rad(-bankLimit), math.rad(bankLimit))
 			local targetPitch = if isMoving then math.sin(t * 1.5) * math.rad(2.5) else 0
-			local attitudeAlpha = 1 - math.exp(-6.0 * safeDt)
+			local attitudeAlpha = 1 - math.exp(-5 * math.clamp(safeDt, 1 / 240, 0.1))
 			entry.roll += (targetRoll - entry.roll) * attitudeAlpha
 			entry.pitch += (targetPitch - entry.pitch) * attitudeAlpha
 
@@ -902,15 +928,21 @@ local function onRenderStepped(dt: number)
 
 			if heroActive and heroHandle then
 				local heroHalfH = heroHandle.rootPart.Size.Y * 0.5
-				local heroY = if entry.visualDepth then surfaceY - entry.visualDepth + bobY
+				local desiredY = if entry.visualDepth then surfaceY - entry.visualDepth + bobY
 					else surfaceY - (heroHalfH + shadowHalfH) + bobY
-				local heroHeadingCF = CFrame.new(basePos.X, heroY, basePos.Z)
-					* CFrame.Angles(0, entry.yaw, 0)
-					* CFrame.Angles(entry.pitch, 0, entry.roll)
-					* CFrame.new(swayOffset, 0, 0)
-				table.insert(moveParts, heroHandle.rootPart)
-				table.insert(moveCFrames, FishVisualRigUtil.ToMeshCFrame(heroHeadingCF))
+				local heroY = BedClearance.CenterY(entry.bedCache, basePos, entry.yaw,
+					heroHandle.rootPart.Size, surfaceY, desiredY, clockNow)
+				entry.heroClear = heroY ~= nil
+				if heroY then
+					local heroHeadingCF = CFrame.new(basePos.X, heroY, basePos.Z)
+						* CFrame.Angles(0, entry.yaw, 0)
+						* CFrame.Angles(entry.pitch, 0, entry.roll)
+						* CFrame.new(swayOffset, 0, 0)
+					table.insert(moveParts, heroHandle.rootPart)
+					table.insert(moveCFrames, FishVisualRigUtil.ToMeshCFrame(heroHeadingCF))
+				end
 			end
+			applyFade(entry, t)
 
 			if entry.shimmerPart then
 				table.insert(moveParts, entry.shimmerPart)
@@ -923,14 +955,18 @@ local function onRenderStepped(dt: number)
 			-- BaseAnimSpeed and inverse size/trophy weight) + procedural PreSimulation turn curvature.
 			local visualSpec = if entry.displaySpeciesId then FishConfig.GetVisualSpec(entry.displaySpeciesId) else nil
 			local baseAnimSpeed = if visualSpec then visualSpec.BaseAnimSpeed else 1.0
-			local targetAnimSpeed = FishVisualRigUtil.ComputeSwimSpeed(
+			local cruiseAnimSpeed = FishVisualRigUtil.ComputeSwimSpeed(
 				instSpeed,
 				entry.behavior.CruiseSpeed,
 				baseAnimSpeed,
 				entry.sizeScalar.TurnMultiplier,
-				isDarting,
+				false,
 				entry.isTrophy
 			)
+			-- Ease the escape stroke in and out; retain the approved cruise cycle.
+			local dartPhase = math.clamp((clockNow - (entry.dartUntil - 0.5)) / 0.5, 0, 1)
+			local dartBlend = if isDarting then math.sin(math.pi * dartPhase) ^ 2 else 0
+			local targetAnimSpeed = cruiseAnimSpeed + (math.max(cruiseAnimSpeed, 1.95) - cruiseAnimSpeed) * dartBlend
 
 			if entry.heroHandle then
 				FishVisualRigUtil.UpdateMutationVisuals(entry.heroHandle, clockNow, entry.phaseSeed)
@@ -941,8 +977,10 @@ local function onRenderStepped(dt: number)
 				FishVisualRigUtil.SetSwimSpeed(entry.rigHandle, targetAnimSpeed, safeDt)
 				FishVisualRigUtil.SetTurnCurvature(entry.rigHandle, yawRate)
 			elseif entry.tailPart then
-				local tailSpeed = if isDarting then 14 elseif isMoving then 4.5 else 1.8
-				local tailAmp = if isDarting then math.rad(22) elseif isMoving then math.rad(14) else math.rad(5)
+				local baseTailSpeed = if isMoving then 4.5 else 1.8
+				local baseTailAmp = if isMoving then math.rad(14) else math.rad(5)
+				local tailSpeed = baseTailSpeed + (14 - baseTailSpeed) * dartBlend
+				local tailAmp = baseTailAmp + (math.rad(22) - baseTailAmp) * dartBlend
 				local tailAngle = math.sin(t * tailSpeed) * tailAmp
 
 				local tailPivot = headingCF * CFrame.new(0, 0, entry.sizeSpec.BodyLength * 0.4)

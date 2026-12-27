@@ -2,7 +2,7 @@
 title: Release Validation Phases
 status: active
 area: production
-updated: 2026-12-15
+updated: 2026-12-27
 ---
 
 # Release Validation Phases
@@ -64,7 +64,7 @@ This is the single status overview for the four stabilization and release-readin
 
 **Goal:** Complete the visual, animation, audio, and optional narrative layers that make the implemented mechanics feel finished.
 
-**Status: In progress for fish art; other presentation work remains planned or parked.**
+**Status: In progress. Unusual and Rare art is in the saved place; Rare mapping and runtime checks remain open.**
 
 ### Completed
 - Common fish and shadow batch rebuilt and wired into the Studio workflow.
@@ -72,7 +72,8 @@ This is the single status overview for the four stabilization and release-readin
 - Core world blockout and mechanics polish pass completed.
 
 ### Remaining
-- [ ] Finish and import the nine Unusual Driftshore fish and `Shadow_Flat` batch.
+- The nine Unusual hero templates and nine Rare hero templates are present in the authored place. See [[Fish_Roster]].
+- [ ] Wire the nine Rare heroes and check the Fish Book, haul, and showcase without changing shadow or fishing rules.
 - [ ] Publish final live `Swim_Loop` and `Flop_Loop` animation assets, replace placeholder IDs, and verify permissions/loading in a live server.
 - [ ] Complete the custom island, harbor, boat, and environmental art polish pass.
 - [ ] Decide when to resume parked audio work (`D1`), Nori companion/ritual (`M2`), sub-zone anchors (`M6`), climax story scenes, and home-dock keepsakes/helper pets (`D4`).
@@ -99,8 +100,6 @@ This is the single status overview for the four stabilization and release-readin
 
 ## Current Next Task
 
-1. Fix the mobile `TouchGui`/modal UI overlap defects caught in Device Simulator (`JumpButton` vs `ShopPill`/`PhotoPill`, `FishBookModal` z-order vs top HUD pills & `StoryUnlockBanner`, `<44px` tap targets, `DeviceSafeInsets`), then re-verify in Device Simulator and on a physical touch device.
-2. Push the `.github/workflows/validate.yml` Argon `bin/` path fix to record the first passing GitHub Actions CI run, and keep the Phase 1 live-server checks (two-server lease conflict, controlled real-player shutdown) and deployed-server RNG telemetry tracked as blockers until publishing is approved.
-3. Review [[Phase 2 Fresh-Profile 45-Minute Progression Report]] to decide whether starter Weekly Task targets/rewards, `DriftshoreSupplyRaft` auto-sail clearance, Story modal z-order over shop/dock modals, and Lantern Harbor `PierDeck` water climb height warrant follow-up fixes.
+See [[Current Build and Next Steps]] for the active queue: finish Rare visual wiring, verify Plot 01 when testing is approved, and run integrated phone/controller and release checks. Retain the historical progression findings and outstanding two-server persistence, controlled shutdown, and asset-permission checks. No published release is implied.
 
-See [[Sprint Board]] for current ownership and task status. Post-launch expansions remain listed in [[Roadmap]].
+See [[Sprint Board]] for the work queue and [[Roadmap]] for post-launch expansions.

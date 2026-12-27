@@ -9,6 +9,8 @@ updated: 2026-12-18
 
 ## Game art, animation and effects
 
+- [[Pixar Color and Attention Study]]
+
 - [[Animation Study Guide]]
 - [[Blender Practice in Studio]]
 - [[Cute Stylized Fantasy Fish Design Reference]]
@@ -27,6 +29,7 @@ updated: 2026-12-18
 - [[Roblox Low Poly Production Pipeline Reference]]
 - [[Underwater Scene Art Practice Guide]]
 - [[VFX Learning Reference]]
+- [[Sound Effects Learning Reference]]
 - [[Visual Design History and Art Direction Practice]]
 
 ## Game interfaces and player experience

@@ -2,84 +2,37 @@
 title: Sunny Island
 status: active
 area: world
-updated: 2026-12-18
+updated: 2026-12-27
 ---
 
 # Sunny Island
 
-## 1. Overview & Design Goals
-`Sunny Island` is the calm starter island in **Horizon** (see [[Story_Bible]]) where players first meet **Barnaby** and Nori, learn net casting, sell catches to the Fishmonger, display favorites in showcase pools, and launch their first boats. See [[Concept_Summary]], [[Net Casting System]], [[Fish Spawner System]], [[Fish_Roster]], [[Economy and Showcase System]], and [[Boats and Travel]].
+> **Plot 01:** The authored local save contains the Open Net Shed and designed sand-path assemblies. Keep the open perimeter entrance and routes to the net bench, catch crate and single glass-front aquarium. This is a one-plot pilot, not a change to the other 11 plots. See [[Current Build and Next Steps]].
 
-- **Immediate Clarity:** Players spawn overlooking the sandy beach, main wooden fishing pier, and calm turquoise cove so the first cast takes less than 5 seconds.
-- **Compact Hub Loop:** Main pier, Fish Market stall, 3 Showcase Pools, and Boat Dock sit within a 5–10 second walk of `SpawnLocation`.
+**Fishnett's home island.** Carry the approved painterly coastal art style through the whole island, not just the pilot waterfront. A new player should spot where to fish and sell quickly. A returning player should have a recognizable home, see other players' showcases, and find a pleasant place to pause without blocking anyone's route. Keep the existing spawn, sell, cast, upgrade and sailing loop; the proposals below do not add gameplay systems or approve Studio changes.
 
----
+## Four connected areas
 
-## 2. Spatial Layout (`-Z` North = Cove / Sea, `+Z` South = Island Interior)
+| Area | Final design direction | Keep clear |
+| --- | --- | --- |
+| **Arrival Green** | Frame the first spawn view with two uneven grassy shoulders and a clear tan path. Let the golden tree show above the near terrain, with the Market awning as the second cue. Tuck a low bench or the existing Record Board frontage to the side, where friends can stop without blocking the path. | Spawn pad and exit, view toward the Market, Record Board interaction. |
+| **Market Cove** | Make the Market the public meeting point with a timber frontage, striped fabric and a small gathering edge beside the approach, not in the selling area. Lead on-foot players toward the fishing pier. The separate boat dock gets a different silhouette and marker, so casting and departing don't look like the same route. Blend grass into pale dry sand and wet sand. | Both decks, shop and dock prompts, shore casts, swim exits, launch lanes and the Y = 0 waterline. |
+| **Two plot neighborhoods** | The two banks of six are small coastal streets: a clear shared lane, little grass verges, low stone at the outer edges, and a recognizable entrance on each plot. West can read through low stone and coastal grass, east through timber rails and flower edges. These are proposed public-edge treatments, not a player base template. Give all players equal usable space and equally clear signed access. | All existing plot IDs, full 80 x 80 stud pads, access and ownership, and three active showcase pools per plot. Don't put terrain, fences, trees, benches or decoration inside usable build footprints or over interaction points. |
+| **Inland Green** | A calm counterpoint to the harbor: one broad asymmetric grassy rise and a shallow dip outside the walking line. Use gentle shoulders and sparse rocks, not repeated terrace steps. Aim for a short optional view back to the cove once the connection and edge can be verified; it is not an established walking route. | The existing promenade, pad transitions, and the steep north descent. Don't create an implied route to a drop. |
 
-```mermaid
-flowchart TD
-    Cove["SunnyCoveWater (-Z)<br/>Tagged 'Water' (MaxShadows = 9)"]
-    Ocean["OceanBackdrop (600x600 Sea)"]
-    Pier["MainDock<br/>T-Pier + Lantern Post"]
-    Showcase["ShowcaseSlots (West Promenade)<br/>3 Pool Pads (Slots 1, 2, 3)"]
-    Market["SellingNpcPad (East Shore)<br/>Market Stall + Anchor"]
-    BoatDock["BoatDockPad (East Pier)<br/>+ BoatSpawnMarker"]
-    Spawn["SpawnLocation (Center)<br/>Facing -Z Toward Pier & Cove"]
-    Island["SandyBeach & GrassCrown (+Z)"]
+## Make it work when everyone is here
 
-    Cove --- Ocean
-    Pier --- Cove
-    Market --- Pier
-    Showcase --- Pier
-    BoatDock --- Cove
-    BoatDock --- Market
-    Spawn --- Pier
-    Island --- Spawn
-    Island --- Market
-    Island --- Showcase
-```
+- **Keep a direct route and a place to linger.** Quick sell and launch routes stay clear. Public seats, viewing edges and gathering spots sit in recesses off those routes. Base lanes offer the same direct return toward the hub without turning players' plots into shortcuts.
+- **Give returning players one good reveal.** From offshore, the golden canopy says home and the two docks are distinguishable by shape. At walking height, the Market opens into view as players approach; the quieter inland edge offers a different view of the same canopy and cove.
+- **Shape before dressing.** Replace the visibly faceted ground in approved work areas with smooth broad forms and gradual dirt, grass and sand transitions. Put triangles where they shape grade or shoreline, not into repeating noisy mounds. Keep hard edges for exposed stone. Put taller grass at fences and in clumps, not across the island. Use local accents instead of changing global lighting to fix one shot.
+- **Test the busy island, not just an empty screenshot.** In an approved copy, verify a newcomer can find fishing and selling without help; then check the same loop with testers distributed near the Market, both docks and occupied plots. Confirm prompts, short landscape HUD, walking, casting and launching still work. Compare client frame times, hitching and memory on representative phones with matched settings before calling the art release-ready. No new seating, customization or economy mechanics are implied by this design draft.
 
----
+## Existing anchors and build sequence
 
-## 3. Workspace Hierarchy & Blockout Dimensions (`Workspace.SunnyIsland`)
-Water level in the cove sits at **`Y = 0`**, while the surrounding ocean backdrop sits slightly lower at **`Y = -0.2`** to avoid Z-fighting. Default `Baseplate` is removed during blockout.
+Studio Edit survey confirmed 12 distinct 80 x 80 pads at top Y = 3.00. Their pad centers are X = -52, 82, 215, 535, 668, 802 at Z = -427 and -317. Named PlotOrigin instances were not present; retain the existing plot models and ownership. The apparent gap between rows is a planning opportunity; survey common lanes, access and prompt clearances before layout approval.
 
-| Object / Folder | Class | Verified Position | Verified Size (studs) | Notes | Tags & Attributes |
-|---|---|---|---|---|---|
-| `TerrainBlockout.Water` | `Part` | `(0, -2.2, -600)` | `1200 × 4 × 1800` | Sea backdrop (top `Y = -0.2`, `CanCollide = false`, `CanQuery = true`) | `Name = "Water"` (allows off-shore casting without spawning shadows) |
-| `TerrainBlockout.SunnyCoveWater` | `Part` | `(0, -1, -72)` | `140 × 2 × 90` | Calm starter cove (top `Y = 0`, `Transparency = 0.42`, cove seafloor at `Y = -12`, `CanCollide = false`, `CanQuery = true`) | Tag: `"Water"`; `ZoneId = "SunnyIsland"` (legacy attr; runtime zone & depth resolve via `ZoneMapConfig`) |
-| `TerrainBlockout.SandyBeach` | `Part` (Cylinder) | `(0, -6, 20)` | `16 × 104 × 104` (`Orientation = (0, 0, 90)`) | Walkable shore ring (`top Y = 2.0`, grounded `botY = -14.0` past `-12` shelf) | Collidable shore geometry |
-| `TerrainBlockout.GrassCrown` | `Part` (Cylinder) | `(0, 2.25, 28)` | `2.5 × 74 × 74` (`Orientation = (0, 0, 90)`) | Island crown (`top Y = 3.5`) | Walkable upland geometry |
-| `SpawnLocation` | `SpawnLocation` | `(0, 3.6, 18)` | `10 × 0.5 × 10` | Facing `-Z` toward `MainDock` & cove | Player spawn |
-| `MainDock` | `Model` | Pier `(0, 2.5, -41)` + T-tip `(0, 2.5, -64)` | Pier `12 × 1 × 34` + Tip `24 × 1 × 12` | Deck top `Y = 3.0`, pilings, bollards, starter lantern post | Approach ramp from `SandyBeach` |
-| `QuestNpcs.OldManBarnaby` | `Model` | `(-10.2, 5.0, -21.9)` | NPC blockout rig | **Barnaby** (Sunny Island angler & quest giver) | Tag: `"QuestNpc"`, `QuestNpcId = "OldManBarnaby"` |
+1. **Approve the bare landform.** The proposed inland envelope is X 380-445, Z -355 to -235. Keep Z -265 to -235 fixed at the north descent. Explore the rise and shallow dip off the walking line in a standalone gray study. The existing marked path stops short of the rise.
+2. **Build one useful public loop in a copy.** Start with the real spawn-to-Market-to-pier view, one plot-lane entrance and the separate boat departure cue. The measured 15 x 40 shoreline strip is only a seam and layering trial, not Sunny's limit. Request exact boundaries before making wider layout changes.
+3. **Extend the approved treatment across Sunny.** Finish both plot neighborhoods and the inland green. Put the same art language on the boat dock, but give it a visibly different shape from the fishing pier. Compare the land and shallow shelf separately before adding dressing; use the previous Blender scene and world art board as visual references, not placements.
 
----
-
-## 4. Reserved Feature Pads (`Workspace.SunnyIsland.ReservedPads`)
-
-| Pad / Anchor | Position | Notes & Tags | Purpose |
-|---|---|---|---|
-| `SellingNpcPad` | `(18, 2.2, -12)` | Contains `SellingNpcAnchor` `(18, 2.6, -13.5)`, `FishmongerNPC` (**Fishmonger**, `(18, 5.6, -13.8)`), `MarketCounter`, `NetRackProp` | Selling catches, Net Shop, Per-Net Upgrades, Enchant Slots, Showcase Pools, & Bait/Chum |
-| `ShowcaseSlots` (`Slot1`–`Slot3`) | `(-16, 3.2, -14)`, `(-26, 3.2, -14)`, `(-36, 3.2, -14)` | `PoolWater` (`6.4 × 0.2 × 6.4`) + `PoolFrame` (`PrimaryPart`), `ShowcaseSlotPrompt` (`SlotIndex = 1\|2\|3`) | 3 passive-income showcase pool basins |
-| `BoatDockPad` | `(36, 1.8, -34)` | Tag: `"BoatDock"`, `DockId = "SunnyIsland"`, `BoatPier` (`10 × 0.8 × 24`), `BoatDockSign`, `BoatSpawnMarker` at `(46, 0.2, -40)` facing `-Z` | Marina dock supporting all 6 active boats & Fast-Travel between docks |
-| `RecordBoardPad` | `(-11.0, 3.5, -4.0)` | Anchored on `GrassCrown` (`BoardBacking` at `(-11.0, 6.5, -4.0)`, facing `+Z`), `RecordBoardAnchor`, `SurfaceGui`, `RecordBoardPrompt` | Live Server Crowns, Top-5 standings, and personal Career Records inspect board |
-
----
-
-## 4b. 10-Player Plot Wings (`Workspace.SunnyIsland.PlayerPlots`)
-Flanking the central hub (`X ∈ [-52, +52]`) across two `26 × 12` wooden coastal bridges (`WestHubBridge` / `EastHubBridge` at `Z ∈ [0, +12]`) sit **10 strictly even-sized player plots** (**5 West, 5 East**), structured with locked `Anchors` and art-swappable `BlockoutShell` containers for the final stylized island pass:
-
-- **Modular Grid:** `52 × 52` build pad (`topY = 3.0`, grounded `botY = -20.0`), `12`-stud inter-plot art buffers (`64`-stud pitch), `12`-stud front coastal promenade (`Z ∈ [0, +12]`, `topY = 2.8`), `6`-stud beach skirt (`Z ∈ [-6, 0]`, `topY = 1.6`), `16`-stud south backing coastal ridge reserve (`Z ∈ [+64, +80]`), and `28`-stud outer cape endcaps (`|X| ∈ [384, 412]`).
-- **Plot Coordinates (inner-to-outer, facing `-Z` North, all pads `Z ∈ [+12, +64]`):**
-  - **West Wing (`Plot_W1`–`Plot_W5`, `PlotId = 1..5`):** `PlotOrigin` at `X = -102, -166, -230, -294, -358`, `Y = 3.0`, `Z = 38.0` (`X ∈ [-384, -76]`).
-  - **East Wing (`Plot_E1`–`Plot_E5`, `PlotId = 6..10`):** `PlotOrigin` at `X = +102, +166, +230, +294, +358`, `Y = 3.0`, `Z = 38.0` (`X ∈ [+76, +384]`), leaving `27–30+` studs of open channel east of `BoatDockPad` / `BoatSpawnMarker`.
-- **Standardized Per-Plot Contract (`CollectionService` tag `"PlayerPlot"`):**
-  - **`Anchors` (locked):** `PlotOrigin` (`PrimaryPart`), `BuildBounds` (`52 × 28 × 52`), `PlotSpawnAnchor`, `OwnerSignAnchor`, `ShowcaseAnchors` (`Slot1`–`Slot3` launch + `Slot4`–`Slot6` expansion), and `CastingEdgeAnchor`.
-  - **`BlockoutShell` (art-swappable):** `GroundPad`, `BoundaryTrim`, `ZoneGuides` (Entry, Showcase, Cabin, Decor Yard), `OwnerSignPost`, and `PersonalPier` (`12 × 18` at `Z ∈ [-18, 0]`, `topY = 2.6`, pilings to `-18.0`, `Y = 1.2` swim step).
-
----
-
-## 4c. Connected Open-World Sea (`Workspace.OuterWaters`)
-Sunny Island connects seamlessly to the `3,600 × 4,400` open-world sea (`Workspace.OuterWaters`), outer zones (`Driftshore`, `Bluewide`, `DeepReef`, `SunkenReach`), Supply Rafts, and low-poly underwater seabed; see [[Island Blockout and Map Spec]] and [[MAP LAYOUT DRAWING]] for the canonical spatial layout and zone polygons.
+See [[Horizon Map Redesign Brief]], [[Island Blockout and Map Spec]] and [PlotService](../../../src/ServerScriptService/Economy/PlotService.luau). Coordinates are read-only planning anchors, not permission to move them. No changes have been made in Studio.

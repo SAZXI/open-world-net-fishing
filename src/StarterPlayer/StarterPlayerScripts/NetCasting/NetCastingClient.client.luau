@@ -15,6 +15,7 @@ local FishCatchAnimation = require(script.Parent:WaitForChild("FishCatchAnimatio
 local NetAimPreview = require(script.Parent:WaitForChild("NetAimPreview"))
 local NetVisualController = require(script.Parent:WaitForChild("NetVisualController"))
 local FishingCharacterController = require(script.Parent:WaitForChild("FishingCharacterController"))
+local HeldFishController = require(script.Parent:WaitForChild("HeldFishController"))
 local NetHudController = require(script.Parent:WaitForChild("NetHudController"))
 local NetInputController = require(script.Parent:WaitForChild("NetInputController"))
 local EconomyUiController = require(
@@ -34,6 +35,7 @@ local SubmitChallengeTiming = netCastingRemotes:WaitForChild(CastingConstants.RE
 local CastStateChanged = netCastingRemotes:WaitForChild(CastingConstants.REMOTE_NAMES.CastStateChanged) :: RemoteEvent
 local HaulCompleted = netCastingRemotes:WaitForChild(CastingConstants.REMOTE_NAMES.HaulCompleted) :: RemoteEvent
 local NetVisualSync = netCastingRemotes:WaitForChild(CastingConstants.REMOTE_NAMES.NetVisualSync) :: RemoteEvent
+local SetHeldFish = netCastingRemotes:WaitForChild(CastingConstants.REMOTE_NAMES.SetHeldFish) :: RemoteEvent
 
 FishShadowVisualController.Init({
 	RequestShadowSnapshot = fishShadowsFolder:WaitForChild(FishConfig.REMOTE_NAMES.RequestShadowSnapshot) :: RemoteEvent,
@@ -48,6 +50,7 @@ FishShadowVisualController.Init({
 NetAimPreview.Init()
 NetVisualController.Init(NetVisualSync)
 FishingCharacterController.Init(NetVisualSync)
+HeldFishController.Init(SetHeldFish)
 
 NetInputController.Init({
 	RequestCast = RequestCast,

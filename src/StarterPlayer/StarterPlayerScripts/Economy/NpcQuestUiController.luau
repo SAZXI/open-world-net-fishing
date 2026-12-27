@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
@@ -386,7 +387,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "NpcQuestHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 25
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -429,16 +431,18 @@ local function buildGui()
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "CloseButton"
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -14, 0, 14)
-	closeBtn.Size = UDim2.fromOffset(28, 28)
+	closeBtn.Position = UDim2.new(1, -10, 0, 8)
+	closeBtn.Size = UDim2.fromOffset(44, 44)
 	closeBtn.BackgroundColor3 = Color3.fromRGB(34, 44, 60)
 	closeBtn.Font = Enum.Font.GothamBold
-	closeBtn.TextSize = 14
+	closeBtn.TextSize = 16
 	closeBtn.TextColor3 = Color3.fromRGB(220, 232, 248)
-	closeBtn.Text = "X"
+	closeBtn.Text = "×"
+	closeBtn.ZIndex = 10
 	closeBtn.Parent = modalFrame
 	createCorner(closeBtn, UDim.new(0, 8))
-	closeBtn.MouseButton1Click:Connect(closeModal)
+	closeBtn.Activated:Connect(closeModal)
+	ModalInput.Register(modalFrame, closeModal, closeBtn, true)
 
 	local rankGreetingCard = Instance.new("Frame")
 	rankGreetingCard.Name = "RankGreetingCard"
@@ -736,7 +740,7 @@ function NpcQuestUiController.Init(questRemotes: NpcQuestUiRemotes)
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.Escape and modalFrame and modalFrame.Visible then
-			closeModal()
+			if modalFrame then ModalInput.CloseIfActive(modalFrame, closeModal) end
 		end
 	end)
 

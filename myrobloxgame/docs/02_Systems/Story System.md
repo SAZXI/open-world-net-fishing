@@ -2,10 +2,12 @@
 title: Story System
 status: active
 area: systems
-updated: 2026-12-13
+updated: 2026-12-27
 ---
 
 # Story System — Season 1 (*Nori's List*, Eps 1–24)
+
+> **Release scope:** Player-facing dialogue, banners and Fish Book Journal/Replay are off (`STORY_ENABLED = false`). Backend episodes and saved progress remain in place. The content below is retained for future work; see [[Current Build and Next Steps]].
 
 Server-authoritative narrative episode progression, optional non-blocking dialogue playback, and replay Journal integrated inside [[Fish Book]] (*Nori's List*).
 

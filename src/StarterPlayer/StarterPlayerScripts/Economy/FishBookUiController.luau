@@ -18,8 +18,14 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local StoryEpisodesConfig = require(Shared:WaitForChild("StoryEpisodesConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
+local ShopTheme = require(script.Parent:WaitForChild("ShopTheme"))
+local Palette = ShopTheme.Colors
+local Harbor = require(script.Parent.Parent:WaitForChild("HarborSignal")).Colors
 local StoryUiController = require(script.Parent.Parent:WaitForChild("Story"):WaitForChild("StoryUiController"))
 local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
+local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
+local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 
 export type FishBookRemotes = {
 	ClaimFishBookReward: RemoteEvent,
@@ -77,6 +83,11 @@ local zoneFilterRow: ScrollingFrame
 local tierFilterRow: ScrollingFrame
 local milestonesRow: ScrollingFrame
 local speciesGrid: ScrollingFrame
+local searchField: TextBox
+local searchShell: Frame
+local emptyState: TextLabel
+local searchQuery = ""
+local searchVersion = 0
 local journalScroll: ScrollingFrame
 
 local activeTab: "Fish" | "Journal" = "Fish"
@@ -212,7 +223,7 @@ local function isMilestoneUnlocked(fishBook: EconomyStateStore.FishBookState, mi
 		end
 	else
 		for _, fishId in ipairs(FishConfig.Order) do
-			local entry = fishBook.entries[fishId]
+		local entry = fishBook.entries[fishId]
 			if entry and entry.count >= 1 then
 				count += 1
 			end
@@ -254,6 +265,7 @@ local function computeSummary(fishBook: EconomyStateStore.FishBookState): (numbe
 end
 
 local function inspectSpecimen(spec: FishConfig.FishSpec, entry: any, rarityColor: Color3, opener: GuiButton)
+	local hadFocus = GuiService.SelectedObject == opener
 	local page = Instance.new("Frame")
 	page.Name = "SpecimenDetail"
 	page.Size = UDim2.fromScale(1, 1)
@@ -263,14 +275,29 @@ local function inspectSpecimen(spec: FishConfig.FishSpec, entry: any, rarityColo
 	page.ZIndex = 30
 	page.Parent = modalFrame
 	detailPage = page
+	local suspended: { [GuiObject]: boolean } = {}
+	local function suspendSelection(item: Instance)
+		if item:IsA("GuiObject") and item ~= page and not item:IsDescendantOf(page) and item.Selectable then
+			suspended[item] = true
+			item.Selectable = false
+		end
+	end
+	for _, item in modalFrame:GetDescendants() do suspendSelection(item) end
+	local added = modalFrame.DescendantAdded:Connect(suspendSelection)
 	local visibility: RBXScriptConnection? = nil
 	visibility = modalFrame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if not modalFrame.Visible then page:Destroy() end
 	end)
 	page.Destroying:Connect(function()
 		if visibility then visibility:Disconnect() end
+		added:Disconnect()
+		ModalInput.SetFocusOverride(modalFrame, nil)
+		for item in pairs(suspended) do
+			if item.Parent then item.Selectable = true end
+		end
 		detailPage = nil
-		if opener.Parent and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		if ModalInput.Owns(modalFrame) and ModalInput.CanFocus(opener)
+			and (hadFocus or UserInputService.PreferredInput == Enum.PreferredInput.Gamepad) then
 			GuiService.SelectedObject = opener
 		end
 	end)
@@ -307,7 +334,8 @@ local function inspectSpecimen(spec: FishConfig.FishSpec, entry: any, rarityColo
 	back.Parent = page
 	createCorner(back, UDim.new(0, 9))
 	back.Activated:Connect(function() page:Destroy() end)
-	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+	ModalInput.SetFocusOverride(modalFrame, back)
+	if hadFocus or UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		GuiService.SelectedObject = back
 	end
 
@@ -354,13 +382,13 @@ end
 local function updateFilterButtonStyles()
 	for id, btn in pairs(zoneFilterButtons) do
 		local active = id == zoneFilter
-		btn.BackgroundColor3 = if active then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(30, 40, 54)
-		btn.TextColor3 = if active then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+		btn.BackgroundColor3 = if active then Harbor.Edge else Harbor.Raised
+		btn.TextColor3 = if active then Color3.new(1, 1, 1) else Harbor.Muted
 	end
 	for id, btn in pairs(rarityFilterButtons) do
 		local active = id == rarityFilter
-		btn.BackgroundColor3 = if active then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(30, 40, 54)
-		btn.TextColor3 = if active then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+		btn.BackgroundColor3 = if active then Harbor.Edge else Harbor.Raised
+		btn.TextColor3 = if active then Color3.new(1, 1, 1) else Harbor.Muted
 	end
 end
 
@@ -368,15 +396,15 @@ local function updateTabStyles(storyState: StoryEpisodesConfig.StoryState)
 	if not fishTabBtn or not journalTabBtn then
 		return
 	end
-	local fishActive = activeTab == "Fish"
-	fishTabBtn.BackgroundColor3 = if fishActive then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
-	fishTabBtn.TextColor3 = if fishActive then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+	local fishActive = activeTab == "Fish" and not showingRewards
+	fishTabBtn.BackgroundColor3 = if fishActive then Harbor.Edge else Harbor.Raised
+	fishTabBtn.TextColor3 = if fishActive then Color3.new(1, 1, 1) else Harbor.Muted
 
 	local journalActive = activeTab == "Journal"
-	journalTabBtn.BackgroundColor3 = if journalActive then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
-	journalTabBtn.TextColor3 = if journalActive then Color3.new(1, 1, 1) else Color3.fromRGB(178, 194, 214)
+	journalTabBtn.BackgroundColor3 = if journalActive then Harbor.Edge else Harbor.Raised
+	journalTabBtn.TextColor3 = if journalActive then Color3.new(1, 1, 1) else Harbor.Muted
 	if rewardsTab then
-		rewardsTab.BackgroundColor3 = if showingRewards then Color3.fromRGB(46, 114, 168) else Color3.fromRGB(28, 36, 50)
+		rewardsTab.BackgroundColor3 = if showingRewards then Harbor.Edge else Harbor.Raised
 	end
 
 	local completedCount = #storyState.completedIds
@@ -442,7 +470,7 @@ local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
 			card.Name = "EpisodeCard_" .. ep.id
 			card.LayoutOrder = layoutOrder
 			card.Size = UDim2.new(1, -6, 0, if isUnlocked then 54 else 62)
-			card.BackgroundColor3 = if isUnlocked then Color3.fromRGB(24, 32, 44) else Color3.fromRGB(18, 24, 34)
+			card.BackgroundColor3 = if isUnlocked then Harbor.Raised else Color3.fromRGB(18, 24, 34)
 			card.BackgroundTransparency = if isUnlocked then 0.08 else 0.28
 			card.Active = true
 			card.Parent = journalScroll
@@ -461,7 +489,7 @@ local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
 			titleLbl.Position = UDim2.fromOffset(12, 8)
 			titleLbl.Size = UDim2.new(1, -124, 0, 18)
 			titleLbl.BackgroundTransparency = 1
-			titleLbl.Font = Enum.Font.GothamBold
+			titleLbl.FontFace = NauticalUi.Fonts.Strong
 			titleLbl.TextSize = 13
 			titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 			titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -504,7 +532,7 @@ local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
 				watchBtn.Active = true
 				watchBtn.Parent = card
 				createCorner(watchBtn, UDim.new(0, 8))
-				watchBtn.MouseButton1Click:Connect(function()
+				watchBtn.Activated:Connect(function()
 					if modalFrame then
 						modalFrame.Visible = false
 					end
@@ -523,7 +551,7 @@ local function renderJournal(storyState: StoryEpisodesConfig.StoryState)
 				replayBtn.Active = true
 				replayBtn.Parent = card
 				createCorner(replayBtn, UDim.new(0, 8))
-				replayBtn.MouseButton1Click:Connect(function()
+				replayBtn.Activated:Connect(function()
 					if modalFrame then
 						modalFrame.Visible = false
 					end
@@ -561,7 +589,10 @@ local function refreshAll()
 		tierFilterRow.Visible = isFishTab and not showingRewards
 	end
 	if milestonesRow then
-		milestonesRow.Visible = isFishTab and (not compactLayout or showingRewards)
+		milestonesRow.Visible = isFishTab and showingRewards
+	end
+	if searchField then
+		searchShell.Visible = isFishTab and not showingRewards
 	end
 	if speciesGrid then
 		speciesGrid.Visible = isFishTab and not showingRewards
@@ -578,7 +609,7 @@ local function refreshAll()
 	end
 
 	discoveredLabel.Text = string.format("%d / %d Discovered", discovered, total)
-	claimAllBtn.Visible = claimableCoins > 0 and (not compactLayout or showingRewards)
+	claimAllBtn.Visible = claimableCoins > 0 and showingRewards
 	fishTabBtn.Text = if compactLayout then string.format("Fish %d/%d", discovered, total) else "Fish"
 	if claimableCoins > 0 then
 		claimAllBtn.Text = if compactLayout then "Claim All" else string.format("Claim All (+%s C)", formatNumber(claimableCoins))
@@ -597,8 +628,8 @@ local function refreshAll()
 			local mCard = Instance.new("Frame")
 			mCard.Name = "MilestoneCard_" .. mId
 			mCard.LayoutOrder = i
-			mCard.Size = if compactLayout then UDim2.new(1, -8, 0, 124) else UDim2.new(1 / 3, -6, 1, 0)
-			mCard.BackgroundColor3 = Color3.fromRGB(24, 32, 44)
+			mCard.Size = UDim2.new(1, -8, 0, 124)
+			mCard.BackgroundColor3 = Harbor.Raised
 			mCard.BackgroundTransparency = 0.1
 			mCard.Parent = milestonesRow
 			createCorner(mCard, UDim.new(0, 10))
@@ -657,7 +688,7 @@ local function refreshAll()
 			local mBtn = Instance.new("TextButton")
 			mBtn.AnchorPoint = Vector2.new(0.5, 1)
 			mBtn.Position = UDim2.new(0.5, 0, 1, -6)
-				mBtn.Size = UDim2.new(1, -16, 0, if compactLayout then 44 else 22)
+				mBtn.Size = UDim2.new(1, -16, 0, 44)
 			mBtn.Font = Enum.Font.GothamBold
 			mBtn.TextSize = 11
 			mBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -672,7 +703,7 @@ local function refreshAll()
 			elseif unlocked then
 				mBtn.Text = string.format("Claim +%s C", formatNumber(mSpec.Reward))
 				mBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
-				mBtn.MouseButton1Click:Connect(function()
+				mBtn.Activated:Connect(function()
 					remotes.ClaimFishBookReward:FireServer({
 						claimType = "Milestone",
 						targetId = mId,
@@ -693,9 +724,12 @@ local function refreshAll()
 	local layoutOrder = 0
 	for _, fishId in ipairs(FishConfig.Order) do
 		local spec = FishConfig.Get(fishId)
-		if spec and fishMatchesZone(spec, zoneFilter) and (rarityFilter == "All" or spec.Rarity == rarityFilter) then
-			layoutOrder += 1
 			local entry = fishBook.entries[fishId]
+		-- Searching cannot expose an undiscovered species' name.
+		local searchable = if entry and entry.count >= 1 then string.lower(if spec then spec.DisplayName else "") else "unrecorded"
+		local queryMatch = searchQuery == "" or string.find(searchable, searchQuery, 1, true) ~= nil
+		if spec and queryMatch and fishMatchesZone(spec, zoneFilter) and (rarityFilter == "All" or spec.Rarity == rarityFilter) then
+			layoutOrder += 1
 			local isDiscovered = entry ~= nil and entry.count >= 1
 			local isClaimed = isDiscovered and entry.rewardClaimed
 			local rewardAmt = EconomyConstants.GetFishBookDiscoveryReward(spec.Rarity)
@@ -704,7 +738,7 @@ local function refreshAll()
 			local card = Instance.new("Frame")
 			card.Name = "SpeciesCard_" .. fishId
 			card.LayoutOrder = layoutOrder
-			card.BackgroundColor3 = if isDiscovered then Color3.fromRGB(24, 32, 44) else Color3.fromRGB(19, 25, 34)
+			card.BackgroundColor3 = if isDiscovered then Palette.Card else Palette.Panel
 			card.BackgroundTransparency = if isDiscovered then 0.08 else 0.22
 			card.Parent = speciesGrid
 			createCorner(card, UDim.new(0, 12))
@@ -721,12 +755,40 @@ local function refreshAll()
 			artPlate.Name = "SpecimenPlate"
 			artPlate.Position = UDim2.fromOffset(7, 6)
 			artPlate.Size = UDim2.new(1, -14, 0, 76)
-			artPlate.BackgroundColor3 = if isDiscovered then Color3.fromRGB(39, 75, 86) else Color3.fromRGB(29, 49, 60)
+			artPlate.BackgroundColor3 = if isDiscovered then Palette.Wallet:Lerp(rarityColor, 0.12) else Palette.Panel
 			artPlate.BorderSizePixel = 0
 			artPlate.Parent = card
 			createCorner(artPlate, UDim.new(0, 9))
-			-- The specimen image area stays blank until artwork is supplied.
-			-- The seal stays separate from the specimen art.
+			-- Small field-guide decals, not live ViewportFrames or asset loads.
+			ShopTheme.Tag(artPlate, ShopTheme.Tags.Panel)
+			local ink = if isDiscovered then rarityColor:Lerp(Palette.Ink, 0.22) else Palette.Quiet
+			local fishWidth = if not isDiscovered then 49 elseif spec.SizeClass == "L" then 63 elseif spec.SizeClass == "S" then 35 else 50
+			local body = Instance.new("Frame")
+			body.Name = "FishEmblem"
+			body.AnchorPoint = Vector2.new(0.5, 0.5)
+			body.Position = UDim2.fromScale(0.52, 0.50)
+			body.Size = UDim2.fromOffset(fishWidth, if fishWidth >= 50 then 20 else 15)
+			body.BackgroundColor3 = ink
+			body.BorderSizePixel = 0
+			body.Parent = artPlate
+			createCorner(body, UDim.new(1, 0))
+			local tail = Instance.new("Frame")
+			tail.AnchorPoint = Vector2.new(0.5, 0.5)
+			tail.Position = UDim2.new(0, -2, 0.5, 0)
+			tail.Size = UDim2.fromOffset(11, 11)
+			tail.BackgroundColor3 = ink
+			tail.BorderSizePixel = 0
+			tail.Rotation = 45
+			tail.Parent = body
+			if isDiscovered then
+				local eye = Instance.new("Frame")
+				eye.Position = UDim2.new(1, -9, 0.5, -2)
+				eye.Size = UDim2.fromOffset(4, 4)
+				eye.BackgroundColor3 = Palette.Panel
+				eye.BorderSizePixel = 0
+				createCorner(eye, UDim.new(1, 0))
+				eye.Parent = body
+			end
 			local seal = Instance.new("Frame")
 			seal.Name = "SpecimenSeal"
 			seal.AnchorPoint = Vector2.new(1, 0)
@@ -765,7 +827,7 @@ local function refreshAll()
 			nameLbl.Font = Enum.Font.Garamond
 			nameLbl.TextSize = 19
 			nameLbl.TextXAlignment = Enum.TextXAlignment.Left
-			nameLbl.TextColor3 = if isDiscovered then Color3.fromRGB(242, 247, 255) else Color3.fromRGB(185, 202, 210)
+			nameLbl.TextColor3 = if isDiscovered then Harbor.Shell else Color3.fromRGB(185, 202, 210)
 			nameLbl.Text = if isDiscovered then spec.DisplayName else "Unrecorded"
 			nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 			nameLbl.Parent = card
@@ -842,7 +904,7 @@ local function refreshAll()
 					claimBtn.Text = string.format("Claim +%s C", formatNumber(rewardAmt))
 					claimBtn.Parent = card
 					createCorner(claimBtn, UDim.new(0, 7))
-					claimBtn.MouseButton1Click:Connect(function()
+					claimBtn.Activated:Connect(function()
 						remotes.ClaimFishBookReward:FireServer({
 							claimType = "Species",
 							targetId = fishId,
@@ -864,9 +926,17 @@ local function refreshAll()
 			end
 		end
 	end
+	if emptyState then emptyState.Visible = layoutOrder == 0 and not showingRewards end
 end
 
 local function closeModal()
+	if detailPage then
+		detailPage:Destroy()
+		detailPage = nil
+	end
+	if searchField and searchField:IsFocused() then
+		searchField:ReleaseFocus()
+	end
 	if modalFrame then
 		modalFrame.Visible = false
 	end
@@ -885,14 +955,14 @@ end
 local function makeFilterPill(parent: Instance, text: string, width: number, onClick: () -> ()): TextButton
 	local btn = Instance.new("TextButton")
 	btn.Size = UDim2.fromOffset(width, 24)
-	btn.BackgroundColor3 = Color3.fromRGB(30, 40, 54)
+	btn.BackgroundColor3 = Harbor.Raised
 	btn.Font = Enum.Font.GothamBold
 	btn.TextSize = 11
-	btn.TextColor3 = Color3.fromRGB(178, 194, 214)
+	btn.TextColor3 = Harbor.Muted
 	btn.Text = text
 	btn.Parent = parent
 	createCorner(btn, UDim.new(1, 0))
-	btn.MouseButton1Click:Connect(onClick)
+	btn.Activated:Connect(onClick)
 	return btn
 end
 
@@ -907,7 +977,7 @@ local function buildGui()
 	screenGui.Name = "FishBookHUD"
 	screenGui.ResetOnSpawn = false
 	screenGui.DisplayOrder = 40
-	screenGui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -947,7 +1017,7 @@ local function buildGui()
 	pillNotifyDot.Parent = pillBtn
 	createCorner(pillNotifyDot, UDim.new(1, 0))
 
-	pillBtn.MouseButton1Click:Connect(toggleModal)
+	pillBtn.Activated:Connect(toggleModal)
 
 	-- Toast pill
 	toastFrame = Instance.new("Frame")
@@ -993,42 +1063,47 @@ local function buildGui()
 
 	modalFrame = Instance.new("Frame")
 	modalFrame.Name = "FishBookModal"
+	modalFrame:SetAttribute("HarborSignalStyled", true)
 	modalFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 	modalFrame.Position = UDim2.fromScale(0.5, 0.5)
 	modalFrame.Size = UDim2.fromOffset(500, 564)
-	modalFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 32)
-	modalFrame.BackgroundTransparency = 0.08
+	modalFrame.BackgroundColor3 = Palette.Panel
+	modalFrame.BackgroundTransparency = 0
+	modalFrame.BorderSizePixel = 0
 	modalFrame.Active = true
 	modalFrame.Visible = false
 	modalFrame.ZIndex = 3
 	modalFrame.Parent = screenGui
+	ShopTheme.Start(playerGui)
+	ShopTheme.WatchButtons(modalFrame)
 	modalFrame:GetPropertyChangedSignal("Visible"):Connect(function()
 		backdrop.Visible = modalFrame.Visible
 	end)
 	backdrop.Activated:Connect(closeModal)
-	createCorner(modalFrame, UDim.new(0, 16))
-	createStroke(modalFrame)
+	createCorner(modalFrame, UDim.new(0, 11))
+	createStroke(modalFrame, Harbor.Edge, 0.35)
 
 	local titleLbl = Instance.new("TextLabel")
 	titleLbl.Position = UDim2.fromOffset(18, 12)
 	titleLbl.Size = UDim2.fromOffset(120, 24)
 	titleLbl.BackgroundTransparency = 1
-	titleLbl.Font = Enum.Font.GothamBold
+	titleLbl.FontFace = NauticalUi.Fonts.Strong
 	titleLbl.TextSize = 16
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
-	titleLbl.TextColor3 = Color3.fromRGB(242, 247, 255)
+	titleLbl.TextColor3 = Harbor.Shell
 	titleLbl.Text = "Fish Book"
 	titleLbl.Parent = modalFrame
-	Art.Draw(modalFrame, "Book", UDim2.fromOffset(8, 5), Vector2.new(42, 42))
+	Glyphs.Tile(modalFrame, "HarborBook", UDim2.fromOffset(13, 14), 29)
 
 	discoveredLabel = Instance.new("TextLabel")
 	discoveredLabel.Position = UDim2.fromOffset(134, 15)
-	discoveredLabel.Size = UDim2.fromOffset(150, 20)
+	discoveredLabel.Size = UDim2.new(1, -142, 0, 20)
 	discoveredLabel.BackgroundTransparency = 1
-	discoveredLabel.Font = Enum.Font.GothamMedium
+	discoveredLabel.FontFace = NauticalUi.Fonts.Text
 	discoveredLabel.TextSize = 12
 	discoveredLabel.TextXAlignment = Enum.TextXAlignment.Left
-	discoveredLabel.TextColor3 = Color3.fromRGB(165, 190, 220)
+	discoveredLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	discoveredLabel.TextColor3 = Harbor.Muted
 	discoveredLabel.Text = string.format("0 / %d Discovered", #FishConfig.Order)
 	discoveredLabel.Parent = modalFrame
 
@@ -1038,29 +1113,35 @@ local function buildGui()
 	claimAllBtn.Position = UDim2.new(1, -50, 0, 12)
 	claimAllBtn.Size = UDim2.fromOffset(136, 28)
 	claimAllBtn.BackgroundColor3 = Color3.fromRGB(214, 154, 48)
-	claimAllBtn.Font = Enum.Font.GothamBold
+	claimAllBtn.FontFace = NauticalUi.Fonts.Strong
 	claimAllBtn.TextSize = 12
 	claimAllBtn.TextColor3 = Color3.new(1, 1, 1)
 	claimAllBtn.Text = "Claim All"
 	claimAllBtn.Visible = false
 	claimAllBtn.Parent = modalFrame
-	createCorner(claimAllBtn, UDim.new(1, 0))
-	claimAllBtn.MouseButton1Click:Connect(function()
+	createCorner(claimAllBtn, UDim.new(0, 7))
+	claimAllBtn.Activated:Connect(function()
 		remotes.ClaimFishBookReward:FireServer({ claimType = "All" })
 	end)
 
 	local closeBtn = Instance.new("TextButton")
+	closeBtn.Name = "CloseButton"
 	closeBtn.AnchorPoint = Vector2.new(1, 0)
-	closeBtn.Position = UDim2.new(1, -14, 0, 12)
-	closeBtn.Size = UDim2.fromOffset(28, 28)
-	closeBtn.BackgroundColor3 = Color3.fromRGB(38, 48, 62)
-	closeBtn.Font = Enum.Font.GothamBold
-	closeBtn.TextSize = 14
+	closeBtn.Position = UDim2.new(1, -13, 0, 8)
+	closeBtn.Size = UDim2.fromOffset(63, 44)
+	closeBtn.BackgroundColor3 = Harbor.Raised
+	closeBtn.FontFace = NauticalUi.Fonts.Strong
+	closeBtn.TextSize = 18
 	closeBtn.TextColor3 = Color3.fromRGB(220, 230, 242)
 	closeBtn.Text = "×"
+	closeBtn.Active = true
+	closeBtn.ZIndex = 20
 	closeBtn.Parent = modalFrame
-	createCorner(closeBtn, UDim.new(1, 0))
-	closeBtn.MouseButton1Click:Connect(closeModal)
+	createCorner(closeBtn, UDim.new(0, 8))
+	closeBtn.Activated:Connect(closeModal)
+	ModalInput.Register(modalFrame, function()
+		if detailPage then detailPage:Destroy() else closeModal() end
+	end, closeBtn, true)
 
 	-- Tab switcher row (Fish List | Journal)
 	local tabRow = Instance.new("Frame")
@@ -1074,15 +1155,15 @@ local function buildGui()
 	fishTabBtn.Name = "FishTabButton"
 	fishTabBtn.Position = UDim2.fromOffset(0, 0)
 	fishTabBtn.Size = UDim2.fromOffset(112, 26)
-	fishTabBtn.BackgroundColor3 = Color3.fromRGB(46, 114, 168)
-	fishTabBtn.Font = Enum.Font.GothamBold
+	fishTabBtn.BackgroundColor3 = Harbor.Edge
+	fishTabBtn.FontFace = NauticalUi.Fonts.Strong
 	fishTabBtn.TextSize = 11
 	fishTabBtn.TextColor3 = Color3.new(1, 1, 1)
 	fishTabBtn.Text = "Fish"
 	fishTabBtn.Active = true
 	fishTabBtn.Parent = tabRow
-	createCorner(fishTabBtn, UDim.new(1, 0))
-	fishTabBtn.MouseButton1Click:Connect(function()
+	createCorner(fishTabBtn, UDim.new(0, 7))
+	fishTabBtn.Activated:Connect(function()
 		activeTab = "Fish"
 		showingRewards = false
 		refreshAll()
@@ -1092,15 +1173,17 @@ local function buildGui()
 	journalTabBtn.Name = "JournalTabButton"
 	journalTabBtn.Position = UDim2.fromOffset(120, 0)
 	journalTabBtn.Size = UDim2.fromOffset(188, 26)
-	journalTabBtn.BackgroundColor3 = Color3.fromRGB(28, 36, 50)
-	journalTabBtn.Font = Enum.Font.GothamBold
+	journalTabBtn.BackgroundColor3 = Harbor.Raised
+	journalTabBtn.FontFace = NauticalUi.Fonts.Strong
 	journalTabBtn.TextSize = 11
-	journalTabBtn.TextColor3 = Color3.fromRGB(178, 194, 214)
+	journalTabBtn.TextColor3 = Harbor.Muted
 	journalTabBtn.Text = string.format("Journal (0/%d)", #StoryEpisodesConfig.Order)
 	journalTabBtn.Active = true
+	journalTabBtn.Visible = StoryUiController.IsEnabled()
 	journalTabBtn.Parent = tabRow
-	createCorner(journalTabBtn, UDim.new(1, 0))
-	journalTabBtn.MouseButton1Click:Connect(function()
+	createCorner(journalTabBtn, UDim.new(0, 7))
+	journalTabBtn.Activated:Connect(function()
+		if not StoryUiController.IsEnabled() then return end
 		activeTab = "Journal"
 		showingRewards = false
 		refreshAll()
@@ -1110,13 +1193,25 @@ local function buildGui()
 	rewardsTab.Name = "RewardsTab"
 	rewardsTab.Position = UDim2.fromOffset(176, 0)
 	rewardsTab.Size = UDim2.fromOffset(82, 44)
-	rewardsTab.BackgroundColor3 = Color3.fromRGB(28, 36, 50)
+	rewardsTab.BackgroundColor3 = Harbor.Raised
 	rewardsTab.TextColor3 = Color3.fromRGB(244, 241, 223)
-	rewardsTab.Font = Enum.Font.GothamBold
+	rewardsTab.FontFace = NauticalUi.Fonts.Strong
 	rewardsTab.TextSize = 12
-	rewardsTab.Text = "Rewards"
+	rewardsTab.Text = ""
 	rewardsTab.Visible = false
 	rewardsTab.Parent = tabRow
+	Glyphs.Tile(rewardsTab, "HarborBook", UDim2.fromOffset(7, 10), 24)
+	local rewardsLabel = Instance.new("TextLabel")
+	rewardsLabel.Position = UDim2.fromOffset(38, 0)
+	rewardsLabel.Size = UDim2.new(1, -43, 1, 0)
+	rewardsLabel.BackgroundTransparency = 1
+	rewardsLabel.FontFace = NauticalUi.Fonts.Strong
+	rewardsLabel.Text = "Species progress"
+	rewardsLabel.TextSize = 12
+	rewardsLabel.TextColor3 = Harbor.Shell
+	rewardsLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	rewardsLabel.TextXAlignment = Enum.TextXAlignment.Left
+	rewardsLabel.Parent = rewardsTab
 	createCorner(rewardsTab, UDim.new(0, 9))
 	rewardsTab.Activated:Connect(function()
 		activeTab = "Fish"
@@ -1153,7 +1248,7 @@ local function buildGui()
 	zoneFilterLayout.Padding = UDim.new(0, 4)
 	zoneFilterLayout.Parent = zoneFilterRow
 
-	zoneFilterButtons.All = makeFilterPill(zoneFilterRow, "All", 36, function()
+	zoneFilterButtons.All = makeFilterPill(zoneFilterRow, "All regions", 78, function()
 		zoneFilter = "All"
 		refreshAll()
 	end)
@@ -1200,7 +1295,7 @@ local function buildGui()
 	tierFilterLayout.Padding = UDim.new(0, 4)
 	tierFilterLayout.Parent = tierFilterRow
 
-	rarityFilterButtons.All = makeFilterPill(tierFilterRow, "All", 34, function()
+	rarityFilterButtons.All = makeFilterPill(tierFilterRow, "All rarities", 78, function()
 		rarityFilter = "All"
 		refreshAll()
 	end)
@@ -1250,6 +1345,41 @@ local function buildGui()
 	mLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	mLayout.Parent = milestonesRow
 
+	searchShell = Instance.new("Frame")
+	searchShell.Name = "FishBookSearchShell"
+	searchShell.BackgroundColor3 = Harbor.Raised
+	searchShell.BorderSizePixel = 0
+	searchShell.ClipsDescendants = true
+	searchShell.Parent = modalFrame
+	createCorner(searchShell, UDim.new(0, 8))
+	createStroke(searchShell, Palette.Edge, 0.65)
+	Glyphs.Tile(searchShell, "HarborBook", UDim2.fromOffset(7, 8), 24)
+
+	searchField = Instance.new("TextBox")
+	searchField.Name = "FishBookSearch"
+	searchField.ClearTextOnFocus = false
+	searchField.BackgroundTransparency = 1
+	searchField.TextColor3 = Harbor.Shell
+	searchField.PlaceholderColor3 = Harbor.Muted
+	searchField.PlaceholderText = "Search discovered fish"
+	searchField.Text = ""
+	searchField.TextSize = 13
+	searchField.FontFace = NauticalUi.Fonts.Text
+	searchField.TextXAlignment = Enum.TextXAlignment.Left
+	searchField.Position = UDim2.fromOffset(41, 0)
+	searchField.Size = UDim2.new(1, -51, 1, 0)
+	searchField.Parent = searchShell
+	searchField:GetPropertyChangedSignal("Text"):Connect(function()
+		searchVersion += 1
+		local version = searchVersion
+		task.delay(0.18, function()
+			if version ~= searchVersion or not modalFrame.Visible then return end
+			searchQuery = string.lower(string.sub(string.match(searchField.Text, "^%s*(.-)%s*$") or "", 1, 52))
+			if speciesGrid then speciesGrid.CanvasPosition = Vector2.zero end
+			refreshAll()
+		end)
+	end)
+
 	-- Species grid
 	speciesGrid = Instance.new("ScrollingFrame")
 	speciesGrid.Name = "SpeciesGrid"
@@ -1266,7 +1396,20 @@ local function buildGui()
 	gridLayout.CellSize = UDim2.fromOffset(226, 210)
 	gridLayout.CellPadding = UDim2.fromOffset(10, 10)
 	gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	gridLayout.Parent = speciesGrid
+		gridLayout.Parent = speciesGrid
+	emptyState = Instance.new("TextLabel")
+	emptyState.Name = "NoMatchingFish"
+	emptyState.BackgroundTransparency = 1
+	emptyState.TextColor3 = Palette.Muted
+	emptyState.Text = "No fish match these filters."
+	emptyState.TextSize = 13
+	emptyState.Font = Enum.Font.GothamMedium
+	emptyState.Size = UDim2.new(1, -32, 0, 32)
+	emptyState.Visible = false
+	emptyState.Parent = modalFrame
+	speciesGrid:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not speciesGrid.Visible then emptyState.Visible = false end
+	end)
 
 	-- Story Journal scroll (Ep. 1-24 replay & status)
 	journalScroll = Instance.new("ScrollingFrame")
@@ -1288,40 +1431,49 @@ local function buildGui()
 	journalLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	journalLayout.Parent = journalScroll
 
-	-- Use the available desktop space for a three-column field journal.
+	-- Use the available safe area (DeviceSafeInsets) so the header and close button
+	-- stay clear of notches, rounded corners, and compact phone edges.
 	local function arrangeForViewport()
 		local camera = workspace.CurrentCamera
-		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
+		local safeSize = screenGui.AbsoluteSize
+		local viewport = if safeSize.X > 0 and safeSize.Y > 0
+			then safeSize
+			elseif camera then camera.ViewportSize
+			else Vector2.new(1024, 768)
 		local wide = viewport.X >= 620 and viewport.Y >= 540 and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
 		local previousCompact = compactLayout
 		compactLayout = not wide
-		if wide then showingRewards = false end
 		local width = math.max(240, math.min(720, viewport.X - 24))
-		local height = math.max(220, math.min(600, viewport.Y - 72))
+		local height = math.max(220, math.min(600, viewport.Y - (if viewport.Y < 460 then 20 else 72)))
 		modalFrame.Size = UDim2.fromOffset(width, height)
-		titleLbl.Position = UDim2.fromOffset(50, 12)
-		titleLbl.Size = if wide then UDim2.fromOffset(160, 30) else UDim2.fromOffset(110, 24)
-		titleLbl.TextSize = if wide then 24 else 18
-		discoveredLabel.Visible = wide
-		discoveredLabel.Position = UDim2.fromOffset(214, 18)
-		closeBtn.Size = UDim2.fromOffset(44, 44)
-		closeBtn.Position = UDim2.new(1, -10, 0, 6)
-		claimAllBtn.Position = UDim2.new(1, -60, 0, 8)
-		claimAllBtn.Size = if wide then UDim2.fromOffset(136, 36) else UDim2.fromOffset(96, 44)
+		titleLbl.Position = UDim2.fromOffset(54, 12)
+		titleLbl.Size = UDim2.new(1, -144, 0, 24)
+		titleLbl.TextSize = 19
+		discoveredLabel.Visible = true
+		discoveredLabel.Position = UDim2.fromOffset(54, 35)
+		closeBtn.Size = UDim2.fromOffset(63, 44)
+		closeBtn.Position = UDim2.new(1, -13, 0, 8)
+		claimAllBtn.Position = UDim2.new(1, -16, 1, -54)
+		claimAllBtn.Size = UDim2.fromOffset(if wide then 164 else 96, 44)
 		claimAllBtn.TextSize = if wide then 12 else 11
-		tabRow.Position = UDim2.fromOffset(16, if wide then 54 else 44)
-		tabRow.Size = UDim2.new(1, -32, 0, if wide then 34 else 44)
-		local tabWidth = math.floor((width - 44) / 3)
-		fishTabBtn.Size = if wide then UDim2.fromOffset(112, 34) else UDim2.fromOffset(tabWidth, 44)
-		journalTabBtn.Position = UDim2.fromOffset(if wide then 120 else tabWidth + 6, 0)
-		journalTabBtn.Size = if wide then UDim2.fromOffset(188, 34) else UDim2.fromOffset(tabWidth, 44)
-		rewardsTab.Visible = not wide
-		rewardsTab.Position = UDim2.fromOffset(2 * (tabWidth + 6), 0)
+		tabRow.Position = UDim2.fromOffset(13, 57)
+		tabRow.Size = UDim2.new(1, -26, 0, 44)
+		local tabWidth = math.floor((width - 44) / (if StoryUiController.IsEnabled() then 3 else 2))
+		fishTabBtn.Size = UDim2.fromOffset(tabWidth, 44)
+		journalTabBtn.Position = UDim2.fromOffset(tabWidth + 6, 0)
+		journalTabBtn.Size = UDim2.fromOffset(tabWidth, 44)
+		rewardsTab.Visible = true
+		rewardsTab.Position = UDim2.fromOffset((if StoryUiController.IsEnabled() then 2 else 1) * (tabWidth + 6), 0)
 		rewardsTab.Size = UDim2.fromOffset(tabWidth, 44)
-		zoneFilterRow.Position = UDim2.fromOffset(16, if wide then 96 else 94)
-		tierFilterRow.Position = UDim2.fromOffset(16, if wide then 132 else 140)
+		local shortLandscape = viewport.Y < 460
+		searchShell.Position = UDim2.fromOffset(13, 107)
+		searchShell.Size = UDim2.new(1, -26, 0, 40)
+		zoneFilterRow.Position = UDim2.fromOffset(13, 153)
+		tierFilterRow.Position = if shortLandscape then UDim2.new(0.5, 4, 0, 153)
+			else UDim2.fromOffset(13, if wide then 192 else 202)
 		for _, row in ipairs({ zoneFilterRow, tierFilterRow }) do
-			row.Size = UDim2.new(1, -32, 0, if wide then 32 else 44)
+			row.Size = if shortLandscape then UDim2.new(0.5, -20, 0, 44)
+				else UDim2.new(1, -32, 0, if wide then 32 else 44)
 			for _, child in ipairs(row:GetChildren()) do
 				if child:IsA("TextButton") then
 					child.Size = UDim2.fromOffset(math.max(44, child.Size.X.Offset), if wide then 32 else 44)
@@ -1329,30 +1481,43 @@ local function buildGui()
 				end
 			end
 		end
-		milestonesRow.Position = UDim2.fromOffset(16, if wide then 170 else 94)
-		milestonesRow.Size = if wide then UDim2.new(1, -32, 0, 94) else UDim2.new(1, -32, 1, -106)
-		milestonesRow.ScrollingEnabled = not wide
-		milestonesRow.AutomaticCanvasSize = if wide then Enum.AutomaticSize.None else Enum.AutomaticSize.Y
-		mLayout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
-		local gridTop = if wide then 270 else 190
+		milestonesRow.Position = UDim2.fromOffset(13, 107)
+		milestonesRow.Size = UDim2.new(1, -26, 1, -167)
+		milestonesRow.ScrollingEnabled = true
+		milestonesRow.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		mLayout.FillDirection = Enum.FillDirection.Vertical
+		local gridTop = if shortLandscape then 201 elseif wide then 230 else 251
 		speciesGrid.Position = UDim2.fromOffset(16, gridTop)
+		emptyState.Position = UDim2.fromOffset(16, gridTop)
 		speciesGrid.Size = UDim2.new(1, -32, 1, -(gridTop + 14))
 		local columns = math.max(1, math.floor((width - 32 + 10) / 230))
 		gridLayout.CellSize = UDim2.fromOffset(math.floor((width - 36 - (columns - 1) * 10) / columns), if wide then 210 else 222)
-		journalScroll.Position = UDim2.fromOffset(16, if wide then 76 else 94)
-		journalScroll.Size = UDim2.new(1, -32, 1, if wide then -90 else -106)
+		journalScroll.Position = UDim2.fromOffset(13, 107)
+		journalScroll.Size = UDim2.new(1, -26, 1, -120)
 		if previousCompact ~= compactLayout and modalFrame.Visible then refreshAll() end
 	end
 	arrangeForViewport()
-	local camera = workspace.CurrentCamera
-	if camera then camera:GetPropertyChangedSignal("ViewportSize"):Connect(arrangeForViewport) end
+	local cameraViewportConn: RBXScriptConnection? = nil
+	local function bindCamera()
+		if cameraViewportConn then cameraViewportConn:Disconnect(); cameraViewportConn = nil end
+		local camera = workspace.CurrentCamera
+		if camera then
+			cameraViewportConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(arrangeForViewport)
+		end
+		arrangeForViewport()
+	end
+	bindCamera()
+	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrangeForViewport)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(arrangeForViewport)
 end
 
-function FishBookUiController.OpenModal()
+function FishBookUiController.OpenModal(view: ("Search" | "Progress")?)
 	if modalFrame then
+		if view then activeTab = "Fish"; showingRewards = view == "Progress" end
 		modalFrame.Visible = true
 		refreshAll()
+		if view == "Search" and searchField and searchField.Visible then searchField:CaptureFocus() end
 	end
 end
 
@@ -1438,9 +1603,9 @@ function FishBookUiController.Init(bookRemotes: FishBookRemotes)
 			return
 		end
 		if input.KeyCode == Enum.KeyCode.B then
+			local owner = ModalInput.GetOwner()
+			if modalFrame and not modalFrame.Visible and owner and ModalInput.Owns(owner) then return end
 			toggleModal()
-		elseif input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB then
-			if detailPage then detailPage:Destroy() else closeModal() end
 		end
 	end)
 

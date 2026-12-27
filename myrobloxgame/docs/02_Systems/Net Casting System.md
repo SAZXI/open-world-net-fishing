@@ -2,7 +2,7 @@
 title: Net Casting System
 status: active
 area: systems
-updated: 2026-12-03
+updated: 2026-12-27
 ---
 
 # Net Casting System
@@ -62,7 +62,7 @@ stateDiagram-v2
   1. **Capacity reached:** `caughtCount >= net.Capacity`
   2. **Timer expired:** `soakElapsed >= net.MaxSoakTime`
 - **Catch Ticks & Multi-System Modifiers:** During `Soaking`, the server evaluates a catch roll every `CatchInterval` (faster when targeting a shadow than during open-water fallback). Each roll selects a species, `sizeTier` (`Small`–`Colossal`), and `oddsDenom` (`1 in X`) from the active zone pool (`SunnyIsland` → `SunkenReach`), constrained by effective `RarityCapRank` (side nets inherit the player's highest owned main-ladder cap) and scaled across **rarity, mutation, and size odds** by unified **Luck** (net `Luck` + Net Luck upgrades + boat `Cabin` & signature perks + License & Rebirth luck + Bait/Chum + Weather/Tide/`GlowtideSurge` + Hotspots/Trophies + `EnchantsConfig` + Co-op Crew/Shared Nets) and **Fair-Odds Pity**.
-- **Pity Floor & Auto-Sell Weave:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Normal Common zone fish (`usedPity = true`). When a net carries the `AutoSellWeave` enchant, unmutated `Common`/`Uncommon` catches are converted directly into Coins on haul completion (advancing `SellCount`/`SellCoins` Daily & Weekly tasks) while keeping all mutated catches and `Unusual+` fish safe in the bag (respecting bag capacity on chain pulls). Haul banners display total Coin value (`+N fish • X C`) alongside standout size/odds highlights (e.g., `[Colossal • 1 in 2.4K]`).
+- **Pity Floor & Auto-Sell Weave:** If `MaxSoakTime` expires with `0` catches, the server awards `1` Normal baseline-rarity fish from the current zone (`usedPity = true`). When a net carries the `AutoSellWeave` enchant, unmutated `Common`/`Uncommon` catches are converted directly into Coins on haul completion (advancing `SellCount`/`SellCoins` Daily & Weekly tasks) while keeping all mutated catches and `Unusual+` fish safe in the bag (respecting bag capacity on chain pulls). Haul banners display total Coin value (`+N fish • X C`) alongside standout size/odds highlights (e.g., `[Colossal • 1 in 2.4K]`).
 - **Inventory Commit:** Catches are held in the active server session during `Soaking` and committed to `PlayerInventoryService` only when `Hauling` completes cleanly.
 - **AFK Auto-Recast:** Players can toggle `SetAutoCast` (`true`/`false`). While enabled and the player remains in a valid casting position, `Cooldown` automatically transitions back to `Casting`. Overall AFK income pacing targets ~40% of active Challenge play (per [[Concept_Summary]]).
 
@@ -72,10 +72,10 @@ stateDiagram-v2
 - **Trigger & Auto-Cast Rule:** Activated via `RequestCast { mode = "Challenge" }` (`[Q]` key or bottom HUD `Challenge` button). Automatically disables `autoCastEnabled` for that cast since Challenge Mode is active play.
 - **Server-Validated Timing Window:** At cast launch, the server starts a `1.4s` sweep timer with a per-cast randomized sweet-spot center in `[0.48, 0.78]` and broadcasts `challengeWindow` to the owner. When `SubmitChallengeTiming { cycleId }` arrives, the server grades elapsed time against `workspace:GetServerTimeNow()` (`±0.08` `Perfect`, `±0.19` `Good`, `120ms` network grace at expiry; late/unsubmitted casts resolve cleanly to `Miss`).
 - **Cozy Reward Scaling:**
-  - **Perfect:** `0.55x` catch interval, `0.75x` haul duration, `+0.45` bonus luck, `+2` guaranteed bonus catch rolls, and boosted **Dual-Mutation** roll odds (`rollMutations`, capped at 2 distinct mutations).
-  - **Good:** `0.75x` catch interval, `0.88x` haul duration, `+0.20` bonus luck, and `+1` guaranteed bonus catch roll.
+  - **Perfect:** `0.75x` catch interval, `0.90x` haul duration, `+0.30` bonus luck, `+2` guaranteed bonus catch rolls, and boosted **Dual-Mutation** roll odds (`rollMutations`, capped at 2 distinct mutations).
+  - **Good:** `0.86x` catch interval, `0.94x` haul duration, `+0.15` bonus luck, and `+1` guaranteed bonus catch roll.
   - **Miss:** `1.0x` normal Easy-mode catch interval, haul speed, and luck (`0` bonus rolls) — no lost cast or punishment.
-- **Resisting Fish Challenges:** Shadows spawned from aggressive predator species (`IsResisting = true` across `12` species: `Pike`, `Barracuda`, `Swordfish`, `Marlin`, `PearlShark`, `Hammerhead`, `GreatWhite`, `WhaleShark`, `TigerShark`, `MakoShark`, `ThresherShark`, and `Sawfish`) tighten the `Perfect`/`Good` timing window by `20%` (`0.80x` width), emit `isResisting = true` in `CastStateChanged` (showing a `"Resisting!"` prompt on the timing bar), and award `+1` extra bonus catch roll plus `+0.25x` extra luck on `Good`/`Perfect` grades (`PredatorChum` bait raises resisting species spawn weights `+75%`).
+- **Resisting Fish Challenges:** Shadows spawned from aggressive predator species (`IsResisting = true` across `12` species: `Pike`, `Barracuda`, `Swordfish`, `Marlin`, `PearlShark`, `Hammerhead`, `GreatWhite`, `WhaleShark`, `TigerShark`, `MakoShark`, `ThresherShark`, and `Sawfish`) tighten the `Perfect`/`Good` timing window by `20%` (`0.80x` width), emit `isResisting = true` in `CastStateChanged` (showing a `"Resisting!"` prompt on the timing bar), and award `+1` extra bonus catch roll plus `+0.25x` extra luck on `Good`/`Perfect` grades (`PredatorChum` bait raises resisting species spawn weights `2.0x`).
 
 ---
 
@@ -88,6 +88,13 @@ stateDiagram-v2
   - Grants **`+12%` luck** (`+0.24` cap) and **`+15%` mutation chance** (`1.30x` cap) per shared soaking boatmate across shadow catches, open-water catches, and Challenge bonus rolls.
 - **Live Status Sync:** The server sends refreshed co-op status when a player starts casting, enters soaking, begins hauling, changes seats, or returns to idle. This clears Shared Net status as soon as a boatmate leaves `Soaking` while preserving Crew Aura for other active fishing states.
 - **Minimal HUD & Studio Debug Helper:** Reuses `CastStateChanged.coop` to show a non-blocking `CoopPill` inside the bottom HUD cluster only while seated with active boatmates (`sameBoatAllies > 0` or `sharedAllies > 0`). In Studio (`RunService:IsStudio()`), `/coop mock <0..3>` *(or `/coop mock boat <0..3>`)* simulates boatmates solo while you are seated on a boat.
+
+---
+
+## 5c. Interactive Fish Pull-Out (Hold Fish in Hand)
+- **How Players Use It:** Tap any fish row in **Fish Bag** (`HudBagPanel`) to equip it into your hand (closing the Bag to show it immediately), or use the compact **`Hold Fish` / `Tap to put away`** HUD pill (`HeldFishHUD`, bottom-left on Desktop, top-left clear of the thumbstick on Touch) to pull out or stow your last-held / latest catch in one tap.
+- **Server Replication (`HeldFishService` + `SetHeldFish`):** Validates species, size tier, weight bounds, and mutations (`0.20s` debounce) and replicates via `Player` attributes (`HeldFishUid`, `HeldFishId`, `HeldFishSizeTier`, `HeldFishWeight`, `HeldFishMutations`) so all players—including late-joiners—see the exact fish in your hand.
+- **3D Visuals & R15 Pose (`HeldFishController`):** Renders the live rigged species model via `FishVisualRigUtil.CloneHeroFish` scaled by `SizeClass × SizeTier.VisualScale` (`Small 0.80x` → `Colossal 1.85x`, capped `1.55`), applies mutation highlights/particles/Rainbow shimmer, runs a `0.24s` ease-out R15 arm-raise pose (automatically switching to a **two-handed cradle** for `Huge`/`Colossal` fish), and stays visible in Photo Mode while auto-stowing on cast, boat seat, death/respawn, or selling/moving the fish.
 
 ---
 

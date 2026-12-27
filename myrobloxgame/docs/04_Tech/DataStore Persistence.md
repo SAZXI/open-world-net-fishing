@@ -2,10 +2,12 @@
 title: DataStore Persistence
 status: active
 area: tech
-updated: 2026-12-17
+updated: 2026-12-27
 ---
 
 # DataStore Persistence
+
+> **Plot 01 data:** The serialized profile stores the catch crate as `catchCrate`; older saves without this field start with an empty crate. Fish transfers retain existing fish identity and attributes; ownership follows the player profile, not the land instance. Latest pilot persistence/rejoin verification is open. See [[Economy and Showcase System]] and [[RemoteEvent Contracts]].
 
 ## 1. Overview & Design Goals
 `DataStorePersistenceService` (`ServerScriptService/Economy/DataStorePersistenceService`) hydrates and persists `PlayerInventoryService` profiles across sessions using `DataStoreService`, with an explicit `IsProfileLoaded(player)` gate guarding mutations and net casts until hydration finishes. See [[Concept_Summary]], [[Economy and Showcase System]], [[Net Progression and Shop]], and [[RemoteEvent Contracts]].

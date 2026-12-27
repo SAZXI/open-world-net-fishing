@@ -15,6 +15,7 @@ local CastingConstants = {
 		CastStateChanged = "CastStateChanged",
 		HaulCompleted = "HaulCompleted",
 		NetVisualSync = "NetVisualSync",
+		SetHeldFish = "SetHeldFish",
 	}),
 
 	STATES = table.freeze({
@@ -112,15 +113,15 @@ local CastingConstants = {
 	CHALLENGE_RESISTING_BONUS_LUCK = 0.25,
 	CHALLENGE_REWARDS = table.freeze({
 		Perfect = table.freeze({
-			IntervalMultiplier = 0.55,
-			HaulDurationMultiplier = 0.75,
-			BonusLuck = 0.45,
+			IntervalMultiplier = 0.75,
+			HaulDurationMultiplier = 0.90,
+			BonusLuck = 0.30,
 			BonusCatchRolls = 2,
 		}),
 		Good = table.freeze({
-			IntervalMultiplier = 0.75,
-			HaulDurationMultiplier = 0.88,
-			BonusLuck = 0.20,
+			IntervalMultiplier = 0.86,
+			HaulDurationMultiplier = 0.94,
+			BonusLuck = 0.15,
 			BonusCatchRolls = 1,
 		}),
 		Miss = table.freeze({

@@ -131,24 +131,28 @@ def load_configs() -> Dict[str, Any]:
     parity_checks = [
         ("FishSpawnerService shadow/open boost 1.35/0.75",
          r"local boost = if isShadow then 1\.35 else 0\.75", spawner_src),
-        ("FishSpawnerService rarity luck exponent 0.45",
-         r"math\.max\(0,\s*spec\.RarityRank - 1\) \* 0\.45", spawner_src),
+        ("FishSpawnerService soft luck compression above 2.5",
+         r"if clamped <= 2\.5 then\s+return clamped\s+end\s+local excess = clamped - 2\.5\s+return 2\.5 \+ excess / \(1 \+ excess \* 0\.25\)", spawner_src),
+        ("FishSpawnerService relative rarity luck exponent 0.45",
+         r"math\.max\(0,\s*spec\.RarityRank - minRank\) \* 0\.45", spawner_src),
         ("FishSpawnerService resistingWeightMult check",
          r"if resistingWeightMult and resistingWeightMult > 1 and spec\.IsResisting == true then", spawner_src),
-        ("FishSpawnerService mutation rareTilt (<=16, 0.12, cap 3.0)",
-         r"mut\.Weight <= 16 and luckDelta > 0\s+then math\.min\(3\.0,\s*1 \+ luckDelta \* \(16 / mut\.Weight\) \* 0\.12\)", spawner_src),
-        ("FishSpawnerService first mutation chance (0.14*luck + 0.08, cap 0.72)",
-         r"math\.clamp\(\(0\.14 \* luck \+ \(if isPerfectChallenge then 0\.08 else 0\)\) \* chanceScale,\s*0,\s*0\.72\)", spawner_src),
-        ("FishSpawnerService dual mutation gate (luck>=1.25 -> 0.04+0.08, perfect +0.18, cap 0.40)",
-         r"if luck >= 1\.25 then math\.clamp\(0\.04 \+ \(luck - 1\.25\) \* 0\.08,\s*0\.04,\s*0\.28\) else 0", spawner_src),
-        ("FishSpawnerService perfect dual +0.18 & cap 0.40",
-         r"local perfectDual = if isPerfectChallenge then 0\.18 else 0\s+local secondChance = math\.clamp\(\(highLuckDual \+ perfectDual\) \* chanceScale,\s*0,\s*0\.40\)", spawner_src),
+        ("FishSpawnerService mutation weight mult cap 5.0",
+         r"mult = math\.min\(5\.0,\s*rawMult\)", spawner_src),
+        ("FishSpawnerService mutation rareTilt (<=16, 0.025, cap 1.4)",
+         r"mut\.Weight <= 16 and luckDelta > 0\s+then math\.min\(1\.4,\s*1 \+ luckDelta \* \(16 / mut\.Weight\) \* 0\.025\)", spawner_src),
+        ("FishSpawnerService first mutation chance (0.14*compressedLuck + 0.08, cap 0.45)",
+         r"math\.clamp\(\(0\.14 \* compressedLuck \+ \(if isPerfectChallenge then 0\.08 else 0\)\) \* chanceScale,\s*0,\s*0\.45\)", spawner_src),
+        ("FishSpawnerService dual mutation gate (compressedLuck>=1.25 -> 0.02+0.03, cap 0.06)",
+         r"if compressedLuck >= 1\.25 then math\.clamp\(0\.02 \+ \(compressedLuck - 1\.25\) \* 0\.03,\s*0\.02,\s*0\.06\) else 0", spawner_src),
+        ("FishSpawnerService perfect dual +0.03 & cap 0.10",
+         r"local perfectDual = if isPerfectChallenge then 0\.03 else 0\s+local secondChance = math\.clamp\(\(highLuckDual \+ perfectDual\) \* chanceScale,\s*0,\s*0\.10\)", spawner_src),
         ("FishSpawnerService rarity soft pity strict > PITY_RARITY_SOFT_START",
          r"elseif rarityDryStreak > CastingConstants\.PITY_RARITY_SOFT_START then", spawner_src),
         ("FishSpawnerService mutation soft pity strict > PITY_MUTATION_SOFT_START & cap 0.95",
          r"elseif mutationDryStreak > CastingConstants\.PITY_MUTATION_SOFT_START then", spawner_src),
-        ("FishSpawnerService size tier luck weights (0.35, 0.45, 0.85, 1.40 cap 5.0)",
-         r"spec\.Weight / \(1 \+ luckDelta \* 0\.35\).*spec\.Weight \* \(1 \+ luckDelta \* 0\.45\).*spec\.Weight \* \(1 \+ luckDelta \* 0\.85\).*spec\.Weight \* math\.min\(5\.0,\s*1 \+ luckDelta \* 1\.40\)", spawner_src),
+        ("FishSpawnerService size tier luck weights (0.35, 0.45, 0.65, 0.25 cap 1.6)",
+         r"spec\.Weight / \(1 \+ luckDelta \* 0\.35\).*spec\.Weight \* \(1 \+ luckDelta \* 0\.45\).*spec\.Weight \* \(1 \+ luckDelta \* 0\.65\).*spec\.Weight \* math\.min\(1\.6,\s*1 \+ luckDelta \* 0\.25\)", spawner_src),
         ("FishSpawnerService contextual mults (Night Lantern 2.2/Star 2.5/Shadow 2.0)",
          r'if timePhase == "Night" then\s+boost\("Lantern",\s*2\.2\)\s+boost\("Star",\s*2\.5\)\s+boost\("Shadow",\s*2\.0\)', spawner_src),
         ("FishSpawnerService contextual mults (SunkenReach Frost 2.4/Storm 2.0/Shadow 2.4)",
@@ -429,8 +433,20 @@ def build_contextual_mutation_mults(
 
     if weather == "LightRain":
         boost("Storm", 2.2)
+    elif weather == "Squall":
+        boost("Storm", 3.2)
+        boost("Bubble", 1.5)
 
     return out
+
+
+def compress_effective_luck(raw_luck: float) -> float:
+    """Exact mirror of FishSpawnerService.compressEffectiveLuck."""
+    clamped = max(1.0, raw_luck)
+    if clamped <= 2.5:
+        return clamped
+    excess = clamped - 2.5
+    return 2.5 + excess / (1.0 + excess * 0.25)
 
 
 def compute_fish_weights(
@@ -460,13 +476,15 @@ def compute_fish_weights(
             eff_luck += min(cast_consts["PITY_RARITY_LUCK_CAP"], extra * cast_consts["PITY_RARITY_LUCK_PER_DRY"])
             target_boost = 1.0 + extra * cast_consts["PITY_RARITY_WEIGHT_PER_DRY"]
 
+    compressed_luck = compress_effective_luck(eff_luck)
+    min_rank = min((s["RarityRank"] for s in active), default=1)
     weights: List[float] = []
     boost = 1.35 if is_shadow else 0.75
     for spec in active:
         w = spec["SpawnWeight"]
-        if spec["RarityRank"] > 1:
-            rank_power = max(0, spec["RarityRank"] - 1) * 0.45
-            w = w * (max(1.0, eff_luck) ** rank_power) * boost
+        if spec["RarityRank"] > min_rank:
+            rank_power = max(0, spec["RarityRank"] - min_rank) * 0.45
+            w = w * (compressed_luck ** rank_power) * boost
         if target_boost > 1.0 and target_rarity_rank and spec["RarityRank"] >= target_rarity_rank:
             w *= target_boost
         if resisting_mult > 1.0 and spec["IsResisting"]:
@@ -505,7 +523,7 @@ def compute_mutation_weights(
     luck: float,
 ) -> Tuple[List[Dict[str, Any]], List[float]]:
     """Exact mirror of FishSpawnerService.pickWeightedMutation (including rareTilt)."""
-    luck_delta = max(0.0, luck - 1.0)
+    luck_delta = max(0.0, compress_effective_luck(luck) - 1.0)
     cands: List[Dict[str, Any]] = []
     weights: List[float] = []
     for mut in cfg["mutations"]:
@@ -513,9 +531,9 @@ def compute_mutation_weights(
             continue
         mult = 1.0
         if weight_mults and mut["Id"] in weight_mults and weight_mults[mut["Id"]] > 0:
-            mult = weight_mults[mut["Id"]]
+            mult = min(5.0, weight_mults[mut["Id"]])
         rare_tilt = (
-            min(3.0, 1.0 + luck_delta * (16.0 / mut["Weight"]) * 0.12)
+            min(1.4, 1.0 + luck_delta * (16.0 / mut["Weight"]) * 0.025)
             if (mut["Weight"] <= 16.0 and luck_delta > 0.0)
             else 1.0
         )
@@ -553,16 +571,17 @@ def mutation_roll_chances(
 ) -> Tuple[float, float]:
     """Exact mirror of FishSpawnerService.rollMutations firstChance & secondChance."""
     cs = chance_scale if chance_scale > 0 else 1.0
-    first_chance = max(0.0, min(0.72, (0.14 * luck + (0.08 if is_perfect else 0.0)) * cs))
+    comp_luck = compress_effective_luck(luck)
+    first_chance = max(0.0, min(0.45, (0.14 * comp_luck + (0.08 if is_perfect else 0.0)) * cs))
     if mutation_dry_streak is not None and cast_consts is not None:
         if mutation_dry_streak >= int(cast_consts["PITY_MUTATION_HARD_FLOOR"]):
             first_chance = 1.0
         elif mutation_dry_streak > int(cast_consts["PITY_MUTATION_SOFT_START"]):
             extra = mutation_dry_streak - int(cast_consts["PITY_MUTATION_SOFT_START"])
             first_chance = max(0.0, min(0.95, first_chance + extra * cast_consts["PITY_MUTATION_CHANCE_PER_DRY"]))
-    high_luck_dual = max(0.04, min(0.28, 0.04 + (luck - 1.25) * 0.08)) if luck >= 1.25 else 0.0
-    perfect_dual = 0.18 if is_perfect else 0.0
-    second_chance = max(0.0, min(0.40, (high_luck_dual + perfect_dual) * cs))
+    high_luck_dual = max(0.02, min(0.06, 0.02 + (comp_luck - 1.25) * 0.03)) if comp_luck >= 1.25 else 0.0
+    perfect_dual = 0.03 if is_perfect else 0.0
+    second_chance = max(0.0, min(0.10, (high_luck_dual + perfect_dual) * cs))
     return first_chance, second_chance
 
 
@@ -595,7 +614,7 @@ def roll_mutations(
 
 def compute_size_probs(cfg: Dict[str, Any], luck: float, is_trophy: bool = False) -> Dict[str, float]:
     """Exact mirror of FishSpawnerService.rollSizeTier."""
-    luck_delta = max(0.0, luck - 1.0)
+    luck_delta = max(0.0, compress_effective_luck(luck) - 1.0)
     ws: Dict[str, float] = {}
     total = 0.0
     for spec in cfg["size_tiers"]:
@@ -609,9 +628,9 @@ def compute_size_probs(cfg: Dict[str, Any], luck: float, is_trophy: bool = False
         elif sid == "Big":
             w = spec["Weight"] * (1.0 + luck_delta * 0.45)
         elif sid == "Huge":
-            w = spec["Weight"] * (1.0 + luck_delta * 0.85)
+            w = spec["Weight"] * (1.0 + luck_delta * 0.65)
         elif sid == "Colossal":
-            w = spec["Weight"] * min(5.0, 1.0 + luck_delta * 1.40)
+            w = spec["Weight"] * min(1.6, 1.0 + luck_delta * 0.25)
         else:
             raise ParseOrParityError(f"Unknown SizeTier id: {sid}")
         ws[sid] = w
@@ -1183,9 +1202,10 @@ def run_all(seed: int, samples: int, pity_samples: int) -> None:
     print("  - SpeedDelta = added C/min from faster bite intervals; QualityDelta = added C/min from luck/mutation/resisting.")
     print("  - NetProfit = (SpeedDelta + QualityDelta) - BaitCost/min; NetROI% = (NetProfit / BaitCost/min) * 100.")
 
+    # Legacy fishing scenarios, not shop locations. Shop locations come from NetConfig.
     STAGES = [
         ("Twine", "SunnyIsland"),
-        ("Rope", "LanternHarbor"),
+        ("Rope", "LanternHarbor"),  # Fishing scenario; the shop is NetConfig.Rope.ShopZoneId.
         ("Reed", "Driftshore"),
         ("Bamboo", "Bluewide"),
         ("Iron", "DeepReef"),
@@ -1265,14 +1285,343 @@ def run_all(seed: int, samples: int, pity_samples: int) -> None:
     print("     and the deferred ~45-minute fresh-profile progression playtest.")
 
 
+def load_ledger_inputs(args: argparse.Namespace) -> Dict[str, Any]:
+    """Read reward data from source. Rotations must be pinned from Roblox's Random, not Python's."""
+    shared = SHARED_DIR
+    economy = read_required(shared / "EconomyConstants.luau")
+
+    def number(src: str, key: str) -> int:
+        return int(parse_number_field(src, key) or 0)
+
+    def numeric_table(src: str, name: str) -> Dict[str, int]:
+        body = require_match(
+            rf"{name}\s*=\s*table\.freeze\(\{{(.*?)\}}\)", src, name, re.DOTALL
+        ).group(1)
+        return {key: int(value) for key, value in re.findall(r"(\w+)\s*=\s*(\d+)", body)}
+
+    def tasks(filename: str) -> Dict[str, Dict[str, Any]]:
+        src = read_required(shared / filename)
+        blocks = re.findall(r"^\t(\w+)\s*=\s*table\.freeze\(\{(.*?)^\t\}\),", src, re.M | re.S)
+        result = {}
+        for key, body in blocks:
+            if "RewardCoins" not in body:
+                continue
+            result[key] = {
+                "kind": parse_string_field(body, "Kind"),
+                "target": number(body, "Target"),
+                "coins": number(body, "RewardCoins"),
+                "xp": number(body, "RewardXp"),
+                "min_level": number(body, "MinLicenseLevel"),
+                "zone": parse_string_field(body, "ZoneId", required=False),
+                "rarity": parse_string_field(body, "Rarity", required=False),
+            }
+        return result
+
+    day, week = args.ledger_day_key, args.ledger_week_key
+    if day is None or week is None or day < 0 or week != day // 7:
+        raise ParseOrParityError("Ledger requires matching UTC day/week keys (week = day // 7).")
+    daily = tasks("DailyTasksConfig.luau")
+    weekly = tasks("WeeklyTasksConfig.luau")
+    for label, ids, specs in (("daily", args.ledger_daily_ids, daily), ("weekly", args.ledger_weekly_ids, weekly)):
+        if not ids or len(set(ids)) != 3 or any(i not in specs or specs[i]["min_level"] > 1 for i in ids):
+            raise ParseOrParityError(f"Provide three distinct level-1 {label} IDs from the pinned Roblox rotation.")
+    # A fresh profile creates its rotation at level 1 and retains it until UTC reset.
+    # Validate pool eligibility, but do not claim to reproduce Roblox's Random stream.
+    daily_src = read_required(shared / "DailyTasksConfig.luau")
+    weekly_src = read_required(shared / "WeeklyTasksConfig.luau")
+
+    def pool(src: str, name: str) -> set[str]:
+        body = require_match(rf"local {name}:.*?table\.freeze\(\{{(.*?)\}}\)", src, name, re.S).group(1)
+        return set(re.findall(r'"([^"]+)"', body))
+
+    ds, dx = pool(daily_src, "STARTER_IDS"), pool(daily_src, "STRETCH_IDS")
+    ws = pool(weekly_src, "STARTER_IDS")
+    if not (all(i in ds for i in args.ledger_daily_ids[:2]) and args.ledger_daily_ids[2] in (dx | ds)):
+        raise ParseOrParityError("Daily IDs do not match the level-1 rotation pool order.")
+    if not all(i in ws for i in args.ledger_weekly_ids):
+        raise ParseOrParityError("Weekly IDs must be from the level-1 starter pool.")
+
+    cast = read_required(shared / "CastingConstants.luau")
+    xp_match = require_match(
+        r"return math\.floor\((\d+) \+ offset \* (\d+) \+ offset \* offset \* (\d+)\)",
+        economy, "license XP curve",
+    )
+    return {
+        "daily": {i: daily[i] for i in args.ledger_daily_ids},
+        "weekly": {i: weekly[i] for i in args.ledger_weekly_ids},
+        "daily_bonus": number(daily_src, "DAILY_BONUS_COINS"),
+        "daily_bonus_xp": number(daily_src, "DAILY_BONUS_XP"),
+        "weekly_bonus": number(weekly_src, "WEEKLY_BONUS_COINS"),
+        "weekly_bonus_xp": number(weekly_src, "WEEKLY_BONUS_XP"),
+        "book": numeric_table(economy, "FISH_BOOK_DISCOVERY_REWARDS"),
+        "catch_xp": numeric_table(economy, "LICENSE_CATCH_XP_BY_RARITY"),
+        "discovery_xp": numeric_table(economy, "LICENSE_DISCOVERY_XP_BY_RARITY"),
+        "milestone_xp": numeric_table(economy, "LICENSE_MILESTONE_XP"),
+        "level_coins": number(economy, "LICENSE_LEVEL_UP_COIN_MULT"),
+        "max_level": number(economy, "MAX_LICENSE_LEVEL"),
+        "xp_curve": tuple(map(int, xp_match.groups())),
+        "cast": float(parse_number_field(cast, "CAST_DURATION") or 0),
+        "cooldown": float(parse_number_field(cast, "COOLDOWN_DURATION") or 0),
+    }
+
+
+def run_easy_ledger(args: argparse.Namespace) -> None:
+    """One shared Easy catch stream; sell every haul and claim eligible rewards on each market visit."""
+    cfg = load_configs()
+    inputs = load_ledger_inputs(args)
+    twine, rope = cfg["nets"]["Twine"], cfg["nets"]["Rope"]
+    # Shop locations come from NetConfig, independently of the legacy fishing-stage scenarios.
+    zone = twine["ShopZoneId"]
+    if rope["ShopZoneId"] != zone:
+        raise ParseOrParityError("This ledger requires Twine and Rope shops in the same zone.")
+    if args.ledger_water not in ("shadow", "open"):
+        raise ParseOrParityError("Unknown ledger water type.")
+    times = [args.ledger_walk_to_fish, args.ledger_walk_to_market, args.ledger_sell_seconds,
+             args.ledger_claim_seconds, args.ledger_purchase_seconds]
+    if any(t is not None and (not math.isfinite(t) or t < 0) for t in times):
+        raise ParseOrParityError("Ledger times must be finite and nonnegative.")
+    timed = all(t is not None for t in times)
+    rng = random.Random(args.seed)
+    pool = get_zone_fish(cfg, zone, twine["RarityCapRank"])
+    if not pool:
+        raise ParseOrParityError("No eligible Twine fish in the ledger zone.")
+    price = rope["Price"]
+    print(f"Easy ledger | seed {args.seed} | {zone} | Rope shop {rope['ShopZoneId']} | {price:,} Coins")
+    print(f"UTC day {args.ledger_day_key}, week {args.ledger_week_key}; level-1 pinned rotations")
+    print("Daily:", ", ".join(inputs["daily"]), "| Weekly:", ", ".join(inputs["weekly"]))
+    print("Policy: sell each haul, claim available rewards, return to fish; no optional spending.")
+    print("Start at pinned UTC day boundary; resets require a new rotation.")
+    print("Rotation IDs are supplied from Roblox; pool eligibility is checked, RNG identity is not.")
+    print("Total elapsed time:", "enabled" if timed else "unknown (one or more interaction times missing)")
+    print("Fishing uses a seeded approximation, not Roblox RNG or measured live pacing.")
+    level, xp, active = 1, 0, 0.0
+    elapsed = {path: args.ledger_walk_to_fish or 0.0 for path in ("sales-only", "wallet")}
+    seen: set[str] = set()
+    book_unclaimed: Dict[str, int] = {}
+    claimed_milestones: set[str] = set()
+    book_src = read_required(SHARED_DIR / "EconomyConstants.luau")
+    book_milestones = []
+    for mid, zones in (("SunnyIsland", {"SunnyIsland"}), ("LanternHarbor", {"LanternHarbor"}),
+                       ("AllStarter", {"SunnyIsland", "LanternHarbor"})):
+        block = require_match(rf"^\t\t{mid}\s*=\s*table\.freeze\(\{{(.*?)^\t\t\}}\),",
+                              book_src, mid, re.M | re.S).group(1)
+        required = {f["Id"] for f in cfg["fish"].values() if zones.intersection(f["Zones"])}
+        book_milestones.append((mid, required, int(parse_number_field(block, "Reward") or 0)))
+    progress = {"daily": Counter(), "weekly": Counter()}
+    claimed = {"daily": set(), "weekly": set()}
+    bonus_claimed = {"daily": False, "weekly": False}
+    wallets = {"sales-only": 0, "wallet": 0}
+    milestones: Dict[str, Dict[str, Any]] = {k: {} for k in wallets}
+    bag_value = 0
+
+    def pending_rewards() -> int:
+        total = sum(book_unclaimed.values())
+        total += sum(reward for mid, required, reward in book_milestones
+                     if mid not in claimed_milestones and required and required <= seen)
+        for group in ("daily", "weekly"):
+            total += sum(spec["coins"] for task_id, spec in inputs[group].items()
+                         if task_id not in claimed[group] and progress[group][task_id] >= spec["target"])
+            if (not bonus_claimed[group] and all(progress[group][i] >= spec["target"]
+                    for i, spec in inputs[group].items())):
+                total += inputs[group + "_bonus"]
+        return total
+
+    def mark(path: str, event: str) -> None:
+        milestones[path].setdefault(event, (active, elapsed[path] if timed else None, wallets[path],
+                                            bag_value, pending_rewards() if path == "wallet" else 0))
+
+    def check_threshold(path: str) -> None:
+        if wallets[path] >= price:
+            mark(path, "30,000 spendable" if price == 30000 else f"{price:,} spendable")
+
+    def add_xp(amount: int) -> None:
+        nonlocal level, xp
+        xp += amount
+        a, b, c = inputs["xp_curve"]
+        while level < inputs["max_level"]:
+            offset = level - 1
+            needed = a + b * offset + c * offset * offset
+            if xp < needed:
+                break
+            xp -= needed
+            level += 1
+            if "purchase" not in milestones["wallet"]:
+                wallets["wallet"] += inputs["level_coins"] * level
+                check_threshold("wallet")
+
+    def advance(path: str, seconds: Optional[float]) -> None:
+        elapsed[path] += seconds or 0.0
+        if path == "wallet" and elapsed[path] >= 86400:
+            raise ParseOrParityError("Ledger crosses the pinned UTC day; model the next rotation separately.")
+
+    def task_event(kind: str, amount: int, fish: Optional[Dict[str, Any]] = None) -> None:
+        for group in ("daily", "weekly"):
+            for task_id, spec in inputs[group].items():
+                if spec["kind"] != kind or (spec["zone"] and spec["zone"] != zone):
+                    continue
+                if spec["rarity"] and (fish is None or spec["rarity"] != fish["Rarity"]):
+                    continue
+                progress[group][task_id] += amount
+
+    for haul in range(1, args.ledger_max_hauls + 1):
+        if all("purchase" in m for m in milestones.values()):
+            break
+        # Fixed water scenario. No physical shadow discovery or contention is simulated.
+        interval = max(0.65, twine["CatchInterval"])
+        if args.ledger_water == "open":
+            interval *= cfg["cast_consts"]["OPEN_WATER_INTERVAL_MULTIPLIER"]
+        bite = cfg["cast_consts"]["SHADOW_BITE_CHANCE" if args.ledger_water == "shadow" else "OPEN_WATER_BITE_CHANCE"]
+        bag: List[Dict[str, Any]] = []
+        soak = 0.0
+        luck = twine["Luck"] + ((level - 1) // 2) * 0.01
+        for _ in range(math.floor((twine["MaxSoakTime"] + 1e-9) / interval)):
+            if len(bag) >= twine["Capacity"]:
+                break
+            soak += interval
+            if rng.random() >= bite:
+                continue
+            fish = pick_weighted_fish(rng, pool, luck, args.ledger_water == "shadow")
+            size = roll_size_tier(rng, cfg, luck)
+            muts, mult = roll_mutations(rng, cfg, luck, build_contextual_mutation_mults(zone, {}, "Day", "Clear"))
+            weight = math.floor(rng.uniform(fish["MinWeight"], fish["MaxWeight"]) *
+                                rng.uniform(size["WeightMultMin"], size["WeightMultMax"]) * 100 + 0.5) / 100
+            lo = fish["MinWeight"] * size["WeightMultMin"]
+            hi = max(lo + 0.01, fish["MaxWeight"] * size["WeightMultMax"])
+            ratio = min(1.0, max(0.0, (weight - lo) / (hi - lo)))
+            value = max(1, math.floor(fish["BaseValue"] * (0.90 + 0.20 * ratio) * size["ValueMult"] * mult + 0.5))
+            bag.append({"fish": fish, "value": value, "muts": muts})
+        if len(bag) < twine["Capacity"]:
+            soak = twine["MaxSoakTime"]
+        if not bag:
+            # Server's standard path supplies an unmutated Common pity catch.
+            fish = rng.choice(get_zone_fish_by_rarity(cfg, zone, "Common"))
+            size = next(s for s in cfg["size_tiers"] if s["Id"] == "Normal")
+            weight = math.floor(rng.uniform(fish["MinWeight"], fish["MaxWeight"]) *
+                                rng.uniform(size["WeightMultMin"], size["WeightMultMax"]) * 100 + 0.5) / 100
+            lo = fish["MinWeight"] * size["WeightMultMin"]
+            hi = max(lo + 0.01, fish["MaxWeight"] * size["WeightMultMax"])
+            ratio = min(1.0, max(0.0, (weight - lo) / (hi - lo)))
+            bag.append({"fish": fish, "value": max(1, math.floor(fish["BaseValue"] * (0.90 + 0.20 * ratio) * size["ValueMult"] + 0.5)), "muts": []})
+        duration = inputs["cast"] + soak + twine["HaulDuration"]
+        active += duration
+        bag_value = sum(entry["value"] for entry in bag)
+        for path in wallets:
+            if "purchase" not in milestones[path]:
+                advance(path, duration)
+        haul_xp = 0
+        for entry in bag:
+            fish = entry["fish"]
+            rarity, fid = fish["Rarity"], fish["Id"]
+            amount = math.floor(inputs["catch_xp"].get(rarity, 10) * (1 + 0.5 * min(2, len(entry["muts"]))) + 0.5)
+            if fid not in seen:
+                seen.add(fid)
+                if "purchase" not in milestones["wallet"]:
+                    book_unclaimed[fid] = inputs["book"].get(rarity, 625)
+                amount += inputs["discovery_xp"].get(rarity, 30)
+            haul_xp += amount
+            task_event("CatchAny", 1)
+            task_event("CatchZone", 1)
+            task_event("CatchRarity", 1, fish)
+            if entry["muts"]:
+                task_event("CatchMutated", 1)
+        task_event("HaulCount", 1)
+        if "purchase" not in milestones["wallet"]:
+            add_xp(haul_xp)
+        for path in wallets:
+            if "purchase" not in milestones[path]:
+                advance(path, inputs["cooldown"])
+        active += inputs["cooldown"]
+        # Bag value is not spendable until the sale. Both paths sell the identical fish.
+        sale = bag_value
+        bag_value = 0
+        task_event("SellCount", len(bag))
+        task_event("SellCoins", sale)
+        for path in wallets:
+            if "purchase" not in milestones[path]:
+                advance(path, args.ledger_walk_to_market)
+                advance(path, args.ledger_sell_seconds)
+                wallets[path] += sale
+                mark(path, "first sale")
+                check_threshold(path)
+        if "purchase" not in milestones["wallet"]:
+            unlocked = [(mid, reward) for mid, required, reward in book_milestones
+                        if mid not in claimed_milestones and required and required <= seen]
+            if book_unclaimed or unlocked:
+                # Fish Book Claim All credits species and milestones in one interaction.
+                advance("wallet", args.ledger_claim_seconds)
+            for reward in book_unclaimed.values():
+                wallets["wallet"] += reward
+            book_unclaimed.clear()
+            for mid, reward in unlocked:
+                wallets["wallet"] += reward
+                claimed_milestones.add(mid)
+            check_threshold("wallet")
+            add_xp(sum(inputs["milestone_xp"].get(mid, 0) for mid, _ in unlocked))
+            for group in ("daily", "weekly"):
+                for task_id, spec in inputs[group].items():
+                    if task_id not in claimed[group] and progress[group][task_id] >= spec["target"]:
+                        advance("wallet", args.ledger_claim_seconds)
+                        claimed[group].add(task_id)
+                        wallets["wallet"] += spec["coins"]
+                        add_xp(spec["xp"])
+                        check_threshold("wallet")
+                if (not bonus_claimed[group] and len(claimed[group]) == 3
+                        and all(s["kind"] != "ChallengeCatch" for s in inputs[group].values())):
+                    advance("wallet", args.ledger_claim_seconds)
+                    bonus_claimed[group] = True
+                    wallets["wallet"] += inputs[group + "_bonus"]
+                    add_xp(inputs[group + "_bonus_xp"])
+                    check_threshold("wallet")
+        # Each comparison has its own purchase time; do not charge one path for the other.
+        for path in wallets:
+            if wallets[path] >= price and "purchase" not in milestones[path]:
+                advance(path, args.ledger_purchase_seconds)
+                wallets[path] -= price
+                mark(path, "purchase")
+            elif "purchase" not in milestones[path]:
+                advance(path, args.ledger_walk_to_fish)
+    for path, events in milestones.items():
+        print(f"\n{path}:")
+        for event in ("first sale", "30,000 spendable" if price == 30000 else f"{price:,} spendable", "purchase"):
+            if event not in events:
+                print(f"  {event}: not reached within {args.ledger_max_hauls} hauls")
+                continue
+            fishing, total, coins, unsold, unclaimed = events[event]
+            print(f"  {event}: active fishing {fishing / 60:.2f} min; "
+                  f"total {f'{total / 60:.2f} min' if total is not None else 'unknown'}; "
+                  f"spendable {coins:,}; unsold {unsold:,}; unclaimed {unclaimed:,}")
+    print(f"Final shared stream: unsold bag 0 (sold each haul); unclaimed Book value {sum(book_unclaimed.values()):,}.")
+    print("Uncompleted or unclaimed task rewards are never credited. Sales-only is hypothetical.")
+    print("Both paths share the wallet path's license progression and catch stream.")
+    if not timed:
+        print("UTC reset crossing cannot be checked without all interaction times.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Reproducible RNG & Bait Economy Simulation for Open-World Net Fishing")
     parser.add_argument("--seed", type=int, default=42, help="PRNG seed for reproducible Monte Carlo runs (default: 42)")
     parser.add_argument("--samples", type=int, default=200000, help="Monte Carlo sample count per check (default: 200000)")
     parser.add_argument("--pity-samples", type=int, default=100000, help="Sequential catch count for pity checks (default: 100000)")
+    parser.add_argument("--easy-rope-ledger", action="store_true", help="Run only the opt-in Easy Twine-to-Rope ledger")
+    parser.add_argument("--ledger-day-key", type=int, help="Pinned UTC day key (Unix seconds // 86400)")
+    parser.add_argument("--ledger-week-key", type=int, help="Pinned UTC week key (Unix seconds // 604800)")
+    parser.add_argument("--ledger-daily-ids", nargs=3, help="Level-1 daily IDs in Roblox rotation order")
+    parser.add_argument("--ledger-weekly-ids", nargs=3, help="Level-1 weekly IDs in Roblox rotation order")
+    parser.add_argument("--ledger-water", choices=("shadow", "open"), default="shadow")
+    parser.add_argument("--ledger-max-hauls", type=int, default=1000)
+    parser.add_argument("--ledger-walk-to-fish", type=float, help="Seconds per market-to-fishing walk, including initial approach")
+    parser.add_argument("--ledger-walk-to-market", type=float, help="Seconds per fishing-to-market walk")
+    parser.add_argument("--ledger-sell-seconds", type=float, help="Seconds per sale")
+    parser.add_argument("--ledger-claim-seconds", type=float, help="Seconds per claim interaction")
+    parser.add_argument("--ledger-purchase-seconds", type=float, help="Seconds per Rope purchase")
     args = parser.parse_args()
     try:
-        run_all(seed=args.seed, samples=args.samples, pity_samples=args.pity_samples)
+        if args.easy_rope_ledger:
+            if args.ledger_max_hauls < 1:
+                raise ParseOrParityError("Ledger max hauls must be positive.")
+            run_easy_ledger(args)
+        else:
+            run_all(seed=args.seed, samples=args.samples, pity_samples=args.pity_samples)
     except ParseOrParityError as exc:
         print(f"ERROR [ParseOrParityError]: {exc}", file=sys.stderr)
         return 2

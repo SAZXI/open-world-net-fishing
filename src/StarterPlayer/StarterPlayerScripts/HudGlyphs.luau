@@ -1,8 +1,9 @@
 --!strict
 -- Filled nautical pictograms on a 32-unit grid. All artwork is local UI geometry.
 local Glyphs = {}
+local HarborIconData = require(script.Parent:WaitForChild("HarborIconData")) :: { [string]: { { number } } }
 export type Kind = "Menu" | "Compass" | "Pin" | "Coin" | "Net" | "Book" | "Boat" | "Bag" | "Map"
-	| "Tasks" | "Settings" | "Camera" | "Shop" | "Gear" | "Check" | "Close" | "Wave"
+	| "Tasks" | "Settings" | "Camera" | "Shop" | "Gear" | "Check" | "Close" | "Wave" | "TideSignal" | "HarborCast" | "HarborNets" | "HarborBag" | "HarborBook" | "HarborTasks" | "HarborMap"
 
 local function cross(a: Vector2, b: Vector2, c: Vector2): number
 	return (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)
@@ -16,6 +17,21 @@ function Glyphs.Draw(parent: GuiObject, kind: Kind, position: UDim2, size: numbe
 	holder.Position = position
 	holder.Active = false
 	holder.Parent = parent
+	local name = if kind == "TideSignal" then kind elseif string.sub(kind, 1, 6) == "Harbor" then string.sub(kind, 7) else ""
+	local samples = HarborIconData[name]
+	if samples then
+		for _, sample in samples do
+			local rect = Instance.new("Frame")
+			rect.BackgroundColor3 = Color3.fromRGB(sample[5], sample[6], sample[7])
+			rect.BackgroundTransparency = 1 - sample[8] / 3
+			rect.BorderSizePixel = 0
+			rect.Position = UDim2.fromScale(sample[1] / 24, sample[2] / 24)
+			rect.Size = UDim2.fromScale(sample[3] / 24, sample[4] / 24)
+			rect.ZIndex = parent.ZIndex + 2
+			rect.Parent = holder
+		end
+		return holder
+	end
 	local canvas = Instance.new("Frame")
 	canvas.BackgroundTransparency = 1
 	canvas.Size = UDim2.fromOffset(32, 32)
@@ -128,7 +144,14 @@ function Glyphs.Draw(parent: GuiObject, kind: Kind, position: UDim2, size: numbe
 		if #points == 3 then triangle(points[1], points[2], points[3], color) end
 	end
 
-	if kind == "Menu" then
+	if kind == "TideSignal" then
+		-- Icon geometry follows the Figma mark: broad mint crests, small gold flare.
+		local darkMint = light:Lerp(Color3.fromRGB(29, 113, 119), 0.48)
+		poly({3,18,8,16,12,13,16,14,20,17,25,17,29,15,29,20,25,23,21,23,16,19,12,19,8,22,3,24}, light)
+		poly({3,26,8,24,12,22,16,22,21,26,25,26,29,24,29,27,25,30,21,30,16,27,12,27,8,30,3,30}, darkMint)
+		poly({21,2,23,6,27,8,23,10,21,14,19,10,15,8,19,6}, gold)
+		oval(6, 7, 3, 3, Color3.fromRGB(255, 243, 220))
+	elseif kind == "Menu" then
 		block(5, 7, 22, 3.6, light, 1.8)
 		block(5, 14, 18, 3.6, light, 1.8)
 		block(5, 21, 12, 3.6, gold, 1.8)
@@ -237,6 +260,22 @@ function Glyphs.Draw(parent: GuiObject, kind: Kind, position: UDim2, size: numbe
 		end
 	end
 	return holder
+end
+
+function Glyphs.Tile(parent: GuiObject, kind: Kind, position: UDim2, size: number): Frame
+	local tile = Instance.new("Frame")
+	tile.Name = "HarborIconTile"
+	tile.Position = position
+	tile.Size = UDim2.fromOffset(size, size)
+	tile.BackgroundColor3 = Color3.fromRGB(32, 61, 71)
+	tile.BorderSizePixel = 0
+	tile.ZIndex = parent.ZIndex + 1
+	tile.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 7)
+	corner.Parent = tile
+	Glyphs.Draw(tile, kind, UDim2.fromOffset(4, 4), size - 8)
+	return tile
 end
 
 return Glyphs

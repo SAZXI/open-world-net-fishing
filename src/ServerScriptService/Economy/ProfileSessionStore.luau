@@ -115,19 +115,17 @@ function ProfileSessionStore.Renew(
 end
 
 function ProfileSessionStore.Release(store: any, key: string, jobId: string, token: string): boolean
-	local released = false
 	local result = store:UpdateAsync(key, function(currentValue: any)
-		if typeof(currentValue) ~= "table" then return currentValue end
+		if typeof(currentValue) ~= "table" then return nil end
 		local lock = currentValue[SESSION_LOCK_FIELD]
 		if typeof(lock) == "table" and lock.token == token and lock.jobId == jobId then
 			local nextValue = table.clone(currentValue)
 			nextValue[SESSION_LOCK_FIELD] = nil
-			released = true
 			return nextValue
 		end
-		return currentValue
+		return nil
 	end)
-	return released and result ~= nil
+	return result ~= nil
 end
 
 return table.freeze(ProfileSessionStore)

@@ -593,6 +593,19 @@ local function onSetShowcaseSlot(player: Player, payload: any)
 	if typeof(payload) ~= "table" then
 		return
 	end
+	-- The Plot 01 crate shares this existing inventory remote. Ownership and
+	-- distance are resolved on the server; the client supplies no plot or fish data.
+	if payload.crateAction ~= nil then
+		if payload.crateAction ~= "Deposit" and payload.crateAction ~= "Withdraw" then return end
+		if typeof(payload.fishUid) ~= "string" or #payload.fishUid == 0 or #payload.fishUid > 64 then return end
+		local crate = PlotService.GetOwnedPilotCrate(player)
+		local pos = getAlivePlayerPos(player)
+		if not crate or not pos or (pos-crate.Position).Magnitude > 10 then return end
+		if not checkActionDebounce(player) then return end
+		local ok, err = PlayerInventoryService.TransferPilotCrate(player,payload.crateAction,payload.fishUid)
+		remotes.SetShowcaseSlot:FireClient(player,{kind="Crate",ok=ok,errorCode=err,action=payload.crateAction})
+		return
+	end
 	local slotIndex = payload.slotIndex
 	if typeof(slotIndex) ~= "number" or slotIndex ~= slotIndex or math.abs(slotIndex) == math.huge or math.floor(slotIndex) ~= slotIndex then
 		return
@@ -622,7 +635,8 @@ local function onSetShowcaseSlot(player: Player, payload: any)
 		return
 	end
 
-	PlayerInventoryService.SetShowcaseSlot(player, slotIndex, fishUid)
+	local ok, _, err = PlayerInventoryService.SetShowcaseSlot(player, slotIndex, fishUid)
+	remotes.SetShowcaseSlot:FireClient(player,{kind="Showcase",ok=ok,errorCode=err,slotIndex=slotIndex})
 end
 
 local function onClaimShowcaseCoins(player: Player, payload: any)

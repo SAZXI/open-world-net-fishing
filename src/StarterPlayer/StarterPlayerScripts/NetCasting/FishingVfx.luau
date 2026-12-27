@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
+local Motion = require(script.Parent.Parent:WaitForChild("HudMotion"))
 local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
 
 local FishingVfx = {}
@@ -147,8 +148,10 @@ function FishingVfx.MutationBurst(root: BasePart, mutations: { string })
 	activeMutationBursts += 1
 	local unit = math.clamp(root.Size.Magnitude / 3.5, 0.4, 2)
 	for i = 1, math.min(2, #mutations) do
-		local color = MutationVfx.Color(mutations[i])
-		if not color then continue end
+		local themeColor = MutationVfx.Color(mutations[i])
+		if not themeColor then continue end
+		-- Keep the first mutation clear when two bursts overlap.
+		local color = if i == 1 then themeColor else themeColor:Lerp(NauticalUi.Colors.Muted, 0.35)
 		local source = Instance.new("Attachment")
 		source.Name = "MutationReveal"
 		source.Position = Vector3.new((if i == 1 then -0.22 else 0.22) * root.Size.X, root.Size.Y * 0.12, 0)
@@ -175,7 +178,7 @@ function FishingVfx.MutationBurst(root: BasePart, mutations: { string })
 		})
 		sparks.LightEmission, sparks.LightInfluence = 0.85, 0
 		sparks.Parent = source
-		sparks:Emit(if reduced then 4 elseif i == 1 then 32 else 14)
+			sparks:Emit(if reduced then 4 elseif i == 1 then 32 else 10)
 		if not reduced then
 			local mist = Instance.new("ParticleEmitter")
 			mist.Name = "MutationBloom"
@@ -293,14 +296,17 @@ function FishingVfx.Reveal(name: string, rarity: string, rank: number, mutations
 		label.Text = text
 		label.Parent = panel
 	end
-	textLine(displayRarity .. " · " .. name, 7, 27, Enum.Font.Garamond, 20, NauticalUi.Colors.LightBrass)
+	local titleColor = if rank >= 5 or hasMutations then NauticalUi.Colors.LightBrass else NauticalUi.Colors.Cream
+	textLine(displayRarity .. " · " .. name, 7, 27, Enum.Font.Garamond, 20, titleColor)
 	local details = if weight and value then string.format("%.2f kg · Est. %d coins", weight, math.round(value))
 		elseif weight then string.format("%.2f kg", weight) else "Catch recorded"
 	textLine(details, 34, 22, Enum.Font.GothamMedium, 13, NauticalUi.Colors.Cream)
 	if hasMutations and mutations then
-		textLine(table.concat(mutations, " · "), 56, 23, Enum.Font.GothamMedium, 12, NauticalUi.Colors.Sea)
+		local mutationColor = MutationVfx.Color(mutations[1]) or NauticalUi.Colors.Sea
+		textLine(table.concat(mutations, " · "), 56, 23, Enum.Font.GothamMedium, 12,
+			mutationColor:Lerp(NauticalUi.Colors.Cream, 0.65))
 	end
-	if player:GetAttribute("NauticalReducedMotion") == true then
+	if Motion.IsReduced() then
 		task.delay(if rank >= 4 or hasMutations then 2.0 else 1.4, function()
 			gui:Destroy()
 			if revealGui == gui then revealGui = nil end

@@ -138,7 +138,7 @@ local SizeTiers: { [SizeTierId]: SizeTierSpec } = table.freeze({
 		WeightMultMax = 0.85,
 		ValueMult = 0.85,
 		VisualScale = 0.80,
-		OddsDenom = 5,
+		OddsDenom = 0.85,
 		AccentColor = Color3.fromRGB(170, 190, 210),
 		SortOrder = 1,
 	}),
@@ -266,7 +266,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "SunnyIsland" }),
-		BaseValue = 550,
+		BaseValue = 600,
 		MinWeight = 0.7,
 		MaxWeight = 2.0,
 		SpawnWeight = 16,
@@ -336,7 +336,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Common",
 		RarityRank = 1,
 		Zones = table.freeze({ "LanternHarbor" }),
-		BaseValue = 600,
+		BaseValue = 550,
 		MinWeight = 0.6,
 		MaxWeight = 1.8,
 		SpawnWeight = 18,
@@ -494,7 +494,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 2700,
+		BaseValue = 2750,
 		MinWeight = 0.9,
 		MaxWeight = 2.6,
 		SpawnWeight = 15,
@@ -564,7 +564,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "Unusual",
 		RarityRank = 3,
 		Zones = table.freeze({ "Driftshore" }),
-		BaseValue = 2750,
+		BaseValue = 2700,
 		MinWeight = 1.8,
 		MaxWeight = 4.5,
 		SpawnWeight = 16,
@@ -896,7 +896,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 48000,
+		BaseValue = 47000,
 		MinWeight = 35.0,
 		MaxWeight = 95.0,
 		SpawnWeight = 8,
@@ -953,7 +953,7 @@ local Fish: { [string]: FishSpec } = {
 		Rarity = "DoubleRare",
 		RarityRank = 6,
 		Zones = table.freeze({ "DeepReef" }),
-		BaseValue = 47000,
+		BaseValue = 48000,
 		MinWeight = 24.0,
 		MaxWeight = 65.0,
 		SpawnWeight = 7,
@@ -1283,7 +1283,7 @@ local HotspotTypes: { [HotspotTypeId]: HotspotTypeSpec } = table.freeze({
 			Gold = 2.0,
 			Bubble = 2.0,
 			Star = 2.0,
-			Rainbow = 2.0,
+			Rainbow = 1.35,
 		}),
 		ExtraShadowsMin = 16,
 		ExtraShadowsMax = 24,
@@ -1340,6 +1340,8 @@ local AssetPaths = table.freeze({
 	CommonFolder = "Common",
 	UncommonFolder = "Uncommon",
 	UnusualFolder = "Unusual",
+	FineFolder = "Fine",
+	RareFolder = "Rare",
 })
 
 local Animations = table.freeze({
@@ -1557,6 +1559,156 @@ local CommonVisuals: { [string]: FishVisualSpec } = table.freeze({
 		ShadowModelName = "Shadow_Flat",
 		BaseAnimSpeed = 0.92,
 	}),
+	-- Fine (9) — Batch 4 (Driftshore / Bluewide)
+	Pike = table.freeze({
+		HeroModelName = "Fish_Pike",
+		HeroFolder = "Fine",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.05,
+	}),
+	Salmon = table.freeze({
+		HeroModelName = "Fish_Salmon",
+		HeroFolder = "Fine",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.12,
+	}),
+	Walleye = table.freeze({
+		HeroModelName = "Fish_Walleye",
+		HeroFolder = "Fine",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 0.96,
+	}),
+	Clownfish = table.freeze({
+		HeroModelName = "Fish_Clownfish",
+		HeroFolder = "Fine",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 1.18,
+	}),
+	Angelfish = table.freeze({
+		HeroModelName = "Fish_Angelfish",
+		HeroFolder = "Fine",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 0.90,
+	}),
+	ReefRay = table.freeze({
+		HeroModelName = "Fish_ReefRay",
+		HeroFolder = "Fine",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.88,
+	}),
+	KelpEel = table.freeze({
+		HeroModelName = "Fish_KelpEel",
+		HeroFolder = "Fine",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 0.95,
+	}),
+	Pufferfish = table.freeze({
+		HeroModelName = "Fish_Pufferfish",
+		HeroFolder = "Fine",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 0.92,
+	}),
+	Barracuda = table.freeze({
+		HeroModelName = "Fish_Barracuda",
+		HeroFolder = "Fine",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.16,
+	}),
+	-- Rare (9) — Batch 5 (Bluewide / DeepReef)
+	Tuna = table.freeze({
+		HeroModelName = "Fish_Tuna",
+		HeroFolder = "Rare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.15,
+	}),
+	MahiMahi = table.freeze({
+		HeroModelName = "Fish_MahiMahi",
+		HeroFolder = "Rare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.18,
+	}),
+	Swordfish = table.freeze({
+		HeroModelName = "Fish_Swordfish",
+		HeroFolder = "Rare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.12,
+	}),
+	Sturgeon = table.freeze({
+		HeroModelName = "Fish_Sturgeon",
+		HeroFolder = "Rare",
+		ShadowGroup = "Bottom",
+		ShadowModelName = "Shadow_Bottom",
+		BaseAnimSpeed = 0.80,
+	}),
+	MoonCarp = table.freeze({
+		HeroModelName = "Fish_MoonCarp",
+		HeroFolder = "Rare",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 0.88,
+	}),
+	MorayEel = table.freeze({
+		HeroModelName = "Fish_MorayEel",
+		HeroFolder = "Rare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 0.94,
+	}),
+	Stingray = table.freeze({
+		HeroModelName = "Fish_Stingray",
+		HeroFolder = "Rare",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.86,
+	}),
+	Halibut = table.freeze({
+		HeroModelName = "Fish_Halibut",
+		HeroFolder = "Rare",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.84,
+	}),
+	ArcticChar = table.freeze({
+		HeroModelName = "Fish_ArcticChar",
+		HeroFolder = "Rare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.05,
+	}),
+})
+
+-- Higher tiers use the existing shadow rigs until their hero meshes are available.
+local ShadowOnlyGroups: { [string]: ShadowGroupId } = table.freeze({
+	Marlin = "Spear",
+	Sailfish = "Spear",
+	MantaRay = "Flat",
+	Hammerhead = "Spear",
+	Oarfish = "Slender",
+	StormEel = "Slender",
+	PearlShark = "Spear",
+	GiantGrouper = "Oval",
+	Anglerfish = "Bottom",
+	BluefinTuna = "Slender",
+	MolaMola = "Disky",
+	GreatWhite = "Spear",
+	WhaleShark = "Spear",
+	Coelacanth = "Bottom",
+	TigerShark = "Spear",
+	MakoShark = "Spear",
+	ThresherShark = "Spear",
+	Sawfish = "Flat",
 })
 
 local ShadowModelNames: { [ShadowGroupId]: string } = table.freeze({
@@ -1756,11 +1908,10 @@ function FishConfig.GetVisualSpec(fishId: string?): FishVisualSpec?
 end
 
 function FishConfig.GetShadowGroup(fishId: string?): ShadowGroupId?
+	local resolvedId = FishConfig.ResolveId(fishId)
+	if not resolvedId then return nil end
 	local visual = FishConfig.GetVisualSpec(fishId)
-	if not visual then
-		return nil
-	end
-	return visual.ShadowGroup
+	return if visual then visual.ShadowGroup else ShadowOnlyGroups[resolvedId]
 end
 
 function FishConfig.GetShadowModelName(shadowGroup: string?): string?

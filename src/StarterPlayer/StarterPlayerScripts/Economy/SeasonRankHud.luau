@@ -107,7 +107,7 @@ function Hud.Init(open: () -> ())
  local g = Instance.new("ScreenGui")
  g.Name = "SeasonRankHUD"
  g.ResetOnSpawn = false
- g.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+ g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
  g.DisplayOrder = 16
  g.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
  g.Parent = playerGui
@@ -180,6 +180,9 @@ function Hud.Init(open: () -> ())
  local function showTip(show: boolean)
   tooltip.Position = UDim2.new(1, -14, 0, b.Position.Y.Offset + b.AbsoluteSize.Y + 6)
   tooltip.Visible = show and b.Visible
+  if show and caption and not string.find(tooltip.Text, caption.Text, 1, true) then
+   tooltip.Text ..= "\n" .. caption.Text
+  end
  end
  b.MouseEnter:Connect(function() showTip(true) end)
  b.MouseLeave:Connect(function() showTip(false) end)
@@ -191,22 +194,28 @@ function Hud.Init(open: () -> ())
   local camera = workspace.CurrentCamera
   local v = if camera then camera.ViewportSize else Vector2.new(1024, 768)
   local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch or v.X < 800 or v.Y < 500
-  local width = if compact then math.clamp(math.floor(v.X * 0.42), 124, 160) else 248
-  b.Size = UDim2.fromOffset(width, if compact then 46 else 74)
-  b.Position = UDim2.new(1, -14, 0, 60)
-  emblem.Size = UDim2.fromOffset(if compact then 24 else 34, if compact then 24 else 34)
-  emblem.Position = UDim2.new(0, if compact then 8 else 12, 0.5, 0)
-  center.Size = UDim2.fromOffset(if compact then 20 else 26, if compact then 20 else 26)
-  header.Position = UDim2.fromOffset(if compact then 38 else 58, if compact then 3 else 5)
-  header.Size = UDim2.new(1, if compact then -44 else -76, 0, 15)
-  header.TextSize = if compact then 9 else 11
-  rankLabel.Position = UDim2.fromOffset(if compact then 38 else 58, if compact then 17 else 20)
-  rankLabel.Size = UDim2.new(1, if compact then -44 else -78, 0, 21)
-  rankLabel.TextSize = if compact then 13 else 17
+  local width = if compact then 125 else 143
+  b.Size = UDim2.fromOffset(width, 35)
+  b.Position = UDim2.new(1, -14, 0, 59)
+  emblem.Size = UDim2.fromOffset(20, 20)
+  emblem.Position = UDim2.new(0, 9, 0.5, -1)
+  center.Size = UDim2.fromOffset(17, 17)
+  center.ClipsDescendants = true
+  local mark = center:FindFirstChild("Glyph_Compass")
+  if mark and mark:IsA("Frame") then
+   mark.Position = UDim2.fromOffset(-2, -2)
+  end
+  header.Position = UDim2.fromOffset(37, 0)
+  header.Size = UDim2.new(1, -43, 0, 14)
+  header.TextSize = 8
+  rankLabel.Position = UDim2.fromOffset(37, 11)
+  rankLabel.Size = UDim2.new(1, -43, 0, 16)
+  rankLabel.FontFace = Ui.Fonts.Strong
+  rankLabel.TextSize = 12
   rankLabel.TextTruncate = Enum.TextTruncate.AtEnd
-  caption.Visible = not compact
-  track.Position = UDim2.new(0, if compact then 38 else 58, 1, if compact then -5 else -10)
-  track.Size = UDim2.new(1, if compact then -44 else -72, 0, if compact then 3 else 5)
+  caption.Visible = false
+  track.Position = UDim2.new(0, 37, 1, -6)
+  track.Size = UDim2.new(1, -44, 0, 3)
   tooltip.Visible = false
  end
  local cameraConn: RBXScriptConnection? = nil

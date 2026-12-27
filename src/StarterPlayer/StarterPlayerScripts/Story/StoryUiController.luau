@@ -9,6 +9,7 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Art = require(script.Parent.Parent:WaitForChild("HarborIllustration"))
+local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput"))
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
@@ -41,6 +42,13 @@ local SPEAKER_COLORS: { [string]: Color3 } = {
 }
 
 local StoryUiController = {}
+
+-- Set to true to restore player-facing Story for a later release.
+local STORY_ENABLED = false
+
+function StoryUiController.IsEnabled(): boolean
+	return STORY_ENABLED
+end
 
 local localPlayer = Players.LocalPlayer
 local remotes: StoryRemotes? = nil
@@ -194,11 +202,19 @@ local function renderActiveLine()
 	nextBtn.Text = if idx >= totalLines then "Finish" else "Next"
 end
 
+local pendingDialogue: { episodeId: string, replayMode: boolean }? = nil
+
 local function openEpisodeModal(episodeId: string, replayMode: boolean)
 	local spec = StoryEpisodesConfig.Get(episodeId)
 	if not spec or #spec.lines == 0 or not modalFrame then
 		return
 	end
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	if playerGui and playerGui:GetAttribute("NauticalStoryBlocked") == true then
+		pendingDialogue = { episodeId = episodeId, replayMode = replayMode }
+		return
+	end
+	pendingDialogue = nil
 	hideUnlockBanner()
 	activeEpisodeId = episodeId
 	activeLineIndex = 1
@@ -207,7 +223,7 @@ local function openEpisodeModal(episodeId: string, replayMode: boolean)
 	renderActiveLine()
 end
 
-local function finishActiveEpisode(wasSkipped: boolean)
+local function finishActiveEpisode(wasSkipped: boolean, dismissed: boolean?)
 	local finishedId = activeEpisodeId
 	local replay = activeIsReplay
 	activeEpisodeId = nil
@@ -217,7 +233,9 @@ local function finishActiveEpisode(wasSkipped: boolean)
 		modalFrame.Visible = false
 	end
 
-	if finishedId and not replay and remotes then
+	if dismissed then
+		if finishedId and not replay then showUnlockBanner(finishedId) end
+	elseif finishedId and not replay and remotes then
 		remotes.CompleteStoryEpisode:FireServer({
 			episodeId = finishedId,
 			skipped = wasSkipped,
@@ -226,7 +244,7 @@ local function finishActiveEpisode(wasSkipped: boolean)
 end
 
 local function advanceDialogue()
-	if not modalFrame or not modalFrame.Visible or not activeEpisodeId then
+	if not modalFrame or not ModalInput.Owns(modalFrame) or not activeEpisodeId then
 		return
 	end
 	local spec = StoryEpisodesConfig.Get(activeEpisodeId)
@@ -257,8 +275,8 @@ local function buildGui()
 	local screenGui = Instance.new("ScreenGui")
 	screenGui.Name = "StoryHUD"
 	screenGui.ResetOnSpawn = false
-	screenGui.DisplayOrder = 2
-	screenGui.IgnoreGuiInset = false
+	screenGui.DisplayOrder = 12
+	screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	screenGui.Parent = playerGui
 
@@ -408,7 +426,7 @@ local function buildGui()
 	skipBtn.Parent = modalFrame
 	createCorner(skipBtn, UDim.new(0, 7))
 	skipBtn.MouseButton1Click:Connect(function()
-		finishActiveEpisode(true)
+		if ModalInput.Owns(modalFrame) then finishActiveEpisode(true) end
 	end)
 
 	speakerBadge = Instance.new("Frame")
@@ -511,6 +529,7 @@ function StoryUiController.Subscribe(listener: StateListener): () -> ()
 end
 
 function StoryUiController.WatchEpisode(episodeId: string)
+	if not STORY_ENABLED then return end
 	if not isEpisodeUnlocked(episodeId) then
 		return
 	end
@@ -518,6 +537,7 @@ function StoryUiController.WatchEpisode(episodeId: string)
 end
 
 function StoryUiController.RequestReplay(episodeId: string)
+	if not STORY_ENABLED then return end
 	if not isEpisodeUnlocked(episodeId) or not remotes then
 		return
 	end
@@ -527,9 +547,36 @@ function StoryUiController.RequestReplay(episodeId: string)
 end
 
 function StoryUiController.Init(storyRemotes: StoryRemotes)
+	if not STORY_ENABLED then return end
 	remotes = storyRemotes
 	buildGui()
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	local function openPendingDialogue()
+		local pending = pendingDialogue
+		if pending and not activeEpisodeId and playerGui:GetAttribute("NauticalStoryBlocked") ~= true then
+			openEpisodeModal(pending.episodeId, pending.replayMode)
+		end
+	end
+	ModalInput.Register(modalFrame, function()
+		finishActiveEpisode(false, true)
+	end, nextBtn)
+	playerGui:GetAttributeChangedSignal("NauticalStoryBlocked"):Connect(function()
+		if playerGui:GetAttribute("NauticalStoryBlocked") == true then
+			if activeEpisodeId then modalFrame.Visible = false end
+		else
+			task.defer(function()
+				if playerGui:GetAttribute("NauticalStoryBlocked") == true then return end
+				if activeEpisodeId then
+					modalFrame.Visible = true
+				else
+					openPendingDialogue()
+				end
+			end)
+		end
+	end)
+	modalFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not modalFrame.Visible then task.defer(openPendingDialogue) end
+	end)
 	local function updateBannerVisibility()
 		if bannerFrame and bannerEpisodeId then
 			bannerFrame.Visible = playerGui:GetAttribute("NauticalModalOpen") ~= true
@@ -566,7 +613,7 @@ function StoryUiController.Init(storyRemotes: StoryRemotes)
 		if gameProcessed then
 			return
 		end
-		if modalFrame and modalFrame.Visible and input.KeyCode == Enum.KeyCode.Return then
+		if input.KeyCode == Enum.KeyCode.Return or input.KeyCode == Enum.KeyCode.KeypadEnter then
 			advanceDialogue()
 		end
 	end)

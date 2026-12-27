@@ -11,6 +11,7 @@ type Motion = {
 	to: Vector3,
 	started: number,
 	duration: number,
+	flopSpeed: number,
 }
 
 local Animation = {}
@@ -39,8 +40,17 @@ local function update()
 		local forward = math.max(0.35, horizontal.Magnitude * 6 * t * (1 - t))
 		local pitch = math.clamp(math.atan2(rise, forward), math.rad(-65), math.rad(65))
 		local yaw = math.atan2(-dir.X, -dir.Z)
-		local roll = math.sin(math.pi * t) * math.sin(t * math.pi * 3) * math.rad(32)
-		local cf = CFrame.new(pos) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
+		-- Let the body leave and enter the net without a sudden pitch change.
+		local envelope = math.sin(math.pi * t) ^ 2
+		local roll = envelope * math.sin(t * math.pi * 3) * math.rad(28)
+		local cf = CFrame.new(pos) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch * envelope, 0, roll)
+		if t > 0.12 then Rig.CrossfadeMode(motion.handle, "Flop", 0.18) end
+		local speed = 0.12 + envelope * 1.1
+		local track = motion.handle.flopTrack
+		if track and math.abs(speed - motion.flopSpeed) > 0.04 then
+			track:AdjustSpeed(speed)
+			motion.flopSpeed = speed
+		end
 		motion.handle.rootPart.CFrame = Rig.ToMeshCFrame(cf)
 		Rig.SetTransparency(motion.handle, math.clamp((t - 0.72) / 0.28, 0, 1))
 		Rig.UpdateMutationVisuals(motion.handle, now, i * 0.2)
@@ -60,14 +70,17 @@ function Animation.Play(from: Vector3, target: Vector3, fishId: string, mutation
 		folder.Name = "FishCatchMotion"
 		folder.Parent = workspace
 	end
-	local handle = Rig.CloneHeroFish(fishId, 0.72, folder, "CaughtFish", false)
+	local handle = Rig.CloneHeroFish(fishId, 0.72, folder, "CaughtFish", true)
 	if not handle then return end
 	Rig.ApplyMutationVisuals(handle, mutations)
 	Rig.SetSwimSpeed(handle, 1.6)
-	handle.rootPart.CFrame = CFrame.new(from)
+	local delta = target - from
+	local flat = Vector3.new(delta.X, 0, delta.Z)
+	local yaw = if flat.Magnitude > 0.01 then math.atan2(-flat.X, -flat.Z) else 0
+	handle.rootPart.CFrame = Rig.ToMeshCFrame(CFrame.new(from + Vector3.new(0, -0.35, 0)) * CFrame.Angles(0, yaw, 0))
 	table.insert(active, {
 		handle = handle, from = from + Vector3.new(0, -0.35, 0),
-		to = target + Vector3.new(0, 0.25, 0), started = os.clock(), duration = 0.72,
+		to = target + Vector3.new(0, 0.25, 0), started = os.clock(), duration = 0.72, flopSpeed = 1,
 	})
 	if not connection then connection = RunService.RenderStepped:Connect(update) end
 end

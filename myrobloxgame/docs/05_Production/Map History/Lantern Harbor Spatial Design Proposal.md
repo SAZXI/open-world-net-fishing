@@ -9,7 +9,7 @@ updated: 2026-12-18
 
 Step 4 of [[Horizon Map Production Plan]]. This proposal shapes Lantern Harbor inside footprint B of the [[Horizon Spatial Blueprint Proposal]].
 
-![Lantern Harbor plan, side view and boat view](../../../assets/map_design_study/lantern-harbor-spatial-proposal.svg)
+![Lantern Harbor plan, side view and boat view](../../../../assets/map_design_study/lantern-harbor-spatial-proposal.svg)
 
 ## Harbor shape
 

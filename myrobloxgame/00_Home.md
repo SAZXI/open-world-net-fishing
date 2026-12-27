@@ -2,7 +2,7 @@
 title: Fishnett — Home
 status: active
 area: index
-updated: 2026-12-17
+updated: 2026-12-27
 ---
 
 # Fishnett — Home
@@ -42,10 +42,10 @@ updated: 2026-12-17
 - [[Island NPC Quests]] *(Barnaby & Mira 14-quest chains)*
 
 ### World (`03_World`)
-- [[Island Blockout and Map Spec]] *(south-to-north archipelago layout & outer landmarks)*
-- [[MAP LAYOUT DRAWING]] *(Excalidraw master sea & zone layout)*
-- [[Sunny Island]] *(starter island & marina)*
-- [[Lantern Harbor]] *(inner hub, lighthouse & gear stalls)*
+- [[Island Blockout and Map Spec]] (current layout and gameplay anchors)
+- [[Horizon Map Redesign Brief]] (current visual direction and shoreline pilot)
+- [[Sunny Island]] and [[Lantern Harbor]] (paths, plots and arrivals)
+- [[Horizon Map Reference Index]] (methods and historical maps)
 
 ### Tech (`04_Tech`)
 - [[RemoteEvent Contracts]] *(canonical C↔S RemoteEvent schemas)*
@@ -55,6 +55,7 @@ updated: 2026-12-17
 - [[Unusual Fish Production Spec]] *(9 Unusual Driftshore Fish: systems, kinematics, 5-role palettes, flatfish override & `Shadow_Flat`)*
 
 ### Production (`05_Production`)
+- [[Current Build and Next Steps]] *(start here for the authored place, completed work and release gates)*
 - [[Sprint Board]] *(active backlog, in-progress & done Kanban)*
 - [[Roadmap]] *(launch & post-launch update plan)*
 - [[Season 1 Mechanics Plan]] *(approved 1-month Season 1 mechanics plan)*

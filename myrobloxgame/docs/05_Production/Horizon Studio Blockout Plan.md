@@ -2,10 +2,14 @@
 title: Horizon Studio Blockout Plan
 status: draft
 area: production
-updated: 2026-12-18
+updated: 2026-12-27
 ---
 
 # Horizon Studio Blockout Plan
+
+> **Verification boundary:** This plan records blockout work and earlier snapshots. The current saved-place evidence and rollout gates are in [[Current Build and Next Steps]].
+
+> Historical build record. For current work use [[Horizon Map Redesign Brief]] and [[Island Blockout and Map Spec]].
 
 Step 8 of [[Horizon Map Production Plan]]. Build and review a simple, full-scale version of the approved map in Roblox Studio. Use the [[Horizon Spatial Blueprint Proposal]], [[Sunny Island Spatial Design Proposal]], [[Lantern Harbor Spatial Design Proposal]], [[Outer Regions Spatial Design Proposal]] and [[Horizon Seabed Spatial Proposal]] as the layout references.
 
@@ -342,4 +346,18 @@ The Studio Edit pass adds rolling landforms and groves to Sunny Island, slate bl
 The [landform command](../../../assets/map_design_study/build_island_landforms_10_11.luau), [feature command](../../../assets/map_design_study/build_island_features_10_11.luau) and [shore detail command](../../../assets/map_design_study/build_shore_details_10_11.luau) reproduce the layers. Run them in that order in Studio Edit, moving each generated folder from ServerStorage to Workspace before the next command. The layers are `DriftIslesLandforms_10_11`, `DriftIslesFeatures_10_11` and `DriftIslesShoreDetails_10_11`.
 
 Center-point ray checks found no new obstruction above the sampled Sunny Island paths, plots, docks and facilities or the sampled Lantern Harbor trails, docks and facilities. Play Solo showed the Sunny Island details. A short Studio client sample averaged 60 FPS. Full traversal, physical-device performance and multiplayer remain unverified. The place remains unsaved.
+
+## 11 Final validation
+
+Play Solo verified a desktop cast into the soaking state at Sunny Island. Follow-up swimming jumps reached the Driftshore and Deep Rift docks. Earlier checks covered the other three docks, market access, boat spawning and showcase interactions.
+
+With streaming enabled, the client requested each of the five shop areas and received nearby geometry. The zone configuration resolved each arrival to the expected region. These checks used temporary character teleports and do not establish streaming behavior during a continuous sailing trip.
+
+The Studio iPhone 17 Pro simulation displayed the landscape HUD and cast controls. A mouse click armed touch aiming. Touch release and physical-device performance remain unverified. The device simulator was restored to its original default setting.
+
+Scene analysis reported 12,741 instances in the sampled client session. The Sunny view reported 417 draw calls and 442,152 triangles including shadows. A 90-frame Sunken Reach sample averaged 60 FPS with a 95th-percentile frame time of approximately 18 ms. These are Studio measurements from individual views. Device and multiplayer budgets remain unverified.
+
+The console showed only the expected memory-only persistence message. Play Solo was stopped and Studio returned to Edit. The place remains unsaved.
+
+The Studio validation pass is recorded. Remaining release checks include continuous streaming during sailing, multiplayer behavior, physical touch and device profiling, and consolidation of the wedge-heavy art geometry. The map is ready for review with these limits recorded.
 
