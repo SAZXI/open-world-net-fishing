@@ -230,6 +230,9 @@ local function buildSlotFish(sv: SlotVisual, fish: EconomyStateStore.FishInstanc
 end
 
 local function setupSlotVisuals(slotsFolder: Instance)
+	local plot = slotsFolder.Parent
+	-- Plot identity is available even if StreamingEnabled has not loaded the tank.
+	local singleAquarium = plot ~= nil and (plot.Name == "Plot_01" or plot:GetAttribute("HarborCourtyardLayout") == true)
 	for idx = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
 		local slotModel = slotsFolder:FindFirstChild("Slot" .. tostring(idx))
 		if slotModel and slotModel:IsA("Model") then
@@ -254,7 +257,7 @@ local function setupSlotVisuals(slotsFolder: Instance)
 				bb.StudsOffset = Vector3.new(0, 3.3, 0)
 				bb.MaxDistance = 65
 				bb.AlwaysOnTop = false
-				bb.Parent = adornee
+				if not singleAquarium then bb.Parent = adornee end
 
 				local card = Instance.new("Frame")
 				card.Size = UDim2.fromScale(1, 1)
@@ -303,12 +306,17 @@ local function setupSlotVisuals(slotsFolder: Instance)
 				prompt.RequiresLineOfSight=false
 				prompt:SetAttribute("SlotIndex",idx)
 				prompt:SetAttribute("PlotId",Players.LocalPlayer:GetAttribute("ShowcasePlotId"))
-				prompt.Parent=adornee
+				if singleAquarium then
+					bb.Enabled = false
+					prompt:Destroy()
+				else
+					prompt.Parent=adornee
+				end
 				slotVisuals[idx] = {
 					slotIndex = idx,
 					slotModel = slotModel,
 					poolPart = adornee,
-					prompt = if prompt and prompt:IsA("ProximityPrompt") then prompt else nil,
+					prompt = if singleAquarium then nil else prompt,
 					statusGui = bb,
 					titleLabel = titleLabel,
 					subLabel = subLabel,

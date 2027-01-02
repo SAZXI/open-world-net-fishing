@@ -1,0 +1,23 @@
+// Build a local, unpublished Roblox XML place from the isolated lab sources.
+const fs = require("node:fs");
+const path = require("node:path");
+const read = name => fs.readFileSync(path.join(__dirname, name), "utf8");
+const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let serial = 0;
+function item(type, name, children = "", source = null) {
+  const props = `<string name="Name">${escape(name)}</string>` +
+    (source === null ? "" : `<ProtectedString name="Source">${escape(source)}</ProtectedString>`);
+  return `<Item class="${type}" referent="RBX${++serial}"><Properties>${props}</Properties>${children}</Item>`;
+}
+const contents = [
+  item("Workspace", "Workspace", item("Terrain", "Terrain")),
+  item("ReplicatedStorage", "ReplicatedStorage", item("ModuleScript", "OceanWaveField", "", read("WaveField.luau"))),
+  item("ServerStorage", "ServerStorage", item("ModuleScript", "OceanGateScene", "", read("Scene.luau"))),
+  item("ServerScriptService", "ServerScriptService", item("Script", "OceanGateBootstrap", "", read("Bootstrap.server.luau"))),
+  item("StarterPlayer", "StarterPlayer", item("StarterPlayerScripts", "StarterPlayerScripts",
+    item("LocalScript", "OceanGateRendererV5", "", read("WaterRenderer.client.luau")))),
+].join("");
+const xml = `<?xml version="1.0" encoding="utf-8"?><roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="4"><External>null</External><External>nil</External>${contents}</roblox>`;
+const output = path.join(__dirname, "Place1-OceanMeshGate.rbxlx");
+fs.writeFileSync(output, xml, "utf8");
+console.log(output);

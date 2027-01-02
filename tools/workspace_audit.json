@@ -1,0 +1,651 @@
+{
+  "generatedAt": "2026-12-27T12:02:38.985Z",
+  "filesChecked": 4021,
+  "counts": {
+    ".md": 206,
+    ".py": 374,
+    ".ps1": 17,
+    "(none)": 2,
+    ".yml": 1,
+    ".json": 399,
+    ".js": 198,
+    ".css": 47,
+    ".rbxl": 2,
+    ".lock": 1,
+    ".rbxlx": 1,
+    ".html": 130,
+    ".cjs": 374,
+    ".wav": 20,
+    ".asf": 1,
+    ".amc": 1,
+    ".png": 678,
+    ".svg": 60,
+    ".txt": 24,
+    ".fbx": 248,
+    ".blend": 177,
+    ".mp4": 19,
+    ".glb": 93,
+    ".uni": 288,
+    ".gz": 72,
+    ".blend1": 1,
+    ".log": 115,
+    ".jpg": 74,
+    ".luau": 384,
+    ".mtl": 1,
+    ".obj": 1,
+    ".rbxmx": 1,
+    ".mjs": 9,
+    ".gif": 1,
+    ".csv": 1
+  },
+  "issues": [],
+  "duplicates": [
+    [
+      ".obsidian/appearance.json",
+      "myrobloxgame/.obsidian/appearance.json"
+    ],
+    [
+      ".obsidian/core-plugins.json",
+      "myrobloxgame/.obsidian/core-plugins.json"
+    ],
+    [
+      ".obsidian/plugins/rho-network/data.json",
+      ".obsidian/rho-network.json"
+    ],
+    [
+      "assets/blender/common_fish/fbx/hero/Fish_Anchovy.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Bluegill.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Carp.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Goby.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Herring.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Minnow.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Perch.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Sardine.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Smelt.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/hero/Fish_Sunfish.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/shadow/Shadow_Bottom.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/shadow/Shadow_Disky.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/shadow/Shadow_Oval.fbm/common_fish_palette.png",
+      "assets/blender/common_fish/fbx/shadow/Shadow_Slender.fbm/common_fish_palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Anglerfish/Fish_Anglerfish_Palette.png",
+      "assets/blender/double_rare_fish/Anglerfish/Fish_Anglerfish_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/Anglerfish/Fish_Anglerfish_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/GiantGrouper/Fish_GiantGrouper_Palette.png",
+      "assets/blender/double_rare_fish/GiantGrouper/Fish_GiantGrouper_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/GiantGrouper/Fish_GiantGrouper_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Fish_Hammerhead.blend",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Fish_Hammerhead.blend"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Fish_Hammerhead.fbx",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Fish_Hammerhead.fbx"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Fish_Hammerhead.glb",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Fish_Hammerhead.glb"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Fish_Hammerhead_Palette.png",
+      "assets/blender/hammerhead_anatomy_v3/Hammerhead/Fish_Hammerhead_Palette.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Fish_Hammerhead_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Blender Preview.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Blender Preview.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Dorsal QA.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Dorsal QA.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Mouth QA.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Mouth QA.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Rounded Lobe QA.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Rounded Lobe QA.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Side QA.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Side QA.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Underside QA.png",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Underside QA.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Hammerhead/Hammerhead - Validation.json",
+      "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Hammerhead - Validation.json"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/MantaRay/Fish_MantaRay_Palette.png",
+      "assets/blender/double_rare_fish/MantaRay/Fish_MantaRay_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/MantaRay/Fish_MantaRay_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Marlin/Fish_Marlin_Palette.png",
+      "assets/blender/double_rare_fish/Marlin/Fish_Marlin_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/Marlin/Fish_Marlin_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Oarfish/Fish_Oarfish_Palette.png",
+      "assets/blender/double_rare_fish/Oarfish/Fish_Oarfish_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/Oarfish/Fish_Oarfish_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/PearlShark/Fish_PearlShark_Palette.png",
+      "assets/blender/double_rare_fish/PearlShark/Fish_PearlShark_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/PearlShark/Fish_PearlShark_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/Sailfish/Fish_Sailfish_Palette.png",
+      "assets/blender/double_rare_fish/Sailfish/Fish_Sailfish_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/Sailfish/Fish_Sailfish_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/StormEel/Fish_StormEel_Palette.png",
+      "assets/blender/double_rare_fish/StormEel/Fish_StormEel_Palette.png",
+      "assets/blender/double_rare_fish_refined_v2/StormEel/Fish_StormEel_Palette.png"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/blender_export_template.py",
+      "assets/blender/double_rare_fish/blender_export_template.py",
+      "assets/blender/double_rare_fish_refined_v2/blender_export_template.py",
+      "assets/blender/fine_fish_lipline_v5/blender_export_template.py",
+      "assets/blender/fine_fish_smooth_v4/blender_export_template.py",
+      "assets/blender/hammerhead_anatomy_v3/blender_export_template.py",
+      "assets/blender/hammerhead_rounded_lobes_v4/blender_export_template.py",
+      "assets/blender/super_rare_fish/blender_export_template.py",
+      "assets/blender/super_rare_reference_v2/blender_export_template.py"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/hammerhead_geometry.py",
+      "assets/blender/double_rare_fish_refined_v2/hammerhead_geometry.py"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/package_double_rare.py",
+      "assets/blender/super_rare_fish/package_double_rare.py"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/rare_geometry_helpers.py",
+      "assets/blender/double_rare_fish/rare_geometry_helpers.py",
+      "assets/blender/double_rare_fish_refined_v2/rare_geometry_helpers.py",
+      "assets/blender/fine_fish_closed_v3/rare_geometry_helpers.py",
+      "assets/blender/fine_fish_lipline_v5/rare_geometry_helpers.py",
+      "assets/blender/fine_fish_pilot/rare_geometry_helpers.py",
+      "assets/blender/fine_fish_refined_v2/rare_geometry_helpers.py",
+      "assets/blender/fine_fish_smooth_v4/rare_geometry_helpers.py",
+      "assets/blender/hammerhead_anatomy_v3/rare_geometry_helpers.py",
+      "assets/blender/hammerhead_rounded_lobes_v4/rare_geometry_helpers.py",
+      "assets/blender/super_rare_fish/rare_geometry_helpers.py",
+      "assets/blender/super_rare_reference_v2/rare_geometry_helpers.py"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/smooth_finish.py",
+      "assets/blender/double_rare_fish/smooth_finish.py",
+      "assets/blender/double_rare_fish_refined_v2/smooth_finish.py",
+      "assets/blender/fine_fish_lipline_v5/smooth_finish.py",
+      "assets/blender/fine_fish_smooth_v4/smooth_finish.py",
+      "assets/blender/hammerhead_anatomy_v3/smooth_finish.py",
+      "assets/blender/hammerhead_rounded_lobes_v4/smooth_finish.py",
+      "assets/blender/super_rare_fish/smooth_finish.py",
+      "assets/blender/super_rare_reference_v2/smooth_finish.py"
+    ],
+    [
+      "assets/blender/double_rare_anatomy_review/validate_fbx.py",
+      "assets/blender/double_rare_fish/validate_fbx.py",
+      "assets/blender/double_rare_fish_refined_v2/validate_fbx.py"
+    ],
+    [
+      "assets/blender/double_rare_fish/PearlShark/Pearl Shark - Validation.json",
+      "assets/blender/double_rare_fish_refined_v2/PearlShark/Pearl Shark - Validation.json"
+    ],
+    [
+      "assets/blender/double_rare_fish/Sailfish/Sailfish - Validation.json",
+      "assets/blender/double_rare_fish_refined_v2/Sailfish/Sailfish - Validation.json"
+    ],
+    [
+      "assets/blender/double_rare_fish/mouth_profiles.py",
+      "assets/blender/double_rare_fish_refined_v2/mouth_profiles.py",
+      "assets/blender/fine_fish_lipline_v5/mouth_profiles.py",
+      "assets/blender/hammerhead_anatomy_v3/mouth_profiles.py",
+      "assets/blender/hammerhead_rounded_lobes_v4/mouth_profiles.py"
+    ],
+    [
+      "assets/blender/double_rare_fish/package_fine_roster.py",
+      "assets/blender/fine_fish_lipline_v5/package_fine_roster.py"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Angelfish/Angelfish - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Angelfish/Angelfish - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Angelfish/Fish_Angelfish_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Angelfish/Fish_Angelfish_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Barracuda/Barracuda - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Barracuda/Barracuda - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Barracuda/Fish_Barracuda_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Barracuda/Fish_Barracuda_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Clownfish/Clownfish - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Clownfish/Clownfish - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Clownfish/Fish_Clownfish_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Clownfish/Fish_Clownfish_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Fine Fish - FBX Readback.json",
+      "assets/blender/fine_fish_smooth_v4/Fine Fish - FBX Readback.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Fine Fish - V1 Body Comparison.json",
+      "assets/blender/fine_fish_lipline_v5/Fine Fish - V4 Body Comparison.json",
+      "assets/blender/fine_fish_refined_v2/Fine Fish - V1 Body Comparison.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/KelpEel/Fish_KelpEel_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/KelpEel/Fish_KelpEel_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/KelpEel/Kelp Eel - Validation.json",
+      "assets/blender/fine_fish_refined_v2/KelpEel/Kelp Eel - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Pike/Fish_Pike_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Pike/Fish_Pike_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Pike/Pike - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Pike/Pike - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Pufferfish/Fish_Pufferfish_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Pufferfish/Fish_Pufferfish_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Pufferfish/Pufferfish - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Pufferfish/Pufferfish - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/ReefRay/Fish_ReefRay_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/ReefRay/Fish_ReefRay_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Salmon/Fish_Salmon_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Salmon/Fish_Salmon_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Salmon/Salmon - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Salmon/Salmon - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Walleye/Fish_Walleye_Palette.png",
+      "assets/blender/fine_fish_smooth_v4/Walleye/Fish_Walleye_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/Walleye/Walleye - Validation.json",
+      "assets/blender/fine_fish_refined_v2/Walleye/Walleye - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/blender_export_template.py",
+      "assets/blender/fine_fish_pilot/blender_export_template.py",
+      "assets/blender/fine_fish_refined_v2/blender_export_template.py"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/build_fine_roster.py",
+      "assets/blender/fine_fish_refined_v2/build_fine_roster.py"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/build_pike.py",
+      "assets/blender/fine_fish_refined_v2/build_pike.py"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/compare_v1_geometry.py",
+      "assets/blender/fine_fish_refined_v2/compare_v1_geometry.py",
+      "assets/blender/fine_fish_smooth_v4/compare_v1_geometry.py"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/mouth_profiles.py",
+      "assets/blender/fine_fish_smooth_v4/mouth_profiles.py"
+    ],
+    [
+      "assets/blender/fine_fish_closed_v3/validate_fbx.py",
+      "assets/blender/fine_fish_lipline_v5/validate_fbx.py",
+      "assets/blender/fine_fish_pilot/validate_fbx.py",
+      "assets/blender/fine_fish_refined_v2/validate_fbx.py",
+      "assets/blender/fine_fish_smooth_v4/validate_fbx.py"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Angelfish/Angelfish - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Angelfish/Angelfish - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Barracuda/Barracuda - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Barracuda/Barracuda - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Clownfish/Clownfish - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Clownfish/Clownfish - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/KelpEel/Kelp Eel - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/KelpEel/Kelp Eel - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Pike/Pike - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Pike/Pike - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Pufferfish/Pufferfish - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Pufferfish/Pufferfish - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/ReefRay/Reef Ray - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/ReefRay/Reef Ray - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Salmon/Salmon - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Salmon/Salmon - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/Walleye/Walleye - Validation.json",
+      "assets/blender/fine_fish_smooth_v4/Walleye/Walleye - Validation.json"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/build_fine_roster.py",
+      "assets/blender/fine_fish_smooth_v4/build_fine_roster.py"
+    ],
+    [
+      "assets/blender/fine_fish_lipline_v5/build_pike.py",
+      "assets/blender/fine_fish_smooth_v4/build_pike.py"
+    ],
+    [
+      "assets/blender/fine_fish_pilot/ReefRay/Fish_ReefRay_Palette.png",
+      "assets/blender/fine_fish_refined_v2/ReefRay/Fish_ReefRay_Palette.png"
+    ],
+    [
+      "assets/blender/fine_fish_pilot/ReefRay/Reef Ray - Validation.json",
+      "assets/blender/fine_fish_refined_v2/ReefRay/Reef Ray - Validation.json"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/build_net_designs.py",
+      "assets/blender/net_designs_side_detail/build_net_designs.py"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/check_net_designs.py",
+      "assets/blender/net_designs/check_net_designs.py",
+      "assets/blender/net_designs_refined/check_net_designs.py",
+      "assets/blender/net_designs_side_detail/check_net_designs.py"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/export_studio_preview.py",
+      "assets/blender/net_designs_color/export_studio_preview.py",
+      "assets/blender/net_designs_distinct/export_studio_preview.py",
+      "assets/blender/net_designs_refined/export_studio_preview.py",
+      "assets/blender/net_designs_side_detail/export_studio_preview.py",
+      "assets/blender/net_designs_spooled/export_studio_preview.py",
+      "assets/blender/net_designs_themed/export_studio_preview.py",
+      "assets/blender/rope_spool_study/export_studio_preview.py"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/net_finish.json",
+      "assets/blender/net_designs_distinct/net_finish.json",
+      "assets/blender/net_designs_refined/net_finish.json",
+      "assets/blender/net_designs_side_detail/net_finish.json",
+      "assets/blender/net_designs_spooled/net_finish.json",
+      "assets/blender/net_designs_themed/net_finish.json",
+      "assets/blender/rope_spool_study/net_finish.json"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/net_motifs.json",
+      "assets/blender/net_designs/net_motifs.json",
+      "assets/blender/net_designs_distinct/net_motifs.json",
+      "assets/blender/net_designs_refined/net_motifs.json",
+      "assets/blender/net_designs_side_detail/net_motifs.json",
+      "assets/blender/net_designs_spooled/net_motifs.json",
+      "assets/blender/net_designs_themed/net_motifs.json",
+      "assets/blender/rope_spool_study/net_motifs.json"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/render_net_review.py",
+      "assets/blender/net_designs_refined/render_net_review.py",
+      "assets/blender/net_designs_side_detail/render_net_review.py"
+    ],
+    [
+      "assets/blender/golden_side_benchmark/studio_preview_data/GoldenNet.json",
+      "assets/blender/net_designs_side_detail/studio_preview_data/GoldenNet.json"
+    ],
+    [
+      "assets/blender/hammerhead_anatomy_v3/validate_fbx.py",
+      "assets/blender/hammerhead_rounded_lobes_v4/validate_fbx.py"
+    ],
+    [
+      "assets/blender/net_designs/net_designs.json",
+      "assets/blender/net_designs_refined/net_designs.json",
+      "assets/blender/net_designs_side_detail/net_designs.json"
+    ],
+    [
+      "assets/blender/net_designs/render_net_angles.py",
+      "assets/blender/net_designs_refined/render_net_angles.py"
+    ],
+    [
+      "assets/blender/net_designs_color/check_net_designs.py",
+      "assets/blender/net_designs_distinct/check_net_designs.py",
+      "assets/blender/net_designs_spooled/check_net_designs.py",
+      "assets/blender/net_designs_themed/check_net_designs.py",
+      "assets/blender/rope_spool_study/check_net_designs.py"
+    ],
+    [
+      "assets/blender/net_designs_color/net_designs.json",
+      "assets/blender/net_designs_distinct/net_designs.json",
+      "assets/blender/net_designs_spooled/net_designs.json",
+      "assets/blender/net_designs_themed/net_designs.json"
+    ],
+    [
+      "assets/blender/net_designs_distinct/net_themes.json",
+      "assets/blender/net_designs_themed/net_themes.json"
+    ],
+    [
+      "assets/blender/net_designs_distinct/render_themed_sides.py",
+      "assets/blender/net_designs_themed/render_themed_sides.py"
+    ],
+    [
+      "assets/blender/net_designs_distinct/studio_preview_data/Rope.json",
+      "assets/blender/net_designs_spooled/studio_preview_data/Rope.json",
+      "assets/blender/net_designs_themed/studio_preview_data/Rope.json",
+      "assets/blender/rope_spool_study/studio_preview_data/Rope.json"
+    ],
+    [
+      "assets/blender/net_designs_spooled/render_net_review.py",
+      "assets/blender/rope_spool_study/render_net_review.py"
+    ],
+    [
+      "assets/blender/super_rare_fish/BluefinTuna/Bluefin Tuna - Validation.json",
+      "assets/blender/super_rare_reference_v2/BluefinTuna/Bluefin Tuna - Validation.json"
+    ],
+    [
+      "assets/blender/super_rare_fish/ThresherShark/Thresher Shark - Validation.json",
+      "assets/blender/super_rare_reference_v2/ThresherShark/Thresher Shark - Validation.json"
+    ],
+    [
+      "assets/blender/super_rare_fish/readback.log",
+      "assets/blender/super_rare_reference_v2/readback.log"
+    ],
+    [
+      "assets/blender/super_rare_fish/species_data.py",
+      "assets/blender/super_rare_reference_v2/species_data.py"
+    ],
+    [
+      "assets/blender/super_rare_fish/validate_fbx.py",
+      "assets/blender/super_rare_reference_v2/validate_fbx.py"
+    ],
+    [
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Bass.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Butterfish.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Catfish.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Garfish.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_LanternFish.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Mackerel.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Mullet.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Snapper.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_SunCarp.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/hero/Fish_Trout.fbm/uncommon_fish_palette.png",
+      "assets/blender/uncommon_fish/fbx/shadow/Shadow_Spear.fbm/uncommon_fish_palette.png"
+    ],
+    [
+      "assets/blender/unusual_fish/fbx/hero/Fish_Cod.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Crappie.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Flounder.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Grayling.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Pickerel.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Shad.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Sole.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Tilapia.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/hero/Fish_Whitefish.fbm/unusual_fish_palette.png",
+      "assets/blender/unusual_fish/fbx/shadow/Shadow_Flat.fbm/unusual_fish_palette.png"
+    ],
+    [
+      "assets/map_design_study/IslandShopConfig.proposed.luau",
+      "assets/map_design_study/shop_cutover/ReplicatedStorage/Shared/IslandShopConfig.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/IslandShopConfig.luau"
+    ],
+    [
+      "assets/map_design_study/OceanWaterQuery.proposed.luau",
+      "assets/map_design_study/sailing_cutover/ReplicatedStorage/Shared/OceanWaterQuery.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/OceanWaterQuery.luau",
+      "src/ReplicatedStorage/Shared/OceanWaterQuery.luau"
+    ],
+    [
+      "assets/map_design_study/PlotAllocator.proposed.luau",
+      "assets/map_design_study/plot_cutover/ServerScriptService/Economy/PlotAllocator.luau",
+      "assets/map_design_study/world_water_cutover/ServerScriptService/Economy/PlotAllocator.luau",
+      "src/ServerScriptService/Economy/PlotAllocator.luau"
+    ],
+    [
+      "assets/map_design_study/PlotService.proposed.luau",
+      "assets/map_design_study/plot_cutover/ServerScriptService/Economy/PlotService.luau",
+      "assets/map_design_study/world_water_cutover/ServerScriptService/Economy/PlotService.luau"
+    ],
+    [
+      "assets/map_design_study/SailingRoutePlanner.proposed.luau",
+      "assets/map_design_study/sailing_cutover/ReplicatedStorage/Shared/SailingRoutePlanner.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/SailingRoutePlanner.luau"
+    ],
+    [
+      "assets/map_design_study/ZoneMapConfig.proposed.luau",
+      "assets/map_design_study/sailing_cutover/ReplicatedStorage/Shared/ZoneMapConfig.luau",
+      "assets/map_design_study/world_expansion_10_7/original/ReplicatedStorage/Shared/ZoneMapConfig.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/ZoneMapConfig.luau"
+    ],
+    [
+      "assets/map_design_study/argon_map_sync.project.json",
+      "assets/map_design_study/sync_recovery/argon_map_sync.project.json.txt"
+    ],
+    [
+      "assets/map_design_study/plot_cutover/ServerScriptService/Economy/EconomyService.luau",
+      "assets/map_design_study/world_water_cutover/ServerScriptService/Economy/EconomyService.luau"
+    ],
+    [
+      "assets/map_design_study/plot_cutover/StarterPlayer/StarterPlayerScripts/Economy/EconomyClient.client.luau",
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/Economy/EconomyClient.client.luau"
+    ],
+    [
+      "assets/map_design_study/plot_cutover/StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau",
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/ReplicatedStorage/Shared/BoatConfig.luau",
+      "assets/map_design_study/world_expansion_10_7/original/ReplicatedStorage/Shared/BoatConfig.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/BoatConfig.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/ReplicatedStorage/Shared/IslandTravelLayout.luau",
+      "assets/map_design_study/world_expansion_10_7/original/ReplicatedStorage/Shared/IslandTravelLayout.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/IslandTravelLayout.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/ServerScriptService/Boats/BoatService.luau",
+      "assets/map_design_study/world_water_cutover/ServerScriptService/Boats/BoatService.luau",
+      "src/ServerScriptService/Boats/BoatService.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/ServerScriptService/NetCasting/FishSpawnerService.luau",
+      "assets/map_design_study/world_water_cutover/ServerScriptService/NetCasting/FishSpawnerService.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/ServerScriptService/NetCasting/NetCastingService.luau",
+      "assets/map_design_study/world_water_cutover/ServerScriptService/NetCasting/NetCastingService.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau",
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau",
+      "src/StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau"
+    ],
+    [
+      "assets/map_design_study/sailing_cutover/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau",
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau",
+      "src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau"
+    ],
+    [
+      "assets/map_design_study/shop_cutover/ReplicatedStorage/Shared/EconomyConstants.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/EconomyConstants.luau"
+    ],
+    [
+      "assets/map_design_study/shop_cutover/ReplicatedStorage/Shared/NetConfig.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/NetConfig.luau"
+    ],
+    [
+      "assets/map_design_study/shop_cutover/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau",
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau"
+    ],
+    [
+      "assets/map_design_study/sync_recovery/IslandTravelLayout.luau.txt",
+      "src/ReplicatedStorage/Shared/IslandTravelLayout.luau"
+    ],
+    [
+      "assets/map_design_study/sync_recovery/RiftIslandCoasts.luau.txt",
+      "src/ReplicatedStorage/Shared/RiftIslandCoasts.luau"
+    ],
+    [
+      "assets/map_design_study/sync_recovery/SailingRoutePlanner.luau.txt",
+      "src/ReplicatedStorage/Shared/SailingRoutePlanner.luau"
+    ],
+    [
+      "assets/map_design_study/world_expansion_10_7/original/ReplicatedStorage/Shared/OceanWaveMath.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/OceanWaveMath.luau"
+    ],
+    [
+      "assets/map_design_study/world_expansion_10_7/original/ReplicatedStorage/Shared/WorldEnvironmentConfig.luau",
+      "assets/map_design_study/world_water_cutover/ReplicatedStorage/Shared/WorldEnvironmentConfig.luau"
+    ],
+    [
+      "assets/map_design_study/world_expansion_10_7/original/StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau",
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau"
+    ],
+    [
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/Boats/BoatsClient.client.luau",
+      "src/StarterPlayer/StarterPlayerScripts/Boats/BoatsClient.client.luau"
+    ],
+    [
+      "assets/map_design_study/world_water_cutover/StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau",
+      "src/StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau"
+    ]
+  ],
+  "limits": [
+    "Binary header checks do not establish artistic or runtime quality.",
+    "Markdown checks cover inline local links only.",
+    "Luau and Python execution require separate tools."
+  ]
+}

@@ -1342,6 +1342,8 @@ local AssetPaths = table.freeze({
 	UnusualFolder = "Unusual",
 	FineFolder = "Fine",
 	RareFolder = "Rare",
+	DoubleRareFolder = "DoubleRare",
+	SuperRareFolder = "SuperRare",
 })
 
 local Animations = table.freeze({
@@ -1687,29 +1689,138 @@ local CommonVisuals: { [string]: FishVisualSpec } = table.freeze({
 		ShadowModelName = "Shadow_Slender",
 		BaseAnimSpeed = 1.05,
 	}),
+	-- DoubleRare (9) — Batch 6 (DeepReef / SunkenReach)
+	Marlin = table.freeze({
+		HeroModelName = "Fish_Marlin",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.15,
+	}),
+	Sailfish = table.freeze({
+		HeroModelName = "Fish_Sailfish",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.12,
+	}),
+	MantaRay = table.freeze({
+		HeroModelName = "Fish_MantaRay",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.84,
+	}),
+	Hammerhead = table.freeze({
+		HeroModelName = "Fish_Hammerhead",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.02,
+	}),
+	Oarfish = table.freeze({
+		HeroModelName = "Fish_Oarfish",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 0.88,
+	}),
+	StormEel = table.freeze({
+		HeroModelName = "Fish_StormEel",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.08,
+	}),
+	PearlShark = table.freeze({
+		HeroModelName = "Fish_PearlShark",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.04,
+	}),
+	GiantGrouper = table.freeze({
+		HeroModelName = "Fish_GiantGrouper",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Oval",
+		ShadowModelName = "Shadow_Oval",
+		BaseAnimSpeed = 0.78,
+	}),
+	Anglerfish = table.freeze({
+		HeroModelName = "Fish_Anglerfish",
+		HeroFolder = "DoubleRare",
+		ShadowGroup = "Bottom",
+		ShadowModelName = "Shadow_Bottom",
+		BaseAnimSpeed = 0.82,
+	}),
+	-- SuperRare (9) — Batch 7 (DeepReef / SunkenReach)
+	BluefinTuna = table.freeze({
+		HeroModelName = "Fish_BluefinTuna",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Slender",
+		ShadowModelName = "Shadow_Slender",
+		BaseAnimSpeed = 1.12,
+	}),
+	MolaMola = table.freeze({
+		HeroModelName = "Fish_MolaMola",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Disky",
+		ShadowModelName = "Shadow_Disky",
+		BaseAnimSpeed = 0.76,
+	}),
+	GreatWhite = table.freeze({
+		HeroModelName = "Fish_GreatWhite",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 0.96,
+	}),
+	WhaleShark = table.freeze({
+		HeroModelName = "Fish_WhaleShark",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 0.78,
+	}),
+	Coelacanth = table.freeze({
+		HeroModelName = "Fish_Coelacanth",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Bottom",
+		ShadowModelName = "Shadow_Bottom",
+		BaseAnimSpeed = 0.80,
+	}),
+	TigerShark = table.freeze({
+		HeroModelName = "Fish_TigerShark",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 0.98,
+	}),
+	MakoShark = table.freeze({
+		HeroModelName = "Fish_MakoShark",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.18,
+	}),
+	ThresherShark = table.freeze({
+		HeroModelName = "Fish_ThresherShark",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Spear",
+		ShadowModelName = "Shadow_Spear",
+		BaseAnimSpeed = 1.06,
+	}),
+	Sawfish = table.freeze({
+		HeroModelName = "Fish_Sawfish",
+		HeroFolder = "SuperRare",
+		ShadowGroup = "Flat",
+		ShadowModelName = "Shadow_Flat",
+		BaseAnimSpeed = 0.86,
+	}),
 })
 
--- Higher tiers use the existing shadow rigs until their hero meshes are available.
-local ShadowOnlyGroups: { [string]: ShadowGroupId } = table.freeze({
-	Marlin = "Spear",
-	Sailfish = "Spear",
-	MantaRay = "Flat",
-	Hammerhead = "Spear",
-	Oarfish = "Slender",
-	StormEel = "Slender",
-	PearlShark = "Spear",
-	GiantGrouper = "Oval",
-	Anglerfish = "Bottom",
-	BluefinTuna = "Slender",
-	MolaMola = "Disky",
-	GreatWhite = "Spear",
-	WhaleShark = "Spear",
-	Coelacanth = "Bottom",
-	TigerShark = "Spear",
-	MakoShark = "Spear",
-	ThresherShark = "Spear",
-	Sawfish = "Flat",
-})
+-- All 65 launch species now have hero models; keep fallback table for future tiers.
+local ShadowOnlyGroups: { [string]: ShadowGroupId } = table.freeze({})
 
 local ShadowModelNames: { [ShadowGroupId]: string } = table.freeze({
 	Oval = "Shadow_Oval",

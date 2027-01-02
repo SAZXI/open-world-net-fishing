@@ -1,4 +1,5 @@
 --!strict
+local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local OceanWaterQuery = require(Shared:WaitForChild("OceanWaterQuery"))
 
@@ -9,7 +10,39 @@ export type Cache = {
 	floorY: number,
 }
 
-local params = OceanWaterQuery.CreateParams({})
+local cachedParams: RaycastParams? = nil
+local paramsExpireAt = 0
+
+local function getBedRaycastParams(now: number): RaycastParams
+	if cachedParams and now < paramsExpireAt then
+		return cachedParams
+	end
+	local excluded: { Instance } = {}
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player.Character then
+			table.insert(excluded, player.Character)
+		end
+	end
+	for _, folderName in ipairs({
+		"ActiveBoats",
+		"FishShadows",
+		"VisibleFishPrototypeVisuals",
+		"NetCastingVisuals",
+		"ClientOceanVisuals",
+		"ShowcaseFishVisuals",
+		"HeldFishVisuals",
+	}) do
+		local folder = workspace:FindFirstChild(folderName)
+		if folder then
+			table.insert(excluded, folder)
+		end
+	end
+	local params = OceanWaterQuery.CreateParams(excluded)
+	cachedParams = params
+	paramsExpireAt = now + 1.0
+	return params
+end
+
 local Clearance = {}
 
 function Clearance.NewCache(): Cache
@@ -23,6 +56,7 @@ function Clearance.CenterY(cache: Cache, pos: Vector3, yaw: number, size: Vector
 	local turn = math.abs((yaw - cache.yaw + math.pi) % (2 * math.pi) - math.pi)
 	if not previous or now >= cache.nextSampleAt
 		or Vector2.new(pos.X - previous.X, pos.Z - previous.Z).Magnitude > 0.75 or turn > 0.2 then
+		local params = getBedRaycastParams(now)
 		local basis = CFrame.new(pos.X, 0, pos.Z) * CFrame.Angles(0, yaw, 0)
 		local floorY = -160
 		for _, offset in { Vector3.zero,

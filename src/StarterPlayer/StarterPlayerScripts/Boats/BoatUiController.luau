@@ -415,11 +415,20 @@ local function refreshHelm()
 
 	local camera = workspace.CurrentCamera
 	local size = if camera then camera.ViewportSize else Vector2.new(1024, 768)
-	local compact = size.X < 800 or size.Y < 500 or UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	helmReadout.AnchorPoint = if compact then Vector2.zero else Vector2.new(0, 1)
-	helmReadout.Position = if compact then UDim2.fromOffset(14, 111) else UDim2.new(0, 14, 1, -68)
+	local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+	local compact = size.X < 800 or size.Y < 500 or isTouch
+	local landscapePhone = compact and size.Y < 460
+	helmReadout.AnchorPoint = if compact then Vector2.new(0.5, 0) else Vector2.new(0, 1)
+	helmReadout.Position = if landscapePhone
+		then UDim2.new(0.5, 0, 0, 48)
+		elseif compact then UDim2.new(0.5, 0, 0, 10)
+		else UDim2.new(0, 14, 1, -68)
 	helmButtons.AnchorPoint = if compact then Vector2.new(1, 0) else Vector2.new(1, 1)
-	helmButtons.Position = if compact then UDim2.new(1, -14, 0, 116) else UDim2.new(1, -14, 1, -152)
+	helmButtons.Position = if landscapePhone
+		then UDim2.new(1, -10, 0, 90)
+		elseif compact then UDim2.new(1, -14, 0, 114)
+		else UDim2.new(1, -14, 1, -152)
 	local character = localPlayer.Character
 	local humanoid = if character then character:FindFirstChildOfClass("Humanoid") else nil
 	local seat = if humanoid then humanoid.SeatPart else nil

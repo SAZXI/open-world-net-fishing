@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_reference_v2\build_super_rare.py", line 250, in <module>
+    face(s,*EYES[species])
+    ~~~~^^^^^^^^^^^^^^^^^^
+  File "<string>", line 20, in face
+AssertionError: ('Sawfish', -1.915, 0.088)
+
+Error: script failed, file: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_reference_v2\build_super_rare.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

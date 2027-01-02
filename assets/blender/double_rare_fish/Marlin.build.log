@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\double_rare_fish\build_double_rare.py", line 192, in <module>
+    for side in (-1,1):face(side,*eye)
+                       ~~~~^^^^^^^^^^^
+  File "<string>", line 196, in face
+AssertionError: ('Marlin', -2.17, 0.168)
+
+Error: script failed, file: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\double_rare_fish\build_double_rare.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

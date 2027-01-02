@@ -1,8 +1,8 @@
 # Fishnett — Full Compiled GDD
 
-> Generated from the current Obsidian vault. Includes text design, production, history and reference notes for search; their individual statuses still apply. Excludes compressed drawing canvases. Start with Current Build and Next Steps.
+> Generated from the Obsidian vault by `node tools/build_full_gdd.mjs`. Individual note statuses remain authoritative. Start with Current Build and Next Steps.
 
-## Table of Contents (132 Files)
+## Table of Contents (136 Files)
 
 1. `myrobloxgame/00_Home.md`
 2. `myrobloxgame/AGENTS.md`
@@ -46,96 +46,100 @@
 40. `myrobloxgame/docs/05_Production/Map History/Horizon Environment Asset Kit Proposal.md`
 41. `myrobloxgame/docs/05_Production/Map History/Horizon Spatial Blueprint Proposal.md`
 42. `myrobloxgame/docs/05_Production/Map History/Lantern Harbor Spatial Design Proposal.md`
-43. `myrobloxgame/docs/05_Production/Map History/Outer Regions Spatial Design Proposal.md`
-44. `myrobloxgame/docs/05_Production/Map History/README.md`
-45. `myrobloxgame/docs/05_Production/Map History/Sunny Island Spatial Design Proposal.md`
-46. `myrobloxgame/docs/05_Production/Ocean Water Animation Improvement Plan.md`
-47. `myrobloxgame/docs/05_Production/Phase 2 Fresh-Profile 45-Minute Progression Report.md`
-48. `myrobloxgame/docs/05_Production/Release Validation Phases.md`
-49. `myrobloxgame/docs/05_Production/Roadmap.md`
-50. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
-51. `myrobloxgame/docs/05_Production/Sprint Board.md`
-52. `myrobloxgame/docs/05_Production/Vegetation Performance Plan.md`
-53. `myrobloxgame/docs/06_References/Accessibility Evaluation Practice.md`
-54. `myrobloxgame/docs/06_References/Adaptive List Detail Practice.md`
-55. `myrobloxgame/docs/06_References/AI Recommendation Evaluation Practice.md`
-56. `myrobloxgame/docs/06_References/Animation Study Guide.md`
-57. `myrobloxgame/docs/06_References/Autocomplete Interaction Practice.md`
-58. `myrobloxgame/docs/06_References/Blender Practice in Studio.md`
-59. `myrobloxgame/docs/06_References/Boat Course UX Case Study.md`
-60. `myrobloxgame/docs/06_References/Button Hierarchy Visual Critique.md`
-61. `myrobloxgame/docs/06_References/Collaborative Editing Practice.md`
-62. `myrobloxgame/docs/06_References/Cosmetic Shop UI Design Review.md`
-63. `myrobloxgame/docs/06_References/Cross-Interface UI Consistency Review.md`
-64. `myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md`
-65. `myrobloxgame/docs/06_References/Daily Tasks UI Design Review.md`
-66. `myrobloxgame/docs/06_References/Daily Tasks UX Case Study.md`
-67. `myrobloxgame/docs/06_References/Design and Game Research Reference.md`
-68. `myrobloxgame/docs/06_References/Design Strategy and Resource Use Practice.md`
-69. `myrobloxgame/docs/06_References/Direct Manipulation Practice.md`
-70. `myrobloxgame/docs/06_References/First Cast Onboarding UI Review.md`
-71. `myrobloxgame/docs/06_References/Fisch Mutation VFX Catalog.md`
-72. `myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md`
-73. `myrobloxgame/docs/06_References/Fish Book UX Case Study.md`
-74. `myrobloxgame/docs/06_References/Fish Sale Funnel Design Review.md`
-75. `myrobloxgame/docs/06_References/Fishnett Approved HUD Interaction Concept.md`
-76. `myrobloxgame/docs/06_References/Fishnett Fish Detail Design Guide.md`
-77. `myrobloxgame/docs/06_References/Fishnett Game UI and HUD Study Map.md`
-78. `myrobloxgame/docs/06_References/Fishnett VFX Design Studies.md`
-79. `myrobloxgame/docs/06_References/Forest Grass and Rock Reference.md`
-80. `myrobloxgame/docs/06_References/Horizon Low Poly Map Design Workbook.md`
-81. `myrobloxgame/docs/06_References/Horizon Map Reference Index.md`
-82. `myrobloxgame/docs/06_References/Keyboard Focus Standards Practice.md`
-83. `myrobloxgame/docs/06_References/License HUD Design Decision Memo.md`
-84. `myrobloxgame/docs/06_References/License HUD Responsive Design Review.md`
-85. `myrobloxgame/docs/06_References/Living World Environment Study.md`
-86. `myrobloxgame/docs/06_References/Low Poly Design Learning Workbook.md`
-87. `myrobloxgame/docs/06_References/Low Poly Studio Practice Guide.md`
-88. `myrobloxgame/docs/06_References/Market UI Design Brief.md`
-89. `myrobloxgame/docs/06_References/Market UI Design Review.md`
-90. `myrobloxgame/docs/06_References/Moderated Usability Practice.md`
-91. `myrobloxgame/docs/06_References/Natural Low-Poly Terrain Study.md`
-92. `myrobloxgame/docs/06_References/Natural Seabed Formation and Horizon.md`
-93. `myrobloxgame/docs/06_References/Net Art Direction Plan.md`
-94. `myrobloxgame/docs/06_References/Net Design Collection.md`
-95. `myrobloxgame/docs/06_References/Net Symbol Research.md`
-96. `myrobloxgame/docs/06_References/Notification Timing Practice.md`
-97. `myrobloxgame/docs/06_References/NPC Quest Dialog UX Review.md`
-98. `myrobloxgame/docs/06_References/NPC Quest UX Case Study.md`
-99. `myrobloxgame/docs/06_References/Ocean Wave Animation and Performance Study.md`
-100. `myrobloxgame/docs/06_References/Participatory Design Workshop Practice.md`
-101. `myrobloxgame/docs/06_References/Perceived Performance and Loading States Practice.md`
-102. `myrobloxgame/docs/06_References/Photo Mode UX Case Study.md`
-103. `myrobloxgame/docs/06_References/Pixar Color and Attention Study.md`
-104. `myrobloxgame/docs/06_References/Pointing Ergonomics Practice.md`
-105. `myrobloxgame/docs/06_References/Privacy Settings Practice.md`
-106. `myrobloxgame/docs/06_References/Record Board UI Design Review.md`
-107. `myrobloxgame/docs/06_References/Record Board Usability Study.md`
-108. `myrobloxgame/docs/06_References/Reference Index.md`
-109. `myrobloxgame/docs/06_References/Roblox Fish Mutation VFX References.md`
-110. `myrobloxgame/docs/06_References/Roblox Game UI and HUD Reference Atlas.md`
-111. `myrobloxgame/docs/06_References/Roblox Low Poly Production Pipeline Reference.md`
-112. `myrobloxgame/docs/06_References/Roblox UI Accessibility Guidance Review.md`
-113. `myrobloxgame/docs/06_References/Season Rank UI Study.md`
-114. `myrobloxgame/docs/06_References/Sound Effects Learning Reference.md`
-115. `myrobloxgame/docs/06_References/Story Dialogue Accessibility Case Study.md`
-116. `myrobloxgame/docs/06_References/Sunny Island Environment Reference.md`
-117. `myrobloxgame/docs/06_References/UI and UX Design Learning Guide.md`
-118. `myrobloxgame/docs/06_References/UI Layout and Component Workshop.md`
-119. `myrobloxgame/docs/06_References/UI UX Competency Practice.md`
-120. `myrobloxgame/docs/06_References/UI UX Design Field Reference.md`
-121. `myrobloxgame/docs/06_References/UI UX Portfolio Case - Daily Tasks.md`
-122. `myrobloxgame/docs/06_References/UI UX Study Curriculum.md`
-123. `myrobloxgame/docs/06_References/Underwater Scene Art Practice Guide.md`
-124. `myrobloxgame/docs/06_References/UX Experiment Decision Review.md`
-125. `myrobloxgame/docs/06_References/UX Product Discovery and Prioritization.md`
-126. `myrobloxgame/docs/06_References/UX Research Recruitment and Consent.md`
-127. `myrobloxgame/docs/06_References/UX Survey Design Practice.md`
-128. `myrobloxgame/docs/06_References/UX Writing Feedback Practice.md`
-129. `myrobloxgame/docs/06_References/VFX Learning Reference.md`
-130. `myrobloxgame/docs/06_References/Visual Design History and Art Direction Practice.md`
-131. `myrobloxgame/docs/06_References/Workload Assessment Practice.md`
-132. `myrobloxgame/docs/06_References/World Status HUD UI Review.md`
+43. `myrobloxgame/docs/05_Production/Map History/MAP LAYOUT DRAWING.md`
+44. `myrobloxgame/docs/05_Production/Map History/Outer Regions Spatial Design Proposal.md`
+45. `myrobloxgame/docs/05_Production/Map History/README.md`
+46. `myrobloxgame/docs/05_Production/Map History/Sunny Island Spatial Design Proposal.md`
+47. `myrobloxgame/docs/05_Production/Ocean Water Animation Improvement Plan.md`
+48. `myrobloxgame/docs/05_Production/Phase 2 Fresh-Profile 45-Minute Progression Report.md`
+49. `myrobloxgame/docs/05_Production/Release Validation Phases.md`
+50. `myrobloxgame/docs/05_Production/Roadmap.md`
+51. `myrobloxgame/docs/05_Production/Season 1 Mechanics Plan.md`
+52. `myrobloxgame/docs/05_Production/Sprint Board.md`
+53. `myrobloxgame/docs/05_Production/Vegetation Performance Plan.md`
+54. `myrobloxgame/docs/06_References/Accessibility Evaluation Practice.md`
+55. `myrobloxgame/docs/06_References/Adaptive List Detail Practice.md`
+56. `myrobloxgame/docs/06_References/AI Recommendation Evaluation Practice.md`
+57. `myrobloxgame/docs/06_References/Animation Study Guide.md`
+58. `myrobloxgame/docs/06_References/Autocomplete Interaction Practice.md`
+59. `myrobloxgame/docs/06_References/Blender Practice in Studio.md`
+60. `myrobloxgame/docs/06_References/Boat Course UX Case Study.md`
+61. `myrobloxgame/docs/06_References/Button Hierarchy Visual Critique.md`
+62. `myrobloxgame/docs/06_References/Collaborative Editing Practice.md`
+63. `myrobloxgame/docs/06_References/Cosmetic Shop UI Design Review.md`
+64. `myrobloxgame/docs/06_References/Cross-Interface UI Consistency Review.md`
+65. `myrobloxgame/docs/06_References/Cute Stylized Fantasy Fish Design Reference.md`
+66. `myrobloxgame/docs/06_References/Daily Tasks UI Design Review.md`
+67. `myrobloxgame/docs/06_References/Daily Tasks UX Case Study.md`
+68. `myrobloxgame/docs/06_References/Design and Game Research Reference.md`
+69. `myrobloxgame/docs/06_References/Design Strategy and Resource Use Practice.md`
+70. `myrobloxgame/docs/06_References/Direct Manipulation Practice.md`
+71. `myrobloxgame/docs/06_References/First Cast Onboarding UI Review.md`
+72. `myrobloxgame/docs/06_References/Fisch Mutation VFX Catalog.md`
+73. `myrobloxgame/docs/06_References/Fish Animation and Locomotion Reference.md`
+74. `myrobloxgame/docs/06_References/Fish Book UX Case Study.md`
+75. `myrobloxgame/docs/06_References/Fish Sale Funnel Design Review.md`
+76. `myrobloxgame/docs/06_References/Fishnett Approved HUD Interaction Concept.md`
+77. `myrobloxgame/docs/06_References/Fishnett Fish Detail Design Guide.md`
+78. `myrobloxgame/docs/06_References/Fishnett Game UI and HUD Study Map.md`
+79. `myrobloxgame/docs/06_References/Fishnett VFX Design Playbook.md`
+80. `myrobloxgame/docs/06_References/Fishnett VFX Design Studies.md`
+81. `myrobloxgame/docs/06_References/Fishnett World Event Anticipation Plan.md`
+82. `myrobloxgame/docs/06_References/Fishnett World Event Design Study.md`
+83. `myrobloxgame/docs/06_References/Forest Grass and Rock Reference.md`
+84. `myrobloxgame/docs/06_References/Horizon Low Poly Map Design Workbook.md`
+85. `myrobloxgame/docs/06_References/Horizon Map Reference Index.md`
+86. `myrobloxgame/docs/06_References/Keyboard Focus Standards Practice.md`
+87. `myrobloxgame/docs/06_References/License HUD Design Decision Memo.md`
+88. `myrobloxgame/docs/06_References/License HUD Responsive Design Review.md`
+89. `myrobloxgame/docs/06_References/Living World Environment Study.md`
+90. `myrobloxgame/docs/06_References/Low Poly Design Learning Workbook.md`
+91. `myrobloxgame/docs/06_References/Low Poly Studio Practice Guide.md`
+92. `myrobloxgame/docs/06_References/Market UI Design Brief.md`
+93. `myrobloxgame/docs/06_References/Market UI Design Review.md`
+94. `myrobloxgame/docs/06_References/Moderated Usability Practice.md`
+95. `myrobloxgame/docs/06_References/Natural Low-Poly Terrain Study.md`
+96. `myrobloxgame/docs/06_References/Natural Seabed Formation and Horizon.md`
+97. `myrobloxgame/docs/06_References/Net Art Direction Plan.md`
+98. `myrobloxgame/docs/06_References/Net Design Collection.md`
+99. `myrobloxgame/docs/06_References/Net Symbol Research.md`
+100. `myrobloxgame/docs/06_References/Notification Timing Practice.md`
+101. `myrobloxgame/docs/06_References/NPC Quest Dialog UX Review.md`
+102. `myrobloxgame/docs/06_References/NPC Quest UX Case Study.md`
+103. `myrobloxgame/docs/06_References/Ocean Wave Animation and Performance Study.md`
+104. `myrobloxgame/docs/06_References/Participatory Design Workshop Practice.md`
+105. `myrobloxgame/docs/06_References/Perceived Performance and Loading States Practice.md`
+106. `myrobloxgame/docs/06_References/Photo Mode UX Case Study.md`
+107. `myrobloxgame/docs/06_References/Pixar Color and Attention Study.md`
+108. `myrobloxgame/docs/06_References/Pointing Ergonomics Practice.md`
+109. `myrobloxgame/docs/06_References/Privacy Settings Practice.md`
+110. `myrobloxgame/docs/06_References/Record Board UI Design Review.md`
+111. `myrobloxgame/docs/06_References/Record Board Usability Study.md`
+112. `myrobloxgame/docs/06_References/Reference Index.md`
+113. `myrobloxgame/docs/06_References/Roblox Fish Mutation VFX References.md`
+114. `myrobloxgame/docs/06_References/Roblox Game UI and HUD Reference Atlas.md`
+115. `myrobloxgame/docs/06_References/Roblox Low Poly Production Pipeline Reference.md`
+116. `myrobloxgame/docs/06_References/Roblox UI Accessibility Guidance Review.md`
+117. `myrobloxgame/docs/06_References/Season Rank UI Study.md`
+118. `myrobloxgame/docs/06_References/Sound Effects Learning Reference.md`
+119. `myrobloxgame/docs/06_References/Story Dialogue Accessibility Case Study.md`
+120. `myrobloxgame/docs/06_References/Sunny Island Environment Reference.md`
+121. `myrobloxgame/docs/06_References/UI and UX Design Learning Guide.md`
+122. `myrobloxgame/docs/06_References/UI Layout and Component Workshop.md`
+123. `myrobloxgame/docs/06_References/UI UX Competency Practice.md`
+124. `myrobloxgame/docs/06_References/UI UX Design Field Reference.md`
+125. `myrobloxgame/docs/06_References/UI UX Portfolio Case - Daily Tasks.md`
+126. `myrobloxgame/docs/06_References/UI UX Study Curriculum.md`
+127. `myrobloxgame/docs/06_References/Underwater Scene Art Practice Guide.md`
+128. `myrobloxgame/docs/06_References/UX Experiment Decision Review.md`
+129. `myrobloxgame/docs/06_References/UX Product Discovery and Prioritization.md`
+130. `myrobloxgame/docs/06_References/UX Research Recruitment and Consent.md`
+131. `myrobloxgame/docs/06_References/UX Survey Design Practice.md`
+132. `myrobloxgame/docs/06_References/UX Writing Feedback Practice.md`
+133. `myrobloxgame/docs/06_References/VFX Learning Reference.md`
+134. `myrobloxgame/docs/06_References/Visual Design History and Art Direction Practice.md`
+135. `myrobloxgame/docs/06_References/Workload Assessment Practice.md`
+136. `myrobloxgame/docs/06_References/World Status HUD UI Review.md`
 
 ---
 
@@ -160,7 +164,7 @@ updated: 2026-12-27
 ### Systems (`02_Systems`)
 
 **Core Gameplay**
-- [[ALL_MECHANICS_REFERENCE]] *(complete live `src/` master reference of all mechanics, formulas, 65 species & 64 remotes)*
+- [[ALL_MECHANICS_REFERENCE]] *(live `src/` master reference for mechanics, formulas and 65 species)*
 - [[Net Casting System]] *(Easy/Challenge casting, soak, haul & pity)*
 - [[Fish Spawner System]] *(zones, shadows, hotspots & roaming trophy schools)*
 - [[Fish_Roster]] *(65 launch species across 6 zones)*
@@ -2085,7 +2089,7 @@ updated: 2026-12-27
 
 # Fish Roster
 
-> **Asset status, Dec 27:** 65 is the configured species count, not the number of meshes. The authored local place has Common (10), Uncommon (10), Unusual (9), and Rare (9) model templates. Rare imports: MahiMahi, Tuna, Swordfish, Sturgeon, MoonCarp, MorayEel, Stingray, Halibut, ArcticChar. The Rare heroes are not mapped in `FishConfig` yet. Keep the existing shadow families and catch tables. See [[Current Build and Next Steps]] and [[Fishnett Fish Detail Design Guide]].
+> **Asset status, Dec 27:** 65 is the configured species count, not the number of meshes. The authored local place now has **56/65** hero model templates wired in `FishConfig`: Common (10), Uncommon (10), Unusual (9), Fine (9), Rare (9), and Double Rare (9), preserving all existing shadow families and catch tables. Only Super Rare (9) remains shadow-only. See [[Current Build and Next Steps]] and [[Fishnett Fish Detail Design Guide]].
 
 **65 active species** across **7 active rarity tiers** (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`, `Normal`, `Big`, `Huge`, `Colossal`), and **10 mutations** (up to **2 mutations per catch**). Every species below is sourced directly from `ReplicatedStorage/Shared/FishConfig` (`+5x` economy scale). See [[Rarity_Tiers]], [[Fish Spawner System]], [[Fish Book]], [[Net Casting System]], [[Common Fish Blender Batch Spec]], [[Fish Animation and Locomotion Reference]], and [[Cute Stylized Fantasy Fish Design Reference]].
 
@@ -2468,7 +2472,7 @@ updated: 2026-12-27
 ## 1. Overview & Launch Scope
 Players fish by casting a net from a dock, shoreline, or boat rather than a traditional fishing rod. See [[Concept_Summary]], [[Net Progression and Shop]], [[Upgrades]], [[Fish_Roster]], [[Rarity_Tiers]], [[Fish Spawner System]], [[Boats and Travel]], [[Economy and Showcase System]], and [[RemoteEvent Contracts]].
 
-The approved visual direction is documented in [Fishnett Approved HUD Interaction Concept](../06_References/Fishnett%20Approved%20HUD%20Interaction%20Concept.md).
+The approved visual direction is documented in [Fishnett Approved HUD Interaction Concept](myrobloxgame/docs/06_References/Fishnett%20Approved%20HUD%20Interaction%20Concept.md).
 
 - **Easy (AFK) Mode:** One-tap cast from dock or boat → auto-aim at nearby fish shadows (with open-water fallback) → soak and collect catches → auto-haul when full or when the soak timer expires → optional AFK auto-recast loop.
 - **Challenge Mode (Active Timing):** Optional active-play cast (`mode = "Challenge"`) featuring a server-timed release window during `Casting` / `Soaking` for faster catch ticks, bonus luck, faster haul, and bonus catch rolls (~2.5x active pace vs. Easy Auto), while missed timings fall back seamlessly to normal Easy-mode rates (cozy, zero-punishment design).
@@ -3252,6 +3256,9 @@ updated: 2026-12-27
 
 # World Events — Ocean Surges (M4)
 
+See [[Fishnett World Event Design Study]] for the graphics review, proposed event transitions and original sound studies.
+See [[Fishnett World Event Anticipation Plan]] for the researched Deep Frenzy participation pilot.
+
 > **Presentation:** World Status separates time, weather and tide from event effects. Harbor Signal’s Tide Signal is a temporary announcement with the active event available afterward in World Status. End-to-end live-event presentation still needs verification. See [[Fishnett UI and HUD Design Plan]].
 
 Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], [[Story System]], [[Lore_and_Concept]], and [[RemoteEvent Contracts]]. *(Mechanics-only at launch: companion audio playback and animated climax cutscenes remain deferred).*
@@ -3324,9 +3331,9 @@ Depth values are zone references, not mandatory floor elevations. Check local hu
 
 ## Gameplay sources
 
-- [ZoneMapConfig](../../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau): bounds, zones, depth profiles and land exclusions.
-- [IslandTravelLayout](../../../src/ReplicatedStorage/Shared/IslandTravelLayout.luau): shop and dock markers, waypoints and obstacles.
-- [OceanWaterQuery](../../../src/ReplicatedStorage/Shared/OceanWaterQuery.luau): gameplay water surface and blockage checks.
+- [ZoneMapConfig](src/ReplicatedStorage/Shared/ZoneMapConfig.luau): bounds, zones, depth profiles and land exclusions.
+- [IslandTravelLayout](src/ReplicatedStorage/Shared/IslandTravelLayout.luau): shop and dock markers, waypoints and obstacles.
+- [OceanWaterQuery](src/ReplicatedStorage/Shared/OceanWaterQuery.luau): gameplay water surface and blockage checks.
 - [[Horizon Map Reference Index]]: supporting studies and historical drawings.
 
 ---
@@ -3346,7 +3353,7 @@ Lantern Harbor is the recommended first sail from Sunny Island, not a required s
 
 Set Course stops offshore at W2, not at the dock. A desktop walkthrough verified swimming around the end of the dock to the shallows, then walking onto the dock and opening its prompt without a jump. A direct boat-to-deck jump was unreliable. Physical-phone access was not verified. Preserve the working shoreline route; do not infer a new automatic docking route.
 
-Use [IslandTravelLayout](../../../src/ReplicatedStorage/Shared/IslandTravelLayout.luau) and current Studio markers for approach, dock, boat spawn and shop locations. Earlier harbor coordinates are not placement instructions. This region is outside the first Sunny Island pilot.
+Use [IslandTravelLayout](src/ReplicatedStorage/Shared/IslandTravelLayout.luau) and current Studio markers for approach, dock, boat spawn and shop locations. Earlier harbor coordinates are not placement instructions. This region is outside the first Sunny Island pilot.
 
 See [[Island Blockout and Map Spec]] and [[Horizon Map Redesign Brief]].
 
@@ -3391,7 +3398,7 @@ Studio Edit survey confirmed 12 distinct 80 x 80 pads at top Y = 3.00. Their pad
 2. **Build one useful public loop in a copy.** Start with the real spawn-to-Market-to-pier view, one plot-lane entrance and the separate boat departure cue. The measured 15 x 40 shoreline strip is only a seam and layering trial, not Sunny's limit. Request exact boundaries before making wider layout changes.
 3. **Extend the approved treatment across Sunny.** Finish both plot neighborhoods and the inland green. Put the same art language on the boat dock, but give it a visibly different shape from the fishing pier. Compare the land and shallow shelf separately before adding dressing; use the previous Blender scene and world art board as visual references, not placements.
 
-See [[Horizon Map Redesign Brief]], [[Island Blockout and Map Spec]] and [PlotService](../../../src/ServerScriptService/Economy/PlotService.luau). Coordinates are read-only planning anchors, not permission to move them. No changes have been made in Studio.
+See [[Horizon Map Redesign Brief]], [[Island Blockout and Map Spec]] and [PlotService](src/ServerScriptService/Economy/PlotService.luau). Coordinates are read-only planning anchors, not permission to move them. No changes have been made in Studio.
 
 ---
 
@@ -3413,7 +3420,7 @@ Technical asset specification for generating all **10 Common Fish** hero meshes,
 
 ## 1. Coordinate, Scale & Pivot Contract
 
-Aligned with `blender-lpm-skill` (`-Y` front, `+Z` up), `assets/blender/starter_island_terrain.py` (`1 BU = 1 stud`), and Roblox Studio client orientation (`FishVisualRigUtil.luau`, `ShowcaseVisualController.luau`, `FishShadowVisualController.luau`, where `CFrame.lookAt` faces `-Z` and tail offsets toward `+Z` with **`MODEL_FORWARD_OFFSET = CFrame.identity`**).
+Aligned with `blender-lpm-skill` (`-Y` front, `+Z` up), the batch manifest scale (`1 BU = 1 stud`), and Roblox Studio client orientation (`FishVisualRigUtil.luau`, `ShowcaseVisualController.luau`, `FishShadowVisualController.luau`, where `CFrame.lookAt` faces `-Z` and tail offsets toward `+Z` with **`MODEL_FORWARD_OFFSET = CFrame.identity`**).
 
 | Property | Blender Authoring Space | Roblox FBX Export (`axis_forward='-Z', axis_up='Y'`) |
 |---|---|---|
@@ -4834,13 +4841,13 @@ The 12 beds contain 288 grass parts. Together with the individual grass, 433 par
 
 ### Review images
 
-![Sunny Island](../../../assets/map_design_study/placement_sunny.jpg)
+![Sunny Island](assets/map_design_study/placement_sunny.jpg)
 
-![Lantern Harbor](../../../assets/map_design_study/placement_harbor.jpg)
+![Lantern Harbor](assets/map_design_study/placement_harbor.jpg)
 
-![Driftshore](../../../assets/map_design_study/placement_driftshore.jpg)
+![Driftshore](assets/map_design_study/placement_driftshore.jpg)
 
-![Deep Reef](../../../assets/map_design_study/placement_deepreef.jpg)
+![Deep Reef](assets/map_design_study/placement_deepreef.jpg)
 
 ### Release checks
 
@@ -4867,11 +4874,11 @@ Studio insertion worked through the connected tool. A separate `InsertService:Lo
 
 ## Files and ownership
 
-- [Placement script](../../../assets/map_design_study/place_exact_shortlist.luau)
-- [Read-only audit](../../../assets/map_design_study/audit_exact_shortlist.luau)
-- [Placement manifest](../../../assets/map_design_study/shortlist_placement_manifest.luau)
-- [Replay helper](../../../assets/map_design_study/replay_exact_shortlist.luau)
-- [Source and placement record](../../../assets/map_design_study/creator_shortlist_placement.md)
+- [Placement script](assets/map_design_study/place_exact_shortlist.luau)
+- [Read-only audit](assets/map_design_study/audit_exact_shortlist.luau)
+- [Placement manifest](assets/map_design_study/shortlist_placement_manifest.luau)
+- [Replay helper](assets/map_design_study/replay_exact_shortlist.luau)
+- [Source and placement record](assets/map_design_study/creator_shortlist_placement.md)
 - [[Vegetation Performance Plan]]
 - [[Horizon Map Redesign Brief]]
 
@@ -4885,22 +4892,22 @@ The latest size pass enlarged each landmark by 40% around its root pivot. Height
 
 ### Reproducing the landmark pass
 
-1. In Studio Edit, generate the three templates with [build_large_tree_variants](../../../assets/map_design_study/build_large_tree_variants.luau) if they are missing. Retain the templates in ServerStorage.
-2. Use [the placement manifest](../../../assets/map_design_study/large_tree_placement_manifest.luau) and [replay helper](../../../assets/map_design_study/replay_large_tree_variants.luau) to restore the original six placements. Run the helper with its apply flag false for a dry run. Apply only when the landmark folders are absent.
-3. Run [the size pass](../../../assets/map_design_study/enlarge_landmark_trees.luau) with the apply flag true. It records the scale on each tree to prevent repeated enlargement.
+1. In Studio Edit, generate the three templates with [build_large_tree_variants](assets/map_design_study/build_large_tree_variants.luau) if they are missing. Retain the templates in ServerStorage.
+2. Use [the placement manifest](assets/map_design_study/large_tree_placement_manifest.luau) and [replay helper](assets/map_design_study/replay_large_tree_variants.luau) to restore the original six placements. Run the helper with its apply flag false for a dry run. Apply only when the landmark folders are absent.
+3. Run [the size pass](assets/map_design_study/enlarge_landmark_trees.luau) with the apply flag true. It records the scale on each tree to prevent repeated enlargement.
 4. Inspect root contact, crown overlap, sightlines and wind in the intended place. Remove the three LargeTreeVariants folders to undo the landmark placements. The original scaled kit trees are retained in ServerStorage.LargeTreeVariantBackup.
 
 The earlier review images below show the trees before the latest size increase. Studio was edited in place. The place has not been saved or published, and runtime and mobile performance remain unverified.
 
-![Sunny landmark before enlargement](../../../assets/map_design_study/large_tree_sunny.jpg)
+![Sunny landmark before enlargement](assets/map_design_study/large_tree_sunny.jpg)
 
-![Harbor landmark before enlargement](../../../assets/map_design_study/large_tree_harbor.jpg)
+![Harbor landmark before enlargement](assets/map_design_study/large_tree_harbor.jpg)
 
-![Driftshore landmark before enlargement](../../../assets/map_design_study/large_tree_driftshore.jpg)
+![Driftshore landmark before enlargement](assets/map_design_study/large_tree_driftshore.jpg)
 
 ## Fine grass and exposed rock
 
-The [forest reference](../06_References/Forest%20Grass%20and%20Rock%20Reference.md) informed a further ground-cover pass. The selected [Grass Patch](https://create.roblox.com/store/asset/6461638343) by Snuldi was listed free. Its single mesh provides fine blades with fewer instances than the trial foliage.
+The [forest reference](myrobloxgame/docs/06_References/Forest%20Grass%20and%20Rock%20Reference.md) informed a further ground-cover pass. The selected [Grass Patch](https://create.roblox.com/store/asset/6461638343) by Snuldi was listed free. Its single mesh provides fine blades with fewer instances than the trial foliage.
 
 | Region | Fine grass patches | Main outcrops | Smaller stones |
 | --- | ---: | ---: | ---: |
@@ -4912,25 +4919,25 @@ The [forest reference](../06_References/Forest%20Grass%20and%20Rock%20Reference.
 
 The pass keeps the existing ground and places grass on dry green surfaces. Rocks use the earlier shortlist with slate material. Deep Reef receives exposed stones without grass. The new grass is tagged for the existing distance and wind controllers, with a smaller wind amplitude for wide patches.
 
-The Studio Edit procedure is recorded in [trial placement](../../../assets/map_design_study/place_reference_ground_cover.luau), [fine grass replacement](../../../assets/map_design_study/refine_reference_ground_cover.luau), [stone companions](../../../assets/map_design_study/add_outcrop_companions.luau) and [grass around rocks](../../../assets/map_design_study/grass_around_outcrops.luau). The selected grass source is retained as ServerStorage.Grass Patch Mesh. Run the steps in that order with the six original templates available.
+The Studio Edit procedure is recorded in [trial placement](assets/map_design_study/place_reference_ground_cover.luau), [fine grass replacement](assets/map_design_study/refine_reference_ground_cover.luau), [stone companions](assets/map_design_study/add_outcrop_companions.luau) and [grass around rocks](assets/map_design_study/grass_around_outcrops.luau). The selected grass source is retained as ServerStorage.Grass Patch Mesh. Run the steps in that order with the six original templates available.
 
-The [Sunny Island review](../../../assets/map_design_study/grass_rock_review.jpg) shows the result in Studio Edit. The place remains unsaved. Runtime wind and mobile performance have not been measured. Remove only the ReferenceGroundCover folders to undo this pass.
+The [Sunny Island review](assets/map_design_study/grass_rock_review.jpg) shows the result in Studio Edit. The place remains unsaved. Runtime wind and mobile performance have not been measured. Remove only the ReferenceGroundCover folders to undo this pass.
 
 ## Organized Sunny Island meadow
 
-The earlier scattered placement was replaced with tree and rock groups. The [composition pass](../../../assets/map_design_study/compose_ground_cover.luau) places the rocks on clear ground beside selected trees and arranges overlapping grass bands toward the trunks. Deep Reef keeps rock groups without grass. The prior pass is retained in `ServerStorage.GroundCoverCompositionBackup`.
+The earlier scattered placement was replaced with tree and rock groups. The [composition pass](assets/map_design_study/compose_ground_cover.luau) places the rocks on clear ground beside selected trees and arranges overlapping grass bands toward the trunks. Deep Reef keeps rock groups without grass. The prior pass is retained in `ServerStorage.GroundCoverCompositionBackup`.
 
-On Sunny Island, [the client meadow controller](../../../src/StarterPlayer/StarterPlayerScripts/World/SunnyMeadow.client.luau) fills suitable green ground around the camera. [Terrain samples](../../../src/ReplicatedStorage/Shared/SunnyMeadowSamples.luau) record staggered rows and surface normals in advance. Grass excludes paths, plots, facilities and docks while allowing blades around tree trunks and rocks. Three patch sizes crossfade with distance. Low, Medium and High quality have outer ranges of 140, 180 and 220 studs, with caps of 220, 350 and 495 patches respectively. The controller preloads the mesh, pools parts and limits placement work per frame.
+On Sunny Island, [the client meadow controller](src/StarterPlayer/StarterPlayerScripts/World/SunnyMeadow.client.luau) fills suitable green ground around the camera. [Terrain samples](src/ReplicatedStorage/Shared/SunnyMeadowSamples.luau) record staggered rows and surface normals in advance. Grass excludes paths, plots, facilities and docks while allowing blades around tree trunks and rocks. Three patch sizes crossfade with distance. Low, Medium and High quality have outer ranges of 140, 180 and 220 studs, with caps of 220, 350 and 495 patches respectively. The controller preloads the mesh, pools parts and limits placement work per frame.
 
-The [Studio Edit sampler](../../../assets/map_design_study/sample_sunny_meadow.luau) checks terrain slope and corners. Regenerate the samples after changing terrain or paths. The replicated grass template is used when available, with an asset-loading fallback.
+The [Studio Edit sampler](assets/map_design_study/sample_sunny_meadow.luau) checks terrain slope and corners. Regenerate the samples after changing terrain or paths. The replicated grass template is used when available, with an asset-loading fallback.
 
-The meadow is visible during gameplay after the disk scripts sync to Studio. Studio Edit shows the authored rock groups and their grass bands. The [cleanup pass](../../../assets/map_design_study/clean_sunny_ground_cover.luau) archives the earlier scattered Sunny props in `ServerStorage.SunnyMeadowPreviousPass`. Runtime frame time and mobile performance remain unverified. Check them on representative devices before release.
+The meadow is visible during gameplay after the disk scripts sync to Studio. Studio Edit shows the authored rock groups and their grass bands. The [cleanup pass](assets/map_design_study/clean_sunny_ground_cover.luau) archives the earlier scattered Sunny props in `ServerStorage.SunnyMeadowPreviousPass`. Runtime frame time and mobile performance remain unverified. Check them on representative devices before release.
 
 ### Coastal tree replacement
 
 The 44 placed CoastalCanopy unions under ApprovedLandscapeDetails were replaced with three shared mesh forms. The replacements retain the original bounds and wind pivots. The originals and references to their former parents and replacements are in `ServerStorage.CoastalCanopyReplacementBackup`. The templates are in `ServerStorage.NaturalCoastalTreeTemplates`.
 
-The [tree generator](../../../assets/map_design_study/build_natural_coastal_trees.luau) and [placement pass](../../../assets/map_design_study/replace_coastal_canopies.luau) reproduce the change in Studio Edit. The placement pass supports a dry run and guards against repeat application. Studio appearance was checked in the viewport. Runtime wind and performance remain unverified.
+The [tree generator](assets/map_design_study/build_natural_coastal_trees.luau) and [placement pass](assets/map_design_study/replace_coastal_canopies.luau) reproduce the change in Studio Edit. The placement pass supports a dry run and guards against repeat application. Studio appearance was checked in the viewport. Runtime wind and performance remain unverified.
 
 ---
 
@@ -4957,20 +4964,23 @@ This is Fishnett’s current handoff. Use [[Release Validation Phases]] for sign
 
 The comparison above is against saved local files. It does not establish the state of an open Studio session or a published place.
 
+The current open Edit place was checked separately on 27 December. Its 140 mapped scripts matched disk by normalized checksum. Its FishModels folders contained 56 hero models across Common, Uncommon, Unusual, Rare, Fine and DoubleRare. All 56 configured hero names resolved in their specified folders, each with at least one MeshPart and four Bones. All six distinct shadow names were present in ShadowModels. This inspection did not save the place or verify gameplay, deformation or asset ownership.
+
 ## Current status
 
 | Area | Implemented or saved | Still open |
 |---|---|---|
-| [[Fish_Roster]] | 65 configured species. The authored save has 10 Common, 10 Uncommon, 9 Unusual and 9 Rare templates. The nine Rare models each have one MeshPart and four Bones. | Rare hero mappings are not wired in `FishConfig`. Verify the nine assets in Fish Book, haul, and showcase after mapping. No shadow, catch odds or tier changes are needed. |
+| [[Fish_Roster]] | 65 configured species. The open Edit place contains 56 hero models, including Fine and DoubleRare. The 56 configured hero names were found in the open place. The previously audited save contained 38. | Verify the newer assets in Fish Book, haul and showcase. Check each folder, rig, fallback and streaming behavior. Saving the open place remains a separate decision. |
 | [[Sunny Island]] / [[Economy and Showcase System]] | Plot 01 only: Open Net Shed, branching sand approach, open-entry perimeter treatment, net bench, 20-fish catch crate, and one glass-front aquarium over three logical showcase slots. Existing allocator assigns a free plot on join; the owner sign and station data follow the assigned player. | Latest pilot was not tested in multiplayer, through a rejoin, or on mobile. No rollout to the other 11 plots. Review the display payload before release. |
 | [[Fishnett UI and HUD Design Plan]] | Harbor Signal and Playful Modern are the current direction. Desktop hotbar keys 1–5: Nets, Bag, Fish Book, Tasks, Map. Shop styling and the World Status redesign are in source. | Verify the integrated build on physical touch devices and on a controller, including shop transactions, sailing, and live World Event states. |
 | [[Fishnett VFX Design Studies]] | Catch reveals scale by tier; only Double Rare and Super Rare get the signature Glowtide Crest. Low FX limits particles and skips the camera push; Reduced Motion keeps the reveal still. | Check live audio, camera restoration and performance on a low-end phone. |
+| [[Fishnett VFX Design Playbook]] / [[Fishnett World Event Design Study]] | Source includes fragmented trailing ripples, Frost/Moss/Coral shapes, event sky and lighting profiles, warning hints and reduced-motion surface cues. Event audio studies are local renders. | Verify the effects in gameplay, including event transitions, overlapping casts and reduced motion. Event audio playback remains deferred. |
 | [[Story System]] | Player-facing Story is deferred for release (`STORY_ENABLED = false`). Keep the episode IDs, backend progression and saved progress. | Do not re-enable dialogue or Journal/Replay as part of unrelated UI work. |
 | [[Horizon Map Production Plan]] | Use the authored map as the baseline; treat art studies/proposals separately from playable layout. | Broader world changes, routes and device performance are not release-verified. |
 
 ## Recommended order
 
-1. **Finish the Rare visual integration.** Wire only the nine imported hero models. Keep fish IDs, shadow families, fishing rules and the existing 29 hero mappings unchanged. Confirm all nine resolve; log fallback behavior and visual checks.
+1. **Verify the newer fish visuals in gameplay.** Check Fine and DoubleRare along with the existing Fish Book, haul and showcase visuals and fallback behavior while preserving fish IDs, shadow families and fishing rules.
 2. **Resume Plot 01 QA only when approved.** Use two local clients first: distinct automatic assignments, only the owner can store or edit fish, full-destination rejection leaves both inventories unchanged, and rejoining restores fish to the player rather than the old plot. Check station prompts and paths on touch before deciding on wider rollout.
 3. **Pass release gates against the same authored baseline.** Test phone/controller layout, cast/reveal/market, sailing and routes, and check asset permissions, live persistence and staging rollback. Keep physical-device and live checks open until run.
 
@@ -4993,7 +5003,7 @@ updated: 2026-12-27
 
 ## Approved interaction concept
 
-The user approved the [Explore, Aim and Soak reference](../06_References/Fishnett%20Approved%20HUD%20Interaction%20Concept.md). Apply its restrained maritime appearance and state changes to the live HUD. The reference shows a wide desktop composition, so adapt spacing and controls to real devices.
+The user approved the [Explore, Aim and Soak reference](myrobloxgame/docs/06_References/Fishnett%20Approved%20HUD%20Interaction%20Concept.md). Apply its restrained maritime appearance and state changes to the live HUD. The reference shows a wide desktop composition, so adapt spacing and controls to real devices.
 
 ### Implementation stages
 
@@ -5029,9 +5039,9 @@ The approved direction preserves the fishing-first loop and optional Challenge m
 - Luau syntax was checked in Studio. Temporary desktop Play Solo sessions verified the idle HUD, Fish Book, net comparison, fleet guide, settings toggle, cast guidance, cancellation, a completed haul and its catch announcement. Story banners hide while a modal is open and return afterward.
 - The review caught and corrected overlapping HUD controls, a cramped desktop Fish Book and story feedback conflicts. The console showed no script errors during those checks. Studio reported memory-only persistence. Mobile and controller layouts and performance remain unverified. Studio was returned to Edit mode without saving or publishing.
 
-![Engaging nautical HUD concept](../../../assets/ui_ux_design_plan/horizon-engaging-hud-concept-v2.png)
+![Engaging nautical HUD concept](assets/ui_ux_design_plan/horizon-engaging-hud-concept-v2.png)
 
-The concept illustrates visual style and placement. It combines example HUD elements for presentation. Actual controls must change with the fishing state. The scene and UI are generated concept art, and the image does not establish Roblox safe areas or final control sizes. The earlier [placement schematic](../../../assets/ui_ux_design_plan/horizon-hud-layout.svg) remains available for comparison.
+The concept illustrates visual style and placement. It combines example HUD elements for presentation. Actual controls must change with the fishing state. The scene and UI are generated concept art, and the image does not establish Roblox safe areas or final control sizes. The earlier [placement schematic](assets/ui_ux_design_plan/horizon-hud-layout.svg) remains available for comparison.
 
 ## Visual direction and interaction energy
 
@@ -5050,7 +5060,7 @@ Motion should communicate state. Use short button presses, progress transitions 
 
 ## Why this direction
 
-The [concept summary](../01_Vision/Concept_Summary.md) defines casting from a dock or boat, automatic hauling, selling or showcasing, upgrading and traveling. Easy casting is a relaxed path and Challenge adds optional timing. The early world is cozy and later waters become more adventurous.
+The [concept summary](myrobloxgame/docs/01_Vision/Concept_Summary.md) defines casting from a dock or boat, automatic hauling, selling or showcasing, upgrading and traveling. Easy casting is a relaxed path and Challenge adds optional timing. The early world is cozy and later waters become more adventurous.
 
 The [Livecounts Roblox chart](https://livecounts.nl/roblox-charts/) displayed a snapshot at 06:11 UTC during research on 18 December 2026. Fisch ranked 10 with 102,812 concurrent players and Fish It! ranked 14 with 86,857. Blox Fruits ranked 4 with 316,621 and Adopt Me! ranked 3 with 335,222. These are third-party readings of the Roblox top-playing list. Counts and ranks change frequently. The [official Roblox charts](https://www.roblox.com/charts) are the primary place to refresh the list.
 
@@ -5061,7 +5071,7 @@ The [Livecounts Roblox chart](https://livecounts.nl/roblox-charts/) displayed a 
 | Adopt Me! | Friendly illustrated menus and recognizable actions | Use approachable icons and clear labels for shops and collection. |
 | Pet Simulator 99 | Collection icon consistency, from a [community portfolio](https://www.artstation.com/artwork/AZNZJX) | Give fish cards distinct silhouettes and consistent rarity treatment. |
 
-Popularity measures audience size, not interface quality. Fishing UI searches surfaced gameplay and navigation tutorials, but the current screens of every reference were not independently verified. The applications above are proposed interpretations. See the [reference atlas](../06_References/Roblox%20Game%20UI%20and%20HUD%20Reference%20Atlas.md) for more examples. Borrow interaction principles and create original art.
+Popularity measures audience size, not interface quality. Fishing UI searches surfaced gameplay and navigation tutorials, but the current screens of every reference were not independently verified. The applications above are proposed interpretations. See the [reference atlas](myrobloxgame/docs/06_References/Roblox%20Game%20UI%20and%20HUD%20Reference%20Atlas.md) for more examples. Borrow interaction principles and create original art.
 
 ## Visual system
 
@@ -5106,7 +5116,7 @@ Check placement against Roblox core controls, safe insets, camera movement and b
 | Haul result | Fish name, rarity, size or mutation and value | Brief reveal with a persistent Fish Book entry. Group ordinary catches and reserve emphasis for rare ones. |
 | Rejected or interrupted | Specific reason and current state | Restore available actions. Do not show unconfirmed rewards. |
 
-The existing [input controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) maps Q to Challenge, F to Auto and X to Cancel on keyboard. Confirm current bindings during implementation. Existing [HUD controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau) and server contracts remain the starting point.
+The existing [input controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) maps Q to Challenge, F to Auto and X to Cancel on keyboard. Confirm current bindings during implementation. Existing [HUD controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau) and server contracts remain the starting point.
 
 ## Screen specifications
 
@@ -5160,7 +5170,7 @@ Use teal, coral, gold and ocean blue as accent colors. Reserve each accent for a
 
 Use Roblox safe insets and account for built-in controls. Anchor to available space and use layout objects, padding, scrolling and constraints. Reflow panels when space is limited. Avoid shrinking an entire desktop layout until labels and controls become tiny.
 
-Test desktop, compact landscape phone, larger phone, tablet and controller navigation. Check long labels, enlarged text, bright water, night scenes and simultaneous overlays. Test input switching during a session. The [compact story review](../06_References/UI%20and%20UX%20Design%20Learning%20Guide.md#145-check-compact-story-and-menu-ownership) records prior overlap observations worth retesting.
+Test desktop, compact landscape phone, larger phone, tablet and controller navigation. Check long labels, enlarged text, bright water, night scenes and simultaneous overlays. Test input switching during a session. The [compact story review](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md#145-check-compact-story-and-menu-ownership) records prior overlap observations worth retesting.
 
 ## Implementation sequence
 
@@ -5245,7 +5255,7 @@ Redesign the complete fishing world as a connected archipelago. Review one stage
 
 Arrange islands in a staggered route with open sailing space between them. Give each region a distinct silhouette and a reason to visit. Players can explore freely and choose alternate water routes.
 
-![Proposed world layout](../../../assets/map_design_study/redesign-concept.svg)
+![Proposed world layout](assets/map_design_study/redesign-concept.svg)
 
 The drawing shows relationships and possible routes. Island outlines, distances and coordinates remain open. The gold route illustrates a natural progression and the teal links show optional sailing connections.
 
@@ -5288,7 +5298,7 @@ The proposed arrangement gives the player landmarks across the horizon and multi
 
 ## Step 2 — Spatial blueprint
 
-The [[Horizon Spatial Blueprint Proposal]] contains the proposed scaled map, island footprints, zone boundaries, island shops and sailing routes. The [blueprint diagram](../../../assets/map_design_study/redesign-blueprint.svg) shows the coordinates at equal scale.
+The [[Horizon Spatial Blueprint Proposal]] contains the proposed scaled map, island footprints, zone boundaries, island shops and sailing routes. The [blueprint diagram](assets/map_design_study/redesign-blueprint.svg) shows the coordinates at equal scale.
 
 The plan retains the outer world bounds and proposes new island positions and shared zone boundaries. The planning checks cover island containment and approximate route clearance. Detailed coastlines, docks and terrain heights remain for later stages.
 
@@ -5332,27 +5342,27 @@ The [[Horizon Studio Blockout Plan]] splits the full map blockout into seven rev
 
 **8.1 complete.** The world inventory and bounds are recorded. An inert staging folder was created in ServerStorage to preserve the unsaved recovery place.
 
-**8.2 complete.** World bounds, zone guides, island reservations, shop markers and sailing routes are staged and checked against the blueprint. Review the [Studio readback view](../../../assets/map_design_study/studio-world-frame-readback.svg) before starting 8.3.
+**8.2 complete.** World bounds, zone guides, island reservations, shop markers and sailing routes are staged and checked against the blueprint. Review the [Studio readback view](assets/map_design_study/studio-world-frame-readback.svg) before starting 8.3.
 
 The user requested a larger world. The staged frame now covers 4,000 × 4,800 studs with 200 studs of additional water on every edge. Island positions and routes remain unchanged.
 
 **8.3–8.6 staged.** Sunny Island, Lantern Harbor, the outer islands and the seabed are isolated in Studio's ServerStorage.
 
-**8.7 reviewed.** The [assembled review](Horizon Studio Blockout Plan.md#87-assembled-review) records the landing correction and remaining integration work. Art assembly awaits approval.
+**8.7 reviewed.** The [assembled review](myrobloxgame/docs/05_Production/Horizon%20Studio%20Blockout%20Plan.md#87-assembled-review) records the landing correction and remaining integration work. Art assembly awaits approval.
 
 ## Step 9 — Art assembly
 
-The [Studio blockout plan](Horizon Studio Blockout Plan.md) records the Sunny Island, Lantern Harbor, outer-region and underwater art passes. The later island terrain pass adds landforms, groves, rock formations and coastal details around the approved routes and facilities. Bluewide remains open water.
+The [Studio blockout plan](myrobloxgame/docs/05_Production/Horizon%20Studio%20Blockout%20Plan.md) records the Sunny Island, Lantern Harbor, outer-region and underwater art passes. The later island terrain pass adds landforms, groves, rock formations and coastal details around the approved routes and facilities. Bluewide remains open water.
 
 Art is assembled in Studio. The wedge-heavy geometry still needs consolidation and device profiling before release.
 
 ## Step 10 — Integration
 
-The world, expanded bounds, water queries, zone configuration, island shops, travel routes and twelve player plots are integrated. The [Studio plan](Horizon Studio Blockout Plan.md#1010-dock-and-showcase-checks) records the dock and showcase checks. Supply raft interactions were retired during the world cutover.
+The world, expanded bounds, water queries, zone configuration, island shops, travel routes and twelve player plots are integrated. The [Studio plan](myrobloxgame/docs/05_Production/Horizon%20Studio%20Blockout%20Plan.md#1010-dock-and-showcase-checks) records the dock and showcase checks. Supply raft interactions were retired during the world cutover.
 
 ## Step 11 — Final validation
 
-The [Studio validation](Horizon Studio Blockout Plan.md#11-final-validation) covers casting, dock access, market routes, showcases, streamed arrivals, a phone HUD simulation and scene measurements. The Studio pass is reviewed. Continuous sailing with streaming, multiplayer, physical-device testing and geometry consolidation remain open release checks.
+The [Studio validation](myrobloxgame/docs/05_Production/Horizon%20Studio%20Blockout%20Plan.md#11-final-validation) covers casting, dock access, market routes, showcases, streamed arrivals, a phone HUD simulation and scene measurements. The Studio pass is reviewed. Continuous sailing with streaming, multiplayer, physical-device testing and geometry consolidation remain open release checks.
 
 The place remains unsaved in Studio Edit mode.
 
@@ -5362,7 +5372,7 @@ The place remains unsaved in Studio Edit mode.
 - [[Island Blockout and Map Spec]]
 - [[Horizon Low Poly Map Design Workbook]]
 - [[Natural Seabed Formation and Horizon]]
-- [ZoneMapConfig](../../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau)
+- [ZoneMapConfig](src/ReplicatedStorage/Shared/ZoneMapConfig.luau)
 
 This is a planning proposal. Production geometry, scripts and world specifications remain unchanged until the relevant changes are approved.
 
@@ -5471,7 +5481,7 @@ The world direction and visual targets are chosen. Exact prop placement, runtime
 3. **Plan the art pass by region.** Use Sunny Island to validate the shared visual language, not as a template for every other region. A walking view is one check, alongside overhead and boat approaches.
 4. **Compare in an approved isolated copy before expanding.** Preserve paths, prompts, spawns, all plots, docks, casting, and boat and swim routes. Compare baseline, land only, shelf only, and both with matched settings. Editor responsiveness and in-game frame time are separate checks; the cause of the sailing hitch is still unproven.
 
-Use the [project pilot checklist](../../../.agents/skills/fishnett-map-building/references/pilot-checklist.md). Studio changes, imports, Play Solo, saves and publishing require separate approval. The original map remains intact.
+Use the [project pilot checklist](.agents/skills/fishnett-map-building/references/pilot-checklist.md). Studio changes, imports, Play Solo, saves and publishing require separate approval. The original map remains intact.
 
 ---
 
@@ -5490,7 +5500,7 @@ updated: 2026-12-27
 
 Step 6 of [[Horizon Map Production Plan]]. Shape the seabed around the approved island locations and sailing routes. Use the formation processes in [[Natural Seabed Formation and Horizon]] to guide the shapes.
 
-![Seabed depth field and sections](../../../assets/map_design_study/seabed-spatial-proposal.svg)
+![Seabed depth field and sections](assets/map_design_study/seabed-spatial-proposal.svg)
 
 ## Shape by region
 
@@ -5503,7 +5513,7 @@ Step 6 of [[Horizon Map Production Plan]]. Shape the seabed around the approved 
 | Deep Rift | −65 | A small ring island above a broader deep channel. Keep the eastern opening navigable. |
 | Sunken Reach | −90 | A broad basin with rock rubble and a sloping foundation beneath the spike pillar. |
 
-These Y values are existing zone references from [ZoneMapConfig](../../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau). Water is at Y 0. Local floor heights can vary around each reference.
+These Y values are existing zone references from [ZoneMapConfig](src/ReplicatedStorage/Shared/ZoneMapConfig.luau). Water is at Y 0. Local floor heights can vary around each reference.
 
 ## Formation and materials
 
@@ -5519,7 +5529,7 @@ Keep the approved island cutouts, boat approaches and casting water clear. Check
 
 The diagram uses a sampled illustrative depth field and simplified island shapes. Its colors show the proposed depth pattern. The side sections exaggerate vertical scale to explain the forms. Final depths, slopes and collision require blockout review.
 
-The [study generator](../../../assets/map_design_study/build_seabed_proposal.cjs) uses the planning blueprint. It does not change game terrain or zone configuration.
+The [study generator](assets/map_design_study/build_seabed_proposal.cjs) uses the planning blueprint. It does not change game terrain or zone configuration.
 
 ## Decision
 
@@ -5544,7 +5554,7 @@ updated: 2026-12-27
 
 Step 8 of [[Horizon Map Production Plan]]. Build and review a simple, full-scale version of the approved map in Roblox Studio. Use the [[Horizon Spatial Blueprint Proposal]], [[Sunny Island Spatial Design Proposal]], [[Lantern Harbor Spatial Design Proposal]], [[Outer Regions Spatial Design Proposal]] and [[Horizon Seabed Spatial Proposal]] as the layout references.
 
-![World blueprint](../../../assets/map_design_study/redesign-blueprint.svg)
+![World blueprint](assets/map_design_study/redesign-blueprint.svg)
 
 ## Current Studio evidence
 
@@ -5556,8 +5566,8 @@ The existing Sunny Island tree has ten plot models and a public `ReservedPads/Sh
 
 The baseline inventory is complete for the three world groups. It records 161 named anchors, their positions and attributes, plus bounds for 27 groups and orientations for 37 tagged objects.
 
-- [World inventory](../../../assets/map_design_study/studio_baseline_2026-12-18.json)
-- [Group bounds and tagged objects](../../../assets/map_design_study/studio_baseline_bounds_2026-12-18.json)
+- [World inventory](assets/map_design_study/studio_baseline_2026-12-18.json)
+- [Group bounds and tagged objects](assets/map_design_study/studio_baseline_bounds_2026-12-18.json)
 
 | Finding | Implication |
 | --- | --- |
@@ -5567,7 +5577,7 @@ The baseline inventory is complete for the three world groups. It records 161 na
 | Studio reports a 60-player limit | Twelve plots do not cover every possible player in a full server. Review plot allocation and capacity before integration. |
 | Existing islands use different positions | Use the approved blueprint coordinates for the new layout. |
 
-The baseline also identifies existing boat dock, shop and water tags. Relevant source dependencies include [EconomyService](../../../src/ServerScriptService/Economy/EconomyService.luau), [ShowcaseVisualController](../../../src/StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau), [BoatService](../../../src/ServerScriptService/Boats/BoatService.luau) and [BoatConfig](../../../src/ReplicatedStorage/Shared/BoatConfig.luau).
+The baseline also identifies existing boat dock, shop and water tags. Relevant source dependencies include [EconomyService](src/ServerScriptService/Economy/EconomyService.luau), [ShowcaseVisualController](src/StarterPlayer/StarterPlayerScripts/Economy/ShowcaseVisualController.luau), [BoatService](src/ServerScriptService/Boats/BoatService.luau) and [BoatConfig](src/ReplicatedStorage/Shared/BoatConfig.luau).
 
 ## Proposed staging
 
@@ -5610,9 +5620,9 @@ Do not save or publish the place without an explicit request. Any unsaved Studio
 
 The staged `ServerStorage.HorizonBlockout_Staging.WorldFrame.FrameGuides` model contains the world bounds, water guides at Y 0, shared zone boundaries, five island reservations, seven waypoints, both sailing routes and five shop markers. The six zone labels carry their gameplay IDs.
 
-![Top-down view of staged Studio geometry](../../../assets/map_design_study/studio-world-frame-readback.svg)
+![Top-down view of staged Studio geometry](assets/map_design_study/studio-world-frame-readback.svg)
 
-The [manifest](../../../assets/map_design_study/studio_world_frame_manifest.json) comes from the [world-frame generator](../../../assets/map_design_study/build_studio_world_frame.cjs). The [Studio readback](../../../assets/map_design_study/studio_world_frame_readback.json) was checked against it using the [audit](../../../assets/map_design_study/audit_studio_world_frame.cjs).
+The [manifest](assets/map_design_study/studio_world_frame_manifest.json) comes from the [world-frame generator](assets/map_design_study/build_studio_world_frame.cjs). The [Studio readback](assets/map_design_study/studio_world_frame_readback.json) was checked against it using the [audit](assets/map_design_study/audit_studio_world_frame.cjs).
 
 The audit found 16 water tiles, 381 guide segments and 23 labels. The largest measured endpoint error was under 0.2 studs. All guides are anchored and have collision, touch and query disabled. The longest lines were split to stay within Studio's part size limit.
 
@@ -5628,13 +5638,13 @@ The isolated `ServerStorage.HorizonBlockout_Staging.SunnyIsland.Blockout_8_3` fo
 
 The twelve 80 × 80 plot pads each contain three starting showcase guides, three future showcase reserves, a cabin reserve and an entrance. Promenades connect the two plot groups to the arrival area. Supply rafts are absent from the blockout.
 
-![Top view from staged Studio geometry](../../../assets/map_design_study/studio-sunny-top-readback.svg)
+![Top view from staged Studio geometry](assets/map_design_study/studio-sunny-top-readback.svg)
 
-![Illustrative projection from the spawn area](../../../assets/map_design_study/studio-sunny-spawn-projection.svg)
+![Illustrative projection from the spawn area](assets/map_design_study/studio-sunny-spawn-projection.svg)
 
 These views are generated from the actual staged part vertices. The spawn view is an approximate projection. Studio viewport capture was blank during earlier review.
 
-The [generator](../../../assets/map_design_study/build_sunny_blockout.cjs), [manifest](../../../assets/map_design_study/studio_sunny_blockout_manifest.json), [Studio readback](../../../assets/map_design_study/studio_sunny_blockout_readback.json) and [audit](../../../assets/map_design_study/studio_sunny_blockout_audit.json) record the layout. The audit found 398 parts, twelve pads, 36 starting showcases and 36 future reserves. Box vertices matched the manifest within 0.007 studs. Temporary Edit-mode raycasts checked all 103 terrain triangles and twelve pad tops. The largest terrain height difference was 0.46 studs on the steep ridge faces.
+The [generator](assets/map_design_study/build_sunny_blockout.cjs), [manifest](assets/map_design_study/studio_sunny_blockout_manifest.json), [Studio readback](assets/map_design_study/studio_sunny_blockout_readback.json) and [audit](assets/map_design_study/studio_sunny_blockout_audit.json) record the layout. The audit found 398 parts, twelve pads, 36 starting showcases and 36 future reserves. Box vertices matched the manifest within 0.007 studs. Temporary Edit-mode raycasts checked all 103 terrain triangles and twelve pad tops. The largest terrain height difference was 0.46 studs on the steep ridge faces.
 
 The largest configured boat, the 26.5 × 10.6 stud galleon, has an example alongside position at X 510, Z −539. Its hull clears the dock head in plan view. Seabed depth, turning behavior and live docking remain unverified until later steps. No playtest was run.
 
@@ -5646,13 +5656,13 @@ The staging remains temporary in the unsaved Studio place. No production scripts
 
 The isolated `ServerStorage.HorizonBlockout_Staging.LanternHarbor.Blockout_8_4` folder contains the harbor terrain, curved quay, dock, shop, lighthouse, walking arch and connecting trails. The northern headland was widened locally beneath the arch supports. The inlet remains open toward W2.
 
-![Top view from staged Studio geometry](../../../assets/map_design_study/studio-lantern-top-readback.svg)
+![Top view from staged Studio geometry](assets/map_design_study/studio-lantern-top-readback.svg)
 
-![Illustrative W2 approach](../../../assets/map_design_study/studio-lantern-approach-projection.svg)
+![Illustrative W2 approach](assets/map_design_study/studio-lantern-approach-projection.svg)
 
 The images use actual staged part vertices. The approach view is an approximate projection. Studio's Edit viewport capture returned a blank image, and the temporary preview was removed.
 
-The [generator](../../../assets/map_design_study/build_lantern_blockout.cjs), [manifest](../../../assets/map_design_study/studio_lantern_blockout_manifest.json), [Studio readback](../../../assets/map_design_study/studio_lantern_blockout_readback.json) and [audit](../../../assets/map_design_study/studio_lantern_blockout_audit.json) record the blockout. The audit found 1,037 parts and no missing geometry. Box vertices matched within 0.006 studs. Edit-mode raycasts checked all 483 triangle surfaces within 0.301 studs.
+The [generator](assets/map_design_study/build_lantern_blockout.cjs), [manifest](assets/map_design_study/studio_lantern_blockout_manifest.json), [Studio readback](assets/map_design_study/studio_lantern_blockout_readback.json) and [audit](assets/map_design_study/studio_lantern_blockout_audit.json) record the blockout. The audit found 1,037 parts and no missing geometry. Box vertices matched within 0.006 studs. Edit-mode raycasts checked all 483 triangle surfaces within 0.301 studs.
 
 Five dock connections overlap in plan view. The steepest trail grade is approximately 26 percent. The lighthouse base corners sit on the summit, and sampled sightlines from W2 to the lighthouse and arch clear the terrain. A galleon berth centered at X −350, Z −900 leaves 6.75 studs between the hull and dock head in plan view. Depth and live turning remain open for later review.
 
@@ -5662,11 +5672,11 @@ The place remains unsaved and the existing world and production scripts are unch
 
 ## 8.5 Outer regions
 
-The [outer blockout generator](../../../assets/map_design_study/build_outer_blockout.cjs) produces a [geometry manifest](../../../assets/map_design_study/studio_outer_blockout_manifest.json) with 1,066 triangles and 33 boxes. It includes Driftshore, the small broken Deep Rift ring, the Sunken Reach spike pillar and its landing, and island shop pads. Bluewide remains open.
+The [outer blockout generator](assets/map_design_study/build_outer_blockout.cjs) produces a [geometry manifest](assets/map_design_study/studio_outer_blockout_manifest.json) with 1,066 triangles and 33 boxes. It includes Driftshore, the small broken Deep Rift ring, the Sunken Reach spike pillar and its landing, and island shop pads. Bluewide remains open.
 
-![Proposed outer blockout](../../../assets/map_design_study/outer-blockout-plan.svg)
+![Proposed outer blockout](assets/map_design_study/outer-blockout-plan.svg)
 
-The regions are now staged under `ServerStorage.HorizonBlockout_Staging` in each region's `Blockout_8_5` folder. Deep Rift uses the internal `DeepReef` folder. The [audit](../../../assets/map_design_study/studio_outer_blockout_audit.json) confirmed 2,132 unique parts and raycast all 1,066 triangle surfaces within 0.301 studs. Temporary QA geometry was removed.
+The regions are now staged under `ServerStorage.HorizonBlockout_Staging` in each region's `Blockout_8_5` folder. Deep Rift uses the internal `DeepReef` folder. The [audit](assets/map_design_study/studio_outer_blockout_audit.json) confirmed 2,132 unique parts and raycast all 1,066 triangle surfaces within 0.301 studs. Temporary QA geometry was removed.
 
 The place remains unsaved. Dock depth, live boat turns and final walking access remain for later review. Bluewide has no island geometry. Step 8.6 covers the seabed.
 
@@ -5674,9 +5684,9 @@ The place remains unsaved. Dock depth, live boat turns and final walking access 
 
 The staged `ServerStorage.HorizonBlockout_Staging.Seabed.Blockout_8_6` contains a continuous, faceted floor across the world frame. The height field blends zone depths, adds coastal shelves and channels, and supports the Sunken Reach pillar. Cells near islands are refined to 100 studs.
 
-![Generated seabed plan and sections](../../../assets/map_design_study/studio-seabed-plan.svg)
+![Generated seabed plan and sections](assets/map_design_study/studio-seabed-plan.svg)
 
-The [generator](../../../assets/map_design_study/build_seabed_blockout.cjs) produced 1,536 triangles, represented by 3,072 staged wedges. [Studio surface checks](../../../assets/map_design_study/studio_seabed_surface_audit.json) sampled every triangle. The [depth audit](../../../assets/map_design_study/studio_seabed_depth_audit.json) sampled the sailing routes and five dock positions. Dock floor heights range from −12.6 to −81.53 studs.
+The [generator](assets/map_design_study/build_seabed_blockout.cjs) produced 1,536 triangles, represented by 3,072 staged wedges. [Studio surface checks](assets/map_design_study/studio_seabed_surface_audit.json) sampled every triangle. The [depth audit](assets/map_design_study/studio_seabed_depth_audit.json) sampled the sailing routes and five dock positions. Dock floor heights range from −12.6 to −81.53 studs.
 
 The floor remains in ServerStorage. Live boat turns, fish spawning and final underwater art still need integration and review. The place remains unsaved.
 
@@ -5684,11 +5694,11 @@ The floor remains in ServerStorage. Live boat turns, fish spawning and final und
 
 ## 8.7 Assembled review
 
-![Assembled world plan](../../../assets/map_design_study/assembled-blockout-plan.svg)
+![Assembled world plan](assets/map_design_study/assembled-blockout-plan.svg)
 
 The plan combines the staged geometry manifests at world scale. Water is omitted so the floor is visible. The geometry remains isolated in ServerStorage.
 
-Studio Edit-mode inventory confirmed all seven staging groups and 7,071 anchored parts before the landing revision. The review found the Sunken Reach apron protruding through the shop pad. The apron was lowered and the landing top flattened. The revised surfaces passed 136 Edit-mode ray checks. The [assembled shop audit](../../../assets/map_design_study/assembled_blockout_audit.json) sampled all five pads and found no remaining ground protrusions.
+Studio Edit-mode inventory confirmed all seven staging groups and 7,071 anchored parts before the landing revision. The review found the Sunken Reach apron protruding through the shop pad. The apron was lowered and the landing top flattened. The revised surfaces passed 136 Edit-mode ray checks. The [assembled shop audit](assets/map_design_study/assembled_blockout_audit.json) sampled all five pads and found no remaining ground protrusions.
 
 ## Remaining integration and validation
 
@@ -5712,9 +5722,9 @@ No playtest was run. The existing world and production scripts remain unchanged,
 
 The isolated `ServerStorage.HorizonBlockout_Staging.SunnyIsland.Art_9_1` copy adds a timber market with a pitched roof and sign, dock boards and mooring posts, showcase rims, 23 palms, 13 shore-rock clusters, and grass tufts. The twelve plot pads and approved routes remain in place.
 
-![Sunny Market in the temporary Studio preview](../../../assets/map_design_study/sunny-market-preview.jpg)
+![Sunny Market in the temporary Studio preview](assets/map_design_study/sunny-market-preview.jpg)
 
-The [art pass](../../../assets/map_design_study/sunny-art-pass.luau) and [palm finishing pass](../../../assets/map_design_study/sunny-art-finish.luau) reproduce the staged work. The terrain seam alignment was corrected after inspecting the market view. Studio showed 3,810 anchored parts and no scripts in the art copy. Temporary preview geometry was removed.
+The [art pass](assets/map_design_study/sunny-art-pass.luau) and [palm finishing pass](assets/map_design_study/sunny-art-finish.luau) reproduce the staged work. The terrain seam alignment was corrected after inspecting the market view. Studio showed 3,810 anchored parts and no scripts in the art copy. Temporary preview geometry was removed.
 
 This is a detailed art study. The many wedge parts need consolidation and performance review before production. The place remains unsaved and the original blockout remains intact. Live gameplay was not tested.
 
@@ -5724,9 +5734,9 @@ Review Sunny Island before continuing the art pass to Lantern Harbor.
 
 The isolated `ServerStorage.HorizonBlockout_Staging.LanternHarbor.Art_9_2` copy adds timber quay boards, mooring posts, a roofed market, lighthouse bands and gallery fittings, a warm beacon and outcrops around the arch feet. The walking opening and boat entrance remain clear.
 
-![Lantern Harbor art projections](../../../assets/map_design_study/lantern-art-projection.svg)
+![Lantern Harbor art projections](assets/map_design_study/lantern-art-projection.svg)
 
-The [art pass](../../../assets/map_design_study/lantern-art-pass.luau) produced 1,413 anchored parts with no scripts. The [Studio part readback](../../../assets/map_design_study/studio_lantern_art_readback.json) feeds the [projection renderer](../../../assets/map_design_study/render_lantern_art.cjs). Studio viewport captures returned blank during this pass, so the projection approximates material appearance and transparency.
+The [art pass](assets/map_design_study/lantern-art-pass.luau) produced 1,413 anchored parts with no scripts. The [Studio part readback](assets/map_design_study/studio_lantern_art_readback.json) feeds the [projection renderer](assets/map_design_study/render_lantern_art.cjs). Studio viewport captures returned blank during this pass, so the projection approximates material appearance and transparency.
 
 The temporary preview was removed. The original blockout and live world remain intact. The place remains unsaved. Live navigation and performance remain untested.
 
@@ -5736,9 +5746,9 @@ Review Lantern Harbor before continuing to the outer regions.
 
 The user accepted the concept and requested a different art style. A separate `Art_9_2_Revision` copy uses flat colors, a cooler stone palette, an asymmetric faceted arch, and layered teal market roofing. The layout remains in place.
 
-![Revised harbor style projection](../../../assets/map_design_study/lantern-style-revision.svg)
+![Revised harbor style projection](assets/map_design_study/lantern-style-revision.svg)
 
-The [revision command](../../../assets/map_design_study/lantern-style-revision.luau) preserves the earlier art copy. The [projection](../../../assets/map_design_study/studio_lantern_revision_readback.json) uses 1,473 visible Studio parts. The revision contains 1,577 anchored parts including hidden arch collision. The original arch collision remains as an approximation and needs a walking check during integration.
+The [revision command](assets/map_design_study/lantern-style-revision.luau) preserves the earlier art copy. The [projection](assets/map_design_study/studio_lantern_revision_readback.json) uses 1,473 visible Studio parts. The revision contains 1,577 anchored parts including hidden arch collision. The original arch collision remains as an approximation and needs a walking check during integration.
 
 Studio is in Play mode. The revision was created in Edit and has not appeared in the running session. The place remains unsaved.
 
@@ -5746,9 +5756,9 @@ Studio is in Play mode. The revision was created in Edit and has not appeared in
 
 Separate `Art_9_3` copies under Driftshore, DeepReef and SunkenReach preserve the blockouts. They use the revised harbor's flat-color stone and timber palette, add faceted outcrops, roofed markets, dock boards and mooring posts. Bluewide remains open.
 
-![Outer-region art projections](../../../assets/map_design_study/outer-art-projection.svg)
+![Outer-region art projections](assets/map_design_study/outer-art-projection.svg)
 
-The [art command](../../../assets/map_design_study/outer-art-pass.luau) staged 528 parts at Driftshore, 526 at Deep Rift and 2,317 at Sunken Reach. All were anchored. The [Studio readback](../../../assets/map_design_study/studio_outer_art_readback.json) feeds the [projection renderer](../../../assets/map_design_study/render_outer_art.cjs).
+The [art command](assets/map_design_study/outer-art-pass.luau) staged 528 parts at Driftshore, 526 at Deep Rift and 2,317 at Sunken Reach. All were anchored. The [Studio readback](assets/map_design_study/studio_outer_art_readback.json) feeds the [projection renderer](assets/map_design_study/render_outer_art.cjs).
 
 The projections approximate lighting and material appearance. The place remains unsaved. These art studies still need mesh consolidation, visual approval and gameplay integration.
 
@@ -5756,81 +5766,81 @@ The projections approximate lighting and material appearance. The place remains 
 
 The user requested the shop inside the spike pillar. A separate `SunkenReach.Art_ShopInPillar` revision carves an entrance facing the landing, with an interior counter, walkway, sign and lanterns. The previous exterior market is absent from this revision.
 
-![Pillar market section](../../../assets/map_design_study/pillar-market-section.svg)
+![Pillar market section](assets/map_design_study/pillar-market-section.svg)
 
-The [carve generator](../../../assets/map_design_study/build_pillar_cave.cjs) and [market fittings](../../../assets/map_design_study/pillar-market-finish.luau) record the design. Nine Edit-mode clearance rays passed through the entrance. Interior rays hit the roof, floor, both walls and back wall. Live walking and shop registration remain for integration. The place remains unsaved.
+The [carve generator](assets/map_design_study/build_pillar_cave.cjs) and [market fittings](assets/map_design_study/pillar-market-finish.luau) record the design. Nine Edit-mode clearance rays passed through the entrance. Interior rays hit the roof, floor, both walls and back wall. Live walking and shop registration remain for integration. The place remains unsaved.
 
 ## 9.4 Underwater art pass
 
 The isolated `ServerStorage.HorizonBlockout_Staging.Seabed.UnderwaterArt_9_4` folder contains 13 patches across Sunny, Harbor, Driftshore, Bluewide, Deep Rift and Sunken Reach. Sand ripples follow the sampled floor, with sparse faceted rock ridges and coral fans in separate patches. Site selection keeps patches away from coastlines, docks and planned sailing lines.
 
-![Underwater art projections](../../../assets/map_design_study/underwater-art-projection.png)
+![Underwater art projections](assets/map_design_study/underwater-art-projection.png)
 
-The [site generator](../../../assets/map_design_study/build_underwater_sites.cjs) and [art command](../../../assets/map_design_study/underwater-art-pass.luau) reproduce the study. The [Studio readback](../../../assets/map_design_study/studio_underwater_art_readback.json) feeds the [projection renderer](../../../assets/map_design_study/render_underwater_art.cjs). The projection approximates the floor and lighting and does not show water rendering.
+The [site generator](assets/map_design_study/build_underwater_sites.cjs) and [art command](assets/map_design_study/underwater-art-pass.luau) reproduce the study. The [Studio readback](assets/map_design_study/studio_underwater_art_readback.json) feeds the [projection renderer](assets/map_design_study/render_underwater_art.cjs). The projection approximates the floor and lighting and does not show water rendering.
 
 Studio reported 2,259 anchored parts with collision and queries disabled. The temporary preview was removed. The art remains staged in Edit, the place remains unsaved, and the running play session does not include these changes. In-water appearance, performance and gameplay remain untested. Consolidate the geometry before production integration.
 
 ## 10.1 Zone configuration candidate
 
-The [proposed configuration](../../../assets/map_design_study/ZoneMapConfig.proposed.luau) aligns the six existing zone IDs with the 4,000 × 4,800 stud blueprint. It includes five coastline polygons for land exclusions and updated zone anchors and cove sampling areas. The [generator](../../../assets/map_design_study/build_zone_integration.cjs) derives the candidate from the current configuration and approved layout.
+The [proposed configuration](assets/map_design_study/ZoneMapConfig.proposed.luau) aligns the six existing zone IDs with the 4,000 × 4,800 stud blueprint. It includes five coastline polygons for land exclusions and updated zone anchors and cove sampling areas. The [generator](assets/map_design_study/build_zone_integration.cjs) derives the candidate from the current configuration and approved layout.
 
-The candidate compiled and ran in Studio Edit. A sampled grid showed zero gaps or overlaps, all six anchors resolved to their intended zones, and 600 water samples succeeded. The [check](../../../assets/map_design_study/check_zone_integration.luau) records the sampling procedure.
+The candidate compiled and ran in Studio Edit. A sampled grid showed zero gaps or overlaps, all six anchors resolved to their intended zones, and 600 water samples succeeded. The [check](assets/map_design_study/check_zone_integration.luau) records the sampling procedure.
 
 The live `src/ReplicatedStorage/Shared/ZoneMapConfig.luau` remains unchanged. Activate the candidate together with the new world geometry and water coverage. Shop registration, travel routes, plot ownership, showcase migration and retired raft removal remain for Step 10. Underwater art remains provisional after the user's design feedback.
 
 ## 10.2 Island shops and travel preparation
 
-The [proposed travel layout](../../../assets/map_design_study/IslandTravelLayout.proposed.luau) records interaction and arrival positions for five island markets, dock deck and boat spawn markers, dock exits, and seven sailing waypoints. Sunken Reach's interaction point sits inside the pillar market. Bluewide remains open water. The proposal places its net access at the Driftshore market.
+The [proposed travel layout](assets/map_design_study/IslandTravelLayout.proposed.luau) records interaction and arrival positions for five island markets, dock deck and boat spawn markers, dock exits, and seven sailing waypoints. Sunken Reach's interaction point sits inside the pillar market. Bluewide remains open water. The proposal places its net access at the Driftshore market.
 
-The [generator](../../../assets/map_design_study/build_travel_shop_layout.cjs) and [staging command](../../../assets/map_design_study/stage_travel_shop_markers.luau) produce the isolated `ServerStorage.HorizonBlockout_Staging.Integration_10_2` markers. Fast travel remains limited to Sunny Island and Lantern Harbor in the proposal.
+The [generator](assets/map_design_study/build_travel_shop_layout.cjs) and [staging command](assets/map_design_study/stage_travel_shop_markers.luau) produce the isolated `ServerStorage.HorizonBlockout_Staging.Integration_10_2` markers. Fast travel remains limited to Sunny Island and Lantern Harbor in the proposal.
 
-The [Studio checks](../../../assets/map_design_study/check_travel_shop_layout.luau) passed for 49 waypoint pairs, 35 dock-to-waypoint routes, seven direct links and five shop zones. Sampled shop arrivals had clear body space over a floor. Sampled dock departure corridors cleared the staged collision boxes after the Sunny spawn adjustment. These checks approximate geometry and do not establish live steering or boat clearance.
+The [Studio checks](assets/map_design_study/check_travel_shop_layout.luau) passed for 49 waypoint pairs, 35 dock-to-waypoint routes, seven direct links and five shop zones. Sampled shop arrivals had clear body space over a floor. Sampled dock departure corridors cleared the staged collision boxes after the Sunny spawn adjustment. These checks approximate geometry and do not establish live steering or boat clearance.
 
 The live boat and economy scripts still use their existing routes and shop registration. The route planner needs connection to the boat controller, and the economy service needs support for the proposed multi-zone Driftshore shop. Register the staged anchors with the appropriate tags during world integration. Remove retired raft registration and visuals during that pass. The place remains unsaved.
 
 ## 10.3 Island shop cutover preparation
 
-The [shop cutover source](../../../assets/map_design_study/shop_cutover/manifest.json) contains eleven proposed Luau files. The [generator](../../../assets/map_design_study/build_shop_cutover.cjs) removes raft shop registration, prompts, labels and distant cues from those copies. It adds shared island shop availability and a single market prompt per island.
+The [shop cutover source](assets/map_design_study/shop_cutover/manifest.json) contains eleven proposed Luau files. The [generator](assets/map_design_study/build_shop_cutover.cjs) removes raft shop registration, prompts, labels and distant cues from those copies. It adds shared island shop availability and a single market prompt per island.
 
 The proposed server validation checks the player's distance to a registered shop and the net's assigned zone. Driftshore stocks both Driftshore and Bluewide nets. The five markets support selling and gear access. Shop teleport destinations use the new island anchors.
 
 Studio compiled all eleven files. A configuration check found one island market for each of the fifteen nets and valid teleport entries for all five markets. Live purchase and prompt behavior remain untested.
 
-The [world cutover command](../../../assets/map_design_study/finalize_shop_world_edit.luau) registers the installed shop anchors and removes the four named retired raft models. It has not been run. Run it only after installing the matching geometry and shop source changes. The current world still contains the old raft models and uses its existing scripts. The place remains unsaved.
+The [world cutover command](assets/map_design_study/finalize_shop_world_edit.luau) registers the installed shop anchors and removes the four named retired raft models. It has not been run. Run it only after installing the matching geometry and shop source changes. The current world still contains the old raft models and uses its existing scripts. The place remains unsaved.
 
 ## 10.4 Player plots and showcases
 
-The staged Sunny Island art now organizes each of its twelve plots into three active showcase slots. All 36 future pool reserves remain untouched. The [staging command](../../../assets/map_design_study/stage_plot_showcases.luau) records the structure.
+The staged Sunny Island art now organizes each of its twelve plots into three active showcase slots. All 36 future pool reserves remain untouched. The [staging command](assets/map_design_study/stage_plot_showcases.luau) records the structure.
 
-The [proposed plot source](../../../assets/map_design_study/plot_cutover/manifest.json) assigns one plot per player and releases it on departure. Players beyond the twelve available plots enter a first-in, first-out waitlist. Saved showcase fish and stored coins remain in the player's profile. Players waiting for a plot cannot interact with showcases until assigned one.
+The [proposed plot source](assets/map_design_study/plot_cutover/manifest.json) assigns one plot per player and releases it on departure. Players beyond the twelve available plots enter a first-in, first-out waitlist. Saved showcase fish and stored coins remain in the player's profile. Players waiting for a plot cannot interact with showcases until assigned one.
 
 The proposed server checks ownership and distance for placement and collection. The client displays the owner's personal showcase fish and creates prompts for that plot. The existing three-slot save format remains unchanged. Other players' fish are not displayed by the current personal-view system.
 
-The [allocator check](../../../assets/map_design_study/check_plot_allocation.luau) passed with 60 simulated arrivals, queue departures and promotions. Studio verified 36 staged active slots and 36 future reserves. All five proposed files compiled. Multiplayer interaction and streaming remain untested.
+The [allocator check](assets/map_design_study/check_plot_allocation.luau) passed with 60 simulated arrivals, queue departures and promotions. Studio verified 36 staged active slots and 36 future reserves. All five proposed files compiled. Multiplayer interaction and streaming remain untested.
 
-Build the shop cutover first, then the [plot cutover](../../../assets/map_design_study/build_plot_cutover.cjs). The plot versions of the overlapping economy files include the shop changes. Install both with the matching world during cutover. Production scripts and the live world remain unchanged, and the place is unsaved.
+Build the shop cutover first, then the [plot cutover](assets/map_design_study/build_plot_cutover.cjs). The plot versions of the overlapping economy files include the shop changes. Install both with the matching world during cutover. Production scripts and the live world remain unchanged, and the place is unsaved.
 
 ## 10.5 Water queries and sailing
 
-The [sailing cutover candidate](../../../assets/map_design_study/sailing_cutover/manifest.json) adds a shared sea-level query using the proposed world bounds, coastline exclusions and solid obstruction rays. Fishing validation, fish spawning and the aiming preview use the same surface. The proposed boat controller routes through the authored sailing layout, including padded dock obstacles and checked exits from nearby docks.
+The [sailing cutover candidate](assets/map_design_study/sailing_cutover/manifest.json) adds a shared sea-level query using the proposed world bounds, coastline exclusions and solid obstruction rays. Fishing validation, fish spawning and the aiming preview use the same surface. The proposed boat controller routes through the authored sailing layout, including padded dock obstacles and checked exits from nearby docks.
 
 The candidate registers the new dock markers and updates the six destinations. Sunny Island and Lantern Harbor remain the fast-travel docks. Rift Gate stays in the configuration for compatibility and is absent from the destination menu until its location is rebuilt.
 
-The [generator](../../../assets/map_design_study/build_sailing_integration.cjs) creates the candidate from the current source and the shop cutover. All ten files compiled in Studio Edit. The [geometry check](../../../assets/map_design_study/check_sailing_integration.luau) passed 42 courses, 30 dock departures and seven links using a water test double based on the coastline polygons. The check does not establish live collision clearance, steering or swimming behavior.
+The [generator](assets/map_design_study/build_sailing_integration.cjs) creates the candidate from the current source and the shop cutover. All ten files compiled in Studio Edit. The [geometry check](assets/map_design_study/check_sailing_integration.luau) passed 42 courses, 30 dock departures and seven links using a water test double based on the coastline polygons. The check does not establish live collision clearance, steering or swimming behavior.
 
 Install the sailing candidate alongside the zone, shop and plot changes during the coordinated world cutover. Install the staged BoatDocks and IslandShops markers with the matching geometry, retire the old world objects and raft registrations, and apply the shop registration command. The live water rendering and swimming controllers still need alignment with the new world in Step 10.6. Production source and the live world remain unchanged. No playtest or place save was performed.
 
 ## 10.6 World and water integration
 
-The [combined source manifest](../../../assets/map_design_study/world_water_cutover/manifest.json) records the 27 Luau files installed under `src/`. The [source backup](../../../assets/map_design_study/world_water_source_backup_10_6/manifest.json) records the original and installed hashes and retains the original files.
+The [combined source manifest](assets/map_design_study/world_water_cutover/manifest.json) records the 27 Luau files installed under `src/`. The [source backup](assets/map_design_study/world_water_source_backup_10_6/manifest.json) records the original and installed hashes and retains the original files.
 
 The low-quality water fallback covers the 4,000 × 4,800 stud frame using 16 tiles. Wave shelters, swimming boundaries, environmental warmth and dock prompts follow the redesigned world.
 
-The [staging command](../../../assets/map_design_study/stage_world_water_cutover.luau) assembled the selected island revisions, seabed, shop and dock markers. The installed world includes 12 plots and 36 active showcase slots. Existing quest NPCs and record boards were repositioned. The Driftshore dive feature was retained at a smaller scale. The provisional underwater art pass remains excluded.
+The [staging command](assets/map_design_study/stage_world_water_cutover.luau) assembled the selected island revisions, seabed, shop and dock markers. The installed world includes 12 plots and 36 active showcase slots. Existing quest NPCs and record boards were repositioned. The Driftshore dive feature was retained at a smaller scale. The provisional underwater art pass remains excluded.
 
-The [cutover command](../../../assets/map_design_study/world_water_cutover_edit.luau) archived the previous roots in `ServerStorage.HorizonWorldBackup_10_6` and installed six replacement roots in Studio Edit. Restore mode reverses the world swap. The source backup provides a separate hash-guarded restore.
+The [cutover command](assets/map_design_study/world_water_cutover_edit.luau) archived the previous roots in `ServerStorage.HorizonWorldBackup_10_6` and installed six replacement roots in Studio Edit. Restore mode reverses the world swap. The source backup provides a separate hash-guarded restore.
 
-All 27 Studio sources matched the installed disk sources after synchronization. The [disk audit](../../../assets/map_design_study/world_water_audit.json) checked the inventory, 62 shared references and planar water coverage. Edit inspection confirmed the six roots, five shops, five docks, 12 plots, 36 slots, spawn and retained rift feature.
+All 27 Studio sources matched the installed disk sources after synchronization. The [disk audit](assets/map_design_study/world_water_audit.json) checked the inventory, 62 shared references and planar water coverage. Edit inspection confirmed the six roots, five shops, five docks, 12 plots, 36 slots, spawn and retained rift feature.
 
 The Edit viewport showed the new layout with visible haze and broad seabed facets. Runtime water rendering, lighting, collision, prompts, sailing, swimming and multiplayer behavior remain unverified. The place is unsaved.
 
@@ -5838,11 +5848,11 @@ The Edit viewport showed the new layout with visible haze and broad seabed facet
 
 The approved expansion increases the horizontal world frame from 4,000 × 4,800 to 6,000 × 7,200 studs. Island centers move 50% farther from the world origin while island geometry, buildings, shops and plots retain their dimensions.
 
-The [same-scale comparison](../../../assets/map_design_study/world_expansion_10_7/spacing-comparison.png) shows the authored shorelines. The [spatial audit](../../../assets/map_design_study/world_expansion_10_7/spatial_audit.json) measured the closest shore gap at 966 studs, up from 474.
+The [same-scale comparison](assets/map_design_study/world_expansion_10_7/spacing-comparison.png) shows the authored shorelines. The [spatial audit](assets/map_design_study/world_expansion_10_7/spatial_audit.json) measured the closest shore gap at 966 studs, up from 474.
 
-The [expansion manifest](../../../assets/map_design_study/world_expansion_10_7/manifest.json) records six updated source files and their original hashes. The [generator](../../../assets/map_design_study/build_world_expansion_10_7.cjs) preserves the original source under the expansion folder. All six Studio sources matched disk after Argon synchronization.
+The [expansion manifest](assets/map_design_study/world_expansion_10_7/manifest.json) records six updated source files and their original hashes. The [generator](assets/map_design_study/build_world_expansion_10_7.cjs) preserves the original source under the expansion folder. All six Studio sources matched disk after Argon synchronization.
 
-The [staging command](../../../assets/map_design_study/stage_world_expansion_10_7.luau) moved the islands and their markers and rebuilt the expanded seabed with the original depths. The [cutover command](../../../assets/map_design_study/cutover_world_expansion_10_7.luau) installed the six world roots in Studio Edit and retained the previous world in `ServerStorage.HorizonExpansionBackup_10_7`. Restore mode reverses the world swap.
+The [staging command](assets/map_design_study/stage_world_expansion_10_7.luau) moved the islands and their markers and rebuilt the expanded seabed with the original depths. The [cutover command](assets/map_design_study/cutover_world_expansion_10_7.luau) installed the six world roots in Studio Edit and retained the previous world in `ServerStorage.HorizonExpansionBackup_10_7`. Restore mode reverses the world swap.
 
 All five shop and dock markers aligned with the new coordinates. Thirty-five planned dock-to-waypoint routes passed the layout checks, and 6,240 sampled collision rays found no obstruction. The temporary Argon session was disconnected after verification. The place remains unsaved.
 
@@ -5856,7 +5866,7 @@ The console showed only the expected memory-only persistence message. Play Solo 
 
 ## 10.9 Market refinements and sailing validation
 
-Market names now use readable island names. The market title and tabs occupy separate rows, giving the title room at the standard viewport size. The Sunken Reach sign and posts moved behind the counter, and the sign was reduced and turned toward the entrance. The shop remains inside the pillar. The [fittings command](../../../assets/map_design_study/refine_sunken_market_10_9.luau) retains the original transforms and supports restoration.
+Market names now use readable island names. The market title and tabs occupy separate rows, giving the title room at the standard viewport size. The Sunken Reach sign and posts moved behind the counter, and the sign was reduced and turned toward the entrance. The shop remains inside the pillar. The [fittings command](assets/map_design_study/refine_sunken_market_10_9.luau) retains the original transforms and supports restoration.
 
 All three changed scripts matched disk after Argon synchronization. The temporary session was disconnected and the original project server remained running. Play Solo showed the full Sunken Reach market title and a clearer entrance view.
 
@@ -5874,7 +5884,7 @@ The owner placed a test fish in showcase slot 2, saw it displayed, collected its
 
 The Studio Edit pass adds rolling landforms and groves to Sunny Island, slate bluffs to Lantern Harbor, dunes and driftwood to Driftshore, small rock formations to Deep Rift, and slanted rock spurs to Sunken Reach. Coastal grass and flowers add detail near the landforms. Existing shops, docks, paths and showcase plots were retained.
 
-The [landform command](../../../assets/map_design_study/build_island_landforms_10_11.luau), [feature command](../../../assets/map_design_study/build_island_features_10_11.luau) and [shore detail command](../../../assets/map_design_study/build_shore_details_10_11.luau) reproduce the layers. Run them in that order in Studio Edit, moving each generated folder from ServerStorage to Workspace before the next command. The layers are `DriftIslesLandforms_10_11`, `DriftIslesFeatures_10_11` and `DriftIslesShoreDetails_10_11`.
+The [landform command](assets/map_design_study/build_island_landforms_10_11.luau), [feature command](assets/map_design_study/build_island_features_10_11.luau) and [shore detail command](assets/map_design_study/build_shore_details_10_11.luau) reproduce the layers. Run them in that order in Studio Edit, moving each generated folder from ServerStorage to Workspace before the next command. The layers are `DriftIslesLandforms_10_11`, `DriftIslesFeatures_10_11` and `DriftIslesShoreDetails_10_11`.
 
 Center-point ray checks found no new obstruction above the sampled Sunny Island paths, plots, docks and facilities or the sampled Lantern Harbor trails, docks and facilities. Play Solo showed the Sunny Island details. A short Studio client sample averaged 60 FPS. Full traversal, physical-device performance and multiplayer remain unverified. The place remains unsaved.
 
@@ -5907,7 +5917,7 @@ updated: 2026-12-18
 
 Step 7 of [[Horizon Map Production Plan]]. Plan reusable low-poly pieces for the approved island layouts and seabed. Dimensions below are starting sizes for review.
 
-![Environment asset concept sheet](../../../../assets/map_design_study/environment-kit-concept.svg)
+![Environment asset concept sheet](assets/map_design_study/environment-kit-concept.svg)
 
 ## Asset families
 
@@ -5963,7 +5973,7 @@ updated: 2026-12-18
 
 Step 2 of [[Horizon Map Production Plan]]. The world concept is approved. These coordinates are proposed for review before any production geometry or zone configuration changes.
 
-![Proposed scaled world blueprint](../../../../assets/map_design_study/redesign-blueprint.svg)
+![Proposed scaled world blueprint](assets/map_design_study/redesign-blueprint.svg)
 
 ## World frame
 
@@ -6041,7 +6051,7 @@ The main route is approximately 3,667 studs. At the configured base top speeds o
 
 ## Planning checks
 
-The [blueprint generator](../../../../assets/map_design_study/build_redesign_blueprint.cjs) checks the proposed zone area, sampled island containment, shop centers and route distances against 720-point ellipse outlines.
+The [blueprint generator](assets/map_design_study/build_redesign_blueprint.cjs) checks the proposed zone area, sampled island containment, shop centers and route distances against 720-point ellipse outlines.
 
 - Zone areas sum to 19,200,000 square studs, about 21% more than the previous frame. Shared seams define the proposed partition.
 - All five sampled island footprints and five shop centers fall in their intended zones.
@@ -6067,7 +6077,7 @@ updated: 2026-12-18
 
 Step 4 of [[Horizon Map Production Plan]]. This proposal shapes Lantern Harbor inside footprint B of the [[Horizon Spatial Blueprint Proposal]].
 
-![Lantern Harbor plan, side view and boat view](../../../../assets/map_design_study/lantern-harbor-spatial-proposal.svg)
+![Lantern Harbor plan, side view and boat view](assets/map_design_study/lantern-harbor-spatial-proposal.svg)
 
 ## Harbor shape
 
@@ -6111,6 +6121,1127 @@ Keep the current harbor layout as the working design. Add further detail later, 
 
 ---
 
+<!-- SOURCE: myrobloxgame/docs/05_Production/Map History/MAP LAYOUT DRAWING.md -->
+
+---
+
+excalidraw-plugin: parsed
+tags: [excalidraw]
+
+---
+==⚠  Switch to EXCALIDRAW VIEW in the MORE OPTIONS menu of this document. ⚠== You can decompress Drawing data with the command palette: 'Decompress current Excalidraw file'. For more info check in plugin settings under 'Saving'
+
+
+# Excalidraw Data
+
+## Text Elements
+world border ^LYZbc9T8
+
+harbor ^qcLni64Q
+
+driftshore ^IGV1zzo7
+
+bl ^sUe7D3a2
+
+bluewide ^5YwydvEr
+
+sunny island ^RW2pgN2u
+
+deep rift ^ZXTLzCqr
+
+drift island ^t90WK5Ho
+
+sunkenreach ^aS24FaMa
+
+sunken island ^0JeOfJUK
+
+rift ring island ^dg7sS3hi
+
+%%
+## Drawing
+```compressed-json
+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
+```
+%%
+
+---
+
 <!-- SOURCE: myrobloxgame/docs/05_Production/Map History/Outer Regions Spatial Design Proposal.md -->
 
 ---
@@ -6124,7 +7255,7 @@ updated: 2026-12-18
 
 Step 5 of [[Horizon Map Production Plan]]. The [[Horizon Spatial Blueprint Proposal]] sets the island reservations and sailing routes. These silhouettes establish the outer regions before the seabed and art passes.
 
-![Outer region silhouettes](../../../../assets/map_design_study/outer-regions-spatial-proposal.svg)
+![Outer region silhouettes](assets/map_design_study/outer-regions-spatial-proposal.svg)
 
 ## Regional layouts
 
@@ -6141,7 +7272,7 @@ Coordinates are X, Z in studs. North is negative Z. The island shapes are propos
 
 The user described Sunken Reach as a pillar of spikes. Shape one dominant column with a jagged crown and smaller spikes growing from its sides. Keep the base broad enough for a walkable ledge and a boat landing.
 
-![Sunken Reach pillar silhouette](../../../../assets/map_design_study/sunken-reach-pillar-study.svg)
+![Sunken Reach pillar silhouette](assets/map_design_study/sunken-reach-pillar-study.svg)
 
 The side view shows the intended silhouette. Heights and spike placement remain open for the detail pass.
 
@@ -6192,7 +7323,7 @@ updated: 2026-12-18
 
 Step 3 of [[Horizon Map Production Plan]]. Design the starting island inside the expanded footprint A of the [[Horizon Spatial Blueprint Proposal]]. The expansion is proposed for review. All positions and heights below are proposals.
 
-![Sunny Island plan, side view and player view](../../../../assets/map_design_study/sunny-island-spatial-proposal.svg)
+![Sunny Island plan, side view and player view](assets/map_design_study/sunny-island-spatial-proposal.svg)
 
 ## Island shape
 
@@ -6222,7 +7353,7 @@ The first view should frame the pier and water between the cove shores. A path l
 
 Each player plot contains its own showcase area. Reserve three starting pools and space for three future pools, with room for a cabin, entry path and decorations.
 
-![Enlarged player plot layout](../../../../assets/map_design_study/sunny-player-plot-detail.svg)
+![Enlarged player plot layout](assets/map_design_study/sunny-player-plot-detail.svg)
 
 The proposed 80 × 80 pad has about 2.37 times the area of the previous 52 × 52 pad.
 
@@ -6294,7 +7425,7 @@ Improve the motion and surface lighting of Horizon's ocean while keeping shelter
 ## Verification
 
 - The existing wave lab passed its inverse, normal, height and period checks.
-- The [ripple probe](../../../assets/ocean_wave_study/ripple_probe.txt) checked 200 samples in Studio. Maximum slope error was approximately 5.1 × 10⁻¹¹.
+- The [ripple probe](assets/ocean_wave_study/ripple_probe.txt) checked 200 samples in Studio. Maximum slope error was approximately 5.1 × 10⁻¹¹.
 - Studio Play Solo created the high-quality mesh without logged errors. The viewport was reviewed near Sunny Island and in deep water.
 - The world bootstrap starts the ocean renderer. The separate surface accent effect was removed from the bootstrap after visual review showed unnatural streaks.
 - The procedural texture and extra lighting ripples were removed at the user's request. Boats, nets and fish retain the existing height queries. Mobile performance, storm transitions and published-client rendering remain unverified.
@@ -6713,7 +7844,7 @@ Current build and next steps: [[Current Build and Next Steps]]. Phase status ove
 - [ ] [Release · Deferred] Story player-facing dialogue, banners and Fish Book journal/replay are deferred for this release. Episode content, IDs, server progression and saved progress remain in place. Re-enable `STORY_ENABLED` in `StoryUiController` when approved. This work remains deferred.
 - [ ] [Task 04 · UI QA] Escape and Fish Book close remain open. Studio keyboard Escape opened the Roblox menu with Fish Book still open. The simulated mouse close click at 750×381 left Fish Book open. Physical input and controller focus still need verification.
 
-- [ ] [Stability · P1] Reproducible project validation — **Completed:** Argon 2.0.29 build verified (`59/59` `src/` `.luau` scripts included, `0` omitted), local seeded simulator run passed (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`, `18/18` parity checks, Python 3.13.13), root `README.md`, reconciled `ASSET_OWNERSHIP.md` (35 FBX + terrain sources + Studio-only asset/world gap inventory), and `.github/workflows/validate.yml` (verified pinned Argon 2.0.29 & Luau 0.750 URLs/SHA-256 digests, read-only). **Pending:** first passing remote GitHub Actions run (earlier runs incl. `49338816507` / job `151828004692` failed at `Build place with Argon` with exit code `127` because Argon 2.0.29 self-deleted when unpacked outside a `bin/` directory; workflow fix applied locally and awaiting push), local `luau-compile` (not installed locally), semantic Luau type analysis (needs `luau-lsp` + `globalTypes.d.luau` + `sourcemap.json`; 54/59 scripts use Roblox APIs), Creator Dashboard asset ownership verification & animation/GamePass ID resolution, and Studio-only world reconstruction if clean-clone builds are required ([[DataStore Persistence]])
+- [ ] [Stability · P1] Reproducible project validation — **27 Dec audit:** 140/140 mapped scripts compiled in Studio and matched the open Edit place by checksum; Argon build and 20/20 simulator parity checks passed. Studio gameplay, live ownership and remote CI remain separate checks. **Earlier verification:** Argon 2.0.29 build verified (`59/59` `src/` `.luau` scripts included, `0` omitted), local seeded simulator run passed (`py tools/phase2_rng_economy_sim.py --seed 42 --samples 200000`, `18/18` parity checks, Python 3.13.13), root `README.md`, reconciled `ASSET_OWNERSHIP.md` (35 FBX + terrain sources + Studio-only asset/world gap inventory), and `.github/workflows/validate.yml` (verified pinned Argon 2.0.29 & Luau 0.750 URLs/SHA-256 digests, read-only). **Pending:** first passing remote GitHub Actions run (earlier runs incl. `49338816507` / job `151828004692` failed at `Build place with Argon` with exit code `127` because Argon 2.0.29 self-deleted when unpacked outside a `bin/` directory; workflow fix applied locally and awaiting push), local `luau-compile` (not installed locally), semantic Luau type analysis (needs `luau-lsp` + `globalTypes.d.luau` + `sourcemap.json`; 54/59 scripts use Roblox APIs), Creator Dashboard asset ownership verification & animation/GamePass ID resolution, and Studio-only world reconstruction if clean-clone builds are required ([[DataStore Persistence]])
 - [ ] [Stability · QA] Persistence regression verification — live cloud `DataStoreService` sign-off — **Completed on staging (`Universe 10786649887` / `Place 91883509902622`):** `14/14` isolated Studio unit tests (`0` failed, incl. shutdown ordering, in-flight save coordination, and retaining the lease after a failed flush), VM serialization/migration round-trip, real staging cloud player-profile round-trip & `PlayerRemoving` reconnect (`Player_3423150293` at `coins = 2185`, `2` Perch, `UNLOCKED`), real 60s cloud autosave & lease renewal (`68s` run: `coins 2125 -> 2185`, `savedAt 1797144520 -> 1797144821`, `lockExpiresAt 1797144940 -> 1797145001`), Studio `game:BindToClose` callback flushing a dedicated proxy key (`Player_-902413`, `coins = 902`, `UNLOCKED`), and Play Solo join-conflict kick + active-session `onSessionLost` kick + expired-lease recovery + stale-token write rejection (`P1C2_2c44578a`, `UNLOCKED`). **Pending (blocked on publish + live servers):** (A) true two-server lease test — launching a 2nd local `RobloxStudioBeta.exe` on `91883509902622` handed off to the existing Studio process (`PID 18684`), so two distinct server `JobId`s require publishing to staging and running two live servers; (B) controlled real-player server shutdown — published staging place (`06:07:42Z`) predates latest fixes, publishing is not approved yet, and Open Cloud server-management scopes are not granted ([[DataStore Persistence]])
 - [ ] [Balance · QA] Progression economy design review — analytical bait ROI, simulator (`tools/phase2_rng_economy_sim.py`, `18/18` parity checks), and live config audit completed (`25.6m` EasyShadow / `8.2m` ChallengePerfect stock 7-net curve, `+109,000 C` Day-1 weekly spike at `18m39s`, `-70%` to `-99%` early bait ROI traps, `QuickChum` `0.65s` interval-floor `-100%` ROI bug, and `3.0x–3.8x` Challenge vs. Easy gap). Real-time 45-minute fresh-profile run reached Lantern Harbor at `14m26s`, Reed at `21m36s`, Dinghy at `23m08s`, Bamboo at `39m14s`, and Bluewide at `41m04s`. Rebalance proposal drafted; no config changes applied yet pending further playtesting ([[Phase 2 Fresh-Profile 45-Minute Progression Report]], [[Net Progression and Shop]], [[Economy and Showcase System]], [[Fish Spawner System]])
 - [ ] [Art · QA] Validate 15-net visual collection in Play Solo & mobile — live playtest `NetNetModel` / `NetVisualDesigns` / `NetVisualMotifs` performance on mobile, resolve motif/emblem recognizability feedback (`[[Design and Game Research Reference]]`), and remove temporary `Workspace.PolyDesign_StudioStudy` gallery before saving/publishing ([[Net Design Collection]], [[Net Progression and Shop]], [[Design and Game Research Reference]])
@@ -6967,7 +8098,7 @@ For each tagged grass part with OriginalGrassCastShadow set to true, restore Cas
 
 ## Scope and method
 
-Review the complete [component reference page](../../../assets/ui_ux_study/components.html), including the interaction states of its label and waypoint forms. The initial source review below covers this page only. Linked pages and shared navigation need separate evaluation if included in a broader claim.
+Review the complete [component reference page](assets/ui_ux_study/components.html), including the interaction states of its label and waypoint forms. The initial source review below covers this page only. Linked pages and shared navigation need separate evaluation if included in a broader claim.
 
 Use [WCAG 2.2](https://www.w3.org/TR/WCAG22/) for normative web criteria and the [WCAG evaluation methodology](https://www.w3.org/TR/WCAG-EM/) for planning a representative evaluation. Record the target level, page and process scope, technologies, browser and assistive technology versions, viewport and date. Include complete processes and their branches when defining a conformance claim.
 
@@ -7012,7 +8143,7 @@ For a fish collection, a species detail can be understood on its own. Use a list
 
 ## Try the prototype
 
-Open the [adaptive collection](../../../assets/ui_ux_study/list-detail.html). Select a fish at a narrow width, widen the window, then narrow it again. The selected species remains visible. Use Back to return to the list and check that focus returns to the selected entry. Try opening a species link directly and using browser Back and Forward.
+Open the [adaptive collection](assets/ui_ux_study/list-detail.html). Select a fish at a narrow width, widen the window, then narrow it again. The selected species remains visible. Use Back to return to the list and check that focus returns to the selected entry. Try opening a species link directly and using browser Back and Forward.
 
 The prototype uses a 720 CSS pixel breakpoint as a study choice. Android window size classes use platform-specific units and thresholds. Choose a production breakpoint by measuring content fit, including translated labels and enlarged text.
 
@@ -7066,7 +8197,7 @@ Evaluate on held-out sessions before selecting a threshold. Separate results by 
 
 ## Check probability calibration
 
-The [calibration exercise](../../../assets/ui_ux_study/research/calibration-review.cjs) uses 20 separate fictional observations. In one group 2 of 10 fish are wanted keepers, and in the other 8 of 10 are. Forecasts of 20% and 80% match those observed group rates. Forecasts of 5% and 95% rank the groups identically while overstating confidence in this sample.
+The [calibration exercise](assets/ui_ux_study/research/calibration-review.cjs) uses 20 separate fictional observations. In one group 2 of 10 fish are wanted keepers, and in the other 8 of 10 are. Forecasts of 20% and 80% match those observed group rates. Forecasts of 5% and 95% rank the groups identically while overstating confidence in this sample.
 
 The mean Brier score is the average squared difference between each probability and its binary outcome. Lower is better. The two forecasts score 0.16 and 0.1825. A constant 50% forecast scores 0.25 and matches the overall observed rate, while providing no separation between the groups.
 
@@ -7090,7 +8221,7 @@ tags: [animation, learning, blender, roblox]
 
 # Animation study guide
 
-Animation creates the perception of change through a sequence of images. This guide covers visual motion, production methods, technical implementation and review. The [motion lab](../../../assets/animation_study/index.html) lets you scrub twenty simplified experiments. Open it directly in a browser. The [Blender study](../../../assets/blender/animation_study/animation_study.blend) contains a bouncing ball, pendulum and skinned fish. Press Space in the viewport to play. See the [sample frame](../../../assets/blender/animation_study/study_frame_07.png). The [fish reference](Fish%20Animation%20and%20Locomotion%20Reference.md) contains project-specific proposals that need separate runtime verification.
+Animation creates the perception of change through a sequence of images. This guide covers visual motion, production methods, technical implementation and review. The [motion lab](assets/animation_study/index.html) lets you scrub twenty simplified experiments. Open it directly in a browser. The [Blender study](assets/blender/animation_study/animation_study.blend) contains a bouncing ball, pendulum and skinned fish. Press Space in the viewport to play. See the [sample frame](assets/blender/animation_study/study_frame_07.png). The [fish reference](myrobloxgame/docs/06_References/Fish%20Animation%20and%20Locomotion%20Reference.md) contains project-specific proposals that need separate runtime verification.
 
 ## 1. Time and motion
 
@@ -7283,10 +8414,10 @@ The current source contains several distinct kinds of motion.
 
 | Source | Study topic |
 | --- | --- |
-| [FishVisualRigUtil](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) | Loads swim and flop tracks, adjusts speed and weight, and applies procedural turn curvature to spine bones |
-| [FishShadowVisualController](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishShadowVisualController.luau) | Drives fish presentation along world-space paths and supplies swim speed cues |
-| [WaterSwimController](../../../src/StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau) | Selects swim and idle tracks and combines character orientation with movement constraints |
-| [OceanWaveVisualController](../../../src/StarterPlayer/StarterPlayerScripts/World/OceanWaveVisualController.luau) | Uses runtime ocean motion for environmental presentation |
+| [FishVisualRigUtil](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) | Loads swim and flop tracks, adjusts speed and weight, and applies procedural turn curvature to spine bones |
+| [FishShadowVisualController](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishShadowVisualController.luau) | Drives fish presentation along world-space paths and supplies swim speed cues |
+| [WaterSwimController](src/StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau) | Selects swim and idle tracks and combines character orientation with movement constraints |
+| [OceanWaveVisualController](src/StarterPlayer/StarterPlayerScripts/World/OceanWaveVisualController.luau) | Uses runtime ocean motion for environmental presentation |
 
 These observations come from source inspection. They do not establish that imported assets or live playback work.
 
@@ -7322,7 +8453,7 @@ Retargeting transfers motion between skeletons. Map corresponding joints and com
 
 For a planted hand or foot, define a target in the relevant world or platform space. Solve the chain with IK, adjust the root or pelvis when necessary, and blend corrections over the contact interval. Check reach limits and pole direction. Inspect the transition into and out of contact.
 
-The [retarget and bake study](../../../assets/blender/animation_study/retarget_bake_study.blend) uses two chains of different lengths with aligned rest axes. Copy Rotation constraints drive the target in local space. A visual bake records the evaluated target pose and removes the constraints. The [builder](../../../assets/blender/animation_study/retarget_bake_study.py) compares every sampled target bone matrix before and after baking. The measured maximum position error was below 0.000001 Blender units in Blender 5.3.1.
+The [retarget and bake study](assets/blender/animation_study/retarget_bake_study.blend) uses two chains of different lengths with aligned rest axes. Copy Rotation constraints drive the target in local space. A visual bake records the evaluated target pose and removes the constraints. The [builder](assets/blender/animation_study/retarget_bake_study.py) compares every sampled target bone matrix before and after baking. The measured maximum position error was below 0.000001 Blender units in Blender 5.3.1.
 
 This study covers aligned local axes and rotation transfer. Production rigs may require explicit axis conversion, root motion scaling, contact correction and retargeting of different hierarchies. Verify those separately.
 
@@ -7330,9 +8461,9 @@ This study covers aligned local axes and rotation transfer. Production rigs may 
 
 An exposure is the time a drawing remains visible. The lab's sprite experiment assigns positive durations to six drawings, advances through the cumulative durations and wraps at the total duration. For example, durations of 1, 2 and 1 units display the first drawing during [0,1), the second during [1,3) and the third during [3,4).
 
-The [float sprite preview](../../../assets/animation_study/float_sprite_preview.html) plays eight authored drawings over 850 ms. The [editable SVG sheet](../../../assets/animation_study/float_sprite.svg) and [frame metadata](../../../assets/animation_study/float_sprite.json) describe the artwork, rectangular bounds, pivot and exposure durations. A [transparent PNG sheet](../../../assets/blender/animation_study/float_sprite.png) is available for raster import.
+The [float sprite preview](assets/animation_study/float_sprite_preview.html) plays eight authored drawings over 850 ms. The [editable SVG sheet](assets/animation_study/float_sprite.svg) and [frame metadata](assets/animation_study/float_sprite.json) describe the artwork, rectangular bounds, pivot and exposure durations. A [transparent PNG sheet](assets/blender/animation_study/float_sprite.png) is available for raster import.
 
-The [builder](../../../assets/animation_study/build_sprite_study.py) regenerates the SVG, metadata and preview. The browser test can rasterize the sheet when the `SPRITE_PNG` environment variable contains the desired output path.
+The [builder](assets/animation_study/build_sprite_study.py) regenerates the SVG, metadata and preview. The browser test can rasterize the sheet when the `SPRITE_PNG` environment variable contains the desired output path.
 
 When packing a sprite sheet, preserve each frame's source size and trim offset. Keep the pivot consistent across frames. Include padding or extruded border pixels for filtered textures. Test the last-to-first transition and variable exposures in the target renderer.
 
@@ -7340,7 +8471,7 @@ When packing a sprite sheet, preserve each frame's source size and trim offset. 
 
 Linear blend skinning combines transformed vertex positions according to bone weights. When two bones rotate around the same axis in opposite directions relative to the midpoint, their weighted positions can move toward the axis. For equal weights and a relative angle of 170 degrees, the cross-section radius is multiplied by cos(85°).
 
-The [Blender twist study](../../../assets/blender/animation_study/skinning_twist_study.blend) compares linear skinning with the armature modifier's Preserve Volume option. At frame 25, the measured middle radius was 0.043578 for linear skinning and 0.500000 for Preserve Volume, from a rest radius of 0.5. The [builder](../../../assets/blender/animation_study/skinning_twist_study.py) checks these values on evaluated meshes.
+The [Blender twist study](assets/blender/animation_study/skinning_twist_study.blend) compares linear skinning with the armature modifier's Preserve Volume option. At frame 25, the measured middle radius was 0.043578 for linear skinning and 0.500000 for Preserve Volume, from a rest radius of 0.5. The [builder](assets/blender/animation_study/skinning_twist_study.py) checks these values on evaluated meshes.
 
 Preserve Volume uses a quaternion-based approach. Test bends and twists on the actual mesh. Weight placement, joint centers and the destination renderer can change the result. Corrective shapes can address remaining artifacts.
 
@@ -7388,7 +8519,7 @@ The Blender retarget and skinning studies use synthetic rigs. The sprite study u
 
 ## 31. Character acting and a fishing cast
 
-Open the [fishing cast study](../../../assets/blender/animation_study/fishing_cast_study.blend) and [pose contact sheet](../../../assets/blender/animation_study/fishing_cast_poses.png). The timeline markers identify the main beats at 24 fps.
+Open the [fishing cast study](assets/blender/animation_study/fishing_cast_study.blend) and [pose contact sheet](assets/blender/animation_study/fishing_cast_poses.png). The timeline markers identify the main beats at 24 fps.
 
 | Frames | Beat | What to inspect |
 | --- | --- | --- |
@@ -7398,9 +8529,9 @@ Open the [fishing cast study](../../../assets/blender/animation_study/fishing_ca
 | 27 | Follow-through | The arm continues while the net opens in flight |
 | 35–49 | Recovery | The character settles and the net rests on the deck |
 
-The [builder](../../../assets/blender/animation_study/fishing_cast_study.py) uses parented pivots and authored rotations. The pelvis shifts over fixed boots while a two-link solve positions the leg segments. The net follows the wrist through frame 22. After release, it follows a simplified ballistic path with capped launch speed and expands. The action is a one-shot because the net remains on the deck.
+The [builder](assets/blender/animation_study/fishing_cast_study.py) uses parented pivots and authored rotations. The pelvis shifts over fixed boots while a two-link solve positions the leg segments. The net follows the wrist through frame 22. After release, it follows a simplified ballistic path with capped launch speed and expands. The action is a one-shot because the net remains on the deck.
 
-The [saved-file check](../../../assets/blender/animation_study/verify_cast.py) measured zero hand-position error at the sampled held frames and a maximum leg endpoint error of 0.00000013 units. It also verified the final net size and landing height. The scene uses planted boots and an idealized net. It does not simulate cloth, rope tension or water.
+The [saved-file check](assets/blender/animation_study/verify_cast.py) measured zero hand-position error at the sampled held frames and a maximum leg endpoint error of 0.00000013 units. It also verified the final net size and landing height. The scene uses planted boots and an idealized net. It does not simulate cloth, rope tension or water.
 
 For a polish pass, inspect the silhouette from several views, refine the wrist and fingers, and check the velocity across release. Compare a fast release with a slower anticipation. Review at full speed and scrub the transition around frame 22.
 
@@ -7424,19 +8555,19 @@ For rotations, maintain quaternion sign continuity and use rotation-aware filter
 
 A phoneme is a speech sound. A viseme is a visible mouth configuration that can represent several sounds. Speech shapes overlap in time as the mouth prepares for the next sound. Close the lips for B, M and P, then inspect the release into the next vowel.
 
-The [dialogue preview](../../../assets/animation_study/dialogue_preview.html) plays the local synthesized line “Bring the net back.” Scrub the audio and change the expression to compare speech with emotional intent. The [cue data](../../../assets/animation_study/dialogue_take.json) records the voice engine's timing. The [shape mapping](../../../assets/animation_study/viseme_shapes.json) is a stylized interpretation.
+The [dialogue preview](assets/animation_study/dialogue_preview.html) plays the local synthesized line “Bring the net back.” Scrub the audio and change the expression to compare speech with emotional intent. The [cue data](assets/animation_study/dialogue_take.json) records the voice engine's timing. The [shape mapping](assets/animation_study/viseme_shapes.json) is a stylized interpretation.
 
-The [Blender dialogue study](../../../assets/blender/animation_study/dialogue_study.blend) includes packed audio, animated mouth shape keys, a separate smile control, brows, gaze and blinks. The [pose sheet](../../../assets/blender/animation_study/dialogue_poses.png) shows sampled frames. The [saved-file check](../../../assets/blender/animation_study/verify_dialogue.py) verifies the packed sound, shape bounds and blend weights, expression and blink.
+The [Blender dialogue study](assets/blender/animation_study/dialogue_study.blend) includes packed audio, animated mouth shape keys, a separate smile control, brows, gaze and blinks. The [pose sheet](assets/blender/animation_study/dialogue_poses.png) shows sampled frames. The [saved-file check](assets/blender/animation_study/verify_dialogue.py) verifies the packed sound, shape bounds and blend weights, expression and blink.
 
 The builder anticipates each cue and blends toward its target. This is a starting point for manual review. Listen at normal speed, inspect consonant closures and adjust the timing for the performance. The study uses a simple face and does not reproduce a full facial action system.
 
 For a richer rig, separate jaw motion, lip shaping, cheeks, eyelids and brows. The Facial Action Coding System describes observable facial movements using action units. Test combinations for collisions and excessive deformation. Let gaze and head turns follow the character's attention, and place blinks around meaningful changes in thought.
 
-The [speech builder](../../../assets/animation_study/build_dialogue_study.ps1) uses the installed Windows speech voice and requires PowerShell 7 with System.Speech. Different voices can produce different timings. The [Blender builder](../../../assets/blender/animation_study/dialogue_study.py) reads the resulting cues. Browser and cue checks are in `test_browser.cjs` and `test_dialogue.cjs`.
+The [speech builder](assets/animation_study/build_dialogue_study.ps1) uses the installed Windows speech voice and requires PowerShell 7 with System.Speech. Different voices can produce different timings. The [Blender builder](assets/blender/animation_study/dialogue_study.py) reads the resulting cues. Browser and cue checks are in `test_browser.cjs` and `test_dialogue.cjs`.
 
 ## 35. FBX round-trip study
 
-The [round-trip script](../../../assets/blender/animation_study/fbx_roundtrip.py) exports the [study fish](../../../assets/blender/animation_study/fish_roundtrip.fbx) from the Blender study, imports it into a fresh scene and compares evaluated vertices at nine frames. It uses a selected armature and mesh, no leaf bones, a baked animation with no simplification, and Y-up export axes.
+The [round-trip script](assets/blender/animation_study/fbx_roundtrip.py) exports the [study fish](assets/blender/animation_study/fish_roundtrip.fbx) from the Blender study, imports it into a fresh scene and compares evaluated vertices at nine frames. It uses a selected armature and mesh, no leaf bones, a baked animation with no simplification, and Y-up export axes.
 
 In Blender 5.3.1, importing with `anim_offset=1` shifted the action range to frames 2–50. Using `anim_offset=0` produced frames 1–49. The maximum sampled symmetric nearest-vertex distance was 0.00000087 Blender units. This measures geometric proximity at the sampled frames.
 
@@ -7446,119 +8577,119 @@ This round trip verifies Blender's FBX exporter and importer for the study rig. 
 
 ## 36. Cloth and secondary motion
 
-The [cloth preview](../../../assets/animation_study/cloth_preview.html) simulates a flag with a pinned edge, gravity, wind, distance constraints and a sphere collider. Drag to rotate the view. Change the step rate, iteration count or collision setting, then rebake.
+The [cloth preview](assets/animation_study/cloth_preview.html) simulates a flag with a pinned edge, gravity, wind, distance constraints and a sphere collider. Drag to rotate the view. Change the step rate, iteration count or collision setting, then rebake.
 
 The solver uses position-based corrections for stretch, shear and approximate bending. A fixed time step makes the cache reproducible. More iterations increase work per step. The solver also uses a small collision margin to account for triangles between vertices. It has no self-collision or friction model.
 
-The [comparison script](../../../assets/animation_study/compare_cloth.cjs) measured a 0.061724-unit per-coordinate RMS difference between 120 and 240 steps per second over one second. At 120 steps per second, maximum sampled edge strain was 0.1756 with two iterations and 0.0814 with eight. The 16-iteration run measured 0.0824. These are results for this setup.
+The [comparison script](assets/animation_study/compare_cloth.cjs) measured a 0.061724-unit per-coordinate RMS difference between 120 and 240 steps per second over one second. At 120 steps per second, maximum sampled edge strain was 0.1756 with two iterations and 0.0814 with eight. The 16-iteration run measured 0.0824. These are results for this setup.
 
-The [Blender bake](../../../assets/blender/animation_study/cloth_bake_study.blend) contains 91 shape-key samples at 30 fps. The [frame preview](../../../assets/blender/animation_study/cloth_frame_31.png) shows one pose. The [saved-file verifier](../../../assets/blender/animation_study/verify_cloth_bake.py) compared every vertex at each sample and found a maximum error of 0.00000006 units.
+The [Blender bake](assets/blender/animation_study/cloth_bake_study.blend) contains 91 shape-key samples at 30 fps. The [frame preview](assets/blender/animation_study/cloth_frame_31.png) shows one pose. The [saved-file verifier](assets/blender/animation_study/verify_cloth_bake.py) compared every vertex at each sample and found a maximum error of 0.00000006 units.
 
-The [cache builder](../../../assets/animation_study/build_cloth_cache.cjs) writes the [simulation cache](../../../assets/blender/animation_study/cloth_cache.json). Run the [Blender builder](../../../assets/blender/animation_study/cloth_bake_study.py) after regenerating it. The many shape keys make this an editable study bake. Evaluate a more compact cache or deformation representation for production.
+The [cache builder](assets/animation_study/build_cloth_cache.cjs) writes the [simulation cache](assets/blender/animation_study/cloth_cache.json). Run the [Blender builder](assets/blender/animation_study/cloth_bake_study.py) after regenerating it. The many shape keys make this an editable study bake. Evaluate a more compact cache or deformation representation for production.
 
-The [simulation tests](../../../assets/animation_study/test_cloth.cjs) check deterministic playback, pinned vertices and sphere clearance at samples and interpolated midpoints. They cover the study's collider and geometry. Complex garments need additional collision, material and self-contact checks.
+The [simulation tests](assets/animation_study/test_cloth.cjs) check deterministic playback, pinned vertices and sphere clearance at samples and interpolated midpoints. They cover the study's collider and geometry. Complex garments need additional collision, material and self-contact checks.
 
 ## 37. Cinematic staging and editing
 
-The [three-shot sequence](../../../assets/blender/animation_study/cast_cinematic_sequence.mp4) presents the fishing cast in four seconds at 24 fps. The [Blender scene](../../../assets/blender/animation_study/cast_cinematography.blend) has three cameras and timed cuts. The [review sheet](../../../assets/blender/animation_study/cast_cinematic_review.png) shows the frames around each cut.
+The [three-shot sequence](assets/blender/animation_study/cast_cinematic_sequence.mp4) presents the fishing cast in four seconds at 24 fps. The [Blender scene](assets/blender/animation_study/cast_cinematography.blend) has three cameras and timed cuts. The [review sheet](assets/blender/animation_study/cast_cinematic_review.png) shows the frames around each cut.
 
 The establishing shot runs through frame 34. The release shot begins at frame 35 and the landing view begins at frame 55. The edit keeps the cameras on the same side of the action axis to preserve screen direction. Cut on a continuing gesture and check the silhouette on both sides of the cut. A wider final view makes the net's landing easier to read.
 
-The builder doubles the source animation's timing. Its sampled object transforms match the retimed source within 0.00000018 units in this study. The [scene verifier](../../../assets/blender/animation_study/verify_cinematic_scene.py) checks camera cuts and the projected head, hands and boots across the sequence. The [video verifier](../../../assets/blender/animation_study/verify_cinematic_video.py) decodes all 96 frames. The preview is silent and uses simple workbench lighting.
+The builder doubles the source animation's timing. Its sampled object transforms match the retimed source within 0.00000018 units in this study. The [scene verifier](assets/blender/animation_study/verify_cinematic_scene.py) checks camera cuts and the projected head, hands and boots across the sequence. The [video verifier](assets/blender/animation_study/verify_cinematic_video.py) decodes all 96 frames. The preview is silent and uses simple workbench lighting.
 
-The separate [lens comparison](../../../assets/blender/animation_study/lens_comparison.png) matches approximate subject size with 30 mm and 70 mm lenses at different camera distances. Camera position determines perspective. Focal length determines field of view at a given sensor size. Compare foreground and background relationships as the camera moves. The three-shot edit itself uses orthographic cameras.
+The separate [lens comparison](assets/blender/animation_study/lens_comparison.png) matches approximate subject size with 30 mm and 70 mm lenses at different camera distances. Camera position determines perspective. Focal length determines field of view at a given sensor size. Compare foreground and background relationships as the camera moves. The three-shot edit itself uses orthographic cameras.
 
 ## 38. Procedural walking on a moving deck
 
-The [walking preview](../../../assets/animation_study/gait_preview.html) combines a step planner with two-link leg IK. Pause and scrub through a step, change travel speed, and enable the moving deck. The colored dots mark planted targets. The view follows the hip horizontally.
+The [walking preview](assets/animation_study/gait_preview.html) combines a step planner with two-link leg IK. Pause and scrub through a step, change travel speed, and enable the moving deck. The colored dots mark planted targets. The view follows the hip horizontally.
 
 The planner alternates legs by half a cycle. Each foot stays at a fixed deck-space position for 62% of the cycle. Both feet therefore share contact for 24% of the cycle. During swing, smoothstep interpolation advances the foot to its next anchor and a squared sine raises it. The target velocity reaches zero in deck space at both ends of swing.
 
-The [gait model](../../../assets/animation_study/gait.js) solves the knee position from the hip, foot target and two segment lengths. The knee bends forward in the sagittal plane. Targets beyond the leg's reach are clamped and reported. The moving deck transforms the hip and targets together, preserving planted contact relative to the deck.
+The [gait model](assets/animation_study/gait.js) solves the knee position from the hip, foot target and two segment lengths. The knee bends forward in the sagittal plane. Targets beyond the leg's reach are clamped and reported. The moving deck transforms the hip and targets together, preserving planted contact relative to the deck.
 
-The [numerical tests](../../../assets/animation_study/test_gait.cjs) sampled 7,688 leg poses across four speeds. They check segment lengths, planted drift, reach, target continuity and an unreachable target. The browser test also opens the preview and exercises scrubbing. This model assumes a rigid planar deck and fixed step timing. A character walking over uneven terrain needs per-foot surface queries, orientation alignment, pelvis adjustment and a policy for unreachable steps.
+The [numerical tests](assets/animation_study/test_gait.cjs) sampled 7,688 leg poses across four speeds. They check segment lengths, planted drift, reach, target continuity and an unreachable target. The browser test also opens the preview and exercises scrubbing. This model assumes a rigid planar deck and fixed step timing. A character walking over uneven terrain needs per-foot surface queries, orientation alignment, pelvis adjustment and a policy for unreachable steps.
 
-The [Blender walking rig](../../../assets/blender/animation_study/gait_rig_study.blend) bakes the planner onto connected leg bones beneath an animated deck. The [frame preview](../../../assets/blender/animation_study/gait_rig_frame.png) shows the two colored legs. The [builder](../../../assets/blender/animation_study/gait_rig_study.py) samples four times per 24 fps frame and uses linear interpolation.
+The [Blender walking rig](assets/blender/animation_study/gait_rig_study.blend) bakes the planner onto connected leg bones beneath an animated deck. The [frame preview](assets/blender/animation_study/gait_rig_frame.png) shows the two colored legs. The [builder](assets/blender/animation_study/gait_rig_study.py) samples four times per 24 fps frame and uses linear interpolation.
 
-The [saved-rig verifier](../../../assets/blender/animation_study/verify_gait_rig.py) checks 385 times, including points halfway between baked keys. The largest sampled target error at those intermediate times was 0.000958 Blender units. The largest planted error was 0.0003 units. It also checks joint continuity, segment lengths and the sole's height at planted integer frames.
+The [saved-rig verifier](assets/blender/animation_study/verify_gait_rig.py) checks 385 times, including points halfway between baked keys. The largest sampled target error at those intermediate times was 0.000958 Blender units. The largest planted error was 0.0003 units. It also checks joint continuity, segment lengths and the sole's height at planted integer frames.
 
 The dense bake preserves contacts more closely than a sparse pose bake in this example. For a production rig, compare the cost of additional keys with runtime IK or a constraint rig. Check contacts at the destination's actual playback rate.
 
 ## 39. Running and flight
 
-Switch the [gait preview](../../../assets/animation_study/gait_preview.html) to Run. Walking in this model includes periods when both feet touch the deck. Running includes flight intervals when neither foot touches it. Compare the hip height and the timing of each foot's contact.
+Switch the [gait preview](assets/animation_study/gait_preview.html) to Run. Walking in this model includes periods when both feet touch the deck. Running includes flight intervals when neither foot touches it. Compare the hip height and the timing of each foot's contact.
 
 The running model uses a 0.9-second stride and a 0.288-second contact per foot. Each step lasts 0.45 seconds, leaving 0.162 seconds of flight. In flight, hip height follows `h = h₀ + g × t × (F − t) / 2`, where `t` is time since liftoff and `F` is flight duration. The vertical acceleration is `−g`. During contact a sinusoidal dip joins the flight arcs with matching height and vertical velocity.
 
 The hip represents the body's center of mass approximately. The model does not solve full-body dynamics or ground reaction forces. The animated deck is a coordinate-space demonstration. The ballistic calculation describes the stationary-deck case.
 
-The [running rig](../../../assets/blender/animation_study/run_rig_study.blend) and [sample frame](../../../assets/blender/animation_study/run_rig_frame.png) show the connected leg bake. The [builder](../../../assets/blender/animation_study/gait_rig_study.py) accepts `-- run` after the script path. The [running tests](../../../assets/animation_study/test_run.cjs) checked 3,601 poses, flight acceleration and velocity continuity. The [saved-rig checks](../../../assets/blender/animation_study/verify_gait_rig.py) measured a maximum sampled planted error of 0.00019 Blender units.
+The [running rig](assets/blender/animation_study/run_rig_study.blend) and [sample frame](assets/blender/animation_study/run_rig_frame.png) show the connected leg bake. The [builder](assets/blender/animation_study/gait_rig_study.py) accepts `-- run` after the script path. The [running tests](assets/animation_study/test_run.cjs) checked 3,601 poses, flight acceleration and velocity continuity. The [saved-rig checks](assets/blender/animation_study/verify_gait_rig.py) measured a maximum sampled planted error of 0.00019 Blender units.
 
 ## 40. Additive layers and joint masks
 
-The [layer preview](../../../assets/animation_study/layer_preview.html) combines a moving base pose with aim and casting offsets. Adjust the weight, select a joint mask and reverse the multiplication order to compare the results.
+The [layer preview](assets/animation_study/layer_preview.html) combines a moving base pose with aim and casting offsets. Adjust the weight, select a joint mask and reverse the multiplication order to compare the results.
 
-The [pose model](../../../assets/animation_study/pose_layers.js) stores local rotations as unit quaternions. For each joint it computes `delta = inverse(reference) × layer`. It interpolates from the identity to that delta using the joint's masked weight, then composes `base × weightedDelta`. With this convention the delta acts in the joint's local coordinates. Reversing the product changes the frame in which the offset acts.
+The [pose model](assets/animation_study/pose_layers.js) stores local rotations as unit quaternions. For each joint it computes `delta = inverse(reference) × layer`. It interpolates from the identity to that delta using the joint's masked weight, then composes `base × weightedDelta`. With this convention the delta acts in the joint's local coordinates. Reversing the product changes the frame in which the offset acts.
 
 The reference pose defines what counts as zero offset. The example gives the right arm a nonidentity reference rotation. A base equal to the reference reconstructs the layer at full weight. A zero mask preserves the base rotation. Parent rotations still move a masked-out child in world space.
 
 For multiple layers, choose and document their order. Quaternion products generally do not commute. Normalize rotations, handle equivalent quaternion signs and inspect the resulting world-space pose. This example blends rotations only. Translation, scale and root-motion policies need separate treatment.
 
-The [numerical checks](../../../assets/animation_study/test_layers.cjs) verify reference reconstruction, masking, weight, sign equivalence and rotation order across 5,400 sampled joint poses. The browser test also exercises the layer preview.
+The [numerical checks](assets/animation_study/test_layers.cjs) verify reference reconstruction, masking, weight, sign equivalence and rotation order across 5,400 sampled joint poses. The browser test also exercises the layer preview.
 
 ## 41. Interface motion and accessibility
 
-The [interface preview](../../../assets/animation_study/ui_preview.html) opens and closes an inventory disclosure. Reverse it during motion and compare the spring with the tween. The tween restarts its smoothstep curve from the current position. Its velocity resets at the interruption. The critically damped spring carries both position and velocity into the new target.
+The [interface preview](assets/animation_study/ui_preview.html) opens and closes an inventory disclosure. Reverse it during motion and compare the spring with the tween. The tween restarts its smoothstep curve from the current position. Its velocity resets at the interruption. The critically damped spring carries both position and velocity into the new target.
 
-The [motion channel](../../../assets/animation_study/ui_motion.js) evaluates motion from elapsed time. For the spring, displacement from the target is `(d + (v + ωd)t) × exp(−ωt)`. Here `d` and `v` are the starting displacement and velocity. The channel snaps to the target within small position and velocity tolerances. The display clamps opacity to the valid range.
+The [motion channel](assets/animation_study/ui_motion.js) evaluates motion from elapsed time. For the spring, displacement from the target is `(d + (v + ωd)t) × exp(−ωt)`. Here `d` and `v` are the starting displacement and velocity. The channel snaps to the target within small position and velocity tolerances. The display clamps opacity to the valid range.
 
 The preview follows the browser's reduced-motion preference by default. Its preference selector also permits manual testing. Reduced motion snaps the panel to its requested state. Closing returns focus to the toggle if focus is inside the panel, makes the panel inert immediately and hides it after the visual transition. Escape closes the disclosure.
 
-The [numerical tests](../../../assets/animation_study/test_ui_motion.cjs) check the spring derivative, frame-rate independence, 1,000 interruptions, settling and reduced motion. The browser test checks focus return and the closed state. For a game interface, preserve immediate input and focus behavior even when decorative motion is disabled. Test the platform's accessibility settings and actual input devices separately.
+The [numerical tests](assets/animation_study/test_ui_motion.cjs) check the spring derivative, frame-rate independence, 1,000 interruptions, settling and reduced motion. The browser test checks focus return and the closed state. For a game interface, preserve immediate input and focus behavior even when decorative motion is disabled. Test the platform's accessibility settings and actual input devices separately.
 
 ## 42. Animated splash effects
 
-The [splash preview](../../../assets/animation_study/splash_preview.html) combines an initial burst, trailing droplets, a short-lived crown and expanding surface rings. Pause and scrub to inspect the sequence. Change strength or seed to compare shapes.
+The [splash preview](assets/animation_study/splash_preview.html) combines an initial burst, trailing droplets, a short-lived crown and expanding surface rings. Pause and scrub to inspect the sequence. Change strength or seed to compare shapes.
 
-The [effect model](../../../assets/animation_study/splash.js) assigns each drop a birth time, velocity, drag, lifetime and size. It evaluates position analytically from age under gravity and linear drag. A search finds the water-plane crossing when it occurs within the lifetime. Selected impacts produce short ripples. The crown uses an expanding ring with a varying rim height and a fading envelope.
+The [effect model](assets/animation_study/splash.js) assigns each drop a birth time, velocity, drag, lifetime and size. It evaluates position analytically from age under gravity and linear drag. A search finds the water-plane crossing when it occurs within the lifetime. Selected impacts produce short ripples. The crown uses an expanding ring with a varying rim height and a fading envelope.
 
-The [checks](../../../assets/animation_study/test_splash.cjs) cover 1,124 sampled times and 382 water hits. They compare drag motion with numerical integration and check repeatability, ground clearance and crown continuity. The browser test exercises seed changes and scrubbing.
+The [checks](assets/animation_study/test_splash.cjs) cover 1,124 sampled times and 382 water hits. They compare drag motion with numerical integration and check repeatability, ground clearance and crown continuity. The browser test exercises seed changes and scrubbing.
 
 This is an art-directed particle and surface approximation. It has no fluid interaction, refraction or collision with other objects. In production, tune the burst silhouette first, then the tail and ripples. Measure transparency overdraw and particle cost at the intended viewing distance.
 
 ## 43. Shutter, motion blur and exposure
 
-The [shutter preview](../../../assets/animation_study/exposure_preview.html) compares a sharp wheel with an exposure sampled over time. Adjust frame rate, shutter angle and sample count. Rolling shutter offsets the exposure center by image row. Holding on twos changes the pose cadence.
+The [shutter preview](assets/animation_study/exposure_preview.html) compares a sharp wheel with an exposure sampled over time. Adjust frame rate, shutter angle and sample count. Rolling shutter offsets the exposure center by image row. Holding on twos changes the pose cadence.
 
 For frame rate `f` and shutter angle `θ`, the exposure duration is `θ / (360 × f)` seconds. At 24 fps, a 180° shutter exposes for about 20.83 ms. A 360° shutter spans about 41.67 ms. A zero-angle exposure samples one instant. Longer exposure usually increases blur for moving features.
 
-The [renderer](../../../assets/animation_study/exposure.js) samples the midpoint of each temporal interval and averages contributions in linear light before encoding to sRGB. One sample cannot resolve motion within the shutter interval. Too few samples can produce distinct repeated edges. The rolling example scans over one frame period from top to bottom, so different rows see different poses.
+The [renderer](assets/animation_study/exposure.js) samples the midpoint of each temporal interval and averages contributions in linear light before encoding to sRGB. One sample cannot resolve motion within the shutter interval. Too few samples can produce distinct repeated edges. The rolling example scans over one frame period from top to bottom, so different rows see different poses.
 
 Compare shutter blur with holding on twos. A held pose changes when the drawing or pose updates. Exposure describes how light is integrated during the frame. A real rolling sensor may have a different readout time and direction.
 
-The [checks](../../../assets/animation_study/test_exposure.cjs) verify shutter timing, row offsets, color encoding and deterministic raster output. This preview renders a simple wheel without depth of field or scene lighting. In production, evaluate blur at final output size and inspect fast silhouettes and thin details.
+The [checks](assets/animation_study/test_exposure.cjs) verify shutter timing, row offsets, color encoding and deterministic raster output. This preview renders a simple wheel without depth of field or scene lighting. In production, evaluate blur at final output size and inspect fast silhouettes and thin details.
 
 ## 44. Rigid-body rotation
 
-The [spin preview](../../../assets/animation_study/spin_preview.html) compares a torque-free box with a box rotating at constant body angular velocity. Select the intermediate-axis preset to see how a small perturbation can change the orientation dramatically. Yellow lines indicate world angular momentum.
+The [spin preview](assets/animation_study/spin_preview.html) compares a torque-free box with a box rotating at constant body angular velocity. Select the intermediate-axis preset to see how a small perturbation can change the orientation dramatically. Yellow lines indicate world angular momentum.
 
 For a uniform box of unit mass, the principal moments are `Iₓ = (y² + z²) / 12` and the corresponding cyclic expressions. In body coordinates, torque-free rotation obeys `I dω/dt = (Iω) × ω`. Here `I` is the diagonal inertia matrix and `×` denotes the vector cross product. The orientation evolves with `dq/dt = q ⊗ (ω, 0) / 2` in the quaternion convention used here.
 
-The [simulation](../../../assets/animation_study/rigid_spin.js) integrates these equations with fourth-order Runge–Kutta and normalizes the orientation after each step. World angular momentum and rotational kinetic energy should remain constant. Holding body angular velocity fixed generally violates world momentum conservation for an asymmetric object.
+The [simulation](assets/animation_study/rigid_spin.js) integrates these equations with fourth-order Runge–Kutta and normalizes the orientation after each step. World angular momentum and rotational kinetic energy should remain constant. Holding body angular velocity fixed generally violates world momentum conservation for an asymmetric object.
 
-The [numerical tests](../../../assets/animation_study/test_rigid_spin.cjs) check principal-axis motion, convergence and conservation over six seconds. The measured maximum energy drift was `3.28 × 10⁻¹⁰` and world momentum drift was `1.41 × 10⁻⁹` for the default spin. The browser test checks the preset controls.
+The [numerical tests](assets/animation_study/test_rigid_spin.cjs) check principal-axis motion, convergence and conservation over six seconds. The measured maximum energy drift was `3.28 × 10⁻¹⁰` and world momentum drift was `1.41 × 10⁻⁹` for the default spin. The browser test checks the preset controls.
 
 This model assumes a rigid box with no external torque or collisions. For a thrown prop, also account for translation, contact impulses, friction and the changing contact point. Check conservation only over intervals where the relevant external forces and torques are absent.
 
 ## 45. Authored 2D drawings and breakdowns
 
-The [2D fish preview](../../../assets/animation_study/fish_drawings_preview.html) uses eight authored vector poses over a 16-frame cycle. Pause and scrub to compare the drawings. Onion skinning shows the previous and next authored poses as colored outlines.
+The [2D fish preview](assets/animation_study/fish_drawings_preview.html) uses eight authored vector poses over a 16-frame cycle. Pause and scrub to compare the drawings. Onion skinning shows the previous and next authored poses as colored outlines.
 
 On twos, each drawing holds for two frames. The on-ones comparison interpolates centerline controls between authored poses. The extremes-only comparison interpolates between the two furthest tail positions. Notice how the authored breakdowns carry the bend from the head toward the tail.
 
-The [drawing model](../../../assets/animation_study/fish_drawings.js) stores centerline poses and constructs a curved outline using local tangents and widths. The tail follows the final tangent. This keeps the projected body volume fairly consistent while the silhouette changes.
+The [drawing model](assets/animation_study/fish_drawings.js) stores centerline poses and constructs a curved outline using local tangents and widths. The tail follows the final tangent. This keeps the projected body volume fairly consistent while the silhouette changes.
 
-The [checks](../../../assets/animation_study/test_fish_drawings.cjs) cover 48 frame and mode combinations, loop wrapping, exposure holds and silhouette area. The measured maximum-to-minimum outline area ratio was 1.037. The browser test exercises mode changes and scrubbing.
+The [checks](assets/animation_study/test_fish_drawings.cjs) cover 48 frame and mode combinations, loop wrapping, exposure holds and silhouette area. The measured maximum-to-minimum outline area ratio was 1.037. The browser test exercises mode changes and scrubbing.
 
 In a hand-drawn workflow, use the same registration marks and compare adjacent drawings at normal speed. Adjust contours and details by eye. This vector study uses procedural contours and does not reproduce the line variation of hand-drawn artwork.
 
@@ -7588,21 +8719,21 @@ The documented hard limits include 256 nodes, 16 nested evaluation levels, 32 in
 
 For a future humanoid casting graph, consider locomotion with a speed blend and a separate cast state driven by a validated action state. Define entry, interruption and recovery transitions before authoring clips. Use a release marker for visual timing and let the server determine catch eligibility. This is a design proposal. No graph has been created or published.
 
-The current [fish visual utility](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) still loads swim and flop tracks and adjusts their weights. The [water swim controller](../../../src/StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau) also loads tracks. Evaluate their rig compatibility, phase behavior and replication before considering a graph migration. No Studio playback or asset publication was performed for this review.
+The current [fish visual utility](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) still loads swim and flop tracks and adjusts their weights. The [water swim controller](src/StarterPlayer/StarterPlayerScripts/World/WaterSwimController.luau) also loads tracks. Evaluate their rig compatibility, phase behavior and replication before considering a graph migration. No Studio playback or asset publication was performed for this review.
 
 ## 47. Sound and picture synchronization
 
-The [cast edit with sound](../../../assets/blender/animation_study/cast_cinematic_sound.mp4) adds a stereo sound pass to the three-shot sequence. Listen for the windup cloth, rope swish, release snap and soft deck impact. Compare it with the [silent edit](../../../assets/blender/animation_study/cast_cinematic_sequence.mp4).
+The [cast edit with sound](assets/blender/animation_study/cast_cinematic_sound.mp4) adds a stereo sound pass to the three-shot sequence. Listen for the windup cloth, rope swish, release snap and soft deck impact. Compare it with the [silent edit](assets/blender/animation_study/cast_cinematic_sequence.mp4).
 
-At 24 fps, frame 43 begins at 1.750 seconds and frame 67 begins at 2.750 seconds. The [scene timing check](../../../assets/blender/animation_study/verify_cast_sound_timing.py) verifies the net meets the wrist at release and reaches the deck at frame 67. Use the visible contact and release as anchors, then adjust the onset and tail of each sound for the intended impression.
+At 24 fps, frame 43 begins at 1.750 seconds and frame 67 begins at 2.750 seconds. The [scene timing check](assets/blender/animation_study/verify_cast_sound_timing.py) verifies the net meets the wrist at release and reaches the deck at frame 67. Use the visible contact and release as anchors, then adjust the onset and tail of each sound for the intended impression.
 
-The [sound builder](../../../assets/animation_study/build_cast_foley.py) synthesizes filtered noise, a low impact tone and short rope contacts. It pans the effects slightly and mixes them with a stereo ambient bed. The [WAV](../../../assets/animation_study/cast_foley.wav) contains four seconds of 48 kHz stereo PCM. The MP4 retains the original video and carries AAC audio.
+The [sound builder](assets/animation_study/build_cast_foley.py) synthesizes filtered noise, a low impact tone and short rope contacts. It pans the effects slightly and mixes them with a stereo ambient bed. The [WAV](assets/animation_study/cast_foley.wav) contains four seconds of 48 kHz stereo PCM. The MP4 retains the original video and carries AAC audio.
 
-The [verification script](../../../assets/animation_study/verify_cast_foley.py) compared all 96 decoded video frames and checked audio timing and level. The decoded AAC correlated at 0.9995 with the PCM reference, with a peak of 0.806. The sound is synthesized for study. Listen on the intended playback devices and adjust balance, spatial placement and timbre before using it in a production mix.
+The [verification script](assets/animation_study/verify_cast_foley.py) compared all 96 decoded video frames and checked audio timing and level. The decoded AAC correlated at 0.9995 with the PCM reference, with a peak of 0.806. The sound is synthesized for study. Listen on the intended playback devices and adjust balance, spatial placement and timbre before using it in a production mix.
 
 ## 48. Shot review and worked diagnosis
 
-Use the [review sheet](../../../assets/blender/animation_study/cast_cinematic_review.png), [film](../../../assets/blender/animation_study/cast_cinematic_sound.mp4) and [editable scene](../../../assets/blender/animation_study/cast_cinematography.blend) together. The sheet shows the cut boundaries. The scene provides the timing and geometry needed to investigate a suspected contact error.
+Use the [review sheet](assets/blender/animation_study/cast_cinematic_review.png), [film](assets/blender/animation_study/cast_cinematic_sound.mp4) and [editable scene](assets/blender/animation_study/cast_cinematography.blend) together. The sheet shows the cut boundaries. The scene provides the timing and geometry needed to investigate a suspected contact error.
 
 | Shot | Frames | Duration | Review focus |
 | --- | --- | --- | --- |
@@ -7629,9 +8760,9 @@ In physical stop motion, an animator moves a puppet or object between exposures.
 
 Use live view and onion skinning to compare the next pose with the previous capture. Check balance, contact and silhouette before exposing. On twos, one captured pose occupies two playback frames. A held pose can last longer. Review at the delivery frame rate and preserve the original image sequence for corrections.
 
-The [capture comparison](../../../assets/blender/animation_study/stop_motion_capture_comparison.mp4) simulates a capture pass using 17 poses from the first shot of the cast. The left side adds small camera shifts and exposure changes. The right side registers each plate using three colored marks and estimates exposure from a gray patch. The comparison plays each capture for two frames at 24 fps.
+The [capture comparison](assets/blender/animation_study/stop_motion_capture_comparison.mp4) simulates a capture pass using 17 poses from the first shot of the cast. The left side adds small camera shifts and exposure changes. The right side registers each plate using three colored marks and estimates exposure from a gray patch. The comparison plays each capture for two frames at 24 fps.
 
-The [capture plates and manifest](../../../assets/blender/animation_study/stop_motion_capture/) preserve raw and corrected images, source frame numbers, shifts and exposure estimates. The [builder](../../../assets/animation_study/build_stop_motion_capture.py) creates the simulated defects and correction. The [verifier](../../../assets/animation_study/verify_stop_motion_capture.py) measured mean RGB error of 2.936 before correction and 0.268 after correction on the 0–255 scale. It also decoded all 34 playback frames.
+The [capture plates and manifest](assets/blender/animation_study/stop_motion_capture) preserve raw and corrected images, source frame numbers, shifts and exposure estimates. The [builder](assets/animation_study/build_stop_motion_capture.py) creates the simulated defects and correction. The [verifier](assets/animation_study/verify_stop_motion_capture.py) measured mean RGB error of 2.936 before correction and 0.268 after correction on the 0–255 scale. It also decoded all 34 playback frames.
 
 The simulation corrects integer translation and a single exposure gain. A real camera can rotate, change perspective, defocus or introduce spatial lighting variation. Those defects may require more extensive registration or a reshoot. Puppet movement must remain separate from camera movement during alignment.
 
@@ -7639,23 +8770,23 @@ The [Dragonframe tutorial index](https://www.dragonframe.com/tutorials/) lists c
 
 ## 50. Multiplane compositing
 
-The [underwater shot](../../../assets/blender/animation_study/multiplane_underwater.mp4) combines a distant background, a swimming fish and foreground plants. The [review sheet](../../../assets/blender/animation_study/multiplane_review.png) samples the camera move. The [plates](../../../assets/blender/animation_study/multiplane/) preserve the background, foreground, fish reference and scene settings.
+The [underwater shot](assets/blender/animation_study/multiplane_underwater.mp4) combines a distant background, a swimming fish and foreground plants. The [review sheet](assets/blender/animation_study/multiplane_review.png) samples the camera move. The [plates](assets/blender/animation_study/multiplane) preserve the background, foreground, fish reference and scene settings.
 
 Each plane has a depth. For a camera moving sideways by `x`, a point at depth `d` shifts by `−f × x / d` at the reference camera distance, where `f` is focal length in pixels. Near planes move farther across the image than distant ones. Moving the camera forward also scales the planes by different amounts. The fish has its own animation in the middle plane.
 
-The [builder](../../../assets/animation_study/build_multiplane.py) draws overscan around each plate and composites them back to front. The [projection and compositing code](../../../assets/animation_study/multiplane_math.py) maps output pixels into each plate and blends alpha in linear light before encoding to sRGB. Keep enough overscan to cover the camera move. Check transparent edges for fringes and inspect occlusion as the subject crosses foreground elements.
+The [builder](assets/animation_study/build_multiplane.py) draws overscan around each plate and composites them back to front. The [projection and compositing code](assets/animation_study/multiplane_math.py) maps output pixels into each plate and blends alpha in linear light before encoding to sRGB. Keep enough overscan to cover the camera move. Check transparent edges for fringes and inspect occlusion as the subject crosses foreground elements.
 
-The [verifier](../../../assets/animation_study/verify_multiplane.py) checks projection round trips, plate coverage, linear alpha blending and all 96 decoded frames. The near plane's sideways shift was three times the far plane's shift. The sampled encoded frame had a mean RGB error of 1.303 on the 0–255 scale.
+The [verifier](assets/animation_study/verify_multiplane.py) checks projection round trips, plate coverage, linear alpha blending and all 96 decoded frames. The near plane's sideways shift was three times the far plane's shift. The sampled encoded frame had a mean RGB error of 1.303 on the 0–255 scale.
 
 This camera model uses parallel flat planes with no rotation. It cannot reveal the sides of an object as a 3D camera could. For large moves, paint additional views, split layers or use 3D geometry.
 
 ## 51. Horizon fish animation inspection
 
-The [fish visual helper](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) loads swim and optional flop tracks, scales swim speed and adds turn curvature in `PreSimulation`. The [shadow controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishShadowVisualController.luau) supplies horizontal speed and yaw rate from its path and heading updates. It also moves the root separately. The helper uses a shared connection for active turn handles and disconnects it when the set becomes empty.
+The [fish visual helper](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) loads swim and optional flop tracks, scales swim speed and adds turn curvature in `PreSimulation`. The [shadow controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishShadowVisualController.luau) supplies horizontal speed and yaw rate from its path and heading updates. It also moves the root separately. The helper uses a shared connection for active turn handles and disconnects it when the set becomes empty.
 
 ### Evidence from disk and Studio
 
-The disk [FishConfig](../../../src/ReplicatedStorage/Shared/FishConfig.luau) contains placeholder values for both animation IDs. The helper accepts numeric asset IDs and can register local `KeyframeSequence` objects in Studio. Outside Studio, that fallback returns nil. With the current disk values, the helper has no configured published clip to load.
+The disk [FishConfig](src/ReplicatedStorage/Shared/FishConfig.luau) contains placeholder values for both animation IDs. The helper accepts numeric asset IDs and can register local `KeyframeSequence` objects in Studio. Outside Studio, that fallback returns nil. With the current disk values, the helper has no configured published clip to load.
 
 The open Studio file in Edit mode contains `ReplicatedStorage.Assets.Animations.Swim_Loop` and `Flop_Loop`. The sequences contain 31 and 25 keyframes respectively, span 1.0 and 0.8 seconds, and have looping enabled. Their pose trees name `FishRig_Sardine` and the four spine bones. The swim keys show mostly local Z rotation. The maximum absolute keyed Z angles were about 3.98° for the head, 10.00° for the mid, 18.90° for the tail and 29.40° for the fin.
 
@@ -7665,7 +8796,7 @@ An Edit-mode hierarchy inspection found all four named bones in 35 models with m
 
 The helper multiplies each turn offset into the current bone transform. The [Animator reference](https://create.roblox.com/docs/reference/engine/classes/Animator.md) describes evaluation throttling, which can reuse the previous pose. The [procedural animation guide](https://create.roblox.com/docs/animation/procedural-animation.md) advises skipping additive writes when evaluation is throttled. The helper has no explicit throttling check. If the Animator does not refresh a bone, repeated writes can accumulate. This is a source-level risk that needs a playback test.
 
-For the Oval profile at a clamped 18° bend, the mid-bone offset is 3.96°. Sixty writes onto an unchanged previous result would sum to 237.6° before angle wrapping. A fresh base each frame would receive only 3.96°. The [source audit](../../../assets/animation_study/audit_fish_runtime.py) computes these values and checks the configured IDs. It does not simulate the engine.
+For the Oval profile at a clamped 18° bend, the mid-bone offset is 3.96°. Sixty writes onto an unchanged previous result would sum to 237.6° before angle wrapping. A fresh base each frame would receive only 3.96°. The [source audit](assets/animation_study/audit_fish_runtime.py) computes these values and checks the configured IDs. It does not simulate the engine.
 
 For a future validation, observe the bone transform with an active clip, a throttled evaluation, no loaded clip and a transition to flop. Check whether each keyed bone receives a fresh base. The flatfish branch also replaces local X and Y rotation with a remapped Z component and turn yaw, so inspect it separately. Check multiplication order in the intended coordinate space. The helper post-multiplies a local offset, while the procedural guide illustrates pre-multiplication for character joints.
 
@@ -7673,79 +8804,79 @@ No scripts or Studio instances were changed during this inspection. Live playbac
 
 ## 52. Testing procedural offsets against a fresh pose
 
-The [offset simulation](../../../assets/animation_study/fish_offset_study.js) compares three ways to compose a local rotation. It uses unit quaternions and measures the shortest angular distance from the intended pose. The baseline is a synthetic keyed rotation or an explicitly supplied identity rotation for an unkeyed bone. The simulation runs at 60 samples and can refresh the keyed pose every frame or every fourth frame.
+The [offset simulation](assets/animation_study/fish_offset_study.js) compares three ways to compose a local rotation. It uses unit quaternions and measures the shortest angular distance from the intended pose. The baseline is a synthetic keyed rotation or an explicitly supplied identity rotation for an unkeyed bone. The simulation runs at 60 samples and can refresh the keyed pose every frame or every fourth frame.
 
 Repeatedly multiplying into the last output accumulates the offset when the base is not refreshed. Skipping writes on throttled frames prevents that accumulation for a constant offset when the keyed base is refreshed on the other frames. If the bone has no active track and the throttling flag stays false, that check alone cannot establish a fresh base. These are modeled conditions, and the engine's behavior needs observation.
 
 Composing from a separately owned baseline produces the intended local rotation in each modeled case. This requires a trustworthy baseline in the same coordinate space and a clear owner for the bone. If the Animator owns the bone, capture its fresh result at an appropriate stage and avoid treating the previous procedural result as a new baseline. When skipping writes, a changing target can lag until the next refresh.
 
-Run `node assets/animation_study/test_fish_offsets.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_fish_offsets.cjs) cover fresh evaluation, intermittent evaluation, absent and unkeyed tracks, and a varying offset. The model does not test Roblox scheduling, actual track binding, skinning, or the flatfish remapping branch. Production changes require a Studio playback check.
+Run `node assets/animation_study/test_fish_offsets.cjs` from the workspace root. The [tests](assets/animation_study/test_fish_offsets.cjs) cover fresh evaluation, intermittent evaluation, absent and unkeyed tracks, and a varying offset. The model does not test Roblox scheduling, actual track binding, skinning, or the flatfish remapping branch. Production changes require a Studio playback check.
 
 In the 60-sample test with a constant 3.96° offset and a keyed refresh every fourth sample, the maximum errors were 11.880° for repeated multiplication and 0° for both skipping and owned composition. With a varying offset, skipping reached 1.416° because the previous result was held. Owned composition had 0° error in this model because it used the known baseline at each sample.
 
 ## 53. Root motion warping
 
-Root motion is displacement and rotation carried by an animation's root. Warping adjusts that trajectory to meet a location or orientation, such as the landing point of a step. The [interactive study](../../../assets/animation_study/root_warp_preview.html) shows an original path, a corrected path and a planted contact. Move the target and change the start of the correction to see how the leg can run out of reach.
+Root motion is displacement and rotation carried by an animation's root. Warping adjusts that trajectory to meet a location or orientation, such as the landing point of a step. The [interactive study](assets/animation_study/root_warp_preview.html) shows an original path, a corrected path and a planted contact. Move the target and change the start of the correction to see how the leg can run out of reach.
 
-The [model](../../../assets/animation_study/root_warp.js) adds the difference between the target and original endpoint to the path. A quintic easing curve spreads the correction across the chosen interval with zero first and second derivatives at both ends. The heading correction takes the shortest angular route. A shorter interval demands faster correction, which can make the motion look abrupt even when the endpoints match.
+The [model](assets/animation_study/root_warp.js) adds the difference between the target and original endpoint to the path. A quintic easing curve spreads the correction across the chosen interval with zero first and second derivatives at both ends. The heading correction takes the shortest angular route. A shorter interval demands faster correction, which can make the motion look abrupt even when the endpoints match.
 
 The contact solver transforms a fixed world point into the moving root's local coordinates and solves a two-link leg. When the point is outside the leg's reach, the solver reports that limit. Production work may require moving the pelvis, changing the step, adjusting the target or rejecting the warp. Check joint limits, collisions, ground shape and the contact interval. In a networked game, decide which system owns actual movement and validate gameplay destinations on the server.
 
-Run `node assets/animation_study/test_root_warp.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_root_warp.cjs) check endpoint alignment, correction continuity, angle wrapping and reachable and unreachable contacts. The example is planar and does not implement engine root motion, collision handling or full-body IK.
+Run `node assets/animation_study/test_root_warp.cjs` from the workspace root. The [tests](assets/animation_study/test_root_warp.cjs) check endpoint alignment, correction continuity, angle wrapping and reachable and unreachable contacts. The example is planar and does not implement engine root motion, collision handling or full-body IK.
 
 ## 54. Joint limits and swing–twist decomposition
 
-A joint can bend away from its rest axis and rotate around that axis. Swing–twist decomposition separates these motions. The [interactive study](../../../assets/animation_study/joint_limits_preview.html) shows a stripe on the bone to make axial rotation visible. Adjust the swing and twist limits to compare the requested and constrained orientations.
+A joint can bend away from its rest axis and rotate around that axis. Swing–twist decomposition separates these motions. The [interactive study](assets/animation_study/joint_limits_preview.html) shows a stripe on the bone to make axial rotation visible. Adjust the swing and twist limits to compare the requested and constrained orientations.
 
-The [implementation](../../../assets/animation_study/joint_limits.js) projects the quaternion's vector part onto the unit twist axis and normalizes the resulting twist quaternion. Multiplying the original rotation by the inverse twist gives the swing. The product of swing and twist reconstructs the original rotation. For local joint limits, first express the pose relative to the rest orientation, apply the limits in that coordinate system, then restore the rest orientation.
+The [implementation](assets/animation_study/joint_limits.js) projects the quaternion's vector part onto the unit twist axis and normalizes the resulting twist quaternion. Multiplying the original rotation by the inverse twist gives the swing. The product of swing and twist reconstructs the original rotation. For local joint limits, first express the pose relative to the rest orientation, apply the limits in that coordinate system, then restore the rest orientation.
 
 The decomposition becomes ambiguous at a 180° swing perpendicular to the twist axis. The example retains a supplied previous twist at that singularity and defaults to identity. Near the singularity, small changes can cause large changes in the extracted twist. Track continuity and inspect the resulting pose. The example uses a circular swing cone and a single twist interval. Anatomical joints often need direction-dependent limits and a consistent choice at the ±180° boundary.
 
-Run `node assets/animation_study/test_joint_limits.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_joint_limits.cjs) check reconstruction and limits over 1,000 rotations, a singular pose, rest-space conversion and invalid axes. The browser test also exercises the preview and its singularity warning. No production rig constraints were changed.
+Run `node assets/animation_study/test_joint_limits.cjs` from the workspace root. The [tests](assets/animation_study/test_joint_limits.cjs) check reconstruction and limits over 1,000 rotations, a singular pose, rest-space conversion and invalid axes. The browser test also exercises the preview and its singularity warning. No production rig constraints were changed.
 
 ## 55. Dynamic balance and capture points
 
 For a stationary pose on level ground, the vertical projection of the center of mass should lie within the support polygon formed by the contact areas. The distance to its nearest edge gives a simple balance margin. A moving body can pass outside that polygon and recover by stepping. Look at velocity and the next contact when judging a walk, stumble or landing.
 
-The [interactive study](../../../assets/animation_study/balance_preview.html) compares holding the original support with stepping toward a predicted capture point. Its linear inverted pendulum model holds center-of-mass height `h` constant. With gravity `g`, horizontal position `x` and velocity `v`, the capture point is `x + v / sqrt(g / h)`. In this model, placing the center of pressure at that point makes velocity decay toward zero. A point inside the support area can be used for capture without stepping if the pressure can be controlled as assumed.
+The [interactive study](assets/animation_study/balance_preview.html) compares holding the original support with stepping toward a predicted capture point. Its linear inverted pendulum model holds center-of-mass height `h` constant. With gravity `g`, horizontal position `x` and velocity `v`, the capture point is `x + v / sqrt(g / h)`. In this model, placing the center of pressure at that point makes velocity decay toward zero. A point inside the support area can be used for capture without stepping if the pressure can be controlled as assumed.
 
-The [model](../../../assets/animation_study/balance.js) also constructs a convex support polygon from foot corners and computes its signed margin. A positive margin places the projected point inside a counterclockwise polygon. The preview shows a one-dimensional step with an instantaneous support change. Real steps take time and need reachable placement, sufficient friction and force, and a body that can change height. The model does not solve those constraints.
+The [model](assets/animation_study/balance.js) also constructs a convex support polygon from foot corners and computes its signed margin. A positive margin places the projected point inside a counterclockwise polygon. The preview shows a one-dimensional step with an instantaneous support change. Real steps take time and need reachable placement, sufficient friction and force, and a body that can change height. The model does not solve those constraints.
 
-Run `node assets/animation_study/test_balance.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_balance.cjs) check support margins, capture-point evolution, velocity decay after capture and the conserved energy of the fixed-pressure model. The browser check switches the step on and off. For animation review, mark the contact intervals and compare the body's velocity with the direction of the next step.
+Run `node assets/animation_study/test_balance.cjs` from the workspace root. The [tests](assets/animation_study/test_balance.cjs) check support margins, capture-point evolution, velocity decay after capture and the conserved energy of the fixed-pressure model. The browser check switches the step on and off. For animation review, mark the contact intervals and compare the body's velocity with the direction of the next step.
 
 ## 56. Three-dimensional IK and pole targets in Blender
 
-Open the [Blender study](../../../assets/blender/animation_study/ik_pole_study.blend) and scrub frames 1–49. The target moves the end of a two-bone chain. The pole travels around the chain and influences the direction of the bend. The rig contains an armature and two empty controls. Enable armature visibility and inspect the lower bone's IK constraint.
+Open the [Blender study](assets/blender/animation_study/ik_pole_study.blend) and scrub frames 1–49. The target moves the end of a two-bone chain. The pole travels around the chain and influences the direction of the bend. The rig contains an armature and two empty controls. Enable armature visibility and inspect the lower bone's IK constraint.
 
-The [builder](../../../assets/blender/animation_study/ik_pole_study.py) sets the chain length to two and disables stretching. It searches the pole angle for alignment between the projected pole direction and the projected knee direction. In this rig, 12.75° gave alignment above 0.99999. The appropriate offset depends on the bone rest orientation and roll. Moving the pole to the opposite side reversed the bend direction in the test.
+The [builder](assets/blender/animation_study/ik_pole_study.py) sets the chain length to two and disables stretching. It searches the pole angle for alignment between the projected pole direction and the projected knee direction. In this rig, 12.75° gave alignment above 0.99999. The appropriate offset depends on the bone rest orientation and roll. Moving the pole to the opposite side reversed the bend direction in the test.
 
 When the target approaches full extension, the knee's displacement from the hip-to-target axis becomes small. A pole close to that axis also gives a poorly defined bend plane. Keep the pole away from the axis and review near-straight poses for flips. An unreachable target leaves an end-point error when stretching is disabled. The builder measured about 0.46 Blender units of error for its beyond-reach target.
 
-The [verification script](../../../assets/blender/animation_study/verify_ik_pole.py) loaded the saved scene in Blender 5.3.1 and checked all 49 frames. The maximum target error was approximately 0.0000142 Blender units. Run it with Blender in background mode and the study file as the input, followed by `--python assets/blender/animation_study/verify_ik_pole.py`. This checks the end point for the sampled animation. It does not establish anatomical limits, mesh deformation or the behavior of a different rig.
+The [verification script](assets/blender/animation_study/verify_ik_pole.py) loaded the saved scene in Blender 5.3.1 and checked all 49 frames. The maximum target error was approximately 0.0000142 Blender units. Run it with Blender in background mode and the study file as the input, followed by `--python assets/blender/animation_study/verify_ik_pole.py`. This checks the end point for the sampled animation. It does not establish anatomical limits, mesh deformation or the behavior of a different rig.
 
 ## 57. Skin weights on an IK limb
 
-Open the [skinned IK study](../../../assets/blender/animation_study/ik_skin_study.blend) and scrub frames 1–49. The visible tube blends the upper and lower bone weights around the joint. The hidden `Limb - rigid weights` object uses a hard weight change. Hide the smooth object and unhide the rigid object in the Outliner to compare them at the same pose. The two meshes occupy the same space.
+Open the [skinned IK study](assets/blender/animation_study/ik_skin_study.blend) and scrub frames 1–49. The visible tube blends the upper and lower bone weights around the joint. The hidden `Limb - rigid weights` object uses a hard weight change. Hide the smooth object and unhide the rigid object in the Outliner to compare them at the same pose. The two meshes occupy the same space.
 
-The [builder](../../../assets/blender/animation_study/ik_skin_study.py) assigns weights that sum to one at each vertex. The smooth version uses a smoothstep transition across the joint. The rigid version assigns each ring entirely to one bone. Both use the same armature and IK motion.
+The [builder](assets/blender/animation_study/ik_skin_study.py) assigns weights that sum to one at each vertex. The smooth version uses a smoothstep transition across the joint. The rigid version assigns each ring entirely to one bone. Both use the same armature and IK motion.
 
-The [verifier](../../../assets/blender/animation_study/verify_ik_skin.py) measured the absolute fractional length change of longitudinal mesh edges across all 49 frames. The largest change was about 0.270 for smooth weights and 1.633 for rigid weights. These values describe the most stretched or compressed sampled edge. They do not measure volume, self-intersection or overall visual quality.
+The [verifier](assets/blender/animation_study/verify_ik_skin.py) measured the absolute fractional length change of longitudinal mesh edges across all 49 frames. The largest change was about 0.270 for smooth weights and 1.633 for rigid weights. These values describe the most stretched or compressed sampled edge. They do not measure volume, self-intersection or overall visual quality.
 
 Run the verifier in Blender background mode with the saved study as the input and `--python assets/blender/animation_study/verify_ik_skin.py`. For production skinning, inspect the silhouette and inner crease at extreme bends, test neighboring joints, and check the exported mesh in the destination engine. The study uses a simple tube and Blender's linear armature deformation.
 
 ## 58. Animation level of detail
 
-The [interactive study](../../../assets/animation_study/lod_preview.html) compares a 60 Hz fish tail with distance-based sampling. Move the depth slider and switch interpolation off to see the difference between holding a pose and blending between samples. The displayed error measures vertical tip displacement in pixels under a simple perspective projection.
+The [interactive study](assets/animation_study/lod_preview.html) compares a 60 Hz fish tail with distance-based sampling. Move the depth slider and switch interpolation off to see the difference between holding a pose and blending between samples. The displayed error measures vertical tip displacement in pixels under a simple perspective projection.
 
-The [model](../../../assets/animation_study/animation_lod.js) selects 60, 30, 15 or 5 Hz. A hysteresis band reduces repeated changes near a distance threshold. Each player caches sampled poses and can reuse a look-ahead sample. The study uses a known periodic clip. A live procedural pose may require prediction or an intentional delay to interpolate between known samples.
+The [model](assets/animation_study/animation_lod.js) selects 60, 30, 15 or 5 Hz. A hysteresis band reduces repeated changes near a distance threshold. Each player caches sampled poses and can reuse a look-ahead sample. The study uses a known periodic clip. A live procedural pose may require prediction or an intentional delay to interpolate between known samples.
 
 The test simulates 300 fish over 240 frames. With its fixed camera and horizontal culling rule, 207 fish remain visible. Full-rate playback for those fish required 49,680 clip samples. Distance-based interpolation required 17,578, with a mean vertical tip error of 0.317 pixels and a maximum of 3.207 pixels. Holding samples produced a mean error of 1.093 pixels and a maximum of 6.978 pixels. These are sample counts and projected errors, not measured engine frame times.
 
-Run `node assets/animation_study/test_animation_lod.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_animation_lod.cjs) check cache reuse, rate selection, hysteresis and error. The [browser harness](../../../assets/animation_study/test_browser.cjs) also exercises the preview. Profile actual animation evaluation, skinning and rendering on target devices. Preserve authoritative gameplay events and elapsed clip time when visual updates are reduced. Recheck visibility and transition behavior with moving cameras and characters.
+Run `node assets/animation_study/test_animation_lod.cjs` from the workspace root. The [tests](assets/animation_study/test_animation_lod.cjs) check cache reuse, rate selection, hysteresis and error. The [browser harness](assets/animation_study/test_browser.cjs) also exercises the preview. Profile actual animation evaluation, skinning and rendering on target devices. Preserve authoritative gameplay events and elapsed clip time when visual updates are reduced. Recheck visibility and transition behavior with moving cameras and characters.
 
 ## 59. Practice assessment and skill review
 
-Use the [practice assessment](../../../assets/animation_study/assessment.html) to review 32 questions across eight areas. Select an area for a shorter round or take the full set. Each answer includes an explanation. The results suggest a practical task and guide sections for each area. Retry missed questions after reviewing the material. Answers reset when the page closes.
+Use the [practice assessment](assets/animation_study/assessment.html) to review 32 questions across eight areas. Select an area for a shorter round or take the full set. Each answer includes an explanation. The results suggest a practical task and guide sections for each area. Retry missed questions after reviewing the material. Answers reset when the page closes.
 
 For each practical task, save the source, a playback or frame sequence, and a short review. Use the following criteria to assess the result.
 
@@ -7759,13 +8890,13 @@ For each practical task, save the source, a playback or frame sequence, and a sh
 
 Record each criterion as unreviewed, needs revision or demonstrated. Note the frame that supports the rating. Revise the weakest criterion and review again. Revisit the questions later without reading the explanations first. A correct quiz answer alone cannot establish practical skill.
 
-The [assessment bank](../../../assets/animation_study/assessment.js) and [scoring tests](../../../assets/animation_study/test_assessment.cjs) cover the question structure and results. Run `node assets/animation_study/test_assessment.cjs` from the workspace root. The browser harness also checks a completed round and a retry. This assessment samples the guide and does not certify mastery of animation.
+The [assessment bank](assets/animation_study/assessment.js) and [scoring tests](assets/animation_study/test_assessment.cjs) cover the question structure and results. Run `node assets/animation_study/test_assessment.cjs` from the workspace root. The browser harness also checks a completed round and a retry. This assessment samples the guide and does not certify mastery of animation.
 
 ## 60. Ensemble blocking and staging
 
-When several characters move through a shot, plan their paths, timing and screen positions together. The [ensemble exercise](../../../assets/animation_study/ensemble_preview.html) shows six characters crossing from above and from the audience's viewpoint. Change the opposing group's delay, side paths and camera angle. Check both physical separation and whether the audience can read each action.
+When several characters move through a shot, plan their paths, timing and screen positions together. The [ensemble exercise](assets/animation_study/ensemble_preview.html) shows six characters crossing from above and from the audience's viewpoint. Change the opposing group's delay, side paths and camera angle. Check both physical separation and whether the audience can read each action.
 
-The [path model](../../../assets/animation_study/ensemble.js) eases each character between endpoints and optionally adds a lateral curve. It samples pairwise distances over time using a circular footprint with a diameter of 0.45 units. The direct crossing reaches zero separation. With the default delay and side paths, the minimum sampled separation is about 0.502 units. The sampling can miss a closer approach between samples.
+The [path model](assets/animation_study/ensemble.js) eases each character between endpoints and optionally adds a lateral curve. It samples pairwise distances over time using a circular footprint with a diameter of 0.45 units. The direct crossing reaches zero separation. With the default delay and side paths, the minimum sampled separation is about 0.502 units. The sampling can miss a closer approach between samples.
 
 For a shot, sketch the overhead paths, mark the main action and plan when secondary actions draw attention. Review the camera view at key overlaps. Adjust timing, spacing or camera position, then check the motion at playback speed. The preview uses a simple projected view and does not simulate bodies, collision response or a full camera lens.
 
@@ -7781,55 +8912,55 @@ The captured viewport was dark and did not show the fish clearly. The transform 
 
 ## 62. Retargeting across different rest axes
 
-The [Blender comparison](../../../assets/blender/animation_study/retarget_basis_study.blend) contains a source chain and two longer target chains. The targets have a different rest direction and bone roll. `Direct copy` receives the source's local quaternions unchanged. `Converted` receives rotations expressed in each target bone's rest basis. Scrub frames 1–49 and compare their orientations.
+The [Blender comparison](assets/blender/animation_study/retarget_basis_study.blend) contains a source chain and two longer target chains. The targets have a different rest direction and bone roll. `Direct copy` receives the source's local quaternions unchanged. `Converted` receives rotations expressed in each target bone's rest basis. Scrub frames 1–49 and compare their orientations.
 
 For aligned armature coordinate systems, let `Rs` and `Rt` be the source and target bone rest orientations, and `q` the source local rotation. The source rotation expressed in armature space is `Rs · q · inverse(Rs)`. The target local rotation is `inverse(Rt) · Rs · q · inverse(Rs) · Rt`. Keep quaternion signs compatible between keys to avoid unwanted interpolation changes.
 
-The [builder](../../../assets/blender/animation_study/retarget_basis_study.py) keys the converted rotations. The [verifier](../../../assets/blender/animation_study/verify_retarget_basis.py) loads the saved scene and compares each bone's pose rotation relative to its rest orientation over 49 frames. The maximum angular difference was approximately 0.00000049 radians for conversion and 0.758 radians for direct copying.
+The [builder](assets/blender/animation_study/retarget_basis_study.py) keys the converted rotations. The [verifier](assets/blender/animation_study/verify_retarget_basis.py) loads the saved scene and compares each bone's pose rotation relative to its rest orientation over 49 frames. The maximum angular difference was approximately 0.00000049 radians for conversion and 0.758 radians for direct copying.
 
 This example transfers rotation through a common armature space between corresponding two-bone chains. Different anatomical rest poses may need an additional alignment per joint. Different hierarchies, root translation, limb lengths and planted contacts require separate decisions. Inspect the target's end-effector paths and deformation after retargeting.
 
 ## 63. Preserving foot contact after retargeting
 
-The [contact retarget study](../../../assets/blender/animation_study/retarget_contact_study.blend) compares a source leg, a longer leg with copied rotations and a longer leg with an IK target. All three hips follow the same translated path. The source foot stays at a fixed point. The copied rotations reproduce the source's local rotations closely, but the longer leg places the foot elsewhere.
+The [contact retarget study](assets/blender/animation_study/retarget_contact_study.blend) compares a source leg, a longer leg with copied rotations and a longer leg with an IK target. All three hips follow the same translated path. The source foot stays at a fixed point. The copied rotations reproduce the source's local rotations closely, but the longer leg places the foot elsewhere.
 
-The [builder](../../../assets/blender/animation_study/retarget_contact_study.py) samples the source's evaluated joint rotations. For the contact version, a two-bone IK constraint aims at the fixed foot point with stretching disabled. The rest knee is slightly bent to provide a bend direction. Check the pole and keep the target within reach when adapting this approach.
+The [builder](assets/blender/animation_study/retarget_contact_study.py) samples the source's evaluated joint rotations. For the contact version, a two-bone IK constraint aims at the fixed foot point with stretching disabled. The rest knee is slightly bent to provide a bend direction. Check the pole and keep the target within reach when adapting this approach.
 
-The [verifier](../../../assets/blender/animation_study/verify_retarget_contact.py) checked 49 frames. The maximum foot-position errors were about 0.000059 Blender units for the source, 0.391 for rotation transfer and 0.000188 for contact IK. The copied local rotations differed from the source by at most 0.00000035 radians.
+The [verifier](assets/blender/animation_study/verify_retarget_contact.py) checked 49 frames. The maximum foot-position errors were about 0.000059 Blender units for the source, 0.391 for rotation transfer and 0.000188 for contact IK. The copied local rotations differed from the source by at most 0.00000035 radians.
 
 For a production retarget, mark the planted interval, choose the contact point in the support surface's space and blend the correction into neighboring frames. If the target is unreachable, adjust the pelvis, step or timing. This study holds one point for the entire clip and does not check foot orientation, ground penetration or transitions into swing.
 
 ## 64. Heel strike, flat contact and toe-off
 
-The [foot roll exercise](../../../assets/animation_study/foot_roll_preview.html) compares an ankle path with a foot that pivots around its contact point. During heel strike, the heel stays fixed as the toes lower. During toe-off, the toe stays fixed as the heel rises. A flat foot keeps both sole points on the surface.
+The [foot roll exercise](assets/animation_study/foot_roll_preview.html) compares an ankle path with a foot that pivots around its contact point. During heel strike, the heel stays fixed as the toes lower. During toe-off, the toe stays fixed as the heel rises. A flat foot keeps both sole points on the surface.
 
-The [model](../../../assets/animation_study/foot_roll.js) computes the ankle position by subtracting the rotated local contact point from its world anchor. In swing, it blends toward the next heel strike and adds lift. It checks the two sole points against the floor. The transition curves have zero endpoint velocity in this example.
+The [model](assets/animation_study/foot_roll.js) computes the ankle position by subtracting the rotated local contact point from its world anchor. In swing, it blends toward the next heel strike and adds lift. It checks the two sole points against the floor. The transition curves have zero endpoint velocity in this example.
 
-Run `node assets/animation_study/test_foot_roll.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_foot_roll.cjs) check 2,001 samples for contact and floor clearance, plus continuity at phase boundaries and the loop seam. The browser harness checks the phase controls.
+Run `node assets/animation_study/test_foot_roll.cjs` from the workspace root. The [tests](assets/animation_study/test_foot_roll.cjs) check 2,001 samples for contact and floor clearance, plus continuity at phase boundaries and the loop seam. The browser harness checks the phase controls.
 
 This is a planar rigid foot on level ground. A full gait also needs leg reach, body motion, toe articulation and surface orientation. For a moving platform, transform the contact anchor with the platform throughout the planted interval.
 
 ## 65. A complete fish leap shot
 
-Watch the [three-second shot](../../../assets/blender/animation_study/fish_leap_0001-0072.mp4), then compare the [six-pose review sheet](../../../assets/blender/animation_study/fish_leap_review.png). The [Blender scene](../../../assets/blender/animation_study/fish_leap_study.blend) has markers for anticipation, takeoff, apex, contact and settle. Scrub frames 1–72 at 24 fps.
+Watch the [three-second shot](assets/blender/animation_study/fish_leap_0001-0072.mp4), then compare the [six-pose review sheet](assets/blender/animation_study/fish_leap_review.png). The [Blender scene](assets/blender/animation_study/fish_leap_study.blend) has markers for anticipation, takeoff, apex, contact and settle. Scrub frames 1–72 at 24 fps.
 
 The body dips before rising, follows a parabolic path during the leap and slows below the surface after contact. Its pitch follows the flight direction. The tail has a delayed oscillation. Droplets and expanding rings begin at the landing. Compare the body and tail at the apex, then examine frames 47–60 for the contact cue.
 
-The [builder](../../../assets/blender/animation_study/fish_leap_study.py) creates the scene. The [render script](../../../assets/blender/animation_study/render_fish_leap.py) exports H.264 video through Blender. The [review script](../../../assets/blender/animation_study/review_fish_leap.py) checks the takeoff, apex and contact heights and renders the six poses. The video contains 72 frames at 640 × 360.
+The [builder](assets/blender/animation_study/fish_leap_study.py) creates the scene. The [render script](assets/blender/animation_study/render_fish_leap.py) exports H.264 video through Blender. The [review script](assets/blender/animation_study/review_fish_leap.py) checks the takeoff, apex and contact heights and renders the six poses. The video contains 72 frames at 640 × 360.
 
 This stylized shot uses a flat water surface and authored droplets. It has no fluid simulation or sound. For practice, change the anticipation duration or tail delay, render again and compare the perceived weight and rhythm.
 
 ## 66. Sound for the fish leap
 
-Watch the [sound version](../../../assets/blender/animation_study/fish_leap_sound_0001-0072.mp4) alongside the silent shot. The [stereo WAV](../../../assets/blender/animation_study/fish_leap_foley.wav) contains a quiet water bed, an airy flight cue and a layered impact with short bubble sounds. The impact begins at frame 47, or 1.9167 seconds from the start of the 24 fps shot.
+Watch the [sound version](assets/blender/animation_study/fish_leap_sound_0001-0072.mp4) alongside the silent shot. The [stereo WAV](assets/blender/animation_study/fish_leap_foley.wav) contains a quiet water bed, an airy flight cue and a layered impact with short bubble sounds. The impact begins at frame 47, or 1.9167 seconds from the start of the 24 fps shot.
 
-The [foley builder](../../../assets/blender/animation_study/fish_leap_foley.py) synthesizes the cues at 48 kHz and combines the WAV with the silent picture in Blender's sequencer. Run it in Blender 5.3 background mode with `--python assets/blender/animation_study/fish_leap_foley.py` after rendering the silent shot.
+The [foley builder](assets/blender/animation_study/fish_leap_foley.py) synthesizes the cues at 48 kHz and combines the WAV with the silent picture in Blender's sequencer. Run it in Blender 5.3 background mode with `--python assets/blender/animation_study/fish_leap_foley.py` after rendering the silent shot.
 
-The [verifier](../../../assets/blender/animation_study/verify_fish_leap_foley.py) decoded the output audio and measured zero sample lag and 0.9983 correlation with the source WAV. It also compared the decoded apex frame with the source image, measuring a mean absolute pixel difference of 0.003 on the normalized scale. These checks establish sampled picture and sound alignment. Listen on the intended speakers to judge loudness and the character of the splash.
+The [verifier](assets/blender/animation_study/verify_fish_leap_foley.py) decoded the output audio and measured zero sample lag and 0.9983 correlation with the source WAV. It also compared the decoded apex frame with the source image, measuring a mean absolute pixel difference of 0.003 on the normalized scale. These checks establish sampled picture and sound alignment. Listen on the intended speakers to judge loudness and the character of the splash.
 
 ## 67. Quantizing animation rotations
 
-Key reduction removes samples. Quantization reduces the precision of values that remain. The [rotation codec](../../../assets/animation_study/rotation_codec.js) stores the index of a quaternion's largest component in two bits, then quantizes the other three components. The omitted component is reconstructed from the unit-length constraint. The encoder chooses the equivalent quaternion sign that makes the omitted component positive.
+Key reduction removes samples. Quantization reduces the precision of values that remain. The [rotation codec](assets/animation_study/rotation_codec.js) stores the index of a quaternion's largest component in two bits, then quantizes the other three components. The omitted component is reconstructed from the unit-length constraint. The encoder chooses the equivalent quaternion sign that makes the omitted component positive.
 
 At 12 bits per stored component, each rotation uses 38 bits before byte padding and metadata. The decoder normalizes reconstructed rotations. When blending decoded keys, use a sign-aware interpolation method. A quaternion and its negation represent the same orientation.
 
@@ -7839,59 +8970,59 @@ The stream assumes the decoder already knows the sample count and bit width. Pro
 
 ## 68. Blender NLA blending
 
-Open the [NLA study](../../../assets/blender/animation_study/nla_blend_study.blend) and select a named control in the Outliner. Switch an editor to the Nonlinear Animation view to inspect its base and layer strips. Scrub frames 1–49. The three columns use Replace, Add and Combine. The upper row uses quaternion rotations and the lower row uses Euler rotations. The [frame 25 image](../../../assets/blender/animation_study/nla_blend_frame.png) shows the comparison.
+Open the [NLA study](assets/blender/animation_study/nla_blend_study.blend) and select a named control in the Outliner. Switch an editor to the Nonlinear Animation view to inspect its base and layer strips. Scrub frames 1–49. The three columns use Replace, Add and Combine. The upper row uses quaternion rotations and the lower row uses Euler rotations. The [frame 25 image](assets/blender/animation_study/nla_blend_frame.png) shows the comparison.
 
-The layer begins at frame 13, runs at 1.5 times its action duration and has an influence of 0.5. The [builder](../../../assets/blender/animation_study/nla_blend_study.py) keys the strip's influence explicitly. Enabling animated influence without keys left the evaluated influence at zero in an initial test.
+The layer begins at frame 13, runs at 1.5 times its action duration and has an influence of 0.5. The [builder](assets/blender/animation_study/nla_blend_study.py) keys the strip's influence explicitly. Enabling animated influence without keys left the evaluated influence at zero in an initial test.
 
 At frame 25 the Euler X values were 0.6 radians for Replace and 0.8 for Add and Combine. For the quaternion example, Combine matched the base rotation composed with a half-strength layer to within 0.000001 radians. The normalized Add result differed from Combine by about 0.316 radians. Quaternion components on the Add property also had a non-unit length in this test. Inspect the evaluated orientation when choosing a blend mode.
 
-The [verifier](../../../assets/blender/animation_study/verify_nla_blend.py) checks the saved scene, strip timing and sampled rotations. Run it in Blender background mode with the study file as input and `--python assets/blender/animation_study/verify_nla_blend.py`. Check for an active Action when a strip appears to have no effect. The active Action can contribute to the final pose.
+The [verifier](assets/blender/animation_study/verify_nla_blend.py) checks the saved scene, strip timing and sampled rotations. Run it in Blender background mode with the study file as input and `--python assets/blender/animation_study/verify_nla_blend.py`. Check for an active Action when a strip appears to have no effect. The active Action can contribute to the final pose.
 
 ## 69. Pose-driven corrective shape keys
 
-The [corrective shape study](../../../assets/blender/animation_study/corrective_shape_study.blend) compares two bent tubes. The orange tube uses linear skinning alone. The green tube has a corrective shape key before the armature modifier. Scrub frames 1–49 and inspect frame 25 in the [comparison image](../../../assets/blender/animation_study/corrective_shape_frame.png).
+The [corrective shape study](assets/blender/animation_study/corrective_shape_study.blend) compares two bent tubes. The orange tube uses linear skinning alone. The green tube has a corrective shape key before the armature modifier. Scrub frames 1–49 and inspect frame 25 in the [comparison image](assets/blender/animation_study/corrective_shape_frame.png).
 
-The [builder](../../../assets/blender/animation_study/corrective_shape_study.py) expands the tube's transverse coordinates near the joint in rest space. A driver reads the lower bone's local Z rotation and changes the key value as the joint bends. The correction is designed for this tube and bend axis. In an anatomical rig, sculpt and inspect corrections across multiple poses and combinations.
+The [builder](assets/blender/animation_study/corrective_shape_study.py) expands the tube's transverse coordinates near the joint in rest space. A driver reads the lower bone's local Z rotation and changes the key value as the joint bends. The correction is designed for this tube and bend axis. In an anatomical rig, sculpt and inspect corrections across multiple poses and combinations.
 
-The [verifier](../../../assets/blender/animation_study/verify_corrective_shape.py) measured the center ring's transverse radius across 49 frames. At the 120° bend, the uncorrected radius was 0.125 units and the corrected radius was 0.25, matching the rest radius. The maximum sampled corrected radius error was about 0.00000352 units. This measures one cross-section, not overall volume or intersection quality.
+The [verifier](assets/blender/animation_study/verify_corrective_shape.py) measured the center ring's transverse radius across 49 frames. At the 120° bend, the uncorrected radius was 0.125 units and the corrected radius was 0.25, matching the rest radius. The maximum sampled corrected radius error was about 0.00000352 units. This measures one cross-section, not overall volume or intersection quality.
 
 Run the verifier in Blender background mode with the study file as input and `--python assets/blender/animation_study/verify_corrective_shape.py`. For export, check whether the destination supports shape keys and drivers. A Blender driver may need to be baked or recreated in the destination runtime.
 
 ## 70. Two-dimensional cutout rigs
 
-The [cutout exercise](../../../assets/animation_study/cutout_preview.html) uses a shoulder, elbow and wrist hierarchy. Scrub the wave and compare the pinned elbow with an offset pivot. The hand switches between fist and open drawings. The arm also changes its drawing order relative to the torso.
+The [cutout exercise](assets/animation_study/cutout_preview.html) uses a shoulder, elbow and wrist hierarchy. Scrub the wave and compare the pinned elbow with an offset pivot. The hand switches between fist and open drawings. The arm also changes its drawing order relative to the torso.
 
-The [rig model](../../../assets/animation_study/cutout_rig.js) composes 2D transforms from parent to child. A child inherits its parent's position and rotation. Place pivots at the intended joint centers, overlap the artwork at seams and check the silhouette at extreme angles. Rotating around an offset pivot moves the attachment point as well.
+The [rig model](assets/animation_study/cutout_rig.js) composes 2D transforms from parent to child. A child inherits its parent's position and rotation. Place pivots at the intended joint centers, overlap the artwork at seams and check the silhouette at extreme angles. Rotating around an offset pivot moves the attachment point as well.
 
 Replacement drawings can handle a hand pose or a view change that a rigid part cannot show. Plan the swap at a readable beat and check the wrist registration. Change layer order when a limb moves in front of or behind the body. A large change in depth may need an additional drawing to avoid a visible pop.
 
-Run `node assets/animation_study/test_cutout.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_cutout.cjs) check transform composition, attachment continuity and drawing selection across the cycle. The browser harness checks the controls. The exercise uses flat artwork and does not generate production puppet files.
+Run `node assets/animation_study/test_cutout.cjs` from the workspace root. The [tests](assets/animation_study/test_cutout.cjs) check transform composition, attachment continuity and drawing selection across the cycle. The browser harness checks the controls. The exercise uses flat artwork and does not generate production puppet files.
 
 ## 71. Rigid-body impacts and rebound
 
-The [physics setup](../../../assets/blender/animation_study/rigid_impact_setup.blend) drops two spheres onto a floor. The orange sphere has restitution 0.2 and the green sphere 0.8. The floor has restitution 1. The [baked study](../../../assets/blender/animation_study/rigid_impact_study.blend) records sampled positions for reliable scrubbing. Compare the first rebounds in the [frame 26 image](../../../assets/blender/animation_study/rigid_impact_frame.png).
+The [physics setup](assets/blender/animation_study/rigid_impact_setup.blend) drops two spheres onto a floor. The orange sphere has restitution 0.2 and the green sphere 0.8. The floor has restitution 1. The [baked study](assets/blender/animation_study/rigid_impact_study.blend) records sampled positions for reliable scrubbing. Compare the first rebounds in the [frame 26 image](assets/blender/animation_study/rigid_impact_frame.png).
 
 For an ideal vertical drop with no drag, the rebound height above contact is `e² × h`, where `e` is the effective coefficient of restitution and `h` is the drop height above contact. The square comes from converting speed back into height under gravity. A bounce at half the impact speed rises to one quarter of the original height.
 
-The [builder](../../../assets/blender/animation_study/rigid_impact_study.py) evaluates Blender's rigid-body simulation, samples the positions and keys them into a separate scene. The [verifier](../../../assets/blender/animation_study/verify_rigid_impact.py) found first rebound center heights of 0.339 and 1.453 units. The corresponding height-based estimates of effective restitution were 0.226 and 0.829. Frame sampling and solver contact handling affect these estimates.
+The [builder](assets/blender/animation_study/rigid_impact_study.py) evaluates Blender's rigid-body simulation, samples the positions and keys them into a separate scene. The [verifier](assets/blender/animation_study/verify_rigid_impact.py) found first rebound center heights of 0.339 and 1.453 units. The corresponding height-based estimates of effective restitution were 0.226 and 0.829. Frame sampling and solver contact handling affect these estimates.
 
 Run the verifier in Blender background mode with the baked study as input and `--python assets/blender/animation_study/verify_rigid_impact.py`. For a thrown or rolling object, also inspect horizontal velocity, friction and angular momentum. The vertical drop isolates rebound and does not test sliding or spin.
 
 ## 72. Frame-rate conversion and temporal aliasing
 
-The [frame-rate exercise](../../../assets/animation_study/frame_rates_preview.html) compares holding source frames, shortest-arc interpolation and interpolation using an unwrapped rotation. Change the source and output rates, wheel speed and spoke count. Mark one spoke to distinguish individual rotation from the repeated pattern.
+The [frame-rate exercise](assets/animation_study/frame_rates_preview.html) compares holding source frames, shortest-arc interpolation and interpolation using an unwrapped rotation. Change the source and output rates, wheel speed and spoke count. Mark one spoke to distinguish individual rotation from the repeated pattern.
 
-The [sampling model](../../../assets/animation_study/frame_rates.js) maps output frame numbers to source frame indices and fractions using rational rates. At 24 to 30 fps, holding frames begins with source indices 0, 0, 1, 2, 3, 4. At 24 to 60 fps, alternating source frames occupy three and two output frames. Uneven holds can produce visible judder.
+The [sampling model](assets/animation_study/frame_rates.js) maps output frame numbers to source frame indices and fractions using rational rates. At 24 to 30 fps, holding frames begins with source indices 0, 0, 1, 2, 3, 4. At 24 to 60 fps, alternating source frames occupy three and two output frames. Uneven holds can produce visible judder.
 
 Identical spokes repeat several times per revolution. A wheel turning at 2 revolutions per second with 12 identical spokes produces a 24 Hz pattern. At 24 fps the pattern can appear stationary. At 30 fps its nearest aliased frequency is −6 Hz, equivalent to −0.5 revolutions per second for that pattern. A unique marker changes the visual evidence.
 
 Shortest-arc interpolation can choose the wrong direction when the true rotation between samples exceeds 180°. Unwrapped angles retain the turn count when the source provides it. Image interpolation may estimate motion from pixels, with uncertainty around occlusion and newly visible areas. Check the intended delivery cadence and shutter exposure as well as the frame count.
 
-Run `node assets/animation_study/test_frame_rates.cjs` from the workspace root. The [tests](../../../assets/animation_study/test_frame_rates.cjs) cover cadence, fractional rates, angular wrapping and the wheel example. The browser harness checks the preview controls.
+Run `node assets/animation_study/test_frame_rates.cjs` from the workspace root. The [tests](assets/animation_study/test_frame_rates.cjs) cover cadence, fractional rates, angular wrapping and the wheel example. The browser harness checks the preview controls.
 
 ## 73. Study path and evidence journal
 
-Open the [learning path](../../../assets/animation_study/learning_path.html) for twelve modules covering this guide. Each module includes a practical task, a related exercise and three review checkpoints. Follow the sections in the order listed for that module.
+Open the [learning path](assets/animation_study/learning_path.html) for twelve modules covering this guide. Each module includes a practical task, a related exercise and three review checkpoints. Follow the sections in the order listed for that module.
 
 Record the artifact, observation or measurement that supports each checkpoint. Mark it demonstrated only after doing the exercise. Use revise when the evidence reveals a problem, then repeat the exercise and record the change. The journal records self-assessment and does not independently verify skill.
 
@@ -7901,9 +9032,9 @@ Run `node assets/animation_study/test_learning_path.cjs` from the workspace root
 
 ## 74. Network prediction and animation cues
 
-The [prediction preview](../../../assets/animation_study/prediction_preview.html) shows a fishing cast with a windup, release and recovery. Scrub the wall tick with the first cast rejected, then allow it. Increase the delay and try canceling during the windup. The client can show a pose before the server has accepted the action.
+The [prediction preview](assets/animation_study/prediction_preview.html) shows a fishing cast with a windup, release and recovery. Scrub the wall tick with the first cast rejected, then allow it. Increase the delay and try canceling during the windup. The client can show a pose before the server has accepted the action.
 
-The [model](../../../assets/animation_study/cast_prediction.js) advances a fixed tick at a time. The server processes inputs after a simulated uplink delay. A snapshot returns after the downlink delay. On receipt, the client restores the authoritative state and replays inputs newer than the snapshot. With the same initial state, inputs and validation decisions, the simulation produces the same state.
+The [model](assets/animation_study/cast_prediction.js) advances a fixed tick at a time. The server processes inputs after a simulated uplink delay. A snapshot returns after the downlink delay. On receipt, the client restores the authoritative state and replays inputs newer than the snapshot. With the same initial state, inputs and validation decisions, the simulation produces the same state.
 
 Each cue has an action sequence and a name. A local ledger prevents replay from creating a second entry for the same cue. Pending visuals can be corrected when the server rejects an action. An irreversible sound can wait for confirmation and be played once per cue ID. The preview displays cue status and confirmed IDs, and does not play audio.
 
@@ -7915,9 +9046,9 @@ Run `node assets/animation_study/test_cast_prediction.cjs` from the workspace ro
 
 ## 75. Kinetic typography and reading time
 
-The [typography preview](../../../assets/animation_study/kinetic_type_preview.html) reveals a title by word or grapheme cluster. Change the stagger and total duration. Scrub the timeline to see when the final unit becomes fully visible and when the exit begins. Try reduced motion to keep the title stationary during its display time.
+The [typography preview](assets/animation_study/kinetic_type_preview.html) reveals a title by word or grapheme cluster. Change the stagger and total duration. Scrub the timeline to see when the final unit becomes fully visible and when the exit begins. Try reduced motion to keep the title stationary during its display time.
 
-The [timing model](../../../assets/animation_study/kinetic_type.js) assigns each unit a delayed entrance and a shared exit. It limits the stagger to fit the available duration. The fully visible hold is the interval between the last entrance and the start of the exit. A 200 words per minute estimate provides a starting point for review. Actual reading time depends on language, audience and context.
+The [timing model](assets/animation_study/kinetic_type.js) assigns each unit a delayed entrance and a shared exit. It limits the stagger to fit the available duration. The fully visible hold is the interval between the last entrance and the start of the exit. A 200 words per minute estimate provides a starting point for review. Actual reading time depends on language, audience and context.
 
 Typography also depends on font metrics, line breaks, tracking and shaping. Separating graphemes into elements can disrupt ligatures and connected scripts. Review the actual font and language at the delivery size. Keep essential information available without motion and avoid rapid flashing.
 
@@ -7927,19 +9058,19 @@ Run `node assets/animation_study/test_kinetic_type.cjs` from the workspace root 
 
 ## 76. Swimming waves in three dimensions
 
-Compare the [swimming loop](../../../assets/blender/animation_study/swim_wave_0001-0024.mp4), [frame](../../../assets/blender/animation_study/swim_wave_frame.png) and [Blender scene](../../../assets/blender/animation_study/swim_wave_study.blend). The three fish share a body shape so the changing wave profiles are easier to compare. The video plays at half the scene's default frame rate for inspection.
+Compare the [swimming loop](assets/blender/animation_study/swim_wave_0001-0024.mp4), [frame](assets/blender/animation_study/swim_wave_frame.png) and [Blender scene](assets/blender/animation_study/swim_wave_study.blend). The three fish share a body shape so the changing wave profiles are easier to compare. The video plays at half the scene's default frame rate for inspection.
 
 An eel-like profile allows substantial bending along the body. A carangiform profile concentrates more motion toward the rear. A thunniform profile keeps the anterior comparatively stiff and concentrates motion near the tail. Real species vary in anatomy, fin use and swimming speed.
 
-The [builder](../../../assets/blender/animation_study/swim_wave_study.py) defines a traveling wave in the local tangent angle. Its phase moves from head toward tail. Integrating unit tangents keeps the sampled centerline segment lengths fixed. Twelve poses are interpolated over a 24-frame loop using shape keys. The head stays anchored for comparison. The scene does not simulate fluid forces or predict swimming speed.
+The [builder](assets/blender/animation_study/swim_wave_study.py) defines a traveling wave in the local tangent angle. Its phase moves from head toward tail. Integrating unit tangents keeps the sampled centerline segment lengths fixed. Twelve poses are interpolated over a 24-frame loop using shape keys. The head stays anchored for comparison. The scene does not simulate fluid forces or predict swimming speed.
 
 For practice, scrub the loop and follow a point on the back toward the tail. Compare how much the front bends in each profile. Change the wave amplitude or phase in a copy of the builder, rebuild and inspect the transition across the loop. For a game fish, compare the result with the actual rig's bone axes and check the silhouette from the gameplay camera.
 
-Run Blender 5.3 in background mode with the scene and `--python assets/blender/animation_study/verify_swim_wave.py`. The [verifier](../../../assets/blender/animation_study/verify_swim_wave.py) checks centerline length, evaluated mesh poses and loop closure. Maximum sampled vertex error against the analytic pose was 0.026 scene units. Use `render_swim_wave.py` with the scene to regenerate the video.
+Run Blender 5.3 in background mode with the scene and `--python assets/blender/animation_study/verify_swim_wave.py`. The [verifier](assets/blender/animation_study/verify_swim_wave.py) checks centerline length, evaluated mesh poses and loop closure. Maximum sampled vertex error against the analytic pose was 0.026 scene units. Use `render_swim_wave.py` with the scene to regenerate the video.
 
 ## 77. Exposure sheets and onion skinning
 
-The [exposure sheet](../../../assets/animation_study/exposure_sheet.html) assigns eight fish drawings to film frames. A key establishes a major pose, a breakdown describes the path between keys, and an inbetween fills the remaining spacing. The sheet controls how long each drawing is held.
+The [exposure sheet](assets/animation_study/exposure_sheet.html) assigns eight fish drawings to film frames. A key establishes a major pose, a breakdown describes the path between keys, and an inbetween fills the remaining spacing. The sheet controls how long each drawing is held.
 
 At 24 fps, eight drawings on ones take 8 frames, or one third of a second. On twos they take 16 frames, or two thirds of a second. On threes they take one second. On fours they take one and one third seconds. To preserve shot duration while changing exposure, revise the holds or add drawings.
 
@@ -7955,11 +9086,11 @@ Run `node assets/animation_study/test_exposure_sheet.cjs` from the workspace roo
 
 ## 78. Facial blendshapes and corrective combinations
 
-The [face preview](../../../assets/animation_study/face_blend_preview.html) compares independent landmark offsets with an authored correction for a jaw-and-smile combination. Try the neutral, smile, open jaw and combined presets. Adjust one side at a time to inspect asymmetry.
+The [face preview](assets/animation_study/face_blend_preview.html) compares independent landmark offsets with an authored correction for a jaw-and-smile combination. Try the neutral, smile, open jaw and combined presets. Adjust one side at a time to inspect asymmetry.
 
 In a linear blend, each control adds its weighted displacement to the neutral shape. Multiple controls can be active at once, so their weights need not sum to one. The combined pose adds a correction scaled by the product of jaw and smile weights. It vanishes when either control is zero.
 
-The [model](../../../assets/animation_study/face_blend.js) uses a stylized 2D face. Its left and right labels refer to the image. The correction is an artistic choice for this drawing. A production rig needs sculpted targets, consistent mesh topology and checks across intermediate combinations.
+The [model](assets/animation_study/face_blend.js) uses a stylized 2D face. Its left and right labels refer to the image. The correction is an artistic choice for this drawing. A production rig needs sculpted targets, consistent mesh topology and checks across intermediate combinations.
 
 Facial action coding describes observable movements. A smile, blink or raised brow can appear in different emotional contexts. Review the face with the body pose and dialogue. For speech, check lip closure and teeth clearance across neighboring sounds.
 
@@ -7969,9 +9100,9 @@ Run `node assets/animation_study/test_face_blend.cjs` from the workspace root. T
 
 ## 79. Speed ramps and event retiming
 
-The [speed ramp preview](../../../assets/animation_study/time_remap_preview.html) maps a four-second cast to an output duration. Edit the relative speeds or select a preset. The graph shows source time against output time. A flat segment holds the source pose.
+The [speed ramp preview](assets/animation_study/time_remap_preview.html) maps a four-second cast to an output duration. Edit the relative speeds or select a preset. The graph shows source time against output time. A flat segment holds the source pose.
 
-The [model](../../../assets/animation_study/time_remap.js) linearly interpolates speed between knots and integrates it over output time. The integral is normalized so the final output time reaches the end of the source. Actual speed also depends on the source and output durations. Scaling every knot by the same positive factor leaves the mapping unchanged.
+The [model](assets/animation_study/time_remap.js) linearly interpolates speed between knots and integrates it over output time. The integral is normalized so the final output time reaches the end of the source. Actual speed also depends on the source and output durations. Scaling every knot by the same positive factor leaves the mapping unchanged.
 
 The release occurs at source time 1.75 seconds and impact at 2.75 seconds. Invert the time mapping to locate these events in the output. During a hold, the inverse returns the earliest matching time. The first output frame is numbered one and starts at zero seconds.
 
@@ -7997,7 +9128,7 @@ For a small game team, one person may own several of these tasks. A real-time as
 
 ### Worked review of the fishing cast
 
-Use the [cast edit with sound](../../../assets/blender/animation_study/cast_cinematic_sound.mp4) and the [sound anchor verifier](../../../assets/blender/animation_study/verify_cast_sound_timing.py). The scene check places release on frame 43 and contact on frame 67. At 24 fps, with frame 1 at time zero, these are 1.750 s and 2.750 s.
+Use the [cast edit with sound](assets/blender/animation_study/cast_cinematic_sound.mp4) and the [sound anchor verifier](assets/blender/animation_study/verify_cast_sound_timing.py). The scene check places release on frame 43 and contact on frame 67. At 24 fps, with frame 1 at time zero, these are 1.750 s and 2.750 s.
 
 1. In a board pass, draw the windup, release and landing silhouettes. Mark the intended screen direction.
 2. In layout, check that the net and wrist meet at release and that the landing is visible in the final view.
@@ -8065,7 +9196,7 @@ The viewport capture showed the spawn area, with the sampled fish outside the vi
 4. For suspected accumulation, compare a fresh base pose with the resulting transform across frames where evaluation is throttled or no track is active. Record the conditions and the actual values.
 5. Stop Play Solo after the check. Keep the place unsaved unless a save is explicitly requested.
 
-The [fish visual helper](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) can register a Studio fallback sequence when its configured animation ID is invalid. Inspect the loaded track and source path before drawing conclusions about published assets.
+The [fish visual helper](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) can register a Studio fallback sequence when its configured animation ID is invalid. Inspect the loaded track and source path before drawing conclusions about published assets.
 
 ### Capture follow-up on 18 December 2026
 
@@ -8075,11 +9206,11 @@ Six frames from the last recording were decoded locally and inspected. They show
 
 The temporary preview was removed, Play Solo was stopped and the place was left unsaved. Visible fish smoothness remains unverified. Repeat the visual check when the Studio viewport renders the world normally.
 
-The [local contact-sheet tool](../../../assets/blender/animation_study/review_capture_frames.py) accepts a video path and output PNG path after `--` in Blender background mode. It samples six positions across the clip. Use denser playback review for a smoothness judgment.
+The [local contact-sheet tool](assets/blender/animation_study/review_capture_frames.py) accepts a video path and output PNG path after `--` in Blender background mode. It samples six positions across the clip. Use denser playback review for a smoothness judgment.
 
 ## 83. Alpha and linear-light compositing
 
-The [compositing preview](../../../assets/animation_study/alpha_composite_preview.html) filters a small splash texture in three ways. Change the transparent texel color, background and opacity. Inspect the same pixel in each panel.
+The [compositing preview](assets/animation_study/alpha_composite_preview.html) filters a small splash texture in three ways. Change the transparent texel color, background and opacity. Inspect the same pixel in each panel.
 
 Straight RGBA stores color and opacity separately. Premultiplied RGBA stores each color channel multiplied by alpha. For source-over, the premultiplied output color is `Cs + (1 − As) × Cb` and output alpha is `As + (1 − As) × Ab`. The source and background must use the same working color space.
 
@@ -8087,7 +9218,7 @@ Filtering straight RGB independently from alpha can pull hidden colors into an e
 
 For example, half-opacity white over black gives 0.5 in linear light. Encoding that value to sRGB gives approximately 0.735. Blending the encoded values directly gives 0.5, which appears darker on an sRGB display.
 
-The [model](../../../assets/animation_study/alpha_composite.js) uses bilinear filtering and source-over on an opaque background. It illustrates standard sRGB transfer functions within the 0–1 range. Production color pipelines may include HDR values, different primaries, display transforms and artistic blend modes.
+The [model](assets/animation_study/alpha_composite.js) uses bilinear filtering and source-over on an opaque background. It illustrates standard sRGB transfer functions within the 0–1 range. Production color pipelines may include HDR values, different primaries, display transforms and artistic blend modes.
 
 ### Delivery checks
 
@@ -8104,11 +9235,11 @@ Run `node assets/animation_study/test_alpha_composite.cjs` from the workspace ro
 
 ## 84. Schooling and crowd motion
 
-The [schooling preview](../../../assets/animation_study/schooling_preview.html) combines local steering with a repeating tail motion. Toggle separation, alignment and cohesion independently. Drag the obstacle and watch how the group responds.
+The [schooling preview](assets/animation_study/schooling_preview.html) combines local steering with a repeating tail motion. Toggle separation, alignment and cohesion independently. Drag the obstacle and watch how the group responds.
 
 Craig Reynolds’s [boids overview](https://www.red3d.com/cwr/boids/) describes separation from nearby agents, alignment with their velocities and cohesion toward their positions. His [steering behaviors paper](https://www.red3d.com/cwr/steer/) distinguishes steering from locomotion and higher-level goals. The references were checked on 18 December 2026.
 
-The [study model](../../../assets/animation_study/schooling.js) updates each fish from the same previous state at a fixed step. It limits acceleration and speed. Fish use a wrapped world, so neighbors across an edge can still interact. The obstacle adds repulsion and does not enforce a hard collision boundary.
+The [study model](assets/animation_study/schooling.js) updates each fish from the same previous state at a fixed step. It limits acceleration and speed. Fish use a wrapped world, so neighbors across an edge can still interact. The obstacle adds repulsion and does not enforce a hard collision boundary.
 
 The spatial grid searches nearby cells and then checks actual distances. Compare its candidate count with all-pairs search. A dense cluster can still require many comparisons. The polarization readout measures the length of the mean unit heading, from zero for cancellation to one for fully aligned headings. It does not measure spacing or collision safety.
 
@@ -8118,7 +9249,7 @@ Run `node assets/animation_study/test_schooling.cjs` from the workspace root. Th
 
 ## 85. Working with recorded motion capture
 
-The [walk preview](../../../assets/animation_study/cmu_walk_preview.html) displays a recorded walk alongside a filtered version. Choose a view, scrub frames and adjust the filter radius. Turn off Follow root to see travel through world space. Foot trails use the current view and, when enabled, the current root position as their reference.
+The [walk preview](assets/animation_study/cmu_walk_preview.html) displays a recorded walk alongside a filtered version. Choose a view, scrub frames and adjust the filter radius. Turn off Follow root to see travel through world space. Foot trails use the current view and, when enabled, the current root position as their reference.
 
 The [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu/) makes its data free for use. The [subject 07 index](https://mocap.cs.cmu.edu/search.php?subjectnumber=7) identifies trial 01 as a walk at 120 Hz. The original [ASF skeleton](https://mocap.cs.cmu.edu/subjects/07/07.asf) and [AMC motion](https://mocap.cs.cmu.edu/subjects/07/07_01.amc) are stored in `assets/animation_study/cmu_07/`. The source references were checked on 18 December 2026. Review the database’s usage information before distributing material.
 
@@ -8128,7 +9259,7 @@ ASF describes the hierarchy, bone directions, lengths, joint axes and degrees of
 
 Forward kinematics combines each joint’s rotation with its parent’s rotation. The reader converts joint angles through the joint’s axis basis before applying the parent transform. A bone’s endpoint is its start plus its rotated direction multiplied by its length. The preview uses the source coordinate units and does not establish a scale in meters.
 
-The [reader](../../../assets/animation_study/asf_motion.js) uses Euler angles in degrees and the source’s XYZ axis convention. The [builder](../../../assets/animation_study/build_cmu_walk.cjs) generates the browser data from the original files. Run `node assets/animation_study/build_cmu_walk.cjs` after changing the source files. The generated data lets the preview run locally without a server.
+The [reader](assets/animation_study/asf_motion.js) uses Euler angles in degrees and the source’s XYZ axis convention. The [builder](assets/animation_study/build_cmu_walk.cjs) generates the browser data from the original files. Run `node assets/animation_study/build_cmu_walk.cjs` after changing the source files. The generated data lets the preview run locally without a server.
 
 ### Examine the filter
 
@@ -8147,7 +9278,7 @@ Run `node assets/animation_study/test_asf_motion.cjs` from the workspace root. I
 
 ## 86. Recorded motion in Blender
 
-Open [the Blender walk study](../../../assets/blender/animation_study/cmu_walk_study.blend). The two armatures contain the recorded walk and the radius-four filtered walk. Scrub frames 1–316 and compare the feet near the ground. The scene runs at 120 fps to preserve the source sample spacing. The armatures are offset horizontally for viewing.
+Open [the Blender walk study](assets/blender/animation_study/cmu_walk_study.blend). The two armatures contain the recorded walk and the radius-four filtered walk. Scrub frames 1–316 and compare the feet near the ground. The scene runs at 120 fps to preserve the source sample spacing. The armatures are offset horizontally for viewing.
 
 ### Coordinate conversion
 
@@ -8155,7 +9286,7 @@ The study maps the source’s Y-up coordinates into Blender’s Z-up coordinates
 
 For a joint with rest orientation `B`, source global rotation `R` and parent global rotation `P`, all expressed in Blender coordinates, the pose rotation is `B⁻¹ P⁻¹ R B`. This converts the desired rotation into the bone’s local basis. Root translation is also converted into its local basis. Quaternion signs are made continuous before keyframing. Linear interpolation is used between source samples.
 
-The [reference builder](../../../assets/blender/animation_study/build_cmu_reference.cjs) exports the study reader’s global rotations. The [Blender builder](../../../assets/blender/animation_study/cmu_walk_study.py) creates the armatures and actions. This is a coordinate conversion onto a matching skeleton. A different character can also require proportion adjustments, joint mapping and contact correction.
+The [reference builder](assets/blender/animation_study/build_cmu_reference.cjs) exports the study reader’s global rotations. The [Blender builder](assets/blender/animation_study/cmu_walk_study.py) creates the armatures and actions. This is a coordinate conversion onto a matching skeleton. A different character can also require proportion adjustments, joint mapping and contact correction.
 
 ### Inspect and verify
 
@@ -8170,7 +9301,7 @@ Blender 5.3.1 verification on 18 December 2026 checked both actions at all 316 f
 
 ## 87. Baked liquid animation in Blender
 
-The [liquid dam study](../../../assets/blender/animation_study/liquid_dam_study/liquid_dam_study.blend) contains a 36-frame Mantaflow liquid bake. A block of water collapses into a closed domain. Scrub frames 1–36 to see the wave move and reflect from the boundary. The [frame 1](../../../assets/blender/animation_study/liquid_dam_study/review_01.png), [frame 12](../../../assets/blender/animation_study/liquid_dam_study/review_12.png), [frame 22](../../../assets/blender/animation_study/liquid_dam_study/review_22.png) and [frame 36](../../../assets/blender/animation_study/liquid_dam_study/review_36.png) renders show the cached surface.
+The [liquid dam study](assets/blender/animation_study/liquid_dam_study/liquid_dam_study.blend) contains a 36-frame Mantaflow liquid bake. A block of water collapses into a closed domain. Scrub frames 1–36 to see the wave move and reflect from the boundary. The [frame 1](assets/blender/animation_study/liquid_dam_study/review_01.png), [frame 12](assets/blender/animation_study/liquid_dam_study/review_12.png), [frame 22](assets/blender/animation_study/liquid_dam_study/review_22.png) and [frame 36](assets/blender/animation_study/liquid_dam_study/review_36.png) renders show the cached surface.
 
 ### Simulation and surface
 
@@ -8189,15 +9320,15 @@ The initial flow object is hidden in the viewport after baking. Unhide it before
 1. Scrub the first, middle and last frames. Identify the leading wave and the reflected sheet. Inspect the domain and flow settings.
 2. Build a second study at a higher resolution in a new output directory. Compare the same times and record bake duration, cache size and visible changes. More resolution increases memory and disk cost.
 3. Compare the smooth shading modifier with its viewport visibility disabled. The silhouette should remain the same. Inspect the surface from the side to see the difference.
-4. For a fishing splash, plan the impact time, camera distance and silhouette first. Compare this simulation with the [stylized splash exercise](../../../assets/animation_study/splash_preview.html). Choose a method based on the shot and runtime constraints.
+4. For a fishing splash, plan the impact time, camera distance and silhouette first. Compare this simulation with the [stylized splash exercise](assets/animation_study/splash_preview.html). Choose a method based on the shot and runtime constraints.
 
-The [builder](../../../assets/blender/animation_study/build_liquid_dam_study.py) accepts `-- --output <new-directory> --resolution 64` after Blender’s script arguments. It refuses to overwrite an existing bake. The [verifier](../../../assets/blender/animation_study/verify_liquid_dam_study.py) opens the saved file and checks the baked data and evaluated meshes at all 36 frames. The [render script](../../../assets/blender/animation_study/render_liquid_dam_study.py) generates the four review images.
+The [builder](assets/blender/animation_study/build_liquid_dam_study.py) accepts `-- --output <new-directory> --resolution 64` after Blender’s script arguments. It refuses to overwrite an existing bake. The [verifier](assets/blender/animation_study/verify_liquid_dam_study.py) opens the saved file and checks the baked data and evaluated meshes at all 36 frames. The [render script](assets/blender/animation_study/render_liquid_dam_study.py) generates the four review images.
 
 Blender 5.3.1 completed both data and mesh bakes on 18 December 2026. The reopened file passed the cache and mesh checks. These checks establish playback and changing geometry. They do not establish physical accuracy or conservation of liquid volume.
 
 ### Resolution comparison
 
-The [resolution-56 study](../../../assets/blender/animation_study/liquid_dam_study_56/liquid_dam_study.blend) uses the same setup with a finer grid. Compare [frame 22 at resolution 40](../../../assets/blender/animation_study/liquid_dam_study/review_22.png) with [frame 22 at resolution 56](../../../assets/blender/animation_study/liquid_dam_study_56/review_22.png). The finer bake shows more variation along the reflected sheet.
+The [resolution-56 study](assets/blender/animation_study/liquid_dam_study_56/liquid_dam_study.blend) uses the same setup with a finer grid. Compare [frame 22 at resolution 40](assets/blender/animation_study/liquid_dam_study/review_22.png) with [frame 22 at resolution 56](assets/blender/animation_study/liquid_dam_study_56/review_22.png). The finer bake shows more variation along the reflected sheet.
 
 | Measurement | Resolution 40 | Resolution 56 |
 | --- | ---: | ---: |
@@ -8210,23 +9341,23 @@ These are single-run timings on this machine. The vertex counts describe the gen
 
 ## 88. Applied animation diagnostic
 
-The [applied diagnostic](../../../assets/animation_study/diagnostic.html) contains 36 questions across 12 study areas. Choose one area for a short round or work through all areas. Numeric questions specify the expected unit. The page explains each answer and lists related guide sections.
+The [applied diagnostic](assets/animation_study/diagnostic.html) contains 36 questions across 12 study areas. Choose one area for a short round or work through all areas. Numeric questions specify the expected unit. The page explains each answer and lists related guide sections.
 
 For example, a clip keyed at frames 1 and 25 at 24 fps spans 24 intervals. Its elapsed time is one second. A sequence displaying 24 frames also lasts one second at 24 fps, with its last sample one interval before the end of the displayed sequence. Keep sample span and display duration distinct when setting up a loop.
 
 For a second example, a 180° shutter at 24 fps exposes for half a frame interval. The exposure time is 1/48 second. A moving object travels farther during a longer exposure at the same speed, which affects its blur.
 
-After a round, review missed sections and retry the missed questions. Export the results as JSON if you want to keep them. The diagnostic does not save the session automatically. Use the [evidence journal](../../../assets/animation_study/learning_path.html) to record a practical exercise and its review.
+After a round, review missed sections and retry the missed questions. Export the results as JSON if you want to keep them. The diagnostic does not save the session automatically. Use the [evidence journal](assets/animation_study/learning_path.html) to record a practical exercise and its review.
 
 Run `node assets/animation_study/test_diagnostic.cjs` from the workspace root to check the question bank, grading and guide references. The browser harness also exercises a round and retry.
 
 ## 89. Fishing line, tension and contact
 
-The [rope preview](../../../assets/animation_study/rope_preview.html) compares a reference solver with a configurable one. Both ropes use the same length, moving anchors, gravity, wind and buoy. Change substeps and iterations to see how convergence affects stretch. Turn off buoy collision to examine the changed path.
+The [rope preview](assets/animation_study/rope_preview.html) compares a reference solver with a configurable one. Both ropes use the same length, moving anchors, gravity, wind and buoy. Change substeps and iterations to see how convergence affects stretch. Turn off buoy collision to examine the changed path.
 
 ### Distance constraints
 
-The [solver](../../../assets/animation_study/rope.js) represents the line as particles connected by distance constraints. The two endpoints follow prescribed paths. Interior particles respond to gravity and wind. Each substep predicts positions, then iteratively corrects segment lengths and projects particles outside the buoy and above the floor.
+The [solver](assets/animation_study/rope.js) represents the line as particles connected by distance constraints. The two endpoints follow prescribed paths. Interior particles respond to gravity and wind. Each substep predicts positions, then iteratively corrects segment lengths and projects particles outside the buoy and above the floor.
 
 The extended position-based dynamics method uses compliance to allow some stretch. Here each segment has compliance equal to its rest length divided by axial rigidity. The solver scales compliance by the inverse square of the substep duration. The displayed tension estimate uses the tensile part of the accumulated constraint multiplier divided by the substep duration squared.
 
@@ -8236,21 +9367,21 @@ The estimate depends on solver convergence. The model omits bending and friction
 
 With the default physical settings, the reference uses four substeps and 12 iterations. Its peak segment stretch over the six-second study was about 1.21%. One substep and two iterations reached about 35.68%. These values include the initial settling period.
 
-The [Blender study](../../../assets/blender/animation_study/rope_study.blend) contains both sampled rope animations. Scrub frames 1–181 at 30 fps. The source solver runs at 60 samples per second before the Blender builder takes every second sample. The mesh uses animated shape keys with linear interpolation between samples.
+The [Blender study](assets/blender/animation_study/rope_study.blend) contains both sampled rope animations. Scrub frames 1–181 at 30 fps. The source solver runs at 60 samples per second before the Blender builder takes every second sample. The mesh uses animated shape keys with linear interpolation between samples.
 
 For practice, find a frame where the rope touches the buoy. Compare the line’s shape and stretch with the low-iteration result. Increase iterations while keeping the physical settings fixed. Then change axial rigidity and compare the result again. Check the moving endpoint and inspect whether the rope crosses the buoy between sampled points.
 
-Run `node assets/animation_study/test_rope.cjs` from the workspace root to check determinism, anchors, particle collisions and stretch. The [Blender verifier](../../../assets/blender/animation_study/verify_rope_study.py) checks the saved mesh centers against all 181 samples of each rope. The largest measured center error was about 0.00000072 Blender units.
+Run `node assets/animation_study/test_rope.cjs` from the workspace root to check determinism, anchors, particle collisions and stretch. The [Blender verifier](assets/blender/animation_study/verify_rope_study.py) checks the saved mesh centers against all 181 samples of each rope. The largest measured center error was about 0.00000072 Blender units.
 
-The [cache builder](../../../assets/blender/animation_study/build_rope_cache.cjs) generates the Blender input. The [Blender builder](../../../assets/blender/animation_study/rope_study.py) writes a new study file and refuses to overwrite an existing one. Keep the original file if you want to compare revisions.
+The [cache builder](assets/blender/animation_study/build_rope_cache.cjs) generates the Blender input. The [Blender builder](assets/blender/animation_study/rope_study.py) writes a new study file and refuses to overwrite an existing one. Keep the original file if you want to compare revisions.
 
 ## 90. Directional blend spaces and gait phase
 
-The [directional blend preview](../../../assets/animation_study/blend_space_preview.html) combines idle, forward walk, forward run, backward and sideways clips. Drag in the velocity plot or adjust the sliders. The two figures compare aligned gait phases with independent clip clocks.
+The [directional blend preview](assets/animation_study/blend_space_preview.html) combines idle, forward walk, forward run, backward and sideways clips. Drag in the velocity plot or adjust the sliders. The two figures compare aligned gait phases with independent clip clocks.
 
 ### Blend weights
 
-The [model](../../../assets/animation_study/blend_space.js) divides the velocity space into triangles. Within a triangle, barycentric weights sum to one and reconstruct the requested velocity. Outside the clip hull, the model projects the request onto the nearest hull edge. The displayed evaluated velocity shows the projection.
+The [model](assets/animation_study/blend_space.js) divides the velocity space into triangles. Within a triangle, barycentric weights sum to one and reconstruct the requested velocity. Outside the clip hull, the model projects the request onto the nearest hull edge. The displayed evaluated velocity shows the projection.
 
 The model blends local hip and knee rotations with normalized, hemisphere-aligned quaternions. The resulting leg is evaluated through forward kinematics. Blended rotations preserve segment length. They can still move a foot during an intended contact.
 
@@ -8273,11 +9404,11 @@ Run `node assets/animation_study/test_blend_space.cjs` from the workspace root t
 
 ## 91. Contact locking after directional blending
 
-The [contact preview](../../../assets/animation_study/blend_contact_preview.html) compares the blended gait with a two-bone IK correction. Enable the moving deck and switch the lock space between Support and World. The views follow the root in deck coordinates.
+The [contact preview](assets/animation_study/blend_contact_preview.html) compares the blended gait with a two-bone IK correction. Enable the moving deck and switch the lock space between Support and World. The views follow the root in deck coordinates.
 
 ### Lock and release
 
-The [contact solver](../../../assets/animation_study/blend_contact.js) captures an ankle anchor when weighted stance confidence reaches 0.8. It releases the lock when confidence falls to 0.55. The separate thresholds reduce repeated switching near a boundary. The correction weight ramps over the selected blend time using a smooth curve.
+The [contact solver](assets/animation_study/blend_contact.js) captures an ankle anchor when weighted stance confidence reaches 0.8. It releases the lock when confidence falls to 0.55. The separate thresholds reduce repeated switching near a boundary. The correction weight ramps over the selected blend time using a smooth curve.
 
 For a support-space lock, the solver stores the anchor in the deck’s coordinates. Each update transforms it back into world space. A world-space lock keeps the original world point and can slide relative to a moving deck.
 
@@ -8295,11 +9426,11 @@ Run `node assets/animation_study/test_blend_contact.cjs` from the workspace root
 
 ## 92. Heel and toe pivots on a moving support
 
-The [sole contact preview](../../../assets/animation_study/sole_contact_preview.html) compares an ankle-only lock with a heel-and-toe pivot lock. Both use the same blended gait and pitch curve. Scrub a heel strike, flat contact, toe-off and swing. Switch between deck and world views to inspect the moving support.
+The [sole contact preview](assets/animation_study/sole_contact_preview.html) compares an ankle-only lock with a heel-and-toe pivot lock. Both use the same blended gait and pitch curve. Scrub a heel strike, flat contact, toe-off and swing. Switch between deck and world views to inspect the moving support.
 
 ### Pivot geometry
 
-The [model](../../../assets/animation_study/sole_contact.js) defines heel and toe points in ankle-local coordinates. At contact entry it captures a flat ankle location in deck coordinates. The heel and toe anchors follow from that location.
+The [model](assets/animation_study/sole_contact.js) defines heel and toe points in ankle-local coordinates. At contact entry it captures a flat ankle location in deck coordinates. The heel and toe anchors follow from that location.
 
 For a selected sole point, the pivot solution sets the ankle to the anchor minus the rotated local sole offset. The foot can then rotate around the planted point. During flat contact both sole points lie on the deck. During toe-off the heel rises as the toe remains anchored.
 
@@ -8317,7 +9448,7 @@ Run `node assets/animation_study/test_sole_contact.cjs` from the workspace root 
 
 ## 93. Acting choices in a net handoff
 
-The [acting preview](../../../assets/animation_study/acting_choices_preview.html) compares an eager offer with a reluctant one. Both performers hand the net to the receiver at two seconds. The receiver, stage and transfer point remain the same.
+The [acting preview](assets/animation_study/acting_choices_preview.html) compares an eager offer with a reluctant one. Both performers hand the net to the receiver at two seconds. The receiver, stage and transfer point remain the same.
 
 ### Plan the performance
 
@@ -8328,23 +9459,23 @@ The [acting preview](../../../assets/animation_study/acting_choices_preview.html
 | Transfer | The arm reaches the shared grip point | The arm reaches the same point after a quicker advance |
 | Recover | The body remains forward briefly | The head and torso withdraw sooner |
 
-The [pose model](../../../assets/animation_study/acting_choices.js) uses authored poses with smooth, shape-preserving interpolation. The legs keep fixed foot targets. A two-link arm solve keeps the hand on its planned path. The net stops at the transfer point as the receiver takes it.
+The [pose model](assets/animation_study/acting_choices.js) uses authored poses with smooth, shape-preserving interpolation. The legs keep fixed foot targets. A two-link arm solve keeps the hand on its planned path. The net stops at the transfer point as the receiver takes it.
 
 ### Review the shot
 
-Watch the [rendered comparison](../../../assets/blender/animation_study/acting_choices_playback0001-0085.mp4), then open the [editable Blender study](../../../assets/blender/animation_study/acting_choices_study.blend) and scrub frames 1–85 at 24 fps. Frame 49 is the transfer. The [frame 14](../../../assets/blender/animation_study/acting_review_14.png), [frame 32](../../../assets/blender/animation_study/acting_review_32.png) and [frame 49](../../../assets/blender/animation_study/acting_review_49.png) renders show selected beats.
+Watch the [rendered comparison](assets/blender/animation_study/acting_choices_playback0001-0085.mp4), then open the [editable Blender study](assets/blender/animation_study/acting_choices_study.blend) and scrub frames 1–85 at 24 fps. Frame 49 is the transfer. The [frame 14](assets/blender/animation_study/acting_review_14.png), [frame 32](assets/blender/animation_study/acting_review_32.png) and [frame 49](assets/blender/animation_study/acting_review_49.png) renders show selected beats.
 
 In the browser, toggle the gaze arrows and key-pose ghosts. Watch at normal speed, then scrub the decision and transfer. Notice which information remains readable from posture alone. The intended emotions are author choices. A viewer review can test how clearly they read.
 
 For practice, write a third intention for the same handoff. Draw its anticipation, decision and recovery poses. Keep the transfer time fixed, then vary the timing in a second pass. Ask a viewer to describe the action before sharing the intended emotion.
 
-The [Blender builder](../../../assets/blender/animation_study/acting_choices_study.py) uses data from the [cache builder](../../../assets/blender/animation_study/build_acting_cache.cjs). The [saved-file verifier](../../../assets/blender/animation_study/verify_acting_choices.py) checked head, hand and net positions at all 85 frames of both performances. The [model tests](../../../assets/animation_study/test_acting_choices.cjs) also check limb lengths and transfer continuity.
+The [Blender builder](assets/blender/animation_study/acting_choices_study.py) uses data from the [cache builder](assets/blender/animation_study/build_acting_cache.cjs). The [saved-file verifier](assets/blender/animation_study/verify_acting_choices.py) checked head, hand and net positions at all 85 frames of both performances. The [model tests](assets/animation_study/test_acting_choices.cjs) also check limb lengths and transfer continuity.
 
-The [playback renderer](../../../assets/blender/animation_study/render_acting_playback.py) exports H.264. The resulting video was checked in Blender and reported 85 frames at 24 fps, at 1000 × 420 pixels.
+The [playback renderer](assets/blender/animation_study/render_acting_playback.py) exports H.264. The resulting video was checked in Blender and reported 85 frames at 24 fps, at 1000 × 420 pixels.
 
 ## 94. Editing animation curves and tangents
 
-The [curve editor](../../../assets/animation_study/curve_editor_preview.html) lets you drag keys and Bézier handles. Compare the edited curve with the grey clamped reference. Switch between Bézier, linear and constant interpolation. Scrub the marker to compare height and velocity.
+The [curve editor](assets/animation_study/curve_editor_preview.html) lets you drag keys and Bézier handles. Compare the edited curve with the grey clamped reference. Switch between Bézier, linear and constant interpolation. Scrub the marker to compare height and velocity.
 
 ### Read the curve
 
@@ -8356,24 +9487,24 @@ The overshoot preset reaches approximately 1.552 m between keys at 1.25 m. The c
 
 ### Blender practice
 
-Open the [curve comparison scene](../../../assets/blender/animation_study/curve_editor_study.blend). Select a marker and switch an area to the Graph Editor. Inspect its location Z curve. Compare the free handles, clamped shape, linear and constant examples. The [review render](../../../assets/blender/animation_study/curve_editor_review.png) shows the markers at frame 21.
+Open the [curve comparison scene](assets/blender/animation_study/curve_editor_study.blend). Select a marker and switch an area to the Graph Editor. Inspect its location Z curve. Compare the free handles, clamped shape, linear and constant examples. The [review render](assets/blender/animation_study/curve_editor_review.png) shows the markers at frame 21.
 
 1. Select the free-handle curve and inspect the plateau between the middle keys.
 2. Adjust a handle’s height. Watch the peak and compare the resulting speed before and after the plateau.
 3. Try Blender’s Auto Clamped handle type. Inspect the result after moving a key. The study’s clamped shape uses explicitly calculated handles.
 4. Scrub the full action and review the intended motion at playback speed. Check contacts and constraints after changing the curve.
 
-The [saved-file verifier](../../../assets/blender/animation_study/verify_curve_editor.py) compared all four F-curves with 433 reference times per curve. Constant-interpolation samples exactly on a discontinuity are excluded because of frame rounding. The largest measured difference was below `0.000001` m.
+The [saved-file verifier](assets/blender/animation_study/verify_curve_editor.py) compared all four F-curves with 433 reference times per curve. Constant-interpolation samples exactly on a discontinuity are excluded because of frame rounding. The largest measured difference was below `0.000001` m.
 
-Run `node assets/animation_study/test_curve_editor.cjs` from the workspace root to check extrema, interpolation and velocity. The [reference builder](../../../assets/blender/animation_study/build_curve_reference.cjs) and [Blender builder](../../../assets/blender/animation_study/curve_editor_study.py) reproduce the examples.
+Run `node assets/animation_study/test_curve_editor.cjs` from the workspace root to check extrema, interpolation and velocity. The [reference builder](assets/blender/animation_study/build_curve_reference.cjs) and [Blender builder](assets/blender/animation_study/curve_editor_study.py) reproduce the examples.
 
 ## 95. Euler rotation, gimbal lock and quaternion paths
 
-The [rotation preview](../../../assets/animation_study/rotation_gimbal_preview.html) compares interpolated Euler components with quaternion slerp. Choose an order and move the middle angle toward 90° or −90°. The orange and purple lines show the first and last Euler control axes.
+The [rotation preview](assets/animation_study/rotation_gimbal_preview.html) compares interpolated Euler components with quaternion slerp. Choose an order and move the middle angle toward 90° or −90°. The orange and purple lines show the first and last Euler control axes.
 
 ### Understand the axes
 
-An Euler order specifies the sequence of axis rotations. The [model](../../../assets/animation_study/euler_quaternion.js) stores angles in XYZ component order and applies them in the selected sequence. Changing the order can change the resulting orientation.
+An Euler order specifies the sequence of axis rotations. The [model](assets/animation_study/euler_quaternion.js) stores angles in XYZ component order and applies them in the selected sequence. Changing the order can change the resulting orientation.
 
 At a middle angle of ±90°, the first and last control axes align or oppose each other. Two angle changes can then cancel in orientation space. The Lock example changes those two angles together. Near the singularity, the same compensation can leave a small orientation difference.
 
@@ -8385,15 +9516,15 @@ In the Full turn example, the endpoints describe the same orientation. Slerp can
 
 For practice, compare all six orders at a fixed set of angles. Then choose Lock and change the middle angle away from 90°. Watch the axis alignment and path difference. In Blender, inspect the object’s rotation mode before editing rotation channels.
 
-Run `node assets/animation_study/test_euler_quaternion.cjs` for the numerical checks. The [Blender cross-check](../../../assets/blender/animation_study/verify_euler_quaternion.py) compared 504 cases against `mathutils.Euler` across all six orders. The largest orientation difference was approximately `0.000000294` radians. The [reference builder](../../../assets/blender/animation_study/build_euler_reference.cjs) generates those cases.
+Run `node assets/animation_study/test_euler_quaternion.cjs` for the numerical checks. The [Blender cross-check](assets/blender/animation_study/verify_euler_quaternion.py) compared 504 cases against `mathutils.Euler` across all six orders. The largest orientation difference was approximately `0.000000294` radians. The [reference builder](assets/blender/animation_study/build_euler_reference.cjs) generates those cases.
 
 ## 96. Checking a skinned animation in glTF
 
-The [GLB fish](../../../assets/blender/animation_study/fish_roundtrip.glb) contains a mesh, a skin and an animation. The [round-trip script](../../../assets/blender/animation_study/gltf_roundtrip.py) exports the fish from the [source scene](../../../assets/blender/animation_study/animation_study.blend), opens a clean in-memory scene and imports the GLB. The source scene stays unchanged.
+The [GLB fish](assets/blender/animation_study/fish_roundtrip.glb) contains a mesh, a skin and an animation. The [round-trip script](assets/blender/animation_study/gltf_roundtrip.py) exports the fish from the [source scene](assets/blender/animation_study/animation_study.blend), opens a clean in-memory scene and imports the GLB. The source scene stays unchanged.
 
 glTF stores joint indices and weights on mesh vertices. Animation samplers store time in seconds. Exporters may split vertices at normal or UV boundaries. A vertex count change alone does not establish a deformation error.
 
-The [measured report](../../../assets/blender/animation_study/fish_gltf_report.json) compares evaluated world-space vertex positions in both directions at every integer frame from 1 through 49 at 24 fps. The largest distance was approximately `0.00000104` m. The source had 136 vertices and the imported mesh had 496. The check measures position agreement and does not validate shading, topology, or another application’s playback.
+The [measured report](assets/blender/animation_study/fish_gltf_report.json) compares evaluated world-space vertex positions in both directions at every integer frame from 1 through 49 at 24 fps. The largest distance was approximately `0.00000104` m. The source had 136 vertices and the imported mesh had 496. The check measures position agreement and does not validate shading, topology, or another application’s playback.
 
 For practice, scrub the source and imported animation at the same time. Inspect the silhouette, joint bends and loop boundary. Check materials and normals separately. Test the destination importer and runtime before adopting the export for a game. Roblox asset ingestion has its own requirements.
 
@@ -8401,7 +9532,7 @@ To reproduce the check with Blender 5.3, open the source scene and run the scrip
 
 ## 97. Drawing and exposing a flipbook
 
-Open the [flipbook editor](../../../assets/animation_study/flipbook_preview.html) in a browser. Draw directly on the canvas. Each of the 12 timeline slots can contain a key drawing or hold the preceding drawing. Playback uses the selected frame rate.
+Open the [flipbook editor](assets/animation_study/flipbook_preview.html) in a browser. Draw directly on the canvas. Each of the 12 timeline slots can contain a key drawing or hold the preceding drawing. Playback uses the selected frame rate.
 
 1. Draw a simple fish at the left of the canvas on frame 1.
 2. Choose frame 5 and duplicate the cel. Draw the next pose on a blank cel at frame 9. Use the previous drawing as an onion skin to judge spacing.
@@ -8414,7 +9545,7 @@ Run `node assets/animation_study/test_flipbook.cjs` for the exposure model check
 
 ## 98. Orientation along a 3D path
 
-The [path orientation lab](../../../assets/animation_study/path_orientation_preview.html) compares a fixed world-up frame with a transported frame and a loop-corrected frame. The teal axis points along the path tangent. Orange and purple show the other two frame axes.
+The [path orientation lab](assets/animation_study/path_orientation_preview.html) compares a fixed world-up frame with a transported frame and a loop-corrected frame. The teal axis points along the path tangent. Orange and purple show the other two frame axes.
 
 Projecting world up onto the plane perpendicular to the tangent gives an up axis. The projection becomes undefined when the tangent is parallel to world up. Near that direction, small tangent changes can produce large roll changes. Try the vertical circle and scrub through the vertical tangent.
 
@@ -8424,7 +9555,7 @@ On a closed spatial path, transport can return with a different roll. The loop-c
 
 Choose the spatial knot, select raw transport and compare its loop difference with closed transport. Orbit the camera to inspect the axes. For a camera or character shot, consider an authored bank track when the desired roll has its own timing.
 
-Run `node assets/animation_study/test_path_orientation.cjs` to check orthonormal frames, transport, loop closure and convergence at a finer sampling rate. The [model](../../../assets/animation_study/path_orientation.js) uses discrete samples of analytic paths. The preview advances by sample index, so its travel speed varies with path parameter.
+Run `node assets/animation_study/test_path_orientation.cjs` to check orthonormal frames, transport, loop closure and convergence at a finer sampling rate. The [model](assets/animation_study/path_orientation.js) uses discrete samples of analytic paths. The preview advances by sample index, so its travel speed varies with path parameter.
 
 ## 99. Reading live fish animation tracks in Studio
 
@@ -8471,11 +9602,11 @@ See the official [Bone reference](https://create.roblox.com/docs/reference/engin
 
 ## 101. Reviewing the Bluegill's deformed surface in Blender
 
-The [top-view contact sheet](../../../assets/blender/animation_study/bluegill_surface_review.png) and [oblique contact sheet](../../../assets/blender/animation_study/bluegill_surface_oblique.png) show evaluated mesh poses from the Bluegill in `common_fish_batch.blend`. The upper row samples `Swim_Loop` at frames 1, 8, 16 and 23. The lower row samples `Flop_Loop` at frames 1, 7, 13 and 19. The source runs at 30 fps.
+The [top-view contact sheet](assets/blender/animation_study/bluegill_surface_review.png) and [oblique contact sheet](assets/blender/animation_study/bluegill_surface_oblique.png) show evaluated mesh poses from the Bluegill in `common_fish_batch.blend`. The upper row samples `Swim_Loop` at frames 1, 8, 16 and 23. The lower row samples `Flop_Loop` at frames 1, 7, 13 and 19. The source runs at 30 fps.
 
 In the top view, the swim samples show lateral changes concentrated toward the tail. The flop samples show a much larger bend. At frame 13 the body curls strongly, and the oblique view makes the overlapping silhouette easier to see. Inspect this pose in motion to judge whether the overlap reads clearly.
 
-The [measurement report](../../../assets/blender/animation_study/bluegill_surface_review.json) compares corresponding evaluated vertices with each clip's first sampled frame. The largest displacement among the selected samples was about 0.722 Blender units for swimming and 2.229 for flopping. These values describe source geometry in Blender units.
+The [measurement report](assets/blender/animation_study/bluegill_surface_review.json) compares corresponding evaluated vertices with each clip's first sampled frame. The largest displacement among the selected samples was about 0.722 Blender units for swimming and 2.229 for flopping. These values describe source geometry in Blender units.
 
 ### Practice surface review
 
@@ -8484,13 +9615,13 @@ The [measurement report](../../../assets/blender/animation_study/bluegill_surfac
 3. Compare the last and first displayed frames at playback speed. Check whether the loop carries motion through the boundary.
 4. Record any visible problem with its frame and camera angle. Inspect the corresponding weights and keys before editing a separate copy.
 
-The [review builder](../../../assets/blender/animation_study/bluegill_surface_review.py) renders static evaluated snapshots into a separate in-memory scene. The source file remains unchanged. These renders show the Blender source mesh. Equivalence to the Studio runtime asset has not been established.
+The [review builder](assets/blender/animation_study/bluegill_surface_review.py) renders static evaluated snapshots into a separate in-memory scene. The source file remains unchanged. These renders show the Blender source mesh. Equivalence to the Studio runtime asset has not been established.
 
 ## 102. Measuring skin deformation across a clip
 
-The [Bluegill deformation audit](../../../assets/blender/animation_study/bluegill_deformation_audit.py) samples every displayed frame of both source actions. For each mesh edge, it divides the posed length by the rest length. A ratio of 1 preserves length, 1.2 means 20% extension, and 0.8 means 20% compression. Absolute strain is the distance of that ratio from 1.
+The [Bluegill deformation audit](assets/blender/animation_study/bluegill_deformation_audit.py) samples every displayed frame of both source actions. For each mesh edge, it divides the posed length by the rest length. A ratio of 1 preserves length, 1.2 means 20% extension, and 0.8 means 20% compression. Absolute strain is the distance of that ratio from 1.
 
-The [audit report](../../../assets/blender/animation_study/bluegill_deformation_audit.json) contains per-frame measurements for the 360-vertex, 984-edge source mesh.
+The [audit report](assets/blender/animation_study/bluegill_deformation_audit.json) contains per-frame measurements for the 360-vertex, 984-edge source mesh.
 
 | Clip | Largest absolute strain | Frame | Largest frame-level 95th percentile |
 | --- | ---: | ---: | ---: |
@@ -8512,16 +9643,16 @@ Edge strain alone cannot establish whether a deformation looks good. This audit 
 
 ## 103. Comparing skinning and motion intensity
 
-The [skinning comparison](../../../assets/blender/animation_study/bluegill_skinning_comparison.json) evaluates linear skinning and Blender's Preserve Volume option across both Bluegill clips. The option changes how bone influences are blended. Its name does not guarantee lower edge strain.
+The [skinning comparison](assets/blender/animation_study/bluegill_skinning_comparison.json) evaluates linear skinning and Blender's Preserve Volume option across both Bluegill clips. The option changes how bone influences are blended. Its name does not guarantee lower edge strain.
 
 | Clip | Linear maximum strain | Preserve Volume maximum strain |
 | --- | ---: | ---: |
 | Swim | 13.3% | 13.3% |
 | Flop | 51.7% | 56.4% |
 
-The [intensity experiment](../../../assets/blender/animation_study/bluegill_flop_intensity.json) varies the flop NLA strip influence. At 70% influence, maximum strain fell to 38.4%. Peak vertex displacement from rest fell from 2.378 to 1.827 Blender units. The pose became less extreme.
+The [intensity experiment](assets/blender/animation_study/bluegill_flop_intensity.json) varies the flop NLA strip influence. At 70% influence, maximum strain fell to 38.4%. Peak vertex displacement from rest fell from 2.378 to 1.827 Blender units. The pose became less extreme.
 
-Inspect the [oblique comparison](../../../assets/blender/animation_study/bluegill_intensity_oblique.png) and [top comparison](../../../assets/blender/animation_study/bluegill_intensity_review.png). The rows use the same frames at 100% and 70% influence. Compare the snap at frame 12 and the preparation at frame 5.
+Inspect the [oblique comparison](assets/blender/animation_study/bluegill_intensity_oblique.png) and [top comparison](assets/blender/animation_study/bluegill_intensity_review.png). The rows use the same frames at 100% and 70% influence. Compare the snap at frame 12 and the preparation at frame 5.
 
 ### Choose a correction
 
@@ -8530,11 +9661,11 @@ Inspect the [oblique comparison](../../../assets/blender/animation_study/bluegil
 3. Compare the revised action against the original using the same strain and displacement measurements.
 4. Verify the exported deformation in the destination. Blender's skinning options may be interpreted differently by another runtime.
 
-The [comparison script](../../../assets/blender/animation_study/bluegill_skinning_comparison.py) and [intensity script](../../../assets/blender/animation_study/bluegill_flop_intensity.py) modify only the in-memory scene. The [render builder](../../../assets/blender/animation_study/bluegill_surface_review.py) accepts `-- --intensity` for the comparison images. The source batch remains unchanged.
+The [comparison script](assets/blender/animation_study/bluegill_skinning_comparison.py) and [intensity script](assets/blender/animation_study/bluegill_flop_intensity.py) modify only the in-memory scene. The [render builder](assets/blender/animation_study/bluegill_surface_review.py) accepts `-- --intensity` for the comparison images. The source batch remains unchanged.
 
 ## 104. Testing skin-weight smoothing
 
-The [weight experiment](../../../assets/blender/animation_study/bluegill_weight_smoothing.py) compares temporary weight changes with the original Bluegill. It averages neighboring weights, groups coincident vertices for neighborhood lookup, and keeps vertices with at least 90% head weight unchanged. It evaluates both clips across all displayed frames.
+The [weight experiment](assets/blender/animation_study/bluegill_weight_smoothing.py) compares temporary weight changes with the original Bluegill. It averages neighboring weights, groups coincident vertices for neighborhood lookup, and keeps vertices with at least 90% head weight unchanged. It evaluates both clips across all displayed frames.
 
 | Candidate | Swim maximum strain | Flop maximum strain |
 | --- | ---: | ---: |
@@ -8543,15 +9674,15 @@ The [weight experiment](../../../assets/blender/animation_study/bluegill_weight_
 | One iteration, 50% blend | 11.2% | 76.0% |
 | Three iterations, 50% blend | 9.6% | 56.9% |
 
-The [full results](../../../assets/blender/animation_study/bluegill_weight_smoothing.json) include positional differences and gaps between coincident vertices. The light candidate differed from the original by at most 0.0183 Blender units during the flop. Strong smoothing produced large local strain in some cases.
+The [full results](assets/blender/animation_study/bluegill_weight_smoothing.json) include positional differences and gaps between coincident vertices. The light candidate differed from the original by at most 0.0183 Blender units during the flop. Strong smoothing produced large local strain in some cases.
 
-Compare the original and light candidate in the [oblique render](../../../assets/blender/animation_study/bluegill_smoothing_oblique.png) or [top render](../../../assets/blender/animation_study/bluegill_smoothing_review.png). The [render builder](../../../assets/blender/animation_study/bluegill_surface_review.py) accepts `-- --smooth` to reproduce the comparison.
+Compare the original and light candidate in the [oblique render](assets/blender/animation_study/bluegill_smoothing_oblique.png) or [top render](assets/blender/animation_study/bluegill_smoothing_review.png). The [render builder](assets/blender/animation_study/bluegill_surface_review.py) accepts `-- --smooth` to reproduce the comparison.
 
 For practice, inspect the worst edge and its neighbors before editing weights. Compare the entire clip after a change. A lower maximum strain can still alter a silhouette or introduce a different visible problem. These candidates were evaluated in memory. The source batch was not updated.
 
 ## 105. Switching a prop between spaces
 
-Open the [space-switch study](../../../assets/blender/animation_study/space_switch_study.blend). The gold net follows a world-space pose, attaches to the teal target at frame 13, transfers to the orange target at frame 25, and releases at frame 37. Scrub the timeline markers. The spheres represent grip targets.
+Open the [space-switch study](assets/blender/animation_study/space_switch_study.blend). The gold net follows a world-space pose, attaches to the teal target at frame 13, transfers to the orange target at frame 25, and releases at frame 37. Scrub the timeline markers. The spheres represent grip targets.
 
 ### Preserve the world pose
 
@@ -8559,7 +9690,7 @@ For the study's full-channel, world-space Child Of constraints, the constrained 
 
 The study keys constraint influences as constant values. The base stays fixed until release. Other constraint stacks, partial influences and nonuniform scales can require a different solve. Check the evaluated result after switching.
 
-The [saved-file verifier](../../../assets/blender/animation_study/verify_space_switch.py) checks the [recorded results](../../../assets/blender/animation_study/space_switch_verification.json). At 0.001 frame before each boundary, the largest position difference to the boundary was about 0.00013 Blender units. The prop's relative transform stayed within 0.00000041 of its reference matrix while following either target. The identity-inverse comparison would move the prop about 1.4 and 2.6 units at the two attachments.
+The [saved-file verifier](assets/blender/animation_study/verify_space_switch.py) checks the [recorded results](assets/blender/animation_study/space_switch_verification.json). At 0.001 frame before each boundary, the largest position difference to the boundary was about 0.00013 Blender units. The prop's relative transform stayed within 0.00000041 of its reference matrix while following either target. The identity-inverse comparison would move the prop about 1.4 and 2.6 units at the two attachments.
 
 ### Practice a handoff
 
@@ -8568,11 +9699,11 @@ The [saved-file verifier](../../../assets/blender/animation_study/verify_space_s
 3. Step across the switch and inspect position and orientation. Check the relative grip throughout each following interval.
 4. Release into world space and inspect the next frames. Add a new world-space motion arc if the prop should continue moving.
 
-The [scene builder](../../../assets/blender/animation_study/space_switch_study.py) creates the example. The [transfer still](../../../assets/blender/animation_study/space_switch_transfer.png) shows frame 25. The release in this study holds the prop in place.
+The [scene builder](assets/blender/animation_study/space_switch_study.py) creates the example. The [transfer still](assets/blender/animation_study/space_switch_transfer.png) shows frame 25. The release in this study holds the prop in place.
 
 ## 106. Preserving velocity through a transition
 
-The [transition lab](../../../assets/animation_study/inertial_transition_preview.html) compares a hard switch, a crossfade and an inertial offset on a moving net. All three switch at one second. Scrub near the switch and inspect the speed graph.
+The [transition lab](assets/animation_study/inertial_transition_preview.html) compares a hard switch, a crossfade and an inertial offset on a moving net. All three switch at one second. Scrub near the switch and inspect the speed graph.
 
 A position-matched handoff can still change velocity abruptly. Inertialization stores the difference between the outgoing and incoming pose and velocity at the switch. It adds a decaying correction to the incoming motion.
 
@@ -8587,11 +9718,11 @@ The lab applies this to two position components and a planar yaw angle. It choos
 3. Increase the decay rate. The correction settles faster and can create a higher speed peak.
 4. Inspect contact constraints separately. A smooth transition can still move a planted hand or foot away from its target.
 
-Run `node assets/animation_study/test_inertial_transition.cjs` to check initial continuity, analytic velocities and decay. The [model](../../../assets/animation_study/inertial_transition.js) uses analytic paths for the comparison.
+Run `node assets/animation_study/test_inertial_transition.cjs` to check initial continuity, analytic velocities and decay. The [model](assets/animation_study/inertial_transition.js) uses analytic paths for the comparison.
 
 ## 107. Matching angular velocity in 3D
 
-The [3D transition lab](../../../assets/animation_study/rotation_inertia_preview.html) compares a hard switch, a naive correction and a correction that matches world-space angular velocity. The colored axes show orientation. The gold line shows a scaled angular velocity vector.
+The [3D transition lab](assets/animation_study/rotation_inertia_preview.html) compares a hard switch, a naive correction and a correction that matches world-space angular velocity. The colored axes show orientation. The gold line shows a scaled angular velocity vector.
 
 Rotations compose in order. The lab uses active quaternions and applies a correction on the left of the incoming orientation. Write this as `q = Exp(r) × q_target`, where `r` is a rotation vector in radians. Its direction gives the axis and its length gives the angle.
 
@@ -8606,7 +9737,7 @@ The lab decays the rotation vector and its derivative with the critically damped
 3. Change the view angle. Compare the world-space velocity vector with the rotating object axes.
 4. For a rig, test parent and child coordinate conventions separately. This example uses one orientation and world-space angular velocity.
 
-The [model](../../../assets/animation_study/rotation_inertia.js) selects the shortest initial rotation-vector branch. Near 180°, the choice of axis can be ambiguous. The [numerical tests](../../../assets/animation_study/test_rotation_inertia.cjs) check derivatives and continuity. A [Blender mathutils cross-check](../../../assets/blender/animation_study/verify_rotation_inertia.py) compared 54 cases, with maximum angular velocity error below 0.0007 rad/s.
+The [model](assets/animation_study/rotation_inertia.js) selects the shortest initial rotation-vector branch. Near 180°, the choice of axis can be ambiguous. The [numerical tests](assets/animation_study/test_rotation_inertia.cjs) check derivatives and continuity. A [Blender mathutils cross-check](assets/blender/animation_study/verify_rotation_inertia.py) compared 54 cases, with maximum angular velocity error below 0.0007 rad/s.
 
 ## 108. Auditing the study materials
 
@@ -8614,13 +9745,13 @@ Run `node assets/animation_study/test_guide_links.cjs` to check local links. Run
 
 Run `node assets/animation_study/audit_blender.cjs` to reopen the saved scenes and run their verifiers. Set `BLENDER_PATH` to the Blender 5.3 executable if it is installed elsewhere. The runner lists each scene and check. Some checks also read cached motion, audio or simulation data.
 
-The [native cinematic check](../../../assets/blender/animation_study/verify_cinematic_native.py) reads the rendered movie in Blender's sequencer. It checks the 96-frame duration and 24 fps metadata, then decodes seven selected frames around the cuts and within the shots. The [report](../../../assets/blender/animation_study/cinematic_native_report.json) records their differences.
+The [native cinematic check](assets/blender/animation_study/verify_cinematic_native.py) reads the rendered movie in Blender's sequencer. It checks the 96-frame duration and 24 fps metadata, then decodes seven selected frames around the cuts and within the shots. The [report](assets/blender/animation_study/cinematic_native_report.json) records their differences.
 
 These checks establish specific properties of the examples. They do not establish artistic mastery, complete coverage of animation, or playback quality on every device. The separate cinematic video verifier uses the Python packages `av` and `PIL` to decode all frames.
 
 ## 109. Editing motion with spacetime constraints
 
-The [contact editing lab](../../../assets/animation_study/spacetime_edit_preview.html) adjusts a sampled foot path over a planted interval. Compare the original, a short local blend and a correction solved across the clip. Enable the moving support to make the planted target move in world space.
+The [contact editing lab](assets/animation_study/spacetime_edit_preview.html) adjusts a sampled foot path over a planted interval. Compare the original, a short local blend and a correction solved across the clip. Enable the moving support to make the planted target move in world space.
 
 For each sampled coordinate, let `delta[i]` be the correction to the original path. The study minimizes `lambda × sum(delta²) + sum(second_difference(delta)²)`. The second difference at a sample is `delta[i-1] - 2*delta[i] + delta[i+1]`. The first term discourages large edits. The second discourages abrupt changes in the correction.
 
@@ -8633,29 +9764,29 @@ The endpoints have zero correction. During contact, the correction is fixed to t
 3. Enable the moving support. Observe how a planted foot travels with the support in world space.
 4. Toggle Prevent ground penetration. The constrained solve keeps the foot at or above the ground throughout the clip. Compare the peak penetration and number of additional active constraints.
 
-The [solver](../../../assets/animation_study/spacetime_edit.js) edits Cartesian foot positions. Its ground constraint uses an active-set quadratic solve. A sample that reaches the lower bound can join the active set. The solver releases a bound when its gradient indicates that moving away would reduce the objective. A full character solve also needs joint limits, reachability and other contacts.
+The [solver](assets/animation_study/spacetime_edit.js) edits Cartesian foot positions. Its ground constraint uses an active-set quadratic solve. A sample that reaches the lower bound can join the active set. The solver releases a bound when its gradient indicates that moving away would reduce the objective. A full character solve also needs joint limits, reachability and other contacts.
 
-The [tests](../../../assets/animation_study/test_spacetime_edit.cjs) check exact contact, endpoint preservation, free-variable stationarity and the objective against feasible local edits. They also check ground bounds and the gradient conditions for active and free samples. The ground solve can increase the objective because it restricts the available corrections.
+The [tests](assets/animation_study/test_spacetime_edit.cjs) check exact contact, endpoint preservation, free-variable stationarity and the objective against feasible local edits. They also check ground bounds and the gradient conditions for active and free samples. The ground solve can increase the objective because it restricts the available corrections.
 
 ### Transfer the paths to a Blender rig
 
-Open the [moving-support leg study](../../../assets/blender/animation_study/spacetime_leg_moving.blend) or [fixed-support study](../../../assets/blender/animation_study/spacetime_leg_fixed.blend). The three rigs show the original path, the unconstrained smooth correction and the ground-constrained correction. The [review still](../../../assets/blender/animation_study/spacetime_leg_review.png) shows frame 49.
+Open the [moving-support leg study](assets/blender/animation_study/spacetime_leg_moving.blend) or [fixed-support study](assets/blender/animation_study/spacetime_leg_fixed.blend). The three rigs show the original path, the unconstrained smooth correction and the ground-constrained correction. The [review still](assets/blender/animation_study/spacetime_leg_review.png) shows frame 49.
 
-The [builder](../../../assets/blender/animation_study/spacetime_leg_study.py) solves a two-link leg at each sample and keys the bones. The [verifier](../../../assets/blender/animation_study/verify_spacetime_leg.py) checks the evaluated endpoint and bone lengths. The [moving-support report](../../../assets/blender/animation_study/spacetime_leg_moving_report.json) and [fixed-support report](../../../assets/blender/animation_study/spacetime_leg_fixed_report.json) record the results.
+The [builder](assets/blender/animation_study/spacetime_leg_study.py) solves a two-link leg at each sample and keys the bones. The [verifier](assets/blender/animation_study/verify_spacetime_leg.py) checks the evaluated endpoint and bone lengths. The [moving-support report](assets/blender/animation_study/spacetime_leg_moving_report.json) and [fixed-support report](assets/blender/animation_study/spacetime_leg_fixed_report.json) record the results.
 
 Both studies matched sampled foot positions within 0.0000003 Blender units. The ground-constrained endpoint dipped roughly 0.00002 units below ground at tested half frames. Interpolated bone rotations can move an endpoint between constrained samples. The visible spheres mark joints and have their own radius, so the bound applies to the endpoint position.
 
 ### Solve IK at subframes
 
-The [live IK study](../../../assets/blender/animation_study/spacetime_live_ik_moving.blend) replaces the ground leg's baked rotations with an IK constraint. Its target follows the sampled ground-constrained path with linear interpolation. The hip retains its keyed translation.
+The [live IK study](assets/blender/animation_study/spacetime_live_ik_moving.blend) replaces the ground leg's baked rotations with an IK constraint. Its target follows the sampled ground-constrained path with linear interpolation. The hip retains its keyed translation.
 
-The [subframe verifier](../../../assets/blender/animation_study/verify_spacetime_live_ik.py) checked 481 times in each [moving](../../../assets/blender/animation_study/spacetime_live_ik_moving_report.json) and [fixed](../../../assets/blender/animation_study/spacetime_live_ik_fixed_report.json) study. Maximum target error was below 0.00000034 units. The lowest sampled endpoint was about 0.00000024 units below ground, within numerical precision for this example.
+The [subframe verifier](assets/blender/animation_study/verify_spacetime_live_ik.py) checked 481 times in each [moving](assets/blender/animation_study/spacetime_live_ik_moving_report.json) and [fixed](assets/blender/animation_study/spacetime_live_ik_fixed_report.json) study. Maximum target error was below 0.00000034 units. The lowest sampled endpoint was about 0.00000024 units below ground, within numerical precision for this example.
 
-The [builder](../../../assets/blender/animation_study/spacetime_live_ik.py) seeds a planar bend before solving. Check knee direction and target reach when adapting it to a 3D rig. The linear target interpolation preserves the ground bound between keys. The IK result still needs evaluation on the intended rig and runtime.
+The [builder](assets/blender/animation_study/spacetime_live_ik.py) seeds a planar bend before solving. Check knee direction and target reach when adapting it to a 3D rig. The linear target interpolation preserves the ground bound between keys. The IK result still needs evaluation on the intended rig and runtime.
 
 ## 110. Searching a motion database
 
-The [motion matching lab](../../../assets/animation_study/motion_matching_preview.html) searches 360 frames from six synthetic locomotion clips. Adjust the requested forward speed, sideways speed and turn rate. Step through selections and inspect the cost breakdown.
+The [motion matching lab](assets/animation_study/motion_matching_preview.html) searches 360 frames from six synthetic locomotion clips. Adjust the requested forward speed, sideways speed and turn rate. Step through selections and inspect the cost breakdown.
 
 Each frame stores future root positions and headings at 0.2, 0.5 and 1 second, plus local foot positions, velocities and contact flags. The query combines the requested trajectory with the current pose. Each continuous feature difference is divided by its database standard deviation, with a floor of 0.05. The search averages squared differences within each feature group and applies the group weights. Contact mismatches add a separate cost.
 
@@ -8668,13 +9799,13 @@ The switch penalty discourages changing clips. The continuity weight penalizes d
 3. Increase the switch penalty and change the request again. Observe how the current clip influences selection.
 4. Set the trajectory weight to zero, then restore it. Explain why matching the current pose alone can ignore the desired movement.
 
-The [search model](../../../assets/animation_study/motion_matching.js) uses an exhaustive scan. The [tests](../../../assets/animation_study/test_motion_matching.cjs) check self-matches, trajectory integration, foot derivatives, contact costs, loop continuity and minimum-cost selection. Run `node assets/animation_study/test_motion_matching.cjs`.
+The [search model](assets/animation_study/motion_matching.js) uses an exhaustive scan. The [tests](assets/animation_study/test_motion_matching.cjs) check self-matches, trajectory integration, foot derivatives, contact costs, loop continuity and minimum-cost selection. Run `node assets/animation_study/test_motion_matching.cjs`.
 
 The feet are analytic teaching shapes. Their contact flags describe the synthetic cycle and do not enforce world-space foot locking. The preview displays the selected frame directly and does not blend transitions.
 
 ## 111. Transitioning a motion match with contact
 
-The [transition lab](../../../assets/animation_study/match_transition_preview.html) compares a hard cut, inertial correction and a contact-aware correction for a synthetic walk-to-run change. Scrub the first 0.28 seconds to inspect the planted foot. Enable the moving support to see the anchor travel with it.
+The [transition lab](assets/animation_study/match_transition_preview.html) compares a hard cut, inertial correction and a contact-aware correction for a synthetic walk-to-run change. Scrub the first 0.28 seconds to inspect the planted foot. Enable the moving support to see the anchor travel with it.
 
 Inertial correction matches the outgoing position and velocity at the switch, then decays toward the incoming motion. A foot can still drift during that correction. The contact-aware version holds the first foot at its support anchor, then smoothly releases it over 0.14 seconds.
 
@@ -8687,11 +9818,11 @@ The leg has two fixed-length segments. When the pelvis moves too far from the pl
 3. Observe the pelvis shift as the planted leg approaches its reach limit.
 4. Step through release and inspect the transition back to the incoming target.
 
-The [model](../../../assets/animation_study/match_transition.js) uses a single planted foot and a prescribed release schedule. The [tests](../../../assets/animation_study/test_match_transition.cjs) check position and velocity continuity, leg lengths and anchor error for fixed and moving supports. Run `node assets/animation_study/test_match_transition.cjs`. The synthetic foot lift in Section 110 uses squared positive sine to keep its velocity continuous at the ground boundary.
+The [model](assets/animation_study/match_transition.js) uses a single planted foot and a prescribed release schedule. The [tests](assets/animation_study/test_match_transition.cjs) check position and velocity continuity, leg lengths and anchor error for fixed and moving supports. Run `node assets/animation_study/test_match_transition.cjs`. The synthetic foot lift in Section 110 uses squared positive sine to keep its velocity continuous at the ground boundary.
 
 ## 112. Solving two simultaneous foot contacts
 
-The [double-support lab](../../../assets/animation_study/double_support_preview.html) shows how two planted feet restrict pelvis position. Adjust foot separation and motion phase. The colored circles are cross-sections of the reachable pelvis volumes. This example gives the legs different maximum reaches.
+The [double-support lab](assets/animation_study/double_support_preview.html) shows how two planted feet restrict pelvis position. Adjust foot separation and motion phase. The colored circles are cross-sections of the reachable pelvis volumes. This example gives the legs different maximum reaches.
 
 For a fixed pelvis orientation, each hip has a fixed offset from the pelvis. Subtract that offset from the ankle target to obtain the center of a reach sphere. The sphere radius is the sum of the leg segment lengths. The pelvis must lie inside both spheres to reach both targets.
 
@@ -8704,13 +9835,13 @@ The solver finds the closest feasible pelvis position to the desired position. I
 3. Enable equal stretch. The lab expands each radius by half the gap between the spheres. This is the minimum equal increase in maximum reach that makes the two balls intersect.
 4. Disable stretch and consider which contact could release or move. A production system needs an explicit policy for conflicting constraints.
 
-The [solver](../../../assets/animation_study/double_support.js) uses fixed hip offsets and Euclidean distance. The [tests](../../../assets/animation_study/test_double_support.cjs) check 1,200 seeded problems, symmetry, feasibility and the projection optimality condition against sampled feasible points. They also check both leg endpoints with two-link IK. Run `node assets/animation_study/test_double_support.cjs`.
+The [solver](assets/animation_study/double_support.js) uses fixed hip offsets and Euclidean distance. The [tests](assets/animation_study/test_double_support.cjs) check 1,200 seeded problems, symmetry, feasibility and the projection optimality condition against sampled feasible points. They also check both leg endpoints with two-link IK. Run `node assets/animation_study/test_double_support.cjs`.
 
 This model omits minimum reach, joint angle limits, pelvis rotation and balance. Equal stretch is a diagnostic relaxation. A rig must implement any permitted change in segment length explicitly.
 
 ## 113. Knee-limited double support
 
-The [knee-limit lab](../../../assets/animation_study/knee_limited_support_preview.html) adds a minimum and maximum knee flexion to the two-foot problem. Lower the desired pelvis height to see why a maximum-reach check alone can allow an excessive bend.
+The [knee-limit lab](assets/animation_study/knee_limited_support_preview.html) adds a minimum and maximum knee flexion to the two-foot problem. Lower the desired pelvis height to see why a maximum-reach check alone can allow an excessive bend.
 
 For segment lengths (a) and (b), knee flexion `theta` gives hip-to-ankle distance `sqrt(a² + b² + 2ab cos(theta))`. Zero flexion means a straight leg. Maximum flexion determines minimum distance. Minimum flexion determines maximum distance.
 
@@ -8723,25 +9854,25 @@ Each leg now permits a spherical shell of pelvis positions. The solver tests the
 3. Increase foot separation until the two shells have no common point.
 4. Check the reported angles and consider which contact or joint limit would need to change.
 
-The [solver](../../../assets/animation_study/knee_limited_support.js) assumes fixed hip offsets and unrestricted bending direction. The [tests](../../../assets/animation_study/test_knee_limited_support.cjs) check angle conversion, degenerate cases, feasibility and distance against sampled alternatives across 1,000 seeded problems. Run `node assets/animation_study/test_knee_limited_support.cjs`. Hip limits, knee direction, collisions and balance still require additional constraints.
+The [solver](assets/animation_study/knee_limited_support.js) assumes fixed hip offsets and unrestricted bending direction. The [tests](assets/animation_study/test_knee_limited_support.cjs) check angle conversion, degenerate cases, feasibility and distance against sampled alternatives across 1,000 seeded problems. Run `node assets/animation_study/test_knee_limited_support.cjs`. Hip limits, knee direction, collisions and balance still require additional constraints.
 
 ## 114. Evaluating knee limits on a Blender rig
 
-Open the [baked comparison](../../../assets/blender/animation_study/knee_support_study.blend) and scrub frames 1–61. The left rig uses maximum reach only. The right rig uses both knee flexion bounds. Each pair of segments represents one leg, with the feet held at fixed targets.
+Open the [baked comparison](assets/blender/animation_study/knee_support_study.blend) and scrub frames 1–61. The left rig uses maximum reach only. The right rig uses both knee flexion bounds. Each pair of segments represents one leg, with the feet held at fixed targets.
 
-The [keyed-frame report](../../../assets/blender/animation_study/knee_support_report.json) measured a maximum 28.57° violation in the reach-only rig. The limited rig stayed within 0.00006° of its bounds at the sampled keys. Both rigs reached the targets within 0.0000005 units at those keys.
+The [keyed-frame report](assets/blender/animation_study/knee_support_report.json) measured a maximum 28.57° violation in the reach-only rig. The limited rig stayed within 0.00006° of its bounds at the sampled keys. Both rigs reached the targets within 0.0000005 units at those keys.
 
 ### Inspect interpolation
 
-The baked rigs showed up to 0.00192 units of endpoint drift across 481 samples. Interpolating rotations between valid poses can move the feet. Open the [live IK comparison](../../../assets/blender/animation_study/knee_support_live.blend) to inspect a version with fixed ankle targets and more frequent pelvis samples.
+The baked rigs showed up to 0.00192 units of endpoint drift across 481 samples. Interpolating rotations between valid poses can move the feet. Open the [live IK comparison](assets/blender/animation_study/knee_support_live.blend) to inspect a version with fixed ankle targets and more frequent pelvis samples.
 
-The [live report](../../../assets/blender/animation_study/knee_support_live_report.json) measured up to 0.000092 units of endpoint error and 0.00493° of knee-limit violation in the limited rig across those samples. Blender's iterative IK has a residual, and interpolated pelvis positions can cross a limit. These measurements cover the sampled times.
+The [live report](assets/blender/animation_study/knee_support_live_report.json) measured up to 0.000092 units of endpoint error and 0.00493° of knee-limit violation in the limited rig across those samples. Blender's iterative IK has a residual, and interpolated pelvis positions can cross a limit. These measurements cover the sampled times.
 
-The [export](../../../assets/animation_study/export_knee_support.cjs) produces the solver cache. The [rig builder](../../../assets/blender/animation_study/knee_support_study.py), [live conversion](../../../assets/blender/animation_study/knee_support_live.py) and [verifier](../../../assets/blender/animation_study/verify_knee_support.py) reproduce and inspect the scenes. The live comparison uses independent hip translations and fixed pelvis orientation.
+The [export](assets/animation_study/export_knee_support.cjs) produces the solver cache. The [rig builder](assets/blender/animation_study/knee_support_study.py), [live conversion](assets/blender/animation_study/knee_support_live.py) and [verifier](assets/blender/animation_study/verify_knee_support.py) reproduce and inspect the scenes. The live comparison uses independent hip translations and fixed pelvis orientation.
 
 ## 115. Revising a 2D acting performance
 
-Open the [fish and lure performance](../../../assets/animation_study/fish_lure_performance.html) and the [pose sheet](../../../assets/animation_study/fish_lure_pose_sheet.svg). The fish cruises, notices a lure, considers it, coils and turns away. The shot uses 13 authored drawings over 48 frames at 24 fps.
+Open the [fish and lure performance](assets/animation_study/fish_lure_performance.html) and the [pose sheet](assets/animation_study/fish_lure_pose_sheet.svg). The fish cruises, notices a lure, considers it, coils and turns away. The shot uses 13 authored drawings over 48 frames at 24 fps.
 
 The two versions share their drawings. The first distributes exposure lengths nearly evenly. The revision gives recognition and anticipation more time and reduces the turn breakdown to one frame. The turn drawing narrows the silhouette to suggest foreshortening.
 
@@ -8755,43 +9886,43 @@ The two versions share their drawings. The first distributes exposure lengths ne
 
 The editor validates imported timing files and restores locally saved work when browser storage is available. Export a copy when working across browsers or devices.
 
-Export animated SVG to deliver a standalone, looping performance. The [revised example](../../../assets/animation_study/fish_lure_revised.svg) plays the 48-frame shot in two seconds. The file includes the timing and revision note as metadata. Open it in a browser with SVG animation support.
+Export animated SVG to deliver a standalone, looping performance. The [revised example](assets/animation_study/fish_lure_revised.svg) plays the 48-frame shot in two seconds. The file includes the timing and revision note as metadata. Open it in a browser with SVG animation support.
 
 The SVG export uses discrete visibility changes for the drawings. A video editor may require a separate raster or video conversion. The browser checks sample all 48 frame midpoints to verify the visible drawing.
 
 ### Deliver a video
 
-The [revised MP4](../../../assets/blender/animation_study/fish_lure_revised.mp4) contains the 48-frame performance at 24 fps and 640 × 360. The [timing sidecar](../../../assets/blender/animation_study/fish_lure_revised_timing.json) records its exposure schedule. This delivery is silent.
+The [revised MP4](assets/blender/animation_study/fish_lure_revised.mp4) contains the 48-frame performance at 24 fps and 640 × 360. The [timing sidecar](assets/blender/animation_study/fish_lure_revised_timing.json) records its exposure schedule. This delivery is silent.
 
-The [render script](../../../assets/animation_study/render_fish_lure_video.cjs) captures the authored drawings in Edge and uses [Blender's sequencer](../../../assets/blender/animation_study/encode_fish_lure.py) to encode H.264. Run `node assets/animation_study/render_fish_lure_video.cjs` with Edge and Blender installed. Set `EDGE_PATH` and `BLENDER_PATH` to override their executable paths. Pass an exported timing JSON file to create a custom video. The script protects existing outputs unless you pass `--force`.
+The [render script](assets/animation_study/render_fish_lure_video.cjs) captures the authored drawings in Edge and uses [Blender's sequencer](assets/blender/animation_study/encode_fish_lure.py) to encode H.264. Run `node assets/animation_study/render_fish_lure_video.cjs` with Edge and Blender installed. Set `EDGE_PATH` and `BLENDER_PATH` to override their executable paths. Pass an exported timing JSON file to create a custom video. The script protects existing outputs unless you pass `--force`.
 
-The [video verifier](../../../assets/blender/animation_study/verify_fish_lure_video.py) decodes every frame. The [report](../../../assets/blender/animation_study/fish_lure_revised_video_report.json) confirms duration, frame rate and changes at drawing boundaries. The [decoded review frame](../../../assets/blender/animation_study/fish_lure_revised_review.png) shows the fish near the lure. Inspect the full video for acting and pacing.
+The [video verifier](assets/blender/animation_study/verify_fish_lure_video.py) decodes every frame. The [report](assets/blender/animation_study/fish_lure_revised_video_report.json) confirms duration, frame rate and changes at drawing boundaries. The [decoded review frame](assets/blender/animation_study/fish_lure_revised_review.png) shows the fish near the lure. Inspect the full video for acting and pacing.
 
 ### Add a sound pass
 
-Compare the silent version with the [sound video](../../../assets/blender/animation_study/fish_lure_revised_sound.mp4). The sound pass adds quiet water ambience, a tonal cue at recognition, a swish at the turn and dart, and a settling bubble. The [cue sheet](../../../assets/blender/animation_study/fish_lure_revised_cues.json) records the drawing, frame and time for each event.
+Compare the silent version with the [sound video](assets/blender/animation_study/fish_lure_revised_sound.mp4). The sound pass adds quiet water ambience, a tonal cue at recognition, a swish at the turn and dart, and a settling bubble. The [cue sheet](assets/blender/animation_study/fish_lure_revised_cues.json) records the drawing, frame and time for each event.
 
-Frame 1 starts at time zero. A drawing starting at frame `f` begins at `(f − 1) / 24` seconds. Changing the exposure schedule moves the cues with their drawings when the [sound builder](../../../assets/blender/animation_study/fish_lure_sound.py) runs again. This builder currently reads the revised timing and video.
+Frame 1 starts at time zero. A drawing starting at frame `f` begins at `(f − 1) / 24` seconds. Changing the exposure schedule moves the cues with their drawings when the [sound builder](assets/blender/animation_study/fish_lure_sound.py) runs again. This builder currently reads the revised timing and video.
 
-The [sound verifier](../../../assets/blender/animation_study/verify_fish_lure_sound.py) measured zero samples of audio lag and a 0.999 overall correlation after AAC encoding. The [report](../../../assets/blender/animation_study/fish_lure_revised_sound_report.json) includes individual cue correlations and sampled picture differences.
+The [sound verifier](assets/blender/animation_study/verify_fish_lure_sound.py) measured zero samples of audio lag and a 0.999 overall correlation after AAC encoding. The [report](assets/blender/animation_study/fish_lure_revised_sound_report.json) includes individual cue correlations and sampled picture differences.
 
 Listen at normal speed. Try muting the sound, then listen again with your eyes closed. Consider whether the recognition tone suggests a thought or implies a physical impact. Adjust the cue's level or timbre to change that impression.
 
-Use the [synchronization review](../../../assets/animation_study/fish_lure_sound_review.html) to compare the picture with the separate WAV. Try the early and late presets, then seek to each cue. Positive delay moves sound later. The cue table shows the shifted onset time. Volume and mute controls let you compare the same picture without sound.
+Use the [synchronization review](assets/animation_study/fish_lure_sound_review.html) to compare the picture with the separate WAV. Try the early and late presets, then seek to each cue. Positive delay moves sound later. The cue table shows the shifted onset time. Volume and mute controls let you compare the same picture without sound.
 
-The [sync model](../../../assets/animation_study/cue_sync.js) maps video time to audio time. Run `node assets/animation_study/test_cue_sync.cjs` to check frame conversion and delay signs.
+The [sync model](assets/animation_study/cue_sync.js) maps video time to audio time. Run `node assets/animation_study/test_cue_sync.cjs` to check frame conversion and delay signs.
 
-The [pose and exposure model](../../../assets/animation_study/fish_lure_performance.js) generates the sheet. Run `node assets/animation_study/build_fish_lure_sheet.cjs` to rebuild it and `node assets/animation_study/test_fish_lure_performance.cjs` to check the schedules. The tests verify frame coverage and sheet consistency. Viewer interpretation still needs a viewing review.
+The [pose and exposure model](assets/animation_study/fish_lure_performance.js) generates the sheet. Run `node assets/animation_study/build_fish_lure_sheet.cjs` to rebuild it and `node assets/animation_study/test_fish_lure_performance.cjs` to check the schedules. The tests verify frame coverage and sheet consistency. Viewer interpretation still needs a viewing review.
 
 ## 116. Reviewing flatfish procedural rotation
 
-The current [FishVisualRigUtil](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) has a separate flatfish branch in its `PreSimulation` callback. It reads the current bone transform's Z Euler angle, scales it by 0.72 into X, and writes the turn bend into Z. The other swimming branch multiplies a local Z rotation into the current transform.
+The current [FishVisualRigUtil](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishVisualRigUtil.luau) has a separate flatfish branch in its `PreSimulation` callback. It reads the current bone transform's Z Euler angle, scales it by 0.72 into X, and writes the turn bend into Z. The other swimming branch multiplies a local Z rotation into the current transform.
 
 The [Bone.Transform reference](https://create.roblox.com/docs/reference/engine/classes/Bone.md) describes the animated offset relative to the bone's CFrame. The [RunService reference](https://create.roblox.com/docs/reference/engine/classes/RunService.md) places animation evaluation after `PreAnimation` and before `PreSimulation`. The [Animator reference](https://create.roblox.com/docs/reference/engine/classes/Animator.md) describes `EvaluationThrottled` as a signal that the previous pose was reused.
 
 ### Test the feedback path
 
-The [offset model](../../../assets/animation_study/fish_offset_study.js) now includes the flatfish remap. It composes XYZ rotations in the order documented by [CFrame](https://create.roblox.com/docs/reference/engine/datatypes/CFrame.md). The model compares repeated remapping, skipping throttled writes and remapping from an independently known baseline.
+The [offset model](assets/animation_study/fish_offset_study.js) now includes the flatfish remap. It composes XYZ rotations in the order documented by [CFrame](https://create.roblox.com/docs/reference/engine/datatypes/CFrame.md). The model compares repeated remapping, skipping throttled writes and remapping from an independently known baseline.
 
 With a synthetic 12° bend and a keyed refresh every fourth sample, repeated remapping reached about 18.91° of orientation error. Skipping held frames removed that error for this constant bend. With a changing bend, skipping reached about 4.29° of error. An unkeyed bone can also retain a previous procedural result when the throttling flag is false.
 
@@ -8799,7 +9930,7 @@ Run `node assets/animation_study/test_fish_offsets.cjs` to check the model. The 
 
 ## 117. Observing flatfish across Studio frame phases
 
-In a Play Solo client session, the [read-only probe](../../../assets/animation_study/flatfish_studio_probe.txt) sampled `Spine_Tail` on two flatfish for 60 frames each. It read transforms at `PreAnimation`, `PreSimulation` and `PostSimulation`. The [recorded results](../../../assets/animation_study/flatfish_studio_observation.json) show maximum pre-simulation to post-simulation differences of about 23.26° and 23.25°. Maximum absolute post-simulation X angles were about 13.59° and 13.58°.
+In a Play Solo client session, the [read-only probe](assets/animation_study/flatfish_studio_probe.txt) sampled `Spine_Tail` on two flatfish for 60 frames each. It read transforms at `PreAnimation`, `PreSimulation` and `PostSimulation`. The [recorded results](assets/animation_study/flatfish_studio_observation.json) show maximum pre-simulation to post-simulation differences of about 23.26° and 23.25°. Maximum absolute post-simulation X angles were about 13.59° and 13.58°.
 
 Both sampled animators reported zero throttled frames. This run therefore cannot establish behavior during throttling. The probe also cannot isolate the order of individual callbacks or other transform writers. The measurements show a change across the sampled phases, not a confirmed feedback defect.
 
@@ -8814,9 +9945,9 @@ The session ended in Edit mode. No place save or source change was made.
 
 ## 118. Testing the flatfish remap against live poses
 
-The [formula probe](../../../assets/animation_study/flatfish_formula_probe.txt) compares the sampled post-simulation X angle with 0.72 times the pre-simulation Z angle. It also compares each previous post-simulation transform with the next pre-simulation transform.
+The [formula probe](assets/animation_study/flatfish_formula_probe.txt) compares the sampled post-simulation X angle with 0.72 times the pre-simulation Z angle. It also compares each previous post-simulation transform with the next pre-simulation transform.
 
-In one Play Solo client run, one flatfish supplied 90 samples. The [report](../../../assets/animation_study/flatfish_studio_formula_observation.json) recorded a maximum formula error of approximately 0.000001°. None of the 89 consecutive pairs matched within 0.1°. The animator reported no throttled frames.
+In one Play Solo client run, one flatfish supplied 90 samples. The [report](assets/animation_study/flatfish_studio_formula_observation.json) recorded a maximum formula error of approximately 0.000001°. None of the 89 consecutive pairs matched within 0.1°. The animator reported no throttled frames.
 
 This supports the remap formula for the sampled rig. The pose changed between the two sampled points across frames. The probe cannot identify which writer changed it or establish behavior under throttling. The result does not demonstrate a visible defect.
 
@@ -8826,24 +9957,24 @@ Run the probe in the client during Play Solo. It waits up to 15 seconds for a ma
 
 ## 119. Squash and stretch with volume and contact
 
-Open the [Blender comparison](../../../assets/blender/animation_study/squash_stretch_study.blend) and play frames 1–121 at 60 fps. The blue ball stays rigid. The orange ball changes height alone. The green ball widens as it flattens and narrows as it stretches. All three follow the same path for the bottom of the ball.
+Open the [Blender comparison](assets/blender/animation_study/squash_stretch_study.blend) and play frames 1–121 at 60 fps. The blue ball stays rigid. The orange ball changes height alone. The green ball widens as it flattens and narrows as it stretches. All three follow the same path for the bottom of the ball.
 
 For a vertical scale factor `s > 0`, equal lateral factors of `1 / sqrt(s)` preserve volume because their product with `s` is one. At a vertical factor of 0.58, each lateral factor is about 1.31. The ball's center also moves to keep its bottom on the ground during compression.
 
 ### Study the contact
 
-1. Compare [contact](../../../assets/blender/animation_study/squash_stretch_contact.png) with [flight](../../../assets/blender/animation_study/squash_stretch_flight.png).
+1. Compare [contact](assets/blender/animation_study/squash_stretch_contact.png) with [flight](assets/blender/animation_study/squash_stretch_flight.png).
 2. Scrub frames 1–16. Watch how the silhouette and spacing change as the ball leaves the ground.
-3. Change the compression strength in a copy of the [builder](../../../assets/blender/animation_study/squash_stretch_study.py). Compare the result at normal speed.
-4. Run the [verifier](../../../assets/blender/animation_study/verify_squash_stretch.py) on the saved scene to measure the keyed frames.
+3. Change the compression strength in a copy of the [builder](assets/blender/animation_study/squash_stretch_study.py). Compare the result at normal speed.
+4. Run the [verifier](assets/blender/animation_study/verify_squash_stretch.py) on the saved scene to measure the keyed frames.
 
-The [report](../../../assets/blender/animation_study/squash_stretch_report.json) measured volume ratios of 0.58–1.28 for height-only scaling and approximately 1 for compensated scaling. All three balls reached the ground without penetrating it at the sampled frames. The motion is stylized and the check covers keyed frames.
+The [report](assets/blender/animation_study/squash_stretch_report.json) measured volume ratios of 0.58–1.28 for height-only scaling and approximately 1 for compensated scaling. All three balls reached the ground without penetrating it at the sampled frames. The motion is stylized and the check covers keyed frames.
 
 On a rigged fish, apply the principle locally and inspect the silhouette and attachments. Scaling a whole mesh can distort eyes and fins. Preserve the intended contact point when deforming a prop in a hand.
 
 ## 120. Smear poses and fast movement
 
-Open the [fast motion lab](../../../assets/animation_study/fast_motion_preview.html). A lure crosses a curved path in half a second. Compare a sharp pose, a sampled shutter exposure, a tapered smear and distinct repeated poses.
+Open the [fast motion lab](assets/animation_study/fast_motion_preview.html). A lure crosses a curved path in half a second. Compare a sharp pose, a sampled shutter exposure, a tapered smear and distinct repeated poses.
 
 Shutter exposure describes the time interval represented by a frame. At 24 fps, a shutter fraction of 0.5 spans about 20.8 milliseconds. The lab averages 16 samples over that interval. At the ends it clips the interval to the shot. The preview uses canvas color space and does not simulate changing illumination.
 
@@ -8860,9 +9991,9 @@ Run `node assets/animation_study/test_fast_motion.cjs` to check path sampling an
 
 ## 121. Camera angle and cast visibility
 
-Open the [cast visibility review](../../../assets/animation_study/cast_visibility_review.html). It compares three camera views at windup, release and follow-through. Red marks the casting hand and green marks the net. The gray figure shows where other body parts can cover the action.
+Open the [cast visibility review](assets/animation_study/cast_visibility_review.html). It compares three camera views at windup, release and follow-through. Red marks the casting hand and green marks the net. The gray figure shows where other body parts can cover the action.
 
-The [Blender study](../../../assets/blender/animation_study/cast_visibility_study.py) renders each target alone and in the full scene. Its visible fraction divides the target's visible pixels by its isolated pixels within the frame. The [report](../../../assets/blender/animation_study/cast_visibility_report.json) records counts for each view.
+The [Blender study](assets/blender/animation_study/cast_visibility_study.py) renders each target alone and in the full scene. Its visible fraction divides the target's visible pixels by its isolated pixels within the frame. The [report](assets/blender/animation_study/cast_visibility_report.json) records counts for each view.
 
 At frame 22, the original view showed about 95% of the hand's isolated pixels. The side view showed about 99%. At frame 16, the front view showed about 34%, compared with about 74% in the original view. Camera choice changes how clearly the hand separates from the body.
 
@@ -8870,14 +10001,14 @@ At frame 22, the original view showed about 95% of the hand's isolated pixels. T
 
 1. Compare the three views at frame 16. Trace the arm's silhouette against the torso.
 2. Compare frame 22 with frame 27. Look for the net's separation from the figure after release.
-3. Play the [cast scene](../../../assets/blender/animation_study/fishing_cast_study.blend) at 24 fps. Judge whether the release reads at normal speed.
+3. Play the [cast scene](assets/blender/animation_study/fishing_cast_study.blend) at 24 fps. Judge whether the release reads at normal speed.
 4. Rebuild the masks by running the Blender study script on the cast scene, then run `node assets/animation_study/build_cast_visibility_review.cjs`.
 
 The measurements use 480 × 300 raster images without antialiasing. Clipped areas are excluded from the denominator. A high visible fraction alone cannot establish a clear pose, readable intention or good composition.
 
 ## 122. Four-legged creature locomotion
 
-Open the [quadruped lab](../../../assets/animation_study/quadruped_preview.html). Compare walk, trot, pace and gallop. Each gait assigns a phase and a stance duration to each foot. A planted target stays fixed in world space as the body moves past it.
+Open the [quadruped lab](assets/animation_study/quadruped_preview.html). Compare walk, trot, pace and gallop. Each gait assigns a phase and a stance duration to each foot. A planted target stays fixed in world space as the body moves past it.
 
 In the study's walk, the four feet land at different phases. The trot pairs diagonal feet. The pace pairs feet on the same side. The gallop example uses an uneven sequence. Real animals use variations that change with speed and anatomy.
 
@@ -8888,38 +10019,38 @@ In the study's walk, the four feet land at different phases. The trot pairs diag
 3. Increase speed or cycle duration. Watch for red targets beyond the two-link leg's reach.
 4. Compare the body projection with the support polygon. Dynamic balance also depends on velocity and forces, which this model does not solve.
 
-The [model](../../../assets/animation_study/quadruped.js) uses sagittal two-link IK and fixed lateral foot positions. The [tests](../../../assets/animation_study/test_quadruped.cjs) check segment lengths, planted targets, default reach and flight samples. Run them with `node assets/animation_study/test_quadruped.cjs`.
+The [model](assets/animation_study/quadruped.js) uses sagittal two-link IK and fixed lateral foot positions. The [tests](assets/animation_study/test_quadruped.cjs) check segment lengths, planted targets, default reach and flight samples. Run them with `node assets/animation_study/test_quadruped.cjs`.
 
 For a creature shot, add spine motion, lateral weight transfer and anatomically appropriate joint limits. Inspect the silhouette from the intended camera and check contacts again after changing the body motion.
 
 ## 123. Preserving velocity across a swim loop
 
-The [original swim scene](../../../assets/blender/animation_study/swim_wave_study.blend) uses linear interpolation between 12 authored shapes. The pose at frame 25 matches frame 1. Playback displays frames 1–24 so the endpoint is not shown twice.
+The [original swim scene](assets/blender/animation_study/swim_wave_study.blend) uses linear interpolation between 12 authored shapes. The pose at frame 25 matches frame 1. Playback displays frames 1–24 so the endpoint is not shown twice.
 
 Matching positions at the boundary gives pose continuity. Matching the incoming and outgoing velocities also helps the motion flow through the boundary. Linear segments can meet at the same position while changing velocity abruptly.
 
-The [cubic comparison](../../../assets/blender/animation_study/swim_wave_cubic.blend) uses periodic slopes for the shape-key weights. The [builder](../../../assets/blender/animation_study/build_swim_cubic.py) sets matching endpoint slopes and allows small negative weights for the cubic interpolation.
+The [cubic comparison](assets/blender/animation_study/swim_wave_cubic.blend) uses periodic slopes for the shape-key weights. The [builder](assets/blender/animation_study/build_swim_cubic.py) sets matching endpoint slopes and allows small negative weights for the cubic interpolation.
 
 ### Inspect the seam
 
-1. Play the original and cubic scenes in a loop. Compare the [original review](../../../assets/blender/animation_study/swim_wave_0001-0024.mp4) with the [cubic review](../../../assets/blender/animation_study/swim_wave_cubic_review0001-0024.mp4).
+1. Play the original and cubic scenes in a loop. Compare the [original review](assets/blender/animation_study/swim_wave_0001-0024.mp4) with the [cubic review](assets/blender/animation_study/swim_wave_cubic_review0001-0024.mp4).
 2. Scrub around frames 23–25 and 1–3. Inspect the tail's direction and spacing.
-3. Run the [measurement script](../../../assets/blender/animation_study/measure_swim_seam.py) on each scene with `-- linear` or `-- cubic` after the script argument.
-4. Compare the [linear report](../../../assets/blender/animation_study/swim_seam_linear.json) with the [cubic report](../../../assets/blender/animation_study/swim_seam_cubic.json).
+3. Run the [measurement script](assets/blender/animation_study/measure_swim_seam.py) on each scene with `-- linear` or `-- cubic` after the script argument.
+4. Compare the [linear report](assets/blender/animation_study/swim_seam_linear.json) with the [cubic report](assets/blender/animation_study/swim_seam_cubic.json).
 
 For the eel-like fish, the measured RMS velocity jump fell from about 0.0414 to 0.000473 scene units per frame. Both versions matched the endpoint pose. The maximum sampled error against the analytic shape fell from about 0.0191 to 0.00141 units.
 
-The measurements use local mesh vertices and a 0.02-frame difference at the seam. The analytic comparison samples quarter frames. The [video verifier](../../../assets/blender/animation_study/verify_swim_review.py) decoded all 24 review frames and recorded picture differences in the [video report](../../../assets/blender/animation_study/swim_cubic_video_report.json). Picture differences alone do not establish perceived smoothness.
+The measurements use local mesh vertices and a 0.02-frame difference at the seam. The analytic comparison samples quarter frames. The [video verifier](assets/blender/animation_study/verify_swim_review.py) decoded all 24 review frames and recorded picture differences in the [video report](assets/blender/animation_study/swim_cubic_video_report.json). Picture differences alone do not establish perceived smoothness.
 
 ## 124. Dual-quaternion skinning with translation
 
-Open the [skinning lab](../../../assets/animation_study/dual_quaternion_preview.html). Rotate and translate the second bone, then vary its influence. The dashed circle shows the rest cross-section. Linear blending can shrink the circle as the bones rotate apart. Rigid dual-quaternion blending preserves its radius.
+Open the [skinning lab](assets/animation_study/dual_quaternion_preview.html). Rotate and translate the second bone, then vary its influence. The dashed circle shows the rest cross-section. Linear blending can shrink the circle as the bones rotate apart. Rigid dual-quaternion blending preserves its radius.
 
-A rigid transform can be represented by a unit rotation quaternion and a dual part encoding translation. The [implementation](../../../assets/animation_study/dual_quaternion_skin.js) aligns quaternion signs, blends both parts and normalizes the result. The dual part is also made orthogonal to the real part before transforming points.
+A rigid transform can be represented by a unit rotation quaternion and a dual part encoding translation. The [implementation](assets/animation_study/dual_quaternion_skin.js) aligns quaternion signs, blends both parts and normalizes the result. The dual part is also made orthogonal to the real part before transforming points.
 
 ### Compare with Blender
 
-The [reference builder](../../../assets/blender/animation_study/dual_quaternion_reference.py) evaluates two bones with different rotations and translations using Blender's linear and Preserve Volume modifiers. The [reference data](../../../assets/blender/animation_study/dual_quaternion_reference.json) contains the evaluated vertices.
+The [reference builder](assets/blender/animation_study/dual_quaternion_reference.py) evaluates two bones with different rotations and translations using Blender's linear and Preserve Volume modifiers. The [reference data](assets/blender/animation_study/dual_quaternion_reference.json) contains the evaluated vertices.
 
 Run `node assets/animation_study/test_dual_quaternion.cjs` to compare the implementations. The tested dual-quaternion result differed from Blender by at most about 0.00000016 scene units.
 
@@ -8927,7 +10058,7 @@ Try equal weights at 140°, then reduce the angle. Move the translation slider a
 
 ## 125. Editing dialogue timing against a waveform
 
-Open the [dialogue timing editor](../../../assets/animation_study/dialogue_alignment_preview.html). It displays the recorded waveform, speech cue markers and the interpolated mouth shape. Select a cue and adjust its time in milliseconds. Neighboring cues limit how far it can move.
+Open the [dialogue timing editor](assets/animation_study/dialogue_alignment_preview.html). It displays the recorded waveform, speech cue markers and the interpolated mouth shape. Select a cue and adjust its time in milliseconds. Neighboring cues limit how far it can move.
 
 ### Review and export a timing pass
 
@@ -8936,17 +10067,17 @@ Open the [dialogue timing editor](../../../assets/animation_study/dialogue_align
 3. Move the cue earlier or later in small steps. Replay the phrase to judge the transition.
 4. Export the take JSON. Use Reset timing to return to the original cues.
 
-The [waveform builder](../../../assets/animation_study/build_dialogue_waveform.cjs) reads the mono PCM recording in 10 ms bins. Peak amplitude can help locate changes in energy. It cannot identify a phoneme or establish the correct closure time.
+The [waveform builder](assets/animation_study/build_dialogue_waveform.cjs) reads the mono PCM recording in 10 ms bins. Peak amplitude can help locate changes in energy. It cannot identify a phoneme or establish the correct closure time.
 
-To build a Blender scene from the exported take, run the [dialogue builder](../../../assets/blender/animation_study/dialogue_study.py) in Blender background mode with `--` followed by the JSON file path. The custom output is `dialogue_alignment_custom.blend` in the Blender study folder. It uses the study's original audio.
+To build a Blender scene from the exported take, run the [dialogue builder](assets/blender/animation_study/dialogue_study.py) in Blender background mode with `--` followed by the JSON file path. The custom output is `dialogue_alignment_custom.blend` in the Blender study folder. It uses the study's original audio.
 
-The [example take](../../../assets/animation_study/dialogue_alignment_example.json) shifts one cue by 12 ms. The [Blender verifier](../../../assets/blender/animation_study/verify_dialogue_alignment.py) confirmed the closed mouth pose at its revised time and checked the packed audio. Run the [model tests](../../../assets/animation_study/test_dialogue_alignment.cjs) with `node assets/animation_study/test_dialogue_alignment.cjs`.
+The [example take](assets/animation_study/dialogue_alignment_example.json) shifts one cue by 12 ms. The [Blender verifier](assets/blender/animation_study/verify_dialogue_alignment.py) confirmed the closed mouth pose at its revised time and checked the packed audio. Run the [model tests](assets/animation_study/test_dialogue_alignment.cjs) with `node assets/animation_study/test_dialogue_alignment.cjs`.
 
 ## 126. Camera shake and reduced motion
 
-Open the [camera shake lab](../../../assets/animation_study/camera_shake_preview.html). Scrub the two impacts, then play the scene if comfortable. The camera offset uses smooth noise sampled by elapsed time. An impact envelope rises and decays after each event.
+Open the [camera shake lab](assets/animation_study/camera_shake_preview.html). Scrub the two impacts, then play the scene if comfortable. The camera offset uses smooth noise sampled by elapsed time. An impact envelope rises and decays after each event.
 
-The [model](../../../assets/animation_study/camera_shake.js) combines impact strengths, limits the envelope and squares it to control the shake amplitude. Separate noise channels drive horizontal motion, vertical motion and roll. Sampling the same time gives the same offset at different frame rates.
+The [model](assets/animation_study/camera_shake.js) combines impact strengths, limits the envelope and squares it to control the shake amplitude. Separate noise channels drive horizontal motion, vertical motion and roll. Sampling the same time gives the same offset at different frame rates.
 
 ### Review the controls
 
@@ -8961,24 +10092,24 @@ Run `node assets/animation_study/test_camera_shake.cjs` to check bounds, time sa
 
 ## 127. Extracting and reapplying root motion
 
-Open the [root motion demonstration](../../../assets/blender/animation_study/walk_root_demo.blend). The teal skeleton walks in place. The amber skeleton receives the extracted planar trajectory as a parent transform. Scrub frames 1–316 to compare them. The [review still](../../../assets/blender/animation_study/walk_root_review.png) shows frame 120.
+Open the [root motion demonstration](assets/blender/animation_study/walk_root_demo.blend). The teal skeleton walks in place. The amber skeleton receives the extracted planar trajectory as a parent transform. Scrub frames 1–316 to compare them. The [review still](assets/blender/animation_study/walk_root_review.png) shows frame 120.
 
-The [extraction script](../../../assets/blender/animation_study/extract_root_motion.py) takes the root's horizontal position and heading in armature space. It removes that planar transform from the root pose. The remaining pose retains vertical motion and tilt. The [trajectory](../../../assets/blender/animation_study/walk_root_track.json) records position and unwrapped yaw at each sample.
+The [extraction script](assets/blender/animation_study/extract_root_motion.py) takes the root's horizontal position and heading in armature space. It removes that planar transform from the root pose. The remaining pose retains vertical motion and tilt. The [trajectory](assets/blender/animation_study/walk_root_track.json) records position and unwrapped yaw at each sample.
 
 For a root transform `M` and original pose `P`, the in-place pose is `inverse(M) × P`. Reapplying `M` recovers `P`. The order matters when the character turns.
 
 ### Verify the reconstruction
 
-1. Open the [in-place scene](../../../assets/blender/animation_study/walk_in_place.blend) and inspect the root bone's motion.
-2. Compare it with the [recorded walk](../../../assets/blender/animation_study/cmu_walk_study.blend).
-3. Run the [demo builder](../../../assets/blender/animation_study/build_root_motion_demo.py) on the in-place scene.
-4. Run the [verifier](../../../assets/blender/animation_study/verify_root_motion.py) on the demo with `-- demo` after the script argument.
+1. Open the [in-place scene](assets/blender/animation_study/walk_in_place.blend) and inspect the root bone's motion.
+2. Compare it with the [recorded walk](assets/blender/animation_study/cmu_walk_study.blend).
+3. Run the [demo builder](assets/blender/animation_study/build_root_motion_demo.py) on the in-place scene.
+4. Run the [verifier](assets/blender/animation_study/verify_root_motion.py) on the demo with `-- demo` after the script argument.
 
-The [report](../../../assets/blender/animation_study/walk_root_demo_report.json) compared all 316 sampled frames with the original. The maximum bone matrix element error was about 0.00000048. The extracted planar path measured 3.181 scene units, with a net displacement of 3.173 units. The check covers the recorded samples. Runtime movement, collision and foot locking need separate handling when a game consumes the trajectory.
+The [report](assets/blender/animation_study/walk_root_demo_report.json) compared all 316 sampled frames with the original. The maximum bone matrix element error was about 0.00000048. The extracted planar path measured 3.181 scene units, with a net displacement of 3.173 units. The check covers the recorded samples. Runtime movement, collision and foot locking need separate handling when a game consumes the trajectory.
 
 ## 128. Applying root motion against a wall
 
-Open the [runtime lab](../../../assets/animation_study/root_motion_runtime_preview.html). It uses the [recorded root track](../../../assets/blender/animation_study/walk_root_track.json) from the previous study. The teal path shows the authored motion. The amber path shows the gameplay root after collision clipping.
+Open the [runtime lab](assets/animation_study/root_motion_runtime_preview.html). It uses the [recorded root track](assets/blender/animation_study/walk_root_track.json) from the previous study. The teal path shows the authored motion. The amber path shows the gameplay root after collision clipping.
 
 Each update computes the local delta between successive root transforms. The simulation composes that delta with the current gameplay transform. When the root reaches the wall, its normal displacement is clipped and its lateral displacement is retained.
 
@@ -8989,13 +10120,13 @@ Each update computes the local delta between successive root transforms. The sim
 3. Move the wall and compare update rates. Observe how much displacement the wall removes.
 4. Consider how the character's feet would behave if the walking pose continued while movement was blocked.
 
-The [runtime model](../../../assets/animation_study/root_motion_runtime.js) uses a circular root and one infinite collision plane. It does not solve foot locking or general collision geometry. A game needs a response for blocked motion, such as a stop transition and contact correction.
+The [runtime model](assets/animation_study/root_motion_runtime.js) uses a circular root and one infinite collision plane. It does not solve foot locking or general collision geometry. A game needs a response for blocked motion, such as a stop transition and contact correction.
 
 Run `node assets/animation_study/test_root_motion_runtime.cjs` to check reconstruction and wall clearance at five update rates.
 
 ## 129. Locking feet after root motion is blocked
 
-Open the [foot-lock lab](../../../assets/animation_study/walk_foot_lock_preview.html). It uses the [recorded ankle, toe, knee and hip samples](../../../assets/blender/animation_study/walk_feet_samples.json) from the root-motion study. The wall changes the gameplay root while the source walk continues.
+Open the [foot-lock lab](assets/animation_study/walk_foot_lock_preview.html). It uses the [recorded ankle, toe, knee and hip samples](assets/blender/animation_study/walk_feet_samples.json) from the root-motion study. The wall changes the gameplay root while the source walk continues.
 
 The model identifies candidate contacts when a toe stays below 0.025 scene units for at least five samples. At each contact's start, it records the toe's horizontal position. The solver adjusts the ankle toward that anchor and preserves the two leg lengths where possible.
 
@@ -9006,15 +10137,15 @@ The model identifies candidate contacts when a toe stays below 0.025 scene units
 3. Disable the wall and compare the maximum drift.
 4. Inspect the reach error when the ankle target lies beyond the leg's reach.
 
-The [report](../../../assets/blender/animation_study/walk_foot_contact_report.json) measured a maximum horizontal drift of about 0.060 units in the free walk and 0.402 units with the wall at 0.5. These values describe the detected candidate windows. The [model](../../../assets/animation_study/walk_foot_contacts.js) uses toe height as a proxy for contact. It does not establish actual ground contact.
+The [report](assets/blender/animation_study/walk_foot_contact_report.json) measured a maximum horizontal drift of about 0.060 units in the free walk and 0.402 units with the wall at 0.5. These values describe the detected candidate windows. The [model](assets/animation_study/walk_foot_contacts.js) uses toe height as a proxy for contact. It does not establish actual ground contact.
 
 Run `node assets/animation_study/test_walk_foot_contacts.cjs` to check segment lengths, correction error and the blocked comparison. The study preserves the source foot orientation and omits joint limits and blending at contact boundaries. A production pass needs those checks and a stop or recovery transition.
 
 ## 130. Releasing a foot lock within knee limits
 
-In the [foot-lock lab](../../../assets/animation_study/walk_foot_lock_preview.html), enable 12-frame release and Knee limits. The release fades the final ankle correction into the following swing. The solver limits knee flexion to 5°–150°.
+In the [foot-lock lab](assets/animation_study/walk_foot_lock_preview.html), enable 12-frame release and Knee limits. The release fades the final ankle correction into the following swing. The solver limits knee flexion to 5°–150°.
 
-The [model](../../../assets/animation_study/walk_foot_contacts.js) uses a smoothstep fade. A straight leg has zero flexion in this convention. The solver converts the flexion bounds into minimum and maximum hip-to-ankle distances, then clamps the target distance to that range.
+The [model](assets/animation_study/walk_foot_contacts.js) uses a smoothstep fade. A straight leg has zero flexion in this convention. The solver converts the flexion bounds into minimum and maximum hip-to-ankle distances, then clamps the target distance to that range.
 
 ### Inspect the tradeoff
 
@@ -9022,32 +10153,32 @@ The [model](../../../assets/animation_study/walk_foot_contacts.js) uses a smooth
 2. Enable the knee limits. Scrub the first contact and inspect the reach error.
 3. Compare the locked drift with the hard-lock result. A knee limit can leave a small residual at the anchor.
 
-The [report](../../../assets/blender/animation_study/walk_foot_contact_report.json) measured the largest correction change at release as 0.4023 units for the hard lock and 0.0068 units with the fade and limits. The latter also produced up to 0.00035 units of horizontal locked drift in this sample.
+The [report](assets/blender/animation_study/walk_foot_contact_report.json) measured the largest correction change at release as 0.4023 units for the hard lock and 0.0068 units with the fade and limits. The latter also produced up to 0.00035 units of horizontal locked drift in this sample.
 
 These measurements describe the correction change between adjacent samples. The study does not solve a full-body pose or blend the onset of a new contact. Review knee direction, foot orientation and the transition into the next action in a production rig.
 
 ## 131. Baking the foot correction onto a Blender rig
 
-Open the [baked walk](../../../assets/blender/animation_study/walk_foot_lock_baked.blend). The recorded rig now carries the blocked root and the corrected leg rotations. The [review still](../../../assets/blender/animation_study/walk_foot_lock_review.png) shows frame 60.
+Open the [baked walk](assets/blender/animation_study/walk_foot_lock_baked.blend). The recorded rig now carries the blocked root and the corrected leg rotations. The [review still](assets/blender/animation_study/walk_foot_lock_review.png) shows frame 60.
 
-The [exporter](../../../assets/animation_study/export_walk_ik_bake.cjs) records the sampled root correction and leg targets. The [Blender builder](../../../assets/blender/animation_study/bake_walk_foot_lock.py) converts the desired bone poses into local rotations and keys them on the rig. It preserves the source foot orientation during correction.
+The [exporter](assets/animation_study/export_walk_ik_bake.cjs) records the sampled root correction and leg targets. The [Blender builder](assets/blender/animation_study/bake_walk_foot_lock.py) converts the desired bone poses into local rotations and keys them on the rig. It preserves the source foot orientation during correction.
 
 ### Rebuild and inspect
 
 1. Run `node assets/animation_study/export_walk_ik_bake.cjs` after generating the root and foot samples.
 2. Run the Blender builder on `cmu_walk_study.blend` in background mode.
-3. Run the [verifier](../../../assets/blender/animation_study/verify_walk_foot_bake.py) on the saved scene.
+3. Run the [verifier](assets/blender/animation_study/verify_walk_foot_bake.py) on the saved scene.
 4. Scrub the contact and release around frames 60–90. Inspect the knee direction and foot orientation.
 
-The [report](../../../assets/blender/animation_study/walk_foot_bake_report.json) checked 316 root samples and 632 leg samples. Maximum toe error against the solver was about 0.00000065 units. Keyed knee flexion ranged from about 8° to 81°.
+The [report](assets/blender/animation_study/walk_foot_bake_report.json) checked 316 root samples and 632 leg samples. Maximum toe error against the solver was about 0.00000065 units. Keyed knee flexion ranged from about 8° to 81°.
 
-Quarter-frame inspection initially found a near-straight knee between keys. The revised solver keeps the bend direction consistent and uses an 8°–147° internal range to leave room for interpolation within the requested 5°–150° range. The [subframe verifier](../../../assets/blender/animation_study/verify_walk_subframes.py) sampled 1,890 intermediate leg poses. The [report](../../../assets/blender/animation_study/walk_foot_subframe_report.json) measured a minimum of about 5.85° with no sampled violations.
+Quarter-frame inspection initially found a near-straight knee between keys. The revised solver keeps the bend direction consistent and uses an 8°–147° internal range to leave room for interpolation within the requested 5°–150° range. The [subframe verifier](assets/blender/animation_study/verify_walk_subframes.py) sampled 1,890 intermediate leg poses. The [report](assets/blender/animation_study/walk_foot_subframe_report.json) measured a minimum of about 5.85° with no sampled violations.
 
 These checks cover sampled times. They do not prove continuous-time limits or full-body balance. Review the visible pose before using the result in a shot.
 
 ## 132. Roblox track blending and markers
 
-The [Studio probe](../../../assets/animation_study/roblox_track_probe.txt) creates a temporary two-part rig and two local clips. Their arm poses rotate by +60° and −60°. Each clip has markers named `Beat` with different parameter strings.
+The [Studio probe](assets/animation_study/roblox_track_probe.txt) creates a temporary two-part rig and two local clips. Their arm poses rotate by +60° and −60°. Each clip has markers named `Beat` with different parameter strings.
 
 In one Play Solo client run, the first track reported `early`, `late`, then `early` as playback sped up and wrapped. The stopped track's weight reached zero. Two equal-weight tracks at the same priority produced an arm angle near 0°. Fading the second track out left the first arm pose near +60°.
 
@@ -9057,13 +10188,13 @@ In one Play Solo client run, the first track reported `early`, `late`, then `ear
 2. Inspect the returned angles, marker parameters, weights and stop events.
 3. Stop Play Solo. The probe destroys its temporary rig and tracks.
 
-The [recorded result](../../../assets/animation_study/roblox_track_observation.json) includes the sampled values. The probe uses temporary IDs from [AnimationClipProvider](https://create.roblox.com/docs/reference/engine/classes/AnimationClipProvider.md). These IDs work for local Studio testing. The run did not test replication or published assets.
+The [recorded result](assets/animation_study/roblox_track_observation.json) includes the sampled values. The probe uses temporary IDs from [AnimationClipProvider](https://create.roblox.com/docs/reference/engine/classes/AnimationClipProvider.md). These IDs work for local Studio testing. The run did not test replication or published assets.
 
 The [animation events guide](https://create.roblox.com/docs/animation/events.md) explains marker parameters. The [AnimationTrack reference](https://create.roblox.com/docs/reference/engine/classes/AnimationTrack.md) describes playback, weight and stop signals. Check the actual track priorities and competing tracks when a pose differs from the intended one. Keep gameplay outcomes server-authoritative when a visual marker signals a cosmetic cue.
 
 ## 133. Stopping, fading and seeking a track
 
-The [lifecycle probe](../../../assets/animation_study/roblox_lifecycle_probe.txt) measures a temporary Studio track during an explicit stop, a paused seek and a natural finish. The [recorded observations](../../../assets/animation_study/roblox_lifecycle_observation.json) include elapsed time, track position, weight and joint angle.
+The [lifecycle probe](assets/animation_study/roblox_lifecycle_probe.txt) measures a temporary Studio track during an explicit stop, a paused seek and a natural finish. The [recorded observations](assets/animation_study/roblox_lifecycle_observation.json) include elapsed time, track position, weight and joint angle.
 
 In the stop test, `Stopped` fired immediately after `Stop(0.4)`. The track still had weight near 1. About 0.17 seconds later, its weight was approximately 0.57. `Ended` fired after the fade, with weight 0.
 
@@ -9088,7 +10219,7 @@ Use [Ended](https://create.roblox.com/docs/reference/engine/classes/AnimationTra
 
 The [W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) distinguishes allowed values from suggestions and manual selection from automatic selection. This fish search permits arbitrary text and uses manual selection. Typing alone does not commit the first suggestion.
 
-The [search prototype](../../../assets/ui_ux_study/search-combo.html) keeps DOM focus in the input. Arrow keys identify a suggestion through `aria-activedescendant`, Enter accepts the active suggestion and Escape closes the list. Normal text editing keys remain available. When no suggestion is active, Enter submits the typed search.
+The [search prototype](assets/ui_ux_study/search-combo.html) keeps DOM focus in the input. Arrow keys identify a suggestion through `aria-activedescendant`, Enter accepts the active suggestion and Escape closes the list. Normal text editing keys remain available. When no suggestion is active, Enter submits the typed search.
 
 ## Handle changing requests
 
@@ -9125,9 +10256,9 @@ The palm in the original temporary cove now uses the Blender shape. The gallery 
 
 The previews use DataModel-scoped content and may disappear when Studio closes or the place reopens. No Roblox assets were uploaded. No place was saved or published.
 
-If the study is missing, first recreate the original study with [BuildStudy.commandbar.txt](../../../assets/roblox/poly_studio_study/BuildStudy.commandbar.txt). Then review and run [BuildBlenderPractice.commandbar.txt](../../../assets/roblox/poly_studio_study/BuildBlenderPractice.commandbar.txt) in the Studio Command Bar in Edit mode. The second command requires the original study folder and stops if its gallery already exists. It replaces the original study's temporary palm.
+If the study is missing, first recreate the original study with [BuildStudy.commandbar.txt](assets/roblox/poly_studio_study/BuildStudy.commandbar.txt). Then review and run [BuildBlenderPractice.commandbar.txt](assets/roblox/poly_studio_study/BuildBlenderPractice.commandbar.txt) in the Studio Command Bar in Edit mode. The second command requires the original study folder and stops if its gallery already exists. It replaces the original study's temporary palm.
 
-The [preview tools](../../../assets/roblox/poly_studio_study/) contain the Blender extraction scripts and generated data. Source .blend files remain in [poly_learning](../../../assets/blender/poly_learning/).
+The [preview tools](assets/roblox/poly_studio_study) contain the Blender extraction scripts and generated data. Source .blend files remain in [poly_learning](assets/blender/poly_learning).
 
 For a production asset, use the normal Blender-to-Studio import workflow and verify the mesh, textures, collision and animation. Permanent uploads require separate authorization.
 
@@ -9143,7 +10274,7 @@ This is a source-based design review of the fishing game's boat course panel. It
 
 ## Task and evidence
 
-A player wants to sail to a fishing destination, understand who controls the boat and take over safely. The [boat UI controller](../../../src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau) builds the Set Course panel and displays status, waypoint buttons and cancellation. The [drive controller](../../../src/StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau) starts a route only with an active seat and hull, clears it on manual input and reports arrival. The [boat configuration](../../../src/ReplicatedStorage/Shared/BoatConfig.luau) supplies destination names and zones.
+A player wants to sail to a fishing destination, understand who controls the boat and take over safely. The [boat UI controller](src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau) builds the Set Course panel and displays status, waypoint buttons and cancellation. The [drive controller](src/StarterPlayer/StarterPlayerScripts/Boats/BoatDriveController.luau) starts a route only with an active seat and hull, clears it on manual input and reports arrival. The [boat configuration](src/ReplicatedStorage/Shared/BoatConfig.luau) supplies destination names and zones.
 
 | State | Source behavior | Design question |
 | --- | --- | --- |
@@ -9166,15 +10297,15 @@ These are hypotheses from code inspection. Runtime scaling, other HUD layers, co
 
 Sketch two versions at the same size. In one, retain the current information hierarchy. In the other, show Auto-sailing, the destination, direct distance and a Cancel course action. Include the manual state and a version with a long destination name. Keep the boat view visible.
 
-The [mode exercise](../../../assets/ui_ux_study/boat-mode.html) lets you compare destination-only and explicit status, then simulate steering, cancellation, arrival and leaving the seat. It uses fixed example distance and simplified events. It does not simulate the game's physics or establish usability. Run the study server with `node assets/ui_ux_study/serve.cjs` and open `/boat-mode.html` at the printed address.
+The [mode exercise](assets/ui_ux_study/boat-mode.html) lets you compare destination-only and explicit status, then simulate steering, cancellation, arrival and leaving the seat. It uses fixed example distance and simplified events. It does not simulate the game's physics or establish usability. Run the study server with `node assets/ui_ux_study/serve.cjs` and open `/boat-mode.html` at the printed address.
 
-The [responsive HUD prototype](../../../assets/ui_ux_study/boat-hud.html) applies the proposal to a static illustrated scene. The mode heading carries the primary information, the destination and direct distance form the supporting line, and cancellation stays available while sailing. On narrow screens the panel occupies the available width beneath the scene area. The separate simulator represents steering and arrival events. The design uses web controls and illustrative dimensions, so Roblox scaling and physical input still require testing.
+The [responsive HUD prototype](assets/ui_ux_study/boat-hud.html) applies the proposal to a static illustrated scene. The mode heading carries the primary information, the destination and direct distance form the supporting line, and cancellation stays available while sailing. On narrow screens the panel occupies the available width beneath the scene area. The separate simulator represents steering and arrival events. The design uses web controls and illustrative dimensions, so Roblox scaling and physical input still require testing.
 
 ## Reflow exercise
 
 Review the HUD at a wide viewport and at 320 CSS pixels. At the narrow breakpoint the illustration becomes a separate banner and the controls occupy the available width. Check the longest destination, the active status, cancellation and the simulator controls with enlarged text. Record whether any information or action requires horizontal scrolling.
 
-The [W3C explanation of Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) describes the 320 CSS pixel width for vertically scrolling web content and 256 CSS pixel height for horizontally scrolling content. A two-dimensional exception applies to the relevant content, such as a map or a data table, when its meaning or use requires that layout. Surrounding headings, instructions and controls still need review. The [request table exercise](../../../assets/ui_ux_study/requests.html) keeps its table in a scrolling region while the surrounding controls can reflow.
+The [W3C explanation of Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) describes the 320 CSS pixel width for vertically scrolling web content and 256 CSS pixel height for horizontally scrolling content. A two-dimensional exception applies to the relevant content, such as a map or a data table, when its meaning or use requires that layout. Surrounding headings, instructions and controls still need review. The [request table exercise](assets/ui_ux_study/requests.html) keeps its table in a scrolling region while the surrounding controls can reflow.
 
 Test text enlargement separately and inspect keyboard focus as you scroll. This source-based design has not been checked in a rendered browser at these sizes. The web criterion does not establish a Roblox conformance result.
 
@@ -9196,7 +10327,7 @@ This isolated example lacks the surrounding form. The visual observation support
 
 ## Apply the reasoning
 
-The [market layout study](../../../assets/ui_ux_study/market-redesign.html) places Sell selected beside Sell all. The latter opens a confirmation dialog with Keep fish and Sell all. The study uses a shared primary style and a secondary style. The [stylesheet](../../../assets/ui_ux_study/market-redesign.css) also gives buttons a minimum 44-pixel width and height in this web prototype.
+The [market layout study](assets/ui_ux_study/market-redesign.html) places Sell selected beside Sell all. The latter opens a confirmation dialog with Keep fish and Sell all. The study uses a shared primary style and a secondary style. The [stylesheet](assets/ui_ux_study/market-redesign.css) also gives buttons a minimum 44-pixel width and height in this web prototype.
 
 Consider the task and consequences at each step. Selling selected fish is the routine action. Selling everything can remove fish the player wants to keep. A secondary treatment can reduce its visual prominence in the initial panel. At confirmation, use explicit wording and show the scope and value of the sale. Make keeping the fish easy to choose. A distinctive destructive style may be useful if testing shows that the consequence remains unclear. Verify its text and focus contrast in every state.
 
@@ -9219,7 +10350,7 @@ The public example was viewed visually. The market comparison is source-based. N
 
 Two people planning a fishing trip need to know which plan is current, who changed it and how to recover their own work. Presence can suggest who is participating. It does not prove that a field is locked or that someone has seen a change.
 
-The [shared trip prototype](../../../assets/ui_ux_study/collaboration.html) simulates two editors. Each has a draft based on a snapshot. The shared plan and change history show accepted updates. The example uses explicit saves and field versions.
+The [shared trip prototype](assets/ui_ux_study/collaboration.html) simulates two editors. Each has a draft based on a snapshot. The shared plan and change history show accepted updates. The example uses explicit saves and field versions.
 
 ## Explore the scenarios
 
@@ -9244,7 +10375,7 @@ The exercise uses local state and fictional identities. It does not implement ne
 
 ## Scope
 
-This review follows the [shop controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/CosmeticShopUiController.luau), [cosmetic configuration](../../../src/ReplicatedStorage/Shared/CosmeticsConfig.luau) and [inventory service](../../../src/ServerScriptService/Economy/PlayerInventoryService.luau). A read-only desktop observation covered the closed shop pill. No purchase or phone test was performed.
+This review follows the [shop controller](src/StarterPlayer/StarterPlayerScripts/Economy/CosmeticShopUiController.luau), [cosmetic configuration](src/ReplicatedStorage/Shared/CosmeticsConfig.luau) and [inventory service](src/ServerScriptService/Economy/PlayerInventoryService.luau). A read-only desktop observation covered the closed shop pill. No purchase or phone test was performed.
 
 ## Desktop observation
 
@@ -9262,7 +10393,7 @@ Robux actions can lead to a platform purchase prompt after the server responds. 
 
 ## Trace interrupted feedback
 
-Try the [shop interaction study](../../../assets/ui_ux_study/shop-study.html). It simulates coin purchases, lost responses and a platform prompt. The balance and ownership shown to the shopper can lag the simulated service until reconciliation.
+Try the [shop interaction study](assets/ui_ux_study/shop-study.html). It simulates coin purchases, lost responses and a platform prompt. The balance and ownership shown to the shopper can lag the simulated service until reconciliation.
 
 The study moves focus to Check ownership when a lost response hides the original action. When an action disappears after completion, focus moves to Equip if available or to the status message. Adapter tests check these focus calls. Native keyboard and screen-reader behavior still need rendered testing.
 
@@ -9286,7 +10417,7 @@ For Robux, distinguish requesting the platform prompt from completing a purchase
 
 ## Compare alternatives
 
-![Inline affordability feedback and item details](../../../assets/ui_ux_study/research/cosmetic-shop-concepts.svg)
+![Inline affordability feedback and item details](assets/ui_ux_study/research/cosmetic-shop-concepts.svg)
 
 The illustration uses the configured 12,500 coin price for Coral Weave Net and a fictional 9,000 coin balance. The 3,500 coin shortfall is visible in both options. The preview is schematic.
 
@@ -9319,11 +10450,11 @@ This source review compares Horizon market, boat dock and fish book. It identifi
 | Escape | Each controller listens to InputBegan, skips processed input and calls its close function on Escape. The economy controller closes both market and showcase. | Test Escape with Roblox menus and with multiple interfaces open. Define which surface owns dismissal. |
 | Layering | The three ScreenGuis set DisplayOrder to 15. | Equal values alone do not prove simultaneous overlap. Test opening paths and notification placement. |
 
-Source references · [Market](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau), [boat dock](../../../src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau), [fish book](../../../src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau).
+Source references · [Market](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau), [boat dock](src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau), [fish book](src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau).
 
 ## Size and input
 
-The [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) computes a scale from viewport width and height and clamps it to 0.55–1. If a 0.623 scale applies uniformly, a 28-unit close control would appear about 17.4 units wide and high. Measure AbsoluteSize and the usable hit region in Studio and on physical touch devices before treating this estimate as a defect.
+The [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) computes a scale from viewport width and height and clamps it to 0.55–1. If a 0.623 scale applies uniformly, a 28-unit close control would appear about 17.4 units wide and high. Measure AbsoluteSize and the usable hit region in Studio and on physical touch devices before treating this estimate as a defect.
 
 The reviewed files connect close buttons through MouseButton1Click. A search of the client scripts found no explicit SelectedObject or NextSelection direction assignments. Roblox can provide default navigation, so verify actual controller behavior before concluding that focus is unavailable.
 
@@ -9333,7 +10464,7 @@ Define a consistent close control with a recognizable label or symbol, adequate 
 
 Review whether a shared component would reduce inconsistent fixes. Keep each modal’s open, close and distance rules with its owner. Decide how the active modal is tracked before changing input routing.
 
-The [dialog stack exercise](../../../assets/ui_ux_study/modal-stack.js) explores a list refresh while a confirmation is open. It retains top-dialog focus and falls back to an available control if the previous target disappears. This is a model for discussion and has no connection to Roblox input.
+The [dialog stack exercise](assets/ui_ux_study/modal-stack.js) explores a list refresh while a confirmation is open. It retains top-dialog focus and falls back to an available control if the previous target disappears. This is a model for discussion and has no connection to Roblox input.
 
 ## Verification
 
@@ -9343,7 +10474,7 @@ The [dialog stack exercise](../../../assets/ui_ux_study/modal-stack.js) explores
 4. Select an item and refresh the list. Check focus location, activation and return focus after dismissal.
 5. Record the build, input device, viewport, screenshots and outcome. Revisit the design proposal after observing failures.
 
-The [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md) covers shared components and focus. This review supplies source observations and test questions. It does not establish live game behavior.
+The [learning guide](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md) covers shared components and focus. This review supplies source observations and test questions. It does not establish live game behavior.
 
 ---
 
@@ -9423,7 +10554,7 @@ This review combines source inspection with a Studio Play Solo check of Horizon 
 
 ## Geometry estimates
 
-The [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) computes a scale from viewport width and height, with a floor of 0.55. At 666 × 374, its formula gives about 0.623. If applied uniformly to the panel, the 30-unit claim height becomes about 18.7 units and the close control becomes about 17.5 × 17.5. Without scaling, a centered 412-unit panel extends 19 units beyond each vertical edge of that viewport.
+The [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) computes a scale from viewport width and height, with a floor of 0.55. At 666 × 374, its formula gives about 0.623. If applied uniformly to the panel, the 30-unit claim height becomes about 18.7 units and the close control becomes about 17.5 × 17.5. Without scaling, a centered 412-unit panel extends 19 units beyond each vertical edge of that viewport.
 
 These are conditional estimates. The Studio measurements below confirm uniform size reduction in the two tested phone presets. Insets, other UI layers and device density can change the usable area. Run `node assets/ui_ux_study/research/daily-panel-layout.cjs` to compare assumptions.
 
@@ -9447,11 +10578,11 @@ Studio reported memory-only persistence. The console showed no additional errors
 3. Show a pending claim state until the server responds. Preserve the task and allow recovery after a rejection or uncertain result. Keep reward authority on the server.
 4. Test daily and weekly states, all claimed, a bonus available, long titles and a delayed response. Check touch, keyboard and controller navigation. Ask players to find and claim a weekly reward, recording first action, errors and recovery.
 
-The [responsive task-panel prototype](../../../assets/ui_ux_study/task-panel.html) explores this iteration with fictional data. It wraps titles, scrolls the task list when space is limited, marks the active period and shows pending and failed claims. Use the lost-response control to see why an unknown outcome needs a status check before another claim. The simulation reuses the [daily practice model](../../../assets/ui_ux_study/daily-practice.js). Its web target sizes and layout are study choices. A Roblox implementation needs platform-specific sizing and a new playtest.
+The [responsive task-panel prototype](assets/ui_ux_study/task-panel.html) explores this iteration with fictional data. It wraps titles, scrolls the task list when space is limited, marks the active period and shows pending and failed claims. Use the lost-response control to see why an unknown outcome needs a status check before another claim. The simulation reuses the [daily practice model](assets/ui_ux_study/daily-practice.js). Its web target sizes and layout are study choices. A Roblox implementation needs platform-specific sizing and a new playtest.
 
 ## Visual study
 
-![Task panel layout concepts](../../../assets/ui_ux_study/research/task-panel-study.png)
+![Task panel layout concepts](assets/ui_ux_study/research/task-panel-study.png)
 
 The illustration compares a wider panel with a compact layout. The compact list shows a partial next row and a scroll indicator. The header and claim action remain visible. The active period uses a label, a distinct background and an underline.
 
@@ -9465,7 +10596,7 @@ The caller supplies measured text heights for the chosen width and font. The sam
 
 ### Roblox text measurements
 
-The [measurement snapshot](../../../assets/ui_ux_study/research/task-title-measurements.json) uses Studio’s TextService for all 28 distinct titles in the current daily and weekly configurations. At the proposed 420-unit text width, all titles fit one line at GothamBold sizes 16, 18 and 20. At 240 units, 4 titles wrap at size 16, 11 at size 18 and 14 at size 20. The measured two-line height at size 20 is 40 units.
+The [measurement snapshot](assets/ui_ux_study/research/task-title-measurements.json) uses Studio’s TextService for all 28 distinct titles in the current daily and weekly configurations. At the proposed 420-unit text width, all titles fit one line at GothamBold sizes 16, 18 and 20. At 240 units, 4 titles wrap at size 16, 11 at size 18 and 14 at size 20. The measured two-line height at size 20 is 40 units.
 
 Run `node assets/ui_ux_study/research/task-title-review.cjs` to feed the measured heights into the layout exercise. The snapshot test detects changes to the title set. Other widths, fonts and translations need fresh measurements. The service measurements still need a rendered UI check with the chosen label settings.
 
@@ -9485,10 +10616,10 @@ The mock was created only in the client and disappeared when Play mode stopped. 
 
 ## Sources
 
-- [Daily Tasks UI controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/DailyTasksUiController.luau)
-- [Daily task configuration](../../../src/ReplicatedStorage/Shared/DailyTasksConfig.luau)
-- [Weekly task configuration](../../../src/ReplicatedStorage/Shared/WeeklyTasksConfig.luau)
-- [Economy state store](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyStateStore.luau)
+- [Daily Tasks UI controller](src/StarterPlayer/StarterPlayerScripts/Economy/DailyTasksUiController.luau)
+- [Daily task configuration](src/ReplicatedStorage/Shared/DailyTasksConfig.luau)
+- [Weekly task configuration](src/ReplicatedStorage/Shared/WeeklyTasksConfig.luau)
+- [Economy state store](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyStateStore.luau)
 
 ---
 
@@ -9498,7 +10629,7 @@ The mock was created only in the client and disappeared when Play mode stopped. 
 
 ## Context
 
-The [Daily Tasks controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/DailyTasksUiController.luau) displays daily completion on the HUD pill. Its notification dot represents claimable rewards across daily and weekly tasks. The modal has separate period tabs and a reset countdown. The [inventory service](../../../src/ServerScriptService/Economy/PlayerInventoryService.luau) validates and awards claims for each period.
+The [Daily Tasks controller](src/StarterPlayer/StarterPlayerScripts/Economy/DailyTasksUiController.luau) displays daily completion on the HUD pill. Its notification dot represents claimable rewards across daily and weekly tasks. The modal has separate period tabs and a reset countdown. The [inventory service](src/ServerScriptService/Economy/PlayerInventoryService.luau) validates and awards claims for each period.
 
 ## Design question
 
@@ -9512,7 +10643,7 @@ Suppose daily progress is 2/3 and weekly rewards are ready. The pill can show 2/
 | Keep a compact pill and open the period with a ready reward | Can shorten the path to claiming | Automatic selection may surprise returning players |
 | Keep the pill and add a period-specific message in the modal | Preserves the existing HUD footprint | Players may still misunderstand the dot before opening |
 
-The [isolated practice](../../../assets/ui_ux_study/daily-practice.html) explores explicit labels and period-specific claims. Its fictional state includes a simulated failure and reset during a pending claim. It uses no Roblox data and does not implement the game’s network contract.
+The [isolated practice](assets/ui_ux_study/daily-practice.html) explores explicit labels and period-specific claims. Its fictional state includes a simulated failure and reset during a pending claim. It uses no Roblox data and does not implement the game’s network contract.
 
 ## Study and decision
 
@@ -9530,7 +10661,7 @@ Research for Fishnett, set in Horizon, reviewed 17 December 2026. This reference
 
 ## The game's identity
 
-The [Concept Summary](../01_Vision/Concept_Summary.md) describes a cozy fishing-first game that gradually opens into more adventurous waters. Players cast, haul, sell or showcase fish, upgrade equipment and travel. Easy casting offers a relaxed path and Challenge adds optional timing rewards. Sunny Island establishes the calm visual language, while Lantern Harbor and the outer waters introduce evening, depth and weather.
+The [Concept Summary](myrobloxgame/docs/01_Vision/Concept_Summary.md) describes a cozy fishing-first game that gradually opens into more adventurous waters. Players cast, haul, sell or showcase fish, upgrade equipment and travel. Easy casting offers a relaxed path and Challenge adds optional timing rewards. Sunny Island establishes the calm visual language, while Lantern Harbor and the outer waters introduce evening, depth and weather.
 
 The design should make the first cast obvious, the catch satisfying and the next goal visible. New systems should support the fishing loop without making the calm route feel compulsory or punitive. Roblox's [core-loop guide](https://create.roblox.com/docs/production/game-design/core-loops) describes repeated actions and progression as connected layers. Its [onboarding guide](https://create.roblox.com/docs/production/game-design/onboarding) recommends teaching essentials and reaching enjoyable play quickly.
 
@@ -9557,7 +10688,7 @@ The [Interaction Design Foundation's visual hierarchy guide](https://www.interac
 
 Research the object before assigning decorative motifs. Real [cast nets](https://en.wikipedia.org/wiki/Cast_net) spread in flight, have weights distributed along the edge, and are retrieved by a handline. Real constructions vary, so collect several clear views of the particular type being stylized.
 
-For a net study, compare the opening, mesh spacing, weighted perimeter, handline attachment and the gathered shape. A recognizable feature can be exaggerated moderately if it still explains how the net works. The user's feedback was that the previous symbols did not resemble their intended subjects. Treat that as unresolved visual feedback. The raised emblems in the current [Net Design Collection](Net%20Design%20Collection.md) are decorative and have no gameplay function. Their recognizability has not been validated with players.
+For a net study, compare the opening, mesh spacing, weighted perimeter, handline attachment and the gathered shape. A recognizable feature can be exaggerated moderately if it still explains how the net works. The user's feedback was that the previous symbols did not resemble their intended subjects. Treat that as unresolved visual feedback. The raised emblems in the current [Net Design Collection](myrobloxgame/docs/06_References/Net%20Design%20Collection.md) are decorative and have no gameplay function. Their recognizability has not been validated with players.
 
 For each net, first describe its construction in ordinary words, then sketch its distinctive fittings and weave. Compare unlabeled silhouettes and materials with the references. Use ornament only when its connection to the theme is legible. A crown, moon or lightning mark needs its own recognizable reference if retained. A natural knot or handline junction is a useful alternative study for the center.
 
@@ -9569,15 +10700,15 @@ For each net, first describe its construction in ordinary words, then sketch its
 - Roblox supports custom meshes, rigging and PBR maps. Test scale, orientation, material appearance and collision in Studio. Imported meshes and procedural client visuals have different costs and workflows.
 - Reuse identical assets where possible. Many separate parts, moving objects, transparent layers and shadow-casting lights can increase rendering cost. Profile the actual scene on target devices.
 
-Sources include the [Blender mesh structure manual](https://docs.blender.org/manual/en/latest/modeling/meshes/structure.html), [Roblox custom 3D assets](https://create.roblox.com/docs/art/modeling) and [Roblox performance guidance](https://create.roblox.com/docs/performance-optimization/improve). Existing hands-on exercises are in the [Low Poly Design Learning Workbook](Low%20Poly%20Design%20Learning%20Workbook.md).
+Sources include the [Blender mesh structure manual](https://docs.blender.org/manual/en/latest/modeling/meshes/structure.html), [Roblox custom 3D assets](https://create.roblox.com/docs/art/modeling) and [Roblox performance guidance](https://create.roblox.com/docs/performance-optimization/improve). Existing hands-on exercises are in the [Low Poly Design Learning Workbook](myrobloxgame/docs/06_References/Low%20Poly%20Design%20Learning%20Workbook.md).
 
 ## World, lighting and navigation
 
-The world is documented as six zones, from Sunny Island and Lantern Harbor to Driftshore, Bluewide, DeepReef and SunkenReach. The current [ZoneMapConfig](../../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau) describes polygon zones and land exclusions. Physical geometry and zone boundaries need separate verification in Studio.
+The world is documented as six zones, from Sunny Island and Lantern Harbor to Driftshore, Bluewide, DeepReef and SunkenReach. The current [ZoneMapConfig](src/ReplicatedStorage/Shared/ZoneMapConfig.luau) describes polygon zones and land exclusions. Physical geometry and zone boundaries need separate verification in Studio.
 
 Build readable routes with landmarks, clear approaches and visible destinations. Sunny Island's documented hub places the pier, market, showcases and boat dock near spawn. Check the first-person approach, boat approach and overhead map separately. Keep navigation landmarks distinct in fog and at night.
 
-Lighting changes the appearance of materials and water. Check the same asset under the project's day, dusk, night and weather conditions. Avoid excessive brightness or haze that hides fish shadows, shore edges or UI. See [Roblox global lighting](https://create.roblox.com/docs/environment/lighting), [Sunny Island](../03_World/Sunny%20Island.md) and [WorldEnvironmentConfig](../../../src/ReplicatedStorage/Shared/WorldEnvironmentConfig.luau).
+Lighting changes the appearance of materials and water. Check the same asset under the project's day, dusk, night and weather conditions. Avoid excessive brightness or haze that hides fish shadows, shore edges or UI. See [Roblox global lighting](https://create.roblox.com/docs/environment/lighting), [Sunny Island](myrobloxgame/docs/03_World/Sunny%20Island.md) and [WorldEnvironmentConfig](src/ReplicatedStorage/Shared/WorldEnvironmentConfig.luau).
 
 For natural references, NOAA explains that [shore shape and weather influence tides](https://oceanservice.noaa.gov/education/tutorial_tides/tides08_othereffects.html). An [estuary](https://oceanservice.noaa.gov/facts/estuary.html) mixes fresh and salt water. [Corals](https://oceanservice.noaa.gov/facts/coral.html) are animals, and some reef-building corals rely on algae. A [thermocline](https://oceanservice.noaa.gov/facts/thermocline.html) is a transition between warmer surface water and cooler deep water. These references can inform distinct coastal and deep-water environments while leaving room for the game's fantasy setting.
 
@@ -9595,7 +10726,7 @@ Plan the cast in phases of anticipation, release, spread, splash, soak and gathe
 
 Keyframes store values at times and interpolation determines the transitions. Use the [Blender keyframe guide](https://docs.blender.org/manual/en/latest/animation/keyframes/introduction.html) to examine curves. Separate ambient water, interaction feedback and music in the mix. Check volume and repetition over a long session. [Roblox sound](https://create.roblox.com/docs/sound) describes sound objects, groups and effects.
 
-The [Fish Animation and Locomotion Reference](Fish%20Animation%20and%20Locomotion%20Reference.md) covers fish motion. Fish should retain species-specific silhouettes through bends and turns. Test tails, fins, skin weights and alignment with the surface shadow.
+The [Fish Animation and Locomotion Reference](myrobloxgame/docs/06_References/Fish%20Animation%20and%20Locomotion%20Reference.md) covers fish motion. Fish should retain species-specific silhouettes through bends and turns. Test tails, fins, skin weights and alignment with the surface shadow.
 
 Roblox's [animation guide](https://create.roblox.com/docs/animation) describes animation tools and events. Its [particle guide](https://create.roblox.com/docs/effects/particle-emitters) notes that quality settings affect appearance. For a splash, check particle size, lifetime, transparency and visibility at low graphics settings. Keep the net and fish readable through the effect. Synchronize sounds with the visible contact frame.
 
@@ -9613,13 +10744,13 @@ Use prototypes to answer specific questions before producing a full asset set. A
 
 ## Gameplay, progression and economy
 
-The current [CastingConstants](../../../src/ReplicatedStorage/Shared/CastingConstants.luau) defines a 0.5-second cast, a 0.6-second cooldown and separate bite chances for shadow and open-water fishing. These constants alone do not determine earnings. Net stats, zone pools, mutations, size, inventory and reward claims also matter.
+The current [CastingConstants](src/ReplicatedStorage/Shared/CastingConstants.luau) defines a 0.5-second cast, a 0.6-second cooldown and separate bite chances for shadow and open-water fishing. These constants alone do not determine earnings. Net stats, zone pools, mutations, size, inventory and reward claims also matter.
 
-The project describes seven main nets and eight special nets. Main nets cap rarity, while special nets inherit the highest owned main-ladder cap. Check [NetConfig](../../../src/ReplicatedStorage/Shared/NetConfig.luau) and [Net Progression and Shop](../02_Systems/Net%20Progression%20and%20Shop.md) for current values. Price, reach, capacity and speed should be evaluated together.
+The project describes seven main nets and eight special nets. Main nets cap rarity, while special nets inherit the highest owned main-ladder cap. Check [NetConfig](src/ReplicatedStorage/Shared/NetConfig.luau) and [Net Progression and Shop](myrobloxgame/docs/02_Systems/Net%20Progression%20and%20Shop.md) for current values. Price, reach, capacity and speed should be evaluated together.
 
 Track currency sources such as sales, showcases, tasks and book rewards, plus sinks such as nets, boats and upgrades. Separate liquid coins from unsold fish and unclaimed rewards. Compare time to affordable purchases across multiple fresh profiles and play styles. Expected value is the sum of each outcome's probability multiplied by its value. Rare outcomes and pity rules can change the distribution, so inspect tails and dry streaks as well as averages.
 
-The [45-minute report](../05_Production/Phase%202%20Fresh-Profile%2045-Minute%20Progression%20Report.md) records one historical run. It flagged a large weekly reward burst, a boat snag and UI overlap. It did not establish the typical time to afford the first upgrade. Avoid changing balance on that single observation alone.
+The [45-minute report](myrobloxgame/docs/05_Production/Phase%202%20Fresh-Profile%2045-Minute%20Progression%20Report.md) records one historical run. It flagged a large weekly reward burst, a boat snag and UI overlap. It did not establish the typical time to afford the first upgrade. Avoid changing balance on that single observation alone.
 
 Roblox's [economy guide](https://create.roblox.com/docs/production/game-design/balance-virtual-economies) discusses sources, sinks and impact estimation. Its [quest guide](https://create.roblox.com/docs/production/game-design/introduction-to-quest-design) describes teaching, variety and narrative uses. Favor optional goals that invite exploration while keeping the core fishing loop viable.
 
@@ -9633,9 +10764,9 @@ Story moments should clarify a place or reward and leave player control intact. 
 
 The workspace uses disk-based Luau as the source of truth and Studio for unsynced world instances and inspection. Server services own catches, currency and inventory. Treat client requests as untrusted and validate types, finite values, ownership, distance and rate limits. See [Roblox client-server security](https://create.roblox.com/docs/scripting/security/client-server-boundary).
 
-Data stores persist across places in an experience. Concurrent writes require care, and Studio access can touch live data. Use an isolated test experience for persistence checks. See [Roblox data stores](https://create.roblox.com/docs/cloud-services/data-stores) and the project's [DataStore Persistence](../04_Tech/DataStore%20Persistence.md).
+Data stores persist across places in an experience. Concurrent writes require care, and Studio access can touch live data. Use an isolated test experience for persistence checks. See [Roblox data stores](https://create.roblox.com/docs/cloud-services/data-stores) and the project's [DataStore Persistence](myrobloxgame/docs/04_Tech/DataStore%20Persistence.md).
 
-The [Release Validation Phases](../05_Production/Release%20Validation%20Phases.md) records historical checks and outstanding work. A passing offline simulation establishes only the modeled assumptions. Physical touch input, multi-server persistence and deployed telemetry need their own evidence.
+The [Release Validation Phases](myrobloxgame/docs/05_Production/Release%20Validation%20Phases.md) records historical checks and outstanding work. A passing offline simulation establishes only the modeled assumptions. Physical touch input, multi-server persistence and deployed telemetry need their own evidence.
 
 ## Research and review method
 
@@ -9681,7 +10812,7 @@ Separate visual animation from network updates. A client animation can run witho
 
 ## Estimate a resource budget
 
-The [transfer exercise](../../../assets/ui_ux_study/research/resource-budget.cjs) estimates asset bytes on cache misses and bytes from updates. Run it with `node assets/ui_ux_study/research/resource-budget.cjs`. The example inputs are invented. Change session count, cache hit rate and update frequency to test sensitivity.
+The [transfer exercise](assets/ui_ux_study/research/resource-budget.cjs) estimates asset bytes on cache misses and bytes from updates. Run it with `node assets/ui_ux_study/research/resource-budget.cjs`. The example inputs are invented. Change session count, cache hit rate and update frequency to test sensitivity.
 
 The model assumes one asset opportunity per session, a fixed average update size and no protocol overhead. It excludes rendering, device power, server processing, storage and network conditions. Transfer volume cannot establish energy use or carbon emissions. Measure representative devices and workloads before making environmental claims. Consider the lifecycle of the feature and the accessibility cost of reducing feedback.
 
@@ -9711,7 +10842,7 @@ Keyboard access and a click or tap alternative need separate evaluation. Arrow-k
 
 ## Try the ordering exercise
 
-Open the [reordering prototype](../../../assets/ui_ux_study/reorder.html). Drag a handle onto another row to move the item to that position. Repeat the task using only the move buttons. Both paths use the same ordering operation. The buttons include the fish name in their accessible labels.
+Open the [reordering prototype](assets/ui_ux_study/reorder.html). Drag a handle onto another row to move the item to that position. Repeat the task using only the move buttons. Both paths use the same ordering operation. The buttons include the fish name in their accessible labels.
 
 Check the first and last positions, the confirmation message and focus after a move. At a boundary, focus moves to the remaining available direction for that item. Reset restores the original order.
 
@@ -9764,10 +10895,10 @@ Record the input method and whether the task was completed independently. Keep a
 
 ## Source references
 
-- [Input handling](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau)
-- [Aim preview](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau)
-- [HUD feedback](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau)
-- [Server casting](../../../src/ServerScriptService/NetCasting/NetCastingService.luau)
+- [Input handling](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau)
+- [Aim preview](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau)
+- [HUD feedback](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau)
+- [Server casting](src/ServerScriptService/NetCasting/NetCastingService.luau)
 
 ---
 
@@ -10365,7 +11496,7 @@ This source-based review examines finding fish, understanding progress and claim
 
 ## Task and evidence
 
-Imagine a player filtering the Fish Book to Sunny Island, looking for an undiscovered species and deciding whether to claim a reward. The [book controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau) filters the species grid by zone and rarity. Its discovery total and claimable amount are calculated across the book. The [inventory service](../../../src/ServerScriptService/Economy/PlayerInventoryService.luau) processes an All claim across discovered species and unlocked milestones. The request contains no filter.
+Imagine a player filtering the Fish Book to Sunny Island, looking for an undiscovered species and deciding whether to claim a reward. The [book controller](src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau) filters the species grid by zone and rarity. Its discovery total and claimable amount are calculated across the book. The [inventory service](src/ServerScriptService/Economy/PlayerInventoryService.luau) processes an All claim across discovered species and unlocked milestones. The request contains no filter.
 
 | Step | Source behavior | Question to investigate |
 | --- | --- | --- |
@@ -10405,11 +11536,11 @@ The task is to sell a chosen fish while keeping another. The player needs to dis
 
 | Step | Source evidence | Question to investigate |
 | --- | --- | --- |
-| Open the market | [EconomyUiController](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) opens the market and clears the selection. | Can players find the sell view at the buyer? |
+| Open the market | [EconomyUiController](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) opens the market and clears the selection. | Can players find the sell view at the buyer? |
 | Select | The same controller tracks selected UIDs and displays the selected count and value on Sell Selected. | Can players tell which fish are selected without relying on color? |
 | Submit | The selected and all buttons send different modes through SellFish and immediately clear the local selection. | If the request is rejected, can players reconstruct their intent? |
-| Validate | [EconomyService](../../../src/ServerScriptService/Economy/EconomyService.luau) checks payload, debounce and proximity. Several branches return without sending SellCompleted. | What does the player understand when no receipt arrives? |
-| Confirm | [PlayerInventoryService](../../../src/ServerScriptService/Economy/PlayerInventoryService.luau) applies a valid sale and emits state. The service sends SellCompleted when soldCount is positive. [EconomyStateStore](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyStateStore.luau) forwards the receipt to listeners and the UI shows a toast. | Can players explain the result and distinguish it from a pending request? |
+| Validate | [EconomyService](src/ServerScriptService/Economy/EconomyService.luau) checks payload, debounce and proximity. Several branches return without sending SellCompleted. | What does the player understand when no receipt arrives? |
+| Confirm | [PlayerInventoryService](src/ServerScriptService/Economy/PlayerInventoryService.luau) applies a valid sale and emits state. The service sends SellCompleted when soldCount is positive. [EconomyStateStore](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyStateStore.luau) forwards the receipt to listeners and the UI shows a toast. | Can players explain the result and distinguish it from a pending request? |
 
 ## Measurement plan
 
@@ -10423,7 +11554,7 @@ If instrumentation is approved, specify a short-lived correlation token, server-
 
 Try preserving the selection until a confirmed result, with visible pending and recovery states. Prevent duplicate submissions while the outcome is unknown. For Sell All, test whether a clear summary or confirmation helps people understand its scope. The source review suggests these questions; it does not establish the frequency or severity of actual mistakes.
 
-Use the [funnel exercise](../../../assets/ui_ux_study/research/funnel.cjs) to compare confirmed success per enrolled attempt with success per observed submission. The exercise uses fictional traces and does not measure the game.
+Use the [funnel exercise](assets/ui_ux_study/research/funnel.cjs) to compare confirmed success per enrolled attempt with success per observed submission. The exercise uses fictional traces and does not measure the game.
 
 ---
 
@@ -10437,7 +11568,7 @@ area: references
 
 # Fishnett Approved HUD Interaction Concept
 
-![Explore, Aim and Soak concept](../../../assets/ui_ux_design_plan/horizon-hud-interaction-states-approved.png)
+![Explore, Aim and Soak concept](assets/ui_ux_design_plan/horizon-hud-interaction-states-approved.png)
 
 ## Reference
 
@@ -10460,8 +11591,8 @@ Original generated concept shown in this conversation. The user approved its vis
 
 ## Related
 
-- [Implementation plan](../05_Production/Fishnett%20UI%20and%20HUD%20Design%20Plan.md)
-- [Net Casting System](../02_Systems/Net%20Casting%20System.md)
+- [Implementation plan](myrobloxgame/docs/05_Production/Fishnett%20UI%20and%20HUD%20Design%20Plan.md)
+- [Net Casting System](myrobloxgame/docs/02_Systems/Net%20Casting%20System.md)
 
 ---
 
@@ -10520,7 +11651,7 @@ For each new species, record its reference, distinguishing silhouette, main mark
 
 ## Rare-tier continuity gate
 
-The baseline is the 29 existing Common, Uncommon and Unusual fish. Use the **original in-game models shown in the left column** of the [29-fish Studio comparison](../../../tools/fish_color_pilot/VisualQA.md) as the compatibility target. Use the right-column approved FBX studies for examples of clearer gills, eyes and markings, not as proof of Roblox import parity or a replacement target for the 29. The middle-column nearest-surface color-transfer clones failed all 29 visual checks; do not use that transfer for the new tier.
+The baseline is the 29 existing Common, Uncommon and Unusual fish. Use the **original in-game models shown in the left column** of the [29-fish Studio comparison](tools/fish_color_pilot/VisualQA.md) as the compatibility target. Use the right-column approved FBX studies for examples of clearer gills, eyes and markings, not as proof of Roblox import parity or a replacement target for the 29. The middle-column nearest-surface color-transfer clones failed all 29 visual checks; do not use that transfer for the new tier.
 
 | Baseline family | Reference species | Carry forward |
 | --- | --- | --- |
@@ -10568,35 +11699,35 @@ Recommended style for the pilot: recognizable anatomy with one restrained Fishne
 
 # Fishnett game UI and HUD study map
 
-Use this map to study interfaces for play in Fishnett. Start with the player's current activity, the information needed to act and the consequences of missing it. The [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md) supplies supporting methods and concepts. Use the [study index](../../../assets/ui_ux_study/index.html) for standalone exercises.
+Use this map to study interfaces for play in Fishnett. Start with the player's current activity, the information needed to act and the consequences of missing it. The [learning guide](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md) supplies supporting methods and concepts. Use the [study index](assets/ui_ux_study/index.html) for standalone exercises.
 
 ## Study areas
 
 | Area | Apply it to the game | Practice and evidence |
 | --- | --- | --- |
-| HUD hierarchy | Separate immediate cast and haul feedback from ongoing world status and optional progression detail. | [World status review](World%20Status%20HUD%20UI%20Review.md) and [License decision](License%20HUD%20Design%20Decision%20Memo.md) |
-| Interaction and game feel | Make aiming, casting, soaking, hauling and cancellation legible. Identify what input is available in each state. | [Net input](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau), [challenge timing study](../../../assets/ui_ux_study/net-timing.html) and guide section 129 |
-| Results and feedback | Review catch identification, rarity, timing, interruption and recovery through the collection. | [Catch reveal source and runtime](UI%20and%20UX%20Design%20Learning%20Guide.md#126-compare-catch-reveal-source-and-runtime-evidence) and [result comparison](../../../assets/ui_ux_study/catch-reveal.html) |
-| Navigation and information | Find fish, compare market choices, inspect gear and return to play. Keep frequently used information easy to find. | [Fish book](Fish%20Book%20UX%20Case%20Study.md), [market review](Market%20UI%20Design%20Review.md) and [cross-interface review](Cross-Interface%20UI%20Consistency%20Review.md) |
-| Quests and progression | Explain requirements, consumed items, rewards and reset consequences before commitment. | [NPC quest review](NPC%20Quest%20Dialog%20UX%20Review.md), [daily tasks review](Daily%20Tasks%20UI%20Design%20Review.md) and [License decision](License%20HUD%20Design%20Decision%20Memo.md) |
-| Spatial and contextual UI | Place prompts near relevant world objects while preserving sightlines and distinguishing interaction range. | [Boat course study](Boat%20Course%20UX%20Case%20Study.md) and guide sections 40, 43, 120 |
-| Input and accessibility | Review touch targets, safe areas, controller focus, keyboard prompts, contrast, text size and motion preferences. | [Mobile UI QA skill](../../../.agents/skills/mobile-ui-qa/SKILL.md), [fishing HUD layout comparison](../../../assets/ui_ux_study/net-hud-layout.html), [quest dialog review](NPC%20Quest%20Dialog%20UX%20Review.md) |
-| Controller input | Trace held actions, menu ownership and focus return during a cast. | [Fishing controller exercise](../../../assets/ui_ux_study/fishing-pad.html), guide section 133 |
-| Spatial aim feedback | Compare the evaluated target, rendered ring and server result across water boundaries. | [Aim feedback exercise](../../../assets/ui_ux_study/aim-feedback.html), guide section 134 |
-| Panel scaling | Inspect panel fit and close targets against assumed safe areas. | [Panel scaling comparison](../../../assets/ui_ux_study/responsive-panels.html), guide section 135 |
-| Platform accessibility | Review text size, transparency and reduced motion against Roblox guidance. | [Roblox UI accessibility guidance review](Roblox%20UI%20Accessibility%20Guidance%20Review.md), guide section 136 |
-| Catch typography | Compare scaled text with flexible-height results for actual fish names. | Guide section 137 and [text comparison sheet](../../../assets/ui_ux_study/research/catch-text-comparison.png) |
-| Menu ownership | Trace shortcuts across menus, photo mode and fishing. | [Menu ownership exercise](../../../assets/ui_ux_study/menu-ownership.html), guide section 138 |
+| HUD hierarchy | Separate immediate cast and haul feedback from ongoing world status and optional progression detail. | [World status review](myrobloxgame/docs/06_References/World%20Status%20HUD%20UI%20Review.md) and [License decision](myrobloxgame/docs/06_References/License%20HUD%20Design%20Decision%20Memo.md) |
+| Interaction and game feel | Make aiming, casting, soaking, hauling and cancellation legible. Identify what input is available in each state. | [Net input](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau), [challenge timing study](assets/ui_ux_study/net-timing.html) and guide section 129 |
+| Results and feedback | Review catch identification, rarity, timing, interruption and recovery through the collection. | [Catch reveal source and runtime](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md#126-compare-catch-reveal-source-and-runtime-evidence) and [result comparison](assets/ui_ux_study/catch-reveal.html) |
+| Navigation and information | Find fish, compare market choices, inspect gear and return to play. Keep frequently used information easy to find. | [Fish book](myrobloxgame/docs/06_References/Fish%20Book%20UX%20Case%20Study.md), [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) and [cross-interface review](myrobloxgame/docs/06_References/Cross-Interface%20UI%20Consistency%20Review.md) |
+| Quests and progression | Explain requirements, consumed items, rewards and reset consequences before commitment. | [NPC quest review](myrobloxgame/docs/06_References/NPC%20Quest%20Dialog%20UX%20Review.md), [daily tasks review](myrobloxgame/docs/06_References/Daily%20Tasks%20UI%20Design%20Review.md) and [License decision](myrobloxgame/docs/06_References/License%20HUD%20Design%20Decision%20Memo.md) |
+| Spatial and contextual UI | Place prompts near relevant world objects while preserving sightlines and distinguishing interaction range. | [Boat course study](myrobloxgame/docs/06_References/Boat%20Course%20UX%20Case%20Study.md) and guide sections 40, 43, 120 |
+| Input and accessibility | Review touch targets, safe areas, controller focus, keyboard prompts, contrast, text size and motion preferences. | [Mobile UI QA skill](.agents/skills/mobile-ui-qa/SKILL.md), [fishing HUD layout comparison](assets/ui_ux_study/net-hud-layout.html), [quest dialog review](myrobloxgame/docs/06_References/NPC%20Quest%20Dialog%20UX%20Review.md) |
+| Controller input | Trace held actions, menu ownership and focus return during a cast. | [Fishing controller exercise](assets/ui_ux_study/fishing-pad.html), guide section 133 |
+| Spatial aim feedback | Compare the evaluated target, rendered ring and server result across water boundaries. | [Aim feedback exercise](assets/ui_ux_study/aim-feedback.html), guide section 134 |
+| Panel scaling | Inspect panel fit and close targets against assumed safe areas. | [Panel scaling comparison](assets/ui_ux_study/responsive-panels.html), guide section 135 |
+| Platform accessibility | Review text size, transparency and reduced motion against Roblox guidance. | [Roblox UI accessibility guidance review](myrobloxgame/docs/06_References/Roblox%20UI%20Accessibility%20Guidance%20Review.md), guide section 136 |
+| Catch typography | Compare scaled text with flexible-height results for actual fish names. | Guide section 137 and [text comparison sheet](assets/ui_ux_study/research/catch-text-comparison.png) |
+| Menu ownership | Trace shortcuts across menus, photo mode and fishing. | [Menu ownership exercise](assets/ui_ux_study/menu-ownership.html), guide section 138 |
 | Live menu overlap | Compare the model with the desktop Play Solo observation. | Guide section 139 |
-| Phone panel geometry | Compare rendered sizes and coordinate origins on two simulated phones. | Guide section 140 and [panel comparison](../../../assets/ui_ux_study/responsive-panels.html) |
-| Market and dock | Compare tab resizing, ownership guidance, scrolling and return to play. | Guide section 141 and [market review](Market%20UI%20Design%20Review.md) |
-| Compact market and dock | Compare measured controls with a layout that reserves larger targets and scrolling space. | Guide section 142 and [layout study](../../../assets/ui_ux_study/market-dock-layout.html) |
-| Story and fishing | Trace the unlock banner and dialogue against active fishing controls and menus. | Guide section 143 and [overlap study](../../../assets/ui_ux_study/story-hud-overlap.html) |
+| Phone panel geometry | Compare rendered sizes and coordinate origins on two simulated phones. | Guide section 140 and [panel comparison](assets/ui_ux_study/responsive-panels.html) |
+| Market and dock | Compare tab resizing, ownership guidance, scrolling and return to play. | Guide section 141 and [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) |
+| Compact market and dock | Compare measured controls with a layout that reserves larger targets and scrolling space. | Guide section 142 and [layout study](assets/ui_ux_study/market-dock-layout.html) |
+| Story and fishing | Trace the unlock banner and dialogue against active fishing controls and menus. | Guide section 143 and [overlap study](assets/ui_ux_study/story-hud-overlap.html) |
 | Compact story | Compare live dialogue bounds, input hints and touch targets on a simulated phone. | Guide section 144 |
-| Story and menu ownership | Inspect hidden dialogue advances with the market and dock open. | Guide section 145 and [ownership comparison](../../../assets/ui_ux_study/story-hud-overlap.html) |
-| Visual language | Establish consistent type, spacing, icon meaning, rarity cues and color roles across bright water and dark panels. | [Layout workshop](UI%20Layout%20and%20Component%20Workshop.md), learning guide sections 41, 78, 104, 108, 109 |
-| State and recovery | Trace loading, empty, rejected and unknown outcomes for sales and purchases. Keep server-confirmed results distinct from pending input. | [Market review](Market%20UI%20Design%20Review.md), guide sections 45, 66, 105 and the [transaction exercise](../../../assets/ui_ux_study/transaction.html) |
-| Shared components | Trace close controls, layer ownership, focus return, resizing and notifications across panels. | [Cross-interface review](Cross-Interface%20UI%20Consistency%20Review.md) and [component workshop](UI%20Layout%20and%20Component%20Workshop.md) |
+| Story and menu ownership | Inspect hidden dialogue advances with the market and dock open. | Guide section 145 and [ownership comparison](assets/ui_ux_study/story-hud-overlap.html) |
+| Visual language | Establish consistent type, spacing, icon meaning, rarity cues and color roles across bright water and dark panels. | [Layout workshop](myrobloxgame/docs/06_References/UI%20Layout%20and%20Component%20Workshop.md), learning guide sections 41, 78, 104, 108, 109 |
+| State and recovery | Trace loading, empty, rejected and unknown outcomes for sales and purchases. Keep server-confirmed results distinct from pending input. | [Market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md), guide sections 45, 66, 105 and the [transaction exercise](assets/ui_ux_study/transaction.html) |
+| Shared components | Trace close controls, layer ownership, focus return, resizing and notifications across panels. | [Cross-interface review](myrobloxgame/docs/06_References/Cross-Interface%20UI%20Consistency%20Review.md) and [component workshop](myrobloxgame/docs/06_References/UI%20Layout%20and%20Component%20Workshop.md) |
 | Evaluation | Observe new and experienced players completing real tasks. Record errors, assistance, input, device and missing outcomes. | Guide sections 58, 63, 83, 84, 117, 122 and 123 |
 
 ## Practice sequence
@@ -10611,6 +11742,104 @@ Use this map to study interfaces for play in Fishnett. Start with the player's c
 ## Evidence boundaries
 
 The linked reviews contain source observations, prototypes and selected Studio measurements. They do not establish that every game screen works on every device. A complete review includes live input, long text, simultaneous HUD elements and player comprehension. Production changes require separate implementation and verification.
+
+---
+
+<!-- SOURCE: myrobloxgame/docs/06_References/Fishnett VFX Design Playbook.md -->
+
+---
+title: Fishnett VFX Design Playbook
+status: reference
+area: references
+updated: 2026-12-27
+---
+
+# Fishnett VFX Design Playbook
+
+Use [[Fishnett VFX Design Studies]] for the implementation inventory and
+[[VFX Learning Reference]] for the underlying techniques. The directions below
+are design recommendations unless explicitly marked as implemented.
+
+## Design a beat
+
+1. Name what the player should notice first. During a cast it is the net and its
+   landing location. During a reveal it is the fish and its rarity.
+2. Sketch preparation, contact, follow-through and decay at normal camera size.
+   Use a strong shape for contact, fewer secondary shapes for movement, and
+   small accents only where they clarify direction or material.
+3. Offset the layers. A splash starts at contact, droplets follow ballistic
+   arcs, and the trailing ripple spreads and breaks up. Avoid making every
+   layer peak together.
+4. Check the silhouette in grayscale against bright shallows and dark water.
+   Keep the fish, net and aiming marker readable with effects overlapping.
+5. Compare normal playback, paused frames and reduced motion. Repeat at
+   distance and with several simultaneous casts.
+
+## Directions by effect
+
+| Effect | Shape and timing | Review question |
+| --- | --- | --- |
+| Cast and impact | Taper the motion trail toward its tail. Keep contact crisp; let the trailing ripple fragment as it expands. | Can the player distinguish impact from the persistent landing marker? |
+| Haul | Follow the rim with short downward drips; let water lag behind the lift. | Do drips read as water at the normal camera distance? |
+| Mutations | Anchor the distinctive shape to the fish. Gold uses a traveling glint, Frost uses dorsal crystals, Storm uses a diagonal charge. | Can each mutation be identified in silhouette with two mutations active? |
+| Rare reveal | Keep the fish central. Reserve the strongest accent for the existing Glowtide Crest tiers. | Does the reveal remain legible without camera motion? |
+| Boat wake | Shape the wake along the hull's travel direction. Break and fade it as speed falls. | Does it follow a turn without appearing detached? |
+| Shore and underwater | Use broken foam along the shoreline; use slow caustics on surfaces and sparse bubbles at depth. | Do the effects stay attached to the visible surface? |
+| Weather and events | Keep rain and atmosphere broad and restrained. Use distinct local shapes for event accents. | Are casting targets and hotspots still visible during a storm? |
+| Landmarks and UI | Use slow distance cues for landmarks and short confirmation accents for UI. | Is the important information readable with motion disabled? |
+
+## Implemented ripple study
+
+Open the [Fishnett comparison lab](assets/vfx_study/fishnett-design.html)
+to scrub simplified splash, frost, wake and storm treatments side by side.
+Switch backgrounds and grayscale to check value contrast. The uniform
+treatments are illustrative controls, and the sketches do not reproduce
+the current Roblox renderer.
+
+The secondary delayed ripple in `NetVisualController` now narrows and fades
+unevenly as it expands. The initial contact stays more continuous. The same
+surface sampling and distance limits remain in use. This is a source-level
+design change awaiting a visual check in Studio.
+
+## Frost silhouette study
+
+Frost now adds a short dorsal ridge made of paired glass wedges. The middle
+crystal is largest, and a secondary mutation uses two smaller crystals.
+The falling motes remain as a secondary cue. Frost uses fewer motes and
+smaller, lower-rate mist to keep the crystal silhouette visible. Review side and top
+views on several fish sizes to check that the ridge clears the body and
+does not obscure the natural fin. Check glass appearance at low graphics
+quality and with reduced motion. This source change has not been visually
+verified in Studio.
+
+## Moss and Coral silhouette study
+
+Moss adds flank fronds that sway around their roots. Coral uses stationary
+forked stalks with lighter tips. Both retain their existing motes. Secondary
+mutations use fewer attached shapes. Check both sides of small and large fish,
+especially overlap with fins, and compare the number of visible instances
+with several fish nearby.
+
+### Studio design review
+
+A temporary Edit-mode preview on the Carp showed that the first moss wedges
+looked like large triangles and the coral branches stood too far out from
+the body. Moss now uses smaller flattened leaves and coral has shorter forks.
+The second preview showed the wedge leaves still read as triangles.
+Flattened leaf meshes gave a clearer leaf shape in the next preview.
+The roots were then moved inward and checked on Bluegill and Carp in a
+temporary Edit-mode preview. The Minnow mesh did not appear in that capture,
+so its result remains unverified. Temporary preview objects were removed.
+Animated swimming, gameplay lighting and performance remain unverified.
+
+## Review in Studio
+
+Capture a near and far cast in daylight and at night, then compare the first
+contact, the delayed ripple and the end of decay. Check grazing angles and
+offshore swell for clipping. Repeat with reduced motion, touch simulation and
+several simultaneous casts. Record frame time and instance counts before
+claiming a performance improvement. Physical mobile and multiplayer checks
+require their respective environments.
 
 ---
 
@@ -10747,13 +11976,182 @@ Compare the event with ordinary weather and with a hotspot active. Keep the acti
 
 ---
 
+<!-- SOURCE: myrobloxgame/docs/06_References/Fishnett World Event Anticipation Plan.md -->
+
+---
+title: Fishnett World Event Anticipation Plan
+status: reference
+area: references
+updated: 2026-12-27
+---
+
+# Fishnett World Event Anticipation Plan
+
+**Pilot Deep Frenzy.** Give players a destination and a catch to look forward to, then give them enough notice to finish fishing, sell their haul, or head out with a friend. At the start, let players see a school surface and immediately cast into it.
+
+## Reference breakdown
+
+| Reference | What happens | What to try in Fishnett |
+| --- | --- | --- |
+| [FFXIV Ocean Fishing](https://ffxiv.consolegameswiki.com/wiki/Ocean_Fishing#Participating_in_Ocean_Fishing) | Players can check the sailing schedule and prepare for a route. During the voyage, a catch can trigger a short Spectral Current that changes the available fish and bite pace for the boat. | Announce where and when. During the surge, offer a visible school with a distinct mix of existing fish. Let the normal cast and haul feel different for a few minutes. |
+| [Guild Wars 2 event timers](https://wiki.guildwars2.com/wiki/Event_timers) | Players can look up when scheduled bosses and map events happen while choosing what else to do between them. | Put the next event in the existing World Status panel and offer one opt-in in-session reminder. |
+| [Sea of Thieves world events](https://seaofthieves.wiki.gg/wiki/Encounters#World_Events) | Large horizon silhouettes identify and locate active encounters. Some also use a recognizable sound. | Give each surge a readable silhouette. Use map labels for the region and a separate marker for the school players can actually fish. |
+
+These references describe mechanics. They do not establish how long Fishnett players will choose to wait.
+
+## Why the current Deep Frenzy is easy to skip
+
+World Status already shows a countdown to the next warning. The server chooses the event when that warning begins, so players have only **15 seconds** to learn that Deep Frenzy favors outer waters before its **150-second** active phase. In the Sunny Island playtest, the banner was clear and the offshore pillars were hard to pick out.
+
+The Rowboat's configured top speed is 22 studs per second. Straight-line distance from the sampled Sunny Island pier position to the two current visual bearings implies roughly **66–68 seconds at top speed**. This is a lower bound to the bearing targets, with no allowance for boarding, acceleration, detours, or finding an actual school. Use timed trips to the pilot school to set the final lead time. See [[World Events]], [[Boats and Travel]] and [[Fishnett World Event Design Study]].
+
+## Deep Frenzy pilot
+
+| When | What the player sees | What the player can do |
+| --- | --- | --- |
+| About 2 minutes ahead | World Status forecasts “Deep Frenzy · Driftshore” with time until active, “Coral and Moss favored,” and an existing Map entry. An optional reminder keeps this discoverable after the panel closes. | Finish a haul, sell to make bag space, keep fishing, or meet a friend and sail early. Players who have yet to buy a boat can plan the pier catch. |
+| Final 15 seconds | Tide Signal gives the last call. A slim bright core inside the offshore pillar reads through daytime haze. The map names the outer area and the Sunny Island entry point in text. | Choose the local or offshore route. |
+| Start | A shallow school surfaces within reach of the Sunny Island pier. One marked outer school surfaces near the plotted Driftshore approach. Play a single short event cue if an authorized asset is available. | Cast with the usual net and get ordinary fish credit. The pier lets a starter participate. Driftshore offers the stronger existing event odds and a more varied eligible catch pool. |
+| Mid-event | If the offshore school is exhausted, an eligible replacement can appear in the same area under the active hotspot cap. The map updates from server state. | Make another cast or move to the replacement without a second long sail. |
+| End | Keep any earned catch and show an event recap with local/offshore catches and relevant collection progress. | Choose whether to check the forecast again, sell, or display a catch. |
+
+The first pilot can retain the current active duration and event modifiers. The route lead time, school placement, and reminder window are proposals. Reserve enough active time for at least one haul after a late arrival, then adjust the active duration only if route tests justify it.
+
+### Rewards and repeat visits
+
+- Give a modest guaranteed participation milestone for **one successful haul from a marked event school**. Start with recap credit and ordinary discovery progression. Consider a one-time cosmetic later if the encounter itself is worth replaying.
+- Let Coral and Moss catches be the exciting outcome. Preserve tier limits on the starter route and keep mutations obtainable through normal play. Keep the offshore bonus and collectible fish within the existing economy before testing added rewards.
+- Add variety after the pilot works. Deep Frenzy can rotate between clearly forecast outer approaches. Night Drift can offer quick, quiet passes over cold-water schools. Glowtide can feature one unmistakable bioluminescent school. Storm Surge can offer an optional Challenge route with a sheltered cast option.
+
+## Build order
+
+1. **Forecast and route.** Select and hold the upcoming event early on the server, retaining the existing weighted rotation. Reuse World Status and Map. Preserve the distinction between next warning and active start timestamps. Define late-join and reschedule behavior. If the forecast or school location needs new fields, update [[RemoteEvent Contracts]] with the implementation.
+2. **Schools and rewards.** Use the hotspot service and its validated water positions, respecting the active cap and concurrent casts. Reserve the two pilot slots by accounting for existing hotspots and allowing occupied schools to finish. Use actual confirmed event hauls for one-time participation credit, with clear behavior for a net that lands before the timer ends and hauls after it.
+3. **Presentation.** Compare a tighter, high-contrast Deep Frenzy pillar against daytime and night skies. Keep school markers recognizable without hue or pulse. Introduce one soft activation sound only after playback permissions and the mix are verified. During a real catch, the catch confirmation takes priority over event audio.
+4. **Test in Studio, then with players.** Time first-timer and experienced Rowboat departures from Sunny Island. Check a starter net from the pier, a late joiner, several players fishing the same school, and a haul across the event boundary. Review phone framing and reduced motion. Compare the event audio over real cast and catch cues once available.
+
+### What would show that it works
+
+Run a baseline with the current Deep Frenzy, then test the pilot. Ask players to keep playing normally and record whether they can explain **when it starts, where to cast, and what the catch opportunity is** without coaching. Measure forecast-to-first-event-haul conversion among players who see the forecast, time to first event haul, and repeat participation among players who encounter another surge. Track normal casts and active travel during the lead-up so idle time alone cannot be mistaken for interest. Compare starter and boat-owner results separately, and watch whether event fish displace ordinary fishing income.
+
+Related notes include [[World Events]], [[Fish Spawner System]], [[Sunny Island]], [[Island Blockout and Map Spec]] and [[Fishnett World Event Design Study]].
+
+---
+
+<!-- SOURCE: myrobloxgame/docs/06_References/Fishnett World Event Design Study.md -->
+
+---
+title: Fishnett World Event Design Study
+status: reference
+area: references
+updated: 2026-12-27
+---
+
+# Fishnett World Event Design Study
+
+The Tide Signal tells players an event is happening. The water and sky establish its identity. World Status and real hotspot markers tell players where they can benefit. Give these layers different jobs so the scene stays readable during a cast.
+
+## What the current source does
+
+- `WorldEventService` runs server-wide warning and active phases. Warnings last 15–20 seconds. Active phases last 150–180 seconds. Zone bonuses differ by event, and hotspots are spawned by separate gameplay logic.
+- `WorldStatusUiController` shows a temporary Tide Signal and keeps the event details available in World Status. The compact active announcement takes the first item from the configured event summary. That makes the opening phrase especially important.
+- `WorldEnvironmentController` already layers event-specific lighting, water color, atmosphere, particle profiles and sky geometry over weather and time of day. `OceanSurfaceVfx` adds event-specific shapes near the camera with a smaller patch count on touch devices. Those patches use water samples near the camera, so their positions do not indicate fishing rewards.
+- The environment controller retains the outgoing lighting, water and sky profile through the exit fade. The previous fallback to Glowtide could tint the tail of another event. Warnings now build from 12% to 35% visual strength on the server countdown before the active ramp.
+- Event companion audio is deferred in [[World Events]]. The audio studies below are original one-shots for evaluating onset and texture.
+
+## Event direction
+
+| Event | Water and sky | Information players need | Sound study |
+| --- | --- | --- | --- |
+| Glowtide Surge | Roll cyan light through a wide, slow arc. Keep gold flecks sparse and let the horizon veil support the water. | Star, Rainbow and Lantern mutations are favored. Sunken Reach has an additional bonus. | Bright water shimmer with a short rising ring. |
+| Night Drift | Stretch paired wakes with a consistent direction and long spacing. Keep the cool sky veil soft enough for dock edges to read at night. | Faster outer-water bites and increased Bubble and Frost weights. | Soft wash with a hollow falling resonance. |
+| Deep Frenzy | Use compact, broken bursts for the feeling of fish stirring the water. Treat offshore pillars as broad atmosphere and reserve hotspot markers for actual schools. | Lead with the outer-water luck and hotspot bonuses. Coral and Moss are favored. | Rising, irregular bubble pops with a short sea wash. |
+| Storm Surge | Use wind-aligned strokes and a darker horizon. Keep rain contrast low around the aim area and provide a steady sky cue with reduced motion. | Storm mutation boost, wider Challenge timing window and Storm Net synergy. | A gust followed by one short distant rumble. |
+
+Tide Signal warnings now show a short fishing hint. Night Drift and Deep Frenzy point to outer waters. Storm Surge points to the Storm Net perk. During surges, regular weather surface strokes become quieter. Storm chevrons follow world wind and the surface motifs hold a steady shape in reduced motion while following the waves.
+
+### Deep Frenzy’s offshore cues
+
+Two sky pillars point toward the approaches to Driftshore and Bluewide. The
+game draws a distant pillar up to 680 studs away along the bearing to its
+target so it has a better chance of staying legible through haze. Each pillar
+fades as players get close, leaving the casting view clear for actual hotspot
+effects. The pillars use steady texture and brightness with reduced motion.
+
+![Plan view of the two Deep Frenzy bearings](assets/vfx_study/deep-frenzy-bearings.png)
+
+The approaches are about 64° apart from the illustrated Sunny Island review
+point at X 385, Z −405. Review each route separately on narrow screens.
+
+Studio confirmed the target points are valid water in their respective zones
+and checked that the displayed pillars preserve the intended bearing from
+two positions. The probe also checked the near fade and reduced-motion
+texture settings. The first distant viewport preview did not show a readable
+cue, which motivated the shorter display distance. The revised captures came
+back blank, so the new brightness and scale still need a gameplay view.
+
+## Design the transition
+
+1. During Warning, lead with the name and countdown. Start with one restrained environmental cue. In a prototype, let that cue build according to elapsed warning time so a late join sees the correct stage.
+2. At Active, give the existing event shape a clear arrival. Match one short local sound to the activation message. Deduplicate by event ID and phase start and skip the onset for stale join snapshots.
+3. During Active, let the atmosphere hold while players fish. Keep the net, fish and actionable hotspot visible against the event. In low graphics or reduced motion, preserve a stable shape and the text countdown.
+4. On exit, lower water, sky and ambience toward the current weather and time of day. Check transitions when weather changes during the event and when staff manually replace an event.
+
+## Audio studies
+
+Generate with `node assets/sfx_study/generate.mjs --world-events`. This mode writes four event WAVs under `assets/sfx_study/renders`. Run `node assets/sfx_study/check.mjs` for file format, clipping and boundary measurements.
+
+[Glowtide](assets/sfx_study/renders/event-glowtide.wav) · [Night Drift](assets/sfx_study/renders/event-night-drift.wav) · [Deep Frenzy](assets/sfx_study/renders/event-deep-frenzy.wav) · [Storm Surge](assets/sfx_study/renders/event-storm-surge.wav)
+
+The SFX Study Lab offers a solo cue and two versions of the same fishing mix. Both mixes play the shore loop, a net splash and a short catch confirmation at the same times and gains. One adds the event cue. The four event gains are adjusted to comparable RMS as a starting point for listening.
+
+In the synthetic mix, the first 100 ms of each fishing cue measured at least 5 dB above the combined shore and event audio. Storm Surge gave the catch confirmation the least room. Combined peaks ranged from −4.2 to −2.9 dBFS before master gain. These measurements cover signal levels only. Replay the Storm Surge comparison first on small speakers to check whether the rumble masks the confirmation.
+
+The name and phase must remain understandable with audio muted. If a sound represents a real hotspot, place it at that location and audition near and far. Treat the activation sound as local announcement feedback.
+
+## Review priorities
+
+1. Start with Deep Frenzy. From Sunny Island, verify players understand where to go. Offshore, verify they can distinguish broad event atmosphere from a real hotspot. Compare with color removed and audio muted.
+2. Check Glowtide, Night Drift and Storm Surge at daytime and dusk with the same framing. Compare Warning, Active and exit against neutral weather and a squall. Look for a flash of the Glowtide palette at exit and for rain or bloom that obscures casting.
+3. Repeat with a narrow mobile view and reduced motion, then check late joins, duplicate state messages and event replacement. Compare frame time with comparable nets, fish and weather active before adjusting effect budgets.
+
+## Sunny Island Play Solo results
+
+Studio Play Solo used the current synced event source, the built-in event
+commands and the Sunny Island promenade and fishing pier. The Deep Frenzy
+warning showed “Fish outer waters” and the countdown. The active event was
+clear in the HUD and changed the water and atmosphere. Both offshore pillars
+were enabled, but the daylight captures showed only a faint patch near the
+Driftshore bearing and no obvious Bluewide cue. Neither was easy to pick
+out from the pier at night. Give the pillar a narrower, higher-contrast core
+and keep the broad haze soft. Compare against the horizon from both
+bearings before increasing size or bloom.
+
+Glowtide had the clearest sky shapes. Night Drift's low blue veil was visible
+but subtler. Storm Surge's rain and haze communicated the storm clearly,
+with reduced contrast on the pier and water. These observations use desktop
+captures from the normal world cycle. Mobile and graphics-tier comparisons
+remain open.
+
+A normal cast and haul completed during Deep Frenzy and again during Storm
+Surge. Client instrumentation counted one catch confirmation sound start for
+each haul. No event-specific sound started when the four events were
+triggered. The event WAVs are local prototypes, so their audible balance
+with the shipped fishing sounds remains unverified in Studio. Console review
+showed memory-only Studio persistence and a camera reset notice from the
+test. Play Solo was stopped afterward.
+
+Related notes include [[World Events]], [[Fishnett VFX Design Playbook]], [[Pixar Color and Attention Study]] and [[Sound Effects Learning Reference]].
+
+---
+
 <!-- SOURCE: myrobloxgame/docs/06_References/Forest Grass and Rock Reference.md -->
 
 # Forest Grass and Rock Reference
 
 ## Reference
 
-![User-provided forest scene](../../../assets/map_design_study/forest_grass_rock_reference.png)
+![User-provided forest scene](assets/map_design_study/forest_grass_rock_reference.png)
 
 The scene uses dense, narrow grass blades around tree trunks and exposed gray rock. The grass catches the light unevenly, leaving darker pockets beneath the canopy. Rock faces have small variations in texture and broad angular planes. The foreground provides a clear scale cue.
 
@@ -10767,9 +12165,9 @@ The scene uses dense, narrow grass blades around tree trunks and exposed gray ro
 
 ## Implementation
 
-The [rollout plan](../05_Production/Creator%20Landscape%20Rollout%20Plan.md) records the placements. The fine grass uses [Grass Patch by Snuldi](https://create.roblox.com/store/asset/6461638343), listed free in the Creator Store. The rocks use the existing shortlist assets.
+The [rollout plan](myrobloxgame/docs/05_Production/Creator%20Landscape%20Rollout%20Plan.md) records the placements. The fine grass uses [Grass Patch by Snuldi](https://create.roblox.com/store/asset/6461638343), listed free in the Creator Store. The rocks use the existing shortlist assets.
 
-![Studio review of the grass and rock pass](../../../assets/map_design_study/grass_rock_review.jpg)
+![Studio review of the grass and rock pass](assets/map_design_study/grass_rock_review.jpg)
 
 ---
 
@@ -10798,7 +12196,7 @@ Design at three scales.
 
 Start from the fishing loop. A new player should see accessible water and the first dock from spawn, cast quickly, sell or showcase a catch, and find the boat launch. More distant areas should offer recognizable destinations and room to steer, fish and return. Keep optional exploration available without forcing a long walk before the first cast.
 
-![Zone plan study](../../../assets/map_design_study/zone-plan.svg)
+![Zone plan study](assets/map_design_study/zone-plan.svg)
 
 The diagram follows the current `ZoneMapConfig` polygon seams. Gold shapes indicate approximate land anchors, including schematic footprints. They do not show all actual terrain, docks or plots. North is negative Z and east is positive X. The 3,600 × 4,400 stud sea is bounded by X −1100 to 2500 and Z −4320 to 80. Water surface is Y = 0. A zone boundary is a gameplay boundary, not a visible wall.
 
@@ -10830,13 +12228,13 @@ For scale calibration, place a reference avatar or a reference-sized block besid
 
 ## 4. Build the terrain
 
-![Terrain form comparison](../../../assets/map_design_study/terrain-forms.svg)
+![Terrain form comparison](assets/map_design_study/terrain-forms.svg)
 
 The comparison uses the same grid and camera. A flat shelf is useful for a hub pad. A repeated mound has a predictable outline. An asymmetric ridge and cove offer varied silhouettes and sheltered routes. These are schematic studies, and the appropriate form depends on the route.
 
 ### Terrain workflow in Studio
 
-![Cove construction section](../../../assets/map_design_study/cove-section.svg)
+![Cove construction section](assets/map_design_study/cove-section.svg)
 
 1. Work in a separate practice place or a clearly isolated study area. Keep the live world unchanged until a revision is requested.
 2. In Studio, open the Terrain Editor. Use region tools to establish a broad mass, then sculpt and smooth the shoreline. Terrain uses 4-stud voxels, so use parts or meshes for thin architectural edges.
@@ -10916,7 +12314,7 @@ No fixed triangle or part budget guarantees performance. Establish budgets from 
 
 ### Worked example for a Sunny Island study
 
-The [cove patch preview](../../../assets/map_design_study/cove-patch-preview.svg) shows a generated practice surface. The [OBJ mesh](../../../assets/map_design_study/cove-patch.obj) and [material file](../../../assets/map_design_study/cove-patch.mtl) are editable together. It has 600 triangles, four material roles and a submerged edge. It is a local study, and its footprint does not match the approved Sunny Island geometry.
+The [cove patch preview](assets/map_design_study/cove-patch-preview.svg) shows a generated practice surface. The [OBJ mesh](assets/map_design_study/cove-patch.obj) and [material file](assets/map_design_study/cove-patch.mtl) are editable together. It has 600 triangles, four material roles and a submerged edge. It is a local study, and its footprint does not match the approved Sunny Island geometry.
 
 1. Import the OBJ into a separate Blender scene. Check the import axis settings against the file's Y-up coordinates and confirm the waterline at Y = 0 in the intended world convention.
 2. Inspect the mesh in wireframe and flat shading. Adjust the broad ridge or cove shape, then compare the same camera view.
@@ -10984,9 +12382,9 @@ Play Solo and automated game tests require an explicit request under the project
 - [Roblox instance streaming](https://create.roblox.com/docs/workspace/streaming)
 - [Roblox performance optimization](https://create.roblox.com/docs/performance-optimization)
 
-The [diagram generator](../../../assets/map_design_study/generate_studies.cjs) reads the current zone seams and regenerates the schematic SVGs with Node.js. It does not modify the game or Studio.
+The [diagram generator](assets/map_design_study/generate_studies.cjs) reads the current zone seams and regenerates the schematic SVGs with Node.js. It does not modify the game or Studio.
 
-The [cove patch generator](../../../assets/map_design_study/build_cove_patch.cjs) produces the OBJ, material file and preview. Run it with Node.js to reproduce the study. Edit a copy before experimenting because regeneration overwrites those study outputs.
+The [cove patch generator](assets/map_design_study/build_cove_patch.cjs) produces the OBJ, material file and preview. Run it with Node.js to reproduce the study. Edit a copy before experimenting because regeneration overwrites those study outputs.
 
 ---
 
@@ -11006,7 +12404,7 @@ updated: 2026-12-24
 1. [[Island Blockout and Map Spec]]: current gameplay layout and source links.
 2. [[Horizon Map Redesign Brief]]: current visual direction and Sunny Island pilot.
 3. [[Sunny Island]] and [[Lantern Harbor]]: local routes, anchors and constraints.
-4. [Fishnett map-building skill](../../../.agents/skills/fishnett-map-building/SKILL.md): build and validation workflow.
+4. [Fishnett map-building skill](.agents/skills/fishnett-map-building/SKILL.md): build and validation workflow.
 
 ## Methods and references
 
@@ -11017,10 +12415,10 @@ updated: 2026-12-24
 
 ## Historical or optional
 
-- [[MAP LAYOUT DRAWING]], [[Horizon Spatial Blueprint Proposal]], [[Sunny Island Spatial Design Proposal]], [[Lantern Harbor Spatial Design Proposal]] and [[Outer Regions Spatial Design Proposal]]: earlier diagrams and proposals in [Map History](../05_Production/Map%20History/README.md). Useful for intent, not live coordinates.
+- [[MAP LAYOUT DRAWING]], [[Horizon Spatial Blueprint Proposal]], [[Sunny Island Spatial Design Proposal]], [[Lantern Harbor Spatial Design Proposal]] and [[Outer Regions Spatial Design Proposal]]: earlier diagrams and proposals in [Map History](myrobloxgame/docs/05_Production/Map%20History/README.md). Useful for intent, not live coordinates.
 - [[Horizon Map Production Plan]] and [[Horizon Studio Blockout Plan]]: implementation history, audit records and recovery notes. Later verified milestones supersede earlier stages.
-- [[Horizon Environment Asset Kit Proposal]] and [map study assets](../../../assets/map_design_study/): optional reusable shapes and practice work, not an asset rollout list. Older loose screenshots are in [visual reviews](../../../assets/map_design_study/archive/visual-reviews/README.md).
-- [Driftshore Rift recovery](../../../assets/roblox/driftshore/DriftshoreRift.md) and [Wild Reefs recovery](../../../assets/roblox/driftshore/WildReefs.md): recovery only, when their preconditions match the place.
+- [[Horizon Environment Asset Kit Proposal]] and [map study assets](assets/map_design_study): optional reusable shapes and practice work, not an asset rollout list. Older loose screenshots are in [visual reviews](assets/map_design_study/archive/visual-reviews/README.md).
+- [Driftshore Rift recovery](assets/roblox/driftshore/DriftshoreRift.md) and [Wild Reefs recovery](assets/roblox/driftshore/WildReefs.md): recovery only, when their preconditions match the place.
 
 Check the installed Studio place and active source before placing art. Older snapshots, prototype water, and recovery or cutover scripts are not instructions to change the current map.
 
@@ -11055,7 +12453,7 @@ Use `node -e "const c=require('./assets/ui_ux_study/color-model.js'); console.lo
 
 ## Apply the checks
 
-Open the [License HUD web study](../../../assets/ui_ux_study/license-study.html). Tab to the pill, open the panel, and move to the review action. Cancel the dialog and check the return focus. Confirm a practice reset and check where focus moves when the review action becomes disabled.
+Open the [License HUD web study](assets/ui_ux_study/license-study.html). Tab to the pill, open the panel, and move to the review action. Cancel the dialog and check the return focus. Confirm a practice reset and check where focus moves when the review action becomes disabled.
 
 Record the browser, viewport, zoom, focused element, any overlay, and screenshots of focused and unfocused states. Inspect clipping and contrast against the actual background. Repeat at narrow widths and with enlarged text. Test the whole flow with the supported assistive technologies.
 
@@ -11081,9 +12479,9 @@ Evaluate the two-line pill first. It keeps the current rank visible alongside le
 
 ## Evidence and limits
 
-The [responsive review](License%20HUD%20Responsive%20Design%20Review.md) records one desktop Studio session at 1524×764. The rank and XP label rectangles overlap in source, while the default rendered text did not visibly collide. The session showed small secondary text in the popover. It did not establish phone usability, controller focus or player understanding.
+The [responsive review](myrobloxgame/docs/06_References/License%20HUD%20Responsive%20Design%20Review.md) records one desktop Studio session at 1524×764. The rank and XP label rectangles overlap in source, while the default rendered text did not visibly collide. The session showed small secondary text in the popover. It did not establish phone usability, controller focus or player understanding.
 
-The [web prototype](../../../assets/ui_ux_study/license-study.html) demonstrates both arrangements and a reset review. Its model and adapter tests cover the simulated confirmation and focus calls. Roblox rendering and account behavior require separate checks.
+The [web prototype](assets/ui_ux_study/license-study.html) demonstrates both arrangements and a reset review. Its model and adapter tests cover the simulated confirmation and focus calls. Roblox rendering and account behavior require separate checks.
 
 ## Tradeoffs
 
@@ -11092,7 +12490,7 @@ The [web prototype](../../../assets/ui_ux_study/license-study.html) demonstrates
 | Two lines | Rank remains visible without opening the panel. | More vertical space may obstruct nearby HUD elements. Long names can grow the pill. |
 | Compact | Smaller footprint and less competition with the game scene. | Rank requires opening the panel. Players may miss the detail or misinterpret the pill as passive status. |
 
-The [rendered typography comparison](../../../assets/ui_ux_study/research/license-type-study.png) shows a long rank needing an additional line in the expanded option. Include that height in the HUD clearance check. The drawing uses a substitute font and does not measure Roblox text bounds.
+The [rendered typography comparison](assets/ui_ux_study/research/license-type-study.png) shows a long rank needing an additional line in the expanded option. Include that height in the HUD clearance check. The drawing uses a substitute font and does not measure Roblox text bounds.
 
 Both options need a clear way to open and close details. Both need the reset consequences visible before confirmation. A separate confirmation step takes longer, so check whether it prevents mistakes without making cancellation difficult.
 
@@ -11123,9 +12521,9 @@ Before release, check the selected layout in Roblox on the supported devices and
 
 ## Scope
 
-The [design decision memo](License%20HUD%20Design%20Decision%20Memo.md) connects this review to a comparative study plan.
+The [design decision memo](myrobloxgame/docs/06_References/License%20HUD%20Design%20Decision%20Memo.md) connects this review to a comparative study plan.
 
-This review examines the current [License UI source](../../../src/StarterPlayer/StarterPlayerScripts/Economy/LicenseUiController.luau) and one desktop Studio Play session. No game code or place file was changed. Phone layouts, touch input and gamepad navigation remain unverified.
+This review examines the current [License UI source](src/StarterPlayer/StarterPlayerScripts/Economy/LicenseUiController.luau) and one desktop Studio Play session. No game code or place file was changed. Phone layouts, touch input and gamepad navigation remain unverified.
 
 ## Findings
 
@@ -11141,13 +12539,13 @@ Run `node assets/ui_ux_study/research/license-layout.cjs` to reproduce the offse
 
 ## Proposed alternatives
 
-![Current license pill and two proposed layouts](../../../assets/ui_ux_study/research/license-hud-concepts.svg)
+![Current license pill and two proposed layouts](assets/ui_ux_study/research/license-hud-concepts.svg)
 
-![Typography comparison with typical and long rank names](../../../assets/ui_ux_study/research/license-type-study.png)
+![Typography comparison with typical and long rank names](assets/ui_ux_study/research/license-type-study.png)
 
 The rendered comparison uses Segoe UI as a substitute font. At the drawing's fixed units, the current long rank truncates. The expanded alternative wraps onto another line and grows taller. The compact alternative hides the rank until the panel opens. These are schematic observations. Run `assets/ui_ux_study/research/render-license-type-study.ps1` to regenerate the board.
 
-Try the [interactive License study](../../../assets/ui_ux_study/license-study.html). Switch between two-line and compact layouts, enable a long rank, and compare the reset confirmation with unmet requirements. The prototype uses fictional progress and performs no real reset.
+Try the [interactive License study](assets/ui_ux_study/license-study.html). Switch between two-line and compact layouts, enable a long rank, and compare the reset confirmation with unmet requirements. The prototype uses fictional progress and performs no real reset.
 
 For a review, ask a participant to find the next rank and explain the reset. Observe whether the compact layout makes rank information harder to discover. Check keyboard focus after cancellation and after a completed practice reset. Record the actual device and input method.
 
@@ -11260,7 +12658,7 @@ tags: [reference, low-poly, blender, learning]
 
 # Low-poly design learning workbook
 
-For a browsable version with previews, practice notes and knowledge checks, open the [interactive course](../../../assets/blender/poly_learning/course.html). Progress is stored locally in the browser when storage is available. The checkboxes record your own practice status.
+For a browsable version with previews, practice notes and knowledge checks, open the [interactive course](assets/blender/poly_learning/course.html). Progress is stored locally in the browser when storage is available. The checkboxes record your own practice status.
 
 Practice in a separate Blender file. Use a small object from Horizon for each exercise. Save versions as you go and inspect every model from the front, side, top and a three-quarter view. Keep the original reference beside the viewport.
 
@@ -11288,11 +12686,11 @@ Duplicate the rock, change its shape in Edit Mode and rotate it. Arrange a large
 
 ### Worked example
 
-Open [rock_lesson.blend](../../../assets/blender/poly_learning/rock_lesson.blend) and compare it with the [render](../../../assets/blender/poly_learning/rock_lesson.png). The tall and wide rocks use the same starting topology. Changing the width and height changes their silhouettes. The layered example uses two intersecting flattened forms with a slight tilt and a lighter upper color. Each form has 80 triangles. These are study meshes, and the layered pieces remain separate shells.
+Open [rock_lesson.blend](assets/blender/poly_learning/rock_lesson.blend) and compare it with the [render](assets/blender/poly_learning/rock_lesson.png). The tall and wide rocks use the same starting topology. Changing the width and height changes their silhouettes. The layered example uses two intersecting flattened forms with a slight tilt and a lighter upper color. Each form has 80 triangles. These are study meshes, and the layered pieces remain separate shells.
 
 Try this manually on a new file. Add an icosphere with subdivisions set to 2. In Object Mode scale it with S, Z, 2, then Enter. Duplicate with Shift+D and move the copy along X. On the copy, scale Z by 0.4 and X by 1.5. Apply scale on each object. In Edit Mode use X-ray and box-select the bottom vertices, then S, Z, 0 to flatten them. Move the object up until its base meets the grid. Use Shade Flat and orbit both models.
 
-Compare your result with the example. Are the silhouettes distinct from the front and side? Does either rock balance on a point? Does the facet pattern distract from the overall shape? Move a few selected vertices in Edit Mode to answer the last question. The [generator](../../../assets/blender/poly_learning/build_rock_lesson.py) shows one reproducible way to build the examples.
+Compare your result with the example. Are the silhouettes distinct from the front and side? Does either rock balance on a point? Does the facet pattern distract from the overall shape? Move a few selected vertices in Edit Mode to answer the last question. The [generator](assets/blender/poly_learning/build_rock_lesson.py) shows one reproducible way to build the examples.
 
 ## 4. Topology and shading
 
@@ -11320,7 +12718,7 @@ Exercise: make a fish silhouette using only the body and tail. Add fins and eyes
 
 ### Worked example — fishing supply crate
 
-Open the [editable crate](../../../assets/blender/poly_learning/crate_lesson.blend) and [preview](../../../assets/blender/poly_learning/crate_lesson.png). Select a plank and inspect its Bevel modifier. Each board remains editable. The frame is lighter than the wall boards so the construction reads at a glance. The diagonal brace breaks up the repeated horizontal lines. The opening makes the object recognizable as a container.
+Open the [editable crate](assets/blender/poly_learning/crate_lesson.blend) and [preview](assets/blender/poly_learning/crate_lesson.png). Select a plank and inspect its Bevel modifier. Each board remains editable. The frame is lighter than the wall boards so the construction reads at a glance. The diagonal brace breaks up the repeated horizontal lines. The opening makes the object recognizable as a container.
 
 Build a simpler version in a new file.
 
@@ -11331,35 +12729,35 @@ Build a simpler version in a new file.
 5. Add the end walls, bottom boards and upper rim. Add a diagonal front board by rotating a long thin cube around Y. Adjust its ends to meet the posts.
 6. Assign a darker wood color to the walls and a lighter color to the frame. Orbit the model and inspect the joints.
 
-The dimensions are Blender study units. The example has 1,320 evaluated triangles across all boards, including bevels. For an optimization exercise, duplicate the file, remove bevels on hidden edges or simplify the base, then compare the outline and triangle count. The [generator](../../../assets/blender/poly_learning/build_crate_lesson.py) and [mesh checker](../../../assets/blender/poly_learning/check_lesson_meshes.py) are available for inspection. Separate boards intentionally intersect at joints.
+The dimensions are Blender study units. The example has 1,320 evaluated triangles across all boards, including bevels. For an optimization exercise, duplicate the file, remove bevels on hidden edges or simplify the base, then compare the outline and triangle count. The [generator](assets/blender/poly_learning/build_crate_lesson.py) and [mesh checker](assets/blender/poly_learning/check_lesson_meshes.py) are available for inspection. Separate boards intentionally intersect at joints.
 
 Self-check — Why apply scale before beveling? Nonuniform object scale can distort the apparent bevel width. Why use one bevel segment? It produces a single visible chamfer with a small geometry cost. Why leave gaps between planks? They help distinguish the boards at the intended viewing distance.
 
 ### Worked example — rowboat hull
 
-Open the [rowboat study](../../../assets/blender/poly_learning/rowboat_lesson.blend) and [preview](../../../assets/blender/poly_learning/rowboat_lesson.png). The hull uses seven cross sections with a wider middle and narrower bow. Its outer and inner surfaces connect at the rim and ends to give the sides thickness. A separate transom closes the stern. Seats and supports remain separate objects. The study totals 520 evaluated triangles.
+Open the [rowboat study](assets/blender/poly_learning/rowboat_lesson.blend) and [preview](assets/blender/poly_learning/rowboat_lesson.png). The hull uses seven cross sections with a wider middle and narrower bow. Its outer and inner surfaces connect at the rim and ends to give the sides thickness. A separate transom closes the stern. Seats and supports remain separate objects. The study totals 520 evaluated triangles.
 
 Sketch a top view and side view first. Mark the bow, widest point, stern, keel and upper rim. In Blender, build a cross section with an outer U-shaped path and a matching inner path. Duplicate and reshape sections along the length, connecting corresponding edges. Close the ends and inspect face orientation. Add the stern panel, rim rails and seats. Check the hull from above and below.
 
-The [generator](../../../assets/blender/poly_learning/build_rowboat_lesson.py) demonstrates the station coordinates and material assignments. The hull is hollow above the floor. For gameplay, inspect collision in Studio and test entering the boat. A single convex hull collider can fill the cockpit opening. The study has no buoyancy, steering or Studio collision test.
+The [generator](assets/blender/poly_learning/build_rowboat_lesson.py) demonstrates the station coordinates and material assignments. The hull is hollow above the floor. For gameplay, inspect collision in Studio and test entering the boat. A single convex hull collider can fill the cockpit opening. The study has no buoyancy, steering or Studio collision test.
 
 ### Worked example — rigged reef fish
 
-Open the [fish study](../../../assets/blender/poly_learning/fish_lesson.blend) and [rest preview](../../../assets/blender/poly_learning/fish_lesson.png). This generic study has 744 triangles. It uses 16 body sections, layered eyes, thick fins and a three-bone spine. It is independent of the production fish rigs.
+Open the [fish study](assets/blender/poly_learning/fish_lesson.blend) and [rest preview](assets/blender/poly_learning/fish_lesson.png). This generic study has 744 triangles. It uses 16 body sections, layered eyes, thick fins and a three-bone spine. It is independent of the production fish rigs.
 
 1. Sketch the side silhouette, then draw a top view showing body width. Mark the widest point and the narrow tail base.
 2. Build successive cross sections along the body. Widen toward the head, taper toward the tail and inspect the top view. Add a recessed mouth and small layered eyes.
 3. Build the dorsal, tail and paired fins as thick shapes. Angle paired fins outward. Check that their roots meet the body.
 4. In the study, select the armature and enter Pose Mode. Rotate the middle and tail bones around their local Z axes. Inspect the bend from above and the side.
-5. Compare the [bent preview](../../../assets/blender/poly_learning/fish_bend.png) with the rest pose. Look for pinching, detached fins and eye movement. Clear the pose with Alt+R on the selected bones.
+5. Compare the [bent preview](assets/blender/poly_learning/fish_bend.png) with the rest pose. Look for pinching, detached fins and eye movement. Clear the pose with Alt+R on the selected bones.
 
-The [generator](../../../assets/blender/poly_learning/build_fish_lesson.py) builds the mesh and weights. The [pose check](../../../assets/blender/poly_learning/check_fish_pose.py) verifies normalized weights and rigid head attachment for the eyes, then renders a bent pose without changing the saved file. The study has no authored animation or Roblox import validation.
+The [generator](assets/blender/poly_learning/build_fish_lesson.py) builds the mesh and weights. The [pose check](assets/blender/poly_learning/check_fish_pose.py) verifies normalized weights and rigid head attachment for the eyes, then renders a bent pose without changing the saved file. The study has no authored animation or Roblox import validation.
 
 ## 7. Color, materials and UVs
 
 ### Worked example — fishing marker buoy
 
-Open the [buoy study](../../../assets/blender/poly_learning/buoy_lesson.blend) and its [preview](../../../assets/blender/poly_learning/buoy_lesson.png). The broad float is the main mass, the mast and daymark form the secondary silhouette, and the cream stripe is an accent. The model uses 12 sides around the float and 8 around the mast. Its origin is at the waterline. The four closed pieces total 320 triangles.
+Open the [buoy study](assets/blender/poly_learning/buoy_lesson.blend) and its [preview](assets/blender/poly_learning/buoy_lesson.png). The broad float is the main mass, the mast and daymark form the secondary silhouette, and the cream stripe is an accent. The model uses 12 sides around the float and 8 around the mast. Its origin is at the waterline. The four closed pieces total 320 triangles.
 
 Build a version by hand in a new file.
 
@@ -11369,7 +12767,7 @@ Build a version by hand in a new file.
 4. Assign orange to the body, cream to one band and dark teal to the collar and mast. Inspect in grayscale and from a distance. Does the daymark still read?
 5. Duplicate the model and compare a 6-sided float with the 12-sided version. Look at the outline from above and decide where the extra sides help.
 
-The [generator](../../../assets/blender/poly_learning/build_buoy_lesson.py) constructs rings from height and radius values. The preview uses Blender material swatches. For Roblox, prepare supported vertex colors or a palette texture and verify the imported appearance in Studio. The study has not been imported into Studio.
+The [generator](assets/blender/poly_learning/build_buoy_lesson.py) constructs rings from height and radius values. The preview uses Blender material swatches. For Roblox, prepare supported vertex colors or a palette texture and verify the imported appearance in Studio. The study has not been imported into Studio.
 
 Choose a small palette with a dominant color, a supporting color and a limited accent. Vary lightness to separate adjacent forms. Test in grayscale to see whether the important shapes remain readable. Reserve the brightest accents for focal details.
 
@@ -11379,7 +12777,7 @@ Exercise: color the same crate in two palettes. Render both under identical ligh
 
 ### Worked example — tropical palm
 
-Open the [palm study](../../../assets/blender/poly_learning/palm_lesson.blend) and [preview](../../../assets/blender/poly_learning/palm_lesson.png). The trunk bends gradually across 13 cross sections. Each frond follows an arcing centerline with a raised ridge and a closed underside. Seven fronds vary slightly in length. The trunk and leaves total 732 triangles.
+Open the [palm study](assets/blender/poly_learning/palm_lesson.blend) and [preview](assets/blender/poly_learning/palm_lesson.png). The trunk bends gradually across 13 cross sections. Each frond follows an arcing centerline with a raised ridge and a closed underside. Seven fronds vary slightly in length. The trunk and leaves total 732 triangles.
 
 Practice the trunk first.
 
@@ -11389,7 +12787,7 @@ Practice the trunk first.
 4. Make one leaf from a narrow strip of faces. Bend the strip upward near its base and downward near its tip. Widen the middle and taper the tip. Raise the center edge to form a ridge.
 5. Add thickness with Solidify, inspect the normals and duplicate the leaf around the crown. Vary its rotation and scale. Inspect the tree from below.
 
-The [generator](../../../assets/blender/poly_learning/build_palm_lesson.py) uses closed cross sections for the leaves. A manual Solidify workflow can produce a different topology. Compare the silhouette and check the resulting mesh before export.
+The [generator](assets/blender/poly_learning/build_palm_lesson.py) uses closed cross sections for the leaves. A manual Solidify workflow can produce a different topology. Compare the silhouette and check the resulting mesh before export.
 
 Checkpoint: change only the trunk bend in a duplicate. Explain how the curve affects the direction of the crown and how the tree reads against the sky.
 
@@ -11397,19 +12795,19 @@ Checkpoint: change only the trunk bend in a duplicate. Explain how the curve aff
 
 ### Worked comparison — one buoy, four looks
 
-The [lighting study](../../../assets/blender/poly_learning/lighting_lesson.blend) keeps the buoy and camera fixed. Compare [balanced colors](../../../assets/blender/poly_learning/lighting_balanced.png), [low contrast](../../../assets/blender/poly_learning/lighting_low_contrast.png), [gray materials](../../../assets/blender/poly_learning/lighting_grayscale.png) and [warm side light](../../../assets/blender/poly_learning/lighting_warm_side.png).
+The [lighting study](assets/blender/poly_learning/lighting_lesson.blend) keeps the buoy and camera fixed. Compare [balanced colors](assets/blender/poly_learning/lighting_balanced.png), [low contrast](assets/blender/poly_learning/lighting_low_contrast.png), [gray materials](assets/blender/poly_learning/lighting_grayscale.png) and [warm side light](assets/blender/poly_learning/lighting_warm_side.png).
 
 The low-contrast version brings the buoy and background closer in value. The gray-material version converts the material colors to luminance values under the original lighting, which still has a slight cool tint. The warm side-light version changes the sun direction and color. These are Blender renders, and the lighting response in Studio will differ.
 
 ### Worked example — palette UVs
 
-Open the [palette-mapped buoy](../../../assets/blender/poly_learning/buoy_palette_lesson.blend), [palette PNG](../../../assets/blender/poly_learning/buoy_palette.png) and [render](../../../assets/blender/poly_learning/buoy_palette_render.png). The image contains four broad swatches, with three used on the buoy. Each face's UV corners sit on the center of one swatch. The image is packed into the Blender file as well as saved separately.
+Open the [palette-mapped buoy](assets/blender/poly_learning/buoy_palette_lesson.blend), [palette PNG](assets/blender/poly_learning/buoy_palette.png) and [render](assets/blender/poly_learning/buoy_palette_render.png). The image contains four broad swatches, with three used on the buoy. Each face's UV corners sit on the center of one swatch. The image is packed into the Blender file as well as saved separately.
 
 In Edit Mode select a face and inspect it in the UV Editor with the palette image visible. Its UV corners overlap at a single point. To practice, select a group of faces, scale their UVs to zero around the selection median and move the point to the center of a swatch. Repeat for another color. Use the Image Texture node with the palette image and Closest interpolation in Blender. Check the result in a material preview.
 
-This method suits flat swatch colors. For painted details or gradients, unwrap surfaces into islands with usable area and padding. Inspect the imported texture in Studio at a distance for color bleeding. The [palette generator](../../../assets/blender/poly_learning/build_palette_lesson.py) and saved file were checked for three UV centers and a packed 256 × 256 image. Studio import remains untested.
+This method suits flat swatch colors. For painted details or gradients, unwrap surfaces into islands with usable area and padding. Inspect the imported texture in Studio at a distance for color bleeding. The [palette generator](assets/blender/poly_learning/build_palette_lesson.py) and saved file were checked for three UV centers and a packed 256 × 256 image. Studio import remains untested.
 
-Practice in a copy of the lighting study. Render the original, rotate the Sun, and render again. Restore the sun rotation before changing a material. Change the body and floor to similar values, then compare the outline. Change one variable at a time so you can identify the cause of each difference. The [generator](../../../assets/blender/poly_learning/build_lighting_lesson.py) produces the comparisons.
+Practice in a copy of the lighting study. Render the original, rotate the Sun, and render again. Restore the sun rotation before changing a material. Change the body and floor to similar values, then compare the outline. Change one variable at a time so you can identify the cause of each difference. The [generator](assets/blender/poly_learning/build_lighting_lesson.py) produces the comparisons.
 
 Use a broad fill and a directional key light to reveal planes. Inspect the lit side and shadow side. Use a neutral background for shape review, then test against the intended game environment. Rotate the light and watch which bevels and planes catch it. A Blender render is a preview of the asset under those settings.
 
@@ -11423,21 +12821,21 @@ Exercise: assemble a small shoreline from three rock variants, a palm and a dock
 
 ### Worked example — shoreline composition
 
-Open the [cove composition study](../../../assets/blender/poly_learning/cove_composition.blend). In the Outliner, toggle the two route collections so only one is visible at a time. The [clear layout](../../../assets/blender/poly_learning/cove_clear.png) and [crowded layout](../../../assets/blender/poly_learning/cove_crowded.png) use the same six placed assets. Only the three rocks move. The study is an abstract shoreline and has no gameplay collision or route validation.
+Open the [cove composition study](assets/blender/poly_learning/cove_composition.blend). In the Outliner, toggle the two route collections so only one is visible at a time. The [clear layout](assets/blender/poly_learning/cove_clear.png) and [crowded layout](assets/blender/poly_learning/cove_crowded.png) use the same six placed assets. Only the three rocks move. The study is an abstract shoreline and has no gameplay collision or route validation.
 
 The palm supplies a tall landmark, the crate provides a smaller destination and the buoy marks the water. In the clear layout the rocks frame the sides. In the crowded layout they interrupt the center approach. Compare both from the camera, then orbit down toward player height. Notice how objects overlap more at low angles.
 
 Practice: duplicate the clear layout, move one rock at a time and inspect the view after each move. Draw a path from the water to the crate. Check whether the route and landmark remain visible. Test another arrangement with the same objects and explain your preferred placement. In a playable scene, verify the route with the actual character and collision settings.
 
-The [composition generator](../../../assets/blender/poly_learning/build_cove_composition_lesson.py) reuses the earlier source assets as collection instances. The terrain is a closed study mesh. The water is a solid-color slab for visual comparison.
+The [composition generator](assets/blender/poly_learning/build_cove_composition_lesson.py) reuses the earlier source assets as collection instances. The terrain is a closed study mesh. The water is a solid-color slab for visual comparison.
 
 ### Worked example — modular dock kit
 
-Open the [dock kit](../../../assets/blender/poly_learning/dock_kit_lesson.blend) and [assembly preview](../../../assets/blender/poly_learning/dock_kit.png). Switch to the `Dock kit pieces` scene to inspect the straight, corner and end pieces. The assembled scene uses five objects sharing three mesh datablocks. Straight pieces cover 3.2 × 1.6 study units and the corner and end cover 1.6 × 1.6.
+Open the [dock kit](assets/blender/poly_learning/dock_kit_lesson.blend) and [assembly preview](assets/blender/poly_learning/dock_kit.png). Switch to the `Dock kit pieces` scene to inspect the straight, corner and end pieces. The assembled scene uses five objects sharing three mesh datablocks. Straight pieces cover 3.2 × 1.6 study units and the corner and end cover 1.6 × 1.6.
 
 Build a kit by setting a common deck height and width. Make a straight section from repeated planks and underside beams. Make a square corner with beams in both directions. Add posts to an end section. Place each origin at the center of its grid footprint. Duplicate linked mesh data with Alt+D, rotate the pieces in 90-degree steps and check the seams from above and below.
 
-The [generator](../../../assets/blender/poly_learning/build_dock_kit_lesson.py) builds the pieces and links their meshes in the assembly. Try extending the dock by one straight section. Check for gaps, overlapping boards and unsupported spans. For a playable dock, test walking and collision in Studio. The study has no gameplay collision setup.
+The [generator](assets/blender/poly_learning/build_dock_kit_lesson.py) builds the pieces and links their meshes in the assembly. Try extending the dock by one straight section. Check for gaps, overlapping boards and unsupported spans. For a playable dock, test walking and collision in Studio. The study has no gameplay collision setup.
 
 ## 10. Animation and deformation
 
@@ -11447,21 +12845,21 @@ Exercise: animate a short tail sweep. Check the first and last frames for contin
 
 ### Worked example — swimming loop
 
-Open the [animated fish](../../../assets/blender/poly_learning/fish_swim_lesson.blend) and press Space in the timeline. The [four sampled poses](../../../assets/blender/poly_learning/fish_swim_poses.png) show frames 1, 9, 17 and 25. The loop plays frames 1–32 at 24 fps. Frame 33 matches frame 1 and supplies the closing key without repeating it during playback.
+Open the [animated fish](assets/blender/poly_learning/fish_swim_lesson.blend) and press Space in the timeline. The [four sampled poses](assets/blender/poly_learning/fish_swim_poses.png) show frames 1, 9, 17 and 25. The loop plays frames 1–32 at 24 fps. Frame 33 matches frame 1 and supplies the closing key without repeating it during playback.
 
 The head moves a little, the middle bends more and the tail bends most. The tail motion is delayed relative to the middle. This creates a traveling bend. Select the rig and inspect the keys in the Dope Sheet. In the Graph Editor, compare the rotation curves and their timing.
 
 Practice in a copy. In Pose Mode, choose the tail bone and set a rotation at frame 1 with I to insert a key. Move to frame 17, rotate in the opposite direction and insert a key. At frame 33 copy the first pose and insert a key. Add a smaller, slightly earlier motion to the middle bone. Play frames 1–32 and inspect the loop from above. Adjust timing and amplitude if the body kinks.
 
-The [animation generator](../../../assets/blender/poly_learning/build_swim_lesson.py) checks that the evaluated body matches at frames 1 and 33 and moves between samples. The saved animation was reopened successfully in Blender. Roblox animation import has not been tested.
+The [animation generator](assets/blender/poly_learning/build_swim_lesson.py) checks that the evaluated body matches at frames 1 and 33 and moves between samples. The saved animation was reopened successfully in Blender. Roblox animation import has not been tested.
 
 ### Worked example — procedural cast nets
 
-Open the [net study](../../../assets/blender/poly_learning/net_lesson.blend) and [comparison](../../../assets/blender/poly_learning/net_comparison.png). Both nets share a dome profile and weighted rim. The left uses 8 sectors, 3 bands and 5-sided twine. The right uses 16 sectors, 6 bands and 6-sided twine. Their triangle counts are 1,536 and 6,848. The simplified version uses about 78% fewer triangles.
+Open the [net study](assets/blender/poly_learning/net_lesson.blend) and [comparison](assets/blender/poly_learning/net_comparison.png). Both nets share a dome profile and weighted rim. The left uses 8 sectors, 3 bands and 5-sided twine. The right uses 16 sectors, 6 bands and 6-sided twine. Their triangle counts are 1,536 and 6,848. The simplified version uses about 78% fewer triangles.
 
 To construct a small version manually, place a circle at the rim and a smaller circle above its center. Add intermediate rings at gradually changing heights. Offset alternating rings by half a segment and connect each point to its two nearest neighbors on the next ring. Give the connecting paths thickness with a bevel or solid mesh tubes. Add a thicker rim and a few weights. Inspect the net from above and from the side.
 
-The [generator](../../../assets/blender/poly_learning/build_net_lesson.py) calculates ring positions from radius and angle, then repeats the connections. Change the sector, band and tube-side counts in a copy and regenerate. Compare the outline and the size of the openings at the intended viewing distance.
+The [generator](assets/blender/poly_learning/build_net_lesson.py) calculates ring positions from radius and angle, then repeats the connections. Change the sector, band and tube-side counts in a copy and regenerate. Compare the outline and the size of the openings at the intended viewing distance.
 
 For a moving cast net, study its silhouette in the held, open and landed poses. Test whether fine twine is visible in motion. A texture or simplified visual may be useful at distance. These study meshes have not been tested in Studio or animated.
 
@@ -11475,7 +12873,7 @@ Exercise: export a practice crate and import it into a separate Studio test scen
 
 ### Worked export — buoy
 
-The [study FBX](../../../assets/blender/poly_learning/buoy_export_study.fbx) was exported from a copy of the buoy scene by the [export and round-trip script](../../../assets/blender/poly_learning/export_buoy_study.py). The script joins the four buoy pieces, converts the swatches to corner vertex colors, exports the selected mesh and reimports it into a clean Blender scene. It checks bounds, triangle count and the three colors. The local round trip passed at 320 triangles. Studio appearance and scale still need a separate check.
+The [study FBX](assets/blender/poly_learning/buoy_export_study.fbx) was exported from a copy of the buoy scene by the [export and round-trip script](assets/blender/poly_learning/export_buoy_study.py). The script joins the four buoy pieces, converts the swatches to corner vertex colors, exports the selected mesh and reimports it into a clean Blender scene. It checks bounds, triangle count and the three colors. The local round trip passed at 320 triangles. Studio appearance and scale still need a separate check.
 
 Practice the export in a copy of the file.
 
@@ -11526,11 +12924,11 @@ Capstone: build a small fishing cove with a clear route, one landmark, three roc
 
 ### Worked example — baking plank detail
 
-Open the [bake study](../../../assets/blender/poly_learning/plank_bake_lesson.blend), [comparison](../../../assets/blender/poly_learning/plank_bake_comparison.png) and [normal map](../../../assets/blender/poly_learning/plank_normal.png). The rear plank uses the baked normal map. The front plank uses the same low-poly shape and a plain material. The `High detail source` scene contains the grooved source mesh.
+Open the [bake study](assets/blender/poly_learning/plank_bake_lesson.blend), [comparison](assets/blender/poly_learning/plank_bake_comparison.png) and [normal map](assets/blender/poly_learning/plank_normal.png). The rear plank uses the baked normal map. The front plank uses the same low-poly shape and a plain material. The `High detail source` scene contains the grooved source mesh.
 
 To repeat the bake in a copy, use Cycles. Align the high and low meshes, unwrap the low mesh and add a new Non-Color image to its material. Select the image node as the bake target. Select the high mesh, then make the low mesh active. In Bake settings choose Normal and Selected to Active. Start with a small cage extrusion and enough ray distance to reach the source. Bake, inspect the image and connect it through a Normal Map node to the shader's Normal input. Save or pack the image.
 
-The [bake generator](../../../assets/blender/poly_learning/build_bake_lesson.py) uses a 512 × 512 map and 16-pixel margin. Inspect seams and edges for projection artifacts. Adjust the cage, source overlap or UV margins if needed. A normal map changes the lighting response. Keep geometry for features that must change the silhouette. Studio PBR import has not been tested for this study.
+The [bake generator](assets/blender/poly_learning/build_bake_lesson.py) uses a 512 × 512 map and 16-pixel margin. Inspect seams and edges for projection artifacts. Adjust the cage, source overlap or UV margins if needed. A normal map changes the lighting response. Keep geometry for features that must change the silhouette. Studio PBR import has not been tested for this study.
 
 ## 14. Choose a technique and diagnose problems
 
@@ -11592,14 +12990,14 @@ Revisit any row scored 0 or 1. Save a before-and-after view and explain one deci
 
 # Low Poly Studio Practice Guide
 
-Use this alongside the [design workbook](Low%20Poly%20Design%20Learning%20Workbook.md). The temporary example lives in `Workspace > PolyDesign_StudioStudy` in the open Studio place. It sits near world position `(0, 1350, 0)` to keep it away from the existing map.
+Use this alongside the [design workbook](myrobloxgame/docs/06_References/Low%20Poly%20Design%20Learning%20Workbook.md). The temporary example lives in `Workspace > PolyDesign_StudioStudy` in the open Studio place. It sits near world position `(0, 1350, 0)` to keep it away from the existing map.
 
 ## Find and inspect the study
 
 1. In Studio, open **View > Explorer** and **Properties**. Expand `PolyDesign_StudioStudy`.
 2. Select the folder or a child and press **F** over the viewport to frame the selection. Orbit with the right mouse button and zoom with the wheel.
 3. Expand each numbered folder. Select a piece and inspect **Size**, **CFrame**, **Color**, **Material**, **Anchored**, **CanCollide**, and **CanQuery**.
-4. The study is temporary and unsaved. Delete only `PolyDesign_StudioStudy` when finished. To recreate it, review [BuildStudy.commandbar.txt](../../../assets/roblox/poly_studio_study/BuildStudy.commandbar.txt), then paste its contents into the Studio Command Bar in Edit mode. The command stops if the folder already exists. It does not save or upload.
+4. The study is temporary and unsaved. Delete only `PolyDesign_StudioStudy` when finished. To recreate it, review [BuildStudy.commandbar.txt](assets/roblox/poly_studio_study/BuildStudy.commandbar.txt), then paste its contents into the Studio Command Bar in Edit mode. The command stops if the folder already exists. It does not save or upload.
 
 ## Practice in Studio
 
@@ -11633,10 +13031,10 @@ The buoy has a local PointLight. Select it and inspect **Brightness**, **Range**
 
 ### 7. Custom meshes from Blender
 
-Open the [buoy lesson](../../../assets/blender/poly_learning/buoy_lesson.blend) or [fish lesson](../../../assets/blender/poly_learning/fish_lesson.blend). Build the shape in Blender when wedges and blocks cannot express the silhouette cleanly.
+Open the [buoy lesson](assets/blender/poly_learning/buoy_lesson.blend) or [fish lesson](assets/blender/poly_learning/fish_lesson.blend). Build the shape in Blender when wedges and blocks cannot express the silhouette cleanly.
 
 1. Set the origin at the waterline for a buoy or boat, at the grip for a handheld net, or near the body center for a fish. Apply rotation and scale. Check normals and use flat shading where the facets should show.
-2. Assign a small palette. For textured assets, unwrap UVs and leave padding around texture islands. The [palette lesson](../../../assets/blender/poly_learning/buoy_palette_lesson.blend) demonstrates a shared palette. The [bake lesson](../../../assets/blender/poly_learning/plank_bake_lesson.blend) demonstrates transferring surface detail to a normal map.
+2. Assign a small palette. For textured assets, unwrap UVs and leave padding around texture islands. The [palette lesson](assets/blender/poly_learning/buoy_palette_lesson.blend) demonstrates a shared palette. The [bake lesson](assets/blender/poly_learning/plank_bake_lesson.blend) demonstrates transferring surface detail to a normal map.
 3. Export the chosen mesh as FBX or glTF. In Studio, use **File > Import** and inspect the preview for orientation, scale and hierarchy. Disable **Upload to Roblox** for a local preview if that option is available. Importing or uploading assets may require separate authorization.
 4. After an authorized import, inspect the resulting MeshPart, textures, pivot and collision. Use simple collision for small props. For a hollow boat or doorway, test separate simple colliders so the opening remains usable.
 
@@ -11644,7 +13042,7 @@ Open the [buoy lesson](../../../assets/blender/poly_learning/buoy_lesson.blend) 
 
 Inspect the static `06_Rowboat` Model. Its sides taper toward the bow, the seats sit inside the hull, and its pivot is at the waterline. Use **Model > Edit Pivot** to inspect the pivot. Duplicate the model in a separate practice area, rotate it around the pivot, and compare its outline from above. The boat has no physics or steering behavior.
 
-The [fish swim lesson](../../../assets/blender/poly_learning/fish_swim_lesson.blend) shows a rig and swim poses. In Blender, place bones along the body and tail, weight nearby vertices, and test a short looping action. The temporary Studio fish is static. A rigged asset needs its own import and animation setup before it can be tested in the game.
+The [fish swim lesson](assets/blender/poly_learning/fish_swim_lesson.blend) shows a rig and swim poses. In Blender, place bones along the body and tail, weight nearby vertices, and test a short looping action. The temporary Studio fish is static. A rigged asset needs its own import and animation setup before it can be tested in the game.
 
 Reuse meshes for repeated scenery, keep decorative parts noncollidable when appropriate, and avoid unnecessary shadows and touch events. Check the result at player distance. Use Studio's performance tools and target-device testing before deciding whether an optimization is needed.
 
@@ -11664,13 +13062,13 @@ The study was checked in the Edit viewport. Gameplay, touch controls, animation 
 
 # Market UI Design Brief
 
-Practice proposal for Open-World Net Fishing. This brief develops the [static market review](Market%20UI%20Design%20Review.md). It has no approved implementation or measured player results.
+Practice proposal for Open-World Net Fishing. This brief develops the [static market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md). It has no approved implementation or measured player results.
 
 ## Task and evidence
 
 The primary task is to sell chosen fish while keeping the rest. Secondary tasks are inspecting value, selling the entire bag and returning to fishing.
 
-The current [market controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) builds selectable rows, individual sale buttons and selected/all sale actions. It displays each fish's value and a selected total. The [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) scales managed interfaces down to 0.55. The [economy service](../../../src/ServerScriptService/Economy/EconomyService.luau) validates sales and emits a completion event for a positive sale.
+The current [market controller](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) builds selectable rows, individual sale buttons and selected/all sale actions. It displays each fish's value and a selected total. The [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) scales managed interfaces down to 0.55. The [economy service](src/ServerScriptService/Economy/EconomyService.luau) validates sales and emits a completion event for a positive sale.
 
 The static review raises questions about rendered target size, selection recognition and rejected requests. It provides no evidence of actual player difficulty. Validate these questions on the target devices.
 
@@ -11683,19 +13081,19 @@ The static review raises questions about rendered target size, selection recogni
 
 Start the next sketch with A because the primary task involves choosing several items. Compare both layouts with the same inventory and tasks before deciding.
 
-![Conceptual market wireframes showing a list, cards and a compact list](../../../assets/ui_ux_study/market-wireframes.svg)
+![Conceptual market wireframes showing a list, cards and a compact list](assets/ui_ux_study/market-wireframes.svg)
 
 The wireframes illustrate grouping and relative emphasis. Their dimensions are not Roblox offsets or measured touch targets.
 
 ### Interactive comparison
 
-The [responsive market mockup](../../../assets/ui_ux_study/market-redesign.html) explores the list approach in a browser. It separates the title and close action, wraps the footer actions on narrow screens and confirms Sell all. Try the rejection simulation and compare selection recovery with the original [market exercise](../../../assets/ui_ux_study/index.html).
+The [responsive market mockup](assets/ui_ux_study/market-redesign.html) explores the list approach in a browser. It separates the title and close action, wraps the footer actions on narrow screens and confirms Sell all. Try the rejection simulation and compare selection recovery with the original [market exercise](assets/ui_ux_study/index.html).
 
 The mockup covers the sell flow only. Its browser dimensions and native controls do not establish Roblox hit sizes, controller behavior or visual quality. Those require Studio and device testing.
 
 ### Compact layout geometry
 
-The [reflow calculator](../../../assets/ui_ux_study/market-reflow.cjs) proposes a separate title row, tab row, scrolling inventory and footer. It uses 44 logical pixels as the minimum button size. It accepts safe-area insets and switches to stacked actions when space is limited.
+The [reflow calculator](assets/ui_ux_study/market-reflow.cjs) proposes a separate title row, tab row, scrolling inventory and footer. It uses 44 logical pixels as the minimum button size. It accepts safe-area insets and switches to stacked actions when space is limited.
 
 At 666 × 374 with zero insets, the proposed panel is 520 × 350. The list receives 138 pixels of height, and the footer buttons are 244 × 44. The larger panel obscures more of the scene. At very short heights, the calculator allows the entire panel to scroll.
 
@@ -11768,9 +13166,9 @@ Review on 17 December 2026. This review combines source inspection with a tempor
 
 ## Evidence and limits
 
-- [Economy UI controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) builds the market, inventory rows and sale controls.
-- [Responsive HUD](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) calculates a viewport scale and applies a UIScale to named ScreenGuis.
-- [Economy service](../../../src/ServerScriptService/Economy/EconomyService.luau) validates sale requests and sends a completion event when fish are sold.
+- [Economy UI controller](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) builds the market, inventory rows and sale controls.
+- [Responsive HUD](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) calculates a viewport scale and applies a UIScale to named ScreenGuis.
+- [Economy service](src/ServerScriptService/Economy/EconomyService.luau) validates sale requests and sends a completion event when fish are sold.
 - [Roblox ScreenGui reference](https://create.roblox.com/docs/reference/engine/classes/ScreenGui) describes inset and display-order behavior. [Roblox UI guide](https://create.roblox.com/docs/ui) describes containers, objects and layouts.
 
 Source estimates cannot establish rendered size or overlap. The desktop Play Solo observations below cover one session. Mobile reach and controller behavior remain unverified.
@@ -11800,7 +13198,7 @@ This establishes that the test left a detached selected object after a refresh. 
 
 To investigate a fix, preserve the focused fish's UID before rebuilding rows, then assign focus to its new row if it still exists. Define a nearby-row or footer fallback when it disappears. Test both selection and inventory updates with a controller, including closing the modal.
 
-The [standalone market mockup](../../../assets/ui_ux_study/market-redesign.html) keeps the same checkbox when selection changes. After a simulated sale, it returns focus to a retained selection or nearby row when the user has stayed on the status message. It leaves focus alone if the user moved elsewhere or closed the market. Adapter tests cover these paths. Native browser focus and Roblox controller behavior still need verification.
+The [standalone market mockup](assets/ui_ux_study/market-redesign.html) keeps the same checkbox when selection changes. After a simulated sale, it returns focus to a retained selection or nearby row when the user has stayed on the status message. It leaves focus alone if the user moved elsewhere or closed the market. Adapter tests cover these paths. Native browser focus and Roblox controller behavior still need verification.
 
 ### Compact phone simulation
 
@@ -11825,9 +13223,9 @@ The simulator returned to its default device after Play stopped. The readable gr
 
 ## Sale recovery trace
 
-The current [client handler](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau#L1726) sends selected IDs and clears the local selection. The handler does not call `refreshSellTab` immediately after clearing it. The rendered row styling can therefore remain until a later refresh.
+The current [client handler](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau#L1726) sends selected IDs and clears the local selection. The handler does not call `refreshSellTab` immediately after clearing it. The rendered row styling can therefore remain until a later refresh.
 
-The [server handler](../../../src/ServerScriptService/Economy/EconomyService.luau#L632) returns early when the action debounce or buyer-distance check fails. It sends `SellCompleted` only when at least one fish sells. The [client listener](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau#L1913) displays a success toast. The reviewed sale path has no corresponding rejection event.
+The [server handler](src/ServerScriptService/Economy/EconomyService.luau#L632) returns early when the action debounce or buyer-distance check fails. It sends `SellCompleted` only when at least one fish sells. The [client listener](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau#L1913) displays a success toast. The reviewed sale path has no corresponding rejection event.
 
 This establishes a possible feedback gap from source. It does not establish what players see after other inventory updates or whether they encounter the distance check in practice.
 
@@ -11843,9 +13241,9 @@ Any change to remote schemas requires updating the RemoteEvent Contracts note. T
 
 ## Color contrast calculation
 
-The [market controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) sets white text on gold `Color3.fromRGB(214, 154, 48)` for Sell and Sell All. The enabled Sell Selected button uses white text on `Color3.fromRGB(40, 148, 102)`.
+The [market controller](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) sets white text on gold `Color3.fromRGB(214, 154, 48)` for Sell and Sell All. The enabled Sell Selected button uses white text on `Color3.fromRGB(40, 148, 102)`.
 
-Using the [contrast exercise](../../../assets/ui_ux_study/color-model.js), the opaque sRGB color pairs give the following ratios.
+Using the [contrast exercise](assets/ui_ux_study/color-model.js), the opaque sRGB color pairs give the following ratios.
 
 | Pair | Ratio | Design implication |
 | --- | --- | --- |
@@ -11866,7 +13264,7 @@ The list ends at y = 332 and the footer buttons begin at y = 344 in the same coo
 
 If the viewport scale applies uniformly as intended, a 666 × 374 viewport gives a scale of about 0.6233. The modal would be about 271.8 × 246.8 and the individual Sell button about 29.9 × 16.2. The close button would be about 17.5 × 17.5. These estimates fall below the project's 44 × 44 rendered touch target guidance.
 
-Run `node assets/ui_ux_study/market-layout.cjs` for the estimates at several sizes. The [geometry script](../../../assets/ui_ux_study/market-layout.cjs) uses manually transcribed source dimensions and a uniform scale assumption. It does not measure engine hit regions, safe insets, text bounds or actual viewport behavior.
+Run `node assets/ui_ux_study/market-layout.cjs` for the estimates at several sizes. The [geometry script](assets/ui_ux_study/market-layout.cjs) uses manually transcribed source dimensions and a uniform scale assumption. It does not measure engine hit regions, safe insets, text bounds or actual viewport behavior.
 
 ### Layout alternatives to test
 
@@ -11904,7 +13302,7 @@ The scenarios are scripted teaching examples. They do not predict how a real par
 
 ## Practice facilitation
 
-Before a session, prepare a safe account, neutral task, consent process and a plan for breaks and withdrawal. Explain that the interface is being evaluated and participation can stop at any time. See [Recruitment and Consent](UX%20Research%20Recruitment%20and%20Consent.md) for the run sheet and safeguarding considerations.
+Before a session, prepare a safe account, neutral task, consent process and a plan for breaks and withdrawal. Explain that the interface is being evaluated and participation can stop at any time. See [Recruitment and Consent](myrobloxgame/docs/06_References/UX%20Research%20Recruitment%20and%20Consent.md) for the run sheet and safeguarding considerations.
 
 During the task, allow silence and exploration. Ask “What do you expect to happen?” when clarification is useful. Avoid naming a control or suggesting an answer. If assistance becomes necessary, give the smallest useful hint, record it and classify subsequent completion as assisted. Stop when the participant requests it.
 
@@ -11969,7 +13367,7 @@ The ocean floor develops through overlapping processes. Tectonics and volcanism 
 
 ## 1. Large-scale formation
 
-![Ocean margin section](../../../assets/map_design_study/ocean-margin-section.svg)
+![Ocean margin section](assets/map_design_study/ocean-margin-section.svg)
 
 This is an exaggerated schematic of one continental margin. The shallow shelf extends offshore, the slope descends toward deep water, and a sediment-rich rise may occur near its base. Active margins can have narrow shelves and trenches. Many island shelves differ from continental margins.
 
@@ -11983,7 +13381,7 @@ Real ocean basins operate on much larger spatial and time scales than the game. 
 
 ## 2. Sediment moves and settles
 
-![Sediment transport schematic](../../../assets/map_design_study/sediment-transport.svg)
+![Sediment transport schematic](assets/map_design_study/sediment-transport.svg)
 
 Rivers, eroding shores, weathered rock and biological fragments supply sediment. Waves, tides and currents can lift or roll grains along the bottom. Movement depends on bed shear stress, grain size, cohesion and local conditions. When transport capacity falls, material can settle or accumulate. Storms can move it again.
 
@@ -12018,7 +13416,7 @@ For Horizon, build a rock or reef foundation first. Place coral colonies in grou
 
 ### Study profiles
 
-Compare the [asymmetric shelf study](../../../assets/blender/underwater_study/renders/terrain_profile_asymmetric_shelf_channel.png) with the [flat basin](../../../assets/blender/underwater_study/renders/terrain_profile_flat_basin.png) and [repeated terraces](../../../assets/blender/underwater_study/renders/terrain_profile_repeated_terraces.png). These are art studies. A flat basin or terrace can be natural in the right setting. Pick the profile that follows the local formation story.
+Compare the [asymmetric shelf study](assets/blender/underwater_study/renders/terrain_profile_asymmetric_shelf_channel.png) with the [flat basin](assets/blender/underwater_study/renders/terrain_profile_flat_basin.png) and [repeated terraces](assets/blender/underwater_study/renders/terrain_profile_repeated_terraces.png). These are art studies. A flat basin or terrace can be natural in the right setting. Pick the profile that follows the local formation story.
 
 ## 5. Apply to Horizon
 
@@ -12054,7 +13452,7 @@ For an approved production change, inspect the current Studio terrain and the ma
 - [[Horizon Low Poly Map Design Workbook]]
 - [[Island Blockout and Map Spec]]
 
-The [diagram generator](../../../assets/map_design_study/seabed_processes.cjs) produces the two schematic diagrams with Node.js. They are teaching illustrations and have no surveyed scale.
+The [diagram generator](assets/map_design_study/seabed_processes.cjs) produces the two schematic diagrams with Node.js. They are teaching illustrations and have no surveyed scale.
 
 ---
 
@@ -12151,7 +13549,7 @@ Research for the 15 active fishing nets in Horizon, 17 December 2026. The refine
 
 ## What a mark should communicate
 
-The current [motif data](../../../assets/blender/net_designs/net_motifs.json) uses small line drawings on the rim and a center seal. In the [collection preview](../../../assets/blender/net_designs/previews/net_designs_contact.png), the marks compete with the weave. The user found the symbols hard to recognize. A label can explain a mark in the shop, but it cannot make the mark recognizable on its own during a cast.
+The current [motif data](assets/blender/net_designs/net_motifs.json) uses small line drawings on the rim and a center seal. In the [collection preview](assets/blender/net_designs/previews/net_designs_contact.png), the marks compete with the weave. The user found the symbols hard to recognize. A label can explain a mark in the shop, but it cannot make the mark recognizable on its own during a cast.
 
 There are three useful choices for this project.
 
@@ -12221,7 +13619,7 @@ For the fishing game, a sale confirmation, a full bag and an uncertain sale outc
 
 ## Source review
 
-The [boat UI controller](../../../src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau) writes messages into one toast label and sets its expiry to three seconds after each call. A later call can replace the previous text. This source behavior suggests a risk when events arrive close together. It does not establish how often players miss feedback in play.
+The [boat UI controller](src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau) writes messages into one toast label and sets its expiry to three seconds after each call. A later call can replace the previous text. This source behavior suggests a risk when events arrive close together. It does not establish how often players miss feedback in play.
 
 Review the sequence of course start, manual takeover and arrival. Check what remains visible in the course panel after a toast expires. Observe whether players understand the current mode and destination without relying on the transient message.
 
@@ -12243,7 +13641,7 @@ Create a task with two messages arriving close together. Record which messages p
 
 ## Evidence and scope
 
-This review combines source inspection of the [quest dialog controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/NpcQuestUiController.luau) and [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) with desktop and two simulated phone Studio Play observations. It examines the path from discovering a quest to accepting, collecting and turning it in. No production files were changed. Physical touch behavior and player comprehension remain unverified.
+This review combines source inspection of the [quest dialog controller](src/StarterPlayer/StarterPlayerScripts/Economy/NpcQuestUiController.luau) and [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) with desktop and two simulated phone Studio Play observations. It examines the path from discovering a quest to accepting, collecting and turning it in. No production files were changed. Physical touch behavior and player comprehension remain unverified.
 
 ## Desktop observation
 
@@ -12296,7 +13694,7 @@ The dialog displays a note about which matching fish are used. Test whether part
 
 ## Compare a reflowing dialog
 
-Open the [quest dialog study](../../../assets/ui_ux_study/quest-dialog-study.html). Switch between proportional scaling and reflow, then try the phone presets, 200% text and long dialogue. The proportional view is a schematic based on the controller dimensions. Its scale uses the available study width and the selected viewport height. Browser CSS pixels and Studio units have different rendering contexts.
+Open the [quest dialog study](assets/ui_ux_study/quest-dialog-study.html). Switch between proportional scaling and reflow, then try the phone presets, 200% text and long dialogue. The proportional view is a schematic based on the controller dimensions. Its scale uses the available study width and the selected viewport height. Browser CSS pixels and Studio units have different rendering contexts.
 
 The reflow version keeps the close control at least 44 CSS pixels wide and tall and lets content grow. Accept the quest, simulate three catches, review the consequence and confirm. Use Escape to close and reopen to check that progress remains. The browser prototype uses fictional state and has no Roblox connection.
 
@@ -12315,7 +13713,7 @@ Desktop and two simulated phones were checked for the available state. Collectin
 
 ## Scope and task
 
-This source-based review follows a player accepting a delivery quest, collecting fish and turning them in. The [quest interface](../../../src/StarterPlayer/StarterPlayerScripts/Economy/NpcQuestUiController.luau), [shared configuration](../../../src/ReplicatedStorage/Shared/NpcQuestsConfig.luau) and [inventory service](../../../src/ServerScriptService/Economy/PlayerInventoryService.luau) provide the evidence. No live playtest or production change was made.
+This source-based review follows a player accepting a delivery quest, collecting fish and turning them in. The [quest interface](src/StarterPlayer/StarterPlayerScripts/Economy/NpcQuestUiController.luau), [shared configuration](src/ReplicatedStorage/Shared/NpcQuestsConfig.luau) and [inventory service](src/ServerScriptService/Economy/PlayerInventoryService.luau) provide the evidence. No live playtest or production change was made.
 
 | Stage | Current behavior | Question to test |
 | --- | --- | --- |
@@ -12342,11 +13740,11 @@ Compare the existing note with a proposed review using equivalent tasks. Record 
 
 ### Visual concept
 
-![Quest turn-in review concept](../../../assets/ui_ux_study/research/quest-review-concept.png)
+![Quest turn-in review concept](assets/ui_ux_study/research/quest-review-concept.png)
 
 This rendered concept uses fictional bag contents. The review groups the selected fish, retained mutated fish and reward before the explicit turn-in action. The amber action has greater visual weight than Back. The scene is illustrative and the mockup is not a Roblox implementation.
 
-Try the [interactive review](../../../assets/ui_ux_study/quest-review.html). Use Practice controls to remove an ordinary fish while submitting. Review the changed selection before confirming again. The simulation can then include a mutated fish, which the review identifies explicitly. Reset to try the normal path. The simulated authority recomputes selection and rejects an outdated revision. This conservative rule is a design proposal.
+Try the [interactive review](assets/ui_ux_study/quest-review.html). Use Practice controls to remove an ordinary fish while submitting. Review the changed selection before confirming again. The simulation can then include a mutated fish, which the review identifies explicitly. Reset to try the normal path. The simulated authority recomputes selection and rejects an outdated revision. This conservative rule is a design proposal.
 
 The image was inspected at its native size. Check text and controls again at actual mobile sizes, with long labels and controller focus. A real preview must reflect server-validated selection and handle inventory changes. Regenerate the image with `& './assets/ui_ux_study/research/render-quest-review.ps1'` from the workspace root.
 
@@ -12366,10 +13764,10 @@ The [American Meteorological Society ocean sciences text](https://geo.libretexts
 
 Fishnett currently uses the shared Gerstner field to move the clear water mesh and calculate its lighting normals. The ocean surface has no color map, normal map, scrolling texture or separate drawn streaks. Low quality uses a flat fallback.
 
-Open the [interactive wave lab](../../../assets/ocean_wave_study/index.html)
+Open the [interactive wave lab](assets/ocean_wave_study/index.html)
 to compare the displaced surface with the height approximation and explore
 estimated mesh setter counts. The lab uses a constant spatial scale and is
-checked against [Studio samples](../../../assets/ocean_wave_study/studio_surface_fixture.json).
+checked against [Studio samples](assets/ocean_wave_study/studio_surface_fixture.json).
 Run `node assets/ocean_wave_study/test_wave_lab.cjs` for the mathematical checks.
 
 ## Fishnett implementation
@@ -12456,7 +13854,7 @@ Use a flat fallback when creation fails.
 
 ## Local observations
 
-The [probe artifacts](../../../assets/ocean_wave_study/observations.json)
+The [probe artifacts](assets/ocean_wave_study/observations.json)
 record one Studio Play Solo client session. The accompanying text files
 contain the temporary client probes. Run them only in a disposable local
 playtest with the project modules available. The frame comparison briefly
@@ -12473,8 +13871,8 @@ exclude actual rendering and do not establish end-to-end savings. The test
 changes two factors together, so it cannot attribute savings to either
 factor individually. It also does not prove equivalent appearance.
 
-The [follow-up probe](../../../assets/ocean_wave_study/mesh_split_probe.txt)
-and [results](../../../assets/ocean_wave_study/mesh_split_observations.json)
+The [follow-up probe](assets/ocean_wave_study/mesh_split_probe.txt)
+and [results](assets/ocean_wave_study/mesh_split_observations.json)
 separate spatial caching from UV writes.
 
 | Grid | Baseline | Cached spatial, UV retained | Cached spatial, no UV | Baseline repeat |
@@ -12487,9 +13885,9 @@ Rebuild the cache when the snapped origin changes. The probe excludes
 rebuilding costs, so measure moving-camera behavior before adopting it.
 Skipping UV writes can change the appearance of a textured mesh.
 
-The [rendered comparison](../../../assets/ocean_wave_study/rendered_cache_probe.txt)
+The [rendered comparison](assets/ocean_wave_study/rendered_cache_probe.txt)
 used a temporary 40 × 40 mesh in Play Solo, retaining UV writes in both
-versions. The [recorded results](../../../assets/ocean_wave_study/rendered_cache_observations.json)
+versions. The [recorded results](assets/ocean_wave_study/rendered_cache_observations.json)
 include cache rebuilding. The first 10 frames of each 70-frame window were
 excluded from timing statistics.
 
@@ -12504,8 +13902,8 @@ afterward. Moving-camera coverage included only two cache rebuilds. Full frame
 times remained near the 60 Hz cap. GPU time, other devices and visual parity
 under all weather conditions remain unverified.
 
-A [LibMP follow-up](../../../assets/ocean_wave_study/profiler_probe.txt)
-returned no frame descriptors in its [snapshot results](../../../assets/ocean_wave_study/profiler_observations.json).
+A [LibMP follow-up](assets/ocean_wave_study/profiler_probe.txt)
+returned no frame descriptors in its [snapshot results](assets/ocean_wave_study/profiler_observations.json).
 The backend reported ready, but the snapshot contained no usable frame IDs.
 The zero counts mean unavailable data. They do not indicate zero GPU cost.
 Use Studio's MicroProfiler capture UI or a working LibMP capture for
@@ -12532,9 +13930,9 @@ Distances are in studs. These sampled errors vary with time, direction,
 location and amplitude. They do not measure normal quality or visual
 preference. A small vertical error alone does not validate boat behavior.
 
-The [normal probe](../../../assets/ocean_wave_study/normal_probe.txt)
+The [normal probe](assets/ocean_wave_study/normal_probe.txt)
 compared analytical normals to finite differences at 500 points per region
-under a storm profile. The [results](../../../assets/ocean_wave_study/normal_observations.json)
+under a storm profile. The [results](assets/ocean_wave_study/normal_observations.json)
 showed a mean angular difference of 0.15° on the outer ramp, with a sampled
 maximum of 1.07°. Deep-water differences were near floating-point precision.
 The result supports checking attenuation derivatives if the ramp looks visibly
@@ -12573,7 +13971,7 @@ as part of these probes.
 - [Terrain water properties](https://create.roblox.com/docs/reference/engine/classes/Terrain.md)
 - [RunService](https://create.roblox.com/docs/reference/engine/classes/RunService.md)
 - [Improve performance](https://create.roblox.com/docs/performance-optimization/improve.md)
-- [Existing weather and ocean design](../02_Systems/Tides%2C%20Day-Night%2C%20and%20Weather.md)
+- [Existing weather and ocean design](myrobloxgame/docs/02_Systems/Tides,%20Day-Night,%20and%20Weather.md)
 
 ---
 
@@ -12608,7 +14006,7 @@ Keep a decision record with the idea, its source in the workshop, the concern it
 
 Check whose ideas entered the prototype, whose were omitted and why. Ask whether participants understood their influence. Review access barriers and whether the facilitator’s prompts favored one option. A workshop can reveal needs and generate alternatives. It cannot establish that the resulting interface works for the wider player population.
 
-Use the [sale funnel review](Fish%20Sale%20Funnel%20Design%20Review.md) to distinguish source observations from workshop hypotheses. Rehearse the session with fictional data before recruiting anyone.
+Use the [sale funnel review](myrobloxgame/docs/06_References/Fish%20Sale%20Funnel%20Design%20Review.md) to distinguish source observations from workshop hypotheses. Rehearse the session with fictional data before recruiting anyone.
 
 ---
 
@@ -12644,7 +14042,7 @@ For web interfaces, [Interaction to Next Paint](https://web.dev/articles/inp) de
 
 ## Practice
 
-Use the [timing simulator](../../../assets/ui_ux_study/loading-study.html) to advance a virtual clock and inspect the request log. Start a second read before the first completes to see how the current selection is protected.
+Use the [timing simulator](assets/ui_ux_study/loading-study.html) to advance a virtual clock and inspect the request log. Start a second read before the first completes to see how the current selection is protected.
 
 Compare text and a static skeleton during a first load. Both retain the same status message. The skeleton is decorative and disappears when content arrives. A refresh keeps the previous record visible.
 
@@ -12663,17 +14061,17 @@ The simulator keeps visible feedback separate from its live region. It skips ann
 
 ## Task and evidence
 
-Imagine a player composing a screenshot, adjusting the field of view, hiding controls and returning to play. This review uses the [Photo Mode controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/PhotoModeController.luau). It includes source review and a limited Studio simulation. No game code or place was saved or changed.
+Imagine a player composing a screenshot, adjusting the field of view, hiding controls and returning to play. This review uses the [Photo Mode controller](src/StarterPlayer/StarterPlayerScripts/Economy/PhotoModeController.luau). It includes source review and a limited Studio simulation. No game code or place was saved or changed.
 
 The Photo pill opens the toolbar. The toolbar offers FOV adjustment, a value button that restores the entry FOV, Hide Bar and Exit. P and Escape can exit on keyboard. When the bar is hidden, the input handler restores it on a touch or primary mouse press. The controller snapshots other ScreenGui and selected CoreGui visibility states and the camera FOV for restoration on exit.
 
 ## Layout and recovery
 
-The source sets the bar to 420 × 40 offset units and its buttons to 28 units high. The five button widths and four gaps total 390 units. On a hypothetical 320-unit safe area, the bar exceeds the available width by 100 units. Actual clipping depends on the viewport, insets and scaling. The [layout calculator](../../../assets/ui_ux_study/research/photo-toolbar-layout.cjs) checks these source dimensions and explores a wrapping proposal.
+The source sets the bar to 420 × 40 offset units and its buttons to 28 units high. The five button widths and four gaps total 390 units. On a hypothetical 320-unit safe area, the bar exceeds the available width by 100 units. Actual clipping depends on the viewport, insets and scaling. The [layout calculator](assets/ui_ux_study/research/photo-toolbar-layout.cjs) checks these source dimensions and explores a wrapping proposal.
 
 The proposal uses 12-unit padding, 8-unit gaps and 44-unit control heights. Its assumed widths fit in one row at 640 units, two at 320 and three at 240. The corresponding heights are 68, 120 and 172 units. Measure the labels and actual hit areas in Studio before choosing dimensions. A tall toolbar can cover the scene, so also compare a compact FOV group with a separate exit control.
 
-Try the [interactive photo study](../../../assets/ui_ux_study/photo-study.html). Switch between fixed and wrapping layouts, adjust the view, hide the bar and restore it. Narrow the window to compare scene coverage. The proposal moves the toolbar below the scene on narrow screens so that controls remain reachable. The study uses a static illustration with simulated zoom. Its external Restore controls button makes recovery available even when the toolbar is hidden. It does not reproduce Roblox camera input.
+Try the [interactive photo study](assets/ui_ux_study/photo-study.html). Switch between fixed and wrapping layouts, adjust the view, hide the bar and restore it. Narrow the window to compare scene coverage. The proposal moves the toolbar below the scene on narrow screens so that controls remain reachable. The study uses a static illustration with simulated zoom. Its external Restore controls button makes recovery available even when the toolbar is hidden. It does not reproduce Roblox camera input.
 
 Use the simulated preferred-input selector to enter with keyboard hints, then switch to touch while the toolbar is open. The fixed-layout example retains its entry-time hint. The proposal updates its labels immediately. The simulation does not implement gamepad navigation.
 
@@ -12799,7 +14197,7 @@ The example fields are proposals. Check the actual collection pipeline, third-pa
 
 ## Explore the flow
 
-Open the [privacy settings prototype](../../../assets/ui_ux_study/privacy.html). Both optional choices start off. Enable one and save. Under Simulation controls, deliver a success or a lost response. Check the status before assuming the save completed.
+Open the [privacy settings prototype](assets/ui_ux_study/privacy.html). Both optional choices start off. Enable one and save. Under Simulation controls, deliver a success or a lost response. Check the status before assuming the save completed.
 
 Turn an enabled purpose off. The model immediately pauses local collection for that purpose. While saving or reconciling an uncertain outcome, it pauses all optional local collection. A confirmed opt-in can enable collection again. A lost request can leave the simulated server with the previous preference. Check status or retry the same save.
 
@@ -12822,7 +14220,7 @@ Further reading comes from the [W3C Privacy Principles](https://www.w3.org/TR/pr
 
 ## Scope
 
-This review covers [RecordBoardUiController](../../../src/StarterPlayer/StarterPlayerScripts/Economy/RecordBoardUiController.luau) and [ResponsiveHud](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau). The geometry estimates are conditional on the stated assumptions. A desktop Studio session checked the visible board and tab clicks. No player study was performed.
+This review covers [RecordBoardUiController](src/StarterPlayer/StarterPlayerScripts/Economy/RecordBoardUiController.luau) and [ResponsiveHud](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau). The geometry estimates are conditional on the stated assumptions. A desktop Studio session checked the visible board and tab clicks. No player study was performed.
 
 ## Player tasks
 
@@ -12859,21 +14257,21 @@ The console reported memory-only persistence. The session did not verify a rollo
 
 A later desktop Play Solo check found `TextFits=false` on the visible threshold value. The label was about 262 × 38 units, with wrapping off and end truncation enabled. The title fit. In temporary labels at width 261 and the same font and size, wrapping the abbreviated text fit at height 38 and reported 24 units of text height. It failed at height 20.
 
-The expanded wording needed 48 units of text height in a 100-unit label. It failed at height 38. See the [recorded measurements](../../../assets/ui_ux_study/research/record-threshold-text-measurements.json). The temporary labels were removed when Play stopped.
+The expanded wording needed 48 units of text height in a 100-unit label. It failed at height 38. See the [recorded measurements](assets/ui_ux_study/research/record-threshold-text-measurements.json). The temporary labels were removed when Play stopped.
 
 Wrapping the abbreviated string could expose more of it at this width. The abbreviations still need comprehension testing. A disclosure with separate full-name rows gives each threshold more room. Test long translations and scaled layouts before selecting a row height.
 
 ### Design iteration
 
-The [standalone record board study](../../../assets/ui_ux_study/record-board-study.html) explores an expandable list of rank thresholds, wrapping rows and explicit loading, empty and failed-refresh states. Its sample values are fictional. Open Season rank and expand Monthly rank thresholds. Use Simulation controls to compare a failed refresh with an initial failure.
+The [standalone record board study](assets/ui_ux_study/record-board-study.html) explores an expandable list of rank thresholds, wrapping rows and explicit loading, empty and failed-refresh states. Its sample values are fictional. Open Season rank and expand Monthly rank thresholds. Use Simulation controls to compare a failed refresh with an initial failure.
 
 The prototype keeps the last successful results visible during refresh and labels them as previous results when refresh fails. It ignores superseded responses. Test the disclosure and row wrapping at narrow widths, with keyboard navigation and with relevant players. The prototype has not been verified in the game.
 
 The prototype also offers top navigation, a fixed sidebar and an adaptive layout in Simulation controls. Compare available space for record values as the window narrows. The adaptive breakpoint is an illustrative design choice. The selected board is preserved when the layout changes.
 
-![Illustrative record board layout comparison](../../../assets/ui_ux_study/research/record-board-sheet.png)
+![Illustrative record board layout comparison](assets/ui_ux_study/research/record-board-sheet.png)
 
-The [layout comparison](../../../assets/ui_ux_study/research/record-board-sheet.svg) shows a simplified version of the observed truncation, an expanded disclosure and a compact proposal. The drawings use equal scale and fictional values. The compact version stacks labels and values, increasing the space needed to see all rows. Check that scrolling reveals the remaining content and that the disclosure can be closed easily.
+The [layout comparison](assets/ui_ux_study/research/record-board-sheet.svg) shows a simplified version of the observed truncation, an expanded disclosure and a compact proposal. The drawings use equal scale and fictional values. The compact version stacks labels and values, increasing the space needed to see all rows. Check that scrolling reveals the remaining content and that the disclosure can be closed easily.
 
 Regenerate the sheet with `node assets/ui_ux_study/research/record-board-sheet.cjs`. On Windows, run `& ./assets/ui_ux_study/research/render-record-board-sheet.ps1` for the PNG preview.
 
@@ -12883,7 +14281,7 @@ Run `node assets/ui_ux_study/research/record-board-layout.cjs` to compare scaled
 
 Prioritize unreachable controls and blocked input if observed. Then address ambiguous data states and truncated values. Recheck each affected state after a proposed change.
 
-The [usability study protocol](Record%20Board%20Usability%20Study.md) supplies neutral tasks, completion criteria and a scoring exercise for the prototype. Its example observations are fictional.
+The [usability study protocol](myrobloxgame/docs/06_References/Record%20Board%20Usability%20Study.md) supplies neutral tasks, completion criteria and a scoring exercise for the prototype. Its example observations are fictional.
 
 ---
 
@@ -12893,7 +14291,7 @@ The [usability study protocol](Record%20Board%20Usability%20Study.md) supplies n
 
 ## Purpose
 
-Evaluate whether players can find a personal record, read a monthly threshold and distinguish current information from an earlier result. Use the [standalone prototype](../../../assets/ui_ux_study/record-board-study.html). The study is a proposed formative session. No participants have been recruited or observed.
+Evaluate whether players can find a personal record, read a monthly threshold and distinguish current information from an earlier result. Use the [standalone prototype](assets/ui_ux_study/record-board-study.html). The study is a proposed formative session. No participants have been recruited or observed.
 
 ## Preparation
 
@@ -12920,7 +14318,7 @@ Start timing when the task is read and the participant can act. End when the par
 
 Record observed actions, exact prompts, task outcome and elapsed seconds. Keep interpretations in a separate note. Classify independent success, assisted success or failure using the evidence above. Record missing observations and withdrawals separately when permitted by the consent plan. Delete withdrawn data when required.
 
-The [example records](../../../assets/ui_ux_study/research/record-board-usability-example.json) are fictional. Run `node assets/ui_ux_study/research/record-board-usability.cjs assets/ui_ux_study/research/record-board-usability-example.json` to summarize them. Use the same JSON structure for de-identified observations. Missing task entries are counted as missing.
+The [example records](assets/ui_ux_study/research/record-board-usability-example.json) are fictional. Run `node assets/ui_ux_study/research/record-board-usability.cjs assets/ui_ux_study/research/record-board-usability-example.json` to summarize them. Use the same JSON structure for de-identified observations. Missing task entries are counted as missing.
 
 The independent rate uses independent, assisted and failed outcomes as its denominator. Missing and withdrawn outcomes are reported separately. Median time uses timed independent successes only. Interpret time alongside failures and missing outcomes. A small convenience sample supports investigation of observed problems and cannot establish a population success rate.
 
@@ -13074,7 +14472,7 @@ Midas uses a dominant body color. Electric uses angular bolts. Frostbite combine
 - Give each mutation a recognizable body treatment and its own shape language.
 - Use original motifs for gold scallops, bubbles, leaves, ice crystals, lantern lures, coral branches, lightning, stars, shadow sweeps and a shifting rainbow body.
 - Gold and shadow use surface sweeps. Moss and coral have connected, gently moving crowns. Frost has dorsal shards, lantern has a moving lure, and bubble releases rising bubbles. Storm and star use angular and constellation patterns respectively.
-- Keep surface strokes close to the flank and join branching pieces at their bases. The [reconstructed side study](../../../assets/vfx_study/mutation-vfx-side-study.jpg) is a static approximation of the treatments. The [reconstructed motion preview](../../../assets/vfx_study/mutation-vfx-motion-study.mp4) shows timing using the same effect paths. Both previews approximate in-game lighting and surface rendering.
+- Keep surface strokes close to the flank and join branching pieces at their bases. The [reconstructed side study](assets/vfx_study/mutation-vfx-side-study.jpg) is a static approximation of the treatments. The [reconstructed motion preview](assets/vfx_study/mutation-vfx-motion-study.mp4) shows timing using the same effect paths. Both previews approximate in-game lighting and surface rendering.
 - Keep two mutations legible together by assigning the primary body color to the first and retaining the second mutation's motif.
 - Use restrained motion and distance culling. Check the actual fish at gameplay scale and with reduced motion enabled.
 - See [[Fishnett VFX Design Studies]] and [[VFX Learning Reference]] for the broader effects direction.
@@ -13158,7 +14556,7 @@ Compare restrained minimal HUDs, rounded toy-like cards, illustrated fantasy pan
 4. Keep currency, progression and equipment visually consistent across [[Net Progression and Shop]] and [[Fishing License]].
 5. Prototype a cozy rounded direction and a restrained nautical direction with the same task. Test comprehension, touch accuracy and interruption recovery before choosing.
 
-The [game UI study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) links the existing project-specific reviews. No production UI changes are proposed as approved here.
+The [game UI study map](myrobloxgame/docs/06_References/Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) links the existing project-specific reviews. No production UI changes are proposed as approved here.
 
 ---
 
@@ -13274,7 +14672,7 @@ Use broad readable silhouettes, intentional flat facets and a consistent materia
 
 # Roblox UI accessibility guidance review
 
-Reviewed 18 December 2026. Use the [game UI and HUD study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) alongside this review.
+Reviewed 18 December 2026. Use the [game UI and HUD study map](myrobloxgame/docs/06_References/Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) alongside this review.
 
 ## Platform guidance
 
@@ -13290,11 +14688,11 @@ The client scripts under StarterPlayerScripts were searched for the three prefer
 
 ## Apply the guidance
 
-The [catch reveal](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau) creates a TextScaled label and a scale tween. Compare the default and largest text settings with long names and multiple mutations. With reduced motion enabled, verify that the result remains easy to identify and that motion does not carry unique information.
+The [catch reveal](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau) creates a TextScaled label and a scale tween. Compare the default and largest text settings with long names and multiple mutations. With reduced motion enabled, verify that the result remains easy to identify and that motion does not carry unique information.
 
-The [License HUD](../../../src/StarterPlayer/StarterPlayerScripts/Economy/LicenseUiController.luau) uses a partly transparent pill. Check it against bright and dark scenes with the background transparency preference at both ends. Test focus, text contrast and the open popover as well.
+The [License HUD](src/StarterPlayer/StarterPlayerScripts/Economy/LicenseUiController.luau) uses a partly transparent pill. Check it against bright and dark scenes with the background transparency preference at both ends. Test focus, text contrast and the open popover as well.
 
-The [Roblox UI sizing guide](https://create.roblox.com/docs/ui/size-modifiers) describes UIScale on a GuiObject. The [shared scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) parents UIScale to ScreenGui. Verify the effect on actual AbsoluteSize for each relevant hierarchy. The panel comparison in guide section 135 assumes uniform scaling and cannot establish the engine behavior of that placement.
+The [Roblox UI sizing guide](https://create.roblox.com/docs/ui/size-modifiers) describes UIScale on a GuiObject. The [shared scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) parents UIScale to ScreenGui. Verify the effect on actual AbsoluteSize for each relevant hierarchy. The panel comparison in guide section 135 assumes uniform scaling and cannot establish the engine behavior of that placement.
 
 ## Related platform guidance
 
@@ -13314,7 +14712,7 @@ Record viewport, input type, setting, screen and observed result for each test. 
 
 # Season Rank UI Study
 
-Source-based design exercise for Horizon. The [record board controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/RecordBoardUiController.luau) and [season rules](../02_Systems/Seasonal%20Ranked%20Fishing.md) are the starting points. The observations below describe code paths. No live player sessions or rendered measurements were performed for this review.
+Source-based design exercise for Horizon. The [record board controller](src/StarterPlayer/StarterPlayerScripts/Economy/RecordBoardUiController.luau) and [season rules](myrobloxgame/docs/02_Systems/Seasonal%20Ranked%20Fishing.md) are the starting points. The observations below describe code paths. No live player sessions or rendered measurements were performed for this review.
 
 ## Player goals
 
@@ -13342,7 +14740,7 @@ These are proposals. Validate wording against the actual rules for each division
 
 ## Test plan
 
-The [season study prototype](../../../assets/ui_ux_study/season-study.html) demonstrates proposed loading, unavailable standings and recap acknowledgement states with fictional data. Start a scenario, fail loading, retry, then compare empty and unavailable standings. In the Platinum scenario, simulate an acknowledgement failure and retry. The prototype is independent of Roblox and has no persistent server.
+The [season study prototype](assets/ui_ux_study/season-study.html) demonstrates proposed loading, unavailable standings and recap acknowledgement states with fictional data. Start a scenario, fail loading, retry, then compare empty and unavailable standings. In the Platinum scenario, simulate an acknowledgement failure and retry. The prototype is independent of Roblox and has no persistent server.
 
 Use a new player and a returning player with a high rank as distinct study contexts. Include touch, keyboard and controller sessions where available. Give tasks without naming controls.
 
@@ -13491,7 +14889,7 @@ Group sounds by purpose and priority. When a voice limit is reached, prefer impo
 
 ## Offline study lab
 
-The [study assets](../../../assets/sfx_study/) contain original procedural examples, a layer mixer and a reproducible generator. They are synthetic sketches for learning and need listening review before production use.
+The [study assets](assets/sfx_study) contain original procedural examples, a layer mixer and a reproducible generator. They are synthetic sketches for learning and need listening review before production use.
 
 From the workspace root, run `node assets/sfx_study/generate.mjs` to regenerate the WAV files, then `node assets/sfx_study/check.mjs` to inspect their format and signal levels. Run `node assets/sfx_study/serve.mjs` and open the local address printed in the terminal to use the mixer. Stop the server with Ctrl+C.
 
@@ -13520,13 +14918,13 @@ The checker validates PCM format, non-silence and sample clipping, and reports p
 
 ## Review scope
 
-The [story interface](../../../src/StarterPlayer/StarterPlayerScripts/Story/StoryUiController.luau) presents one dialogue line at a time. The [episode configuration](../../../src/ReplicatedStorage/Shared/StoryEpisodesConfig.luau) supplies the text, speaker and role. The initial review used source inspection. Later Studio measurements appear below. No participant study was conducted.
+The [story interface](src/StarterPlayer/StarterPlayerScripts/Story/StoryUiController.luau) presents one dialogue line at a time. The [episode configuration](src/ReplicatedStorage/Shared/StoryEpisodesConfig.luau) supplies the text, speaker and role. The initial review used source inspection. Later Studio measurements appear below. No participant study was conducted.
 
 ## Read the layout
 
 The modal is 440 × 176 offset units before responsive scaling. The dialogue button is 72 units high, with 8 units of padding at the top and bottom. It uses wrapped text at size 13. The Next button is 88 × 28 and Skip is 54 × 22. A source scan found 96 dialogue text entries, with the longest at 135 characters. Character count alone cannot establish how many lines fit.
 
-The [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) scales managed interfaces between 0.55 and 1. At the minimum scale, the nominal 13-unit text becomes approximately 7.15 units. Actual displayed text, clipping and hit areas need measurement in Studio and on devices.
+The [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) scales managed interfaces between 0.55 and 1. At the minimum scale, the nominal 13-unit text becomes approximately 7.15 units. Actual displayed text, clipping and hit areas need measurement in Studio and on devices.
 
 The speaker name grows horizontally from a fixed position while the role starts at another fixed position. Test the longest speaker and role combination for overlap. The episode header truncates, so the player may lose part of the title. The hint names keyboard Enter and clicking. The visible Next action provides another path. The source binds Return while the modal is visible and ignores processed input.
 
@@ -13565,17 +14963,17 @@ These measurements cover one desktop viewport and the current font. They do not 
 
 For either proposal, preserve the current line when the viewport changes. Use input-appropriate instructions and a visible focus indicator. Define how focus returns to play after Finish or Skip. The current Skip action sends a completion request with a skipped flag when the episode is not a replay. Confirm that behavior with the narrative team before changing its meaning.
 
-![Concept comparison of compact and wider dialogue panels](../../../assets/ui_ux_study/research/story-reading-concept.png)
+![Concept comparison of compact and wider dialogue panels](assets/ui_ux_study/research/story-reading-concept.png)
 
 The illustration uses the final line of episode 15. Panel A is a compact redesign and panel B gives the text more space. Both are concepts at the same scene scale. Regenerate the illustration with `& './assets/ui_ux_study/research/render-story-reading.ps1'` from the workspace root.
 
 ## Decision after the compact playtest
 
-The [live menu review](UI%20and%20UX%20Design%20Learning%20Guide.md#145-check-compact-story-and-menu-ownership) found that opening the dock or market could cover dialogue while Next remained usable. In both tested cases, clicking Next advanced the line with the menu still open. The risk is losing the opportunity to read a line. The test establishes the interaction in one simulated viewport.
+The [live menu review](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md#145-check-compact-story-and-menu-ownership) found that opening the dock or market could cover dialogue while Next remained usable. In both tested cases, clicking Next advanced the line with the menu still open. The risk is losing the opportunity to read a line. The test establishes the interaction in one simulated viewport.
 
 ### Proposed behavior
 
-Give the active menu ownership of input. Suspend the story presentation when a menu opens and retain the episode ID and current line locally. Restore the dialogue and its focus when the menu closes. Keep pending unlocks available through the Fish Book story list, which already exposes Watch for pending episodes in the [source](../../../src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau).
+Give the active menu ownership of input. Suspend the story presentation when a menu opens and retain the episode ID and current line locally. Restore the dialogue and its focus when the menu closes. Keep pending unlocks available through the Fish Book story list, which already exposes Watch for pending episodes in the [source](src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau).
 
 For an active fishing challenge, keep the timing feedback and its input available. Queue the story notice until the challenge ends. If the player leaves the session, define whether reading resumes at the first line or a saved line. Current source keeps the active line in client memory.
 
@@ -13587,17 +14985,17 @@ For an active fishing challenge, keep the timing feedback and its input availabl
 4. Unlock an episode while a menu is open. Close the menu and confirm the notice or a discoverable pending entry remains.
 5. Repeat with touch and controller, enlarged text and an active challenge. Record actual input dispatch, focus, reading bounds and any unintended advances.
 
-This is a design proposal. The [interactive comparison](../../../assets/ui_ux_study/story-hud-overlap.html) models the ownership rule and line restoration. Production behavior has not been changed.
+This is a design proposal. The [interactive comparison](assets/ui_ux_study/story-hud-overlap.html) models the ownership rule and line restoration. Production behavior has not been changed.
 
 ## Test the reading task
 
 ### Plan the available space
 
-Run `node assets/ui_ux_study/research/story-layout.cjs` to compare sample safe areas. The [layout exercise](../../../assets/ui_ux_study/research/story-layout.cjs) first calculates the text width, then accepts a measured text height at that width. It reserves space for the header and actions, stacks actions when their labels need more width, and selects body or panel scrolling when height is limited.
+Run `node assets/ui_ux_study/research/story-layout.cjs` to compare sample safe areas. The [layout exercise](assets/ui_ux_study/research/story-layout.cjs) first calculates the text width, then accepts a measured text height at that width. It reserves space for the header and actions, stacks actions when their labels need more width, and selects body or panel scrolling when height is limited.
 
 The exercise uses proposed 44-unit targets and assumes single-line button labels. Supply actual safe-area dimensions, measured label widths and header height for each input and locale. Check that the scroll area can receive focus and that all actions remain reachable. The exercise does not reproduce Roblox scaling or establish touch usability.
 
-Open the [reading prototype](../../../assets/ui_ux_study/story-reading.html) to compare compact and wider panels using episode 15 dialogue. Change text size halfway through the episode, go back, and try skipping and replaying. The preview preserves the current line when settings change. It uses a scrollable page for enlarged content and does not simulate Roblox input or game progression.
+Open the [reading prototype](assets/ui_ux_study/story-reading.html) to compare compact and wider panels using episode 15 dialogue. Change text size halfway through the episode, go back, and try skipping and replaying. The preview preserves the current line when settings change. It uses a scrollable page for enlarged content and does not simulate Roblox input or game progression.
 
 Use the longest lines, a long episode title and a speaker change. At each supported viewport, record the rendered text bounds, any clipped characters, button hit areas and overlap. Repeat with touch, keyboard and controller input. Check whether a player can read at their own pace, advance one line, skip intentionally and replay an episode. Ask what Skip means before activating it.
 
@@ -13638,11 +15036,11 @@ An independent study guide for interface and experience design, with exercises f
 
 ## Study routes
 
-The [design field reference](UI%20UX%20Design%20Field%20Reference.md) helps select a method for a specific design question.
+The [design field reference](myrobloxgame/docs/06_References/UI%20UX%20Design%20Field%20Reference.md) helps select a method for a specific design question.
 
-Follow the [UI/UX Study Curriculum](UI%20UX%20Study%20Curriculum.md) for a sequenced path through the guide, with practical evidence for each module.
+Follow the [UI/UX Study Curriculum](myrobloxgame/docs/06_References/UI%20UX%20Study%20Curriculum.md) for a sequenced path through the guide, with practical evidence for each module.
 
-The [competency practice](UI%20UX%20Competency%20Practice.md) applies the full workflow to a library reservation service. Try each question before reading the worked answer.
+The [competency practice](myrobloxgame/docs/06_References/UI%20UX%20Competency%20Practice.md) applies the full workflow to a library reservation service. Try each question before reading the worked answer.
 
 
 Choose a route and follow the linked sections in order. Use the numbered headings to find the related exercises.
@@ -13785,9 +15183,9 @@ Choose a route after the foundations. Each link opens a worked section or exerci
 ### Check your understanding
 
 
-The [Season Rank UI Study](Season%20Rank%20UI%20Study.md) applies source review and task-based evaluation to a game interface. Separate its code observations from the hypotheses that require runtime testing.
+The [Season Rank UI Study](myrobloxgame/docs/06_References/Season%20Rank%20UI%20Study.md) applies source review and task-based evaluation to a game interface. Separate its code observations from the hypotheses that require runtime testing.
 
-The [UI Layout and Component Workshop](UI%20Layout%20and%20Component%20Workshop.md) walks through building responsive frames and reusable components from a measured layout sheet.
+The [UI Layout and Component Workshop](myrobloxgame/docs/06_References/UI%20Layout%20and%20Component%20Workshop.md) walks through building responsive frames and reusable components from a measured layout sheet.
 
 Run `node assets/ui_ux_study/research/diagnostic.cjs` from the workspace root for 24 scenario questions across 12 disciplines. Choose a, b or c, s to skip, or q to finish. Each answer explains the reasoning. The summary separates attempted and skipped questions and points to the relevant guide sections. Unanswered questions remain unassessed. Use the results to choose practice routes and follow up with a design critique or prototype. Multiple-choice responses alone cannot establish design proficiency.
 
@@ -13834,7 +15232,7 @@ For a fishing game, group equipment purchasing and upgrades by equipment type. K
 
 ## 4. Interaction design
 
-Use the [loading states practice](Perceived%20Performance%20and%20Loading%20States%20Practice.md) to compare immediate feedback, delayed results and safe recovery.
+Use the [loading states practice](myrobloxgame/docs/06_References/Perceived%20Performance%20and%20Loading%20States%20Practice.md) to compare immediate feedback, delayed results and safe recovery.
 
 Describe each task as a flow with entry, action, feedback, success, failure and exit. Include cancellation, interruption, loading, empty, disabled, unavailable and retry states. The system should make its status visible and explain what can happen next.
 
@@ -13854,7 +15252,7 @@ Nielsen's ten heuristics are visibility of system status, match with the real wo
 
 ## 5. Visual design
 
-Explore [visual design history and art direction](Visual%20Design%20History%20and%20Art%20Direction%20Practice.md) for historical context and three illustrated treatments of the same HUD information.
+Explore [visual design history and art direction](myrobloxgame/docs/06_References/Visual%20Design%20History%20and%20Art%20Direction%20Practice.md) for historical context and three illustrated treatments of the same HUD information.
 
 Visual hierarchy directs attention using scale, contrast, position, spacing, weight and grouping. Identify the primary task, supporting information and secondary actions. Check at the actual viewing size and distance.
 
@@ -13924,13 +15322,13 @@ Make costs, permissions and consequences understandable. Avoid deceptive pattern
 
 ## 10. Roblox application
 
-The [cosmetic shop review](Cosmetic%20Shop%20UI%20Design%20Review.md) traces pricing, ownership and feedback through a source-based design critique.
+The [cosmetic shop review](myrobloxgame/docs/06_References/Cosmetic%20Shop%20UI%20Design%20Review.md) traces pricing, ownership and feedback through a source-based design critique.
 
-The [NPC Quest UX Case Study](NPC%20Quest%20UX%20Case%20Study.md) applies task mapping, feedback, accessibility and informed choice to a delivery quest. Try the [interactive review](../../../assets/ui_ux_study/quest-review.html) to explore stale inventory and confirmation. The study distinguishes source findings from questions for playtesting.
+The [NPC Quest UX Case Study](myrobloxgame/docs/06_References/NPC%20Quest%20UX%20Case%20Study.md) applies task mapping, feedback, accessibility and informed choice to a delivery quest. Try the [interactive review](assets/ui_ux_study/quest-review.html) to explore stale inventory and confirmation. The study distinguishes source findings from questions for playtesting.
 
 The project combines a casting HUD, inventory, shops, fish book, boats and story interfaces. Read the relevant controller under `src/StarterPlayer/StarterPlayerScripts/` before proposing changes. The project keeps authoritative purchases and inventory on the server. Client presentation must handle pending, rejected and successful requests without inventing server outcomes.
 
-The [Mobile UI QA skill](../../../.agents/skills/mobile-ui-qa/SKILL.md) specifies project checks for safe insets, 44-pixel minimum rendered touch buttons, Roblox touch control clearance, modal overlap and input-aware hints. These are workspace checks. Actual device reach and readability still require testing. Roblox's UI documentation covers layout objects, constraints, scaling, input and navigation.
+The [Mobile UI QA skill](.agents/skills/mobile-ui-qa/SKILL.md) specifies project checks for safe insets, 44-pixel minimum rendered touch buttons, Roblox touch control clearance, modal overlap and input-aware hints. These are workspace checks. Actual device reach and readability still require testing. Roblox's UI documentation covers layout objects, constraints, scaling, input and navigation.
 
 ### Practice flow — selling a catch
 
@@ -13976,7 +15374,7 @@ For a dialog, verify that focus enters a meaningful element, stays within the ac
 
 For a proposed purchase button, distinguish available, unavailable, pending, confirmed and rejected states. Show price and ownership before the request. Prevent accidental repeat submission while pending. On confirmation, use the server's updated ownership and currency. On rejection, explain the reason and restore an appropriate action. If a response times out, reconcile with authoritative state before encouraging a retry.
 
-The current [Economy UI controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) contains separate Sell, Nets and Upgrades tab state and maps errors such as `INSUFFICIENT_COINS` and `TOO_FAR` to messages. The [Fish Book controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau) defines zone and rarity filters and pairs rarity colors with display names. The [Boat UI controller](../../../src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau) defines an action result payload with success and error fields. These code observations establish available structures, not whether the rendered screens are usable.
+The current [Economy UI controller](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) contains separate Sell, Nets and Upgrades tab state and maps errors such as `INSUFFICIENT_COINS` and `TOO_FAR` to messages. The [Fish Book controller](src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau) defines zone and rarity filters and pairs rarity colors with display names. The [Boat UI controller](src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau) defines an action result payload with success and error fields. These code observations establish available structures, not whether the rendered screens are usable.
 
 ### Design critique template
 
@@ -13999,7 +15397,7 @@ Use these primary or established references for deeper study. Links are starting
 
 ## 14. Accessibility standards in practice
 
-The [keyboard focus standards practice](Keyboard%20Focus%20Standards%20Practice.md) separates AA visibility and obscuring checks from AAA indicator appearance and includes worked contrast examples.
+The [keyboard focus standards practice](myrobloxgame/docs/06_References/Keyboard%20Focus%20Standards%20Practice.md) separates AA visibility and obscuring checks from AAA indicator appearance and includes worked contrast examples.
 
 The [WCAG 2.2 recommendation](https://www.w3.org/TR/WCAG22/) was reviewed for the criteria below. These are summaries of web requirements. Consult the full criteria and definitions for exceptions and conformance.
 
@@ -14123,13 +15521,13 @@ Start with roles for title, section heading, body, caption and numeric value. Gi
 
 For a shop card, give the item name and price distinct positions, put the ownership state next to the item, and keep the action label explicit. Test the longest item name and largest price. A decorative typeface can be reserved for a short heading when it remains legible.
 
-Use the [typography study](../../../assets/ui_ux_study/type-study.html) to compare typefaces, text size, reading width and line spacing. Change one setting at a time, then check the sample at enlarged browser zoom. The width uses CSS `ch` units, based on the width of the zero glyph, so the actual number of characters per line varies.
+Use the [typography study](assets/ui_ux_study/type-study.html) to compare typefaces, text size, reading width and line spacing. Change one setting at a time, then check the sample at enlarged browser zoom. The width uses CSS `ch` units, based on the width of the zero glyph, so the actual number of characters per line varies.
 
 Desktop Chrome was used to inspect the side-by-side samples, change the text size from 18 to 23 pixels and verify reset. At 200% and 400% zoom, the review also checked visible keyboard focus, arrow-key adjustment of the size slider, access to reset, and the stacked samples at 400%. This was one desktop viewport. Physical mobile behavior and screen-reader announcements remain unverified.
 
 ### Measure a label in three typefaces
 
-The [type specimens](../../../assets/ui_ux_study/research/type-specimens.png) show the same label in Segoe UI, Arial and Georgia at 16 WPF device-independent units. The [measurements](../../../assets/ui_ux_study/research/type-specimens.json) give natural widths of about 219, 224 and 217 units on this computer. All three wrap in a 160-unit box and fit on one line in a 260-unit box.
+The [type specimens](assets/ui_ux_study/research/type-specimens.png) show the same label in Segoe UI, Arial and Georgia at 16 WPF device-independent units. The [measurements](assets/ui_ux_study/research/type-specimens.json) give natural widths of about 219, 224 and 217 units on this computer. All three wrap in a 160-unit box and fit on one line in a 260-unit box.
 
 The measured line heights also differ. Check the space needed by wrapped text and the baseline alignment of neighboring labels. A nominal font size alone does not specify the rendered height. The sample uses WPF text rendering at 96 DPI. It does not measure Roblox text or establish which typeface is most readable.
 
@@ -14137,7 +15535,7 @@ On Windows, run `& ./assets/ui_ux_study/research/measure-type-specimens.ps1` to 
 
 ### Compare with Roblox text
 
-A temporary Studio Play Solo check measured [these client labels](../../../assets/ui_ux_study/research/roblox-type-specimens.json) at TextSize 16. The same English label had unwrapped TextBounds widths of 217 for Gotham, 220 for GothamMedium and 228 for GothamBold. At width 160 with wrapping enabled, all three reported height 32. At width 260 they reported height 16. Each label was 64 units high and reported TextFits true.
+A temporary Studio Play Solo check measured [these client labels](assets/ui_ux_study/research/roblox-type-specimens.json) at TextSize 16. The same English label had unwrapped TextBounds widths of 217 for Gotham, 220 for GothamMedium and 228 for GothamBold. At width 160 with wrapping enabled, all three reported height 32. At width 260 they reported height 16. Each label was 64 units high and reported TextFits true.
 
 The client check used TextScaled false and fixed text size. The temporary overlay was removed by stopping Play. The results cover one label and one desktop session. Test long translations, scaled interfaces and actual device viewing distance before choosing a production size. The WPF and Roblox measurements use different renderers and font families.
 
@@ -14153,7 +15551,7 @@ Use a multi-step form when the steps represent meaningful stages. Show progress 
 
 Design a boat waypoint naming field. Define allowed length and characters, when validation occurs and what happens on invalid input. Show a specific correction, retain the user's text and keep focus useful. Verify server-side validation where the value is submitted to a server.
 
-The [W3C form notification tutorial](https://www.w3.org/WAI/tutorials/forms/notifications/) distinguishes overall feedback from messages near fields. In the [component exercise](../../../assets/ui_ux_study/components.html), submit an invalid fish label with Enter while the field has focus. The field retains its value and the status region provides feedback. Correct the label and submit again. Test the actual announcements with a screen reader. For a longer form, consider a linked error summary as well as field-level messages.
+The [W3C form notification tutorial](https://www.w3.org/WAI/tutorials/forms/notifications/) distinguishes overall feedback from messages near fields. In the [component exercise](assets/ui_ux_study/components.html), submit an invalid fish label with Enter while the field has focus. The field retains its value and the status region provides feedback. Correct the label and submit again. Test the actual announcements with a screen reader. For a longer form, consider a linked error summary as well as field-level messages.
 
 The waypoint exercise adds a two-field error summary. Submit both fields empty, follow each summary link, then correct the entries. The summary receives focus after an invalid submission and the field descriptions retain the specific correction. This approach uses focus to reveal the summary. Check whether announcements are clear with the screen readers in scope.
 
@@ -14175,7 +15573,7 @@ Heer and Bostock's [Crowdsourcing Graphical Perception](https://idl.uw.edu/paper
 
 For a fishing dashboard, compare two zone rates using the same values and labels at the intended display size. Try a compact chart and a larger chart with sparse gridlines. Ask participants to identify the higher rate and estimate the difference. Record error and comprehension alongside layout cost. The study used a particular judgment task and uncontrolled displays, so its pixel values are starting points for testing. Check labels, accessibility and the actual devices separately.
 
-The [chart perception practice](../../../assets/ui_ux_study/chart-perception.html) lets you change plot height and gridline interval, estimate the difference and inspect absolute error. Try the same pair at two sizes, then move to a new pair. Repeated exposure can affect the estimate. The SVG scales down on narrow screens, so its selected height is the nominal height at full width.
+The [chart perception practice](assets/ui_ux_study/chart-perception.html) lets you change plot height and gridline interval, estimate the difference and inspect absolute error. Try the same pair at two sizes, then move to a new pair. Repeated exposure can affect the estimate. The SVG scales down on narrow screens, so its selected height is the nominal height at full width.
 
 Desktop Chrome review verified the initial chart, entry of a 25-unit estimate, feedback of 5 units of absolute error for a 30-unit difference, and advancing to the next pair. Automated checks cover the settings and scoring. Screen-reader behavior and narrow-screen rendering remain unverified.
 
@@ -14198,7 +15596,7 @@ For a proposed modal component, document opening and closing behavior, focus ret
 
 ### Review a theme change
 
-The [theme change study](../../../assets/ui_ux_study/theme-study.html) applies dark and light palettes to the shared controls. Toggle the accent preview and inspect the primary action, link and color-pair results. The same accent serves as a button fill and a link foreground, so changing it can affect both uses.
+The [theme change study](assets/ui_ux_study/theme-study.html) applies dark and light palettes to the shared controls. Toggle the accent preview and inspect the primary action, link and color-pair results. The same accent serves as a button fill and a link foreground, so changing it can affect both uses.
 
 The exercise reads the actual CSS token values and checks selected opaque color pairs against reference thresholds. Review each theme and state, including focus and unavailable controls, before releasing a change. A passing pair does not establish full accessibility or cover images, transparency and every possible background. Consider separate semantic tokens when two uses need to change independently.
 
@@ -14206,15 +15604,15 @@ Run `node --test assets/ui_ux_study/theme-study.test.cjs` to check the baseline 
 
 ## 24. Standalone practice prototype
 
-The [Fish Market UX Practice](../../../assets/ui_ux_study/README.md) prototype provides a working selection and sale flow. It includes pending, success, rejection, empty and reset states. It is separate from the game. The README records model tests and desktop accessibility-tree observations, along with remaining verification needs.
+The [Fish Market UX Practice](assets/ui_ux_study/README.md) prototype provides a working selection and sale flow. It includes pending, success, rejection, empty and reset states. It is separate from the game. The README records model tests and desktop accessibility-tree observations, along with remaining verification needs.
 
 ### Verification lessons from the prototype
 
-The [prototype review](../../../assets/ui_ux_study/README.md) includes desktop keyboard and visual observations. The focus outline remained visible when moving between fish controls. The CSS color-pair calculations show why a subtle border can be evaluated separately from text contrast. These checks leave real-device reach, screen-reader interaction and user comprehension unverified.
+The [prototype review](assets/ui_ux_study/README.md) includes desktop keyboard and visual observations. The focus outline remained visible when moving between fish controls. The CSS color-pair calculations show why a subtle border can be evaluated separately from text contrast. These checks leave real-device reach, screen-reader interaction and user comprehension unverified.
 
-The [Market UI Design Brief](Market%20UI%20Design%20Brief.md) turns the static game review into a proposed layout, state specification and study plan. It records the assumptions that need validation before implementation.
+The [Market UI Design Brief](myrobloxgame/docs/06_References/Market%20UI%20Design%20Brief.md) turns the static game review into a proposed layout, state specification and study plan. It records the assumptions that need validation before implementation.
 
-The [Market UI Design Review](Market%20UI%20Design%20Review.md) applies these principles to the current game source and lists risks to verify in Studio.
+The [Market UI Design Review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) applies these principles to the current game source and lists risks to verify in Studio.
 
 ## 25. Quantitative UX evaluation
 
@@ -14253,7 +15651,7 @@ Run `node assets/ui_ux_study/ux-metrics.cjs` for all intervals. The implementati
 
 ### Collection navigation practice
 
-The [collection prototype](../../../assets/ui_ux_study/collection.html) combines name search with zone, rarity and discovery filters. Each filter narrows the same result set. The count communicates the scope and a reset restores the full collection. The model tests cover combined filters and empty results. Visual and assistive-technology evaluation remain open.
+The [collection prototype](assets/ui_ux_study/collection.html) combines name search with zone, rarity and discovery filters. Each filter narrows the same result set. The count communicates the scope and a reset restores the full collection. The model tests cover combined filters and empty results. Visual and assistive-technology evaluation remain open.
 
 For a usability exercise, ask a participant to find an undiscovered Common species in Sunny Island. Observe their first filter choice and whether they can recover from an empty result. The fictional prototype reveals undiscovered names. Decide how much information the actual collection should reveal before applying this pattern in the game.
 
@@ -14265,7 +15663,7 @@ For long structured content, focusing a heading can help readers start at the be
 
 The [WAI ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) describes a tab list, associated panels and an active selection. Horizontal tabs use Left and Right Arrow navigation. Automatic activation works well when panels appear without noticeable latency. Manual activation uses Enter or Space when loading a panel would slow navigation.
 
-The [interaction patterns exercise](../../../assets/ui_ux_study/patterns.html) implements a preloaded tab set and native review dialog. The active tab is the tab list’s entry point. Left and Right wrap, Home and End move to the boundaries, and vertical arrows retain their browser behavior. Panels start with text, so each panel is in the tab sequence. A narrow tab list scrolls horizontally to preserve its orientation. Model and adapter tests check navigation and state changes. Test focus containment, return and screen-reader announcements in a browser before treating the implementation as accessible.
+The [interaction patterns exercise](assets/ui_ux_study/patterns.html) implements a preloaded tab set and native review dialog. The active tab is the tab list’s entry point. Left and Right wrap, Home and End move to the boundaries, and vertical arrows retain their browser behavior. Panels start with text, so each panel is in the tab sequence. A narrow tab list scrolls horizontally to preserve its orientation. Model and adapter tests check navigation and state changes. Test focus containment, return and screen-reader announcements in a browser before treating the implementation as accessible.
 
 For Roblox, translate the interaction principles to the platform's input and focus facilities. Web ARIA roles are specific to web interfaces.
 
@@ -14321,7 +15719,7 @@ Prepare translations of the sale confirmation and inventory count. Include zero,
 
 For a web prototype, use `Intl.NumberFormat` and `Intl.PluralRules` where supported. For Roblox, verify the platform's current localization APIs and supported languages before implementation. Test in the target client with the intended language and input settings. A simulated long string can reveal clipping, but cannot validate translation quality.
 
-In the [localization study](../../../assets/ui_ux_study/localization.html), compare Arabic counts 2, 10, 11, 99, 100 and 103. The plural category can change at a boundary and can repeat later. A product may also use a separate empty-state message for zero. Test the complete translated messages and formatted totals with fluent speakers.
+In the [localization study](assets/ui_ux_study/localization.html), compare Arabic counts 2, 10, 11, 99, 100 and 103. The plural category can change at a boundary and can repeat later. A product may also use a separate empty-state message for zero. Test the complete translated messages and formatted totals with fluent speakers.
 
 In Measured quantities, try 1.04 kilograms with zero decimal places. English displays “1 kilogram” while default plural selection returns other. Try 1 with one decimal place. The display becomes “1.0 kilograms” and the matching category is other. The study passes the same fraction-digit options to the number formatter and plural rules. It uses the locale’s unit formatter for the full unit label. Keep the original measurement for calculations and choose display precision appropriate to the task.
 
@@ -14340,15 +15738,15 @@ The W3C explanation of [WCAG 2.2 criterion 2.3.3](https://www.w3.org/WAI/WCAG22/
 
 ### Market exercise
 
-The [market prototype](../../../assets/ui_ux_study/index.html) displays a pending indicator alongside status text. Its CSS animates the indicator only when the browser reports no reduced-motion preference. The static indicator and text remain available in reduced-motion mode. The pending period is brief, so use browser developer tools to slow execution or inspect the pending state while testing.
+The [market prototype](assets/ui_ux_study/index.html) displays a pending indicator alongside status text. Its CSS animates the indicator only when the browser reports no reduced-motion preference. The static indicator and text remain available in reduced-motion mode. The pending period is brief, so use browser developer tools to slow execution or inspect the pending state while testing.
 
 Compare both settings and verify that success and rejection remain understandable. Test on the intended devices and with people who have relevant access needs. For Roblox, investigate the current platform accessibility settings and provide an in-game option where appropriate.
 
 ### Interrupted transitions
 
-Open the [interface motion study](../../../assets/animation_study/ui_preview.html). Open and close the inventory rapidly, then switch motion preferences while it is moving. The logical open state changes immediately. The panel becomes inert on closing, and focus returns to the toggle if it was inside the panel.
+Open the [interface motion study](assets/animation_study/ui_preview.html). Open and close the inventory rapidly, then switch motion preferences while it is moving. The logical open state changes immediately. The panel becomes inert on closing, and focus returns to the toggle if it was inside the panel.
 
-The [motion model](../../../assets/animation_study/ui_motion.js) compares a restarted smoothstep tween with a critically damped spring. At 110 ms after opening, reversing the default spring preserves position and velocity. Its normalized position is approximately 0.455 and velocity is 4.622 per second. The tween is at 0.305 with velocity 4.644 per second immediately before reversal and restarts at zero velocity. The spring can continue briefly toward the old target while reversing. A restarted tween can feel abrupt even when position is continuous. These values describe this model and its settings.
+The [motion model](assets/animation_study/ui_motion.js) compares a restarted smoothstep tween with a critically damped spring. At 110 ms after opening, reversing the default spring preserves position and velocity. Its normalized position is approximately 0.455 and velocity is 4.622 per second. The tween is at 0.305 with velocity 4.644 per second immediately before reversal and restarts at zero velocity. The spring can continue briefly toward the old target while reversing. A restarted tween can feel abrupt even when position is continuous. These values describe this model and its settings.
 
 Try switching to reduced motion midway through opening. The model snaps to the current target. Check that the label, expanded state and keyboard access still communicate the result. For a production interface, evaluate whether a snap or a restrained non-spatial change best supports the task and the user's preferences. Avoid delaying a required action until decorative motion finishes.
 
@@ -14370,9 +15768,9 @@ Compare the initial, pending, successful and rejected states. Navigate away whil
 
 ## 31. Visual hierarchy studio exercise
 
-The [Button Hierarchy Visual Critique](Button%20Hierarchy%20Visual%20Critique.md) compares a published button group with the market study. Use it to distinguish a visual observation from a hypothesis about user behavior.
+The [Button Hierarchy Visual Critique](myrobloxgame/docs/06_References/Button%20Hierarchy%20Visual%20Critique.md) compares a published button group with the market study. Use it to distinguish a visual observation from a hypothesis about user behavior.
 
-Open the [fishing HUD visual study](../../../assets/ui_ux_study/hud-study.html). Both previews show the same information over the same illustrated water scene. Layout A distributes equally styled elements around the scene. Layout B groups the metrics and gives the casting action a stronger visual emphasis.
+Open the [fishing HUD visual study](assets/ui_ux_study/hud-study.html). Both previews show the same information over the same illustrated water scene. Layout A distributes equally styled elements around the scene. Layout B groups the metrics and gives the casting action a stronger visual emphasis.
 
 Compare the first element you notice, the proximity of related information and the space left for the scene. Switch between ready, casting and caught states. Check whether the action label and status communicate the current situation together.
 
@@ -14382,7 +15780,7 @@ The previews are conceptual illustrations. Their relative usability has not been
 
 ## 32. Component reference exercise
 
-The [component reference](../../../assets/ui_ux_study/components.html) exposes shared color roles and examples of primary, secondary and unavailable actions. Its field demonstrates a hint, validation feedback, correction and a simulated pending save. The [token file](../../../assets/ui_ux_study/tokens.css) supplies the roles used by the market and HUD studies.
+The [component reference](assets/ui_ux_study/components.html) exposes shared color roles and examples of primary, secondary and unavailable actions. Its field demonstrates a hint, validation feedback, correction and a simulated pending save. The [token file](assets/ui_ux_study/tokens.css) supplies the roles used by the market and HUD studies.
 
 Change a token in a disposable copy and inspect every consumer. Check contrast for text, control boundaries and focus against their actual backgrounds. Test the field with an empty label, an overlong label and a valid label. Verify that errors identify the field and that the pending action cannot be submitted twice.
 
@@ -14402,11 +15800,11 @@ The FTC's [summary of Bringing Dark Patterns to Light](https://www.ftc.gov/news-
 
 ### Practice
 
-The [ethics exercise](../../../assets/ui_ux_study/ethics.html) gives six scenarios with explanations. For each, identify the user's goal, the information needed to decide and the consequence of a mistaken choice. Sketch a purchase confirmation and a way to cancel. Test whether participants can explain the cost and exit without assistance.
+The [ethics exercise](assets/ui_ux_study/ethics.html) gives six scenarios with explanations. For each, identify the user's goal, the information needed to decide and the consequence of a mistaken choice. Sketch a purchase confirmation and a way to cancel. Test whether participants can explain the cost and exit without assistance.
 
 ## 34. Qualitative analysis practice
 
-The [fictional research dataset](../../../assets/ui_ux_study/research/session-data.json) contains six sessions, two tasks and eight coded observations. The records are invented for practice. Each observation links a participant ID, task and issue code to a behavioral note.
+The [fictional research dataset](assets/ui_ux_study/research/session-data.json) contains six sessions, two tasks and eight coded observations. The records are invented for practice. Each observation links a participant ID, task and issue code to a behavioral note.
 
 ### Code and interpret
 
@@ -14438,7 +15836,7 @@ The analyst’s interest in preventing accidental sales may make scope ambiguity
 
 ## 35. From findings to a design iteration
 
-Use the fictional research notes in section 34 to propose changes. The [market practice](../../../assets/ui_ux_study/index.html) now labels the sale total explicitly. The [collection practice](../../../assets/ui_ux_study/collection.html) explains that filters combine and offers a clear-all action beside the empty result.
+Use the fictional research notes in section 34 to propose changes. The [market practice](assets/ui_ux_study/index.html) now labels the sale total explicitly. The [collection practice](assets/ui_ux_study/collection.html) explains that filters combine and offers a clear-all action beside the empty result.
 
 | Evidence | Hypothesis | Change | Follow-up task |
 | --- | --- | --- | --- |
@@ -14454,7 +15852,7 @@ For a real follow-up, define independent success in advance, record assistance a
 
 The [W3C tables tutorial](https://www.w3.org/WAI/tutorials/tables/) explains how header and data cells convey relationships to assistive technology. Use a caption to identify the table and appropriate header associations. Complex multi-level tables may need explicit associations.
 
-The [service request exercise](../../../assets/ui_ux_study/requests.html) applies these ideas outside gaming. It includes sortable columns, a status filter, selection of visible open requests, a bulk resolution action and undo. Column headers expose the active sort direction. Selection clears when the filter changes so hidden requests cannot be resolved accidentally.
+The [service request exercise](assets/ui_ux_study/requests.html) applies these ideas outside gaming. It includes sortable columns, a status filter, selection of visible open requests, a bulk resolution action and undo. Column headers expose the active sort direction. Selection clears when the filter changes so hidden requests cannot be resolved accidentally.
 
 ### Review the workflow
 
@@ -14474,7 +15872,7 @@ Tree testing asks people to find information in a text hierarchy. Record the fir
 
 ### Worked example
 
-The [navigation dataset](../../../assets/ui_ux_study/research/navigation-data.json) contains fictional billing and account tasks. Run the navigation analysis script in the research folder. The card-sort calculation counts how many participants placed each pair together. All four grouped Team members with Access roles. This small sample suggests a relationship to investigate.
+The [navigation dataset](assets/ui_ux_study/research/navigation-data.json) contains fictional billing and account tasks. Run the navigation analysis script in the research folder. The card-sort calculation counts how many participants placed each pair together. All four grouped Team members with Access roles. This small sample suggests a relationship to investigate.
 
 For invoice retrieval, tree A has two correct final destinations out of three attempts and one correct first branch. Tree B has three correct final destinations and two correct first branches. For access roles, A has two correct destinations and three correct first branches. B has one correct destination and two correct first branches.
 
@@ -14509,7 +15907,7 @@ The exercise models a two-level tree with unique node names. Real studies may co
 
 The [W3C complex images tutorial](https://www.w3.org/WAI/tutorials/images/complex/) recommends a short identification and a longer description of essential information for complex images. A structured description can include a table. Keep headings and tables navigable when their structure matters.
 
-The [chart exercise](../../../assets/ui_ux_study/chart.html) shows fictional task completion rates with horizontal bars, a common zero baseline, direct labels and an equivalent table. The text summarizes the main pattern. The table supplies counts and Wilson intervals.
+The [chart exercise](assets/ui_ux_study/chart.html) shows fictional task completion rates with horizontal bars, a common zero baseline, direct labels and an equivalent table. The text summarizes the main pattern. The table supplies counts and Wilson intervals.
 
 ### Review the encoding
 
@@ -14535,7 +15933,7 @@ Google's [conversation design guidance](https://developers.google.com/assistant/
 
 ### Practice dialogue
 
-The [appointment conversation](../../../assets/ui_ux_study/conversation.html) simulates a text dialogue with a day, time, confirmation, cancellation and a booking failure. It does not record speech or book appointments. Type Monday, Tuesday, morning, afternoon, yes, no, cancel or repeat as appropriate. Use the simulation controls to explore silence and failure.
+The [appointment conversation](assets/ui_ux_study/conversation.html) simulates a text dialogue with a day, time, confirmation, cancellation and a booking failure. It does not record speech or book appointments. Type Monday, Tuesday, morning, afternoon, yes, no, cancel or repeat as appropriate. Use the simulation controls to explore silence and failure.
 
 Write a second dialogue for a user who changes their mind at confirmation. Test ambiguous replies and interruption. For a real voice system, evaluate recognition across relevant accents, background noise and assistive technologies. Check that the alternative input route can complete the same task.
 
@@ -14579,7 +15977,7 @@ For a tabletop exercise, draw the scene from above and mark the viewer, destinat
 
 Use semantic roles such as text, surface, focus and accent. Evaluate the pairs that actually appear together. A palette can contain attractive colors that fail when used for small text or a control boundary.
 
-The [color contrast exercise](../../../assets/ui_ux_study/color.html) calculates the WCAG relative-luminance contrast ratio for two opaque sRGB colors. It compares the unrounded ratio with the relevant thresholds. It does not evaluate transparency, images, gradients, typography or complete accessibility conformance.
+The [color contrast exercise](assets/ui_ux_study/color.html) calculates the WCAG relative-luminance contrast ratio for two opaque sRGB colors. It compares the unrounded ratio with the relevant thresholds. It does not evaluate transparency, images, gradients, typography or complete accessibility conformance.
 
 ### Apply the thresholds
 
@@ -14603,7 +16001,7 @@ These recommendations describe platform components. Check the current platform g
 
 ### Worked decision · Market navigation
 
-The [market controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) uses Sell, Nets and Upgrades views. These are sections within a market modal. The sale buttons act on fish in the current view.
+The [market controller](src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau) uses Sell, Nets and Upgrades views. These are sections within a market modal. The sale buttons act on fish in the current view.
 
 For a proposed revision, compare a compact horizontal tab row with a vertical list of sections. The row leaves more space for inventory height. The list can accommodate longer labels and more sections, with a cost to content width. Test both with the same inventory and input tasks.
 
@@ -14617,7 +16015,7 @@ Map the product hierarchy for a hypothetical service with Home, Requests, Report
 
 ## 43. Review spatial labels in context
 
-The [Studio viewport check](Market%20UI%20Design%20Review.md) observed a net gallery in the editor. Labels on distant display surfaces appeared foreshortened. The market was absent from the Edit view, so this observation cannot establish its runtime usability.
+The [Studio viewport check](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) observed a net gallery in the editor. Labels on distant display surfaces appeared foreshortened. The market was absent from the Edit view, so this observation cannot establish its runtime usability.
 
 For practice, compare three ways to identify a displayed object. A surface label anchors the name to the object. A camera-facing label can remain readable across angles but may overlap nearby labels. A selectable list can support precise lookup while requiring a clear link back to the object.
 
@@ -14625,7 +16023,7 @@ Sketch the alternatives at near and far viewing positions. Check label associati
 
 ## 44. Cognitive accessibility
 
-Use the [workload assessment practice](Workload%20Assessment%20Practice.md) to distinguish perceived demand from task success. The exercise compares fictional NASA-TLX scores and explains the limits of interpreting them.
+Use the [workload assessment practice](myrobloxgame/docs/06_References/Workload%20Assessment%20Practice.md) to distinguish perceived demand from task success. The exercise compares fictional NASA-TLX scores and explains the limits of interpreting them.
 
 The W3C [Making Content Usable for People with Cognitive and Learning Disabilities](https://www.w3.org/TR/coga-usable/) is a Working Group Note with supplemental design patterns. Following its patterns is not required for WCAG conformance. It encourages involving people with relevant disabilities in design and testing.
 
@@ -14638,7 +16036,7 @@ The W3C [Making Content Usable for People with Cognitive and Learning Disabiliti
 
 ### Practice with the booking dialogue
 
-The [conversation exercise](../../../assets/ui_ux_study/conversation.html) now displays contextual reply buttons alongside text entry. Repeat and Cancel remain visible during the task. This reduces the need to remember accepted commands.
+The [conversation exercise](assets/ui_ux_study/conversation.html) now displays contextual reply buttons alongside text entry. Repeat and Cancel remain visible during the task. This reduces the need to remember accepted commands.
 
 Try completing a booking, rejecting the confirmation and recovering from a simulated failure. Check whether the current choices and selected day and time are clear. Compare the experience with text entry alone. Observe keyboard focus and test with participants who have varied cognitive and learning needs.
 
@@ -14652,11 +16050,11 @@ A request can reach a server and complete while its response is lost. A timeout 
 
 ### Practice the recovery flow
 
-Open the [transaction exercise](../../../assets/ui_ux_study/transaction.html). Simulate a lost response, then check the status. Reset and try a lost request. Compare the user message with the simulated server record. Retry using the same request key and verify that the balance changes once.
+Open the [transaction exercise](assets/ui_ux_study/transaction.html). Simulate a lost response, then check the status. Reset and try a lost request. Compare the user message with the simulated server record. Retry using the same request key and verify that the balance changes once.
 
 Choose the distance rejection to practice a definitive failure. Return to selection and check that the chosen fish remain selected. After a confirmed sale, sold fish become unavailable and another sale can begin. While the outcome is unknown, the submitted selection remains visible until reconciliation. The simulated server panel is a teaching aid. A real client cannot inspect server state directly.
 
-Compare this exercise with the [fish sale funnel review](Fish%20Sale%20Funnel%20Design%20Review.md). The exercise proposes explicit rejection and request reconciliation. The current game has not been changed to implement them.
+Compare this exercise with the [fish sale funnel review](myrobloxgame/docs/06_References/Fish%20Sale%20Funnel%20Design%20Review.md). The exercise proposes explicit rejection and request reconciliation. The current game has not been changed to implement them.
 
 For a delayed request, check status before it arrives. The absence of a receipt at that instant cannot establish that the request will never arrive. Simulate its arrival and retry the same request. The teaching server returns the existing receipt without crediting coins twice. Try the reverse order, then try a terminal rejection before the delayed arrival. The model preserves that rejection for the request key.
 
@@ -14679,7 +16077,7 @@ Directional navigation moves focus among controls using a direction such as a D-
 
 ### Practice the route
 
-Open the [directional focus exercise](../../../assets/ui_ux_study/spatial-focus.html). Tab into the grid and use arrow keys. Compare the wide and compact layouts, then disable Upgrade. The example prefers controls in the same row or column and skips disabled controls. At an edge it leaves focus in place.
+Open the [directional focus exercise](assets/ui_ux_study/spatial-focus.html). Tab into the grid and use arrow keys. Compare the wide and compact layouts, then disable Upgrade. The example prefers controls in the same row or column and skips disabled controls. At an edge it leaves focus in place.
 
 This is a browser teaching model. It does not emulate a physical gamepad or Roblox selection behavior.
 
@@ -14692,19 +16090,19 @@ This is a browser teaching model. It does not emulate a physical gamepad or Robl
 
 For the market, compare selecting a fish and reaching Sell Selected before and after the list refreshes. Verify focus on actual hardware or a suitable simulator before deciding which navigation rules to change.
 
-The [market review](Market%20UI%20Design%20Review.md) records a desktop test where a list refresh left the selected object detached from the modal. The test used a programmatic focus assignment and a mouse click. Gamepad input remains unverified.
+The [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) records a desktop test where a list refresh left the selected object detached from the modal. The test used a programmatic focus assignment and a mouse click. Gamepad input remains unverified.
 
 ## 47. Evaluate a palette against actual controls
 
-The [market review](Market%20UI%20Design%20Review.md) calculates contrast for the source colors used by the sale buttons. White on the gold button gives approximately 2.464:1. White on the enabled green selection button gives approximately 3.806:1.
+The [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) calculates contrast for the source colors used by the sale buttons. White on the gold button gives approximately 2.464:1. White on the enabled green selection button gives approximately 3.806:1.
 
-For practice, use the [contrast calculator](../../../assets/ui_ux_study/color.html) to compare dark text on gold and white text on a darker green. Check the unrounded results against the normal-text reference of 4.5:1. Then inspect the proposed colors alongside focus, disabled and pressed states.
+For practice, use the [contrast calculator](assets/ui_ux_study/color.html) to compare dark text on gold and white text on a darker green. Check the unrounded results against the normal-text reference of 4.5:1. Then inspect the proposed colors alongside focus, disabled and pressed states.
 
 These calculations assume opaque sRGB colors. Test rendered controls against their actual backgrounds and at the intended viewing size. WCAG is a web standard and supplies a useful reference for this game exercise.
 
 ## 48. Compare layout predictions with a runtime observation
 
-The [market review](Market%20UI%20Design%20Review.md) includes a desktop Play Solo session. Selecting a fish changed the row background and the sale total. The client reported individual Sell button bounds of 48 × 26. A story banner appeared partly covered by the market modal.
+The [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) includes a desktop Play Solo session. Selecting a fish changed the row background and the sale total. The client reported individual Sell button bounds of 48 × 26. A story banner appeared partly covered by the market modal.
 
 The banner and modal had intersecting bounds, and the modal had the higher display order. This is evidence of obscured banner content in that session. It does not establish that the banner blocked a sale action.
 
@@ -14714,13 +16112,13 @@ The review also records an iPhone 7 landscape simulation at 666 × 374. Individu
 
 ## 49. Check an experiment before interpreting the result
 
-The [UX Experiment Decision Review](UX%20Experiment%20Decision%20Review.md) combines assignment checks, missing-outcome bounds and a rollout decision in a worked fictional example.
+The [UX Experiment Decision Review](myrobloxgame/docs/06_References/UX%20Experiment%20Decision%20Review.md) combines assignment checks, missing-outcome bounds and a rollout decision in a worked fictional example.
 
 Random assignment supports causal inference when the assignment and measurement process work as intended. Check who was assigned, who was observed and whether the groups could influence one another.
 
 ### Worked example · Missing outcomes
 
-The [experiment quality exercise](../../../assets/ui_ux_study/research/experiment-quality.cjs) uses fictional counts. Variant A assigns 80 people and observes 76 outcomes, including 49 successes. Variant B assigns 40 and observes 32, including 25 successes.
+The [experiment quality exercise](assets/ui_ux_study/research/experiment-quality.cjs) uses fictional counts. Variant A assigns 80 people and observes 76 outcomes, including 49 successes. Variant B assigns 40 and observes 32, including 25 successes.
 
 1. If the plan specified independent 1:1 assignment, the exact binomial mismatch diagnostic gives approximately 0.00033. Investigate assignment logs, eligibility, filtering and instrumentation before interpreting the result. A mismatch alone does not identify its cause.
 2. Missing outcomes differ between groups. Counting every missing outcome as a failure gives A 61.25% and B 62.5%. Counting every missing outcome as a success gives A 66.25% and B 82.5%.
@@ -14736,7 +16134,7 @@ For a fishing-game experiment, consider whether players in the same server influ
 
 If five independent tests each have a 5% false-positive probability under their nulls, the chance of at least one false positive is `1 − 0.95⁵`, about 22.6%. Correlated tests can have a different familywise risk. Define the family of decisions and the primary outcome before looking at results.
 
-The [comparison exercise](../../../assets/ui_ux_study/research/multiple-comparisons.cjs) computes Bonferroni and Holm adjusted p-values for a fixed family. Both control familywise error with valid individual p-values, including under dependence. Holm orders the values and applies a step-down adjustment. In the fictional example, only the raw values 0.007 and 0.012 remain below 0.05 after Holm adjustment.
+The [comparison exercise](assets/ui_ux_study/research/multiple-comparisons.cjs) computes Bonferroni and Holm adjusted p-values for a fixed family. Both control familywise error with valid individual p-values, including under dependence. Holm orders the values and applies a step-down adjustment. In the fictional example, only the raw values 0.007 and 0.012 remain below 0.05 after Holm adjustment.
 
 Repeatedly checking a growing sample and stopping when a result looks favorable changes the testing procedure. Use a prespecified fixed sample or an appropriate sequential design. A correction for a fixed set of outcomes does not automatically cover unplanned repeated looks. Report effect sizes, uncertainty and important harms alongside p-values.
 
@@ -14746,23 +16144,23 @@ Run `node assets/ui_ux_study/research/multiple-comparisons.cjs` and compare the 
 
 When a layout is too dense, reserve space for important controls and let supporting content scroll. Start with the safe viewport after insets. Check the resulting reading order and the amount of scene the panel covers.
 
-The [market reflow exercise](../../../assets/ui_ux_study/market-reflow.cjs) calculates a proposed layout. At 666 × 374 with zero insets, it allocates a 520 × 350 panel, a 138-pixel list and 44-pixel-high footer actions. The observed Studio modal was about 272 × 247.
+The [market reflow exercise](assets/ui_ux_study/market-reflow.cjs) calculates a proposed layout. At 666 × 374 with zero insets, it allocates a 520 × 350 panel, a 138-pixel list and 44-pixel-high footer actions. The observed Studio modal was about 272 × 247.
 
 The proposed panel offers larger targets at the cost of covering more of the scene. On very short screens, the exercise allows the entire panel to scroll. Try different inset values and viewport sizes. Check whether the user can still find the close action and reach the sale summary.
 
 The calculation uses logical coordinates. Verify actual rendered text, hit regions, safe areas and scroll behavior in the target engine. Compare the options with the same task and record mistaken actions and completion.
 
-The [design brief](Market%20UI%20Design%20Brief.md) records a temporary Studio preview at 666 × 374. The proposed close button measured 44 × 44. A visual iteration made the active tab less prominent than the sale action. The preview also exposed a need to manage gameplay controls behind the larger panel.
+The [design brief](myrobloxgame/docs/06_References/Market%20UI%20Design%20Brief.md) records a temporary Studio preview at 666 × 374. The proposed close button measured 44 × 44. A visual iteration made the active tab less prominent than the sale action. The preview also exposed a need to manage gameplay controls behind the larger panel.
 
 ## 51. Manage input when dialogs overlap
 
 A modal needs a clear owner for input. Opening a confirmation above a market should keep the market and gameplay from receiving the same action. Closing the confirmation returns focus to the market. Closing the market restores focus to the control that opened it when that control still exists.
 
-The [dialog stack exercise](../../../assets/ui_ux_study/modal-stack.js) models these transitions. Run `node --test assets/ui_ux_study/modal-stack.test.cjs` and change the tests to remove the previously focused control. Decide where focus should land when the original control disappears.
+The [dialog stack exercise](assets/ui_ux_study/modal-stack.js) models these transitions. Run `node --test assets/ui_ux_study/modal-stack.test.cjs` and change the tests to remove the previously focused control. Decide where focus should land when the original control disappears.
 
 The exercise also updates controls in a covered dialog. Focus stays in the top dialog. When that dialog closes, the model returns focus to a surviving control or chooses the first available control. Test the fallback order with a real interface and controller.
 
-For the fishing market, specify what happens to active casts, auto-cast and touch controls while the panel is open. The [design brief](Market%20UI%20Design%20Brief.md) records a source review of possible input conflicts. Test actual keyboard, touch and controller behavior in a disposable session before drawing conclusions.
+For the fishing market, specify what happens to active casts, auto-cast and touch controls while the panel is open. The [design brief](myrobloxgame/docs/06_References/Market%20UI%20Design%20Brief.md) records a source review of possible input conflicts. Test actual keyboard, touch and controller behavior in a disposable session before drawing conclusions.
 
 ## 52. Compare analysts’ coding
 
@@ -14790,13 +16188,13 @@ The criterion includes notes for user-movable content and content opened by the 
 
 For the fishing market, use the same visibility questions as a design review of keyboard and controller navigation. Record the focused control, overlays, device and recovery path. A Roblox game review does not establish web WCAG conformance.
 
-In the [task-panel prototype](../../../assets/ui_ux_study/task-panel.html), the list scrolls between a separate header and footer. Inspect each claim button as focus moves through the list in both directions. The CSS reserves scroll padding and a margin around claim buttons. Check whether the control and its focus outline remain visible after resizing and enlarging text. The list’s own focus outline sits inside its boundary.
+In the [task-panel prototype](assets/ui_ux_study/task-panel.html), the list scrolls between a separate header and footer. Inspect each claim button as focus moves through the list in both directions. The CSS reserves scroll padding and a margin around claim buttons. Check whether the control and its focus outline remain visible after resizing and enlarging text. The list’s own focus outline sits inside its boundary.
 
 The period selection has an underline, while keyboard focus uses the shared focus outline. Move focus onto the unselected period and check that both states remain distinguishable. WCAG 2.4.11 at AA evaluates whether author content entirely hides the focused component. The [enhanced criterion](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html) at AAA addresses partial obscuring as well. Evaluate Focus Visible separately.
 
 ## 54. Inspect the browser accessibility tree
 
-The [market layout mockup](../../../assets/ui_ux_study/market-redesign.html) was opened locally in desktop Chrome. Windows accessibility inspection exposed the fish checkboxes with names including weight and price. Sell selected began disabled. Selecting the minnow showed 1 selected and 120 coins and enabled the action.
+The [market layout mockup](assets/ui_ux_study/market-redesign.html) was opened locally in desktop Chrome. Windows accessibility inspection exposed the fish checkboxes with names including weight and price. Sell selected began disabled. Selecting the minnow showed 1 selected and 120 coins and enabled the action.
 
 Opening Sell all exposed a dialog with the fish count, total and two actions. Choosing Keep fish closed it. Selling the selected minnow briefly disabled the controls, then changed the balance from 500 to 620 and removed the minnow from the tree.
 
@@ -14840,7 +16238,7 @@ No horizontal overflow was visible in the inspected view. This was a visual chec
 
 ## 56. Decide when to share a component
 
-The [Cross-Interface UI Consistency Review](Cross-Interface%20UI%20Consistency%20Review.md) compares close controls, input dismissal and layering across the market, boat dock and fish book.
+The [Cross-Interface UI Consistency Review](myrobloxgame/docs/06_References/Cross-Interface%20UI%20Consistency%20Review.md) compares close controls, input dismissal and layering across the market, boat dock and fish book.
 
 The [GOV.UK Design System contribution criteria](https://design-system.service.gov.uk/community/contribution-criteria/) ask for evidence that a proposed component is useful and unique. Before publication, the team reviews usability, consistency and versatility. Its guidance includes testing with representative users, including disabled people, and documenting the contexts tested.
 
@@ -14858,7 +16256,7 @@ This is a local teaching example. A production design system needs an owner, evi
 
 Progressive disclosure reveals supporting detail on request. It can reduce visual clutter while adding a step for people who need the detail. Decide which information people need to act safely and confidently in the current state.
 
-The [HUD study](../../../assets/ui_ux_study/hud-study.html) compares scattered controls, grouped controls and a third layout with an optional range breakdown. Layout C keeps range, bag capacity, casting state and the action visible. The breakdown explains the base range and net bonus.
+The [HUD study](assets/ui_ux_study/hud-study.html) compares scattered controls, grouped controls and a third layout with an optional range breakdown. Layout C keeps range, bag capacity, casting state and the action visible. The breakdown explains the base range and net bonus.
 
 In a desktop Chrome review, the expanded breakdown appeared beside the casting controls in the illustrated scene. This observation covers the displayed size and short labels. It does not establish that the layout works on a small screen or in a game.
 
@@ -14877,7 +16275,7 @@ A cognitive walkthrough examines learnability from the perspective of a person t
 
 ### Worked walkthrough · Sell the smallest fish
 
-The [market mockup](../../../assets/ui_ux_study/market-redesign.html) starts with three fish and a disabled Sell selected button. The task is to sell the smallest fish and keep the others.
+The [market mockup](assets/ui_ux_study/market-redesign.html) starts with three fish and a disabled Sell selected button. The task is to sell the smallest fish and keep the others.
 
 | Step | Evidence and possible difficulty | Follow-up |
 | --- | --- | --- |
@@ -14897,7 +16295,7 @@ This walkthrough predicts possible difficulties from the interface. A participan
 
 Time among successful attempts describes the people who succeeded. If a design causes more people to fail, its remaining successful attempts can look fast. Report completion and abandonment alongside time.
 
-The [task-time exercise](../../../assets/ui_ux_study/research/task-time.cjs) uses six fictional attempts per layout and a 30-second horizon. A has four successes with a median successful time of 13 seconds. B has two observed successes with a median of 7 seconds. One B attempt ends observation at 20 seconds without a known outcome.
+The [task-time exercise](assets/ui_ux_study/research/task-time.cjs) uses six fictional attempts per layout and a 30-second horizon. A has four successes with a median successful time of 13 seconds. B has two observed successes with a median of 7 seconds. One B attempt ends observation at 20 seconds without a known outcome.
 
 ### Compare the same horizon
 
@@ -14919,7 +16317,7 @@ At 15 seconds, B has a lower mean capped time of 12.33 seconds versus A’s 13.5
 
 When two devices edit the same content, preserve the user’s draft and compare it with the version originally loaded and the latest server version. Independent changes can sometimes be combined. Changes to the same field need a decision when their meanings differ.
 
-The [offline editing study](../../../assets/ui_ux_study/sync.html) simulates a fishing note on two devices. Save a title change on each device, then synchronize. The study shows both values and asks which to keep. Try changing different fields and synchronizing again.
+The [offline editing study](assets/ui_ux_study/sync.html) simulates a fishing note on two devices. Save a title change on each device, then synchronize. The study shows both values and asks which to keep. Try changing different fields and synchronizing again.
 
 ### Review the recovery path
 
@@ -14938,7 +16336,7 @@ The exercise stores everything in memory. Real synchronization needs durable loc
 
 The study identifies an invalid title or notes field beside the input and moves focus to the first field needing correction. It preserves the other entry. The field’s error is linked through `aria-describedby`, and the invalid state is exposed through `aria-invalid`. Correcting a field clears its error.
 
-Try clearing the title while keeping the notes, then save. Check that the error explains the correction and that the notes survive. The [adapter tests](../../../assets/ui_ux_study/sync-ui.test.cjs) check focus, retained input and error associations. Test screen-reader announcements and the rendered error layout separately.
+Try clearing the title while keeping the notes, then save. Check that the error explains the correction and that the notes survive. The [adapter tests](assets/ui_ux_study/sync-ui.test.cjs) check focus, retained input and error associations. Test screen-reader announcements and the rendered error layout separately.
 
 ## 61. Measure perceived usability
 
@@ -14948,7 +16346,7 @@ For standard responses from 1 to 5, subtract 1 from odd-numbered items and subtr
 
 ### Interpret a fictional study
 
-The [SUS scoring exercise](../../../assets/ui_ux_study/research/sus.cjs) has five fictional participants. Three complete all items, with scores of 90, 72.5 and 55. Their mean is 72.5 and their sample standard deviation is 17.5. One response is missing an item and one is entirely missing.
+The [SUS scoring exercise](assets/ui_ux_study/research/sus.cjs) has five fictional participants. Three complete all items, with scores of 90, 72.5 and 55. Their mean is 72.5 and their sample standard deviation is 17.5. One response is missing an item and one is entirely missing.
 
 The exercise leaves incomplete scores unscored. It also shows a possible all-participant mean range of 57–79 if each missing item could take any allowed value. This is a sensitivity bound, not a confidence interval or a standard SUS score for incomplete forms.
 
@@ -14960,21 +16358,21 @@ Reference · Brooke, J. (1996). System Usability Scale (SUS). In P. W. Jordan an
 
 ## 62. Review first-time onboarding
 
-The [First Cast Onboarding UI Review](First%20Cast%20Onboarding%20UI%20Review.md) traces how a new player discovers, aims and casts a net. It distinguishes source observations from questions that need a playtest.
+The [First Cast Onboarding UI Review](myrobloxgame/docs/06_References/First%20Cast%20Onboarding%20UI%20Review.md) traces how a new player discovers, aims and casts a net. It distinguishes source observations from questions that need a playtest.
 
 Practice by watching a first-time player attempt a catch without instructions. Record the first action, recovery attempts and time to success. Repeat with touch input and check whether the player understands the feedback. Use the observations to choose one change, then test it with another new player.
 
 ## 63. Recruit participants responsibly
 
-The [UX Research Recruitment and Consent](UX%20Research%20Recruitment%20and%20Consent.md) exercise plans a first-cast study. Define the audience, recruitment route, relevant devices, accommodations and success criteria before sessions. Keep identifying details separate from coded notes.
+The [UX Research Recruitment and Consent](myrobloxgame/docs/06_References/UX%20Research%20Recruitment%20and%20Consent.md) exercise plans a first-cast study. Define the audience, recruitment route, relevant devices, accommodations and success criteria before sessions. Keep identifying details separate from coded notes.
 
 Practice identifying the limits of an adult-only sample for a game with younger players. Research involving children requires an appropriate safeguarding and consent process. Document missing contexts and seek an approved route before recruiting minors.
 
 ## 64. Practice composition with alignment and spacing
 
-![Two fishing inventory layouts](../../../assets/ui_ux_study/layout-study.svg)
+![Two fishing inventory layouts](assets/ui_ux_study/layout-study.svg)
 
-The [layout study](../../../assets/ui_ux_study/layout-study.svg) presents the same information in two arrangements. In A, labels and values occupy irregular positions and the actions have equal emphasis. In B, a shared left edge, proximity and a contained fish card help connect related information. The stronger sale button indicates the proposed primary action.
+The [layout study](assets/ui_ux_study/layout-study.svg) presents the same information in two arrangements. In A, labels and values occupy irregular positions and the actions have equal emphasis. In B, a shared left edge, proximity and a contained fish card help connect related information. The stronger sale button indicates the proposed primary action.
 
 ### Review the composition
 
@@ -14992,19 +16390,19 @@ The illustration is a static teaching example. It does not establish measured pe
 
 ## 65. Prioritize design opportunities
 
-The [UX Product Discovery and Prioritization](UX%20Product%20Discovery%20and%20Prioritization.md) exercise maps market needs to evidence, uncertainty and possible responses. Compare the risk of mistaken sales with the cost of changing the layout.
+The [UX Product Discovery and Prioritization](myrobloxgame/docs/06_References/UX%20Product%20Discovery%20and%20Prioritization.md) exercise maps market needs to evidence, uncertainty and possible responses. Compare the risk of mistaken sales with the cost of changing the layout.
 
 Practice choosing an investigation. State what would change your decision, what outcome you would measure and which unintended effects you would monitor. Revisit the priority after gathering evidence.
 
 ## 66. Preserve intent through a failed bulk action
 
-In the [market practice prototype](../../../assets/ui_ux_study/market-redesign.html), Sell all asks for confirmation. The previous implementation changed the selection to all fish before the simulated request. A rejection therefore left every fish selected, which made a subsequent Sell selected action surprising.
+In the [market practice prototype](assets/ui_ux_study/market-redesign.html), Sell all asks for confirmation. The previous implementation changed the selection to all fish before the simulated request. A rejection therefore left every fish selected, which made a subsequent Sell selected action surprising.
 
 The practice model now snapshots the full inventory for the confirmed request while keeping the previous selection intact. A rejected request retains that selection and explains how to retry Sell all. A successful request removes the sold fish and updates the balance.
 
 Try selecting one fish, enabling the rejection simulation and confirming Sell all. Check that the original selection remains. Then disable rejection and use Sell selected. Only the originally selected fish should be sold.
 
-The [model tests](../../../assets/ui_ux_study/market-model.test.cjs) and [interface tests](../../../assets/ui_ux_study/market-redesign.test.cjs) cover this sequence. They use a simulated document.
+The [model tests](assets/ui_ux_study/market-model.test.cjs) and [interface tests](assets/ui_ux_study/market-redesign.test.cjs) cover this sequence. They use a simulated document.
 
 A separate Edge window opened the local file for a visual check. After confirming a simulated failed Sell all, the minnow remained selected and the message explained how to retry Sell all. Disabling rejection and choosing Sell selected produced a 120-coin sale. The browser accessibility tree showed 620 coins and the remaining perch and ray. This check does not establish screen-reader announcements or physical device behavior. The Roblox game was unchanged.
 
@@ -15012,7 +16410,7 @@ A separate Edge window opened the local file for a visual check. After confirmin
 
 Statistical power is the probability that a specified test rejects the null hypothesis when a particular alternative is true. A planning estimate needs a baseline, a meaningful effect, a significance level and a target power. These inputs are uncertain and should be justified before collecting data.
 
-The [study-size exercise](../../../assets/ui_ux_study/research/study-size.cjs) uses a normal approximation for two independent binary proportions with equal group sizes and a two-sided test. With a 50% baseline, 60% target, 5% significance level and 80% power, it estimates 388 analyzed participants per group. Allowing 10% loss gives 432 recruits per group. A 55% target requires approximately 1,565 analyzed participants per group under the same assumptions.
+The [study-size exercise](assets/ui_ux_study/research/study-size.cjs) uses a normal approximation for two independent binary proportions with equal group sizes and a two-sided test. With a 50% baseline, 60% target, 5% significance level and 80% power, it estimates 388 analyzed participants per group. Allowing 10% loss gives 432 recruits per group. A 55% target requires approximately 1,565 analyzed participants per group under the same assumptions.
 
 Run `node assets/ui_ux_study/research/study-size.cjs` to compare effects. Change the baseline and power in the script. Smaller effects generally require larger samples. Define the unit of assignment and outcome, and justify the minimum effect worth acting on.
 
@@ -15020,7 +16418,7 @@ The calculation assumes independent observations and a fixed sample. Shared game
 
 ## 68. Write actionable feedback
 
-The [UX Writing Feedback Practice](UX%20Writing%20Feedback%20Practice.md) compares current casting messages with proposed alternatives. It examines the state behind each message, the recovery action and the time available to read it.
+The [UX Writing Feedback Practice](myrobloxgame/docs/06_References/UX%20Writing%20Feedback%20Practice.md) compares current casting messages with proposed alternatives. It examines the state behind each message, the recovery action and the time available to read it.
 
 Practice asking players to explain a message and recover without coaching. Check translations, layout and accessibility before adopting wording.
 
@@ -15028,7 +16426,7 @@ Practice asking players to explain a message and recover without coaching. Check
 
 [WCAG 2.2 Understanding Target Size Minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) explains criterion 2.5.8, Level AA. Web targets generally need at least 24 by 24 CSS pixels. The criterion includes spacing, equivalent control, inline, user-agent control and essential presentation exceptions.
 
-The [spacing exercise](../../../assets/ui_ux_study/research/target-spacing.cjs) checks rectangular hit areas. For an undersized target, it centers a 24 CSS pixel diameter circle on the bounding box and checks for overlap with other targets and circles for other undersized targets. Two 20 by 20 targets in a horizontal row with a four-pixel gap illustrate the spacing case.
+The [spacing exercise](assets/ui_ux_study/research/target-spacing.cjs) checks rectangular hit areas. For an undersized target, it centers a 24 CSS pixel diameter circle on the bounding box and checks for overlap with other targets and circles for other undersized targets. Two 20 by 20 targets in a horizontal row with a four-pixel gap illustrate the spacing case.
 
 Run `node assets/ui_ux_study/research/target-spacing.cjs` and compare gaps of zero, four and eight. Inspect the actual clickable areas and neighboring controls at the intended viewport. The exercise assumes axis-aligned rectangles and allows tangency. It does not evaluate the other exceptions, irregular shapes, overlapping layers or complete WCAG conformance.
 
@@ -15040,7 +16438,7 @@ The W3C explanation clarifies that a solid, page-aligned 24 by 24 square must fi
 
 Diary studies and repeated observations can reveal how an experience changes over time. Define when entries are requested, what counts as an event and how participants can skip or withdraw. Keep prompts brief and collect only information needed for the question. Repeated prompts can change behavior and create burden.
 
-The [diary exercise](../../../assets/ui_ux_study/research/diary.cjs) uses fictional daily casting attempts. On day one, 7 of 12 attempts succeed, for a pooled rate of about 58%. On day three, 9 of 12 succeed, for 75%. The mean of the two active participants’ individual rates falls from 75% to 65%. Their paired mean change is minus 10 percentage points.
+The [diary exercise](assets/ui_ux_study/research/diary.cjs) uses fictional daily casting attempts. On day one, 7 of 12 attempts succeed, for a pooled rate of about 58%. On day three, 9 of 12 succeed, for 75%. The mean of the two active participants’ individual rates falls from 75% to 65%. Their paired mean change is minus 10 percentage points.
 
 The pooled rate weights participants by their attempts. The participant mean weights active participants equally. The paired change uses people with attempts on both comparison days. Each answers a different question. A missing entry and a recorded day with zero attempts are distinct. Neither supplies a success rate for that day.
 
@@ -15050,7 +16448,7 @@ Run `node assets/ui_ux_study/research/diary.cjs` and inspect response counts, mi
 
 Signal detection theory helps explain tradeoffs when a system decides whether to show an alert. A true positive is a relevant event that triggers an alert. A false positive triggers an unnecessary alert. A false negative misses a relevant event. A true negative correctly stays quiet.
 
-The [alert exercise](../../../assets/ui_ux_study/research/alerts.cjs) compares two fictional thresholds for a rare-fish notification. The sensitive threshold detects 90 of 100 relevant events and alerts unnecessarily on 180 of 900 other events. The selective threshold detects 70 and alerts unnecessarily on 45.
+The [alert exercise](assets/ui_ux_study/research/alerts.cjs) compares two fictional thresholds for a rare-fish notification. The sensitive threshold detects 90 of 100 relevant events and alerts unnecessarily on 180 of 900 other events. The selective threshold detects 70 and alerts unnecessarily on 45.
 
 Recall is the fraction of relevant events detected. Precision is the fraction of alerts that are relevant. The sensitive threshold has 90% recall and about 33% precision. The selective threshold has 70% recall and about 61% precision. Precision also depends on how common relevant events are.
 
@@ -15060,9 +16458,9 @@ Run `node assets/ui_ux_study/research/alerts.cjs` and vary the costs. Ask player
 
 ### Explore a continuous alert score
 
-The [ROC diagram](../../../assets/ui_ux_study/research/signal-roc.svg) shows the hit and false-alarm rates as the decision threshold changes. The diagonal represents equal hit and false-alarm rates. Greater separation between the modeled score distributions bends the curve toward the upper left.
+The [ROC diagram](assets/ui_ux_study/research/signal-roc.svg) shows the hit and false-alarm rates as the decision threshold changes. The diagonal represents equal hit and false-alarm rates. Greater separation between the modeled score distributions bends the curve toward the upper left.
 
-The [continuous model](../../../assets/ui_ux_study/research/signal-detection.cjs) assumes scores for irrelevant events follow a standard normal distribution and scores for relevant events follow a normal distribution with mean `d′` and the same variance. An alert appears when the score exceeds threshold `t`. With standard normal cumulative probability `Φ`, the hit rate is `Φ(d′ − t)` and the false-alarm rate is `Φ(−t)`.
+The [continuous model](assets/ui_ux_study/research/signal-detection.cjs) assumes scores for irrelevant events follow a standard normal distribution and scores for relevant events follow a normal distribution with mean `d′` and the same variance. An alert appears when the score exceeds threshold `t`. With standard normal cumulative probability `Φ`, the hit rate is `Φ(d′ − t)` and the false-alarm rate is `Φ(−t)`.
 
 For prevalence `p`, the expected cost per event is `p × (1 − hit rate) × miss cost + (1 − p) × false-alarm rate × false-alarm cost`. Under these assumptions, the cost-minimizing threshold is `d′/2 + log(false-alarm cost × (1 − p) / (miss cost × p)) / d′`, using the natural logarithm.
 
@@ -15074,7 +16472,7 @@ The white marker uses the 10% example. Changing costs or prevalence changes the 
 
 Hick–Hyman models relate choice reaction time to information under particular experimental conditions. For alternatives with probabilities (p_i), Shannon entropy is `−Σ pᵢ log₂(pᵢ)` bits. Equally likely alternatives give `log₂(n)` bits. A time model such as `a + bH` needs calibration for the task and population.
 
-The [choice exercise](../../../assets/ui_ux_study/research/choice-entropy.cjs) compares a flat menu with a deterministic grouping of the same choices. The information in the group choice plus the weighted information within groups equals the original choice information. For weights 40, 30, 20 and 10, the total is about 1.85 bits.
+The [choice exercise](assets/ui_ux_study/research/choice-entropy.cjs) compares a flat menu with a deterministic grouping of the same choices. The information in the group choice plus the weighted information within groups equals the original choice information. For weights 40, 30, 20 and 10, the total is about 1.85 bits.
 
 Grouping can still help people find options through meaningful labels and visual organization. It can also introduce an extra action or an ambiguous category. Reading, visual search, motor movement, familiarity and errors all affect actual task time.
 
@@ -15086,7 +16484,7 @@ The booking status region remains present when empty so later updates can be exp
 
 Search quality depends on the task and the relevance of results in the order people encounter them. Collect representative queries and have reviewers judge results against a stated intent. Record disagreements and include queries with no useful results.
 
-The [ranking exercise](../../../assets/ui_ux_study/research/search-ranking.cjs) uses fictional relevance grades from 0 to 3. It calculates normalized discounted cumulative gain at a cutoff using exponential gain and a logarithmic rank discount. The ideal ordering supplies the normalization. Reciprocal rank uses the first result with a grade above zero. Mean reciprocal rank averages this value across queries.
+The [ranking exercise](assets/ui_ux_study/research/search-ranking.cjs) uses fictional relevance grades from 0 to 3. It calculates normalized discounted cumulative gain at a cutoff using exponential gain and a logarithmic rank discount. The ideal ordering supplies the normalization. Reciprocal rank uses the first result with a grade above zero. Mean reciprocal rank averages this value across queries.
 
 In the example, both rankings have reciprocal rank 1 because their first results are relevant. Their nDCG values differ because the first ranking puts a weakly relevant result ahead of the strongest one. The exercise leaves scores undefined when no relevant judgment exists.
 
@@ -15100,7 +16498,7 @@ Authentication can demand memory, transcription or puzzle solving. Support passw
 
 WCAG 2.2 success criterion 3.3.8, Accessible Authentication (Minimum), limits cognitive function tests in authentication and describes alternatives, assistance mechanisms and specific exceptions. Criterion 3.3.9, at AAA, has fewer exceptions. Read the normative criteria and definitions for a formal review. Security and identity verification requirements still need a separate assessment.
 
-Open the [sign-in study](../../../assets/ui_ux_study/auth-study.html). Choose a response for each fictional barrier and review the explanation. In a real recovery flow, check expired codes, retry limits, alternative verification, focus and error announcements. Avoid revealing whether an account exists through public recovery messages. Test with consent and without collecting real credentials.
+Open the [sign-in study](assets/ui_ux_study/auth-study.html). Choose a response for each fictional barrier and review the explanation. In a real recovery flow, check expired codes, retry limits, alternative verification, focus and error announcements. Avoid revealing whether an account exists through public recovery messages. Test with consent and without collecting real credentials.
 
 The exercise tests design judgments only. It does not implement authentication or establish conformance. Further reading · [WCAG 2.2 Accessible Authentication (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) and [Accessible Authentication (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html).
 
@@ -15108,13 +16506,13 @@ The exercise tests design judgments only. It does not implement authentication o
 
 An icon can be recognizable in isolation and difficult to find in a crowded interface. It can also be unfamiliar in isolation and understandable beside a label. Evaluate both questions in the context of the intended task.
 
-Use the [practice symbol sheet](../../../assets/ui_ux_study/research/icon-study.svg). For this exercise, A1 and B1 are candidate sell symbols, A2 and B2 represent a fish collection, and A3 and B3 represent settings. Show one symbol at its intended size and ask what it means without revealing the answer. Record the participant’s own words before coding the response. Avoid teaching the intended meaning before a finding task.
+Use the [practice symbol sheet](assets/ui_ux_study/research/icon-study.svg). For this exercise, A1 and B1 are candidate sell symbols, A2 and B2 represent a fish collection, and A3 and B3 represent settings. Show one symbol at its intended size and ask what it means without revealing the answer. Record the participant’s own words before coding the response. Avoid teaching the intended meaning before a finding task.
 
 For finding, place the symbol in a realistic menu with its planned label and neighboring actions. Give a neutral task such as selling a fish. Record the first action, assistance and recovery. Counterbalance variants or use separate participants to reduce learning effects. Check small displays, contrast and accessible names with relevant users.
 
-The [menu A](../../../assets/ui_ux_study/research/icon-menu-a.svg) and [menu B](../../../assets/ui_ux_study/research/icon-menu-b.svg) sheets hold labels and positions constant while changing symbols. Point to the action you would choose. These static sheets cannot record clicks or timing. The Sell fish row is first in both, so position and text may dominate the result. Vary task order and matched positions in a real study, and test an icon-only version separately if that is a proposed design.
+The [menu A](assets/ui_ux_study/research/icon-menu-a.svg) and [menu B](assets/ui_ux_study/research/icon-menu-b.svg) sheets hold labels and positions constant while changing symbols. Point to the action you would choose. These static sheets cannot record clicks or timing. The Sell fish row is first in both, so position and text may dominate the result. Vary task order and matched positions in a real study, and test an icon-only version separately if that is a proposed design.
 
-The [analysis exercise](../../../assets/ui_ux_study/research/icon-study.cjs) uses fictional coded responses. Run `node assets/ui_ux_study/research/icon-study.cjs`. For the sell symbol, variant A has one correct recognition out of three and two correct finding attempts out of three. Variant B has two out of three and three out of three respectively. Examine the confusion counts and the actual responses before deciding what to revise. These small samples cannot establish superiority.
+The [analysis exercise](assets/ui_ux_study/research/icon-study.cjs) uses fictional coded responses. Run `node assets/ui_ux_study/research/icon-study.cjs`. For the sell symbol, variant A has one correct recognition out of three and two correct finding attempts out of three. Variant B has two out of three and three out of three respectively. Examine the confusion counts and the actual responses before deciding what to revise. These small samples cannot establish superiority.
 
 Keep recognition and finding denominators separate. The sheet alone cannot test finding in context or screen-reader operation. Provide meaningful text labels and accessible names for controls. Further reading · [Icon testing](https://www.nngroup.com/articles/icon-testing/) and [Icon usability](https://www.nngroup.com/articles/icon-usability/).
 
@@ -15122,7 +16520,7 @@ Keep recognition and finding denominators separate. The sheet alone cannot test 
 
 An aggregate success rate weights each group by its observed size. When the user mix differs between designs, the pooled comparison can reverse the comparison within every group. This is one form of Simpson’s paradox.
 
-The [stratified rates exercise](../../../assets/ui_ux_study/research/stratified-rates.cjs) uses fictional task results. Design A succeeds for 30 of 100 new users and 9 of 10 returning users. Design B succeeds for 2 of 10 new users and 80 of 100 returning users. B has a higher pooled rate, about 74.55% versus 35.45%, while A has the higher rate in each group.
+The [stratified rates exercise](assets/ui_ux_study/research/stratified-rates.cjs) uses fictional task results. Design A succeeds for 30 of 100 new users and 9 of 10 returning users. Design B succeeds for 2 of 10 new users and 80 of 100 returning users. B has a higher pooled rate, about 74.55% versus 35.45%, while A has the higher rate in each group.
 
 To compare a hypothetical population with equal numbers of new and returning users, weight both designs’ group rates equally. A becomes 60% and B becomes 50%. A different target population can give a different standardized result. State the weights and why they match the decision. Keep the original counts visible.
 
@@ -15132,7 +16530,7 @@ For an experiment, check assignment and missing outcomes first. Use relevant cha
 
 ## 78. Study visual grouping and perception
 
-The [visual grouping sheet](../../../assets/ui_ux_study/research/perception-sheet.svg) illustrates six perceptual cues. Compare each pair at the same size. Describe what you notice before reading the explanations.
+The [visual grouping sheet](assets/ui_ux_study/research/perception-sheet.svg) illustrates six perceptual cues. Compare each pair at the same size. Describe what you notice before reading the explanations.
 
 | Cue | Design application |
 | --- | --- |
@@ -15153,7 +16551,7 @@ Regenerate the illustration with `node assets/ui_ux_study/research/perception-sh
 
 When each participant tries both designs, their outcomes are paired. Record whether each person succeeds with both, only A, only B or neither. Treating the two attempts as independent loses information about how outcomes differ within people.
 
-The [paired study exercise](../../../assets/ui_ux_study/research/paired-study.cjs) uses 20 fictional participants. Eight succeed with both designs, two with A only, eight with B only and two with neither. A succeeds for 50% and B for 80%. The descriptive difference is 30 percentage points.
+The [paired study exercise](assets/ui_ux_study/research/paired-study.cjs) uses 20 fictional participants. Eight succeed with both designs, two with A only, eight with B only and two with neither. A succeeds for 50% and B for 80%. The descriptive difference is 30 percentage points.
 
 An exact McNemar test uses the 10 discordant pairs. Under its null, each direction has probability one half. The two-sided p-value in this example is 0.109375. This value does not give the probability that either design is better. Report the paired counts and an appropriate uncertainty interval when making a decision.
 
@@ -15165,93 +16563,93 @@ The script also reports a conservative 95% interval for the B minus A difference
 
 ## 81. Design and interpret UX surveys
 
-The [survey practice](UX%20Survey%20Design%20Practice.md) includes a neutral questionnaire, a pretest plan and fictional response counts. Define the decision and recall period before writing questions. Separate eligibility, skipped items and nonresponse when reporting results.
+The [survey practice](myrobloxgame/docs/06_References/UX%20Survey%20Design%20Practice.md) includes a neutral questionnaire, a pretest plan and fictional response counts. Define the decision and recall period before writing questions. Separate eligibility, skipped items and nonresponse when reporting results.
 
 Run `node assets/ui_ux_study/research/survey.cjs` to explore how skipped answers affect the positive fraction among eligible respondents. The bounds do not establish what nonrespondents or the wider population believe.
 
 ## 82. Review navigation mode awareness
 
-The [boat course case study](Boat%20Course%20UX%20Case%20Study.md) examines how players recognize automatic sailing, manual control and arrival. Map each transition to its visible feedback, then sketch a persistent mode indicator. Test whether players can explain the mode and take over without assistance. The source review leaves runtime behavior and player interpretation unverified.
+The [boat course case study](myrobloxgame/docs/06_References/Boat%20Course%20UX%20Case%20Study.md) examines how players recognize automatic sailing, manual control and arrival. Map each transition to its visible feedback, then sketch a persistent mode indicator. Test whether players can explain the mode and take over without assistance. The source review leaves runtime behavior and player interpretation unverified.
 
 ## 83. Plan an accessibility evaluation
 
-Use the [accessibility evaluation practice](Accessibility%20Evaluation%20Practice.md) to distinguish source evidence from rendered and assistive-technology observations. Scope the complete process, record reproducible findings and review all applicable criteria before making a conformance claim.
+Use the [accessibility evaluation practice](myrobloxgame/docs/06_References/Accessibility%20Evaluation%20Practice.md) to distinguish source evidence from rendered and assistive-technology observations. Scope the complete process, record reproducible findings and review all applicable criteria before making a conformance claim.
 
 ## 84. Practice moderating a usability session
 
-The [moderated usability practice](Moderated%20Usability%20Practice.md) lets you choose interventions in two scripted sessions. Compare independent and assisted outcomes, and record leading questions separately from observed behavior. Real sessions require consent and observation.
+The [moderated usability practice](myrobloxgame/docs/06_References/Moderated%20Usability%20Practice.md) lets you choose interventions in two scripted sessions. Compare independent and assisted outcomes, and record leading questions separately from observed behavior. Real sessions require consent and observation.
 
 ## 85. Evaluate reflow and two-dimensional content
 
-The [boat course case study](Boat%20Course%20UX%20Case%20Study.md) applies reflow to a responsive HUD prototype. The [W3C Reflow explanation](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) illustrates why a table may need two-dimensional scrolling while surrounding text and controls still reflow. Test the complete task at a narrow viewport and enlarged text, including errors and keyboard focus. Record rendered evidence and exceptions separately.
+The [boat course case study](myrobloxgame/docs/06_References/Boat%20Course%20UX%20Case%20Study.md) applies reflow to a responsive HUD prototype. The [W3C Reflow explanation](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) illustrates why a table may need two-dimensional scrolling while surrounding text and controls still reflow. Test the complete task at a narrow viewport and enlarged text, including errors and keyboard focus. Record rendered evidence and exceptions separately.
 
 ## 86. Design adaptive list-detail navigation
 
-Use the [adaptive list-detail practice](Adaptive%20List%20Detail%20Practice.md) to compare a two-pane collection with a single-pane flow. Preserve the selected item across resizing and provide a clear return path. Test focus, browser history and long labels in the rendered interface.
+Use the [adaptive list-detail practice](myrobloxgame/docs/06_References/Adaptive%20List%20Detail%20Practice.md) to compare a two-pane collection with a single-pane flow. Preserve the selected item across resizing and provide a clear return path. Test focus, browser history and long labels in the rendered interface.
 
 ## 87. Study pointing ergonomics
 
-The [pointing ergonomics practice](Pointing%20Ergonomics%20Practice.md) applies Fitts’s law to target acquisition. Use the fictional study to compare nominal difficulty, fitted movement times and misses. Consider approach direction, physical reach and input method when evaluating a real design.
+The [pointing ergonomics practice](myrobloxgame/docs/06_References/Pointing%20Ergonomics%20Practice.md) applies Fitts’s law to target acquisition. Use the fictional study to compare nominal difficulty, fitted movement times and misses. Consider approach direction, physical reach and input method when evaluating a real design.
 
 ## 88. Design asynchronous autocomplete
 
-Use the [autocomplete practice](Autocomplete%20Interaction%20Practice.md) to explore manual selection, keyboard focus and out-of-order responses. Preserve typed text when suggestions fail and invalidate stale requests when the list closes.
+Use the [autocomplete practice](myrobloxgame/docs/06_References/Autocomplete%20Interaction%20Practice.md) to explore manual selection, keyboard focus and out-of-order responses. Preserve typed text when suggestions fail and invalidate stale requests when the list closes.
 
 ## 89. Design privacy choices across the data lifecycle
 
-The [privacy settings practice](Privacy%20Settings%20Practice.md) connects purpose-specific choices to collection gates, revocation and uncertain saves. Map the actual data flows and verify retention, access and deletion separately from the interface.
+The [privacy settings practice](myrobloxgame/docs/06_References/Privacy%20Settings%20Practice.md) connects purpose-specific choices to collection gates, revocation and uncertain saves. Map the actual data flows and verify retention, access and deletion separately from the interface.
 
 ## 90. Design collaborative editing
 
-The [collaborative editing practice](Collaborative%20Editing%20Practice.md) explores independent changes, conflicting edits and undo. Preserve other people’s work, expose the current shared state and require review before overwriting a conflicting field.
+The [collaborative editing practice](myrobloxgame/docs/06_References/Collaborative%20Editing%20Practice.md) explores independent changes, conflicting edits and undo. Preserve other people’s work, expose the current shared state and require review before overwriting a conflicting field.
 
 ## 91. Manage notification timing and interruption
 
-The [notification timing practice](Notification%20Timing%20Practice.md) reviews a game toast and explores a simulated queue. Consider urgency, actionability, durable history and focus when messages compete. Test whether people can recover information after a banner disappears.
+The [notification timing practice](myrobloxgame/docs/06_References/Notification%20Timing%20Practice.md) reviews a game toast and explores a simulated queue. Consider urgency, actionability, durable history and focus when messages compete. Test whether people can recover information after a banner disappears.
 
 ## 92. Provide alternatives to dragging
 
-The [direct manipulation practice](Direct%20Manipulation%20Practice.md) compares dragging with move buttons in a sortable fish list. Test pointer and keyboard operation separately, including focus and feedback at the first and last positions.
+The [direct manipulation practice](myrobloxgame/docs/06_References/Direct%20Manipulation%20Practice.md) compares dragging with move buttons in a sortable fish list. Test pointer and keyboard operation separately, including focus and feedback at the first and last positions.
 
 ## 93. Review reward scope in a collection
 
-The [Fish Book case study](Fish%20Book%20UX%20Case%20Study.md) examines how filters, global progress and reward claims interact. Predict what a player might expect, compare alternatives and test comprehension before recommending a change.
+The [Fish Book case study](myrobloxgame/docs/06_References/Fish%20Book%20UX%20Case%20Study.md) examines how filters, global progress and reward claims interact. Predict what a player might expect, compare alternatives and test comprehension before recommending a change.
 
 ## 94. Trace design-token changes
 
-Before changing a shared token, identify its consumers and the states that depend on it. Run `node assets/ui_ux_study/research/token-impact.cjs --accent` from the workspace root. The [trace tool](../../../assets/ui_ux_study/research/token-impact.cjs) lists local stylesheets and pages that may be affected, including references through token aliases and stylesheet imports.
+Before changing a shared token, identify its consumers and the states that depend on it. Run `node assets/ui_ux_study/research/token-impact.cjs --accent` from the workspace root. The [trace tool](assets/ui_ux_study/research/token-impact.cjs) lists local stylesheets and pages that may be affected, including references through token aliases and stylesheet imports.
 
-Choose a proposed accent change. Review the [theme study](../../../assets/ui_ux_study/theme-study.html) for contrast effects on buttons and links. Inspect representative consumers for focus, selection and disabled states. Record the owner, review evidence, release notes and rollback plan. Split a token into separate semantic roles when the uses need to change independently.
+Choose a proposed accent change. Review the [theme study](assets/ui_ux_study/theme-study.html) for contrast effects on buttons and links. Inspect representative consumers for focus, selection and disabled states. Record the owner, review evidence, release notes and rollback plan. Split a token into separate semantic roles when the uses need to change independently.
 
 The trace uses a conservative text scan. It does not resolve CSS cascade, scoped definitions, inline styles, JavaScript references or actual rendered states. A listed page needs review and an unlisted page may still depend on the token.
 
 ## 95. Review task notifications across periods
 
-The [Daily Tasks case study](Daily%20Tasks%20UX%20Case%20Study.md) examines a notification that covers more periods than the adjacent progress label. Try the [practice](../../../assets/ui_ux_study/daily-practice.html), switch periods and simulate a reset during a claim. Compare the clarity of the labels with the space they require. Test interpretation with players before recommending a game change.
+The [Daily Tasks case study](myrobloxgame/docs/06_References/Daily%20Tasks%20UX%20Case%20Study.md) examines a notification that covers more periods than the adjacent progress label. Try the [practice](assets/ui_ux_study/daily-practice.html), switch periods and simulate a reset during a claim. Compare the clarity of the labels with the space they require. Test interpretation with players before recommending a game change.
 
 ## 96. Exchange typed design tokens
 
 The [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/) is a stable Community Group report intended for implementation. It is outside the W3C Standards Track. It defines JSON token values, types, references and composite types for exchange between tools.
 
-Inspect the [example tokens](../../../assets/ui_ux_study/research/design-tokens.example.json) and run `node assets/ui_ux_study/research/token-format.cjs`. Compare the palette values with `tokens.css` and follow the role references. Change the accent in a disposable copy and inspect the generated CSS. Try a circular reference and explain the error.
+Inspect the [example tokens](assets/ui_ux_study/research/design-tokens.example.json) and run `node assets/ui_ux_study/research/token-format.cjs`. Compare the palette values with `tokens.css` and follow the role references. Change the accent in a disposable copy and inspect the generated CSS. Try a circular reference and explain the error.
 
-The [teaching compiler](../../../assets/ui_ux_study/research/token-format.cjs) handles whole-token aliases, opaque sRGB colors and pixel or rem dimensions. It does not implement JSON Pointer, group extension, composite values or full format validation. Production interchange requires a conforming tool and tests for the types in use. Review platform conversions for precision and accessibility.
+The [teaching compiler](assets/ui_ux_study/research/token-format.cjs) handles whole-token aliases, opaque sRGB colors and pixel or rem dimensions. It does not implement JSON Pointer, group extension, composite values or full format validation. Production interchange requires a conforming tool and tests for the types in use. Review platform conversions for precision and accessibility.
 
 ## 97. Review accessibility in source markup
 
-The [markup review](../../../assets/ui_ux_study/research/markup-review.cjs) checks practice pages for duplicate IDs, missing ARIA references and potentially unnamed controls. Run `node assets/ui_ux_study/research/markup-review.cjs` from the workspace root. Compare a placeholder-only field with a field that has a visible label.
+The [markup review](assets/ui_ux_study/research/markup-review.cjs) checks practice pages for duplicate IDs, missing ARIA references and potentially unnamed controls. Run `node assets/ui_ux_study/research/markup-review.cjs` from the workspace root. Compare a placeholder-only field with a field that has a visible label.
 
 The checker reads initial HTML using a limited text scan. It cannot determine the full accessible name, visibility, focus order, dynamic behavior or screen-reader experience. Inspect the rendered accessibility tree and operate controls with a keyboard and assistive technology. Review meaningful status updates and errors in each interaction state.
 
 ## 98. Facilitate sustainable design decisions
 
-The [Design Strategy and Resource Use Practice](Design%20Strategy%20and%20Resource%20Use%20Practice.md) connects collaborative decisions with accessibility and resource budgets. Compare alternatives, identify decision ownership and record dissent. Use the transfer model to examine assumptions, then plan separate measurements of performance and environmental impact.
+The [Design Strategy and Resource Use Practice](myrobloxgame/docs/06_References/Design%20Strategy%20and%20Resource%20Use%20Practice.md) connects collaborative decisions with accessibility and resource budgets. Compare alternatives, identify decision ownership and record dissent. Use the transfer model to examine assumptions, then plan separate measurements of performance and environmental impact.
 
 The [UK interaction designer framework](https://understand-digital-data-roles-skills.service.gov.uk/role/interaction-designer/) describes design communication, inclusion, strategy, collaboration, evidence, iteration and leadership. Role expectations vary by organization. Practice facilitating a decision and revisiting it when evidence changes.
 
 ## 99. Review dialogue readability
 
-The [story dialogue case study](Story%20Dialogue%20Accessibility%20Case%20Study.md) examines text bounds, responsive scaling, input hints and reading pace. Compare a compact panel with a dedicated reading view. Use actual dialogue lines in a device review and record clipping, unintended advances and assistance. The source dimensions alone cannot establish readability.
+The [story dialogue case study](myrobloxgame/docs/06_References/Story%20Dialogue%20Accessibility%20Case%20Study.md) examines text bounds, responsive scaling, input hints and reading pace. Compare a compact panel with a dedicated reading view. Use actual dialogue lines in a device review and record clipping, unintended advances and assistance. The source dimensions alone cannot establish readability.
 
 ### Primary-source check
 
@@ -15263,7 +16661,7 @@ For reflow, check both the 320 CSS pixel width for vertically scrolling content 
 
 ## 100. Read grouped data tables
 
-Open the [harbor comparison](../../../assets/ui_ux_study/harbor-comparison.html). Each count belongs to a station, a time period and a species. The table uses row and column headers, grouped columns and explicit header references for data cells. Compare the two Perch columns and explain why the species label alone is insufficient.
+Open the [harbor comparison](assets/ui_ux_study/harbor-comparison.html). Each count belongs to a station, a time period and a species. The table uses row and column headers, grouped columns and explicit header references for data cells. Compare the two Perch columns and explain why the species label alone is insufficient.
 
 Sort by evening total in both directions. North Cove has no evening report and stays last. Its morning Perch count is zero, which is a recorded value. Discuss how confusing missing data with zero could change a decision.
 
@@ -15273,23 +16671,23 @@ For further study, see the W3C WAI tutorials on [irregular headers](https://www.
 
 ## 101. Review a photo toolbar across devices
 
-The [Photo Mode UX case study](Photo%20Mode%20UX%20Case%20Study.md) connects source dimensions with touch, keyboard and controller recovery. Calculate the space available on a narrow screen, compare a wrapping toolbar with a compact control group, and test whether players can restore the hidden controls.
+The [Photo Mode UX case study](myrobloxgame/docs/06_References/Photo%20Mode%20UX%20Case%20Study.md) connects source dimensions with touch, keyboard and controller recovery. Calculate the space available on a narrow screen, compare a wrapping toolbar with a compact control group, and test whether players can restore the hidden controls.
 
 ## 102. Evaluate AI recommendations
 
-The [AI recommendation evaluation practice](AI%20Recommendation%20Evaluation%20Practice.md) compares precision, recall, review workload and missed preferences in a fictional fish-market assistant. Change the cost assumptions and explain the decision. Plan a user study that measures actual mistakes and control.
+The [AI recommendation evaluation practice](myrobloxgame/docs/06_References/AI%20Recommendation%20Evaluation%20Practice.md) compares precision, recall, review workload and missed preferences in a fictional fish-market assistant. Change the cost assumptions and explain the decision. Plan a user study that measures actual mistakes and control.
 
 ## 103. Navigate an editable grid
 
 The [W3C ARIA Authoring Practices grid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/grid/) was reviewed on 18 December 2026. It describes a composite widget with one element in the page tab sequence and author-managed focus inside. A table can keep its interactive elements in the ordinary tab sequence.
 
-Use the [editable grid study](../../../assets/ui_ux_study/grid-study.html) to move between cells with arrow keys. Enter or F2 starts editing a quantity. Enter or Save commits the edit. Escape or Cancel discards it. The visible actions also support pointer and touch use. Compare it with the [grouped table](../../../assets/ui_ux_study/harbor-comparison.html), which uses native table headers and ordinary controls.
+Use the [editable grid study](assets/ui_ux_study/grid-study.html) to move between cells with arrow keys. Enter or F2 starts editing a quantity. Enter or Save commits the edit. Escape or Cancel discards it. The visible actions also support pointer and touch use. Compare it with the [grouped table](assets/ui_ux_study/harbor-comparison.html), which uses native table headers and ordinary controls.
 
 For a small read-only table, native table semantics often suffice. Consider a grid when frequent cell navigation or editing makes a single tab stop useful. Define focus movement, editing, validation, cancellation and the way to leave. Arrow keys used for navigation cannot simultaneously operate a text caret or a nested control. Test the interaction with keyboard and screen-reader users. The APG is informative guidance for web interfaces.
 
 ## 104. Construct an icon family
 
-The [icon family sheet](../../../assets/ui_ux_study/research/icon-family.svg) compares sell, collection, net and settings symbols on light and dark surfaces. The [rendered preview](../../../assets/ui_ux_study/research/icon-family.png) shows regular and optically adjusted versions at several sizes. Individual vectors are in the [icon folder](../../../assets/ui_ux_study/research/icon-family/).
+The [icon family sheet](assets/ui_ux_study/research/icon-family.svg) compares sell, collection, net and settings symbols on light and dark surfaces. The [rendered preview](assets/ui_ux_study/research/icon-family.png) shows regular and optically adjusted versions at several sizes. Individual vectors are in the [icon folder](assets/ui_ux_study/research/icon-family).
 
 Start with a shared 24-unit artboard, rounded joins and a consistent stroke. Compare the occupied area and visual weight of each symbol. A round gear and a rectangular book can need different margins to appear equally sized. Inspect the symbols at their actual display sizes. At 16 units the full net mesh becomes dense, so the tuned version uses fewer crossings. The collection symbol leaves more space around the fish.
 
@@ -15303,7 +16701,7 @@ Place each icon beside its label in a realistic menu. Test recognition and findi
 
 An empty screen can mean several things. A new collection may have no items yet. A search may exclude existing items. A request may still be loading, may have failed or may require access. Determine which state is actually known before choosing the message and action.
 
-Use the [collection study](../../../assets/ui_ux_study/empty-study.html) to load each simulated response. Search for a fish that does not exist, then clear the search. Try a failed request and retry. An access denial shows help without exposing collection items. The exercise preserves the query through a retry and ignores responses from superseded requests.
+Use the [collection study](assets/ui_ux_study/empty-study.html) to load each simulated response. Search for a fish that does not exist, then clear the search. Try a failed request and retry. An access denial shows help without exposing collection items. The exercise preserves the query through a retry and ignores responses from superseded requests.
 
 For a first-use state, explain how to begin when an appropriate action exists. For no matches, preserve the query and offer a way to revise it. For a failure, explain the uncertainty and provide a safe retry where possible. For restricted content, follow the product’s access policy and avoid revealing private details. Loading needs a visible indication and a way to leave if the wait can be long.
 
@@ -15311,19 +16709,19 @@ Write a state table for the fish market with the evidence needed to distinguish 
 
 ## 106. Review a game task panel
 
-The [daily tasks review](Daily%20Tasks%20UI%20Design%20Review.md) examines the current daily and weekly panel source. It records fixed dimensions, text truncation, reward feedback and the different meanings of the HUD count and notification dot.
+The [daily tasks review](myrobloxgame/docs/06_References/Daily%20Tasks%20UI%20Design%20Review.md) examines the current daily and weekly panel source. It records fixed dimensions, text truncation, reward feedback and the different meanings of the HUD count and notification dot.
 
-Use the [geometry exercise](../../../assets/ui_ux_study/research/daily-panel-layout.cjs) to compare unscaled dimensions with a uniform scale. The review includes Studio measurements from two phone presets. Review touch targets and safe areas on a physical device.
+Use the [geometry exercise](assets/ui_ux_study/research/daily-panel-layout.cjs) to compare unscaled dimensions with a uniform scale. The review includes Studio measurements from two phone presets. Review touch targets and safe areas on a physical device.
 
 Sketch a compact layout with a reachable close control, clear tab selection and a scrollable task list. Show what happens while a claim is pending and when it fails. Test a weekly-only reward and a long title. Record observed behavior and unresolved questions separately.
 
-Compare your sketch with the [responsive task-panel prototype](../../../assets/ui_ux_study/task-panel.html). Open tasks, switch to Weekly, reject a claim using the simulation controls and retry. Review how focus returns when the panel closes. The prototype uses web layout units and fictional rewards.
+Compare your sketch with the [responsive task-panel prototype](assets/ui_ux_study/task-panel.html). Open tasks, switch to Weekly, reject a claim using the simulation controls and retry. Review how focus returns when the panel closes. The prototype uses web layout units and fictional rewards.
 
 ### Visual critique
 
-Inspect the [task-panel layout illustration](../../../assets/ui_ux_study/research/task-panel-study.png). In the compact example, the third row is cut off at the list boundary. The scrollbar and partial row suggest additional content. The footer action stays visible. The drawing cannot establish whether a player notices the scrollbar or discovers the rest of the list.
+Inspect the [task-panel layout illustration](assets/ui_ux_study/research/task-panel-study.png). In the compact example, the third row is cut off at the list boundary. The scrollbar and partial row suggest additional content. The footer action stays visible. The drawing cannot establish whether a player notices the scrollbar or discovers the rest of the list.
 
-The [Daily Tasks UI review](Daily%20Tasks%20UI%20Design%20Review.md) also records a desktop Play Solo check. Clicking Weekly changed the live title, countdown and rows. The fresh profile had no ready rewards, so the claim state was not evaluated. Compare the observed screen with the proposed compact layout and identify which questions still need a device or participant study.
+The [Daily Tasks UI review](myrobloxgame/docs/06_References/Daily%20Tasks%20UI%20Design%20Review.md) also records a desktop Play Solo check. Clicking Weekly changed the live title, countdown and rows. The fresh profile had no ready rewards, so the claim state was not evaluated. Compare the observed screen with the proposed compact layout and identify which questions still need a device or participant study.
 
 The web prototype adds a text hint when the list overflows. It changes from “More tasks below” to “More tasks above” at the end of the list. Check both directions with touch, keyboard and enlarged text. Verify that the hint leaves enough room for the claim action and does not obscure a focused control. The automated checks simulate scroll dimensions and do not establish the rendered layout.
 
@@ -15339,7 +16737,7 @@ For a practical review, test sound off, color distinction reduced, narration del
 
 ## 108. Review contrast on translucent HUD panels
 
-Text on a translucent panel can change contrast as the scene behind it changes. The [HUD contrast study](../../../assets/ui_ux_study/scrim-study.html) compares text and panel colors over water, sky, sand and night samples. Adjust opacity and inspect the lowest ratio. The suggested opacity is the first passing 8-bit step for the sampled colors.
+Text on a translucent panel can change contrast as the scene behind it changes. The [HUD contrast study](assets/ui_ux_study/scrim-study.html) compares text and panel colors over water, sky, sand and night samples. Adjust opacity and inspect the lowest ratio. The suggested opacity is the first passing 8-bit step for the sampled colors.
 
 The study offers encoded sRGB and linear-light blending assumptions. Each rounds the predicted surface to 8-bit sRGB before calculating relative-luminance contrast for opaque text. For black over white at 50% opacity, the encoded model gives `#808080` and the linear-light model gives `#bcbcbc`. The target selector offers common web contrast thresholds for comparison. The appropriate threshold depends on the text and its context. A passing sample set does not establish contrast across every scene or full accessibility.
 
@@ -15349,7 +16747,7 @@ Run `node --test assets/ui_ux_study/scrim-model.test.cjs` to check the compositi
 
 ### Net HUD source review
 
-The [net HUD contrast exercise](../../../assets/ui_ux_study/research/net-hud-contrast.cjs) uses colors and transparency from [NetHudController](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau). Under the encoded sRGB model, white Auto text on the active green surface reaches about 2.77:1 over white scenery. The dark Challenge text on gold has a conservative bound of about 6.71:1. The capacity label has a bound of about 8:1.
+The [net HUD contrast exercise](assets/ui_ux_study/research/net-hud-contrast.cjs) uses colors and transparency from [NetHudController](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau). Under the encoded sRGB model, white Auto text on the active green surface reaches about 2.77:1 over white scenery. The dark Challenge text on gold has a conservative bound of about 6.71:1. The capacity label has a bound of about 8:1.
 
 Feedback changes color with its message. The default dark surface has a bound above 10:1, while the gold and success variants have bounds of about 3.00:1 and 3.81:1. Review the actual message variants when evaluating the label.
 
@@ -15361,13 +16759,13 @@ The blending assumption changes the estimates. The linear-light bounds are about
 
 ### Studio swatch check
 
-A temporary desktop ScreenGui test placed known translucent colors over solid black and white. The [captured sample values](../../../assets/ui_ux_study/research/blend-capture-samples.json) are mean RGB values from 40 × 40 pixel patches in a JPEG capture. Across six swatches, the mean absolute channel error was about 0.56 for encoded sRGB and 20.28 for linear light. The encoded model better matched this capture.
+A temporary desktop ScreenGui test placed known translucent colors over solid black and white. The [captured sample values](assets/ui_ux_study/research/blend-capture-samples.json) are mean RGB values from 40 × 40 pixel patches in a JPEG capture. Across six swatches, the mean absolute channel error was about 0.56 for encoded sRGB and 20.28 for linear light. The encoded model better matched this capture.
 
 Run `node assets/ui_ux_study/research/blend-capture-review.cjs` to inspect the per-swatch predictions and errors. The test included two opaque reference swatches. JPEG compression and capture processing can affect the values. The result covers these flat GUI swatches on one desktop session. World imagery, effects, other devices and text edges still need checking.
 
 ## 109. Review color-vision differences
 
-The [color-vision study](../../../assets/ui_ux_study/cvd-study.html) compares fictional fishing statuses using original colors and three simulation models. Switch between the models and compare the samples with the labeled shapes. Ask what information remains if the colors are difficult to distinguish.
+The [color-vision study](assets/ui_ux_study/cvd-study.html) compares fictional fishing statuses using original colors and three simulation models. Switch between the models and compare the samples with the labeled shapes. Ask what information remains if the colors are difficult to distinguish.
 
 The study uses the severity 1.0 matrices from Machado, Oliveira and Fernandes, [A Physiologically-based Model for Simulation of Color Vision Deficiency](https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html) (2009). It transforms linear RGB and clips results to the sRGB gamut. It does not model every individual or severity. Display conditions and individual experience vary.
 
@@ -15379,7 +16777,7 @@ Run `node --test assets/ui_ux_study/cvd-model.test.cjs` to check normalization, 
 
 Dynamic status messages can inform someone using assistive technology while they continue working. The [W3C status messages guidance](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) explains the scope of WCAG 4.1.3. The [status role technique](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22) describes a way to expose status without moving focus.
 
-Open the [announcement timing study](../../../assets/ui_ux_study/announcement-study.html). Start a report and advance it four times. Compare grouped and frequent updates. Simulate a connection loss and check the recovery message. The log records changes made by the application. Actual speech depends on the browser, screen reader, settings and timing.
+Open the [announcement timing study](assets/ui_ux_study/announcement-study.html). Start a report and advance it four times. Compare grouped and frequent updates. Simulate a connection loss and check the recovery message. The log records changes made by the application. Actual speech depends on the browser, screen reader, settings and timing.
 
 The example keeps status and alert regions in the document from the start. Routine updates use a status region. The interruption uses an alert for the time-sensitive failure. Reserve interrupting announcements for genuinely urgent information. Keep actionable messages visible so a person can revisit them.
 
@@ -15389,7 +16787,7 @@ Run `node --test assets/ui_ux_study/announcement-study.test.cjs` to check the ap
 
 ## 111. Design mixed-direction content
 
-The [mixed-direction receipt study](../../../assets/ui_ux_study/bidi-study.html) switches a receipt between English and Arabic. Navigate the receipts and enter a fish name containing Arabic, Latin letters and punctuation. Check the name, price, identifier and navigation arrows together.
+The [mixed-direction receipt study](assets/ui_ux_study/bidi-study.html) switches a receipt between English and Arabic. Navigate the receipts and enter a fish name containing Arabic, Latin letters and punctuation. Check the name, price, identifier and navigation arrows together.
 
 Set the language and base direction on the relevant content. Use logical CSS properties for spacing and alignment. The study uses `bdi` to isolate a dynamic name and formatted number. A fixed-format identifier uses `dir="ltr"` inside its own isolation. Keep text in logical order and let the browser apply the bidirectional algorithm.
 
@@ -15401,9 +16799,9 @@ Further reading includes the [W3C internationalization guidance on inline bidi m
 
 ## 112. Review a record board
 
-The [record board design review](Record%20Board%20UI%20Design%20Review.md) traces personal, server and seasonal records through the current client source. A desktop Studio check confirmed tab changes and showed the season threshold row ending in an ellipsis. The board was made visible directly for that check. The review also identifies questions about touch targets, loading and recap interruptions.
+The [record board design review](myrobloxgame/docs/06_References/Record%20Board%20UI%20Design%20Review.md) traces personal, server and seasonal records through the current client source. A desktop Studio check confirmed tab changes and showed the season threshold row ending in an ellipsis. The board was made visible directly for that check. The review also identifies questions about touch targets, loading and recap interruptions.
 
-In a follow-up measurement, the threshold label reported `TextFits=false`. A temporary wrapped label fit the abbreviated text within the original height. Full names and values needed more height at the same width. Compare the [measurement results](../../../assets/ui_ux_study/research/record-threshold-text-measurements.json) before choosing a layout.
+In a follow-up measurement, the threshold label reported `TextFits=false`. A temporary wrapped label fit the abbreviated text within the original height. Full names and values needed more height at the same width. Compare the [measurement results](assets/ui_ux_study/research/record-threshold-text-measurements.json) before choosing a layout.
 
 Run `node assets/ui_ux_study/research/record-board-layout.cjs` to compare conditional geometry estimates. Check actual bounds and safe areas in Studio before treating the estimates as observed behavior. Test controller focus and delayed data separately.
 
@@ -15411,13 +16809,13 @@ For practice, sketch a compact board and ask a participant to find their persona
 
 ## 113. Iterate a record board
 
-The [record board prototype](../../../assets/ui_ux_study/record-board-study.html) explores the truncation observed in the desktop review. Open Season rank and expand Monthly rank thresholds. The list gives each threshold its own row. Narrow layouts stack labels and values.
+The [record board prototype](assets/ui_ux_study/record-board-study.html) explores the truncation observed in the desktop review. Open Season rank and expand Monthly rank thresholds. The list gives each threshold its own row. Narrow layouts stack labels and values.
 
 Try an initial failure, then load successful data and fail a refresh. The prototype keeps previous results visible with a message about their age. Switch boards while a request is pending. A response updates its own board and leaves the current selection unchanged.
 
 Compare the prototype with the observed game board. Ask participants to find a specific threshold, explain which data is current and recover from a failed load. Record task success and confusion. The prototype uses fictional data and has no connection to the game.
 
-Use the [record board usability study](Record%20Board%20Usability%20Study.md) for a moderated session and a worked scoring example. The example results are synthetic.
+Use the [record board usability study](myrobloxgame/docs/06_References/Record%20Board%20Usability%20Study.md) for a moderated session and a worked scoring example. The example results are synthetic.
 
 Run `node --test assets/ui_ux_study/record-board-study.test.cjs` to check state transitions. Verify layout, focus and disclosure behavior in the target interface before adopting the design.
 
@@ -15425,7 +16823,7 @@ Run `node --test assets/ui_ux_study/record-board-study.test.cjs` to check state 
 
 Don Norman’s [Signifiers, not affordances](https://jnd.org/signifiers-not-affordances/) discusses the cues people interpret, including incidental and social cues. An affordance concerns actions possible in the relationship between a person and an environment. A signifier gives perceptible information about what something means or how to act. A cue can suggest an action that the interface cannot perform.
 
-For the [record board study](../../../assets/ui_ux_study/record-board-study.html), expanding Monthly rank thresholds is possible through the disclosure control. Its label and disclosure marker suggest the action. The expanded content provides feedback. A person may expect the rank values to be visible immediately, so test whether the disclosure hides information needed for their task.
+For the [record board study](assets/ui_ux_study/record-board-study.html), expanding Monthly rank thresholds is possible through the disclosure control. Its label and disclosure marker suggest the action. The expanded content provides feedback. A person may expect the rank values to be visible immediately, so test whether the disclosure hides information needed for their task.
 
 | Element | Possible interpretation | Design check |
 | --- | --- | --- |
@@ -15438,7 +16836,7 @@ The underlying conceptual model should explain the relationship between personal
 
 Social signifiers can include traces of others’ activity, such as a leaderboard position. Such cues can be incomplete or misleading when the board is stale or shows only a subset of players. Label the scope and update state. Consider privacy before exposing activity from other people.
 
-Use the [usability protocol](Record%20Board%20Usability%20Study.md) to observe first actions, interpretations and recovery. Test keyboard and assistive-technology operation separately. Record whether a person noticed a cue, understood it and could act on it. These are distinct observations.
+Use the [usability protocol](myrobloxgame/docs/06_References/Record%20Board%20Usability%20Study.md) to observe first actions, interpretations and recovery. Test keyboard and assistive-technology operation separately. Record whether a person noticed a cue, understood it and could act on it. These are distinct observations.
 
 ## 116. Choose tabs or a sidebar
 
@@ -15446,7 +16844,7 @@ Apple’s [tab bar guidance](https://developer.apple.com/design/human-interface-
 
 For a small set of peer views, a horizontal selector can keep all choices visible. A sidebar can expose a larger hierarchy and leave room for long labels when the view has sufficient width. Group nested destinations carefully. Keep actions such as Refresh separate from navigation.
 
-In the [record board prototype](../../../assets/ui_ux_study/record-board-study.html), open Simulation controls and switch Navigation layout between top navigation, sidebar and adaptive. Resize the window and check which layout leaves enough room for values. The adaptive example switches at a study-specific width of 640 CSS pixels. The selection remains in the same document elements as the layout changes.
+In the [record board prototype](assets/ui_ux_study/record-board-study.html), open Simulation controls and switch Navigation layout between top navigation, sidebar and adaptive. Resize the window and check which layout leaves enough room for values. The adaptive example switches at a study-specific width of 640 CSS pixels. The selection remains in the same document elements as the layout changes.
 
 For the three record scopes, start with the compact top selector. Consider a sidebar if the board gains many frequently used sections or a deeper hierarchy. At narrow widths, a fixed sidebar reduces the space for records. Check long labels, keyboard focus, selected-state recognition and the ability to return to a prior view.
 
@@ -15460,13 +16858,13 @@ The prototype also preserves unchanged record rows during refresh and background
 
 A funnel counts units that reach successive steps. Define the unit, eligibility, observation window and completion rule before interpreting the rates. An attempt-level funnel can overweight people who retry frequently. A person-level funnel needs an explicit rule for combining attempts.
 
-The [funnel exercise](../../../assets/ui_ux_study/research/funnel.cjs) uses fictional, single-submission fishing-market attempts. An independent enrollment list supplies the denominator. Events carry a short-lived attempt token, sequence number and event kind. The model sorts arrival order, deduplicates identical retransmissions and quarantines conflicting or incomplete sequences. A missing terminal event remains unknown. The model deliberately requires every preceding step and does not infer a success from a later event.
+The [funnel exercise](assets/ui_ux_study/research/funnel.cjs) uses fictional, single-submission fishing-market attempts. An independent enrollment list supplies the denominator. Events carry a short-lived attempt token, sequence number and event kind. The model sorts arrival order, deduplicates identical retransmissions and quarantines conflicting or incomplete sequences. A missing terminal event remains unknown. The model deliberately requires every preceding step and does not infer a success from a later event.
 
 Run `node assets/ui_ux_study/research/funnel.cjs`. Five attempts were enrolled, two reached submission and one had a confirmed success. One submission failed, two attempts have incomplete traces and one trace is quarantined. The confirmed-success fraction is 1/5. The fraction among observed submissions is 1/2. These answer different questions. Neither tells us how many unknown outcomes actually succeeded.
 
 For a real implementation, define a versioned event schema and validate it at ingestion. Decide how to handle retries, late events, clock differences and cross-device activity. A server-confirmed sale can establish a transaction outcome. A client click alone cannot. Keep rejected events and missing enrollment visible in aggregate quality reports. Check whether missingness differs across devices or variants before comparing rates.
 
-The [fish sale funnel design review](Fish%20Sale%20Funnel%20Design%20Review.md) traces the actual client and server paths. It identifies which steps the existing messages can establish and which require a study or additional instrumentation.
+The [fish sale funnel design review](myrobloxgame/docs/06_References/Fish%20Sale%20Funnel%20Design%20Review.md) traces the actual client and server paths. It identifies which steps the existing messages can establish and which require a study or additional instrumentation.
 
 Collect only the fields needed for the decision. Set access and retention limits and review whether tokens can be linked back to people. Avoid recording names, chat text or raw input in this exercise. Check applicable privacy requirements before deploying telemetry, especially for younger players.
 
@@ -15476,17 +16874,17 @@ Try removing a terminal event, duplicating a submission and changing an event ki
 
 Participatory design gives people affected by a design an opportunity to shape the work. Agree on their influence and the team’s decision responsibilities before a workshop. Include people with differing experiences and access needs. Offer individual contributions and accessible ways to participate.
 
-Use the [market workshop practice](Participatory%20Design%20Workshop%20Practice.md) to facilitate a fictional session. Compare the needs behind a request for frequent confirmation and a request for fast repeat sales. Develop alternatives together, record disagreement and explain the final decision to participants.
+Use the [market workshop practice](myrobloxgame/docs/06_References/Participatory%20Design%20Workshop%20Practice.md) to facilitate a fictional session. Compare the needs behind a request for frequent confirmation and a request for fast repeat sales. Develop alternatives together, record disagreement and explain the final decision to participants.
 
 Evaluate the resulting design with people who did not create it. Workshop agreement can help select ideas for testing, while task observation helps reveal whether those ideas work in context. Review whose perspectives are missing and how that limits the decision.
 
 ## 120. Project spatial labels into a view
 
-The [perspective exercise](../../../assets/ui_ux_study/research/spatial-projection.cjs) models a camera looking along positive Z, with Y pointing up. For a viewport of width W and height H and vertical field of view θ, the focal length in pixels is `f = H / (2 tan(θ/2))`. A camera-space point projects to `x = W/2 + f X/Z` and `y = H/2 − f Y/Z`. Transform world coordinates into camera coordinates first.
+The [perspective exercise](assets/ui_ux_study/research/spatial-projection.cjs) models a camera looking along positive Z, with Y pointing up. For a viewport of width W and height H and vertical field of view θ, the focal length in pixels is `f = H / (2 tan(θ/2))`. A camera-space point projects to `x = W/2 + f X/Z` and `y = H/2 − f Y/Z`. Transform world coordinates into camera coordinates first.
 
 At 1000 × 600 and 60° vertical field of view, f is approximately 519.6 pixels. A front-facing 2.5 × 0.5 world-unit label at depth 20 projects to about 65.0 × 13.0 pixels. At depth 25 it projects to about 52.0 × 10.4 pixels. A fixed screen-space label can retain its size at both depths while still overlapping another label.
 
-![Spatial label projection comparison](../../../assets/ui_ux_study/research/spatial-projection-sheet.png)
+![Spatial label projection comparison](assets/ui_ux_study/research/spatial-projection-sheet.png)
 
 In the example, the two anchors at (2, 1, 20) and (2.5, 1.2, 25) project to nearly the same position despite their different depths. Two centered 110 × 28 screen labels overlap. Moving labels apart makes text readable, but a leader alone may still be ambiguous when anchors coincide. Highlight the selected object, offer a destination list or let the user cycle through candidates.
 
@@ -15505,7 +16903,7 @@ The model uses an ideal perspective camera and rectangular bounds. It excludes l
 
 A content model describes the entities people find, their attributes and their relationships. A taxonomy groups entities using a controlled vocabulary. A single destination can appear under several categories while keeping one stable ID and one maintained record.
 
-The [content model exercise](../../../assets/ui_ux_study/research/content-model.cjs) uses four fictional places. Harbor Bay appears under Coastal places and Trading places. Both paths lead to the same record. The breadcrumb retains the entry category when it is known. A direct link can show the destination without inventing a path.
+The [content model exercise](assets/ui_ux_study/research/content-model.cjs) uses four fictional places. Harbor Bay appears under Coastal places and Trading places. Both paths lead to the same record. The breadcrumb retains the entry category when it is known. A direct link can show the destination without inventing a path.
 
 ### Design the vocabulary
 
@@ -15528,7 +16926,7 @@ The article describes connecting through sampling, building one collection metho
 
 ### Worked joint display
 
-The [exercise](../../../assets/ui_ux_study/research/mixed-methods.cjs) contains fictional results for 12 people and two quest tasks. Each person has one outcome per task. Independent success, assisted success, failure and unknown are separate outcomes. Selected interview excerpts link to a person and task.
+The [exercise](assets/ui_ux_study/research/mixed-methods.cjs) contains fictional results for 12 people and two quest tasks. Each person has one outcome per task. Independent success, assisted success, failure and unknown are separate outcomes. Selected interview excerpts link to a person and task.
 
 | Task and experience | Independent / enrolled | Other outcomes | Interview evidence |
 | --- | --- | --- | --- |
@@ -15564,7 +16962,7 @@ Experience → Preview use → Success
 Experience → Success
 ```
 
-The arrows represent assumptions about the process. The preview arrow is a hypothesis to investigate. The fictional [causal exercise](../../../assets/ui_ux_study/research/causal-ux.cjs) uses these counts.
+The arrows represent assumptions about the process. The preview arrow is a hypothesis to investigate. The fictional [causal exercise](assets/ui_ux_study/research/causal-ux.cjs) uses these counts.
 
 | Experience | Preview success | No preview success |
 | --- | --- | --- |
@@ -15600,7 +16998,7 @@ The [CSS Easing Functions specification](https://www.w3.org/TR/css-easing-1/) de
 
 At half the duration, linear timing has covered half the distance. CSS ease has covered approximately 80.2%. To calculate this, first find the curve parameter whose horizontal coordinate equals 0.5, then evaluate its vertical coordinate. Changing duration changes elapsed time in milliseconds while preserving the normalized curve.
 
-Open the [motion study](../../../assets/ui_ux_study/motion-study.html) through the study server. Compare linear, ease in, ease out and overshoot. Scrub the graph, reverse the indicator midway and enable reduced motion. The preview starts a new transition from the displayed position. Its velocity may change abruptly at reversal. Changing settings settles the current preview at its target.
+Open the [motion study](assets/ui_ux_study/motion-study.html) through the study server. Compare linear, ease in, ease out and overshoot. Scrub the graph, reverse the indicator midway and enable reduced motion. The preview starts a new transition from the displayed position. Its velocity may change abruptly at reversal. Changing settings settles the current preview at its target.
 
 ### Review interruption and accessibility
 
@@ -15616,7 +17014,7 @@ In desktop Chrome, the local study rendered its controls and graph. Opening the 
 
 ## 125. Review the catch reveal motion
 
-The disk version of [FishingVfx](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau) creates a temporary catch label. The label starts at scale 0.88 and uses a 0.22-second Back Out tween to reach scale 1. Six glints move and fade over 0.65 seconds. A delayed callback starts a 0.25-second label fade after 1.5 seconds.
+The disk version of [FishingVfx](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau) creates a temporary catch label. The label starts at scale 0.88 and uses a 0.22-second Back Out tween to reach scale 1. Six glints move and fade over 0.65 seconds. A delayed callback starts a 0.25-second label fade after 1.5 seconds.
 
 ### Separate the information from its presentation
 
@@ -15668,7 +17066,7 @@ The probe invoked the local presentation directly. It did not test a server-awar
 
 ## 128. Compare catch-result persistence
 
-The [catch comparison](../../../assets/ui_ux_study/catch-reveal.html) explores three proposals for the fishing HUD. It uses fictional catches and an illustrative scene. It does not reproduce Roblox rendering or change the game.
+The [catch comparison](assets/ui_ux_study/catch-reveal.html) explores three proposals for the fishing HUD. It uses fictional catches and an illustrative scene. It does not reproduce Roblox rendering or change the game.
 
 | Proposal | Benefit to investigate | Cost to investigate |
 | --- | --- | --- |
@@ -15686,7 +17084,7 @@ In desktop Chrome, the timed label appeared after a simulated catch. The history
 
 ## 129. Study the fishing challenge HUD
 
-The [net HUD](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau) presents the equipped net, capacity, Auto and Challenge controls. A Cancel button appears during Casting and Soaking. A progress track appears during Soaking and Hauling. The track changes color between those phases, while the capacity text changes with the caught count.
+The [net HUD](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau) presents the equipped net, capacity, Auto and Challenge controls. A Cancel button appears during Casting and Soaking. A progress track appears during Soaking and Hauling. The track changes color between those phases, while the capacity text changes with the caught count.
 
 ### Trace the interaction
 
@@ -15700,17 +17098,17 @@ The [net HUD](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudC
 | Cooldown | Progress hidden, capacity reset in the badge | When can I cast again? |
 | Error or result | Feedback pill displays a message for three seconds | What happened and what can I do next? |
 
-The [input controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) supports mouse and touch casts, Q for challenge action, F for Auto and X for cancellation. The [aim preview](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau) uses a colored world ring when mouse input is available. Touch evaluates the tapped point. The server validates requests and supplies state changes.
+The [input controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) supports mouse and touch casts, Q for challenge action, F for Auto and X for cancellation. The [aim preview](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau) uses a colored world ring when mouse input is available. Touch evaluates the tapped point. The server validates requests and supplies state changes.
 
 ### Compare the cursor with the grade
 
-The [server](../../../src/ServerScriptService/NetCasting/NetCastingService.luau) grades elapsed server time at receipt. The default window lasts 1.4 seconds. Its center is selected between 0.48 and 0.78 of the duration. The default Perfect half-width is 0.08 and Good half-width is 0.19. Resisting fish multiply the widths by 0.8 before event modifiers and caps. The server permits a 0.12-second grace period and clamps progress to 1. That grace does not guarantee a Good result.
+The [server](src/ServerScriptService/NetCasting/NetCastingService.luau) grades elapsed server time at receipt. The default window lasts 1.4 seconds. Its center is selected between 0.48 and 0.78 of the duration. The default Perfect half-width is 0.08 and Good half-width is 0.19. Resisting fish multiply the widths by 0.8 before event modifiers and caps. The server permits a 0.12-second grace period and clamps progress to 1. That grace does not guarantee a Good result.
 
-The [timing study](../../../assets/ui_ux_study/net-timing.html) simulates submission delay. Compare a press near the center at different delays. Its clock starts locally with no initial delivery delay, so it cannot predict an individual Roblox session. The study offers static window details for inspection.
+The [timing study](assets/ui_ux_study/net-timing.html) simulates submission delay. Compare a press near the center at different delays. Its clock starts locally with no initial delivery delay, so it cannot predict an individual Roblox session. The study offers static window details for inspection.
 
 ### Review visual and input risks
 
-The source sizes the timing bar at 240 × 18 and the Auto and Challenge buttons at 80 × 38 and 108 × 38 before scaling. At the [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) minimum of 0.55, a uniformly scaled bar would be 132 × 9.9 and the buttons would be 44 × 20.9 and 59.4 × 20.9. These estimates suggest checking rendered touch targets against the project's 44 × 44 guidance. Measure actual bounds and input clearance in play.
+The source sizes the timing bar at 240 × 18 and the Auto and Challenge buttons at 80 × 38 and 108 × 38 before scaling. At the [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) minimum of 0.55, a uniformly scaled bar would be 132 × 9.9 and the buttons would be 44 × 20.9 and 59.4 × 20.9. These estimates suggest checking rendered touch targets against the project's 44 × 44 guidance. Measure actual bounds and input clearance in play.
 
 Compare a textual phase label with the existing color change. Test whether players distinguish Good from Perfect without relying on color, and whether the timing action is discoverable with touch and controller input. Review the visibility of the cursor against the world, the challenge start route and feedback when a tap has no target. Keep grading and rewards server-authoritative.
 
@@ -15750,7 +17148,7 @@ The simulator returned to the default device before the desktop check. The check
 
 ## 131. Compare larger fishing HUD targets
 
-The [layout comparison](../../../assets/ui_ux_study/net-hud-layout.html) uses the measured viewports from section 130. It estimates the current layout from the source scale formula and compares it with a proposed layout using 48-unit-high buttons. The scene is a schematic. It does not reproduce Roblox rendering or implement a production change.
+The [layout comparison](assets/ui_ux_study/net-hud-layout.html) uses the measured viewports from section 130. It estimates the current layout from the source scale formula and compares it with a proposed layout using 48-unit-high buttons. The scene is a schematic. It does not reproduce Roblox rendering or implement a production change.
 
 ### Review the layout decision
 
@@ -15768,11 +17166,11 @@ The modern phone has 403 units between the reserved edges. The four proposed but
 
 The sampled rectangles cover the visible thumbstick and jump button. The full thumbstick gesture area is wider. Test real touch gestures, safe insets, long net names, the co-op pill and other HUD notifications. Check the challenge bar's position when the cluster moves. Measure accidental activations and time to cancel alongside successful casts.
 
-The [model tests](../../../assets/ui_ux_study/net-hud-layout.test.cjs) check the selected viewport and phase combinations. They verify rectangle bounds and intersections with the sampled controls. They cannot establish physical reach, controller focus or comfort. A production implementation would need to account for the existing viewport scaler and verify the final rendered hit regions.
+The [model tests](assets/ui_ux_study/net-hud-layout.test.cjs) check the selected viewport and phase combinations. They verify rectangle bounds and intersections with the sampled controls. They cannot establish physical reach, controller focus or comfort. A production implementation would need to account for the existing viewport scaler and verify the final rendered hit regions.
 
 ### Inspect the comparison sheet
 
-![Fishing HUD layouts with the challenge and Cancel visible](../../../assets/ui_ux_study/research/net-hud-sheet.png)
+![Fishing HUD layouts with the challenge and Cancel visible](assets/ui_ux_study/research/net-hud-sheet.png)
 
 The sheet draws both phone viewports at their client dimensions. Green outlines identify the proposed controls. The modern proposal moves the challenge and cancel actions to a second row. The compact proposal keeps them on one row. The drawings show the difference in occupied space and do not reproduce Roblox fonts or the full game scene.
 
@@ -15780,9 +17178,9 @@ Regenerate the sheet with `node assets/ui_ux_study/research/net-hud-sheet.cjs` f
 
 ## 132. Compare stable fishing HUD positions
 
-The [interactive comparison](../../../assets/ui_ux_study/net-hud-layout.html) includes a stable-position proposal. It reserves space for Cancel while idle. On the modeled modern phone, the controls occupy two rows throughout the cast. On the compact phone, the reserved slot fits on one row.
+The [interactive comparison](assets/ui_ux_study/net-hud-layout.html) includes a stable-position proposal. It reserves space for Cancel while idle. On the modeled modern phone, the controls occupy two rows throughout the cast. On the compact phone, the reserved slot fits on one row.
 
-The [comparison sheet](../../../assets/ui_ux_study/research/net-hud-stability-sheet.png) shows the modern phone before and after Cancel appears. In the adaptive proposal, Net and Auto each move 76.4 client units and Challenge moves 168.0. In the stable proposal, all three remain in place.
+The [comparison sheet](assets/ui_ux_study/research/net-hud-stability-sheet.png) shows the modern phone before and after Cancel appears. In the adaptive proposal, Net and Auto each move 76.4 client units and Challenge moves 168.0. In the stable proposal, all three remain in place.
 
 ### Evaluate the tradeoff
 
@@ -15794,7 +17192,7 @@ Regenerate the sheet with `node assets/ui_ux_study/research/net-hud-stability-sh
 
 ## 133. Practice fishing controller input ownership
 
-Use the [controller exercise](../../../assets/ui_ux_study/fishing-pad.html) to move between fishing and the fish book. Open the book during a cast, navigate to a fish, open its details and return. Toggle the rare filter while details are open to see what happens when the selected fish disappears.
+Use the [controller exercise](assets/ui_ux_study/fishing-pad.html) to move between fishing and the fish book. Open the book during a cast, navigate to a fish, open its details and return. Toggle the rare filter while details are open to see what happens when the selected fish disappears.
 
 ### Trace the input
 
@@ -15804,7 +17202,7 @@ The book owns input while open. The simulated fishing phase can still advance ex
 
 ### Compare with the game
 
-The [net input controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) handles mouse, touch and Q, F and X in its InputBegan handler. It checks the processed-event flag and photo mode. The inspected handler has no explicit gamepad key branch. Review the other input paths and actual Roblox selection behavior before choosing a mapping.
+The [net input controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) handles mouse, touch and Q, F and X in its InputBegan handler. It checks the processed-event flag and photo mode. The inspected handler has no explicit gamepad key branch. Review the other input paths and actual Roblox selection behavior before choosing a mapping.
 
 Test with a real controller while a cast is active. Check that opening a menu cannot also cast, closing it cannot cancel the cast, and a held confirm cannot activate the next screen. Check focus after filtering, disconnecting and reconnecting. Verify challenge timing and recovery when the server advances the fishing state while a menu is open.
 
@@ -15812,17 +17210,17 @@ The model tests cover input edges and state transitions. They do not verify Robl
 
 ## 134. Inspect fishing aim feedback
 
-The [aim feedback exercise](../../../assets/ui_ux_study/aim-feedback.html) shows a moving target, a smoothed ring and the difference between their positions. Move across the water boundary or near the fish to inspect a change in state. The diagram uses a top-down view and illustrative distances.
+The [aim feedback exercise](assets/ui_ux_study/aim-feedback.html) shows a moving target, a smoothed ring and the difference between their positions. Move across the water boundary or near the fish to inspect a change in state. The diagram uses a top-down view and illustrative distances.
 
 ### Trace the source
 
-The [aim preview](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau) evaluates a camera ray, clamps horizontal distance, checks the surface and may snap to a fish shadow. It stores the evaluated target and separately interpolates the ring position and radius using `1 - exp(-22 × dt)`. The ring color changes with the evaluated state. Hiding the preview resets its rendered position.
+The [aim preview](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetAimPreview.luau) evaluates a camera ray, clamps horizontal distance, checks the surface and may snap to a fish shadow. It stores the evaluated target and separately interpolates the ring position and radius using `1 - exp(-22 × dt)`. The ring color changes with the evaluated state. Hiding the preview resets its rendered position.
 
 For a fixed step in target position, the interpolation closes half the distance in about 32 ms and 95 percent in about 136 ms. These are mathematical results for the interpolation. Camera projection, moving targets and frame timing affect the visible result.
 
 ### Review the action boundary
 
-The [input controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) reads the last evaluated mouse target. Its cast branch checks for a target position. The preview can also return a position for an invalid surface. The [server](../../../src/ServerScriptService/NetCasting/NetCastingService.luau) resolves the requested position and checks for a matching shadow or water. The request can therefore reach the server even when the ring is red.
+The [input controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) reads the last evaluated mouse target. Its cast branch checks for a target position. The preview can also return a position for an invalid surface. The [server](src/ServerScriptService/NetCasting/NetCastingService.luau) resolves the requested position and checks for a matching shadow or water. The request can therefore reach the server even when the ring is red.
 
 Compare fast movement, shoreline crossings, snapping and clicks immediately after a change. Record the evaluated target, visible ring and server result separately. A local color cannot guarantee acceptance. Check touch separately because it evaluates the tapped screen point.
 
@@ -15830,9 +17228,9 @@ The exercise models interpolation and a simple snap region. It does not reproduc
 
 ## 135. Compare panel scaling and safe areas
 
-The [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) applies a scale to named ScreenGuis. It uses the smaller of the width and height ratios against 1020 × 600, with a minimum of 0.55. Values at or above 0.995 become 1.0.
+The [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) applies a scale to named ScreenGuis. It uses the smaller of the width and height ratios against 1020 × 600, with a minimum of 0.55. Values at or above 0.995 become 1.0.
 
-The [panel comparison](../../../assets/ui_ux_study/responsive-panels.html) uses fixed offset sizes from the Fish Book, Daily Tasks and NPC Quest controllers. Change the viewport and assumed insets to see how much room remains. The model treats panel offsets as uniformly scaled and centers the panel in the safe rectangle.
+The [panel comparison](assets/ui_ux_study/responsive-panels.html) uses fixed offset sizes from the Fish Book, Daily Tasks and NPC Quest controllers. Change the viewport and assumed insets to see how much room remains. The model treats panel offsets as uniformly scaled and centers the panel in the safe rectangle.
 
 ### Inspect the Fish Book example
 
@@ -15848,7 +17246,7 @@ The model checks source offset dimensions and estimates geometry. It cannot esta
 
 ## 136. Apply Roblox accessibility guidance
 
-Read the [Roblox UI accessibility guidance review](Roblox%20UI%20Accessibility%20Guidance%20Review.md). It connects the platform's text size, transparency and reduced-motion preferences to the game's catch reveal and License HUD.
+Read the [Roblox UI accessibility guidance review](myrobloxgame/docs/06_References/Roblox%20UI%20Accessibility%20Guidance%20Review.md). It connects the platform's text size, transparency and reduced-motion preferences to the game's catch reveal and License HUD.
 
 Compare the same result at different text settings. Check whether text still fits, whether the background remains readable and whether the result survives reduced motion. Record the actual settings and rendered observations. The source search found no explicit references to the three preference properties in client scripts. Engine defaults and individual UI properties can still influence the result.
 
@@ -15856,11 +17254,11 @@ The review also links the platform guidance for gamepad input, in-world UI and l
 
 ## 137. Measure catch reveal text
 
-The [catch reveal](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau) uses TextScaled with a 12–21 text-size constraint. The label is 72 percent of screen width, capped at 390 units, and 46 units high or 62 with mutations. Roblox documents that TextScaled does not follow PreferredTextSize.
+The [catch reveal](src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau) uses TextScaled with a 12–21 text-size constraint. The label is 72 percent of screen width, capped at 390 units, and 46 units high or 62 with mutations. Roblox documents that TextScaled does not follow PreferredTextSize.
 
 ### Compare estimated text fit
 
-The [measurement script](../../../assets/ui_ux_study/research/measure-catch-text.ps1) uses Segoe UI Bold as a substitute for Gotham Bold. It measures all 65 source fish with plain labels and with two example mutations at three viewport widths. A separate long fictional name stresses wrapping.
+The [measurement script](assets/ui_ux_study/research/measure-catch-text.ps1) uses Segoe UI Bold as a substitute for Gotham Bold. It measures all 65 source fish with plain labels and with two example mutations at three viewport widths. A separate long fictional name stresses wrapping.
 
 | Viewport width | Source fish below 21 units in the model | Smallest modeled fit |
 | --- | --- | --- |
@@ -15870,7 +17268,7 @@ The [measurement script](../../../assets/ui_ux_study/research/measure-catch-text
 
 The fictional long name fits at 17 units without mutations and 15 with the example mutations at width 625. These estimates use Windows text metrics and wrapping. Roblox font rendering, actual translations and screen settings can differ.
 
-![Estimated scaled text and flexible-height text comparison](../../../assets/ui_ux_study/research/catch-text-comparison.png)
+![Estimated scaled text and flexible-height text comparison](assets/ui_ux_study/research/catch-text-comparison.png)
 
 ### Evaluate a flexible-height result
 
@@ -15880,15 +17278,15 @@ Regenerate the estimate with `& assets/ui_ux_study/research/measure-catch-text.p
 
 ## 138. Trace overlapping menu input
 
-The [menu ownership exercise](../../../assets/ui_ux_study/menu-ownership.html) compares selected source paths with a proposal that gives one menu ownership of input. Try B, T and Escape. Then try B, P, T and P while treating input as unprocessed.
+The [menu ownership exercise](assets/ui_ux_study/menu-ownership.html) compares selected source paths with a proposal that gives one menu ownership of input. Try B, T and Escape. Then try B, P, T and P while treating input as unprocessed.
 
 ### Trace the handlers
 
-The [Fish Book](../../../src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau) toggles its frame on B. [Daily Tasks](../../../src/StarterPlayer/StarterPlayerScripts/Economy/DailyTasksUiController.luau) toggles its frame on T. Each closes its own frame on Escape after checking the processed flag. These toggle functions do not close the other frame.
+The [Fish Book](src/StarterPlayer/StarterPlayerScripts/Economy/FishBookUiController.luau) toggles its frame on B. [Daily Tasks](src/StarterPlayer/StarterPlayerScripts/Economy/DailyTasksUiController.luau) toggles its frame on T. Each closes its own frame on Escape after checking the processed flag. These toggle functions do not close the other frame.
 
-The [photo controller](../../../src/StarterPlayer/StarterPlayerScripts/Economy/PhotoModeController.luau) disables other ScreenGuis on entry and restores their saved Enabled values on exit. It also requests cast cancellation. The Book and Tasks input handlers shown above have no explicit photo-mode check. If an unprocessed shortcut reaches them while their ScreenGuis are disabled, their frame visibility can change while hidden.
+The [photo controller](src/StarterPlayer/StarterPlayerScripts/Economy/PhotoModeController.luau) disables other ScreenGuis on entry and restores their saved Enabled values on exit. It also requests cast cancellation. The Book and Tasks input handlers shown above have no explicit photo-mode check. If an unprocessed shortcut reaches them while their ScreenGuis are disabled, their frame visibility can change while hidden.
 
-The [net input controller](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) checks the processed flag and PhotoModeActive. Its F shortcut requests an Auto toggle. The handler does not explicitly check whether Book or Tasks is open.
+The [net input controller](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetInputController.luau) checks the processed flag and PhotoModeActive. Its F shortcut requests an Auto toggle. The handler does not explicitly check whether Book or Tasks is open.
 
 ### Evaluate ownership
 
@@ -15921,7 +17319,7 @@ The session ended in Edit mode without saving. Studio reported memory-only persi
 
 ## 140. Measure phone panel geometry in Studio
 
-Two landscape device simulations showed the Fish Book panel in Play Solo. The [modern phone capture](../../../assets/ui_ux_study/research/phone-book-keyboard.jpg) and [compact phone capture](../../../assets/ui_ux_study/research/compact-book-keyboard.jpg) show the open panel. B opened it through keyboard input, which changed PreferredInput from Touch to KeyboardAndMouse.
+Two landscape device simulations showed the Fish Book panel in Play Solo. The [modern phone capture](assets/ui_ux_study/research/phone-book-keyboard.jpg) and [compact phone capture](assets/ui_ux_study/research/compact-book-keyboard.jpg) show the open panel. B opened it through keyboard input, which changed PreferredInput from Touch to KeyboardAndMouse.
 
 | Client measurement | iPhone 17 Pro | iPhone 7 |
 | --- | --- | --- |
@@ -15936,7 +17334,7 @@ Two landscape device simulations showed the Fish Book panel in Play Solo. The [m
 
 The compact run reported a 58-unit top inset, zero bottom inset and a ScreenGui size of 666 × 316. The modal's negative Y position was relative to the GUI coordinate space. Adding the top inset gives a screen-space top of about 40.22. The estimated bottom is 391.78, about 17.78 units beyond the viewport. The capture shows the panel extending to the bottom edge.
 
-The compact measurement confirms that the ScreenGui-parented scale affected these runtime panel sizes. The [panel model](../../../assets/ui_ux_study/responsive-panels.js) matches the measured compact size and inset-adjusted position. Check coordinate origins before comparing bounds with screenshot pixels.
+The compact measurement confirms that the ScreenGui-parented scale affected these runtime panel sizes. The [panel model](assets/ui_ux_study/responsive-panels.js) matches the measured compact size and inset-adjusted position. Check coordinate origins before comparing bounds with screenshot pixels.
 
 ### Test next
 
@@ -15952,17 +17350,17 @@ On 18 December 2026, a desktop Play Solo session in the open recovery place used
 
 The Sell tab showed an empty fish bag and controls labeled Sell Selected and Sell All with zero totals. Check how clearly the empty state communicates that there is nothing to sell. The controls appeared available in the visual review. Their transaction behavior was not tested.
 
-The [Nets capture](../../../assets/ui_ux_study/research/market-nets-desktop.jpg) shows the equipped Twine Net, a price for the Rope Net and a location restriction for the Reed Net. The [Upgrades capture](../../../assets/ui_ux_study/research/market-upgrades-desktop.jpg) shows current levels, next-level effects and prices. Some descriptions end in an ellipsis. The modal changes height between Sell and the other tabs, moving its top edge by about 24 units in the source layout.
+The [Nets capture](assets/ui_ux_study/research/market-nets-desktop.jpg) shows the equipped Twine Net, a price for the Rope Net and a location restriction for the Reed Net. The [Upgrades capture](assets/ui_ux_study/research/market-upgrades-desktop.jpg) shows current levels, next-level effects and prices. Some descriptions end in an ellipsis. The modal changes height between Sell and the other tabs, moving its top edge by about 24 units in the source layout.
 
 Compare a fixed header position with the current centered resizing. Test repeated tab switching, long descriptions, a full bag, unavailable purchases and server-confirmed outcomes. Check whether players can explain where to obtain a locked net and what an upgrade changes.
 
 ### Compare the marina states
 
-The [Boats capture](../../../assets/ui_ux_study/research/boat-dock-desktop.jpg) shows a scrolling list with speed, turn, seats and price. The first two cards are fully visible and the next card is partly visible. The close control measured 28 × 28 GUI units and the tabs measured 64 × 28 and 76 × 28.
+The [Boats capture](assets/ui_ux_study/research/boat-dock-desktop.jpg) shows a scrolling list with speed, turn, seats and price. The first two cards are fully visible and the next card is partly visible. The close control measured 28 × 28 GUI units and the tabs measured 64 × 28 and 76 × 28.
 
 The Upgrades tab explained that a boat must be owned first. Its cards showed Own a Boat controls and next-level effects. Fast Travel remained visible below the list. Moving away from the dock closed the modal in the observed session.
 
-The [dock and casting controls capture](../../../assets/ui_ux_study/research/boat-dock-cast-overlay.jpg) shows the dock panel alongside a visible Cancel control in the HUD. Review whether the player can tell which action owns input when a panel and a cast are both present. A still image cannot establish which input would be accepted.
+The [dock and casting controls capture](assets/ui_ux_study/research/boat-dock-cast-overlay.jpg) shows the dock panel alongside a visible Cancel control in the HUD. Review whether the player can tell which action owns input when a panel and a cast are both present. A still image cannot establish which input would be accepted.
 
 ### Practice the review
 
@@ -15983,7 +17381,7 @@ The 18 December 2026 Play Solo review used the iPhone 7 landscape simulator. The
 
 ### Inspect the captures
 
-The [Sell](../../../assets/ui_ux_study/research/compact-market-sell.jpg), [Nets](../../../assets/ui_ux_study/research/compact-market-nets.jpg) and [Upgrades](../../../assets/ui_ux_study/research/compact-market-upgrades.jpg) captures show the market against the game world. The [boat dock](../../../assets/ui_ux_study/research/compact-boat-dock.jpg) capture shows the list and travel footer. Studio returned these images at 450 × 253, so use the client measurements for geometry.
+The [Sell](assets/ui_ux_study/research/compact-market-sell.jpg), [Nets](assets/ui_ux_study/research/compact-market-nets.jpg) and [Upgrades](assets/ui_ux_study/research/compact-market-upgrades.jpg) captures show the market against the game world. The [boat dock](assets/ui_ux_study/research/compact-boat-dock.jpg) capture shows the list and travel footer. Studio returned these images at 450 × 253, so use the client measurements for geometry.
 
 The Sell controls reported Active false when the bag was empty. The Rope purchase control reported Active true despite the displayed zero coin balance. The dock purchase controls also reported Active true. Active alone does not prove that a purchase would succeed or that the control is selectable. Review visual availability, input handling and server results together.
 
@@ -15991,23 +17389,23 @@ The market tabs switched during the review. The dock Upgrades tab did not switch
 
 ### Compare a layout proposal
 
-Open the [market and dock layout study](../../../assets/ui_ux_study/market-dock-layout.html). Switch between Sell, Nets, Upgrades and Boat dock. Change the inset and viewport. The source estimate uses the controller dimensions and viewport scale. The proposal reserves a separate title row, larger tab and close targets, and a scrolling content area.
+Open the [market and dock layout study](assets/ui_ux_study/market-dock-layout.html). Switch between Sell, Nets, Upgrades and Boat dock. Change the inset and viewport. The source estimate uses the controller dimensions and viewport scale. The proposal reserves a separate title row, larger tab and close targets, and a scrolling content area.
 
 At the compact size, compare the 17.45-unit header height with the proposed 44-unit target. Consider the space left for item details and the footer. Check long names, scrolling, actual touch hit regions, thumbstick and jump clearance, and controller focus before adopting the proposal. The diagram does not reproduce Roblox layout or validate physical touch.
 
 At 666 × 374 with the assumed 58-unit top inset, the proposal uses a 480 × 292 panel. Sell and Boat dock each leave 124 units for the scrolling body. Nets and Upgrades leave 176. Larger controls consume space that could otherwise show more cards. Test whether the first visible card and scroll cue communicate that more content is available.
 
-The [rendered comparison](../../../assets/ui_ux_study/research/market-dock-layout-render.png) was checked in a headless browser. The study tests check source dimensions, recorded compact geometry and separation of proposed controls.
+The [rendered comparison](assets/ui_ux_study/research/market-dock-layout-render.png) was checked in a headless browser. The study tests check source dimensions, recorded compact geometry and separation of proposed controls.
 
 Studio returned to the default device and Edit mode. The checked graphics and memory values matched their starting values. No place was saved and no production UI was changed.
 
 ## 143. Observe story and fishing HUD overlap
 
-In a desktop Play Solo session on 18 December 2026, a normal cast and haul unlocked the first episode, Driftwood. The [unlock banner](../../../assets/ui_ux_study/research/story-banner-desktop.jpg) offered Watch and Later. Watch opened the dialogue. Next advanced to line 2 and Enter advanced to lines 3 and 4. The session stopped before Finish or Skip.
+In a desktop Play Solo session on 18 December 2026, a normal cast and haul unlocked the first episode, Driftwood. The [unlock banner](assets/ui_ux_study/research/story-banner-desktop.jpg) offered Watch and Later. Watch opened the dialogue. Next advanced to line 2 and Enter advanced to lines 3 and 4. The session stopped before Finish or Skip.
 
 ### Measure the shared space
 
-The viewport was 1524 × 764 with a 58-unit top inset. The [first dialogue line](../../../assets/ui_ux_study/research/story-dialogue-desktop.jpg) and [last line](../../../assets/ui_ux_study/research/story-last-line-desktop.jpg) show the panel covering part of the fishing HUD.
+The viewport was 1524 × 764 with a 58-unit top inset. The [first dialogue line](assets/ui_ux_study/research/story-dialogue-desktop.jpg) and [last line](assets/ui_ux_study/research/story-last-line-desktop.jpg) show the panel covering part of the fishing HUD.
 
 | Object | Client position | Size |
 | --- | --- | --- |
@@ -16022,9 +17420,9 @@ The first dialogue line reported text bounds of 341 × 13. The last reported 388
 
 ### Compare placement and ownership
 
-Use the [story and fishing HUD comparison](../../../assets/ui_ux_study/story-hud-overlap.html). Switch between idle, soaking and challenge, then open the modeled market or dock context. The proposed placement reserves space above fishing controls and defers story presentation while a menu owns the screen or available space is too small.
+Use the [story and fishing HUD comparison](assets/ui_ux_study/story-hud-overlap.html). Switch between idle, soaking and challenge, then open the modeled market or dock context. The proposed placement reserves space above fishing controls and defers story presentation while a menu owns the screen or available space is too small.
 
-The [rendered comparison](../../../assets/ui_ux_study/research/story-hud-overlap-render.png) shows the desktop dialogue example. The browser rendering was inspected at the default settings.
+The [rendered comparison](assets/ui_ux_study/research/story-hud-overlap-render.png) shows the desktop dialogue example. The browser rendering was inspected at the default settings.
 
 The proposal needs a way to resume a deferred dialogue at the same line and retain an unlock notification. A time-critical challenge needs visible feedback and an explicit input owner. Check whether players understand how to return to the story and whether a deferred notice remains discoverable.
 
@@ -16034,7 +17432,7 @@ The console showed no output at the end of this session. Studio returned to Edit
 
 ## 144. Measure story dialogue on a compact phone
 
-An iPhone 7 landscape simulation reported a 666 × 374 viewport and a 58-unit top inset. A normal cast and haul unlocked Driftwood. The [banner capture](../../../assets/ui_ux_study/research/compact-story-banner.jpg) shows Watch and Later. Watch opened the [dialogue](../../../assets/ui_ux_study/research/compact-story-dialogue.jpg). Return advanced to the second and [third lines](../../../assets/ui_ux_study/research/compact-story-third-line.jpg).
+An iPhone 7 landscape simulation reported a 666 × 374 viewport and a 58-unit top inset. A normal cast and haul unlocked Driftwood. The [banner capture](assets/ui_ux_study/research/compact-story-banner.jpg) shows Watch and Later. Watch opened the [dialogue](assets/ui_ux_study/research/compact-story-dialogue.jpg). Return advanced to the second and [third lines](assets/ui_ux_study/research/compact-story-third-line.jpg).
 
 ### Compare the measured bounds
 
@@ -16055,17 +17453,17 @@ PreferredInput reported Touch during the initial inspection. The dialogue hint s
 
 The third line reported text bounds of 227 × 16 inside a 254.32 × 44.88 dialogue button. The screenshot was returned at 450 × 253. Use client bounds for measurement and inspect reading comfort on a physical device.
 
-Compare the [placement proposal](../../../assets/ui_ux_study/story-hud-overlap.html) with the compact capture. Test a touch-appropriate hint, larger targets, a readable body and a way to resume deferred dialogue. Check challenge timing and menu ownership before choosing a placement.
+Compare the [placement proposal](assets/ui_ux_study/story-hud-overlap.html) with the compact capture. Test a touch-appropriate hint, larger targets, a readable body and a way to resume deferred dialogue. Check challenge timing and menu ownership before choosing a placement.
 
 Studio returned to the default device and Edit mode. The checked graphics and memory settings matched their starting values. Studio reported memory-only persistence. The session ended before Finish or Skip, and no place was saved.
 
 ## 145. Check compact story and menu ownership
 
-In a second iPhone 7 landscape Play Solo session, a normal haul unlocked Driftwood. The client reported a 666 × 374 viewport. Opening the dock while the banner was visible covered the banner. Its Visible property stayed true. The [banner reappeared](../../../assets/ui_ux_study/research/compact-banner-after-dock.jpg) after closing the dock.
+In a second iPhone 7 landscape Play Solo session, a normal haul unlocked Driftwood. The client reported a 666 × 374 viewport. Opening the dock while the banner was visible covered the banner. Its Visible property stayed true. The [banner reappeared](assets/ui_ux_study/research/compact-banner-after-dock.jpg) after closing the dock.
 
 ### Inspect the overlapping dialogue
 
-After Watch opened the dialogue, the dock opened through the nearby E prompt. The [dock and dialogue capture](../../../assets/ui_ux_study/research/compact-dialogue-dock.jpg) shows the dock covering the story header and part of the reading area. The client reported both frames visible.
+After Watch opened the dialogue, the dock opened through the nearby E prompt. The [dock and dialogue capture](assets/ui_ux_study/research/compact-dialogue-dock.jpg) shows the dock covering the story header and part of the reading area. The client reported both frames visible.
 
 | Story element | Dock overlap | Center hit test |
 | --- | --- | --- |
@@ -16075,21 +17473,21 @@ After Watch opened the dialogue, the dock opened through the nearby E prompt. Th
 
 Clicking Next advanced the counter from 1 / 4 to 2 / 4 while the dock stayed open. The test did not click Skip.
 
-After closing the dock and opening the Fishmonger, the [market and dialogue capture](../../../assets/ui_ux_study/research/compact-dialogue-market.jpg) showed the same conflict. The market covered the entire 254.32 × 44.88 reading area and 6.56 units of the Next button height. The center hit test returned Story Next. Clicking it advanced from 2 / 4 to 3 / 4 while the market remained open.
+After closing the dock and opening the Fishmonger, the [market and dialogue capture](assets/ui_ux_study/research/compact-dialogue-market.jpg) showed the same conflict. The market covered the entire 254.32 × 44.88 reading area and 6.56 units of the Next button height. The center hit test returned Story Next. Clicking it advanced from 2 / 4 to 3 / 4 while the market remained open.
 
 ### Practice a shared ownership policy
 
-Open the [story HUD comparison](../../../assets/ui_ux_study/story-hud-overlap.html). Select the compact viewport and dock or market context to inspect estimated coverage. In the input exercise, unlock, watch, open a menu and advance. The proposal retains the current line while the menu owns the screen. Closing the menu restores the story.
+Open the [story HUD comparison](assets/ui_ux_study/story-hud-overlap.html). Select the compact viewport and dock or market context to inspect estimated coverage. In the input exercise, unlock, watch, open a menu and advance. The proposal retains the current line while the menu owns the screen. Closing the menu restores the story.
 
 The exercise simplifies menu ownership and assumes the source Next handler receives input. Actual hit testing depends on geometry and input dispatch. The live clicks above establish the behavior for the tested compact session. A production design also needs a clear return path, a persistent unlock notice and focus restoration.
 
-The [story dialogue case study](Story%20Dialogue%20Accessibility%20Case%20Study.md) turns these observations into a proposed ownership rule and acceptance checks. The Fish Book source already exposes Watch for pending episodes.
+The [story dialogue case study](myrobloxgame/docs/06_References/Story%20Dialogue%20Accessibility%20Case%20Study.md) turns these observations into a proposed ownership rule and acceptance checks. The Fish Book source already exposes Watch for pending episodes.
 
 Studio reported memory-only persistence and returned to the default device and Edit mode. The checked graphics and memory settings matched their starting values. No purchase, story completion or place save was performed.
 
 ## Scope and limits
 
-For a source-based responsive review, use the [License HUD review](License%20HUD%20Responsive%20Design%20Review.md). Its geometry check identifies potential label collisions and touch-size risks. Rendered device checks remain necessary.
+For a source-based responsive review, use the [License HUD review](myrobloxgame/docs/06_References/License%20HUD%20Responsive%20Design%20Review.md). Its geometry check identifies potential label collisions and touch-size risks. Rendered device checks remain necessary.
 
 This guide maps major areas of UI/UX and provides a practice path. It is not evidence that a specific design has been tested or that all specialist disciplines have been mastered. Research, accessibility audits and real device studies require separate evidence.
 
@@ -16112,7 +17510,7 @@ The counts are property change notifications. Reassigning the same value may pro
 
 ### Compare display sampling
 
-Open the [HUD update timing exercise](../../../assets/ui_ux_study/hud-update-rate.html). Compare 10, 15, 30 and 60 display updates per second at 60 render frames per second. Move the time slider near the Perfect window and inspect the displayed sample. Try the resisting fish setting.
+Open the [HUD update timing exercise](assets/ui_ux_study/hud-update-rate.html). Compare 10, 15, 30 and 60 display updates per second at 60 render frames per second. Move the time slider near the Perfect window and inspect the displayed sample. Try the resisting fish setting.
 
 The default challenge model uses a 1.4-second duration and a Perfect half-width of 0.08 of the timeline. This gives a 224 ms total window before modifiers. The resisting example narrows it to 179.2 ms. The exercise assumes evenly spaced render ticks and samples the current time on the first eligible tick. It does not model latency, dropped frames or input dispatch.
 
@@ -16126,7 +17524,7 @@ Studio returned to Edit mode. The place was not saved and production scripts wer
 
 # UI Layout and Component Workshop
 
-Build a fish-market design file from the [measured layout sheet](../../../assets/ui_ux_study/research/layout-sheet.svg). This is a design exercise. Its dimensions come from the [layout calculator](../../../assets/ui_ux_study/market-reflow.cjs) in logical pixels, with zero safe-area insets. The sheet illustrates geometry and placeholder text. It does not measure actual font rendering or Roblox controls.
+Build a fish-market design file from the [measured layout sheet](assets/ui_ux_study/research/layout-sheet.svg). This is a design exercise. Its dimensions come from the [layout calculator](assets/ui_ux_study/market-reflow.cjs) in logical pixels, with zero safe-area insets. The sheet illustrates geometry and placeholder text. It does not measure actual font rendering or Roblox controls.
 
 ## Construct the frames
 
@@ -16141,7 +17539,7 @@ In Figma, frames can use Auto layout with fixed, Hug contents or Fill container 
 
 ## Compare intrinsic web layouts
 
-Open the [Grid and Flexbox study](../../../assets/ui_ux_study/intrinsic-layout.html). Resize the viewport and compare the final row. Grid keeps shared column tracks. Wrapping Flexbox distributes available space independently on each line. The cards use a preferred minimum width of 14rem, a gap of 1rem and a container query for their internal layout.
+Open the [Grid and Flexbox study](assets/ui_ux_study/intrinsic-layout.html). Resize the viewport and compare the final row. Grid keeps shared column tracks. Wrapping Flexbox distributes available space independently on each line. The cards use a preferred minimum width of 14rem, a gap of 1rem and a container query for their internal layout.
 
 Start with a meaningful reading order. Change the available space and long labels before adding breakpoints. The grid uses `auto-fit` with `minmax()` to create as many tracks as fit and collapse unused tracks. The flex example uses `flex-basis` and `flex-grow` to wrap and distribute space. Its container query applies to content inside each card, using the card as the size container.
 
@@ -16160,7 +17558,7 @@ Create component variants for visual states and text properties for content. Avo
 
 ## Figma exercise for a fish row
 
-Start with the [editable vector sheet](../../../assets/ui_ux_study/research/fish-row-sheet.svg). Import it into a Figma design file as a visual reference. The SVG contains static shapes and text. Rebuild the nested Auto Layout frames and component states in Figma using the steps below.
+Start with the [editable vector sheet](assets/ui_ux_study/research/fish-row-sheet.svg). Import it into a Figma design file as a visual reference. The SVG contains static shapes and text. Rebuild the nested Auto Layout frames and component states in Figma using the steps below.
 
 Regenerate the sheet with `node assets/ui_ux_study/research/fish-row-sheet.cjs`. The compact example moves the selection indicator to the start and wraps the name. Focus can appear together with selection, so include that combination in the component review.
 
@@ -16186,7 +17584,7 @@ The dimensions are starting values for the exercise. Measure actual rendered hit
 
 Try a long fish name, enlarged text, an empty bag, a rejected sale and an unknown result. Check that no text clips, the action remains reachable and focus is visible. Compare the three frames at the same scale. The compact sheet clips the panel to illustrate the initial viewport, so inspect the scrolled position as well.
 
-For handoff, record the chosen breakpoints, padding, minimum targets, overflow behavior, text rules and state transitions. Include a reference frame for each state and name the component owner. The [market brief](Market%20UI%20Design%20Brief.md) contains the proposed behavior and its verification limits. Actual Roblox rendering and input require Studio and device checks.
+For handoff, record the chosen breakpoints, padding, minimum targets, overflow behavior, text rules and state transitions. Include a reference frame for each state and name the component owner. The [market brief](myrobloxgame/docs/06_References/Market%20UI%20Design%20Brief.md) contains the proposed behavior and its verification limits. Actual Roblox rendering and input require Studio and device checks.
 
 Regenerate the sheet with `node assets/ui_ux_study/research/layout-sheet.cjs` from the workspace root. The generator overwrites only the study SVG.
 
@@ -16196,7 +17594,7 @@ Regenerate the sheet with `node assets/ui_ux_study/research/layout-sheet.cjs` fr
 
 # UI/UX Competency Practice
 
-Use this practice assessment alongside the [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md). The scenarios and evidence are fictional. The worked answers show one defensible approach. Other answers can be valid when supported by evidence.
+Use this practice assessment alongside the [learning guide](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md). The scenarios and evidence are fictional. The worked answers show one defensible approach. Other answers can be valid when supported by evidence.
 
 ## 1. Discover the problem
 
@@ -16244,23 +17642,23 @@ These exercises support self-review. They do not establish professional proficie
 
 # UI/UX design field reference
 
-For in-game applications, use the [Fishnett game UI and HUD study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md).
+For in-game applications, use the [Fishnett game UI and HUD study map](myrobloxgame/docs/06_References/Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md).
 
 Start with the user’s task, context and consequences. Choose a method that can answer the current question. Keep the evidence and remaining assumptions visible.
 
 | When you need to know… | Try… | Watch for… |
 | --- | --- | --- |
 | What people are trying to accomplish | Observe the task and interview people about recent experiences. | Stated preferences can differ from behavior. |
-| Where people expect to find something | Card sorting, followed by a [tree test](../../../assets/ui_ux_study/research/navigation-paths.cjs) with realistic tasks. | A correct first branch can still lead to a wrong destination. |
-| What gets attention first | Compare grayscale layouts at the intended size, then test a task. See the [art-direction study](Visual%20Design%20History%20and%20Art%20Direction%20Practice.md). | Strong contrast alone does not establish comprehension. |
+| Where people expect to find something | Card sorting, followed by a [tree test](assets/ui_ux_study/research/navigation-paths.cjs) with realistic tasks. | A correct first branch can still lead to a wrong destination. |
+| What gets attention first | Compare grayscale layouts at the intended size, then test a task. See the [art-direction study](myrobloxgame/docs/06_References/Visual%20Design%20History%20and%20Art%20Direction%20Practice.md). | Strong contrast alone does not establish comprehension. |
 | Whether an action is understandable | Run a neutral task and ask what the person expects before acting. | Leading questions can hide confusing labels. |
-| Whether a flow works with varied input | Traverse it with keyboard, touch and controller as supported. Include errors and enlarged text. Use the [focus practice](Keyboard%20Focus%20Standards%20Practice.md). | A passing automated check covers only its tested conditions. |
-| What happens after interruption | Draw pending, confirmed, rejected and unknown states. [Simulate a lost response](../../../assets/ui_ux_study/transaction.html). | A timeout does not prove a write failed. |
-| Whether one version performs better | Define success and denominators in advance. Compare outcomes and uncertainty using the [experiment review](UX%20Experiment%20Decision%20Review.md). | Missing data, selection and order can change the interpretation. |
+| Whether a flow works with varied input | Traverse it with keyboard, touch and controller as supported. Include errors and enlarged text. Use the [focus practice](myrobloxgame/docs/06_References/Keyboard%20Focus%20Standards%20Practice.md). | A passing automated check covers only its tested conditions. |
+| What happens after interruption | Draw pending, confirmed, rejected and unknown states. [Simulate a lost response](assets/ui_ux_study/transaction.html). | A timeout does not prove a write failed. |
+| Whether one version performs better | Define success and denominators in advance. Compare outcomes and uncertainty using the [experiment review](myrobloxgame/docs/06_References/UX%20Experiment%20Decision%20Review.md). | Missing data, selection and order can change the interpretation. |
 | Whether a shared component should change | Trace its uses, states and owners. Review affected contexts. | A local improvement can harm another workflow. |
 | Whether the service can fulfill a promise | Map user actions to backstage systems and staff handoffs. | A convincing confirmation can conceal a failed handoff. |
 
-For slow responses, compare the [loading-state simulator](../../../assets/ui_ux_study/loading-study.html) at short and long delays. Record when feedback appears, when content becomes usable and what happens to late responses.
+For slow responses, compare the [loading-state simulator](assets/ui_ux_study/loading-study.html) at short and long delays. Record when feedback appears, when content becomes usable and what happens to late responses.
 
 ## A five-minute critique
 
@@ -16276,7 +17674,7 @@ A player wants to sell small fish while keeping a rare one. Show the selected fi
 
 ## Study further
 
-Use the [curriculum](UI%20UX%20Study%20Curriculum.md) for a sequence and the [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md) for concepts. The [License HUD decision memo](License%20HUD%20Design%20Decision%20Memo.md) applies the questions to a game interface.
+Use the [curriculum](myrobloxgame/docs/06_References/UI%20UX%20Study%20Curriculum.md) for a sequence and the [learning guide](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md) for concepts. The [License HUD decision memo](myrobloxgame/docs/06_References/License%20HUD%20Design%20Decision%20Memo.md) applies the questions to a game interface.
 
 ---
 
@@ -16285,7 +17683,7 @@ Use the [curriculum](UI%20UX%20Study%20Curriculum.md) for a sequence and the [le
 # UI/UX Portfolio Case · Daily Tasks
 
 
-This case uses the [Daily Tasks review](Daily%20Tasks%20UI%20Design%20Review.md) and [responsive prototype](../../../assets/ui_ux_study/task-panel.html). The prototype uses fictional rewards. No player study has been conducted.
+This case uses the [Daily Tasks review](myrobloxgame/docs/06_References/Daily%20Tasks%20UI%20Design%20Review.md) and [responsive prototype](assets/ui_ux_study/task-panel.html). The prototype uses fictional rewards. No player study has been conducted.
 
 ## Problem and evidence
 
@@ -16339,17 +17737,17 @@ The initial source review raised a question about scaling. Studio measurements c
 
 # UI/UX Study Curriculum
 
-For the game-specific learning path, start with the [Fishnett game UI and HUD study map](Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md). Apply the methods below to fishing, navigation, progression and other in-game interfaces.
+For the game-specific learning path, start with the [Fishnett game UI and HUD study map](myrobloxgame/docs/06_References/Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md). Apply the methods below to fishing, navigation, progression and other in-game interfaces.
 
-For day-to-day decisions, keep the [design field reference](UI%20UX%20Design%20Field%20Reference.md) nearby.
+For day-to-day decisions, keep the [design field reference](myrobloxgame/docs/06_References/UI%20UX%20Design%20Field%20Reference.md) nearby.
 
-Use this sequence with the [learning guide](UI%20and%20UX%20Design%20Learning%20Guide.md). Section numbers refer to that guide. Work at your own pace and revisit a module when a project exposes a gap. The [diagnostic](../../../assets/ui_ux_study/research/diagnostic.cjs) can help select a starting point.
+Use this sequence with the [learning guide](myrobloxgame/docs/06_References/UI%20and%20UX%20Design%20Learning%20Guide.md). Section numbers refer to that guide. Work at your own pace and revisit a module when a project exposes a gap. The [diagnostic](assets/ui_ux_study/research/diagnostic.cjs) can help select a starting point.
 
 Run `node assets/ui_ux_study/research/diagnostic.cjs` from the workspace root. It presents 40 questions across 20 domains in shuffled answer order. Skip unfamiliar questions and use the linked guide sections for review. The result samples conceptual knowledge. Practical work and feedback remain necessary to assess design skill.
 
 ## 1. Foundations and the design process
 
-Sections · 1, 2, 3, 4, 8, 10, 11, 12, 13, 18, 24, 114
+Sections · 1, 2, 3, 4, 8, 10, 11, 12, 13, 18, 24
 
 Explain the difference between a user goal, a business goal and a proposed interface. Map a task from entry through recovery. Start with the fish-market flow and identify assumptions.
 
@@ -16386,13 +17784,13 @@ Use section 127 to compare the reveal on a compact phone simulation and identify
 
 ## 5. Interaction and content
 
-Sections · 20, 26, 36, 39, 45, 51, 57, 60, 66, 68, 73, 74, 79, 86, 88, 90, 93, 95, 99, 105, 113, 115, 116, 119, 121, 128, 129, 138, 139, 141, 143, 145, 146
+Sections · 20, 26, 36, 39, 45, 51, 57, 60, 66, 68, 73, 74, 86, 88, 90, 93, 95, 99, 105, 113, 115, 116, 121, 128, 129, 138, 139, 141, 143, 145, 146
 
 Specify controls and their loading, empty, error and recovery states. Practice uncertain transactions and offline conflicts. Compare visible information with progressive disclosure.
 
 **Evidence** · A state diagram, annotated prototype and recovery copy. Explain what happens after interruption or an unknown outcome.
 
-Review the [NPC quest dialog](NPC%20Quest%20Dialog%20UX%20Review.md). Compare declared control sizes with estimated rendered sizes and identify the runtime checks still needed.
+Review the [NPC quest dialog](myrobloxgame/docs/06_References/NPC%20Quest%20Dialog%20UX%20Review.md). Compare declared control sizes with estimated rendered sizes and identify the runtime checks still needed.
 
 ## 6. Measurement and uncertainty
 
@@ -16413,7 +17811,7 @@ Sections · 9, 22, 23, 27, 32, 33, 56, 89, 94, 96, 98
 
 
 
-The [Daily Tasks portfolio case](UI%20UX%20Portfolio%20Case%20-%20Daily%20Tasks.md) demonstrates how to connect a Studio observation, a design decision, a prototype and a proposed evaluation.
+The [Daily Tasks portfolio case](myrobloxgame/docs/06_References/UI%20UX%20Portfolio%20Case%20-%20Daily%20Tasks.md) demonstrates how to connect a Studio observation, a design decision, a prototype and a proposed evaluation.
 
 
 For a practical self-review, run `node assets/ui_ux_study/research/practical-assessment.cjs`. Create each requested artifact before revealing the worked approach. Rate the evidence for each criterion, then ask a reviewer to inspect the actual work. The script saves no answers and does not certify proficiency.
@@ -16479,16 +17877,16 @@ Keep the same low-poly visual language across zones. Change the terrain profile,
 
 Compare profiles from the same side camera before decorating. The flat basin gives little depth or route information; repeated level terraces create a stair-step rhythm; a broad, uneven shelf that descends into a channel gives the player a clearer sense of movement through the space. Use the last as a starting study, then adjust the shape to the approved map layout rather than copying it directly. These renders use the same neutral material and lighting, with props hidden so the terrain profile is the main difference:
 
-- [Flat basin](../../assets/blender/underwater_study/renders/terrain_profile_flat_basin.png)
-- [Repeated terraces](../../assets/blender/underwater_study/renders/terrain_profile_repeated_terraces.png)
-- [Asymmetric shelf to channel](../../assets/blender/underwater_study/renders/terrain_profile_asymmetric_shelf_channel.png)
-- [Terrain comparison render script](../../assets/blender/underwater_study/render_terrain_profile_comparison.py)
+- [Flat basin](assets/blender/underwater_study/renders/terrain_profile_flat_basin.png)
+- [Repeated terraces](assets/blender/underwater_study/renders/terrain_profile_repeated_terraces.png)
+- [Asymmetric shelf to channel](assets/blender/underwater_study/renders/terrain_profile_asymmetric_shelf_channel.png)
+- [Terrain comparison render script](assets/blender/underwater_study/render_terrain_profile_comparison.py)
 
 Practice: block the three silhouettes with simple meshes, review the side profile, then pick one and test it from swimming height. Only add reef clusters after the terrain still reads clearly without color or props.
 
-The [swimming-height comparison](../../assets/blender/underwater_study/renders/terrain_swim_height_flat.png) versus the [shelf-to-channel view](../../assets/blender/underwater_study/renders/terrain_swim_height_shelf_channel.png) makes the same lesson visible from a low approach angle: a flat basin becomes a long, even strip, while the uneven shelf breaks the skyline and gives the channel direction. Props and world-volume haze are off here so the shape remains easy to judge. Use the [swimming-height render script](../../assets/blender/underwater_study/render_terrain_swim_height_comparison.py) to inspect the camera and profile settings; it opens v9 fresh and never saves it.
+The [swimming-height comparison](assets/blender/underwater_study/renders/terrain_swim_height_flat.png) versus the [shelf-to-channel view](assets/blender/underwater_study/renders/terrain_swim_height_shelf_channel.png) makes the same lesson visible from a low approach angle: a flat basin becomes a long, even strip, while the uneven shelf breaks the skyline and gives the channel direction. Props and world-volume haze are off here so the shape remains easy to judge. Use the [swimming-height render script](assets/blender/underwater_study/render_terrain_swim_height_comparison.py) to inspect the camera and profile settings; it opens v9 fresh and never saves it.
 
-To tune the transition itself, compare the [8-stud](../../assets/blender/underwater_study/renders/slope_width_08_studs.png), [18-stud](../../assets/blender/underwater_study/renders/slope_width_18_studs.png), and [30-stud](../../assets/blender/underwater_study/renders/slope_width_30_studs.png) studies. The shelf and deep-floor heights stay fixed; only the width of each drop changes. Eight units reads as a sharp faceted cliff, 18 keeps a clear shelf and channel with a smoother descent, and 30 stretches the change into a broad ramp. These are Blender study units, not production widths: choose the transition against the approved map scale and player route. See the [slope-width render script](../../assets/blender/underwater_study/render_slope_width_comparison.py) for the values and profile function.
+To tune the transition itself, compare the [8-stud](assets/blender/underwater_study/renders/slope_width_08_studs.png), [18-stud](assets/blender/underwater_study/renders/slope_width_18_studs.png), and [30-stud](assets/blender/underwater_study/renders/slope_width_30_studs.png) studies. The shelf and deep-floor heights stay fixed; only the width of each drop changes. Eight units reads as a sharp faceted cliff, 18 keeps a clear shelf and channel with a smoother descent, and 30 stretches the change into a broad ramp. These are Blender study units, not production widths: choose the transition against the approved map scale and player route. See the [slope-width render script](assets/blender/underwater_study/render_slope_width_comparison.py) for the values and profile function.
 
 ## 3. Dress reef pockets with a clear hierarchy
 
@@ -16497,7 +17895,7 @@ To tune the transition itself, compare the [8-stud](../../assets/blender/underwa
 - Keep important fish silhouettes against quieter backgrounds. Use warm coral, pale sand, or a landmark edge as contrast against cool water and rock.
 - Prefer reusable modular meshes to dense micro-part clusters. Keep decorative scenery below the water surface and preserve the casting-water visibility rules in the Map Spec.
 
-Compare [sparse](../../assets/blender/underwater_study/renders/reef_spacing_sparse.png), [balanced](../../assets/blender/underwater_study/renders/reef_spacing_balanced.png), and [crowded](../../assets/blender/underwater_study/renders/reef_spacing_crowded.png) layouts from the same swimming-height camera. Sparse keeps the arch clear but makes the reef feel isolated. Balanced frames the arch while leaving an open route through the middle. Crowded repeats clusters into that lane, so their shapes compete with the landmark. Use a few distinct pockets around the route instead of filling every gap. The [spacing comparison script](../../assets/blender/underwater_study/render_reef_spacing_comparison.py) opens v9 fresh and renders without saving changes to it.
+Compare [sparse](assets/blender/underwater_study/renders/reef_spacing_sparse.png), [balanced](assets/blender/underwater_study/renders/reef_spacing_balanced.png), and [crowded](assets/blender/underwater_study/renders/reef_spacing_crowded.png) layouts from the same swimming-height camera. Sparse keeps the arch clear but makes the reef feel isolated. Balanced frames the arch while leaving an open route through the middle. Crowded repeats clusters into that lane, so their shapes compete with the landmark. Use a few distinct pockets around the route instead of filling every gap. The [spacing comparison script](assets/blender/underwater_study/render_reef_spacing_comparison.py) opens v9 fresh and renders without saving changes to it.
 
 ## 4. Layer atmosphere and effects by purpose
 
@@ -16542,7 +17940,7 @@ The Blender scenes are visual studies, not scale or lighting presets for Studio.
 
 Before importing new props, inspect the existing zone folders under `Workspace.OuterWaters.UnderwaterScenery`. The current Driftshore set already has many biome clusters; a representative cluster combines poly rocks, a moss cap, kelp, table and antler coral, and wreck pieces. Use its scale and grouping as a comparison, and add new silhouettes only where the live route needs framing or a landmark.
 
-The current place builds `Workspace.OuterWaters.SeaFloorLowPoly` from `WedgePart` mosaics: 2,376 wedges in `WholeOceanMesh`, plus 140 detail wedges each in the Sunny Cove and Lantern Harbor folders. The nine `SeaFloorTiles` are separate safety plates at `Y = -108`; the castable water is a separate layer at `Y = 0`. A 200-by-200-stud sample around Driftshore `(X=-1000, Z=-1060)` contains six large `WholeOceanMesh` wedges. In a fresh edit-mode camera pass from player height, one kelp cluster framed the near left, but most of the view was a broad textured floor with small scenery silhouettes along the horizon. Looking straight down at the same spot showed mostly uniform blue ground texture and no strong broad terrain contour. This is an angle-specific visual read, not proof the wedges are flat: verify the top and side profiles before changing geometry. For practice, block a clear asymmetric shelf-to-channel under this view, add one mid-distance landmark to break the horizon, and keep the center swim lane open. The [terrain-profile exercise](../../assets/blender/underwater_study/render_terrain_profile_comparison.py) offers a controlled way to practice that silhouette without altering the live place.
+The current place builds `Workspace.OuterWaters.SeaFloorLowPoly` from `WedgePart` mosaics: 2,376 wedges in `WholeOceanMesh`, plus 140 detail wedges each in the Sunny Cove and Lantern Harbor folders. The nine `SeaFloorTiles` are separate safety plates at `Y = -108`; the castable water is a separate layer at `Y = 0`. A 200-by-200-stud sample around Driftshore `(X=-1000, Z=-1060)` contains six large `WholeOceanMesh` wedges. In a fresh edit-mode camera pass from player height, one kelp cluster framed the near left, but most of the view was a broad textured floor with small scenery silhouettes along the horizon. Looking straight down at the same spot showed mostly uniform blue ground texture and no strong broad terrain contour. This is an angle-specific visual read, not proof the wedges are flat: verify the top and side profiles before changing geometry. For practice, block a clear asymmetric shelf-to-channel under this view, add one mid-distance landmark to break the horizon, and keep the center swim lane open. The [terrain-profile exercise](assets/blender/underwater_study/render_terrain_profile_comparison.py) offers a controlled way to practice that silhouette without altering the live place.
 
 Project references describe `OceanDepthHazeLayers` as above-camera depth strata that are hidden locally when the player dives. Treat them as a surface/depth backdrop aid, not as the underwater camera haze itself. The Blender world-volume values in v7/v8 are only for comparing moods; do not copy them into `Lighting.Atmosphere`.
 
@@ -16554,7 +17952,7 @@ A controlled follow-up at Driftshore `(X=-1000, Z=-1060)` kept the player at the
 
 A same-camera A/B isolated blur at Driftshore player-root `Y≈-20` during Day/Clear/High Tide. With `OceanUnderwaterColorCorrection` left active, disabling `OceanUnderwaterBlur` made the seabed facets, player silhouette, and distant wreck/reef shapes much clearer; re-enabling blur at size `≈10.3` softened all of them, including the foreground. This suggests evaluating tint, distance fade, and blur as separate controls: preserve the underwater color mood, then use only enough blur to soften the far view without erasing nearby terrain and fish silhouettes. This was a temporary Play Solo comparison; the place was returned to Edit mode without saving.
 
-Useful source references: [ZoneMapConfig](../../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau), [OceanWaveVisualController](../../../src/StarterPlayer/StarterPlayerScripts/World/OceanWaveVisualController.luau), [WorldEnvironmentController](../../../src/StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau), [Island Blockout and Map Spec](../03_World/Island%20Blockout%20and%20Map%20Spec.md), and [Tides, Day-Night, and Weather](../02_Systems/Tides,%20Day-Night,%20and%20Weather.md).
+Useful source references: [ZoneMapConfig](src/ReplicatedStorage/Shared/ZoneMapConfig.luau), [OceanWaveVisualController](src/StarterPlayer/StarterPlayerScripts/World/OceanWaveVisualController.luau), [WorldEnvironmentController](src/StarterPlayer/StarterPlayerScripts/World/WorldEnvironmentController.luau), [Island Blockout and Map Spec](myrobloxgame/docs/03_World/Island%20Blockout%20and%20Map%20Spec.md), and [Tides, Day-Night, and Weather](myrobloxgame/docs/02_Systems/Tides,%20Day-Night,%20and%20Weather.md).
 
 ## 6. Give zones distinct identities
 
@@ -16591,27 +17989,27 @@ Use the Driftshore camera observation above as a prompt: break up the broad floo
 
 The separate Blender study demonstrates an asymmetric shelf-to-channel seabed, three reef pockets, one hero arch, sparse motes, edge-framing kelp, and a shallow-to-deep lighting shift. It is a learning scene, not a production-ready Roblox map asset:
 
-- [Open the editable Blender study](../../assets/blender/underwater_study/underwater_terrain_study_v9.blend). Compare v5's per-face color blocks with v6's smooth vertex tint, v7 with v8's stronger haze, and v8 with v9's edge-framing kelp.
-- [View the swimming-height preview](../../assets/blender/underwater_study/renders/underwater_terrain_study_v9_preview.png).
-- [Compare the Driftshore mood](../../assets/blender/underwater_study/renders/zone_mood_driftshore.png), [Bluewide mood](../../assets/blender/underwater_study/renders/zone_mood_bluewide.png), [DeepReef mood](../../assets/blender/underwater_study/renders/zone_mood_deepreef.png), and [SunkenReach mood](../../assets/blender/underwater_study/renders/zone_mood_sunkenreach.png). These renders use identical geometry so the color, exposure, and haze progression is easy to compare. The darkest pass initially lost its terrain outline; lifting the deep fill and adding one colored focal glow kept the arch and seafloor readable.
-- [Inspect the zone-mood render script](../../assets/blender/underwater_study/render_zone_mood_comparison.py). Its Blender volume densities run from `0.0012` (Driftshore) to `0.0030` (SunkenReach); these are study-only values, not Roblox `Atmosphere` settings.
-- [Compare caustics off](../../assets/blender/underwater_study/renders/caustic_study_off.png), [subtle](../../assets/blender/underwater_study/renders/caustic_study_subtle.png), and [too strong](../../assets/blender/underwater_study/renders/caustic_study_too_strong.png). Intersecting, distorted wave bands break up the cracked-cell look; the low setting stays on upward-facing shallow sand, while the high setting becomes a distracting bright patch.
-- [Inspect the caustic study script](../../assets/blender/underwater_study/render_caustic_comparison.py). Keep highlights broad and subdued, reserve them for nearby shallow sand, and preserve contrast around routes and silhouettes.
-- [Follow the animated caustic checkpoints](../../assets/blender/underwater_study/renders/caustic_motion_frame_01.png), [mid-drift](../../assets/blender/underwater_study/renders/caustic_motion_frame_24.png), and [end-drift](../../assets/blender/underwater_study/renders/caustic_motion_frame_48.png). The close-up keeps camera, terrain, light, and strength fixed while the broader, differently angled wave pattern moves across sand over two seconds. This is a Blender motion study, not a finished Roblox effect or device-performance result.
-- [Inspect the caustic motion script](../../assets/blender/underwater_study/render_caustic_motion_study.py); it opens v9 fresh and writes three checkpoints without saving the blend.
-- [Compare reef spacing](../../assets/blender/underwater_study/renders/reef_spacing_sparse.png), [balanced](../../assets/blender/underwater_study/renders/reef_spacing_balanced.png), and [crowded](../../assets/blender/underwater_study/renders/reef_spacing_crowded.png) at swimming height. Balanced keeps the route open while framing the arch; the crowded version places repeated forms inside that route.
-- [Inspect the reef spacing render script](../../assets/blender/underwater_study/render_reef_spacing_comparison.py). The terrain, light, atmosphere, and camera stay fixed while the reef objects change.
-- [Compare coral accent emission off](../../assets/blender/underwater_study/renders/focal_glow_off.png), [restrained](../../assets/blender/underwater_study/renders/focal_glow_restrained.png), and [strong](../../assets/blender/underwater_study/renders/focal_glow_overpowering.png). In this scene the restrained setting (`0.25`) barely changes the coral; strong (`2.0`) makes it brighter but does not create a halo. Emission color alone is not a glow effect: use a restrained, localized accent and treat bloom as a separate effect to evaluate for readability and device cost.
-- [Inspect the focal-glow render script](../../assets/blender/underwater_study/render_focal_glow_comparison.py). It changes only coral emission on a fresh copy of the v9 scene and writes PNGs without saving the Blender file.
-- [Compare water volume off](../../assets/blender/underwater_study/renders/visibility_fog_clear.png) and [a tiny positive density](../../assets/blender/underwater_study/renders/visibility_fog_haze.png). Only the world volume density changes; the open-water backdrop darkens abruptly in this EEVEE scene while the shelf and arch remain more readable. Treat this as a renderer-specific warning, not a preset.
-- [Inspect the density-only render script](../../assets/blender/underwater_study/render_visibility_fog_comparison.py); it opens v9 fresh, changes only volume density, and writes the two PNGs without saving the blend.
-- [Compare terrain profiles](../../assets/blender/underwater_study/renders/terrain_profile_flat_basin.png), [repeated terraces](../../assets/blender/underwater_study/renders/terrain_profile_repeated_terraces.png), and an [asymmetric shelf to channel](../../assets/blender/underwater_study/renders/terrain_profile_asymmetric_shelf_channel.png). The render script hides props and uses neutral color to isolate the large terrain silhouette.
-- [Compare slope transitions at 8](../../assets/blender/underwater_study/renders/slope_width_08_studs.png), [18](../../assets/blender/underwater_study/renders/slope_width_18_studs.png), and [30 study units](../../assets/blender/underwater_study/renders/slope_width_30_studs.png). The same shelf and deep-floor heights make the transition width the only intended variable.
-- [Inspect the slope-width render script](../../assets/blender/underwater_study/render_slope_width_comparison.py); it opens the v9 scene, varies the profile, and writes renders without saving the Blender file.
-- [Review the top view](../../assets/blender/underwater_study/renders/underwater_study_top_view.png) for reef spacing and clearings.
-- [Review the side profile](../../assets/blender/underwater_study/renders/underwater_study_side_profile.png) for shelf and channel shape.
-- [Inspect the Blender build script](../../assets/blender/underwater_study/build_underwater_study.py).
-- [Inspect the review-camera script](../../assets/blender/underwater_study/render_study_views.py).
+- [Open the editable Blender study](assets/blender/underwater_study/underwater_terrain_study_v9.blend). Compare v5's per-face color blocks with v6's smooth vertex tint, v7 with v8's stronger haze, and v8 with v9's edge-framing kelp.
+- [View the swimming-height preview](assets/blender/underwater_study/renders/underwater_terrain_study_v9_preview.png).
+- [Compare the Driftshore mood](assets/blender/underwater_study/renders/zone_mood_driftshore.png), [Bluewide mood](assets/blender/underwater_study/renders/zone_mood_bluewide.png), [DeepReef mood](assets/blender/underwater_study/renders/zone_mood_deepreef.png), and [SunkenReach mood](assets/blender/underwater_study/renders/zone_mood_sunkenreach.png). These renders use identical geometry so the color, exposure, and haze progression is easy to compare. The darkest pass initially lost its terrain outline; lifting the deep fill and adding one colored focal glow kept the arch and seafloor readable.
+- [Inspect the zone-mood render script](assets/blender/underwater_study/render_zone_mood_comparison.py). Its Blender volume densities run from `0.0012` (Driftshore) to `0.0030` (SunkenReach); these are study-only values, not Roblox `Atmosphere` settings.
+- [Compare caustics off](assets/blender/underwater_study/renders/caustic_study_off.png), [subtle](assets/blender/underwater_study/renders/caustic_study_subtle.png), and [too strong](assets/blender/underwater_study/renders/caustic_study_too_strong.png). Intersecting, distorted wave bands break up the cracked-cell look; the low setting stays on upward-facing shallow sand, while the high setting becomes a distracting bright patch.
+- [Inspect the caustic study script](assets/blender/underwater_study/render_caustic_comparison.py). Keep highlights broad and subdued, reserve them for nearby shallow sand, and preserve contrast around routes and silhouettes.
+- [Follow the animated caustic checkpoints](assets/blender/underwater_study/renders/caustic_motion_frame_01.png), [mid-drift](assets/blender/underwater_study/renders/caustic_motion_frame_24.png), and [end-drift](assets/blender/underwater_study/renders/caustic_motion_frame_48.png). The close-up keeps camera, terrain, light, and strength fixed while the broader, differently angled wave pattern moves across sand over two seconds. This is a Blender motion study, not a finished Roblox effect or device-performance result.
+- [Inspect the caustic motion script](assets/blender/underwater_study/render_caustic_motion_study.py); it opens v9 fresh and writes three checkpoints without saving the blend.
+- [Compare reef spacing](assets/blender/underwater_study/renders/reef_spacing_sparse.png), [balanced](assets/blender/underwater_study/renders/reef_spacing_balanced.png), and [crowded](assets/blender/underwater_study/renders/reef_spacing_crowded.png) at swimming height. Balanced keeps the route open while framing the arch; the crowded version places repeated forms inside that route.
+- [Inspect the reef spacing render script](assets/blender/underwater_study/render_reef_spacing_comparison.py). The terrain, light, atmosphere, and camera stay fixed while the reef objects change.
+- [Compare coral accent emission off](assets/blender/underwater_study/renders/focal_glow_off.png), [restrained](assets/blender/underwater_study/renders/focal_glow_restrained.png), and [strong](assets/blender/underwater_study/renders/focal_glow_overpowering.png). In this scene the restrained setting (`0.25`) barely changes the coral; strong (`2.0`) makes it brighter but does not create a halo. Emission color alone is not a glow effect: use a restrained, localized accent and treat bloom as a separate effect to evaluate for readability and device cost.
+- [Inspect the focal-glow render script](assets/blender/underwater_study/render_focal_glow_comparison.py). It changes only coral emission on a fresh copy of the v9 scene and writes PNGs without saving the Blender file.
+- [Compare water volume off](assets/blender/underwater_study/renders/visibility_fog_clear.png) and [a tiny positive density](assets/blender/underwater_study/renders/visibility_fog_haze.png). Only the world volume density changes; the open-water backdrop darkens abruptly in this EEVEE scene while the shelf and arch remain more readable. Treat this as a renderer-specific warning, not a preset.
+- [Inspect the density-only render script](assets/blender/underwater_study/render_visibility_fog_comparison.py); it opens v9 fresh, changes only volume density, and writes the two PNGs without saving the blend.
+- [Compare terrain profiles](assets/blender/underwater_study/renders/terrain_profile_flat_basin.png), [repeated terraces](assets/blender/underwater_study/renders/terrain_profile_repeated_terraces.png), and an [asymmetric shelf to channel](assets/blender/underwater_study/renders/terrain_profile_asymmetric_shelf_channel.png). The render script hides props and uses neutral color to isolate the large terrain silhouette.
+- [Compare slope transitions at 8](assets/blender/underwater_study/renders/slope_width_08_studs.png), [18](assets/blender/underwater_study/renders/slope_width_18_studs.png), and [30 study units](assets/blender/underwater_study/renders/slope_width_30_studs.png). The same shelf and deep-floor heights make the transition width the only intended variable.
+- [Inspect the slope-width render script](assets/blender/underwater_study/render_slope_width_comparison.py); it opens the v9 scene, varies the profile, and writes renders without saving the Blender file.
+- [Review the top view](assets/blender/underwater_study/renders/underwater_study_top_view.png) for reef spacing and clearings.
+- [Review the side profile](assets/blender/underwater_study/renders/underwater_study_side_profile.png) for shelf and channel shape.
+- [Inspect the Blender build script](assets/blender/underwater_study/build_underwater_study.py).
+- [Inspect the review-camera script](assets/blender/underwater_study/render_study_views.py).
 
 ## Project references
 
@@ -16651,7 +18049,7 @@ Define success, missingness and safety measures in advance. Check assignment and
 
 ## Practice
 
-Run `node assets/ui_ux_study/research/experiment-quality.cjs` and substitute the counts above into `effectBounds`. Explain which assumptions produce each endpoint. Then propose evidence that would justify rollout and evidence that would justify stopping the change. The [experiment exercises](../../../assets/ui_ux_study/research/experiment-quality.cjs) use simple bounds and an independent 1:1 assignment diagnostic.
+Run `node assets/ui_ux_study/research/experiment-quality.cjs` and substitute the counts above into `effectBounds`. Explain which assumptions produce each endpoint. Then propose evidence that would justify rollout and evidence that would justify stopping the change. The [experiment exercises](assets/ui_ux_study/research/experiment-quality.cjs) use simple bounds and an independent 1:1 assignment diagnostic.
 
 ---
 
@@ -16663,7 +18061,7 @@ Run `node assets/ui_ux_study/research/experiment-quality.cjs` and substitute the
 
 Product discovery asks which user problem is worth solving and which assumptions need testing. For this exercise, the decision is what to investigate next in Horizon market. The desired outcome is that players can sell the intended fish and return to fishing with confidence.
 
-The [market review](Market%20UI%20Design%20Review.md) reports a desktop banner overlap and compact simulated button measurements. It also identifies a possible silent rejection from source inspection. The [design brief](Market%20UI%20Design%20Brief.md) describes a temporary compact preview. These records support investigation. They do not establish the frequency of mistakes on physical devices.
+The [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) reports a desktop banner overlap and compact simulated button measurements. It also identifies a possible silent rejection from source inspection. The [design brief](myrobloxgame/docs/06_References/Market%20UI%20Design%20Brief.md) describes a temporary compact preview. These records support investigation. They do not establish the frequency of mistakes on physical devices.
 
 ## Map opportunities
 
@@ -16703,7 +18101,7 @@ An opportunity map supports discussion and prioritization. It does not prove use
 
 **Job story** · When my bag contains fish I want to keep, I want to sell only the ones I intend to sell, so I can earn coins without losing my collection. This is a proposed description of the situation. Ask players when they actually keep fish and what they consider valuable.
 
-The [market review](Market%20UI%20Design%20Review.md) observed a selected row changing background and a count and value on the action. The [sale funnel review](Fish%20Sale%20Funnel%20Design%20Review.md) found that the client clears selection after sending and some server paths return without a completion receipt. These observations support two separate questions.
+The [market review](myrobloxgame/docs/06_References/Market%20UI%20Design%20Review.md) observed a selected row changing background and a count and value on the action. The [sale funnel review](myrobloxgame/docs/06_References/Fish%20Sale%20Funnel%20Design%20Review.md) found that the client clears selection after sending and some server paths return without a completion receipt. These observations support two separate questions.
 
 | Opportunity | Assumption to test | Candidate response |
 | --- | --- | --- |
@@ -16816,7 +18214,7 @@ Avoid leading wording such as “How helpful was our improved confirmation?” S
 
 Record who was invited, who responded, who qualified and who skipped each item. Recruitment and nonresponse can bias results even when every answer is complete. Avoid generalizing from volunteers to all players without evidence about coverage and differences between groups.
 
-The [analysis exercise](../../../assets/ui_ux_study/research/survey.cjs) uses fictional counts. Of 20 invited, 12 respond. Two are ineligible, one skips the clarity item and nine rate it. Three rate it Very or Extremely clear. That is 3/9 among rated answers. Among the ten eligible respondents, the positive fraction ranges from 3/10 to 4/10 depending on the skipped answer. These bounds do not account for people who never responded.
+The [analysis exercise](assets/ui_ux_study/research/survey.cjs) uses fictional counts. Of 20 invited, 12 respond. Two are ineligible, one skips the clarity item and nine rate it. Three rate it Very or Extremely clear. That is 3/9 among rated answers. Among the ten eligible respondents, the positive fraction ranges from 3/10 to 4/10 depending on the skipped answer. These bounds do not account for people who never responded.
 
 Run `node assets/ui_ux_study/research/survey.cjs` from the workspace. Change the counts in a copy and explain the denominator for each result. The invitation response fraction is a simple count ratio and does not establish a standardized survey response rate.
 
@@ -16832,7 +18230,7 @@ Further reading comes from [AAPOR’s best practices](https://aapor.org/standard
 
 UX writing gives people the words they need to understand a state and choose an action. For errors, identify what happened, what remains true and what the person can do next. Keep the game’s voice consistent and make the tone calmer and more direct when progress is interrupted.
 
-The [casting HUD](../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau) maps server codes to short messages and displays feedback for three seconds. The [casting service](../../../src/ServerScriptService/NetCasting/NetCastingService.luau) determines when the codes are emitted. The alternatives below are proposals for practice.
+The [casting HUD](src/StarterPlayer/StarterPlayerScripts/NetCasting/NetHudController.luau) maps server codes to short messages and displays feedback for three seconds. The [casting service](src/ServerScriptService/NetCasting/NetCastingService.luau) determines when the codes are emitted. The alternatives below are proposals for practice.
 
 | Code and current message | Proposed wording | Reason and caveat |
 | --- | --- | --- |
@@ -16870,7 +18268,7 @@ tags: [vfx, roblox, learning, art]
 
 # VFX Learning Reference
 
-Visual effects communicate an event, establish atmosphere, or guide attention through changes in light, shape, motion and sound. This reference covers general principles and their application to Horizon. The offline [practice lab](../../../assets/vfx_study/index.html) demonstrates simplified 2D motion and timing. The [family lab](../../../assets/vfx_study/families.html) compares smoke, fire, rain and magic. Studio behavior must be tested in Studio.
+Visual effects communicate an event, establish atmosphere, or guide attention through changes in light, shape, motion and sound. This reference covers general principles and their application to Horizon. The offline [practice lab](assets/vfx_study/index.html) demonstrates simplified 2D motion and timing. The [family lab](assets/vfx_study/families.html) compares smoke, fire, rain and magic. Studio behavior must be tested in Studio.
 
 ## 1. Read an effect
 
@@ -16950,7 +18348,7 @@ These locations identify code to inspect, not approval to modify production. Kee
 
 ## 10. Practice sequence
 
-1. In the [practice lab](../../../assets/vfx_study/index.html), compare linear and eased rings, then inspect a splash at low and high particle counts.
+1. In the [practice lab](assets/vfx_study/index.html), compare linear and eased rings, then inspect a splash at low and high particle counts.
 2. In a separate Studio test place, insert an anchored Part and Attachment. Add a ParticleEmitter with Rate zero and trigger a small burst using Emit. Adjust lifetime, speed, size and transparency one at a time.
 3. Add two Attachments to a test object and connect a Beam. Move them, vary width and curve, and inspect from the side.
 4. Animate a ring with TweenService. Compare its timing with the burst and add a delayed second ring.
@@ -17087,7 +18485,7 @@ These controlled studies were rendered in Blender 5.3.1 with fixed cameras and s
 
 | Rings alone | Crown and droplets | Dense droplets | Bright accents |
 | --- | --- | --- | --- |
-| ![Rings](../../../assets/blender/vfx_study/01_rings_only.png) | ![Layered](../../../assets/blender/vfx_study/02_layered.png) | ![Dense](../../../assets/blender/vfx_study/03_dense.png) | ![Bright](../../../assets/blender/vfx_study/04_bright_accents.png) |
+| ![Rings](assets/blender/vfx_study/01_rings_only.png) | ![Layered](assets/blender/vfx_study/02_layered.png) | ![Dense](assets/blender/vfx_study/03_dense.png) | ![Bright](assets/blender/vfx_study/04_bright_accents.png) |
 
 The rings establish the surface location. The crown adds a vertical silhouette. The dense version competes with that silhouette. Bright droplets draw more attention even at the same count. The crown is intentionally faceted and reads like a solid shape, so a production water effect would need a more translucent or thinner treatment if realism is desired.
 
@@ -17095,7 +18493,7 @@ The rings establish the surface location. The crown adds a vertical silhouette. 
 
 | Soft | More opaque | Larger sprites | Larger, limited bounces |
 | --- | --- | --- | --- |
-| ![Soft](../../../assets/blender/vfx_study/05_soft.png) | ![Opaque](../../../assets/blender/vfx_study/06_opaque.png) | ![Large](../../../assets/blender/vfx_study/07_large.png) | ![Limited](../../../assets/blender/vfx_study/08_large_limited_bounces.png) |
+| ![Soft](assets/blender/vfx_study/05_soft.png) | ![Opaque](assets/blender/vfx_study/06_opaque.png) | ![Large](assets/blender/vfx_study/07_large.png) | ![Limited](assets/blender/vfx_study/08_large_limited_bounces.png) |
 
 The first three use the same 35 positions. Increasing opacity hides more of the checker pattern. Increasing sprite size covers more of it and increases overlap. The last image uses eight transparent bounces in Cycles and shows an artifact where overlapping paths exceed the limit. Raising the limit to 64 removes the visible artifact in the preceding image. Roblox uses a different renderer and requires separate profiling.
 
@@ -17103,23 +18501,23 @@ The first three use the same 35 positions. Increasing opacity hides more of the 
 
 | 0.03 s | 0.12 s | 0.30 s |
 | --- | --- | --- |
-| ![Start](../../../assets/blender/vfx_study/timing_00.png) | ![Impact](../../../assets/blender/vfx_study/timing_01.png) | ![Expansion](../../../assets/blender/vfx_study/timing_02.png) |
+| ![Start](assets/blender/vfx_study/timing_00.png) | ![Impact](assets/blender/vfx_study/timing_01.png) | ![Expansion](assets/blender/vfx_study/timing_02.png) |
 
 | 0.60 s | 0.95 s | 1.30 s |
 | --- | --- | --- |
-| ![Follow-through](../../../assets/blender/vfx_study/timing_03.png) | ![Decay](../../../assets/blender/vfx_study/timing_04.png) | ![End](../../../assets/blender/vfx_study/timing_05.png) |
+| ![Follow-through](assets/blender/vfx_study/timing_03.png) | ![Decay](assets/blender/vfx_study/timing_04.png) | ![End](assets/blender/vfx_study/timing_05.png) |
 
 The crown peaks early, droplets follow ballistic arcs, and delayed rings expand with an ease-out curve. At late times the rings bunch together because the same easing curve slows each one. Reduce the number of late rings or vary their durations to avoid a tight cluster. These samples use stylized geometry and a simplified gravity model.
 
-Reproduce the renders with [splash study](../../../assets/blender/vfx_study/render_splash_study.py) and [alpha study](../../../assets/blender/vfx_study/render_alpha_study.py) using Blender 5.3 in background mode. The scripts start from a fresh scene and write their PNGs beside the scripts.
+Reproduce the renders with [splash study](assets/blender/vfx_study/render_splash_study.py) and [alpha study](assets/blender/vfx_study/render_alpha_study.py) using Blender 5.3 in background mode. The scripts start from a fresh scene and write their PNGs beside the scripts.
 
 ### Effect families
 
 | Smoke | Fire | Rain | Magic |
 | --- | --- | --- | --- |
-| ![Smoke](../../../assets/blender/vfx_study/15_smoke.png) | ![Fire](../../../assets/blender/vfx_study/16_fire.png) | ![Rain](../../../assets/blender/vfx_study/17_rain.png) | ![Magic](../../../assets/blender/vfx_study/18_magic.png) |
+| ![Smoke](assets/blender/vfx_study/15_smoke.png) | ![Fire](assets/blender/vfx_study/16_fire.png) | ![Rain](assets/blender/vfx_study/17_rain.png) | ![Magic](assets/blender/vfx_study/18_magic.png) |
 
-The [family study](../../../assets/blender/vfx_study/render_family_study.py) uses a fixed camera and a shared platform. Smoke uses expanding soft billboards, fire uses warm emissive billboards, rain uses narrow directional strokes, and magic uses curved strokes and motes. These are stylized stills. The smoke lacks internal turbulence, and the fire has a hard intersection near the platform. Animate the sprites and add varied shape masks to address those limitations. Rain needs surface impacts and shelter handling for a complete weather effect.
+The [family study](assets/blender/vfx_study/render_family_study.py) uses a fixed camera and a shared platform. Smoke uses expanding soft billboards, fire uses warm emissive billboards, rain uses narrow directional strokes, and magic uses curved strokes and motes. These are stylized stills. The smoke lacks internal turbulence, and the fire has a hard intersection near the platform. Animate the sprites and add varied shape masks to address those limitations. Rain needs surface impacts and shelter handling for a complete weather effect.
 
 ## 17. Read the current Horizon implementation
 
@@ -17157,7 +18555,7 @@ Track stable details through the shot. For a 3D camera solve, use features distr
 
 Rotoscoping uses animated shapes to isolate an object. Chroma keying estimates a matte from color separation. Use a garbage matte to exclude irrelevant regions, and a core matte to preserve solid areas. Inspect the edge for hair, motion blur, transparency and spill. Despill suppresses reflected screen color. Restore natural color where needed and preserve partial coverage at edges.
 
-Try the [compositing lab](../../../assets/vfx_study/compositing.html). Its synthetic plate makes the key threshold, softness, despill and blending space visible. It omits the noise and complex edges of real footage.
+Try the [compositing lab](assets/vfx_study/compositing.html). Its synthetic plate makes the key threshold, softness, despill and blending space visible. It omits the noise and complex edges of real footage.
 
 ### Lighting and rendering
 
@@ -17171,13 +18569,13 @@ The bundled Blender manual topics consulted include [Color Spill](https://docs.b
 
 ### Camera fitting exercise
 
-The [matchmove lab](../../../assets/vfx_study/matchmove.html) projects known 3D points through a pinhole camera. It fits six pose parameters by minimizing image-space reprojection error with iterative least squares. Green circles mark observations and orange crosses mark projections from the fitted pose.
+The [matchmove lab](assets/vfx_study/matchmove.html) projects known 3D points through a pinhole camera. It fits six pose parameters by minimizing image-space reprojection error with iterative least squares. Green circles mark observations and orange crosses mark projections from the fitted pose.
 
 At zero noise and the correct focal length, the fit recovers the synthetic pose. With a wrong focal length, points at different depths expose a larger residual. A flat scene can produce a small residual with an incorrect pose. This illustrates why a low error alone does not prove a reliable camera solve. The exercise uses known geometry and does not reconstruct unknown points or lens distortion.
 
 ### Shutter and temporal sampling
 
-The [shutter lab](../../../assets/vfx_study/shutter.html) compares a single instant with samples across an exposure interval. At frame rate f and shutter angle θ, exposure duration is θ / (360 × f) seconds. A 180° shutter at 24 fps exposes for about 1/48 second.
+The [shutter lab](assets/vfx_study/shutter.html) compares a single instant with samples across an exposure interval. At frame rate f and shutter angle θ, exposure duration is θ / (360 × f) seconds. A 180° shutter at 24 fps exposes for about 1/48 second.
 
 Repeated shapes can alias in time. A three-blade rotor at 480 RPM turns one blade spacing per frame at 24 fps, making the sharp pattern appear stationary. Shorter exposures preserve sharper motion. Longer exposures integrate more of the path. Too few time samples can produce distinct ghosts.
 
@@ -17185,11 +18583,11 @@ Motion-vector blur can be efficient, but disocclusions, transparency and complex
 
 ## 19. Light transport and rendering
 
-The [light transport lab](../../../assets/vfx_study/pathtrace.html) progressively traces rays through a fixed scene. It includes diffuse reflection, a mirror, refraction with a Fresnel approximation, an area light and a sky gradient. It can sample the light directly or rely on randomly scattered rays.
+The [light transport lab](assets/vfx_study/pathtrace.html) progressively traces rays through a fixed scene. It includes diffuse reflection, a mirror, refraction with a Fresnel approximation, an area light and a sky gradient. It can sample the light directly or rely on randomly scattered rays.
 
-![Light transport comparisons](../../../assets/blender/vfx_study/light_transport.png)
+![Light transport comparisons](assets/blender/vfx_study/light_transport.png)
 
-The [comparison generator](../../../assets/vfx_study/render_transport_sheet.cjs) renders one sample with direct lighting at top left and 32 samples at top right. Bottom left uses 32 samples without direct light sampling. Bottom right uses 32 samples with one bounce. The low sample image has visible noise. Direct sampling helps find the small light. Limiting bounces removes indirect paths and changes reflections.
+The [comparison generator](assets/vfx_study/render_transport_sheet.cjs) renders one sample with direct lighting at top left and 32 samples at top right. Bottom left uses 32 samples without direct light sampling. Bottom right uses 32 samples with one bounce. The low sample image has visible noise. Direct sampling helps find the small light. Limiting bounces removes indirect paths and changes reflections.
 
 ### Rendering principles
 
@@ -17242,15 +18640,15 @@ The bundled Blender manual entries consulted include Rigid Body World, Cloth Col
 
 ## 21. Volume rendering
 
-The [volume lab](../../../assets/vfx_study/volume.html) integrates single scattering through a bounded medium. It compares a uniform medium with a procedural plume. Extinction controls the loss of light along a path. Scattering redirects some light toward the viewer.
+The [volume lab](assets/vfx_study/volume.html) integrates single scattering through a bounded medium. It compares a uniform medium with a procedural plume. Extinction controls the loss of light along a path. Scattering redirects some light toward the viewer.
 
 For constant extinction σ and distance d, transmittance is exp(−σd). In a varying medium, integrate extinction along the ray. The lab approximates that integral with steps. It also traces a short path toward the light to estimate how much light reaches each sample.
 
 The Henyey–Greenstein phase function models directional scattering. In this study, positive g favors forward scattering and negative g favors backward scattering. The lab keeps the scattering albedo at 0.85. It omits multiple scattering and external shadow casters.
 
-![Volume scattering comparisons](../../../assets/blender/vfx_study/volume_scattering.png)
+![Volume scattering comparisons](assets/blender/vfx_study/volume_scattering.png)
 
-The top row shows uniform density and a plume with isotropic scattering. The bottom row shows the plume with positive and negative g. The [sheet generator](../../../assets/vfx_study/render_volume_sheet.cjs) uses the same integrator as the lab.
+The top row shows uniform density and a plume with isotropic scattering. The bottom row shows the plume with positive and negative g. The [sheet generator](assets/vfx_study/render_volume_sheet.cjs) uses the same integrator as the lab.
 
 The automated checks compare uniform transmittance with the analytic expression and numerically integrate the phase function to check normalization. Production volumes also need appropriate density fields, integration quality, light transport and temporal stability.
 
@@ -17300,7 +18698,7 @@ The snapshot included enabled camera-local breeze and surge motes, hotspot spark
 
 ## 24. Fluid simulation study
 
-The [fluid lab](../../../assets/vfx_study/fluid.html) uses a 64 × 64 grid with velocity components and a smoke-density field. Dragging injects a local velocity and density. A continuous source near the bottom feeds the plume.
+The [fluid lab](assets/vfx_study/fluid.html) uses a 64 × 64 grid with velocity components and a smoke-density field. Dragging injects a local velocity and density. A continuous source near the bottom feeds the plume.
 
 1. Apply buoyancy to the vertical velocity using density.
 2. Diffuse velocity to smooth neighboring values.
@@ -17316,7 +18714,7 @@ The offline checks exercise finite values and divergence reduction. Run `node as
 
 ## 25. Procedural textures and shader masks
 
-The [shader lab](../../../assets/vfx_study/shader.html) evaluates UV-based patterns on the CPU. It compares fractal noise, a threshold dissolve, cellular caustics, a ring distance field and a flowing mask. The controls expose edge width, distortion and repetition.
+The [shader lab](assets/vfx_study/shader.html) evaluates UV-based patterns on the CPU. It compares fractal noise, a threshold dissolve, cellular caustics, a ring distance field and a flowing mask. The controls expose edge width, distortion and repetition.
 
 ### Coordinates and noise
 
@@ -17344,19 +18742,19 @@ The [texture guide](https://create.roblox.com/docs/parts/textures-decals) and Bl
 
 ### Pattern comparison
 
-![Six shader mask studies](../../../assets/blender/vfx_study/shader_masks.png)
+![Six shader mask studies](assets/blender/vfx_study/shader_masks.png)
 
-The top row shows noise, dissolve and unwarped caustics. The bottom row shows the ring mask, flowing mask and warped caustics. The [sheet generator](../../../assets/vfx_study/render_shader_sheet.cjs) uses the same functions as the interactive lab.
+The top row shows noise, dissolve and unwarped caustics. The bottom row shows the ring mask, flowing mask and warped caustics. The [sheet generator](assets/vfx_study/render_shader_sheet.cjs) uses the same functions as the interactive lab.
 
 The warped caustics bend the cell edges strongly at the selected setting. For calm water, lower the warp and compare the result at gameplay distance. The dissolve's warm band follows the threshold. A narrow band can alias when the object becomes small.
 
 ### Sprite sheet production
 
-![Sprite studies composited over dark](../../../assets/blender/vfx_study/sprite_preview.png)
+![Sprite studies composited over dark](assets/blender/vfx_study/sprite_preview.png)
 
-The [generator](../../../assets/vfx_study/build_sprite_studies.cjs) writes three 512 × 512 RGBA sheets with 4 × 4 frames. The preview shows burst, smoke and fire from left to right. Each frame has a transparent gutter. The burst expands and fades, smoke varies its noise mask, and fire changes its tapered shape. The preview composites the alpha over a dark background to make it visible.
+The [generator](assets/vfx_study/build_sprite_studies.cjs) writes three 512 × 512 RGBA sheets with 4 × 4 frames. The preview shows burst, smoke and fire from left to right. Each frame has a transparent gutter. The burst expands and fades, smoke varies its noise mask, and fire changes its tapered shape. The preview composites the alpha over a dark background to make it visible.
 
-The [burst](../../../assets/blender/vfx_study/burst_flipbook.png), [smoke](../../../assets/blender/vfx_study/smoke_flipbook.png) and [fire](../../../assets/blender/vfx_study/fire_flipbook.png) sheets are local study files. The smoke and fire sequences have no seamless loop guarantee. Check the first and last frames before selecting a playback mode. The burst is a flat radial sprite. A water-surface ring needs appropriate surface alignment.
+The [burst](assets/blender/vfx_study/burst_flipbook.png), [smoke](assets/blender/vfx_study/smoke_flipbook.png) and [fire](assets/blender/vfx_study/fire_flipbook.png) sheets are local study files. The smoke and fire sequences have no seamless loop guarantee. Check the first and last frames before selecting a playback mode. The burst is a flat radial sprite. A water-surface ring needs appropriate surface alignment.
 
 Run `node assets/vfx_study/test_sprite_studies.cjs` to check dimensions, transparent borders and the burst's final frame. Importing and validating a texture in Roblox requires an authorized asset upload and a Studio test. These files have not been uploaded.
 
@@ -17382,7 +18780,7 @@ Contemporary interfaces draw on these and many other traditions. A game can comb
 
 ## Compare art directions
 
-![Three treatments of the same license information](../../../assets/ui_ux_study/research/art-direction-study.svg)
+![Three treatments of the same license information](assets/ui_ux_study/research/art-direction-study.svg)
 
 The three treatments preserve level, progress and the details action. The first emphasizes a modular grid. The second uses an editorial title and restrained numeric hierarchy. The third brings a nautical theme into the frame. These are contemporary practice concepts inspired by design vocabulary, with no claim of historical authenticity.
 
@@ -17428,7 +18826,7 @@ Run `node assets/ui_ux_study/research/workload.cjs`. The fictional compact panel
 4. Compare each participant’s ratings across layouts. Inspect individual dimensions and differences, including missing responses. Small samples support exploratory findings with substantial uncertainty.
 5. Revise the layout based on the task evidence. A lower score alone does not establish better accessibility or a successful interaction.
 
-Use the [task panel](../../../assets/ui_ux_study/task-panel.html) for a rehearsal. Run `node --test assets/ui_ux_study/research/workload.test.cjs` to check the scoring functions. The exercise does not administer the original questionnaire or validate its use with players.
+Use the [task panel](assets/ui_ux_study/task-panel.html) for a rehearsal. Run `node --test assets/ui_ux_study/research/workload.test.cjs` to check the scoring functions. The exercise does not administer the original questionnaire or validate its use with players.
 
 ## Interpret paired ratings
 
@@ -17446,7 +18844,7 @@ The order groups in this example are descriptive. A study needs an appropriate s
 
 ## Evidence
 
-The [HUD controller](../../../src/StarterPlayer/StarterPlayerScripts/World/WorldStatusUiController.luau) presents time, weather and tide in a pill and more detail in a popover. In a desktop Play Solo session, the pill displayed “Day • Clear • High Tide.” Clicking it opened a dark panel with the time, weather, tide, event and modifiers. The visible text was small relative to the scene, especially the modifier line. The live pill measured 216 × 36 and the panel 272 × 166 in client coordinates. The controller and live dimensions agreed for this state.
+The [HUD controller](src/StarterPlayer/StarterPlayerScripts/World/WorldStatusUiController.luau) presents time, weather and tide in a pill and more detail in a popover. In a desktop Play Solo session, the pill displayed “Day • Clear • High Tide.” Clicking it opened a dark panel with the time, weather, tide, event and modifiers. The visible text was small relative to the scene, especially the modifier line. The live pill measured 216 × 36 and the panel 272 × 166 in client coordinates. The controller and live dimensions agreed for this state.
 
 The console reported memory-only persistence and no other messages in the returned output. Studio was returned to Edit mode without saving the place. The event warning and active states were not observed in this session.
 
@@ -17461,15 +18859,15 @@ The console reported memory-only persistence and no other messages in the return
 
 ## Compact viewport measurements
 
-The [viewport scaler](../../../src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) includes WorldStatusHUD and uses the smaller of width/1020 and height/600, clamped to 0.55–1. In Studio's iPhone 17 Pro simulation, a 750 × 381 resolution override produced a 625 × 360 camera viewport, a 0.600 scale and a 129.6 × 21.6 pill. The iPhone 7 with a 666 × 374 override produced a 665 × 373 viewport, a 0.622 scale and a 134.28 × 22.38 pill. These are client-coordinate measurements. The requested simulator resolution and camera viewport can differ.
+The [viewport scaler](src/StarterPlayer/StarterPlayerScripts/ResponsiveHud.client.luau) includes WorldStatusHUD and uses the smaller of width/1020 and height/600, clamped to 0.55–1. In Studio's iPhone 17 Pro simulation, a 750 × 381 resolution override produced a 625 × 360 camera viewport, a 0.600 scale and a 129.6 × 21.6 pill. The iPhone 7 with a 666 × 374 override produced a 665 × 373 viewport, a 0.622 scale and a 134.28 × 22.38 pill. These are client-coordinate measurements. The requested simulator resolution and camera viewport can differ.
 
-Both measured heights fall below the [mobile QA guidance](../../../.agents/skills/mobile-ui-qa/SKILL.md) project threshold of 44 rendered units. The pill was visible in both captures. A simulated mouse click on the touch-enabled first viewport did not open the popover, so mobile dismissal and popover readability remain unverified. Test real touch activation, safe insets and physical-device readability before deciding on a layout change. Studio was returned to Edit with the original default device and matching observed rendering and performance settings.
+Both measured heights fall below the [mobile QA guidance](.agents/skills/mobile-ui-qa/SKILL.md) project threshold of 44 rendered units. The pill was visible in both captures. A simulated mouse click on the touch-enabled first viewport did not open the popover, so mobile dismissal and popover readability remain unverified. Test real touch activation, safe insets and physical-device readability before deciding on a layout change. Studio was returned to Edit with the original default device and matching observed rendering and performance settings.
 
 ## Design exercise
 
 Compare the current pill with a version that preserves the short event name and exposes the remaining details on demand. Ask players what is happening, how long it lasts and where to find modifiers. Record independent answers, misreadings, device and input method. Check that the larger target and any notice leave nearby controls and the fishing scene usable. Treat the proposed layout as a hypothesis until tested.
 
-![Three compact HUD layout concepts](../../../assets/ui_ux_study/research/world-status-sheet.png)
+![Three compact HUD layout concepts](assets/ui_ux_study/research/world-status-sheet.png)
 
 The middle concept keeps day, weather and tide visible in the calm state, with a short event name and countdown during an event. It uses 188 × 44 client units. The right concept uses 88 × 44 units and requires opening the panel to learn the weather or tide. Both leave more vertical space occupied than the current pill. The neighboring level pill also needs a touch-size review.
 
@@ -17477,7 +18875,7 @@ Prefer the middle concept for the next comparison if players often check conditi
 
 Regenerate the sheet with `node assets/ui_ux_study/research/world-status-sheet.cjs` and `& assets/ui_ux_study/research/render-world-status-sheet.ps1` in PowerShell. Run `node --test assets/ui_ux_study/research/world-status-sheet.test.cjs` for the drawing checks.
 
-The [interactive study](../../../assets/ui_ux_study/world-status-study.html) lets you compare layouts, replay notices, change event phases and enlarge text. Open the panel while a notice is visible. The current layout can overlap the panel in the estimated geometry. The proposals suppress the notice while details are open. Notice width and placement are illustrative, so verify real overlap in Studio. Run `node --test assets/ui_ux_study/world-status-study.test.cjs assets/ui_ux_study/world-status-study-ui.test.cjs` for the model and interface adapter checks.
+The [interactive study](assets/ui_ux_study/world-status-study.html) lets you compare layouts, replay notices, change event phases and enlarge text. Open the panel while a notice is visible. The current layout can overlap the panel in the estimated geometry. The proposals suppress the notice while details are open. Notice width and placement are illustrative, so verify real overlap in Studio. Run `node --test assets/ui_ux_study/world-status-study.test.cjs assets/ui_ux_study/world-status-study-ui.test.cjs` for the model and interface adapter checks.
 
 ### Browser review
 

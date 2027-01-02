@@ -1,0 +1,24 @@
+<string>:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 877, 'triangles': 1526, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Info: Saved as "Fish_Sawfish.blend"
+
+FBX export starting... 'C:\\Users\\Felix\\Desktop\\ROBLOX GAME DEV\\assets\\blender\\super_rare_fish\\Sawfish\\Fish_Sawfish.fbx'
+(bpy.data.armatures['Sawfish Spine'], 'POSE')
+export finished in 0.0189 sec.
+INFO Draco is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_meshopt_bridge.dll
+19:17:44 | INFO: Starting glTF 2.0 export
+19:17:44 | INFO: Extracting primitive: Sawfish - hand-shaped faceted mesh
+19:17:44 | INFO: Primitives created: 1
+19:17:44 | INFO: Finished glTF 2.0 export in 0.03176426887512207 s
+<string>:65: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:17.328  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\Sawfish\Sawfish - Blender Preview.png'
+00:23.906  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\Sawfish\Sawfish - Side QA.png'
+00:30.906  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\Sawfish\Sawfish - Top QA.png'
+00:40.171  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\Sawfish\Sawfish - Mouth QA.png'
+
+FBX version: 7400
+Sawfish VERIFIED {'vertices': 877, 'triangles': 1526, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08, 'roundtrip_triangles': 1526, 'roundtrip_color_count': 13, 'palette_counts_match': True, 'roundtrip_bones': ['Spine_Head', 'Spine_Mid', 'Spine_Tail', 'Tail_Fin'], 'baked_animation': False, 'studio_import_tested': False, 'roundtrip_faces_with_blended_normals': 641, 'source_smooth_faces': 659, 'source_torso_faces': 421, 'posed_vertices_finite': True}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

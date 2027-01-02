@@ -390,12 +390,12 @@ local EPISODE_LIST: { EpisodeSpec } = {
 		title = "Rain Day",
 		zoneId = "Driftshore",
 		futureHook = "M6_SubZone",
-		triggerSummary = "Catch a Crappie or haul in Driftshore during Light Rain or a Squall.",
+		triggerSummary = "Catch a Crappie or haul in Driftshore during Sunshower, Rain, or a Squall.",
 		prereqId = "S1_E06",
 		trigger = {
 			fishId = "Crappie",
 			zoneId = "Driftshore",
-			weather = { "LightRain", "Squall" },
+			weather = { "LightRain", "Rain", "Squall" },
 		},
 		lines = {
 			{

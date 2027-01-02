@@ -17,13 +17,23 @@ export type Round = {
 	challengeIsResisting: boolean,
 	challengePerfectHalfWidth: number,
 	challengeGoodHalfWidth: number,
+ fightActive: boolean,
+ fightStartAt: number,
+ fightCount: number,
+ fightLastSequence: number,
+ fightLastAt: number,
 }
 
 local ChallengeRound = {}
 
 function ChallengeRound.Reset(session: Round)
 	session.castMode = CastingConstants.MODES.Easy
-	session.challengeActive = false
+	session.fightActive = false
+ session.fightStartAt = 0
+ session.fightCount = 0
+ session.fightLastSequence = 0
+ session.fightLastAt = -math.huge
+ session.challengeActive = false
 	session.challengeResolved = false
 	session.challengeGrade = nil
 	session.challengeWindowStartAt = 0
@@ -62,7 +72,8 @@ function ChallengeRound.ResolveSubmission(session: Round, now: number): string
 	local elapsed = now - session.challengeWindowStartAt
 	local grade = CastingConstants.CHALLENGE_GRADES.Miss
 	if elapsed >= 0 and elapsed <= session.challengeWindowDuration + CastingConstants.CHALLENGE_LATENCY_GRACE then
-		local progress = math.clamp(elapsed / math.max(session.challengeWindowDuration, 0.1), 0, 1)
+		local phase = (elapsed / CastingConstants.CHALLENGE_LEG_DURATION) % 2
+  local progress = if phase <= 1 then phase else 2 - phase
 		local delta = math.abs(progress - session.challengeTargetCenter)
 		if delta <= session.challengePerfectHalfWidth then
 			grade = CastingConstants.CHALLENGE_GRADES.Perfect
@@ -91,6 +102,23 @@ function ChallengeRound.Expire(session: Round, now: number): boolean
 		return true
 	end
 	return false
+end
+
+-- Accept each sequence at most once and enforce the server receipt-rate limit.
+function ChallengeRound.SubmitFight(session: Round, payload: any, now: number): boolean
+	if typeof(payload) ~= "table" or payload.cycleId ~= session.cycleId or not session.fightActive then return false end
+	local sequence = payload.sequence
+	if typeof(sequence) ~= "number" or sequence ~= sequence or math.abs(sequence) == math.huge
+		or sequence % 1 ~= 0 or sequence <= session.fightLastSequence or sequence > 1000000 then return false end
+	session.fightLastSequence = sequence
+	if now < session.fightStartAt or now > session.fightStartAt + CastingConstants.CHALLENGE_FIGHT_DURATION + CastingConstants.CHALLENGE_LATENCY_GRACE
+		or now - session.fightLastAt < CastingConstants.CHALLENGE_FIGHT_MIN_INTERVAL then return false end
+	session.fightLastAt = now
+	session.fightCount += 1
+	if session.fightCount >= CastingConstants.CHALLENGE_FIGHT_TAPS then
+		session.fightActive = false
+	end
+	return true
 end
 
 return table.freeze(ChallengeRound)

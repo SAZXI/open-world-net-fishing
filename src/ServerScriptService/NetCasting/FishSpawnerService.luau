@@ -451,7 +451,7 @@ local function rollSpawnMutations(chance: number): { string }
 	return result
 end
 
-local function spawnShadowInZone(zone: ZoneRecord, now: number, refillNear: Vector3?): boolean
+local function spawnShadowInZone(zone: ZoneRecord, now: number, refillNear: Vector3?, refillForward: Vector3?): boolean
 	if VisibleFish.Enabled and (zone.zoneId ~= VisibleFish.ZoneId or #visibleSpecies == 0) then
 		return false
 	end
@@ -468,8 +468,16 @@ local function spawnShadowInZone(zone: ZoneRecord, now: number, refillNear: Vect
 	for _ = 1, 12 do
 		local sx: number?, sz: number?
 		if refillNear then
-			local angle = rng:NextNumber(0, math.pi * 2)
-			local distance = rng:NextNumber(12, 80)
+			local angle: number
+			local distance: number
+			if refillForward and rng:NextNumber() < 0.65 then
+				local baseAngle = math.atan2(refillForward.Z, refillForward.X)
+				angle = baseAngle + rng:NextNumber(-math.rad(65), math.rad(65))
+				distance = rng:NextNumber(16, 86)
+			else
+				angle = rng:NextNumber(0, math.pi * 2)
+				distance = rng:NextNumber(12, 80)
+			end
 			local x = refillNear.X + math.cos(angle) * distance
 			local z = refillNear.Z + math.sin(angle) * distance
 			if ZoneMapConfig.IsValidWaterPositionInZone(zone.zoneId, x, z, EDGE_MARGIN) then
@@ -1126,23 +1134,33 @@ local function updateRift(now: number)
 	end
 end
 
+local NEARBY_REFILL_TARGET = 12
+local NEARBY_REFILL_RECYCLE_DISTANCE = 150
 local nextNearbyRefillAt = 0
 local refillPlayerIndex = 0
 local function refillNearbyFish(now: number)
 	if now < nextNearbyRefillAt then return end
 	nextNearbyRefillAt = now + 0.5
-	local positions: { Vector3 } = {}
+	local playersData: { { pos: Vector3, forward: Vector3? } } = {}
 	for _, player in Players:GetPlayers() do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") then table.insert(positions, root.Position) end
+		if root and root:IsA("BasePart") then
+			local vel = root.AssemblyLinearVelocity
+			local flatVel = Vector3.new(vel.X, 0, vel.Z)
+			local forward = if flatVel.Magnitude > 4
+				then flatVel.Unit
+				else flattenUnitXZ(root.CFrame.LookVector)
+			table.insert(playersData, { pos = root.Position, forward = forward })
+		end
 	end
-	if #positions == 0 then return end
+	if #playersData == 0 then return end
 
 	-- Rotate the starting player and limit work per pass.
 	local attempts = 0
-	for offset = 1, #positions do
+	for offset = 1, #playersData do
 		if attempts >= 6 then break end
-		local pos = positions[(refillPlayerIndex + offset - 1) % #positions + 1]
+		local entry = playersData[(refillPlayerIndex + offset - 1) % #playersData + 1]
+		local pos = entry.pos
 		local zoneId = ZoneMapConfig.GetZoneAtPosition(pos.X, pos.Z)
 		local zone = zones[zoneId]
 		if not zone or (VisibleFish.Enabled and zoneId ~= VisibleFish.ZoneId) then continue end
@@ -1155,22 +1173,22 @@ local function refillNearbyFish(now: number)
 		end
 		local cap = if VisibleFish.Enabled then math.min(zone.maxShadows, VisibleFish.MaxRecords) else zone.maxShadows
 		local count = countShadowsInZone(zoneId)
-		for _ = 1, math.min(3, 8 - nearby) do
+		for _ = 1, math.min(3, NEARBY_REFILL_TARGET - nearby) do
 			if attempts >= 6 then break end
 			local replace: ShadowRecord? = nil
 			if count >= cap then
-				local farthest = 220
+				local farthest = NEARBY_REFILL_RECYCLE_DISTANCE
 				for _, shadow in pairs(shadows) do
 					if shadow.zoneId ~= zoneId or shadow.hotspotId or shadow.isTrophy or shadow.soakLocks > 0 then continue end
 					local p = evaluateShadowPos(shadow, now)
 					local nearest = math.huge
-					for _, other in positions do nearest = math.min(nearest, horizontalDistance(p, other)) end
+					for _, other in playersData do nearest = math.min(nearest, horizontalDistance(p, other.pos)) end
 					if nearest > farthest then replace, farthest = shadow, nearest end
 				end
 				if not replace then break end
 			end
 			attempts += 1
-			if not spawnShadowInZone(zone, now, pos) then break end
+			if not spawnShadowInZone(zone, now, pos, entry.forward) then break end
 			if replace then
 				despawnShadow(replace, "Rebalanced", now, nil)
 			else
@@ -1178,7 +1196,7 @@ local function refillNearbyFish(now: number)
 			end
 		end
 	end
-	refillPlayerIndex = (refillPlayerIndex + 1) % #positions
+	refillPlayerIndex = (refillPlayerIndex + 1) % #playersData
 end
 
 local function runSpawnerLoop()
@@ -1491,6 +1509,9 @@ local function buildContextualMutationMults(
 
 	if weather == "LightRain" then
 		boost("Storm", 2.2)
+	elseif weather == "Rain" then
+		boost("Storm", 2.6)
+		boost("Bubble", 1.25)
 	elseif weather == "Squall" then
 		boost("Storm", 3.2)
 		boost("Bubble", 1.5)

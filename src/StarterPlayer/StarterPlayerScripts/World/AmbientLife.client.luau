@@ -402,7 +402,7 @@ table.insert(connections, RunService.Heartbeat:Connect(function(dt)
 					local surface = surfaceKind(hit)
 					if surface then footfall(hit.Position, surface == "Grass") end
 					local weather = Environment.GetOceanSnapshot().weather
-					if (weather == "LightRain" or weather == "Squall") and hit.Normal.Y > 0.75 then
+					if (weather == "LightRain" or weather == "Rain" or weather == "Squall") and hit.Normal.Y > 0.75 then
 						wetFootfall(hit.Position, hit.Normal)
 					end
 				end

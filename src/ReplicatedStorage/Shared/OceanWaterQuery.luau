@@ -26,8 +26,8 @@ end
 function OceanWaterQuery.GetSurface(point: Vector3, params: RaycastParams): Vector3?
 	if not OceanWaterQuery.IsOceanArea(point.X, point.Z) then return nil end
 	local y = ZoneMapConfig.WATER_SURFACE_Y
-	-- Collidable docks and other solid structures can occupy the ocean.
-	local obstruction = workspace:Raycast(Vector3.new(point.X, y + 12, point.Z), Vector3.new(0, -12.25, 0), params)
+	-- Collidable docks, coastal cliffs, and solid structures can occupy or overhang the ocean.
+	local obstruction = workspace:Raycast(Vector3.new(point.X, y + 120, point.Z), Vector3.new(0, -120.25, 0), params)
 	if obstruction then return nil end
 	return Vector3.new(point.X, y, point.Z)
 end

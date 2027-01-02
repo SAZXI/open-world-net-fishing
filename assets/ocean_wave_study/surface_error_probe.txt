@@ -1,0 +1,53 @@
+local wave = require(game:GetService("ReplicatedStorage").Shared.OceanWaveMath)
+local rng=Random.new(20261218)
+local out={}
+local function run(n,extent,amp,steep)
+ local cell=2*extent/(n-1)
+ local ox,oz=600,-4000
+ ox=math.floor(ox/cell+0.5)*cell
+ oz=math.floor(oz/cell+0.5)*cell
+ local positions={}
+ local function surface(x,z)
+  local scale=wave.GetSpatialScale(x,z)
+  local d=wave.EvaluateSurface(x,z,1234.5,amp,steep,scale)
+  return Vector3.new(x+d.X,d.Y+wave.GetCoveDepression(x,z),z+d.Z)
+ end
+ for iz=0,n-1 do
+  for ix=0,n-1 do
+   positions[iz*n+ix+1]=surface(ox-extent+ix*cell,oz-extent+iz*cell)
+  end
+  if iz%8==0 then task.wait() end
+ end
+ local sumMesh,sumHeight,maxMesh,maxHeight=0,0,0,0
+ for j=1,1000 do
+  local ix,iz=rng:NextInteger(0,n-2),rng:NextInteger(0,n-2)
+  local u,v=rng:NextNumber(),rng:NextNumber()
+  local a=iz*n+ix+1
+  local p
+  if v>=u then
+   p=positions[a]*(1-v)+positions[a+n]*(v-u)+positions[a+n+1]*u
+  else
+   p=positions[a]*(1-u)+positions[a+n+1]*v+positions[a+1]*(u-v)
+  end
+  -- Invert horizontal displacement to sample the continuous surface at p.XZ.
+  local x,z=p.X,p.Z
+  for k=1,10 do
+   local d=wave.EvaluateSurface(x,z,1234.5,amp,steep,wave.GetSpatialScale(x,z))
+   x,z=p.X-d.X,p.Z-d.Z
+  end
+  local check=surface(x,z)
+  assert(math.abs(check.X-p.X)<0.001 and math.abs(check.Z-p.Z)<0.001,"inverse did not converge")
+  local exact=check.Y
+  local sampled=wave.SampleHeight(p.X,p.Z,1234.5,amp,wave.GetSpatialScale(p.X,p.Z))+wave.GetCoveDepression(p.X,p.Z)
+  local em,eh=math.abs(p.Y-exact),math.abs(sampled-exact)
+  sumMesh+=em*em;sumHeight+=eh*eh
+  maxMesh=math.max(maxMesh,em);maxHeight=math.max(maxHeight,eh)
+  if j%100==0 then task.wait() end
+ end
+ return {grid=n,amplitude=amp,cell=cell,meshRms=math.sqrt(sumMesh/1000),meshMax=maxMesh,heightSamplerRms=math.sqrt(sumHeight/1000),heightSamplerMax=maxHeight}
+end
+for _,spec in {{40,280},{24,180}} do
+ table.insert(out,run(spec[1],spec[2],0.4,0.2))
+ table.insert(out,run(spec[1],spec[2],3,0.92))
+end
+return game:GetService("HttpService"):JSONEncode(out)

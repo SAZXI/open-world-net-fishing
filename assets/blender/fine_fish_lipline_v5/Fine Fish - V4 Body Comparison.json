@@ -1,0 +1,38 @@
+[
+  {
+    "id": "Pike",
+    "matched_face_and_corner_color_count_away_from_muzzle": 607
+  },
+  {
+    "id": "Salmon",
+    "matched_face_and_corner_color_count_away_from_muzzle": 593
+  },
+  {
+    "id": "Walleye",
+    "matched_face_and_corner_color_count_away_from_muzzle": 503
+  },
+  {
+    "id": "Clownfish",
+    "matched_face_and_corner_color_count_away_from_muzzle": 333
+  },
+  {
+    "id": "Angelfish",
+    "matched_face_and_corner_color_count_away_from_muzzle": 337
+  },
+  {
+    "id": "ReefRay",
+    "matched_face_and_corner_color_count_away_from_muzzle": 428
+  },
+  {
+    "id": "KelpEel",
+    "matched_face_and_corner_color_count_away_from_muzzle": 489
+  },
+  {
+    "id": "Pufferfish",
+    "matched_face_and_corner_color_count_away_from_muzzle": 473
+  },
+  {
+    "id": "Barracuda",
+    "matched_face_and_corner_color_count_away_from_muzzle": 383
+  }
+]

@@ -13,6 +13,7 @@ local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local FishShadowVisualController = require(script.Parent:WaitForChild("FishShadowVisualController"))
 local FishCatchAnimation = require(script.Parent:WaitForChild("FishCatchAnimation"))
 local NetAimPreview = require(script.Parent:WaitForChild("NetAimPreview"))
+local FishingAudio = require(script.Parent:WaitForChild("FishingAudioController"))
 local NetVisualController = require(script.Parent:WaitForChild("NetVisualController"))
 local FishingCharacterController = require(script.Parent:WaitForChild("FishingCharacterController"))
 local HeldFishController = require(script.Parent:WaitForChild("HeldFishController"))
@@ -79,6 +80,7 @@ NetHudController.Init({
 })
 
 local activeChallengeCycleId: number? = nil
+local fighting = false
 
 CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 	if typeof(payload) ~= "table" then
@@ -95,8 +97,9 @@ CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 		FishingCharacterController.OnGrade(payload.challengeGrade)
 	end
 
-	if typeof(payload.challengeWindow) == "table" and typeof(payload.cycleId) == "number" then
+	if (typeof(payload.challengeWindow) == "table" or typeof(payload.fightWindow) == "table") and typeof(payload.cycleId) == "number" then
 		activeChallengeCycleId = payload.cycleId
+		fighting = typeof(payload.fightWindow) == "table"
 	end
 	if
 		typeof(payload.challengeGrade) == "string"
@@ -105,10 +108,11 @@ CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 		or state == CastingConstants.STATES.Cooldown
 	then
 		activeChallengeCycleId = nil
+		fighting = false
 	end
 
 	NetAimPreview.SetState(state, autoEnabled)
-	NetInputController.SetState(state, autoEnabled, activeChallengeCycleId)
+	NetInputController.SetState(state, autoEnabled, activeChallengeCycleId, fighting)
 	if typeof(payload.errorCode) == "string" then
 		NetInputController.SetTouchAimArmed(false)
 	end
@@ -116,5 +120,10 @@ CastStateChanged.OnClientEvent:Connect(function(payload: { [string]: any })
 end)
 
 HaulCompleted.OnClientEvent:Connect(function(payload: { [string]: any })
+	if typeof(payload) ~= "table" then return end
+	if (typeof(payload.catches) == "table" and #payload.catches > 0)
+		or (typeof(payload.autoSoldCount) == "number" and payload.autoSoldCount > 0) then
+		FishingAudio.Play("Catch")
+	end
 	NetHudController.OnHaulCompleted(payload)
 end)

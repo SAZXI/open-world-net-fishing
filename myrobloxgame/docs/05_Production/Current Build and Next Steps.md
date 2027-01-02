@@ -2,12 +2,12 @@
 title: Current Build and Next Steps
 status: active
 area: production
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Current Build and Next Steps
 
-This is Fishnett’s current handoff. Use [[Release Validation Phases]] for sign-off criteria and [[Sprint Board]] for the work queue. Older reviews describe the build tested at the time, not current release status.
+This is Fishnett’s current handoff. Use [[Release Validation Phases]] for sign-off criteria and [[Sprint Board]] for the work queue. Use [[Fishnett Research Implementation Plan]] for the active research priorities and deferred changes. Older reviews describe the build tested at the time, not current release status.
 
 ## Which file to open
 
@@ -19,21 +19,24 @@ This is Fishnett’s current handoff. Use [[Release Validation Phases]] for sign
 
 The comparison above is against saved local files. It does not establish the state of an open Studio session or a published place.
 
+The current open Edit place was checked separately on 27 December. Its 140 mapped scripts matched disk by normalized checksum. Its FishModels folders contained 56 hero models across Common, Uncommon, Unusual, Rare, Fine and DoubleRare. All 56 configured hero names resolved in their specified folders, each with at least one MeshPart and four Bones. All six distinct shadow names were present in ShadowModels. This inspection did not save the place or verify gameplay, deformation or asset ownership.
+
 ## Current status
 
 | Area | Implemented or saved | Still open |
 |---|---|---|
-| [[Fish_Roster]] | 65 configured species. The authored save has 10 Common, 10 Uncommon, 9 Unusual and 9 Rare templates. The nine Rare models each have one MeshPart and four Bones, and all 38 hero mappings (including the 9 Rare heroes) are now wired in `FishConfig` and resolve in Studio Edit mode (`38/38` hero, `65/65` shadow). | Verify the nine Rare assets in Play Solo (Fish Book, haul, and showcase) and consider switching their `ModelStreamingMode` from `Default` to `Atomic` to match Common/Uncommon/Unusual. No shadow, catch odds or tier changes were made. |
-| [[Sunny Island]] / [[Economy and Showcase System]] | Plot 01 only: Open Net Shed, branching sand approach, open-entry perimeter treatment, net bench, 20-fish catch crate, and one glass-front aquarium over three logical showcase slots. Existing allocator assigns a free plot on join; the owner sign and station data follow the assigned player. | Latest pilot was not tested in multiplayer, through a rejoin, or on mobile. No rollout to the other 11 plots. Review the display payload before release. |
+| [[Fish_Roster]] | 65 configured species. The open Edit place contains 56 hero models, including Fine and DoubleRare. The 56 configured hero names were found in the open place. The previously audited save contained 38. | Verify the newer assets in Fish Book, haul and showcase. Check each folder, rig, fallback and streaming behavior. Saving the open place remains a separate decision. |
+| [[Sunny Island]] / [[Economy and Showcase System]] | Latest Studio edit report: the shed-free design was applied to all 12 plots with centered entrances, aquariums, net benches, fish crates, and Career & Stats signs. All plot pads were matched to Plot 01. | Save/reopen is unconfirmed. Aquarium popup fix passed the build but was not verified opening at runtime. Multiplayer, rejoin, and mobile tests remain paused. |
 | [[Fishnett UI and HUD Design Plan]] | Harbor Signal and Playful Modern are the current direction. Desktop hotbar keys 1–5: Nets, Bag, Fish Book, Tasks, Map. Shop styling and the World Status redesign are in source. | Verify the integrated build on physical touch devices and on a controller, including shop transactions, sailing, and live World Event states. |
 | [[Fishnett VFX Design Studies]] | Catch reveals scale by tier; only Double Rare and Super Rare get the signature Glowtide Crest. Low FX limits particles and skips the camera push; Reduced Motion keeps the reveal still. | Check live audio, camera restoration and performance on a low-end phone. |
+| [[Fishnett VFX Design Playbook]] / [[Fishnett World Event Design Study]] | Source includes fragmented trailing ripples, Frost/Moss/Coral shapes, event sky and lighting profiles, warning hints and reduced-motion surface cues. Event audio studies are local renders. | Verify the effects in gameplay, including event transitions, overlapping casts and reduced motion. Event audio playback remains deferred. |
 | [[Story System]] | Player-facing Story is deferred for release (`STORY_ENABLED = false`). Keep the episode IDs, backend progression and saved progress. | Do not re-enable dialogue or Journal/Replay as part of unrelated UI work. |
 | [[Horizon Map Production Plan]] | Use the authored map as the baseline; treat art studies/proposals separately from playable layout. | Broader world changes, routes and device performance are not release-verified. |
 
 ## Recommended order
 
-1. **Finish the Rare visual integration.** Wire only the nine imported hero models. Keep fish IDs, shadow families, fishing rules and the existing 29 hero mappings unchanged. Confirm all nine resolve; log fallback behavior and visual checks.
-2. **Resume Plot 01 QA only when approved.** Use two local clients first: distinct automatic assignments, only the owner can store or edit fish, full-destination rejection leaves both inventories unchanged, and rejoining restores fish to the player rather than the old plot. Check station prompts and paths on touch before deciding on wider rollout.
-3. **Pass release gates against the same authored baseline.** Test phone/controller layout, cast/reveal/market, sailing and routes, and check asset permissions, live persistence and staging rollback. Keep physical-device and live checks open until run.
+1. **First authorized visual preview:** compare world-event motion and casting readability from the same Sunny Island pier view. See [[Fishnett Research Implementation Plan]].
+2. **Plot and persistence release gate:** resume only when authorized. Check the Plot 02 visitor aquarium, owner-only edits, inventory rejection and rejoin on a different plot.
+3. **Target-device release gates:** check real-phone HUD, catch audio and performance, first-session progression, and fish asset integration. Keep device and persistence checks open until run.
 
 Documentation only: no Studio playtest, sync, save, publish, or gameplay edit was performed for this update.

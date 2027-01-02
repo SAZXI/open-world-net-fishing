@@ -245,8 +245,10 @@ def make_kelp_blade(name: str, base: Vector, side_sign: float, length: float,
     vertices: list[tuple[float, float, float]] = []
     for center, half_width in zip(centers, widths):
         vertices.append(tuple(center + Vector((-half_width, 0.0, 0.0))))
-        vertices.append(tuple(center + Vector((half_width, 0.0, 0.0))))
-    faces = [(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)]
+        if half_width > 0:
+            vertices.append(tuple(center + Vector((half_width, 0.0, 0.0))))
+    # The tip is a single vertex, avoiding a collapsed final triangle.
+    faces = [(0, 1, 3), (0, 3, 2), (2, 3, 4)]
     mesh = bpy.data.meshes.new(name + "_Mesh")
     mesh.from_pydata(vertices, [], faces)
     mesh.materials.append(material)

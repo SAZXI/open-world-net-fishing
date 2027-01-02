@@ -1,0 +1,506 @@
+{
+  "MahiMahi": {
+    "triangles": 864,
+    "vertices": 476,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 22,
+    "signed_volume": 3.400698,
+    "dimensions_xyz_studs": [
+      2.0255,
+      5.2,
+      2.496
+    ],
+    "blender_y_bounds": [
+      -2.6,
+      2.6
+    ],
+    "roblox_z_bounds_expected": [
+      -2.6,
+      2.6
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.352,
+      "tail_y": 2.912,
+      "uv": true,
+      "vertex_color_roles": 10,
+      "max_influences": 4,
+      "max_weight_error": 1.30385160446167e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.75935
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.99447
+        }
+      }
+    }
+  },
+  "Tuna": {
+    "triangles": 788,
+    "vertices": 432,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 19,
+    "signed_volume": 3.959896,
+    "dimensions_xyz_studs": [
+      2.1327,
+      5.4,
+      2.322
+    ],
+    "blender_y_bounds": [
+      -2.7,
+      2.7
+    ],
+    "roblox_z_bounds_expected": [
+      -2.7,
+      2.7
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.404,
+      "tail_y": 3.024,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 8.940696716308594e-08,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.78856
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 2.07118
+        }
+      }
+    }
+  },
+  "Swordfish": {
+    "triangles": 740,
+    "vertices": 392,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 11,
+    "signed_volume": 2.569719,
+    "dimensions_xyz_studs": [
+      2.0935,
+      5.768,
+      2.436
+    ],
+    "blender_y_bounds": [
+      -2.968,
+      2.8
+    ],
+    "roblox_z_bounds_expected": [
+      -2.968,
+      2.8
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.456,
+      "tail_y": 3.136,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 1.1175870895385742e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.81776
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 2.14789
+        }
+      }
+    }
+  },
+  "Sturgeon": {
+    "triangles": 848,
+    "vertices": 476,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 26,
+    "signed_volume": 2.538584,
+    "dimensions_xyz_studs": [
+      2.0348,
+      5.3,
+      1.643
+    ],
+    "blender_y_bounds": [
+      -2.65,
+      2.65
+    ],
+    "roblox_z_bounds_expected": [
+      -2.65,
+      2.65
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.378,
+      "tail_y": 2.968,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 1.0151416063308716e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.64265
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.69537
+        }
+      }
+    }
+  },
+  "MoonCarp": {
+    "triangles": 828,
+    "vertices": 446,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 16,
+    "signed_volume": 3.088071,
+    "dimensions_xyz_studs": [
+      2.0815,
+      4.3847,
+      1.869
+    ],
+    "blender_y_bounds": [
+      -2.2427,
+      2.142
+    ],
+    "roblox_z_bounds_expected": [
+      -2.2427,
+      2.142
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.092,
+      "tail_y": 2.352,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 1.0523945093154907e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.53813
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.54816
+        }
+      }
+    }
+  },
+  "MorayEel": {
+    "triangles": 852,
+    "vertices": 466,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 20,
+    "signed_volume": 1.417909,
+    "dimensions_xyz_studs": [
+      0.7336,
+      5.2752,
+      1.0246
+    ],
+    "blender_y_bounds": [
+      -3.0352,
+      2.24
+    ],
+    "roblox_z_bounds_expected": [
+      -3.0352,
+      2.24
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.456,
+      "tail_y": 3.136,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 1.0989606380462646e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.81668
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.03081
+        }
+      }
+    }
+  },
+  "Stingray": {
+    "triangles": 772,
+    "vertices": 410,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 12,
+    "signed_volume": 2.232275,
+    "dimensions_xyz_studs": [
+      4.128,
+      4.8038,
+      0.621
+    ],
+    "blender_y_bounds": [
+      -2.2598,
+      2.544
+    ],
+    "roblox_z_bounds_expected": [
+      -2.2598,
+      2.544
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.248,
+      "tail_y": 2.688,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 9.778887033462524e-08,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.58183
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.91554
+        }
+      }
+    }
+  },
+  "Halibut": {
+    "triangles": 804,
+    "vertices": 434,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 16,
+    "signed_volume": 1.841103,
+    "dimensions_xyz_studs": [
+      2.4817,
+      4.752,
+      0.5287
+    ],
+    "blender_y_bounds": [
+      -2.304,
+      2.448
+    ],
+    "roblox_z_bounds_expected": [
+      -2.304,
+      2.448
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.248,
+      "tail_y": 2.688,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 1.2479722499847412e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.59005
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.70074
+        }
+      }
+    }
+  },
+  "ArcticChar": {
+    "triangles": 876,
+    "vertices": 486,
+    "non_manifold_edges": 0,
+    "loose_vertices": 0,
+    "zero_area_faces": 0,
+    "positive_volume_shells": 24,
+    "signed_volume": 1.832424,
+    "dimensions_xyz_studs": [
+      1.7409,
+      4.343,
+      1.677
+    ],
+    "blender_y_bounds": [
+      -2.15,
+      2.193
+    ],
+    "roblox_z_bounds_expected": [
+      -2.15,
+      2.193
+    ],
+    "has_uv": true,
+    "has_vcol": true,
+    "max_bone_influences": 4,
+    "unnormalized_vertices": 0,
+    "roundtrip": {
+      "bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "head_y": -1.118,
+      "tail_y": 2.408,
+      "uv": true,
+      "vertex_color_roles": 9,
+      "max_influences": 4,
+      "max_weight_error": 1.0989606380462646e-07,
+      "actions": {
+        "Swim_Loop": {
+          "frames": [
+            1,
+            30
+          ],
+          "sample_displacement": 0.62733
+        },
+        "Flop_Loop": {
+          "frames": [
+            1,
+            24
+          ],
+          "sample_displacement": 1.57083
+        }
+      }
+    }
+  }
+}

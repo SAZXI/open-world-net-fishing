@@ -1,0 +1,20 @@
+{
+  "maxDelta": 4.882098433665897,
+  "maxDu": 0.0006953958072699606,
+  "maxNativeInterface": 0,
+  "passed": true,
+  "maxInterfaceAngle": 0,
+  "minJacobian": 0.7288202096936368,
+  "minDelta": -1.9999945596844846,
+  "maxInterfacePosition": 0,
+  "minTriangleAreaXZ": 2.8906114956189413,
+  "maxVelocity": 0.018301140516996384,
+  "samples": 9072,
+  "maxRetreatSpeed": -0.9251382320725966,
+  "minAdvanceSpeed": 3.2324123103158193,
+  "maxDv": 0.0009227097034454346,
+  "maxRampError": 0,
+  "maxNearInterfaceAngle": 0.00012980481882571667,
+  "maxWaterlineRampResidual": 4.76837158203125e-7,
+  "minWaterClearance": -4.76837158203125e-7
+}

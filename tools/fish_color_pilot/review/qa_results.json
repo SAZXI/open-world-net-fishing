@@ -1,0 +1,1231 @@
+{
+  "scope": "Studio Edit, isolated temporary mesh parts; approved FBX reconstructed locally in Studio",
+  "sessionLocal": true,
+  "visualPass": 0,
+  "visualFail": 29,
+  "textureImageSizes": {
+    "rbxassetid://124796133427181": "512x256",
+    "rbxassetid://92681502944653": "512x256",
+    "rbxassetid://122626301704957": "512x256"
+  },
+  "species": [
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://137745738230352",
+      "name": "Fish_Anchovy",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Anchovy.fbx",
+      "visual": "FAIL",
+      "reason": "The transfer loses the distinct eye and head/gill contrast visible in the approved reference.",
+      "capture": "review/qa_01.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1480,
+        "name": "Fish_Anchovy",
+        "max": [
+          0.59375,
+          0.1875
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 616,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1480,
+        "maxProjection": 0.2286648452281952,
+        "weightMismatches": 0,
+        "name": "Fish_Anchovy",
+        "faceMismatches": 0,
+        "uvs": 1480,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.030065786389447593
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://96577160638526",
+      "name": "Fish_Bluegill",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Bluegill.fbx",
+      "visual": "FAIL",
+      "reason": "The eye ring and gill boundary are washed out; the crown color spreads into the body.",
+      "capture": "review/qa_01.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1554,
+        "name": "Fish_Bluegill",
+        "max": [
+          0.96875,
+          0.4375
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 656,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1554,
+        "maxProjection": 0.2338235080242157,
+        "weightMismatches": 0,
+        "name": "Fish_Bluegill",
+        "faceMismatches": 0,
+        "uvs": 1554,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04776155091120959
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://99326196451642",
+      "name": "Fish_Carp",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Carp.fbx",
+      "visual": "FAIL",
+      "reason": "The approved eye ring, gill line and fin-tip contrast are softened or missing.",
+      "capture": "review/qa_02.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1620,
+        "name": "Fish_Carp",
+        "max": [
+          0.53125,
+          0.3125
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 608,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1620,
+        "maxProjection": 0.38995495438575745,
+        "weightMismatches": 0,
+        "name": "Fish_Carp",
+        "faceMismatches": 0,
+        "uvs": 1620,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.0704937578784733
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://103391515379016",
+      "name": "Fish_Goby",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Goby.fbx",
+      "visual": "FAIL",
+      "reason": "The head and pectoral contrast is softer than the approved reference; the palette alone is close.",
+      "capture": "review/qa_02.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1582,
+        "name": "Fish_Goby",
+        "max": [
+          0.46875,
+          0.4375
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 600,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1582,
+        "maxProjection": 0.27821287512779236,
+        "weightMismatches": 0,
+        "name": "Fish_Goby",
+        "faceMismatches": 0,
+        "uvs": 1582,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04935254462723534
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://116048403604056",
+      "name": "Fish_Herring",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Herring.fbx",
+      "visual": "FAIL",
+      "reason": "The approved head/gill edge and light flank separation are softened.",
+      "capture": "review/qa_03.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1484,
+        "name": "Fish_Herring",
+        "max": [
+          0.96875,
+          0.0625
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 608,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1484,
+        "maxProjection": 0.2506248652935028,
+        "weightMismatches": 0,
+        "name": "Fish_Herring",
+        "faceMismatches": 0,
+        "uvs": 1484,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04906901787505849
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://75162057698807",
+      "name": "Fish_Minnow",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Minnow.fbx",
+      "visual": "FAIL",
+      "reason": "The flank separation and eye detail lose definition against the approved reference.",
+      "capture": "review/qa_03.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1458,
+        "name": "Fish_Minnow",
+        "max": [
+          0.28125,
+          0.1875
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 608,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1458,
+        "maxProjection": 0.15997280180454254,
+        "weightMismatches": 0,
+        "name": "Fish_Minnow",
+        "faceMismatches": 0,
+        "uvs": 1458,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.026172513713046464
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://113789560681324",
+      "name": "Fish_Perch",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Perch.fbx",
+      "visual": "FAIL",
+      "reason": "The dark vertical bars become diffuse bands instead of crisp markings.",
+      "capture": "review/qa_04.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1578,
+        "name": "Fish_Perch",
+        "max": [
+          0.96875,
+          0.3125
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 668,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1578,
+        "maxProjection": 0.3112420439720154,
+        "weightMismatches": 0,
+        "name": "Fish_Perch",
+        "faceMismatches": 0,
+        "uvs": 1578,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.059226362980165634
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://110713672197089",
+      "name": "Fish_Sardine",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Sardine.fbx",
+      "visual": "FAIL",
+      "reason": "The reference head/gill edge and small flank details lose definition.",
+      "capture": "review/qa_04.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1458,
+        "name": "Fish_Sardine",
+        "max": [
+          0.65625,
+          0.0625
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 608,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1458,
+        "maxProjection": 0.20592625439167023,
+        "weightMismatches": 0,
+        "name": "Fish_Sardine",
+        "faceMismatches": 0,
+        "uvs": 1458,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.03290949771928107
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://105453755001981",
+      "name": "Fish_Smelt",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Smelt.fbx",
+      "visual": "FAIL",
+      "reason": "The approved gill outline and eye contrast are weaker in the transfer.",
+      "capture": "review/qa_05.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1518,
+        "name": "Fish_Smelt",
+        "max": [
+          0.90625,
+          0.1875
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 628,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1518,
+        "maxProjection": 0.19414013624191284,
+        "weightMismatches": 0,
+        "name": "Fish_Smelt",
+        "faceMismatches": 0,
+        "uvs": 1518,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.0349684190266361
+      }
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://132379274096941",
+      "name": "Fish_Sunfish",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Sunfish.fbx",
+      "visual": "FAIL",
+      "reason": "The fin and body accent blocks smear into broad patches.",
+      "capture": "review/qa_05.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1524,
+        "name": "Fish_Sunfish",
+        "max": [
+          0.84375,
+          0.3125
+        ],
+        "texture": "rbxassetid://124796133427181"
+      },
+      "checks": {
+        "referenceFaces": 656,
+        "uvError": 0,
+        "texture": "rbxassetid://124796133427181",
+        "positionError": 0,
+        "vertices": 1524,
+        "maxProjection": 0.22583581507205963,
+        "weightMismatches": 0,
+        "name": "Fish_Sunfish",
+        "faceMismatches": 0,
+        "uvs": 1524,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04727923933918398
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://115093545031913",
+      "name": "Fish_Mullet",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Mullet.fbx",
+      "visual": "FAIL",
+      "reason": "The dark flank bars blur and the gill outline is lost.",
+      "capture": "review/qa_06.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1516,
+        "name": "Fish_Mullet",
+        "max": [
+          0.71875,
+          0.0625
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 768,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1516,
+        "maxProjection": 0.24198982119560242,
+        "weightMismatches": 0,
+        "name": "Fish_Mullet",
+        "faceMismatches": 0,
+        "uvs": 1516,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04586610231306042
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://139026825686153",
+      "name": "Fish_Trout",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Trout.fbx",
+      "visual": "FAIL",
+      "reason": "The approved spots disappear into a broad pink streak.",
+      "capture": "review/qa_06.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1518,
+        "name": "Fish_Trout",
+        "max": [
+          0.96875,
+          0.1875
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 856,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1518,
+        "maxProjection": 0.2454039454460144,
+        "weightMismatches": 0,
+        "name": "Fish_Trout",
+        "faceMismatches": 0,
+        "uvs": 1518,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04200081102082336
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://98904392479701",
+      "name": "Fish_Mackerel",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Mackerel.fbx",
+      "visual": "FAIL",
+      "reason": "The alternating dark bars become diffuse patches.",
+      "capture": "review/qa_07.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1754,
+        "name": "Fish_Mackerel",
+        "max": [
+          0.40625,
+          0.1875
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 812,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1754,
+        "maxProjection": 0.24975259602069855,
+        "weightMismatches": 0,
+        "name": "Fish_Mackerel",
+        "faceMismatches": 0,
+        "uvs": 1754,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.044494672474468484
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://80698205834485",
+      "name": "Fish_Bass",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Bass.fbx",
+      "visual": "FAIL",
+      "reason": "The square flank markings blur into dark green smudges.",
+      "capture": "review/qa_07.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1618,
+        "name": "Fish_Bass",
+        "max": [
+          0.71875,
+          0.1875
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 792,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1618,
+        "maxProjection": 0.3143787384033203,
+        "weightMismatches": 0,
+        "name": "Fish_Bass",
+        "faceMismatches": 0,
+        "uvs": 1618,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.06667310196040913
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://135774556307401",
+      "name": "Fish_Snapper",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Snapper.fbx",
+      "visual": "FAIL",
+      "reason": "The approved red and gold fin accents are muted and the eye ring softens.",
+      "capture": "review/qa_08.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1548,
+        "name": "Fish_Snapper",
+        "max": [
+          0.96875,
+          0.3125
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 764,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1548,
+        "maxProjection": 0.3006385862827301,
+        "weightMismatches": 0,
+        "name": "Fish_Snapper",
+        "faceMismatches": 0,
+        "uvs": 1548,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.06407350994973986
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://90844972843171",
+      "name": "Fish_Butterfish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Butterfish.fbx",
+      "visual": "FAIL",
+      "reason": "The yellow flank accent spreads into a soft patch and the gill edge fades.",
+      "capture": "review/qa_08.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1480,
+        "name": "Fish_Butterfish",
+        "max": [
+          0.34375,
+          0.3125
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 736,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1480,
+        "maxProjection": 0.13133464753627777,
+        "weightMismatches": 0,
+        "name": "Fish_Butterfish",
+        "faceMismatches": 0,
+        "uvs": 1480,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04672589393216972
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://106550594048885",
+      "name": "Fish_SunCarp",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_SunCarp.fbx",
+      "visual": "FAIL",
+      "reason": "The gold fin-tip blocks and dark gill boundary lose definition.",
+      "capture": "review/qa_09.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1714,
+        "name": "Fish_SunCarp",
+        "max": [
+          0.65625,
+          0.3125
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 768,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1714,
+        "maxProjection": 0.3562066853046417,
+        "weightMismatches": 0,
+        "name": "Fish_SunCarp",
+        "faceMismatches": 0,
+        "uvs": 1714,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.0825605089941901
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://79899650370779",
+      "name": "Fish_Catfish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Catfish.fbx",
+      "visual": "FAIL",
+      "reason": "The approved gill/eye boundary is weaker and the face markings do not align cleanly.",
+      "capture": "review/qa_09.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1808,
+        "name": "Fish_Catfish",
+        "max": [
+          0.96875,
+          0.3125
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 820,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1808,
+        "maxProjection": 0.37660425901412964,
+        "weightMismatches": 0,
+        "name": "Fish_Catfish",
+        "faceMismatches": 0,
+        "uvs": 1808,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.06441323811734552
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://137448961485856",
+      "name": "Fish_Garfish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Garfish.fbx",
+      "visual": "FAIL",
+      "reason": "The sharp turquoise stripe and tail accents are flattened.",
+      "capture": "review/qa_10.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1570,
+        "name": "Fish_Garfish",
+        "max": [
+          0.34375,
+          0.4375
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 740,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1570,
+        "maxProjection": 0.2868119478225708,
+        "weightMismatches": 0,
+        "name": "Fish_Garfish",
+        "faceMismatches": 0,
+        "uvs": 1570,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.03722497848564
+      }
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://89981787430318",
+      "name": "Fish_LanternFish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_LanternFish.fbx",
+      "visual": "FAIL",
+      "reason": "The small bright flank marks are absent or diffuse.",
+      "capture": "review/qa_10.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1756,
+        "name": "Fish_LanternFish",
+        "max": [
+          0.71875,
+          0.4375
+        ],
+        "texture": "rbxassetid://92681502944653"
+      },
+      "checks": {
+        "referenceFaces": 848,
+        "uvError": 0,
+        "texture": "rbxassetid://92681502944653",
+        "positionError": 0,
+        "vertices": 1756,
+        "maxProjection": 0.2109358310699463,
+        "weightMismatches": 0,
+        "name": "Fish_LanternFish",
+        "faceMismatches": 0,
+        "uvs": 1756,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04100599543302356
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://81830886672509",
+      "name": "Fish_Tilapia",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Tilapia.fbx",
+      "visual": "FAIL",
+      "reason": "The dark vertical bars become soft smears and the eye loses contrast.",
+      "capture": "review/qa_11.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1522,
+        "name": "Fish_Tilapia",
+        "max": [
+          0.71875,
+          0.0625
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 788,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1522,
+        "maxProjection": 0.27380841970443726,
+        "weightMismatches": 0,
+        "name": "Fish_Tilapia",
+        "faceMismatches": 0,
+        "uvs": 1522,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.0653719350878857
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://124798007745480",
+      "name": "Fish_Crappie",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Crappie.fbx",
+      "visual": "FAIL",
+      "reason": "The approved discrete flank spots blur into streaks.",
+      "capture": "review/qa_11.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1528,
+        "name": "Fish_Crappie",
+        "max": [
+          0.96875,
+          0.1875
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 864,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1528,
+        "maxProjection": 0.2217087596654892,
+        "weightMismatches": 0,
+        "name": "Fish_Crappie",
+        "faceMismatches": 0,
+        "uvs": 1528,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.0572195977156155
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://77211392153414",
+      "name": "Fish_Whitefish",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Whitefish.fbx",
+      "visual": "FAIL",
+      "reason": "The turquoise flank stripe and eye contrast are less distinct.",
+      "capture": "review/qa_12.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1516,
+        "name": "Fish_Whitefish",
+        "max": [
+          0.40625,
+          0.1875
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 812,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1516,
+        "maxProjection": 0.24747027456760406,
+        "weightMismatches": 0,
+        "name": "Fish_Whitefish",
+        "faceMismatches": 0,
+        "uvs": 1516,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.05724364620045818
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://71639121569885",
+      "name": "Fish_Grayling",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Grayling.fbx",
+      "visual": "FAIL",
+      "reason": "The approved fin-tip blocks and flank accents lose their edges.",
+      "capture": "review/qa_12.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1544,
+        "name": "Fish_Grayling",
+        "max": [
+          0.84375,
+          0.1875
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 868,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1544,
+        "maxProjection": 0.33285456895828247,
+        "weightMismatches": 0,
+        "name": "Fish_Grayling",
+        "faceMismatches": 0,
+        "uvs": 1544,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.05594532851686513
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://132906178920451",
+      "name": "Fish_Pickerel",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Pickerel.fbx",
+      "visual": "FAIL",
+      "reason": "The diamond markings become a dark continuous smear.",
+      "capture": "review/qa_13.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1564,
+        "name": "Fish_Pickerel",
+        "max": [
+          0.90625,
+          0.3125
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 848,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1564,
+        "maxProjection": 0.27905839681625366,
+        "weightMismatches": 0,
+        "name": "Fish_Pickerel",
+        "faceMismatches": 0,
+        "uvs": 1564,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.04645674438459611
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://77110422379593",
+      "name": "Fish_Shad",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Shad.fbx",
+      "visual": "FAIL",
+      "reason": "The approved diamond and gill markings are weak or absent.",
+      "capture": "review/qa_13.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1484,
+        "name": "Fish_Shad",
+        "max": [
+          0.96875,
+          0.3125
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 808,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1484,
+        "maxProjection": 0.24476854503154755,
+        "weightMismatches": 0,
+        "name": "Fish_Shad",
+        "faceMismatches": 0,
+        "uvs": 1484,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.05510831488838615
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://101195463118848",
+      "name": "Fish_Flounder",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Flounder.fbx",
+      "visual": "FAIL",
+      "reason": "On the marked side, eye rings and spots are softened or missing.",
+      "capture": "review/qa_14.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1570,
+        "name": "Fish_Flounder",
+        "max": [
+          0.96875,
+          0.4375
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 856,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1570,
+        "maxProjection": 0.13698436319828033,
+        "weightMismatches": 0,
+        "name": "Fish_Flounder",
+        "faceMismatches": 0,
+        "uvs": 1570,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.046588293913897176
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://91462294756605",
+      "name": "Fish_Cod",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Cod.fbx",
+      "visual": "FAIL",
+      "reason": "The gill/eye outline and pectoral accent are less distinct.",
+      "capture": "review/qa_14.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1704,
+        "name": "Fish_Cod",
+        "max": [
+          0.59375,
+          0.3125
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 862,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1704,
+        "maxProjection": 0.3377772271633148,
+        "weightMismatches": 0,
+        "name": "Fish_Cod",
+        "faceMismatches": 0,
+        "uvs": 1704,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.06436596922883264
+      }
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://98105623707196",
+      "name": "Fish_Sole",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Sole.fbx",
+      "visual": "FAIL",
+      "reason": "On the marked side, discrete red spots and eye outlines lose definition.",
+      "capture": "review/qa_15.jpg",
+      "uv": {
+        "min": [
+          0.03125,
+          0.0625
+        ],
+        "uvs": 1440,
+        "name": "Fish_Sole",
+        "max": [
+          0.59375,
+          0.4375
+        ],
+        "texture": "rbxassetid://122626301704957"
+      },
+      "checks": {
+        "referenceFaces": 820,
+        "uvError": 0,
+        "texture": "rbxassetid://122626301704957",
+        "positionError": 0,
+        "vertices": 1440,
+        "maxProjection": 0.10699931532144547,
+        "weightMismatches": 0,
+        "name": "Fish_Sole",
+        "faceMismatches": 0,
+        "uvs": 1440,
+        "sourceMetadata": {
+          "videoObjects": 0,
+          "textureObjects": 0,
+          "uvLayers": 1,
+          "colorLayers": 1
+        },
+        "meanProjection": 0.036953260759926505
+      }
+    }
+  ]
+}

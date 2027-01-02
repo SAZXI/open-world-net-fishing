@@ -135,8 +135,8 @@ currencyLabel.Parent = currency
 local levelLabel = Instance.new("TextLabel")
 levelLabel.Name = "WalletLicense"
 levelLabel.BackgroundTransparency = 1
-levelLabel.Position = UDim2.new(1, -37, 0, 0)
-levelLabel.Size = UDim2.fromOffset(29, 45)
+levelLabel.Position = UDim2.new(1, -44, 0, 0)
+levelLabel.Size = UDim2.fromOffset(36, 45)
 levelLabel.Font = Enum.Font.GothamBold
 levelLabel.TextSize = 9
 levelLabel.TextColor3 = HC.Muted
@@ -180,13 +180,6 @@ rail.BorderSizePixel = 0
 local railCorner = Instance.new("UICorner")
 railCorner.CornerRadius = UDim.new(0, 17)
 railCorner.Parent = rail
-local railLayout = Instance.new("UIListLayout")
-railLayout.FillDirection = Enum.FillDirection.Horizontal
-railLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-railLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-railLayout.SortOrder = Enum.SortOrder.LayoutOrder
-railLayout.Padding = UDim.new(0, 5)
-railLayout.Parent = rail
 
 local compass = Instance.new("Frame")
 compass.Name = "BearingStrip"
@@ -252,6 +245,8 @@ local toggleCorner = Instance.new("UICorner")
 toggleCorner.CornerRadius = UDim.new(0, 12)
 toggleCorner.Parent = menuToggle
 local exploreIcon = Glyphs.Draw(menuToggle, "HarborMap", UDim2.fromOffset(11, 9), 26)
+local exploreIconScale = Instance.new("UIScale")
+exploreIconScale.Parent = exploreIcon
 local exploreLabel = Instance.new("TextLabel")
 exploreLabel.Name = "TouchExploreLabel"
 exploreLabel.BackgroundTransparency = 1
@@ -269,6 +264,8 @@ Motion.Button(menuToggle)
 local buttons: { TextButton } = {}
 local expanded = false
 local compact = false
+local useLeftRail = false
+local leftRailTwoCol = false
 local showWideCompass = false
 local compactTouchModes = false
 local modeStatus = Instance.new("TextLabel")
@@ -286,11 +283,14 @@ modeStatus.Parent = screen
 local function updateModeStatus()
 	local auto = playerGui:GetAttribute("NauticalAutoNetEnabled") == true
 	local challenge = playerGui:GetAttribute("NauticalChallengeSelected") == true
+	local eventOverlay = playerGui:GetAttribute("TideSignalBannerVisible") == true
+		or playerGui:GetAttribute("HarborWorldStatusPillVisible") == true
 	modeStatus.Text = string.format("Auto %s · Challenge %s", if auto then "On" else "Off", if challenge then "On" else "Off")
-	modeStatus.Visible = compactTouchModes and menuToggle.Visible and not expanded
+	modeStatus.Visible = compactTouchModes and menuToggle.Visible and not expanded and not eventOverlay
 end
 playerGui:GetAttributeChangedSignal("NauticalAutoNetEnabled"):Connect(updateModeStatus)
 playerGui:GetAttributeChangedSignal("NauticalChallengeSelected"):Connect(updateModeStatus)
+playerGui:GetAttributeChangedSignal("HarborWorldStatusPillVisible"):Connect(updateModeStatus)
 
 local compactPanel = Instance.new("Frame")
 compactPanel.Name = "CompactExplore"
@@ -422,11 +422,11 @@ local function updateRail()
 	local previous = ModalInput.GetOwner()
 	local busy = owner ~= nil
 	local available = not busy and Players.LocalPlayer:GetAttribute("PhotoModeActive") ~= true
-	rail.Visible = available and not compact and not expanded
-	mobileQuick.Visible = available and showTouchQuick and not expanded
+	rail.Visible = available and not expanded
+	mobileQuick.Visible = false
 	compass.Visible = showWideCompass and available and not expanded
 		and playerGui:GetAttribute("TideSignalBannerVisible") ~= true
-	menuToggle.Visible = available
+	menuToggle.Visible = available and not (leftRailTwoCol and expanded)
 	-- Wide market screens can keep the corner readout without crowding the panel.
 	-- My Nets has an equipped-net summary rather than a second wallet.
 	local isShop = owner ~= nil and (owner.Name == "MarketModal" or owner.Name == "CosmeticShopModal")
@@ -990,6 +990,8 @@ for _, action in ipairs(actions) do
 		hotbarBindings[hotbarKeys[order]] = action.run
 		local shortcut = Instance.new("TextButton")
 		shortcut.Name = action.label .. "Rail"
+		shortcut:SetAttribute("FullLabel", hotbarLabels[action.label] or action.label)
+		shortcut:SetAttribute("ShortLabel", if action.label == "Fish Book" then "Book" else (hotbarLabels[action.label] or action.label))
 		shortcut.Text = ""
 		shortcut.Size = UDim2.fromOffset(53, 49)
 		shortcut.LayoutOrder = order
@@ -1034,6 +1036,9 @@ for _, action in ipairs(actions) do
 		shortcut.Activated:Connect(action.run)
 	end
 end
+table.sort(railButtons, function(a, b)
+	return a.LayoutOrder < b.LayoutOrder
+end)
 
 menuToggle.Activated:Connect(function()
 	expanded = not expanded
@@ -1105,41 +1110,270 @@ playerGui.DescendantAdded:Connect(function(item)
 end)
 
 local cameraConnection: RBXScriptConnection? = nil
+local function computeTopLeftY(): number
+	local topInset = GuiService:GetGuiInset().Y
+	local topBarMaxY = GuiService.TopbarInset.Max.Y
+	local coreBottom = math.max(topInset, topBarMaxY)
+	return math.max(0, math.ceil(coreBottom - screen.AbsolutePosition.Y)) + 8
+end
+
 local function refreshLayout()
 	local camera = workspace.CurrentCamera
 	local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
-	compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch or viewport.X < 800 or viewport.Y < 500
-	compactTouchModes = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		and viewport.X > viewport.Y and viewport.Y < 440
-	location.Position = UDim2.fromOffset(70, 8)
-	location.Size = UDim2.fromOffset(if viewport.X < 360 then math.max(84, viewport.X - 205) elseif compact then 126 else 179, 45)
-	locationLabel.TextSize = if compact then 12 else 15
-	currency.Size = UDim2.fromOffset(if compact then 118 else 132, 45)
-	currency.AnchorPoint = Vector2.new(1, 0)
-	currency.Position = UDim2.new(1, -14, 0, 8)
-	local largeRail = not compact and viewport.X >= 1000
-	rail.Size = UDim2.fromOffset(if largeRail then 420 else 305, if largeRail then 73 else 57)
-	for _, button in ipairs(railButtons) do
-		button.Size = UDim2.fromOffset(if largeRail then 76 else 54, if largeRail then 59 else 47)
-		local art = button:FindFirstChild("ShortcutArt")
-		if art and art:IsA("Frame") then
-			local scale = art:FindFirstChildOfClass("UIScale")
-			if not scale then scale = Instance.new("UIScale"); scale.Parent = art end
-			scale.Scale = if largeRail then 1 else 0.7
+	local safeSize = if screen.AbsoluteSize.X > 0 and screen.AbsoluteSize.Y > 0 then screen.AbsoluteSize else viewport
+	local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+	local isPhone = isTouch and math.min(safeSize.X, safeSize.Y) < 500
+	compact = isTouch or viewport.X < 800 or viewport.Y < 500
+	useLeftRail = compact
+	leftRailTwoCol = useLeftRail and safeSize.Y < 460
+	compactTouchModes = isTouch and safeSize.X > safeSize.Y and safeSize.Y < 460
+	showTouchQuick = false
+
+	local topLeftY = computeTopLeftY()
+	local edgeMargin = if isPhone then 10 else 14
+	local railRightX = 0
+
+	if not useLeftRail then
+		-- Desktop PC: keep NavigationRail horizontally at the bottom middle.
+		rail.AnchorPoint = Vector2.new(0.5, 1)
+		rail.Position = UDim2.new(0.5, 0, 1, -12)
+		railCorner.CornerRadius = UDim.new(0, 17)
+		local largeRail = viewport.X >= 1000
+		local railW = if largeRail then 420 else 305
+		local railH = if largeRail then 73 else 57
+		local btnW = if largeRail then 76 else 54
+		local btnH = if largeRail then 59 else 47
+		local gap = 5
+		local startX = math.floor((railW - (#railButtons * btnW + (#railButtons - 1) * gap)) / 2)
+		local startY = math.floor((railH - btnH) / 2)
+		rail.Size = UDim2.fromOffset(railW, railH)
+		for index, button in ipairs(railButtons) do
+			button.AnchorPoint = Vector2.zero
+			button.Position = UDim2.fromOffset(startX + (index - 1) * (btnW + gap), startY)
+			button.Size = UDim2.fromOffset(btnW, btnH)
+			local art = button:FindFirstChild("ShortcutArt")
+			if art and art:IsA("Frame") then
+				art.Position = UDim2.new(0.5, 0, 0, 4)
+				local scale = art:FindFirstChildOfClass("UIScale")
+				if not scale then scale = Instance.new("UIScale"); scale.Parent = art end
+				scale.Scale = if largeRail then 1 else 0.7
+			end
+			local caption = button:FindFirstChild("ShortcutLabel")
+			if caption and caption:IsA("TextLabel") then
+				caption.Position = UDim2.new(0, 2, 1, if largeRail then -19 else -17)
+				caption.Size = UDim2.new(1, -4, 0, if largeRail then 15 else 14)
+				caption.TextSize = if largeRail then 10 else 9
+				local full = button:GetAttribute("FullLabel")
+				if typeof(full) == "string" then caption.Text = full end
+			end
 		end
+
+		location.AnchorPoint = Vector2.zero
+		location.Position = UDim2.fromOffset(66, topLeftY)
+		location.Size = UDim2.fromOffset(179, 45)
+		locationCorner.CornerRadius = UDim.new(0, 12)
+		locationMark.Position = UDim2.fromOffset(10, 16)
+		locationMark.Size = UDim2.fromOffset(8, 8)
+		locationLabel.Position = UDim2.fromOffset(25, 6)
+		locationLabel.Size = UDim2.new(1, -31, 0, 18)
+		locationLabel.TextSize = 15
+		locationWeather.Position = UDim2.fromOffset(25, 25)
+		locationWeather.Size = UDim2.new(1, -31, 0, 14)
+		locationWeather.TextSize = 10
+
+		menuToggle.AnchorPoint = Vector2.zero
+		menuToggle.Position = UDim2.fromOffset(14, topLeftY)
+		menuToggle.Size = UDim2.fromOffset(44, 45)
+		menuToggle.ZIndex = 1
+		toggleCorner.CornerRadius = UDim.new(0, 12)
+		exploreIcon.AnchorPoint = Vector2.zero
+		exploreIcon.Position = UDim2.fromOffset(9, 9)
+		exploreIconScale.Scale = 1
+		exploreLabel.Visible = false
+
+		currency.Size = UDim2.fromOffset(143, 45)
+		currency.AnchorPoint = Vector2.new(1, 0)
+		currency.Position = UDim2.new(1, -14, 0, 8)
+		currencyCorner.CornerRadius = UDim.new(0, 12)
+		currencyLabel.Position = UDim2.fromOffset(12, 0)
+		currencyLabel.Size = UDim2.new(1, -48, 1, 0)
+		walletTextLimit.MaxTextSize = 15
+		levelLabel.Position = UDim2.new(1, -44, 0, 0)
+		levelLabel.Size = UDim2.fromOffset(36, 45)
+		levelLabel.TextSize = 9
+	elseif leftRailTwoCol then
+		-- Landscape Phone: compact 2x3 left dock (5 nav buttons + Explore in slot 6)
+		-- with smaller visual tiles and generous 6px touch gaps so the world stays open.
+		local pad = 5
+		local gap = 6
+		local btnW = 40
+		local btnH = 36
+		local railX = 10
+		local railW = pad * 2 + btnW * 2 + gap
+		local railH = pad * 2 + btnH * 3 + gap * 2
+		railRightX = railX + railW
+
+		rail.AnchorPoint = Vector2.zero
+		rail.Position = UDim2.fromOffset(railX, topLeftY)
+		rail.Size = UDim2.fromOffset(railW, railH)
+		railCorner.CornerRadius = UDim.new(0, 12)
+
+		for index, button in ipairs(railButtons) do
+			local col = (index - 1) % 2
+			local row = math.floor((index - 1) / 2)
+			button.AnchorPoint = Vector2.zero
+			button.Position = UDim2.fromOffset(pad + col * (btnW + gap), pad + row * (btnH + gap))
+			button.Size = UDim2.fromOffset(btnW, btnH)
+			local art = button:FindFirstChild("ShortcutArt")
+			if art and art:IsA("Frame") then
+				art.Position = UDim2.new(0.5, 0, 0, 2)
+				local scale = art:FindFirstChildOfClass("UIScale")
+				if not scale then scale = Instance.new("UIScale"); scale.Parent = art end
+				scale.Scale = 0.58
+			end
+			local caption = button:FindFirstChild("ShortcutLabel")
+			if caption and caption:IsA("TextLabel") then
+				caption.Position = UDim2.new(0, 1, 1, -13)
+				caption.Size = UDim2.new(1, -2, 0, 11)
+				caption.TextSize = 8
+				local short = button:GetAttribute("ShortLabel")
+				if typeof(short) == "string" then caption.Text = short end
+			end
+		end
+
+		-- Dock Explore cleanly into slot 6 (col 1, row 2) of the left rail.
+		menuToggle.AnchorPoint = Vector2.zero
+		menuToggle.Position = UDim2.fromOffset(railX + pad + btnW + gap, topLeftY + pad + 2 * (btnH + gap))
+		menuToggle.Size = UDim2.fromOffset(btnW, btnH)
+		menuToggle.ZIndex = rail.ZIndex + 2
+		toggleCorner.CornerRadius = UDim.new(0, 8)
+		exploreIcon.AnchorPoint = Vector2.new(0.5, 0)
+		exploreIcon.Position = UDim2.new(0.5, 0, 0, 2)
+		exploreIconScale.Scale = 0.67
+		exploreLabel.Position = UDim2.new(0, 1, 1, -13)
+		exploreLabel.Size = UDim2.new(1, -2, 0, 11)
+		exploreLabel.TextSize = 8
+		exploreLabel.TextXAlignment = Enum.TextXAlignment.Center
+		exploreLabel.Text = "Explore"
+		exploreLabel.Visible = true
+
+		-- Compact top-center LocationBanner clear of Roblox TopBar and Wallet.
+		local locW = math.clamp(math.floor(safeSize.X - 310), 116, 138)
+		location.AnchorPoint = Vector2.new(0.5, 0)
+		location.Position = UDim2.new(0.5, 0, 0, 8)
+		location.Size = UDim2.fromOffset(locW, 34)
+		locationCorner.CornerRadius = UDim.new(0, 10)
+		locationMark.Position = UDim2.fromOffset(9, 13)
+		locationMark.Size = UDim2.fromOffset(6, 6)
+		locationLabel.Position = UDim2.fromOffset(20, 3)
+		locationLabel.Size = UDim2.new(1, -24, 0, 15)
+		locationLabel.TextSize = 11
+		locationWeather.Position = UDim2.fromOffset(20, 18)
+		locationWeather.Size = UDim2.new(1, -24, 0, 12)
+		locationWeather.TextSize = 9
+
+		modeStatus.AnchorPoint = Vector2.new(0.5, 0)
+		modeStatus.Position = UDim2.new(0.5, 0, 0, 45)
+		modeStatus.Size = UDim2.fromOffset(168, 14)
+		modeStatus.TextSize = 10
+		modeStatus.TextXAlignment = Enum.TextXAlignment.Center
+
+		currency.Size = UDim2.fromOffset(106, 34)
+		currency.AnchorPoint = Vector2.new(1, 0)
+		currency.Position = UDim2.new(1, -10, 0, 8)
+		currencyCorner.CornerRadius = UDim.new(0, 10)
+		currencyLabel.Position = UDim2.fromOffset(10, 0)
+		currencyLabel.Size = UDim2.new(1, -40, 1, 0)
+		walletTextLimit.MaxTextSize = 13
+		levelLabel.Position = UDim2.new(1, -36, 0, 0)
+		levelLabel.Size = UDim2.fromOffset(29, 34)
+		levelLabel.TextSize = 8
+	else
+		-- Tablet & Portrait Phone: place NavigationRail vertically along the left side.
+		local pad = 5
+		local gap = if isPhone then 6 else 5
+		local btnW = if isPhone then 44 else 54
+		local btnH = if isPhone then 38 else 46
+		local railW = pad * 2 + btnW
+		local railH = pad * 2 + #railButtons * btnH + (#railButtons - 1) * gap
+		railRightX = edgeMargin + railW
+
+		local headerH = if isPhone then 36 else 44
+		rail.AnchorPoint = Vector2.zero
+		rail.Position = UDim2.fromOffset(edgeMargin, topLeftY + headerH + 8)
+		rail.Size = UDim2.fromOffset(railW, railH)
+		railCorner.CornerRadius = UDim.new(0, if isPhone then 12 else 14)
+
+		for index, button in ipairs(railButtons) do
+			button.AnchorPoint = Vector2.zero
+			button.Position = UDim2.fromOffset(pad, pad + (index - 1) * (btnH + gap))
+			button.Size = UDim2.fromOffset(btnW, btnH)
+			local art = button:FindFirstChild("ShortcutArt")
+			if art and art:IsA("Frame") then
+				art.Position = UDim2.new(0.5, 0, 0, if isPhone then 2 else 4)
+				local scale = art:FindFirstChildOfClass("UIScale")
+				if not scale then scale = Instance.new("UIScale"); scale.Parent = art end
+				scale.Scale = if isPhone then 0.6 else 0.7
+			end
+			local caption = button:FindFirstChild("ShortcutLabel")
+			if caption and caption:IsA("TextLabel") then
+				caption.Position = UDim2.new(0, 2, 1, if isPhone then -14 else -16)
+				caption.Size = UDim2.new(1, -4, 0, if isPhone then 12 else 14)
+				caption.TextSize = if isPhone then 8 else 9
+				local labelAttr = if btnW < 52 then button:GetAttribute("ShortLabel") else button:GetAttribute("FullLabel")
+				if typeof(labelAttr) == "string" then caption.Text = labelAttr end
+			end
+		end
+
+		menuToggle.AnchorPoint = Vector2.zero
+		menuToggle.Position = UDim2.fromOffset(edgeMargin, topLeftY)
+		menuToggle.Size = UDim2.fromOffset(if isPhone then 38 else 44, headerH)
+		menuToggle.ZIndex = 1
+		toggleCorner.CornerRadius = UDim.new(0, if isPhone then 10 else 12)
+		exploreIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		exploreIcon.Position = UDim2.fromScale(0.5, 0.5)
+		exploreIconScale.Scale = if isPhone then 0.8 else 0.96
+		exploreLabel.Visible = false
+
+		local locX = edgeMargin + (if isPhone then 44 else 50)
+		local curW = if isPhone then 106 else 136
+		local locW = if isPhone then math.clamp(math.floor(safeSize.X - locX - curW - 18), 106, 146) else 156
+		location.AnchorPoint = Vector2.zero
+		location.Position = UDim2.fromOffset(locX, topLeftY)
+		location.Size = UDim2.fromOffset(locW, headerH)
+		locationCorner.CornerRadius = UDim.new(0, if isPhone then 10 else 12)
+		locationMark.Position = UDim2.fromOffset(if isPhone then 9 else 10, if isPhone then 14 else 16)
+		locationMark.Size = UDim2.fromOffset(if isPhone then 6 else 8, if isPhone then 6 else 8)
+		locationLabel.Position = UDim2.fromOffset(if isPhone then 20 else 25, if isPhone then 4 else 6)
+		locationLabel.Size = UDim2.new(1, if isPhone then -24 else -31, 0, if isPhone then 15 else 18)
+		locationLabel.TextSize = if isPhone then 11 else 13
+		locationWeather.Position = UDim2.fromOffset(if isPhone then 20 else 25, if isPhone then 19 else 25)
+		locationWeather.Size = UDim2.new(1, if isPhone then -24 else -31, 0, if isPhone then 12 else 14)
+		locationWeather.TextSize = if isPhone then 9 else 10
+
+		currency.Size = UDim2.fromOffset(curW, headerH)
+		currency.AnchorPoint = Vector2.new(1, 0)
+		currency.Position = UDim2.new(1, -edgeMargin, 0, 8)
+		currencyCorner.CornerRadius = UDim.new(0, if isPhone then 10 else 12)
+		currencyLabel.Position = UDim2.fromOffset(if isPhone then 10 else 12, 0)
+		currencyLabel.Size = UDim2.new(1, if isPhone then -40 else -48, 1, 0)
+		walletTextLimit.MaxTextSize = if isPhone then 13 else 15
+		levelLabel.Position = UDim2.new(1, if isPhone then -36 else -44, 0, 0)
+		levelLabel.Size = UDim2.fromOffset(if isPhone then 29 else 36, headerH)
+		levelLabel.TextSize = if isPhone then 8 else 9
 	end
+
+	playerGui:SetAttribute("HarborLeftRailRight", railRightX)
+	playerGui:SetAttribute("HarborLocationCentered", leftRailTwoCol)
+
 	for _, child in ipairs(rail:GetChildren()) do
 		local hint = child:FindFirstChild("KeyHint")
 		if hint and hint:IsA("TextLabel") then
 			hint.Visible = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 		end
 	end
-	showTouchQuick = UserInputService.PreferredInput == Enum.PreferredInput.Touch and viewport.X >= 360
-	menuToggle.Position = if showTouchQuick then UDim2.fromOffset(142, 58) else UDim2.fromOffset(14, 8)
-	menuToggle.Size = if showTouchQuick then UDim2.fromOffset(71, 44) else UDim2.fromOffset(44, if compact then 44 else 38)
-	exploreIcon.Position = if showTouchQuick then UDim2.fromOffset(2, 9) elseif compact then UDim2.fromOffset(9, 9) else UDim2.fromOffset(9, 6)
-	exploreLabel.Visible = showTouchQuick
-	showWideCompass = not compact and viewport.X >= 1040
+	showWideCompass = not useLeftRail and viewport.X >= 1040
 	if not compact then
 		expanded = false
 	end
@@ -1156,6 +1390,9 @@ local function bindCamera()
 end
 workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(refreshLayout)
+GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(refreshLayout)
+screen:GetPropertyChangedSignal("AbsolutePosition"):Connect(refreshLayout)
+screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshLayout)
 Players.LocalPlayer:GetAttributeChangedSignal("PhotoModeActive"):Connect(updateRail)
 playerGui:GetAttributeChangedSignal("TideSignalBannerVisible"):Connect(updateRail)
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -1211,9 +1448,10 @@ local lastTopInset = -1
 task.spawn(function()
 	while screen.Parent do
 		-- Core UI can finish initializing after this LocalScript starts.
-		local inset = GuiService:GetGuiInset()
-		if inset.Y ~= lastTopInset then
-			lastTopInset = inset.Y
+		local inset = math.max(GuiService:GetGuiInset().Y, GuiService.TopbarInset.Max.Y)
+		if inset ~= lastTopInset then
+			lastTopInset = inset
+			refreshLayout()
 		end
 		local character = Players.LocalPlayer.Character
 		local root = if character then character:FindFirstChild("HumanoidRootPart") else nil

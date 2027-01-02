@@ -1,0 +1,355 @@
+{
+  "models": [
+    {
+      "id": "GreatWhite",
+      "vertices": 647,
+      "triangles": 1190,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1190,
+      "roundtrip_color_count": 11,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 667,
+      "source_smooth_faces": 689,
+      "source_torso_faces": 375,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "d6316442e18f55072915d44c0938394cbf32d864fb46bd24f40a63a34587bf5b",
+          "bytes": 54732
+        },
+        "blend": {
+          "sha256": "1884021eae25cb2a20bd441d56484b1a34accbbe6998f28692bff792475c9c2d",
+          "bytes": 110181
+        },
+        "glb": {
+          "sha256": "e53102bf8d2b8ed939fa71b67fd062ad60946e12f12b3563b8e976d3110e7da1",
+          "bytes": 73692
+        }
+      }
+    },
+    {
+      "id": "WhaleShark",
+      "vertices": 2270,
+      "triangles": 4436,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 4436,
+      "roundtrip_color_count": 15,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 2162,
+      "source_smooth_faces": 2329,
+      "source_torso_faces": 1989,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "de63b263b5889c8176d0709726c4465ae851f7f0a619c22772831fe5afec672a",
+          "bytes": 135196
+        },
+        "blend": {
+          "sha256": "65f6d0c745573043b4f2979fd56f451a0d42f1ca358cccb8cd38fbf2deef45a1",
+          "bytes": 171546
+        },
+        "glb": {
+          "sha256": "06f4ababd6677f7ff6940e0f3100219fab62e9655aa0cc14cf237510795e7d39",
+          "bytes": 280820
+        }
+      }
+    },
+    {
+      "id": "TigerShark",
+      "vertices": 1119,
+      "triangles": 2142,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 2142,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 1123,
+      "source_smooth_faces": 1157,
+      "source_torso_faces": 859,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "9761b7459d4ab87f674fc1f66d4f1160e89e388a40362326f243348b3f56def4",
+          "bytes": 79452
+        },
+        "blend": {
+          "sha256": "fa0a128a7f10ceb2a8feeae1620a301e73b27b3ca857ae9b1eec70ca45a98552",
+          "bytes": 128042
+        },
+        "glb": {
+          "sha256": "4a87767b5d38188a1a6b11baaab48d8a83e907d29cba060fa8205ad386961022",
+          "bytes": 138088
+        }
+      }
+    },
+    {
+      "id": "MakoShark",
+      "vertices": 645,
+      "triangles": 1186,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1186,
+      "roundtrip_color_count": 12,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 658,
+      "source_smooth_faces": 685,
+      "source_torso_faces": 375,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "3270f5f4bdc2d193e2afb26b7ffd8fc994ddc904dac8e4be512a81aca440004e",
+          "bytes": 55052
+        },
+        "blend": {
+          "sha256": "fe86bc7d75655197c441da4f7e6ee803fc329ded755b575da062148c3b5ae904",
+          "bytes": 110172
+        },
+        "glb": {
+          "sha256": "304746d0f568aeb71bbdfd93da4a45915aac39bfc19a80820d77077c181a667a",
+          "bytes": 77304
+        }
+      }
+    },
+    {
+      "id": "ThresherShark",
+      "vertices": 611,
+      "triangles": 1126,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1126,
+      "roundtrip_color_count": 13,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 623,
+      "source_smooth_faces": 655,
+      "source_torso_faces": 353,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "2db4808475bed5c19444ae58d5ef9cb2ab064e909b1de17a66b049e4251a651c",
+          "bytes": 53932
+        },
+        "blend": {
+          "sha256": "832e7b3f05f12a531b27d001688c6b4cb0fbf784111c0db6fb1e1aaea9f5fd5a",
+          "bytes": 109826
+        },
+        "glb": {
+          "sha256": "518002472938b33ba71a66bd0ddd763919525d780ad13cf49b4aaaccf8f646a5",
+          "bytes": 76716
+        }
+      }
+    },
+    {
+      "id": "BluefinTuna",
+      "vertices": 581,
+      "triangles": 1046,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1046,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 547,
+      "source_smooth_faces": 555,
+      "source_torso_faces": 375,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "0a1f9343c70404084317c3001aa4098a7b5538feac7cd4a7650da5f98b8bf201",
+          "bytes": 51228
+        },
+        "blend": {
+          "sha256": "17db3285c80c1fef958b01fc6c6ce4754071649265aa7d6f55bc63116d42187e",
+          "bytes": 109225
+        },
+        "glb": {
+          "sha256": "ab1efaba75a6b9e223b339d8d7b71b34604eb4183adb8866d17040e9823ef060",
+          "bytes": 74788
+        }
+      }
+    },
+    {
+      "id": "MolaMola",
+      "vertices": 731,
+      "triangles": 1406,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1406,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 727,
+      "source_smooth_faces": 753,
+      "source_torso_faces": 593,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "030f9ac8980c03a785e4bd899a063a192ed86539f4f3de1b7451e91c60495ca5",
+          "bytes": 60428
+        },
+        "blend": {
+          "sha256": "bacc364cc6b897197748c933c4b4e3989c48cd636fcce01336e5bb88d1814bf9",
+          "bytes": 115797
+        },
+        "glb": {
+          "sha256": "240045b2163ac304583ab4b37c9bb736f7622849628de426fe89224c55f76cab",
+          "bytes": 88904
+        }
+      }
+    },
+    {
+      "id": "Sawfish",
+      "vertices": 865,
+      "triangles": 1510,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1510,
+      "roundtrip_color_count": 12,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 637,
+      "source_smooth_faces": 659,
+      "source_torso_faces": 421,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "74d0f89f7c5f9a9b37cfef79310c035defd729b34fd0774cc8f1d0f7097c1235",
+          "bytes": 62828
+        },
+        "blend": {
+          "sha256": "d4571ef230b8dca036cb990c2f7b1b5f143d4c623ff9ff6493214a031413d3c2",
+          "bytes": 118162
+        },
+        "glb": {
+          "sha256": "19a148a4d1d28e8ddd3993b5b8e8092d0771006a243e466be4ef2e06a827dc34",
+          "bytes": 133476
+        }
+      }
+    },
+    {
+      "id": "Coelacanth",
+      "vertices": 970,
+      "triangles": 1856,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 1856,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 921,
+      "source_smooth_faces": 987,
+      "source_torso_faces": 721,
+      "posed_vertices_finite": true,
+      "files": {
+        "fbx": {
+          "sha256": "508683f0bf7b0d2eea2d5a5abd3a60b90675e24f9d450e3b3b86198f6bdbc930",
+          "bytes": 71820
+        },
+        "blend": {
+          "sha256": "efffbc28f3839c9e9f212e61ded4ba4a6d5508709dd2d078c2e82f9d8e80fee4",
+          "bytes": 125977
+        },
+        "glb": {
+          "sha256": "778203ad44a5a851fccc6a25ea90e4e8433ff4cb000e98e859c0bc5cd71f02de",
+          "bytes": 119812
+        }
+      }
+    }
+  ]
+}

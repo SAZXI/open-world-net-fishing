@@ -1,0 +1,134 @@
+{
+  "context": "Studio Play Solo client; local measurements, December 18 session",
+  "heightAndSurface": {
+    "maxMs": 41.10550135374069,
+    "surface": {
+      "checksum": -14.141477708053571,
+      "microsecondsPerSample": 1.4129249975667335
+    },
+    "samples": 180,
+    "p95Ms": 18.032100051641464,
+    "visualChildren": 7,
+    "amplitude": 0.4,
+    "height": {
+      "checksum": -14.141477782007327,
+      "microsecondsPerSample": 0.7360999734373763
+    },
+    "p50Ms": 16.645699739456177,
+    "tier": "High",
+    "meanMs": 16.670153357295526
+  },
+  "isolatedMesh": {
+    "ok": true,
+    "error": "",
+    "results": [
+      {
+        "cachedNoUV": {
+          "medianMs": 2.198450005380437,
+          "maxMs": 2.8566000110004097
+        },
+        "baseline": {
+          "medianMs": 3.301599994301796,
+          "maxMs": 3.7489999958779663
+        },
+        "repeatBaseline": {
+          "medianMs": 3.1717499950900674,
+          "maxMs": 3.527099994244054
+        },
+        "grid": 40
+      },
+      {
+        "cachedNoUV": {
+          "medianMs": 0.8256500150309876,
+          "maxMs": 1.2920000008307397
+        },
+        "baseline": {
+          "medianMs": 1.2154500000178814,
+          "maxMs": 1.6718999831937253
+        },
+        "repeatBaseline": {
+          "medianMs": 1.224849998834543,
+          "maxMs": 1.939300011144951
+        },
+        "grid": 24
+      }
+    ]
+  },
+  "outerSurfaceError": [
+    {
+      "meshRms": 0.02947974500128112,
+      "meshMax": 0.08878940343856812,
+      "amplitude": 0.4,
+      "heightSamplerRms": 0.002250038058436694,
+      "cell": 14.35897435897436,
+      "heightSamplerMax": 0.006652156549703164,
+      "grid": 40
+    },
+    {
+      "meshRms": 0.2254172916229455,
+      "meshMax": 0.6140463352203369,
+      "amplitude": 3,
+      "heightSamplerRms": 0.12950837440794744,
+      "cell": 14.35897435897436,
+      "heightSamplerMax": 0.3673981227883285,
+      "grid": 40
+    },
+    {
+      "meshRms": 0.03317820645031527,
+      "meshMax": 0.0981016457080841,
+      "amplitude": 0.4,
+      "heightSamplerRms": 0.0023385121261843313,
+      "cell": 15.652173913043478,
+      "heightSamplerMax": 0.006553625518158822,
+      "grid": 24
+    },
+    {
+      "meshRms": 0.24487370825913424,
+      "meshMax": 0.709789514541626,
+      "amplitude": 3,
+      "heightSamplerRms": 0.12956212445693388,
+      "cell": 15.652173913043478,
+      "heightSamplerMax": 0.36515973715284633,
+      "grid": 24
+    }
+  ],
+  "deepFrameComparison": {
+    "ok": true,
+    "samples": [
+      {
+        "p95Ms": 17.659200355410576,
+        "label": "on1",
+        "tier": "High",
+        "p50Ms": 16.658399254083633,
+        "maxMs": 18.08050088584423,
+        "meanMs": 16.64101155474782
+      },
+      {
+        "p95Ms": 17.690200358629227,
+        "label": "off1",
+        "tier": "High",
+        "p50Ms": 16.6190005838871,
+        "maxMs": 18.67309957742691,
+        "meanMs": 16.663342551328242
+      },
+      {
+        "p95Ms": 17.49490015208721,
+        "label": "off2",
+        "tier": "High",
+        "p50Ms": 16.674600541591644,
+        "maxMs": 17.986100167036057,
+        "meanMs": 16.65845337168624
+      },
+      {
+        "p95Ms": 17.799800261855125,
+        "label": "on2",
+        "tier": "High",
+        "p50Ms": 16.644200310111046,
+        "maxMs": 18.612099811434746,
+        "meanMs": 16.664049906345706
+      }
+    ],
+    "error": "",
+    "restored": true
+  }
+}

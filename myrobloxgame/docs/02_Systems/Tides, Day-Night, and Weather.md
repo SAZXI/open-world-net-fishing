@@ -2,7 +2,7 @@
 title: Tides, Day-Night, and Weather
 status: active
 area: systems
-updated: 2026-12-16
+updated: 2026-12-28
 ---
 
 # Tides, Day-Night, and Weather
@@ -37,16 +37,31 @@ See [[Concept_Summary]], [[Roadmap]], [[Fish Spawner System]], [[World Events]],
 
 ---
 
-## 4. Weather (`Clear`, `Breezy`, `LightRain`, `Misty`, `Squall`)
-The server rolls a weighted weather state (`Clear 40%`, `Breezy 23%`, `LightRain 16%`, `Misty 11%`, `Squall 10%`) automatically (`240–420s` normal duration; `180–270s` for `Squall`):
+## 4. Weather (`Clear`, `Breezy`, `LightRain` [Sunshower], `Rain`, `Squall` + Stackable `Fog/Mist`)
+
+Presentation rules: Storm Surge uses the Squall lighting and cloud preset while active, even over Clear or Sunshower. Its visual override does not alter the underlying weather, Mist, or catch modifier calculation. Ordinary Squall crossfades from sheltered vertical rain into slanted offshore rain; ribbons spawn near the view and travel in world space. Underwater and Reduced Motion suppress storm flashes. Visual review: from a fixed Sunny Island pier camera compare Clear, Sunshower, Rain, regular Squall and Storm Surge; then sail across the shelter boundary with Mist on/off. Check the pier, fish shadows, underwater transition, and fallback graphics. These visual checks are not implied by a successful Argon build.
+The server rolls a weighted base weather state (`Clear 36%`, `Breezy 24%`, `LightRain 16%`, `Rain 14%`, `Squall 10%`) automatically (`240–420s` normal duration; `180–270s` for `Squall`) and independently rolls the stackable **`hasMist`** Fog/Mist layer (`Dawn 35%`, `Day 18%`, `Dusk 35%`, `Night 25%`) so mist combines naturally with any base weather (see [[Frolicgame Roblox Weather System Reference]]):
 
 | Weather | Roll Weight | Client Visuals | Server Fishing Modifiers |
 |---|---|---|---|
-| `Clear` | `40%` | Crisp sky & standard `Atmosphere` (`Density = 0.30`) | Neutral baseline |
-| `Breezy` | `23%` | Subtle drifting wind-leaf/sea-spray particle wisps | `+0.04x` catch luck |
-| `LightRain` | `16%` | Soft camera-tracked client rain `ParticleEmitter`, overcast `Atmosphere` | `+0.06x` catch luck, `+50%` `Bubble` mutation weight |
-| `Misty` | `11%` | Warm hazy `Atmosphere` (`Density = 0.44`, `Haze = 2.0`), soft ambient glow | `+0.05x` catch luck, `+35%` `Gold` mutation weight |
-| `Squall` | `10%` | Sheltered cozy rain (`Rate = 110`, warm lanterns `1.25x`) in Sunny/Harbor (`Z >= -560`); heavy slanted storm rain (`Rate = 280`), dark haze (`BrightnessMult = 0.56`), periodic lightning (`7–14s`), outer-sea Gerstner swells (`Amp = 2.20`), & 4-point boat wave coupling (`±5.0°` pitch / `±7.5°` roll, attenuated heave, `0` drift/heave while stopped/autopilot settling) in outer waters (`Z <= -650`) | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
+| `Clear` | `36%` | Crisp sky, light clouds, faint distant high-altitude sky wisps | Neutral baseline |
+| `Breezy` | `24%` | Stylized sweeping/looping wind `Trail` ribbons (region-harmonized) + wind-driven `GlobalWind` sway & drifting wisps | `+0.04x` catch luck |
+| `LightRain` *(Sunshower)* | `16%` | Bright sunlit sky & fluffy pastel clouds, sparse thin vertical `VelocityParallel` rain streaks + warm region-tinted rising sparkles (day/dawn/dusk) | `+0.06x` catch luck, `+50%` `Bubble` mutation weight |
+| `Rain` *(Overcast)* | `14%` | Cool slate-blue overcast lighting & gentle desaturation, steady vertical rain streaks, thicker cloud cover, moderate swells (`Amp = 1.15`) | `+0.08x` catch luck, `+40%` `Bubble` weight, `+75%` `Storm` weight |
+| `Squall` *(Thunderstorm)* | `10%` | Sheltered cozy overcast rain (`Rate = 130`, warm lanterns `1.25x`) in Sunny/Harbor; heavy wind-slanted diagonal rain, dark teal-gray storm clouds & haze (`BrightnessMult = 0.56`), multi-fork sky lightning (`4.5–9.5s`), outer-sea Gerstner swells (`Amp = 2.20`), & 4-point boat wave coupling in outer waters | `+0.14x` catch luck, `+250%` `Storm` mutation weight (`3.50x`), `+35%` `Bubble` weight (`1.35x`) |
+| `Fog/Mist` *(`hasMist`, stackable)* | `18–35%` by time phase | Stacks cleanly over any base weather (`Misty`, `Misty Breeze`, `Misty Sunshower`, `Misty Rain`, `Misty Squall`): adds `+0.13` `Atmosphere.Density`, `+2.1` `Haze`, `+0.35` `Glare`, and a luminous region-tinted horizon mist veil (moonlit at night) | Stacks `+0.05x` catch luck and `+35%` `Gold` mutation weight |
+
+### 4a. Unique Per-Region Atmosphere Coloring (`ZoneMapConfig.ZONES[id].Atmosphere`)
+`WorldEnvironmentController` samples the player's active region (`ZoneMapConfig.GetAtmosphereProfileAtPosition`) and smoothly crossfades (`~2.5s` exponential damping) `Atmosphere` (`Color`, `Decay`, `Density`, `Haze`, `Glare`, `Offset`), `Lighting`, subtle `ColorCorrectionEffect` tint/saturation, `Terrain.Clouds`, and wind-ribbon/sparkle colors across all 6 Horizon regions—while attenuating cleanly at `Night` and preserving fish shadow & rarity legibility:
+
+| Region | Atmospheric Identity | Horizon & Mist Palette |
+|---|---|---|
+| `SunnyIsland` | Sunlit Golden-Turquoise Cove | Warm sunlit cream-sky horizon, crisp coastal blue decay, golden wind ribbons & sparkles |
+| `LanternHarbor` | Warm Honey-Amber Maritime Inlet | Soft apricot-amber haze & glare harmonizing with harbor lanterns and lighthouse beacon |
+| `Driftshore` | Crisp Seafoam Salt-Air | Refreshing mint-turquoise mist, coastal teal decay, pale seafoam wind ribbons |
+| `Bluewide` | Vast Cobalt Open Sea | High-visibility horizon azure, deep cobalt decay, crisp silver-white wind ribbons |
+| `DeepReef` *(Deep Rift)* | Cool Indigo-Jade Rift Haze | Elevated cool teal-indigo haze & depth, ocean-indigo decay, cool aqua-indigo ribbons |
+| `SunkenReach` | Abyssal Violet-Slate Twilight | Moody twilight lavender-slate horizon, deep plum-indigo decay, pale violet-cyan ribbons |
 
 ---
 
@@ -72,7 +87,8 @@ When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Ac
 | Weather | `Misty` | `0.18` | `0.15` | `0.03` | `0 / 0` |
 | Weather | `Clear` | `0.25` | `0.20` | `0.05` | `0 / 0` |
 | Weather | `Breezy` | `0.55` | `0.42` | `0.11` | `0 / 0` |
-| Weather | `LightRain` | `0.75` | `0.52` | `0.15` | `0 / 0` |
+| Weather | `LightRain` *(Sunshower)* | `0.75` | `0.52` | `0.15` | `0 / 0` |
+| Weather | `Rain` | `1.15` | `0.64` | `0.19` | `0 / 0` |
 | Weather | `Squall` | `2.20` | `0.85` | `0.28` | `0 / 0` |
 | M4 Surge | `GlowtideSurge` | `0.90` | `0.55` | `0.14` | `0.35 / 1.00` |
 | M4 Surge | `NightDrift` | `0.65` | `0.46` | `0.12` | `0.20 / 0.55` |
@@ -103,7 +119,8 @@ When an M4 Ocean Surge (`[[World Events]]`) is in `Warning` (`35%` blend) or `Ac
 
 ### Studio Debug Commands (`RunService:IsStudio()`)
 - `/time dawn|day|dusk|night` — Jump server clock anchor to the selected phase.
-- `/weather clear|breezy|rain|misty|squall|storm` — Force server weather state.
+- `/weather clear|breezy|wind|sunshower|lightrain|rain|misty|squall|storm` — Force server base weather (`misty` sets `Clear` + `hasMist = true`).
+- `/mist on|off` *(or `/fog on|off`)* — Toggle the stackable Fog/Mist layer over any active base weather.
 - `/tide low|mid|high` — Force server tide phase.
 
 ---

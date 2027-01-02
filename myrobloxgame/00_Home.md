@@ -17,7 +17,7 @@ updated: 2026-12-27
 ### Systems (`02_Systems`)
 
 **Core Gameplay**
-- [[ALL_MECHANICS_REFERENCE]] *(complete live `src/` master reference of all mechanics, formulas, 65 species & 64 remotes)*
+- [[ALL_MECHANICS_REFERENCE]] *(live `src/` master reference for mechanics, formulas and 65 species)*
 - [[Net Casting System]] *(Easy/Challenge casting, soak, haul & pity)*
 - [[Fish Spawner System]] *(zones, shadows, hotspots & roaming trophy schools)*
 - [[Fish_Roster]] *(65 launch species across 6 zones)*
@@ -27,6 +27,7 @@ updated: 2026-12-27
 **Progression & Economy**
 - [[Net Progression and Shop]] *(7 main + 8 special side nets & supply rafts)*
 - [[Economy and Showcase System]] *(selling, showcase pools, bait, record boards & photo mode)*
+- [[Sunny Island Player Base Layout Study]] *(release stations, centered entrance and two expansion areas)*
 - [[Upgrades]] *(per-net, per-boat, enchant slots & showcase pools)*
 - [[Fishing License]] *(Lv. 1–50 ranks & Lv. 10+ rebirths)*
 - [[Seasonal Ranked Fishing]] *(monthly UTC Bronze 1 → Netmaster ladder, RP, shields & Top 100)*

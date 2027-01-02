@@ -1,9 +1,9 @@
 const { contrastEnvelope, review } = require("../scrim-model.js");
 // Source colors from NetHudController. Alpha is 1 minus BackgroundTransparency.
 const states = [
-  { name: "Auto on", text: "#ffffff", panel: "#26a872", alpha: 0.92 },
-  { name: "Challenge on", text: "#19140a", panel: "#d69a30", alpha: 0.95 },
-  { name: "Challenge off", text: "#f5f8ff", panel: "#181f2c", alpha: 0.82 },
+  { name: "Auto on", text: "#76d8c7", panel: "#1a5348", alpha: 1 },
+  { name: "Challenge on", text: "#fff3dc", panel: "#4e3d27", alpha: 1 },
+  { name: "Challenge off", text: "#fff3dc", panel: "#142b34", alpha: 1 },
   { name: "Feedback default", text: "#f5f8ff", panel: "#18202c", alpha: 0.88 },
   { name: "Net capacity", text: "#faecaf", panel: "#121822", alpha: 0.8 },
   { name: "Feedback gold", text: "#f5f8ff", panel: "#a87a18", alpha: 0.88 },

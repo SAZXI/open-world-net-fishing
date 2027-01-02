@@ -27,6 +27,7 @@ local clockAnchorHour = WorldEnvironmentConfig.DEFAULT_START_CLOCK_TIME
 local tideAnchorTime = 0
 local tideAnchorPhase = WorldEnvironmentConfig.DEFAULT_START_TIDE_PHASE
 local currentWeather: WorldEnvironmentConfig.WeatherId = "Clear"
+local currentHasMist = false
 local weatherEndsAt = 0
 
 local lastBroadcastTimePhase: WorldEnvironmentConfig.TimePhaseId = "Day"
@@ -46,11 +47,27 @@ local TIME_ALIASES: { [string]: WorldEnvironmentConfig.TimePhaseId } = {
 local WEATHER_ALIASES: { [string]: WorldEnvironmentConfig.WeatherId } = {
 	clear = "Clear",
 	breezy = "Breezy",
-	rain = "LightRain",
+	wind = "Breezy",
+	windy = "Breezy",
+	sunshower = "LightRain",
 	lightrain = "LightRain",
+	rain = "Rain",
 	misty = "Misty",
+	fog = "Misty",
+	mist = "Misty",
 	squall = "Squall",
 	storm = "Squall",
+}
+
+local MIST_ALIASES: { [string]: boolean } = {
+	on = true,
+	["true"] = true,
+	yes = true,
+	["1"] = true,
+	off = false,
+	["false"] = false,
+	no = false,
+	["0"] = false,
 }
 
 local TIDE_ALIASES: { [string]: WorldEnvironmentConfig.TideId } = {
@@ -104,8 +121,15 @@ local function pickWeatherDurationSeconds(weatherId: WorldEnvironmentConfig.Weat
 	)
 end
 
+local function rollMistForPhase(timePhase: WorldEnvironmentConfig.TimePhaseId): boolean
+	local chance = WorldEnvironmentConfig.MIST_MODIFIER.RollChanceByPhase[timePhase] or 0.20
+	return rng:NextNumber() < chance
+end
+
 local function rollNextWeather(now: number)
 	currentWeather = pickWeightedWeather()
+	local timePhase = WorldEnvironmentConfig.GetTimePhase(getCurrentClockTime(now))
+	currentHasMist = rollMistForPhase(timePhase)
 	weatherEndsAt = now + pickWeatherDurationSeconds(currentWeather)
 end
 
@@ -123,6 +147,7 @@ local function buildSnapshotAt(now: number): WorldEnvironmentConfig.WorldStatePa
 		tide = tide,
 		tidePhase = tidePhase,
 		weather = currentWeather,
+		hasMist = currentHasMist,
 		weatherEndsAt = weatherEndsAt,
 	}
 end
@@ -145,7 +170,7 @@ end
 function WorldEnvironmentService.GetFishingModifiers(): (number, { [string]: number })
 	local now = workspace:GetServerTimeNow()
 	local tide = WorldEnvironmentConfig.GetTideFromPhase(getCurrentTidePhase(now))
-	local mods = WorldEnvironmentConfig.CombineFishingModifiers(tide, currentWeather)
+	local mods = WorldEnvironmentConfig.CombineFishingModifiers(tide, currentWeather, currentHasMist)
 	return mods.bonusLuck, mods.mutationWeightMults
 end
 
@@ -154,14 +179,15 @@ function WorldEnvironmentService.GetFishingContext(): (
 	{ [string]: number },
 	WorldEnvironmentConfig.TimePhaseId,
 	WorldEnvironmentConfig.TideId,
-	WorldEnvironmentConfig.WeatherId
+	WorldEnvironmentConfig.WeatherId,
+	boolean
 )
 	local now = workspace:GetServerTimeNow()
 	local clockTime = getCurrentClockTime(now)
 	local timePhase = WorldEnvironmentConfig.GetTimePhase(clockTime)
 	local tide = WorldEnvironmentConfig.GetTideFromPhase(getCurrentTidePhase(now))
-	local mods = WorldEnvironmentConfig.CombineFishingModifiers(tide, currentWeather)
-	return mods.bonusLuck, mods.mutationWeightMults, timePhase, tide, currentWeather
+	local mods = WorldEnvironmentConfig.CombineFishingModifiers(tide, currentWeather, currentHasMist)
+	return mods.bonusLuck, mods.mutationWeightMults, timePhase, tide, currentWeather, currentHasMist
 end
 
 function WorldEnvironmentService.SetTimePhase(phaseInput: string): boolean
@@ -193,9 +219,31 @@ function WorldEnvironmentService.SetWeather(weatherInput: string): boolean
 	end
 
 	local now = workspace:GetServerTimeNow()
-	currentWeather = weatherId
-	weatherEndsAt = now + pickWeatherDurationSeconds(weatherId)
+	if weatherId == "Misty" then
+		currentWeather = "Clear"
+		currentHasMist = true
+	else
+		currentWeather = weatherId
+	end
+	weatherEndsAt = now + pickWeatherDurationSeconds(currentWeather)
 	broadcastWorldState(now)
+	return true
+end
+
+function WorldEnvironmentService.SetMist(mistInput: string | boolean): boolean
+	local enabled: boolean? = nil
+	if typeof(mistInput) == "boolean" then
+		enabled = mistInput
+	elseif typeof(mistInput) == "string" then
+		local key = string.lower(string.gsub(mistInput, "%s+", ""))
+		enabled = MIST_ALIASES[key]
+	end
+	if enabled == nil then
+		return false
+	end
+
+	currentHasMist = enabled
+	broadcastWorldState(workspace:GetServerTimeNow())
 	return true
 end
 
@@ -233,6 +281,8 @@ local function handleStudioChatCommand(message: string)
 		WorldEnvironmentService.SetTimePhase(arg)
 	elseif lowerCmd == "weather" then
 		WorldEnvironmentService.SetWeather(arg)
+	elseif lowerCmd == "mist" or lowerCmd == "fog" then
+		WorldEnvironmentService.SetMist(arg)
 	elseif lowerCmd == "tide" then
 		WorldEnvironmentService.SetTide(arg)
 	end
@@ -299,6 +349,11 @@ local function setupStudioDebugHook()
 			return WorldEnvironmentService.SetTimePhase(tostring(arg))
 		elseif action == "SetWeather" then
 			return WorldEnvironmentService.SetWeather(tostring(arg))
+		elseif action == "SetMist" then
+			if typeof(arg) == "boolean" then
+				return WorldEnvironmentService.SetMist(arg)
+			end
+			return WorldEnvironmentService.SetMist(tostring(arg))
 		elseif action == "SetTide" then
 			return WorldEnvironmentService.SetTide(tostring(arg))
 		elseif action == "GetFishingModifiers" then
@@ -350,6 +405,7 @@ function WorldEnvironmentService.Init(worldRemotes: WorldRemotes)
 	tideAnchorTime = now
 	tideAnchorPhase = WorldEnvironmentConfig.DEFAULT_START_TIDE_PHASE
 	currentWeather = "Clear"
+	currentHasMist = false
 	weatherEndsAt = now + rng:NextInteger(
 		WorldEnvironmentConfig.WEATHER_MIN_SECONDS,
 		WorldEnvironmentConfig.WEATHER_MAX_SECONDS

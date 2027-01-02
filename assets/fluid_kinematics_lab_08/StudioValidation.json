@@ -1,0 +1,21 @@
+{
+  "maxDu": 0.0004201265110168606,
+  "passed": true,
+  "maxSeamPosition": 0,
+  "maxRenderPosition": 0.00000852997436595615,
+  "uniqueVertices": 13041,
+  "minShorewardDirection": 0.09950371831655502,
+  "minJacobian": 0.6485659432886912,
+  "maxOffshoreAngle": 0,
+  "maxSeamAngle": 0,
+  "samples": 78732,
+  "envelope320": 1,
+  "maxRenderAngle": 0.0000057431750537367225,
+  "nativeTriangles": 25600,
+  "envelope80": 1,
+  "allocatedVertices": 13122,
+  "envelope20": 0.05078125,
+  "maxDv": 0.0005928610335104167,
+  "maxOffshorePosition": 5.960464477539063e-8,
+  "nativeWorldSeam": 0
+}

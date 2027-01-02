@@ -1,5 +1,5 @@
 // Conditional geometry estimates from the current record-board source.
-const modal = { width: 540, height: 430, close: 28, tabHeight: 30 };
+const modal = { width: 540, height: 430, close: 44, tabHeight: 30 };
 function estimate(width, height, applyScale = true) {
   if (![width, height].every(n => Number.isFinite(n) && n > 0)) throw new RangeError("Invalid viewport");
   const raw = Math.min(1, width / 1020, height / 600);

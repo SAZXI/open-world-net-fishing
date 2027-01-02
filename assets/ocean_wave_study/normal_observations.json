@@ -1,0 +1,14 @@
+{
+  "deep": {
+    "maxDegrees": 0.03426402009603798,
+    "meanDegrees": 0.0066465110475994755
+  },
+  "shelterEdge": {
+    "maxDegrees": 0.03426402009603798,
+    "meanDegrees": 0.007802485508330027
+  },
+  "ramp": {
+    "maxDegrees": 1.0706405465354947,
+    "meanDegrees": 0.15304728732862233
+  }
+}

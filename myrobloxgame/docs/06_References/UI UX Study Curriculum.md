@@ -10,7 +10,7 @@ Run `node assets/ui_ux_study/research/diagnostic.cjs` from the workspace root. I
 
 ## 1. Foundations and the design process
 
-Sections · 1, 2, 3, 4, 8, 10, 11, 12, 13, 18, 24, 114
+Sections · 1, 2, 3, 4, 8, 10, 11, 12, 13, 18, 24
 
 Explain the difference between a user goal, a business goal and a proposed interface. Map a task from entry through recovery. Start with the fish-market flow and identify assumptions.
 
@@ -47,7 +47,7 @@ Use section 127 to compare the reveal on a compact phone simulation and identify
 
 ## 5. Interaction and content
 
-Sections · 20, 26, 36, 39, 45, 51, 57, 60, 66, 68, 73, 74, 79, 86, 88, 90, 93, 95, 99, 105, 113, 115, 116, 119, 121, 128, 129, 138, 139, 141, 143, 145, 146
+Sections · 20, 26, 36, 39, 45, 51, 57, 60, 66, 68, 73, 74, 86, 88, 90, 93, 95, 99, 105, 113, 115, 116, 121, 128, 129, 138, 139, 141, 143, 145, 146
 
 Specify controls and their loading, empty, error and recovery states. Practice uncertain transactions and offline conflicts. Compare visible information with progressive disclosure.
 

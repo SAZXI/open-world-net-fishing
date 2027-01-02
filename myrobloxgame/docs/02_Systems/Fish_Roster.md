@@ -7,7 +7,7 @@ updated: 2026-12-27
 
 # Fish Roster
 
-> **Asset status, Dec 27:** 65 is the configured species count, not the number of meshes. The authored local place now has **47/65** hero model templates wired in `FishConfig`: Common (10), Uncommon (10), Unusual (9), Fine (9), and Rare (9), preserving all existing shadow families and catch tables. Only Double Rare (9) and Super Rare (9) remain shadow-only. See [[Current Build and Next Steps]] and [[Fishnett Fish Detail Design Guide]].
+> **Asset status, Dec 27:** **65/65 (100%)** of launch species now have hero model templates wired in `FishConfig` (`Common` 10, `Uncommon` 10, `Unusual` 9, `Fine` 9, `Rare` 9, `DoubleRare` 9, `SuperRare` 9), all normalized (`SmoothPlastic`, white vertex-color tint, `Atomic` streaming, 4-bone rig) with all existing shadow families and catch tables preserved. See [[Current Build and Next Steps]] and [[Fishnett Fish Detail Design Guide]].
 
 **65 active species** across **7 active rarity tiers** (`Common` → `SuperRare`), **5 Fish Size tiers** (`Small`, `Normal`, `Big`, `Huge`, `Colossal`), and **10 mutations** (up to **2 mutations per catch**). Every species below is sourced directly from `ReplicatedStorage/Shared/FishConfig` (`+5x` economy scale). See [[Rarity_Tiers]], [[Fish Spawner System]], [[Fish Book]], [[Net Casting System]], [[Common Fish Blender Batch Spec]], [[Fish Animation and Locomotion Reference]], and [[Cute Stylized Fantasy Fish Design Reference]].
 

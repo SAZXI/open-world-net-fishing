@@ -1,0 +1,78 @@
+--!strict
+-- Local, distance-limited motion for decorative vegetation.
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+
+type Plant = { parts: {BasePart}, rest: {CFrame}, pivot: Vector3, strength: number, moving: boolean }
+local plants: {[Instance]: Plant} = {}
+local tags = {"HorizonWindGrass", "HorizonWindTree", "HorizonWindCrown"}
+
+local function register(instance: Instance, tag: string)
+	if plants[instance] then return end
+	local parts: {BasePart} = {}
+	if instance:IsA("BasePart") then
+		table.insert(parts, instance)
+	else
+		for _, p in instance:GetDescendants() do
+			if p:IsA("BasePart") and (tag ~= "HorizonWindCrown" or p.Name == "Frond") then
+				table.insert(parts, p)
+			end
+		end
+	end
+	local pivot = instance:GetAttribute("WindPivot")
+	if #parts == 0 or typeof(pivot) ~= "Vector3" then return end
+	local rest: {CFrame} = {}
+	for _, p in parts do table.insert(rest, p.CFrame) end
+	plants[instance] = {
+		parts = parts, rest = rest, pivot = pivot,
+		strength = if tag == "HorizonWindGrass" then 0.075 elseif tag == "HorizonWindCrown" then 0.035 else 0.012,
+		moving = false,
+	}
+end
+
+local function unregister(instance: Instance)
+	local plant = plants[instance]
+	if plant then
+		if plant.moving then
+			for i, p in plant.parts do if p.Parent then p.CFrame = plant.rest[i] end end
+		end
+		plants[instance] = nil
+	end
+end
+
+for _, tag in tags do
+	for _, instance in CollectionService:GetTagged(tag) do register(instance, tag) end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(function(instance) register(instance, tag) end)
+	CollectionService:GetInstanceRemovedSignal(tag):Connect(unregister)
+end
+
+local elapsed = 0
+RunService.Heartbeat:Connect(function(dt)
+	elapsed += dt
+	if elapsed < 1 / 20 then return end
+	elapsed = 0
+	local camera = workspace.CurrentCamera
+	if not camera then return end
+	local t = workspace:GetServerTimeNow()
+	local parts: {BasePart} = {}
+	local frames: {CFrame} = {}
+	for instance, plant in plants do
+		if not instance.Parent then continue end
+		local near = (plant.pivot - camera.CFrame.Position).Magnitude < 125
+		if near or plant.moving then
+			local p = plant.pivot
+			local gust = 0.65 + 0.35 * math.sin(t * 0.72 + p.X * 0.012 - p.Z * 0.009)
+			local wave = math.sin(t * 1.8 + p.X * 0.19 + p.Z * 0.11)
+			local angle = if near then plant.strength * gust * wave else 0
+			local transform = CFrame.new(p) * CFrame.Angles(angle * 0.38, 0, -angle) * CFrame.new(-p)
+			for i, part in plant.parts do
+				if part.Parent then
+					table.insert(parts, part)
+					table.insert(frames, transform * plant.rest[i])
+				end
+			end
+			plant.moving = near
+		end
+	end
+	if #parts > 0 then workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged) end
+end)

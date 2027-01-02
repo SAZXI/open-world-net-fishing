@@ -117,6 +117,8 @@ local showcaseBody: Frame
 local activeShowcaseSlot: number? = nil
 local showcaseSlotPos: Vector3? = nil
 local showcasePickerMode = false
+local aquariumMode = false
+local aquariumTabs: Frame? = nil
 local crateModal: Frame? = nil
 local crateAnchor: Vector3? = nil
 local function closeCrate()
@@ -222,6 +224,7 @@ local function closeShowcaseModal()
 	activeShowcaseSlot = nil
 	showcaseSlotPos = nil
 	showcasePickerMode = false
+	aquariumMode = false
 end
 
 local function buildFishMetaRow(parent: Instance, fish: EconomyStateStore.FishInstance, rightInset: number, leftInset: number?)
@@ -1328,6 +1331,9 @@ local function refreshShowcaseModal()
 		return
 	end
 
+	local theme = NauticalUi.Colors
+	showcaseModal.BackgroundColor3 = if aquariumMode then theme.Panel else Color3.fromRGB(16, 22, 32)
+	showcaseTitleLabel.TextColor3 = if aquariumMode then theme.Cream else Color3.fromRGB(242, 247, 255)
 	local slotIdx = activeShowcaseSlot
 	local state = EconomyStateStore.GetState()
 	local slot = state.showcase[slotIdx]
@@ -1336,6 +1342,23 @@ local function refreshShowcaseModal()
 	end
 
 	clearChildrenOfClass(showcaseBody, "GuiObject")
+	local tabs = aquariumTabs
+	if tabs then
+		tabs.Visible = aquariumMode
+		showcaseBody.Position = UDim2.fromOffset(16, if aquariumMode then 98 else 48)
+		showcaseBody.Size = UDim2.new(1, -32, 1, if aquariumMode then -114 else -64)
+		if aquariumMode then
+			for index = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
+				local tab = tabs:FindFirstChild("FishSlot"..index)
+				if tab and tab:IsA("TextButton") then
+					local item = state.showcase[index]
+					tab.Text = ("Slot %d • %s"):format(index, if item and item.fish then "Equipped" else "Empty")
+					tab.BackgroundColor3 = if index == slotIdx then theme.Sea else theme.Deep
+					tab.TextColor3 = if index == slotIdx then theme.Deep else theme.Cream
+				end
+			end
+		end
+	end
 
 	local showPicker = showcasePickerMode or (slot.fish == nil)
 
@@ -1345,7 +1368,7 @@ local function refreshShowcaseModal()
 
 		local infoCard = Instance.new("Frame")
 		infoCard.Size = UDim2.new(1, 0, 0, 102)
-		infoCard.BackgroundColor3 = Color3.fromRGB(26, 34, 46)
+		infoCard.BackgroundColor3 = if aquariumMode then theme.Deep else Color3.fromRGB(26, 34, 46)
 		infoCard.BackgroundTransparency = 0.1
 		infoCard.Parent = showcaseBody
 		createCorner(infoCard, UDim.new(0, 12))
@@ -1397,7 +1420,7 @@ local function refreshShowcaseModal()
 		fishMeta.TextSize = 12
 		fishMeta.TextTruncate = Enum.TextTruncate.AtEnd
 		fishMeta.TextXAlignment = Enum.TextXAlignment.Left
-		fishMeta.TextColor3 = Color3.fromRGB(180, 196, 218)
+		fishMeta.TextColor3 = if aquariumMode then theme.Muted else Color3.fromRGB(180, 196, 218)
 		fishMeta.Text = string.format(
 			"%.2f kg • +%s Coins/sec • %s",
 			fish.weight,
@@ -1430,7 +1453,7 @@ local function refreshShowcaseModal()
 		storedLbl.TextSize = 12
 		storedLbl.TextTruncate = Enum.TextTruncate.AtEnd
 		storedLbl.TextXAlignment = Enum.TextXAlignment.Left
-		storedLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
+		storedLbl.TextColor3 = if aquariumMode then theme.LightBrass else Color3.fromRGB(115, 240, 175)
 		storedLbl.Text = string.format("Stored: %s / %s Coins", formatNumber(effectiveStored), formatNumber(effectiveMaxCap))
 		storedLbl.Parent = infoCard
 
@@ -1456,10 +1479,11 @@ local function refreshShowcaseModal()
 		claimBtn.TextColor3 = Color3.new(1, 1, 1)
 		claimBtn.Text = string.format("Claim +%s", formatNumber(effectiveStored))
 		claimBtn.Active = effectiveStored > 0
+		claimBtn.Selectable = effectiveStored > 0
 		claimBtn.Parent = btnRow
 		createCorner(claimBtn, UDim.new(0, 10))
 
-		claimBtn.MouseButton1Click:Connect(function()
+		claimBtn.Activated:Connect(function()
 			if effectiveStored > 0 then
 				remotes.ClaimShowcaseCoins:FireServer({ slotIndex = slotIdx })
 				showToast(string.format("+%s Coins claimed", formatNumber(effectiveStored)), Color3.fromRGB(32, 92, 68))
@@ -1468,15 +1492,15 @@ local function refreshShowcaseModal()
 
 		local swapBtn = Instance.new("TextButton")
 		swapBtn.Size = UDim2.fromOffset(104, 38)
-		swapBtn.BackgroundColor3 = Color3.fromRGB(54, 98, 152)
+		swapBtn.BackgroundColor3 = if aquariumMode then theme.Sea else Color3.fromRGB(54, 98, 152)
 		swapBtn.Font = Enum.Font.GothamBold
 		swapBtn.TextSize = 13
-		swapBtn.TextColor3 = Color3.new(1, 1, 1)
+		swapBtn.TextColor3 = if aquariumMode then theme.Deep else Color3.new(1, 1, 1)
 		swapBtn.Text = "Swap Fish"
 		swapBtn.Parent = btnRow
 		createCorner(swapBtn, UDim.new(0, 10))
 
-		swapBtn.MouseButton1Click:Connect(function()
+		swapBtn.Activated:Connect(function()
 			showcasePickerMode = true
 			refreshShowcaseModal()
 		end)
@@ -1491,15 +1515,17 @@ local function refreshShowcaseModal()
 		removeBtn.Parent = btnRow
 		createCorner(removeBtn, UDim.new(0, 10))
 
-		removeBtn.MouseButton1Click:Connect(function()
+		removeBtn.Activated:Connect(function()
 			remotes.SetShowcaseSlot:FireServer({ slotIndex = slotIdx, fishUid = nil })
 			closeShowcaseModal()
 		end)
 
-		showcaseModal.Size = UDim2.fromOffset(420, 220)
+		showcaseModal.Size = UDim2.fromOffset(420, if aquariumMode then 286 else 220)
+		if aquariumMode then showcaseTitleLabel.Text = ("Aquarium  /  Fish %d"):format(slotIdx) end
 	else
 		showcaseTitleLabel.Text = string.format("Slot %d • Pick a Fish", slotIdx)
-		showcaseModal.Size = UDim2.fromOffset(420, 340)
+		showcaseModal.Size = UDim2.fromOffset(420, if aquariumMode then 386 else 340)
+		if aquariumMode then showcaseTitleLabel.Text = if slot.fish then "Aquarium  /  Swap Fish" else "Aquarium  /  Equip Fish" end
 
 		local list = Instance.new("ScrollingFrame")
 		list.Size = UDim2.new(1, 0, 1, 0)
@@ -1538,7 +1564,7 @@ local function refreshShowcaseModal()
 			empty.Font = Enum.Font.GothamMedium
 			empty.TextSize = 13
 			empty.TextColor3 = Color3.fromRGB(165, 180, 200)
-			empty.Text = "Catch some fish first to place here!"
+			empty.Text = if aquariumMode then "No fish in your bag to equip." else "Catch some fish first to place here!"
 			empty.Parent = list
 		else
 			for i, fish in ipairs(sorted) do
@@ -1547,8 +1573,8 @@ local function refreshShowcaseModal()
 				local hasMutation = #fish.mutations > 0
 				local leftInset = if hasMutation then 58 else 12
 				row.LayoutOrder = i
-				row.Size = UDim2.new(1, -6, 0, if hasMutation then 50 else 42)
-				row.BackgroundColor3 = Color3.fromRGB(26, 34, 46)
+				row.Size = UDim2.new(1, -6, 0, if aquariumMode or hasMutation then 50 else 42)
+				row.BackgroundColor3 = if aquariumMode then theme.Deep else Color3.fromRGB(26, 34, 46)
 				row.BackgroundTransparency = 0.12
 				row.Text = ""
 				row.AutoButtonColor = true
@@ -1577,19 +1603,33 @@ local function refreshShowcaseModal()
 
 				local rateLbl = Instance.new("TextLabel")
 				rateLbl.AnchorPoint = Vector2.new(1, 0.5)
-				rateLbl.Position = UDim2.new(1, -12, 0.5, 0)
+				rateLbl.Position = if aquariumMode then UDim2.new(1, -12, 0, 24) else UDim2.new(1, -12, 0.5, 0)
 				rateLbl.Size = UDim2.fromOffset(94, 22)
 				rateLbl.BackgroundTransparency = 1
 				rateLbl.Font = Enum.Font.GothamBold
 				rateLbl.TextSize = 12
 				rateLbl.TextXAlignment = Enum.TextXAlignment.Right
-				rateLbl.TextColor3 = Color3.fromRGB(115, 240, 175)
+				rateLbl.TextColor3 = if aquariumMode then theme.LightBrass else Color3.fromRGB(115, 240, 175)
 				rateLbl.Text = string.format("+%s/sec", formatNumber(rate))
 				rateLbl.Parent = row
 
-				row.MouseButton1Click:Connect(function()
+				if aquariumMode then
+					local action = Instance.new("TextLabel")
+					action.AnchorPoint = Vector2.new(1, 0)
+					action.Position = UDim2.new(1, -10, 0, 5)
+					action.Size = UDim2.fromOffset(72, 22)
+					action.BackgroundColor3 = theme.Sea
+					action.TextColor3 = theme.Deep
+					action.FontFace = NauticalUi.Fonts.Strong
+					action.TextSize = 13
+					action.Text = if slot.fish then "Swap" else "Equip"
+					action.Parent = row
+					createCorner(action, UDim.new(0, 6))
+				end
+
+				row.Activated:Connect(function()
 					remotes.SetShowcaseSlot:FireServer({ slotIndex = slotIdx, fishUid = fish.uid })
-					closeShowcaseModal()
+					if aquariumMode then showcasePickerMode = false else closeShowcaseModal() end
 				end)
 			end
 		end
@@ -1941,7 +1981,7 @@ local function buildGui()
 
 	showcaseTitleLabel = Instance.new("TextLabel")
 	showcaseTitleLabel.Position = UDim2.fromOffset(18, 14)
-	showcaseTitleLabel.Size = UDim2.new(1, -60, 0, 24)
+	showcaseTitleLabel.Size = UDim2.new(1, -74, 0, 24)
 	showcaseTitleLabel.BackgroundTransparency = 1
 	showcaseTitleLabel.Font = Enum.Font.GothamBold
 	showcaseTitleLabel.TextSize = 15
@@ -1953,7 +1993,7 @@ local function buildGui()
 	local closeShowBtn = Instance.new("TextButton")
 	closeShowBtn.AnchorPoint = Vector2.new(1, 0)
 	closeShowBtn.Position = UDim2.new(1, -14, 0, 12)
-	closeShowBtn.Size = UDim2.fromOffset(28, 28)
+	closeShowBtn.Size = UDim2.fromOffset(44, 36)
 	closeShowBtn.BackgroundColor3 = Color3.fromRGB(38, 48, 62)
 	closeShowBtn.Font = Enum.Font.GothamBold
 	closeShowBtn.TextSize = 14
@@ -1961,7 +2001,7 @@ local function buildGui()
 	closeShowBtn.Text = "×"
 	closeShowBtn.Parent = showcaseModal
 	createCorner(closeShowBtn, UDim.new(1, 0))
-	closeShowBtn.MouseButton1Click:Connect(closeShowcaseModal)
+	closeShowBtn.Activated:Connect(closeShowcaseModal)
 	ModalInput.Register(showcaseModal, closeShowcaseModal, closeShowBtn)
 
 	showcaseBody = Instance.new("Frame")
@@ -1969,6 +2009,42 @@ local function buildGui()
 	showcaseBody.Size = UDim2.new(1, -32, 1, -64)
 	showcaseBody.BackgroundTransparency = 1
 	showcaseBody.Parent = showcaseModal
+
+	local tabs = Instance.new("Frame")
+	tabs.Name = "AquariumSlots"
+	tabs.BackgroundTransparency = 1
+	tabs.Position = UDim2.fromOffset(16, 48)
+	tabs.Size = UDim2.new(1, -32, 0, 42)
+	tabs.Visible = false
+	tabs.Parent = showcaseModal
+	aquariumTabs = tabs
+	for index = 1, EconomyConstants.SHOWCASE_SLOT_COUNT do
+		local tab = Instance.new("TextButton")
+		tab.Name = "FishSlot"..index
+		tab.Size = UDim2.new(1/3, -5, 1, 0)
+		tab.Position = UDim2.new((index-1)/3, 0, 0, 0)
+		tab.Font = Enum.Font.GothamBold
+		tab.TextSize = 13
+		tab.TextColor3 = Color3.fromRGB(248, 240, 215)
+		tab.Parent = tabs
+		createCorner(tab, UDim.new(0, 8))
+		tab.Activated:Connect(function()
+			activeShowcaseSlot = index
+			showcasePickerMode = false
+			refreshShowcaseModal()
+		end)
+	end
+	local scale = Instance.new("UIScale")
+	scale.Parent = showcaseModal
+	local function fitShowcase()
+		local room = screenGui.AbsoluteSize
+		if room.X > 0 and room.Y > 0 then
+			scale.Scale = math.min(1, (room.X - 24)/420, (room.Y - 20)/math.max(showcaseModal.Size.Y.Offset, 1))
+		end
+	end
+	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitShowcase)
+	showcaseModal:GetPropertyChangedSignal("Size"):Connect(fitShowcase)
+	fitShowcase()
 end
 
 function EconomyUiController.OpenMarketModal(
@@ -2022,8 +2098,9 @@ function EconomyUiController.OpenNetQuickSwitcher()
 	refreshMarketModal()
 end
 
-function EconomyUiController.OpenShowcaseSlot(slotIndex: number, slotPos: Vector3)
+function EconomyUiController.OpenShowcaseSlot(slotIndex: number, slotPos: Vector3, isAquarium: boolean?)
 	closeCrate()
+	aquariumMode = isAquarium == true
 	closeMarketModal()
 	activeShowcaseSlot = slotIndex
 	showcaseSlotPos = slotPos
@@ -2032,102 +2109,175 @@ function EconomyUiController.OpenShowcaseSlot(slotIndex: number, slotPos: Vector
 	refreshShowcaseModal()
 end
 
+local HC = NauticalUi.Colors
 local crateList: ScrollingFrame? = nil
-local crateTitle: TextLabel? = nil
+local crateStatus: TextLabel? = nil
+local crateBagTab: TextButton? = nil
+local crateStoredTab: TextButton? = nil
+local crateView: "Bag" | "Stored" = "Bag"
+
+local function crateLabel(parent: Instance, value: string, size: number, color: Color3, bold: boolean): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextColor3 = color
+	label.FontFace = if bold then NauticalUi.Fonts.Strong else NauticalUi.Fonts.Text
+	label.TextSize = size
+	label.Text = value
+	label.Parent = parent
+	return label
+end
+
+local function crateButton(parent: Instance, value: string): TextButton
+	local button = Instance.new("TextButton")
+	button.Text = value
+	button.FontFace = NauticalUi.Fonts.Strong
+	button.TextSize = 14
+	button.TextColor3 = HC.Cream
+	button.BackgroundColor3 = HC.Deep
+	button.Parent = parent
+	createCorner(button, UDim.new(0, 9))
+	return button
+end
 
 local function refreshCrate()
- if not crateModal or not crateModal.Visible or not crateList or not crateTitle then return end
- local state=EconomyStateStore.GetState()
- crateTitle.Text=string.format("Catch Crate  ·  %d / 20",#state.crate)
- for _,child in crateList:GetChildren() do
-  if child:IsA("GuiObject") then child:Destroy() end
- end
- local order=0
- local function row(text: string, action: string?, uid: string?)
-  order+=1
-  local button=Instance.new("TextButton")
-  button.LayoutOrder=order
-  button.Size=UDim2.new(1,-12,0,44)
-  button.BackgroundColor3=Color3.fromRGB(34,57,66)
-  button.TextColor3=Color3.fromRGB(239,245,241)
-  button.Font=Enum.Font.GothamMedium
-  button.TextSize=14
-  button.TextWrapped=true
-  button.Text=text
-  button.Parent=crateList
-  if action and uid then
-   button.Activated:Connect(function()
-    remotes.SetShowcaseSlot:FireServer({crateAction=action,fishUid=uid})
-   end)
-  else
-   button.Active=false
-   button.AutoButtonColor=false
-  end
- end
- local function nameOf(fish: EconomyStateStore.FishInstance): string
-  local spec=FishConfig.Get(fish.fishId)
-  return string.format("%s · %s · %.2f kg",if spec then spec.DisplayName else fish.fishId,fish.rarity,fish.weight)
- end
- row("In crate — select to withdraw",nil,nil)
- for _,fish in state.crate do
-  if #state.fish>=state.bagCapacity then row(nameOf(fish).." · Bag full",nil,nil)
-  else row("Withdraw · "..nameOf(fish),"Withdraw",fish.uid) end
- end
- row("In bag — select to deposit",nil,nil)
- for _,fish in state.fish do
-  if #state.crate>=20 then row(nameOf(fish).." · Crate full",nil,nil)
-  else row("Deposit · "..nameOf(fish),"Deposit",fish.uid) end
- end
+	local list, status, bagTab, storedTab = crateList, crateStatus, crateBagTab, crateStoredTab
+	if not crateModal or not crateModal.Visible or not list or not status or not bagTab or not storedTab then return end
+	local state = EconomyStateStore.GetState()
+	local quantity = #state.crate
+	local depositing = crateView == "Bag"
+	local focused = GuiService.SelectedObject
+	local oldFocus = if focused and focused:IsDescendantOf(list) then focused.Name else nil
+	local previousScroll = list.CanvasPosition
+	status.Text = string.format("Crate %d / 20   |   Bag %d / %d", quantity, #state.fish, state.bagCapacity)
+	for _, tab in { bagTab, storedTab } do
+		local selected = (tab == bagTab) == depositing
+		tab.BackgroundColor3 = if selected then HC.Sea else HC.Deep
+		tab.TextColor3 = if selected then HC.Deep else HC.Cream
+	end
+	clearChildrenOfClass(list, "GuiObject")
+	local entries = if depositing then state.fish else state.crate
+	local blocked = if depositing then quantity >= 20 else #state.fish >= state.bagCapacity
+	if #entries == 0 then
+		local empty = crateLabel(list, if depositing then "Catch fish to store them here." else "No fish stored yet.", 15, HC.Muted, false)
+		empty.Size = UDim2.new(1, -8, 0, 54)
+		if oldFocus then GuiService.SelectedObject = if depositing then bagTab else storedTab end
+		return
+	end
+
+	for index, fish in ipairs(entries) do
+		local row = crateButton(list, "")
+		row.Name = fish.uid
+		row.LayoutOrder = index
+		row.BackgroundColor3 = HC.Deep
+		row.Size = UDim2.new(1, -8, 0, 54)
+		row.Active = not blocked
+		row.Selectable = not blocked
+		row.AutoButtonColor = not blocked
+
+		local title = crateLabel(row, getFishDisplayName(fish.fishId), 15, HC.Cream, true)
+		title.Position = UDim2.fromOffset(12, 6)
+		title.Size = UDim2.new(1, -120, 0, 20)
+		local detail = crateLabel(row, string.format("%s  /  %.2f kg", fish.rarity, fish.weight), 12, HC.Muted, false)
+		detail.Position = UDim2.fromOffset(12, 27)
+		detail.Size = UDim2.new(1, -120, 0, 18)
+
+		local action = if depositing then "Deposit" else "Withdraw"
+		local caption = if blocked then (if depositing then "Crate full" else "Bag full") else (if depositing then "Store" else "Retrieve")
+		local badge = crateLabel(row, caption, 13, if blocked then HC.Muted else HC.Deep, true)
+		badge.AnchorPoint = Vector2.new(1, 0.5)
+		badge.Position = UDim2.new(1, -8, 0.5, 0)
+		badge.Size = UDim2.fromOffset(90, 30)
+		badge.TextXAlignment = Enum.TextXAlignment.Center
+		badge.BackgroundTransparency = 0
+		badge.BackgroundColor3 = if blocked then HC.Panel else HC.Sea
+		createCorner(badge, UDim.new(0, 7))
+		if not blocked then
+			row.Activated:Connect(function()
+				remotes.SetShowcaseSlot:FireServer({ crateAction = action, fishUid = fish.uid })
+			end)
+			if oldFocus == row.Name then GuiService.SelectedObject = row end
+		end
+	end
+	list.CanvasPosition = previousScroll
+	if oldFocus and (not GuiService.SelectedObject or not GuiService.SelectedObject:IsDescendantOf(list)) then
+		GuiService.SelectedObject = if depositing then bagTab else storedTab
+	end
 end
 
 function EconomyUiController.OpenCatchCrate(anchorPos: Vector3)
- closeMarketModal()
- closeShowcaseModal()
- if not crateModal then
-  local hud=localPlayer:WaitForChild("PlayerGui"):WaitForChild("EconomyHUD")
-  local frame=Instance.new("Frame")
-  frame.Name="PilotCatchCrate"
-  frame.AnchorPoint=Vector2.new(0.5,0.5)
-  frame.Position=UDim2.fromScale(0.5,0.5)
-  frame.Size=UDim2.fromScale(0.78,0.76)
-  frame.BackgroundColor3=Color3.fromRGB(23,37,47)
-  frame.Parent=hud
-  local limit=Instance.new("UISizeConstraint")
-  limit.MaxSize=Vector2.new(540,620)
-  limit.Parent=frame
-  local title=Instance.new("TextLabel")
-  title.Position=UDim2.fromOffset(12,0)
-  title.Size=UDim2.new(1,-60,0,46)
-  title.BackgroundTransparency=1
-  title.TextColor3=Color3.fromRGB(244,224,177)
-  title.Font=Enum.Font.GothamBold
-  title.TextSize=18
-  title.Parent=frame
-  local close=Instance.new("TextButton")
-  close.Position=UDim2.new(1,-44,0,4)
-  close.Size=UDim2.fromOffset(44,44)
-  close.Text="×"
-  close.TextSize=22
-  close.Parent=frame
-  close.Activated:Connect(closeCrate)
-  ModalInput.Register(frame,closeCrate,close,true)
-  local list=Instance.new("ScrollingFrame")
-  list.Position=UDim2.fromOffset(10,48)
-  list.Size=UDim2.new(1,-20,1,-58)
-  list.BackgroundTransparency=1
-  list.CanvasSize=UDim2.new()
-  list.AutomaticCanvasSize=Enum.AutomaticSize.Y
-  list.ScrollBarThickness=5
-  list.Parent=frame
-  local layout=Instance.new("UIListLayout")
-  layout.Padding=UDim.new(0,5)
-  layout.SortOrder=Enum.SortOrder.LayoutOrder
-  layout.Parent=list
-  crateModal=frame; crateList=list; crateTitle=title
- end
- crateAnchor=anchorPos
- crateModal.Visible=true
- refreshCrate()
+	closeMarketModal()
+	closeShowcaseModal()
+	if not crateModal then
+		local hud = localPlayer:WaitForChild("PlayerGui"):WaitForChild("EconomyHUD")
+		local frame = Instance.new("Frame")
+		frame.Name = "PilotCatchCrate"
+		frame.AnchorPoint = Vector2.new(0.5, 0.5)
+		frame.Position = UDim2.fromScale(0.5, 0.5)
+		frame.Size = UDim2.new(1, -24, 1, -30)
+		frame.BackgroundColor3 = HC.Panel
+		frame.Visible = false
+		frame.Parent = hud
+		createCorner(frame, UDim.new(0, 16))
+		createPillStroke(frame)
+
+		local limit = Instance.new("UISizeConstraint")
+		limit.MaxSize = Vector2.new(490, 480)
+		limit.Parent = frame
+
+		NauticalUi.Icon(frame, "Fish", UDim2.fromOffset(12, 11), 30)
+		local title = crateLabel(frame, "Fish Crate", 20, HC.Cream, true)
+		title.Position = UDim2.fromOffset(49, 8)
+		title.Size = UDim2.new(1, -112, 0, 27)
+		local status = crateLabel(frame, "", 13, HC.Muted, false)
+		status.Position = UDim2.fromOffset(49, 35)
+		status.Size = UDim2.new(1, -110, 0, 20)
+
+		local close = crateButton(frame, "Close")
+		close.Position = UDim2.new(1, -60, 0, 8)
+		close.Size = UDim2.fromOffset(50, 44)
+		close.Activated:Connect(closeCrate)
+		ModalInput.Register(frame, closeCrate, close, true)
+
+		local bagTab = crateButton(frame, "From Bag")
+		bagTab.Position = UDim2.fromOffset(12, 61)
+		bagTab.Size = UDim2.new(0.5, -15, 0, 44)
+		local storedTab = crateButton(frame, "Stored Fish")
+		storedTab.Position = UDim2.new(0.5, 3, 0, 61)
+		storedTab.Size = bagTab.Size
+
+		local list = Instance.new("ScrollingFrame")
+		list.Position = UDim2.fromOffset(12, 113)
+		list.Size = UDim2.new(1, -24, 1, -124)
+		list.BackgroundTransparency = 1
+		list.BorderSizePixel = 0
+		list.CanvasSize = UDim2.new()
+		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		list.ScrollBarThickness = 4
+		list.ScrollBarImageColor3 = HC.Sea
+		list.Parent = frame
+		local layout = Instance.new("UIListLayout")
+		layout.Padding = UDim.new(0, 6)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = list
+
+		bagTab.Activated:Connect(function()
+			crateView = "Bag"
+			list.CanvasPosition = Vector2.zero
+			refreshCrate()
+		end)
+		storedTab.Activated:Connect(function()
+			crateView = "Stored"
+			list.CanvasPosition = Vector2.zero
+			refreshCrate()
+		end)
+		crateModal, crateList, crateStatus = frame, list, status
+		crateBagTab, crateStoredTab = bagTab, storedTab
+	end
+	crateAnchor = anchorPos
+	crateModal.Visible = true
+	refreshCrate()
 end
 
 function EconomyUiController.Init(economyRemotes: EconomyUiRemotes)

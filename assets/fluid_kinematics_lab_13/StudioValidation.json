@@ -1,0 +1,21 @@
+{
+  "maxDu": 0.0007385866483673453,
+  "maxAcceleration": 0.027270710095763206,
+  "passed": true,
+  "minBeachClearance": -4.76837158203125e-7,
+  "maxRenderPosition": 0.000008529922524758149,
+  "maxInterfaceAngle": 0,
+  "minJacobian": 0.6771969838364054,
+  "maxNativeWaterlineResidual": 4.76837158203125e-7,
+  "maxInterfacePosition": 0,
+  "minTriangleAreaXZ": 2.733632061179378,
+  "maxVelocity": 0.01889651268720627,
+  "samples": 19926,
+  "nativeTileSeam": 0,
+  "maxRenderAngle": 0.000005977144354140618,
+  "maxCycleSeconds": 5.1956977977533825,
+  "maxOffshoreError": 0,
+  "minCycleSeconds": 3.875343397157849,
+  "maxWrapStep": 0.012671082280576229,
+  "maxDv": 0.000964728940743953
+}

@@ -1,0 +1,38 @@
+local rs = game:GetService("RunService")
+local shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local wave = require(shared:WaitForChild("OceanWaveMath"))
+local player = game:GetService("Players").LocalPlayer
+local world = player:WaitForChild("PlayerScripts"):WaitForChild("World")
+local controller = require(world:WaitForChild("OceanWaveVisualController"))
+local live = controller.GetLiveWaveParams()
+local frames = {}
+for i = 1, 180 do frames[i] = rs.RenderStepped:Wait() end
+table.sort(frames)
+local sum = 0
+for _, dt in frames do sum += dt end
+local out = {tier = live.tier, amplitude = live.amplitude, samples = #frames, meanMs = sum / #frames * 1000, p50Ms = frames[90]*1000, p95Ms=frames[171]*1000, maxMs=frames[180]*1000}
+local folder = workspace:FindFirstChild("ClientOceanVisuals")
+out.visualChildren = if folder then #folder:GetChildren() else 0
+local function bench(full)
+ local elapsed = 0
+ local checksum = 0
+ for batch = 1, 10 do
+  local start = os.clock()
+  for i = 1, 400 do
+   local x, z = 600 + i * 0.73, -900 - i * 0.91
+   local scale = wave.GetSpatialScale(x,z)
+   if full then
+    local d = wave.EvaluateSurface(x,z,1234.5,live.amplitude,live.steepness,scale)
+    checksum += d.Y
+   else
+    checksum += wave.SampleHeight(x,z,1234.5,live.amplitude,scale)
+   end
+  end
+  elapsed += os.clock() - start
+  task.wait()
+ end
+ return {microsecondsPerSample = elapsed * 1e6 / 4000, checksum = checksum}
+end
+out.height = bench(false)
+out.surface = bench(true)
+return game:GetService("HttpService"):JSONEncode(out)

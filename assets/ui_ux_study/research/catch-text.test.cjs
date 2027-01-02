@@ -15,10 +15,16 @@ test("measurements cover every source fish and each selected scenario", () => {
   }
   assert.equal(rows.filter(row => row.synthetic).length, 6);
 });
-test("measurement bounds follow the source label constraints", () => {
+test("current reveal uses constrained panels and fixed-size truncated text", () => {
   const vfx = fs.readFileSync(path.join(__dirname, "../../../src/StarterPlayer/StarterPlayerScripts/NetCasting/FishingVfx.luau"), "utf8");
-  assert.match(vfx, /textLimit.MinTextSize = 12/);
-  assert.match(vfx, /textLimit.MaxTextSize = 21/);
+  assert.match(vfx, /panel.Size = UDim2.new\(0.78, 0, 0, if hasMutations then 88 else 68\)/);
+  assert.match(vfx, /sizeLimit.MaxSize = Vector2.new\(390, 88\)/);
+  assert.match(vfx, /label.TextSize = size/);
+  assert.match(vfx, /label.TextTruncate = Enum.TextTruncate.AtEnd/);
+  assert.match(vfx, /27, Enum.Font.Garamond, 20/);
+});
+
+test("historical measurement snapshot has valid bounds", () => {
   for (const row of rows) {
     assert.ok(Math.abs(row.width - Math.min(390, .72 * row.viewport)) < 1e-8);
     assert.equal(row.height, row.variant === "plain" ? 46 : 62);

@@ -1,0 +1,71 @@
+local asset = game:GetService("AssetService")
+local wave = require(game:GetService("ReplicatedStorage").Shared.OceanWaveMath)
+local results = {}
+local mesh
+local part
+local ok, err = xpcall(function()
+ for _, spec in {{40,280},{24,180}} do
+  local n, extent = spec[1], spec[2]
+  mesh = asset:CreateEditableMesh()
+  assert(mesh, "EditableMesh unavailable")
+  local verts, norms, uvs, xs, zs, scales, deps = {},{},{},{},{},{},{}
+  for iz=0,n-1 do
+   for ix=0,n-1 do
+    local i=iz*n+ix+1
+    local x=-extent+ix*(extent*2/(n-1))
+    local z=-extent+iz*(extent*2/(n-1))-1100
+    x+=600
+    verts[i]=mesh:AddVertex(Vector3.new(x-600, if (ix+iz)%2==0 then 0.01 else -0.01,z+1100))
+    norms[i]=mesh:AddNormal(Vector3.yAxis)
+    uvs[i]=mesh:AddUV(Vector2.new(x/48,z/48))
+    xs[i],zs[i]=x,z
+    scales[i]=wave.GetSpatialScale(x,z)
+    deps[i]=wave.GetCoveDepression(x,z)
+   end
+  end
+  for iz=0,n-2 do
+   for ix=1,n-1 do
+    local a=iz*n+ix
+    local b=a+1
+    local c=a+n
+    local d=c+1
+    local f=mesh:AddTriangle(verts[a],verts[c],verts[d])
+    mesh:SetFaceNormals(f,{norms[a],norms[c],norms[d]})
+    mesh:SetFaceUVs(f,{uvs[a],uvs[c],uvs[d]})
+    f=mesh:AddTriangle(verts[a],verts[d],verts[b])
+    mesh:SetFaceNormals(f,{norms[a],norms[d],norms[b]})
+    mesh:SetFaceUVs(f,{uvs[a],uvs[d],uvs[b]})
+   end
+  end
+  part=asset:CreateMeshPartAsync(Content.fromObject(mesh))
+  local function run(mode)
+   local times={}
+   for step=1,12 do
+    local start=os.clock()
+    for i=1,#verts do
+     local x,z=xs[i],zs[i]
+     local scale=if mode~="baseline" then scales[i] else wave.GetSpatialScale(x,z)
+     local dep=if mode~="baseline" then deps[i] else wave.GetCoveDepression(x,z)
+     local disp,normal=wave.EvaluateSurface(x,z,1234+step/60,0.4,0.2,scale)
+     mesh:SetPosition(verts[i],Vector3.new(x-600+disp.X,disp.Y+dep,z+1100+disp.Z))
+     mesh:SetNormal(norms[i],normal)
+     if mode~="cachedNoUV" then mesh:SetUV(uvs[i],Vector2.new(x/48+step/100,z/48+step/100)) end
+    end
+    times[step]=(os.clock()-start)*1000
+    task.wait()
+   end
+   table.sort(times)
+   return {medianMs=(times[6]+times[7])/2,maxMs=times[12]}
+  end
+  local baseline=run("baseline")
+  local cachedUV=run("cachedUV")
+  local cached=run("cachedNoUV")
+  local repeatBaseline=run("baseline")
+  table.insert(results,{grid=n,baseline=baseline,cachedUV=cachedUV,cachedNoUV=cached,repeatBaseline=repeatBaseline})
+  part:Destroy(); part=nil
+  mesh:Destroy(); mesh=nil
+ end
+end,debug.traceback)
+if part then part:Destroy() end
+if mesh then mesh:Destroy() end
+return game:GetService("HttpService"):JSONEncode({ok=ok,error=if ok then "" else tostring(err),results=results})

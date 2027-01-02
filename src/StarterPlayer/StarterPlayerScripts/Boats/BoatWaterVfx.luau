@@ -7,7 +7,6 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BoatConfig = require(Shared:WaitForChild("BoatConfig"))
-local OceanWaveMath = require(Shared:WaitForChild("OceanWaveMath"))
 local OceanWaves = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("OceanWaveVisualController"))
 
 type Node = { part: Part, left: Attachment, right: Attachment, center: Attachment, flecks: { Part } }
@@ -91,8 +90,10 @@ local function makeSpray(hull: BasePart, spec: BoatConfig.BoatSpec, side: number
 end
 
 local function surfaceY(x: number, z: number, time: number, amplitude: number): number
-	return 0.12 + OceanWaveMath.SampleHeight(x, z, time, amplitude, OceanWaveMath.GetSpatialScale(x, z))
-		+ OceanWaveMath.GetCoveDepression(x, z)
+	if amplitude <= 1e-6 then
+		return 0.12
+	end
+	return 0.12 + OceanWaves.SampleSurfaceHeight(x, z, time)
 end
 
 local function createEffect(model: Model): BoatEffect?

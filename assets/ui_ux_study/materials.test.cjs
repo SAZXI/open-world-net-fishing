@@ -13,18 +13,9 @@ const consistency = path.join(root, "myrobloxgame/docs/06_References/Cross-Inter
 
 test("study documents link to existing local files", () => {
   const references = path.dirname(guide);
-  const recent = ["Fishnett Game UI and HUD Study Map.md", "UI UX Study Curriculum.md",
-    "Button Hierarchy Visual Critique.md", "Design Strategy and Resource Use Practice.md",
-    "License HUD Responsive Design Review.md", "License HUD Design Decision Memo.md",
-    "Keyboard Focus Standards Practice.md", "UI UX Transfer Assessment - Museum Exchanges.md",
-    "Visual Design History and Art Direction Practice.md",
-    "Perceived Performance and Loading States Practice.md",
-    "UI UX Design Field Reference.md",
-    "Cosmetic Shop UI Design Review.md",
-    "UI UX Practical Assessment Worked Submission.md",
-    "Daily Tasks UX Case Study.md", "Fish Book UX Case Study.md", "NPC Quest UX Case Study.md",
-    "UX Experiment Decision Review.md", "Story Dialogue Accessibility Case Study.md"].map(name => path.join(references, name));
-  for (const file of [guide, brief, review, capstone, blueprint, consistency, ...recent, path.join(__dirname, "README.md")]) {
+  const notes = fs.readdirSync(references).filter(name => name.endsWith(".md"))
+    .map(name => path.join(references, name));
+  for (const file of [...notes, path.join(__dirname, "README.md")]) {
     const content = fs.readFileSync(file, "utf8");
     for (const match of content.matchAll(/!?\[[^\]]*\]\(([^)]+)\)/g)) {
       const url = match[1].split("#")[0];

@@ -9,6 +9,7 @@ local VRService = game:GetService("VRService")
 local parent = script.Parent.Parent
 local Motion = require(parent:WaitForChild("HudMotion"))
 local Quality = require(parent:WaitForChild("World"):WaitForChild("AmbientQuality"))
+local StormAudio = require(parent:WaitForChild("World"):WaitForChild("StormAudioController"))
 local player = Players.LocalPlayer
 
 type Tier = { color: Color3, flecks: number, rings: number, push: number, pitch: number, volume: number, title: string? }
@@ -268,6 +269,7 @@ function Reveal.Play(rank: number, gui: PlayerGui, position: UDim2)
 	local now = os.clock()
 	if now - lastSoundAt >= 0.75 then
 		lastSoundAt = now
+		StormAudio.DuckForCatch()
 		local confirmation = chime
 		if confirmation then
 			confirmation:Stop()

@@ -1,36 +1,1115 @@
 {
   "source": "Roblox Studio TextService:GetTextSize",
   "font": "GothamBold",
-  "date": "2026-12-18",
-  "note": "Title snapshot from disk configurations. Widths include a reserved scrollbar gutter. Text bounds are not rendered UI verification.",
+  "date": "2026-12-27",
+  "note": "Measured from current disk task titles in Studio at widths 420 and 240. Text bounds are not rendered UI verification.",
   "rows": [
-    {"title":"Catch 1 Mutated Fish","measurements":[{"y":16,"x":152,"width":420,"size":16},{"y":16,"x":152,"width":240,"size":16},{"y":18,"x":170,"width":420,"size":18},{"y":18,"x":170,"width":240,"size":18},{"y":20,"x":187,"width":420,"size":20},{"y":20,"x":187,"width":240,"size":20}]},
-    {"title":"Catch 10 Unusual Fish","measurements":[{"y":16,"x":159,"width":420,"size":16},{"y":16,"x":159,"width":240,"size":16},{"y":18,"x":178,"width":420,"size":18},{"y":18,"x":178,"width":240,"size":18},{"y":20,"x":197,"width":420,"size":20},{"y":20,"x":197,"width":240,"size":20}]},
-    {"title":"Catch 12 Fish in Challenge Mode","measurements":[{"y":16,"x":235,"width":420,"size":16},{"y":16,"x":235,"width":240,"size":16},{"y":18,"x":262,"width":420,"size":18},{"y":36,"x":212,"width":240,"size":18},{"y":20,"x":290,"width":420,"size":20},{"y":40,"x":234,"width":240,"size":20}]},
-    {"title":"Catch 12 Mutated Fish","measurements":[{"y":16,"x":160,"width":420,"size":16},{"y":16,"x":160,"width":240,"size":16},{"y":18,"x":179,"width":420,"size":18},{"y":18,"x":179,"width":240,"size":18},{"y":20,"x":198,"width":420,"size":20},{"y":20,"x":198,"width":240,"size":20}]},
-    {"title":"Catch 2 Rare Fish","measurements":[{"y":16,"x":126,"width":420,"size":16},{"y":16,"x":126,"width":240,"size":16},{"y":18,"x":141,"width":420,"size":18},{"y":18,"x":141,"width":240,"size":18},{"y":20,"x":156,"width":420,"size":20},{"y":20,"x":156,"width":240,"size":20}]},
-    {"title":"Catch 2 Uncommon Fish","measurements":[{"y":16,"x":179,"width":420,"size":16},{"y":16,"x":179,"width":240,"size":16},{"y":18,"x":200,"width":420,"size":18},{"y":18,"x":200,"width":240,"size":18},{"y":20,"x":221,"width":420,"size":20},{"y":20,"x":221,"width":240,"size":20}]},
-    {"title":"Catch 20 Deep-Water Fish (Deep Reef+)","measurements":[{"y":16,"x":289,"width":420,"size":16},{"y":32,"x":238,"width":240,"size":16},{"y":18,"x":323,"width":420,"size":18},{"y":36,"x":213,"width":240,"size":18},{"y":20,"x":357,"width":420,"size":20},{"y":40,"x":236,"width":240,"size":20}]},
-    {"title":"Catch 25 Fish in Challenge Mode","measurements":[{"y":16,"x":238,"width":420,"size":16},{"y":16,"x":238,"width":240,"size":16},{"y":18,"x":265,"width":420,"size":18},{"y":36,"x":215,"width":240,"size":18},{"y":20,"x":293,"width":420,"size":20},{"y":40,"x":238,"width":240,"size":20}]},
-    {"title":"Catch 25 Outer-Sea Fish (Driftshore+)","measurements":[{"y":16,"x":270,"width":420,"size":16},{"y":32,"x":174,"width":240,"size":16},{"y":18,"x":302,"width":420,"size":18},{"y":36,"x":195,"width":240,"size":18},{"y":20,"x":334,"width":420,"size":20},{"y":40,"x":215,"width":240,"size":20}]},
-    {"title":"Catch 3 Unusual Fish","measurements":[{"y":16,"x":153,"width":420,"size":16},{"y":16,"x":153,"width":240,"size":16},{"y":18,"x":171,"width":420,"size":18},{"y":18,"x":171,"width":240,"size":18},{"y":20,"x":189,"width":420,"size":20},{"y":20,"x":189,"width":240,"size":20}]},
-    {"title":"Catch 4 Double Rare Fish","measurements":[{"y":16,"x":184,"width":420,"size":16},{"y":16,"x":184,"width":240,"size":16},{"y":18,"x":206,"width":420,"size":18},{"y":18,"x":206,"width":240,"size":18},{"y":20,"x":228,"width":420,"size":20},{"y":20,"x":228,"width":240,"size":20}]},
-    {"title":"Catch 4 Fish in Challenge Mode","measurements":[{"y":16,"x":231,"width":420,"size":16},{"y":16,"x":231,"width":240,"size":16},{"y":18,"x":258,"width":420,"size":18},{"y":36,"x":207,"width":240,"size":18},{"y":20,"x":285,"width":420,"size":20},{"y":40,"x":229,"width":240,"size":20}]},
-    {"title":"Catch 45 Fish","measurements":[{"y":16,"x":98,"width":420,"size":16},{"y":16,"x":98,"width":240,"size":16},{"y":18,"x":110,"width":420,"size":18},{"y":18,"x":110,"width":240,"size":18},{"y":20,"x":122,"width":420,"size":20},{"y":20,"x":122,"width":240,"size":20}]},
-    {"title":"Catch 5 Deep-Water Fish (Deep Reef+)","measurements":[{"y":16,"x":279,"width":420,"size":16},{"y":32,"x":229,"width":240,"size":16},{"y":18,"x":312,"width":420,"size":18},{"y":36,"x":203,"width":240,"size":18},{"y":20,"x":345,"width":420,"size":20},{"y":40,"x":224,"width":240,"size":20}]},
-    {"title":"Catch 5 Fish at Lantern Harbor","measurements":[{"y":16,"x":223,"width":420,"size":16},{"y":16,"x":223,"width":240,"size":16},{"y":18,"x":249,"width":420,"size":18},{"y":36,"x":188,"width":240,"size":18},{"y":20,"x":275,"width":420,"size":20},{"y":40,"x":208,"width":240,"size":20}]},
-    {"title":"Catch 5 Mutated Fish","measurements":[{"y":16,"x":155,"width":420,"size":16},{"y":16,"x":155,"width":240,"size":16},{"y":18,"x":173,"width":420,"size":18},{"y":18,"x":173,"width":240,"size":18},{"y":20,"x":191,"width":420,"size":20},{"y":20,"x":191,"width":240,"size":20}]},
-    {"title":"Catch 6 Fish at Sunny Island","measurements":[{"y":16,"x":206,"width":420,"size":16},{"y":16,"x":206,"width":240,"size":16},{"y":18,"x":230,"width":420,"size":18},{"y":18,"x":230,"width":240,"size":18},{"y":20,"x":254,"width":420,"size":20},{"y":40,"x":195,"width":240,"size":20}]},
-    {"title":"Catch 6 Outer-Sea Fish (Driftshore+)","measurements":[{"y":16,"x":263,"width":420,"size":16},{"y":32,"x":166,"width":240,"size":16},{"y":18,"x":294,"width":420,"size":18},{"y":36,"x":186,"width":240,"size":18},{"y":20,"x":325,"width":420,"size":20},{"y":40,"x":206,"width":240,"size":20}]},
-    {"title":"Catch 8 Fish","measurements":[{"y":16,"x":90,"width":420,"size":16},{"y":16,"x":90,"width":240,"size":16},{"y":18,"x":100,"width":420,"size":18},{"y":18,"x":100,"width":240,"size":18},{"y":20,"x":111,"width":420,"size":20},{"y":20,"x":111,"width":240,"size":20}]},
-    {"title":"Catch 8 Fish in Challenge Mode","measurements":[{"y":16,"x":230,"width":420,"size":16},{"y":16,"x":230,"width":240,"size":16},{"y":18,"x":257,"width":420,"size":18},{"y":36,"x":207,"width":240,"size":18},{"y":20,"x":284,"width":420,"size":20},{"y":40,"x":229,"width":240,"size":20}]},
-    {"title":"Catch 8 Rare Fish","measurements":[{"y":16,"x":127,"width":420,"size":16},{"y":16,"x":127,"width":240,"size":16},{"y":18,"x":142,"width":420,"size":18},{"y":18,"x":142,"width":240,"size":18},{"y":20,"x":157,"width":420,"size":20},{"y":20,"x":157,"width":240,"size":20}]},
-    {"title":"Complete 15 Net Hauls","measurements":[{"y":16,"x":164,"width":420,"size":16},{"y":16,"x":164,"width":240,"size":16},{"y":18,"x":183,"width":420,"size":18},{"y":18,"x":183,"width":240,"size":18},{"y":20,"x":202,"width":420,"size":20},{"y":20,"x":202,"width":240,"size":20}]},
-    {"title":"Earn 175,000 Coins from Sales","measurements":[{"y":16,"x":217,"width":420,"size":16},{"y":16,"x":217,"width":240,"size":16},{"y":18,"x":242,"width":420,"size":18},{"y":36,"x":195,"width":240,"size":18},{"y":20,"x":268,"width":420,"size":20},{"y":40,"x":216,"width":240,"size":20}]},
-    {"title":"Earn 225,000 Coins from Sales","measurements":[{"y":16,"x":219,"width":420,"size":16},{"y":16,"x":219,"width":240,"size":16},{"y":18,"x":245,"width":420,"size":18},{"y":36,"x":198,"width":240,"size":18},{"y":20,"x":271,"width":420,"size":20},{"y":40,"x":219,"width":240,"size":20}]},
-    {"title":"Earn 40,000 Coins from Sales","measurements":[{"y":16,"x":213,"width":420,"size":16},{"y":16,"x":213,"width":240,"size":16},{"y":18,"x":238,"width":420,"size":18},{"y":18,"x":238,"width":240,"size":18},{"y":20,"x":264,"width":420,"size":20},{"y":40,"x":212,"width":240,"size":20}]},
-    {"title":"Earn 6,000 Coins from Sales","measurements":[{"y":16,"x":204,"width":420,"size":16},{"y":16,"x":204,"width":240,"size":16},{"y":18,"x":227,"width":420,"size":18},{"y":18,"x":227,"width":240,"size":18},{"y":20,"x":251,"width":420,"size":20},{"y":40,"x":200,"width":240,"size":20}]},
-    {"title":"Haul 3 Nets","measurements":[{"y":16,"x":83,"width":420,"size":16},{"y":16,"x":83,"width":240,"size":16},{"y":18,"x":93,"width":420,"size":18},{"y":18,"x":93,"width":240,"size":18},{"y":20,"x":103,"width":420,"size":20},{"y":20,"x":103,"width":240,"size":20}]},
-    {"title":"Sell 5 Fish","measurements":[{"y":16,"x":72,"width":420,"size":16},{"y":16,"x":72,"width":240,"size":16},{"y":18,"x":81,"width":420,"size":18},{"y":18,"x":81,"width":240,"size":18},{"y":20,"x":89,"width":420,"size":20},{"y":20,"x":89,"width":240,"size":20}]}
+    {
+      "title": "Catch 1 Mutated Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 150,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 150,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 164,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 164,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 186,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 186,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 10 Unusual Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 158,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 158,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 173,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 173,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 196,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 196,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 12 Mutated Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 159,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 159,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 173,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 173,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 196,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 196,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 120 Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 103,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 103,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 112,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 112,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 127,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 127,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 2 Rare Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 125,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 125,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 137,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 137,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 155,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 155,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 2 Uncommon Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 177,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 177,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 194,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 194,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 219,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 219,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 20 Deep-Water Fish (Deep Reef+)",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 286,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 32,
+          "x": 236,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 313,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 207,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 354,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 234,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 25 Fish in Challenge Mode",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 235,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 235,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 257,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 209,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 291,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 236,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 25 Outer-Sea Fish (Driftshore+)",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 268,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 32,
+          "x": 172,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 293,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 188,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 332,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 213,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 3 Unusual Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 152,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 152,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 166,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 166,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 187,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 187,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 30 Fish in Challenge Mode",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 236,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 236,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 259,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 210,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 292,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 237,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 4 Double Rare Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 183,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 183,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 200,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 200,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 226,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 226,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 4 Fish in Challenge Mode",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 228,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 228,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 250,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 201,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 283,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 228,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 5 Deep-Water Fish (Deep Reef+)",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 276,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 32,
+          "x": 227,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 303,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 196,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 342,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 222,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 5 Fish at Lantern Harbor",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 220,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 220,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 241,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 183,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 273,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 206,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 6 Fish at Sunny Island",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 204,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 204,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 224,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 224,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 252,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 193,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 6 Outer-Sea Fish (Driftshore+)",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 260,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 32,
+          "x": 165,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 285,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 180,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 322,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 204,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 8 Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 89,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 89,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 97,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 97,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 110,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 110,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 8 Fish in Challenge Mode",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 228,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 228,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 249,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 36,
+          "x": 201,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 282,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 227,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Catch 8 Rare Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 126,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 126,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 138,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 138,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 156,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 156,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Complete 40 Net Hauls",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 168,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 168,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 184,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 184,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 208,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 208,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Earn 175,000 Coins from Sales",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 215,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 215,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 235,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 235,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 265,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 214,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Earn 225,000 Coins from Sales",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 217,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 217,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 238,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 238,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 268,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 217,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Earn 40,000 Coins from Sales",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 212,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 212,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 232,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 232,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 261,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 210,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Earn 6,000 Coins from Sales",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 201,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 201,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 220,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 220,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 249,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 40,
+          "x": 198,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Haul 3 Nets",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 83,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 83,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 91,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 91,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 102,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 102,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    },
+    {
+      "title": "Sell 5 Fish",
+      "measurements": [
+        {
+          "y": 16,
+          "x": 72,
+          "size": 16,
+          "width": 420
+        },
+        {
+          "y": 16,
+          "x": 72,
+          "size": 16,
+          "width": 240
+        },
+        {
+          "y": 18,
+          "x": 79,
+          "size": 18,
+          "width": 420
+        },
+        {
+          "y": 18,
+          "x": 79,
+          "size": 18,
+          "width": 240
+        },
+        {
+          "y": 20,
+          "x": 89,
+          "size": 20,
+          "width": 420
+        },
+        {
+          "y": 20,
+          "x": 89,
+          "size": 20,
+          "width": 240
+        }
+      ]
+    }
   ]
 }

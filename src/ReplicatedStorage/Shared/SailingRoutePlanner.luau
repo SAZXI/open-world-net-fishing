@@ -1,4 +1,5 @@
 --!strict
+local BoatConfig = require(script.Parent:WaitForChild("BoatConfig"))
 local Layout = require(script.Parent:WaitForChild("IslandTravelLayout"))
 local Water = require(script.Parent:WaitForChild("OceanWaterQuery"))
 
@@ -45,9 +46,31 @@ local function openStart(start: Vector3, params: RaycastParams, clearance: numbe
 end
 
 function Planner.PlanCourse(position: Vector3, destinationId: string, params: RaycastParams, clearance: number): { Vector3 }?
-	local target = destinations[destinationId]
-	if not target then return nil end
 	local start = flat(position)
+	local target = destinations[destinationId]
+	if not target then
+		local waypoint = BoatConfig.GetWaypoint(destinationId)
+		if not waypoint then
+			return nil
+		end
+		local entry = openStart(start, params, clearance)
+		if not entry then
+			return nil
+		end
+		local goal = flat(waypoint.Position)
+		local route = Layout.PlanRoute(entry, goal)
+		if not route then
+			return nil
+		end
+		local result: { Vector3 } = {}
+		if (entry - start).Magnitude > 0.01 then
+			append(result, entry)
+		end
+		for _, p in route do
+			append(result, p)
+		end
+		return result
+	end
 	local entry = openStart(start, params, clearance)
 	if not entry then return nil end
 	local nodes = Layout.Waypoints :: { [string]: Vector3 }

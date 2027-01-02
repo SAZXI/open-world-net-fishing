@@ -1,0 +1,364 @@
+{
+  "models": [
+    {
+      "id": "Pike",
+      "vertices": 515,
+      "triangles": 870,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 870,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 353,
+      "source_smooth_faces": 363,
+      "source_torso_faces": 191,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 50828,
+          "sha256": "0920784ea8a5803c00cef5048de9e43b10162b46134ae9e89a4c7294195297c2"
+        },
+        "blend": {
+          "bytes": 107075,
+          "sha256": "d9701b04fe5945b29ae5129aed026b2215495c120f82fce7593ef4f57e6197d1"
+        },
+        "glb": {
+          "bytes": 97336,
+          "sha256": "97bbb6ebf5fb45d293ab1931f4e3a4bf61c4394d2e915d02e19d224e5ee0bcb4"
+        }
+      }
+    },
+    {
+      "id": "Salmon",
+      "vertices": 506,
+      "triangles": 856,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 856,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 363,
+      "source_smooth_faces": 373,
+      "source_torso_faces": 191,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 50412,
+          "sha256": "3bc577b097ed6181cd9b09d8f8bf421a2503425f1eb55ad2be97ff04d6acfc92"
+        },
+        "blend": {
+          "bytes": 107196,
+          "sha256": "98569d74ab4d4d28d8f148b18393a5d7245ff81caec1781eea03699a049102f0"
+        },
+        "glb": {
+          "bytes": 95192,
+          "sha256": "05b5336b35eda2c32bf3399eb53e66f318b2500baabb045b7ae8a760f99cfd6f"
+        }
+      }
+    },
+    {
+      "id": "Walleye",
+      "vertices": 443,
+      "triangles": 766,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 766,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 307,
+      "source_smooth_faces": 323,
+      "source_torso_faces": 191,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 47020,
+          "sha256": "f7d09a7b858bed853e4a048e92943864ad301679bbb8def3ae292703b335f12d"
+        },
+        "blend": {
+          "bytes": 104939,
+          "sha256": "6cdf4475c1e70717a91e052680a8a24de26f91a744c7d210573e06fbb8d0496a"
+        },
+        "glb": {
+          "bytes": 84484,
+          "sha256": "5efc6494d03e6fba5f571d44d277373a2b3211b5bb52ebb1818de62c8c1629ae"
+        }
+      }
+    },
+    {
+      "id": "Clownfish",
+      "vertices": 371,
+      "triangles": 694,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 694,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 381,
+      "source_smooth_faces": 385,
+      "source_torso_faces": 231,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 42284,
+          "sha256": "9d152e1a0657ad34fd066183233ef2fd646c06e43dff6e9806fcc7b74900dff4"
+        },
+        "blend": {
+          "bytes": 102133,
+          "sha256": "b9863345203bf9025bec86c99513392fb274e4692b2cec979fc30e563b6b27ec"
+        },
+        "glb": {
+          "bytes": 54860,
+          "sha256": "d576a670bc1c616b04a80da294df4a7802b873e9ad07d64ce1d52c3424cecabf"
+        }
+      }
+    },
+    {
+      "id": "Angelfish",
+      "vertices": 357,
+      "triangles": 658,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 658,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 377,
+      "source_smooth_faces": 381,
+      "source_torso_faces": 211,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 42748,
+          "sha256": "95257b28e360db9c88fd53465cbb0bc451d7a77254dcb57d647f18c5906caae6"
+        },
+        "blend": {
+          "bytes": 102280,
+          "sha256": "9238ce42528ffd588b2ec3a767d2fad94c0b9d5b015bc51b32d0a69c1afb7fd0"
+        },
+        "glb": {
+          "bytes": 55636,
+          "sha256": "7785b29f9d48c652ad51f2c5b7a3c39a1aeeaeb062985fe67c764b6bfba92360"
+        }
+      }
+    },
+    {
+      "id": "ReefRay",
+      "vertices": 509,
+      "triangles": 882,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 882,
+      "roundtrip_color_count": 12,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 296,
+      "source_smooth_faces": 300,
+      "source_torso_faces": 199,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 50300,
+          "sha256": "7d996ef717a881bedf16203b5b2b0c503e4c46cdf95219b3ea7dfb7d482857a1"
+        },
+        "blend": {
+          "bytes": 107515,
+          "sha256": "9fdc96e246b5a86b3dc0a013ccd34ccf4a74630b7fa0f3112887e7fc5b189f81"
+        },
+        "glb": {
+          "bytes": 98024,
+          "sha256": "2491993cc129955af3399b52a8395de6f495932c0b69bbaaefd1821af08a2d48"
+        }
+      }
+    },
+    {
+      "id": "KelpEel",
+      "vertices": 440,
+      "triangles": 772,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 772,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 333,
+      "source_smooth_faces": 341,
+      "source_torso_faces": 211,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 46636,
+          "sha256": "a4eb526b4a3160fdfbe2ef3b75cd8f85ba3eff0cf7f86c2c07e68b26109f0e34"
+        },
+        "blend": {
+          "bytes": 104653,
+          "sha256": "50edf6bc40b345ad8049af84579d954b02f1f471a0b217e63466962f6e0c8432"
+        },
+        "glb": {
+          "bytes": 82572,
+          "sha256": "f3af5d4fa8305321f6e395a8563e3021f4423e2eafb537f2855331402cf3dfa2"
+        }
+      }
+    },
+    {
+      "id": "Pufferfish",
+      "vertices": 445,
+      "triangles": 754,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 754,
+      "roundtrip_color_count": 14,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 313,
+      "source_smooth_faces": 315,
+      "source_torso_faces": 191,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 47196,
+          "sha256": "e770eb6dd76fdad488b6963625fa6e51c5f95f6968f650988cb1049d4d903501"
+        },
+        "blend": {
+          "bytes": 104940,
+          "sha256": "7a90848c29d47b95551481609b635854b419bf500e4ee143de068f4f62a064e3"
+        },
+        "glb": {
+          "bytes": 81396,
+          "sha256": "7fe6b62b070f56cfbaa2cbb517954a27e6d98759bf5a186c33c2ecbbc84fdede"
+        }
+      }
+    },
+    {
+      "id": "Barracuda",
+      "vertices": 374,
+      "triangles": 656,
+      "nonmanifold_edges": 0,
+      "loose_vertices": 0,
+      "degenerate_faces": 0,
+      "max_influences": 2,
+      "max_weight_error": 2.9802322387695312e-08,
+      "roundtrip_triangles": 656,
+      "roundtrip_color_count": 13,
+      "palette_counts_match": true,
+      "roundtrip_bones": [
+        "Spine_Head",
+        "Spine_Mid",
+        "Spine_Tail",
+        "Tail_Fin"
+      ],
+      "baked_animation": false,
+      "studio_import_tested": false,
+      "roundtrip_faces_with_blended_normals": 357,
+      "source_smooth_faces": 363,
+      "source_torso_faces": 201,
+      "posed_vertices_finite": true,
+      "GLB_has_color_skin_and_four_bones": true,
+      "files": {
+        "fbx": {
+          "bytes": 43084,
+          "sha256": "69eac197738b3209cd6ed0c81906ffd77d8337ec9fd591eabbb49e5827b5d37c"
+        },
+        "blend": {
+          "bytes": 102441,
+          "sha256": "4ea585cb16e5c1b63383c12c326b2eaa3ccb3dbf3bd0943f519afcca394a3f86"
+        },
+        "glb": {
+          "bytes": 58236,
+          "sha256": "d9050427ba77ca4ed66467d5be3c41ebf6f907f02f0860191184b4de8daf2cc0"
+        }
+      }
+    }
+  ]
+}

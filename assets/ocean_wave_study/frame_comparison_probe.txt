@@ -1,0 +1,35 @@
+local rs = game:GetService("RunService")
+local folder = workspace:FindFirstChild("ClientOceanVisuals")
+assert(folder, "Missing ocean visuals")
+local tile = folder:FindFirstChild("OceanWaveMesh_High") or folder:FindFirstChild("OceanWaveMesh_Medium")
+assert(tile, "No active editable mesh")
+local parent = tile.Parent
+local world = game:GetService("Players").LocalPlayer.PlayerScripts:WaitForChild("World")
+local ctrl = require(world:WaitForChild("OceanWaveVisualController"))
+local cam = workspace.CurrentCamera
+local oldType, oldFrame, oldSubject = cam.CameraType, cam.CFrame, cam.CameraSubject
+cam.CameraType = Enum.CameraType.Scriptable
+cam.CFrame = CFrame.lookAt(Vector3.new(600, 12, -4000), Vector3.new(600, 1, -4070))
+local results = {}
+local function sample(label, enabled)
+ tile.Parent = if enabled then parent else nil
+ for i=1,15 do rs.RenderStepped:Wait() end
+ local frames = {}
+ local sum = 0
+ for i=1,120 do
+  local dt=rs.RenderStepped:Wait()
+  frames[i]=dt*1000
+  sum+=dt*1000
+ end
+ table.sort(frames)
+ table.insert(results,{label=label,meanMs=sum/120,p50Ms=frames[60],p95Ms=frames[114],maxMs=frames[120],tier=ctrl.GetLiveWaveParams().tier})
+end
+local ok, err = xpcall(function()
+ sample("on1",true)
+ sample("off1",false)
+ sample("off2",false)
+ sample("on2",true)
+end, debug.traceback)
+tile.Parent=parent
+cam.CameraType, cam.CFrame, cam.CameraSubject = oldType, oldFrame, oldSubject
+return game:GetService("HttpService"):JSONEncode({ok=ok,error=if ok then "" else tostring(err),samples=results,restored=tile.Parent==parent})

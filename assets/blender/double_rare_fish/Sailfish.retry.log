@@ -1,0 +1,22 @@
+<string>:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 499, 'triangles': 886, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Info: Saved as "Fish_Sailfish.blend"
+
+FBX export starting... 'C:\\Users\\Felix\\Desktop\\ROBLOX GAME DEV\\assets\\blender\\double_rare_fish\\Sailfish\\Fish_Sailfish.fbx'
+(bpy.data.armatures['Sailfish Spine'], 'POSE')
+export finished in 0.0297 sec.
+INFO Draco is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_meshopt_bridge.dll
+18:12:01 | INFO: Starting glTF 2.0 export
+18:12:01 | INFO: Extracting primitive: Sailfish - hand-shaped faceted mesh
+18:12:01 | INFO: Primitives created: 1
+18:12:01 | INFO: Finished glTF 2.0 export in 0.029234886169433594 s
+<string>:65: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:18.234  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\double_rare_fish\Sailfish\Sailfish - Blender Preview.png'
+00:32.765  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\double_rare_fish\Sailfish\Sailfish - Mouth QA.png'
+
+FBX version: 7400
+Sailfish VERIFIED {'vertices': 499, 'triangles': 886, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08, 'roundtrip_triangles': 886, 'roundtrip_color_count': 13, 'palette_counts_match': True, 'roundtrip_bones': ['Spine_Head', 'Spine_Mid', 'Spine_Tail', 'Tail_Fin'], 'baked_animation': False, 'studio_import_tested': False, 'roundtrip_faces_with_blended_normals': 385, 'source_smooth_faces': 409, 'source_torso_faces': 201, 'posed_vertices_finite': True}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

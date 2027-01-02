@@ -14,7 +14,7 @@ Technical asset specification for generating all **10 Common Fish** hero meshes,
 
 ## 1. Coordinate, Scale & Pivot Contract
 
-Aligned with `blender-lpm-skill` (`-Y` front, `+Z` up), `assets/blender/starter_island_terrain.py` (`1 BU = 1 stud`), and Roblox Studio client orientation (`FishVisualRigUtil.luau`, `ShowcaseVisualController.luau`, `FishShadowVisualController.luau`, where `CFrame.lookAt` faces `-Z` and tail offsets toward `+Z` with **`MODEL_FORWARD_OFFSET = CFrame.identity`**).
+Aligned with `blender-lpm-skill` (`-Y` front, `+Z` up), the batch manifest scale (`1 BU = 1 stud`), and Roblox Studio client orientation (`FishVisualRigUtil.luau`, `ShowcaseVisualController.luau`, `FishShadowVisualController.luau`, where `CFrame.lookAt` faces `-Z` and tail offsets toward `+Z` with **`MODEL_FORWARD_OFFSET = CFrame.identity`**).
 
 | Property | Blender Authoring Space | Roblox FBX Export (`axis_forward='-Z', axis_up='Y'`) |
 |---|---|---|

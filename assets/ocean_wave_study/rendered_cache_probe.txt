@@ -1,0 +1,108 @@
+local rs=game:GetService("RunService")
+local asset=game:GetService("AssetService")
+local wave=require(game:GetService("ReplicatedStorage").Shared.OceanWaveMath)
+local ctrl=require(game:GetService("Players").LocalPlayer.PlayerScripts.World.OceanWaveVisualController)
+local folder=workspace:WaitForChild("ClientOceanVisuals")
+local original=folder:FindFirstChild("OceanWaveMesh_High")
+assert(original and ctrl.GetLiveWaveParams().tier=="High","High tier required")
+local oldParent=original.Parent
+local cam=workspace.CurrentCamera
+local oldType,oldFrame,oldSubject=cam.CameraType,cam.CFrame,cam.CameraSubject
+local mesh,part
+local results={}
+local ok,err=xpcall(function()
+ mesh=asset:CreateEditableMesh()
+ assert(mesh,"EditableMesh unavailable")
+ local n,extent=40,280
+ local cell=extent*2/(n-1)
+ local vs,ns,us,lxs,lzs={},{},{},{},{}
+ for iz=0,n-1 do
+  for ix=0,n-1 do
+   local i=iz*n+ix+1
+   local x,z=-extent+ix*cell,-extent+iz*cell
+   lxs[i],lzs[i]=x,z
+   vs[i]=mesh:AddVertex(Vector3.new(x,if (ix+iz)%2==0 then .01 else -.01,z))
+   ns[i]=mesh:AddNormal(Vector3.yAxis)
+   us[i]=mesh:AddUV(Vector2.new(x/48,z/48))
+  end
+ end
+ for iz=0,n-2 do
+  for ix=1,n-1 do
+   local a=iz*n+ix
+   local b,c,d=a+1,a+n,a+n+1
+   local f=mesh:AddTriangle(vs[a],vs[c],vs[d])
+   mesh:SetFaceNormals(f,{ns[a],ns[c],ns[d]})
+   mesh:SetFaceUVs(f,{us[a],us[c],us[d]})
+   f=mesh:AddTriangle(vs[a],vs[d],vs[b])
+   mesh:SetFaceNormals(f,{ns[a],ns[d],ns[b]})
+   mesh:SetFaceUVs(f,{us[a],us[d],us[b]})
+  end
+ end
+ part=asset:CreateMeshPartAsync(Content.fromObject(mesh))
+ part.Name="TemporaryWaveBenchmark"
+ part.Anchored=true;part.CanCollide=false;part.CanQuery=false;part.CanTouch=false;part.CastShadow=false
+ part.Material=original.Material;part.Color=original.Color;part.Transparency=original.Transparency
+ part.Size=original.Size
+ cam.CameraType=Enum.CameraType.Scriptable
+ original.Parent=nil
+ part.Parent=folder
+ local scales,deps={},{}
+ local lastX,lastZ
+ local function update(cached,originX,originZ,t)
+  local live=ctrl.GetLiveWaveParams()
+  if cached and (lastX~=originX or lastZ~=originZ) then
+   for i=1,#vs do
+    local x,z=originX+lxs[i],originZ+lzs[i]
+    scales[i]=wave.GetSpatialScale(x,z)
+    deps[i]=wave.GetCoveDepression(x,z)
+   end
+   lastX,lastZ=originX,originZ
+  end
+  part.CFrame=CFrame.new(originX,0,originZ)
+  local ou=(originX/48+t*live.uvScrollSpeed*wave.PRIMARY_WIND_DIR_X)%1
+  local ov=(originZ/48+t*live.uvScrollSpeed*wave.PRIMARY_WIND_DIR_Z)%1
+  for i=1,#vs do
+   local x,z=originX+lxs[i],originZ+lzs[i]
+   local scale=if cached then scales[i] else wave.GetSpatialScale(x,z)
+   local dep=if cached then deps[i] else wave.GetCoveDepression(x,z)
+   local disp,normal=wave.EvaluateSurface(x,z,t,live.amplitude,live.steepness,scale)
+   mesh:SetPosition(vs[i],Vector3.new(lxs[i]+disp.X,disp.Y+dep,lzs[i]+disp.Z))
+   mesh:SetNormal(ns[i],normal)
+   mesh:SetUV(us[i],Vector2.new(lxs[i]/48+ou,lzs[i]/48+ov))
+  end
+ end
+ local function run(label,cached,moving)
+  local times,frames={},{}
+  local startTime=workspace:GetServerTimeNow()
+  local previousX,previousZ
+  local rebuilds=0
+  for frame=1,70 do
+   local dt=rs.RenderStepped:Wait()
+   local elapsed=workspace:GetServerTimeNow()-startTime
+   local x=600+ (if moving then elapsed*32 else 0)
+   local z=-4000
+   cam.CFrame=CFrame.lookAt(Vector3.new(x,12,z),Vector3.new(x,1,z-70))
+   local ox,oz=math.floor(x/cell+.5)*cell,math.floor(z/cell+.5)*cell
+   if cached and (lastX~=ox or lastZ~=oz) then rebuilds+=1 end
+   local start=os.clock()
+   update(cached,ox,oz,workspace:GetServerTimeNow())
+   local ms=(os.clock()-start)*1000
+   if frame>10 then table.insert(times,ms);table.insert(frames,dt*1000) end
+  end
+  table.sort(times);table.sort(frames)
+  local total=0
+  for _,v in times do total+=v end
+  table.insert(results,{label=label,meanLoopMs=total/#times,p50LoopMs=times[30],p95LoopMs=times[57],p95FrameMs=frames[57],cacheRebuilds=rebuilds})
+ end
+ run("stationary baseline",false,false)
+ run("stationary cached",true,false)
+ run("stationary baseline repeat",false,false)
+ run("moving baseline",false,true)
+ run("moving cached",true,true)
+ run("moving baseline repeat",false,true)
+end,debug.traceback)
+if part then part:Destroy() end
+if mesh then mesh:Destroy() end
+original.Parent=oldParent
+cam.CameraType,cam.CFrame,cam.CameraSubject=oldType,oldFrame,oldSubject
+return game:GetService("HttpService"):JSONEncode({ok=ok,error=if ok then "" else tostring(err),restored=original.Parent==oldParent,results=results})

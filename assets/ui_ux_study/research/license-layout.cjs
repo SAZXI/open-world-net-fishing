@@ -25,12 +25,12 @@ function inspect(source) {
     throw new Error("Review XP label geometry syntax");
   const xp = { x: pill.width - +xpPosition[1] - +xpSize[1], y: +xpPosition[2],
     width: +xpSize[1], height: +xpSize[2] };
-  const buttonBody = block("rebirthButton");
-  const buttonSize = buttonBody.match(/\.Size = UDim2\.new\(1,\s*-(\d+),\s*0,\s*(\d+)\)/);
-  if (!buttonSize) throw new Error("Review rebirth button geometry syntax");
-  const popover = source.match(/popoverFrame\.Size = UDim2\.fromOffset\((\d+),\s*(\d+)\)/);
-  if (!popover) throw new Error("Review popover geometry syntax");
-  const button = { width: +popover[1] - +buttonSize[1], height: +buttonSize[2] };
+  const buttonSize = source.match(/local go = button\(footer, "RebirthAction", "Rebirth", UDim2\.fromOffset\(16, 0\), UDim2\.new\(1, -(\d+), 1, 0\)\)/);
+  const footer = source.match(/local footer = frame\(popoverFrame, "Actions", UDim2\.new\(0, 0, 1, -70\), UDim2\.new\(1, 0, 0, (\d+)\)\)/);
+  const bounds = source.match(/bounds\.MaxSize = Vector2\.new\((\d+),\s*(\d+)\)/);
+  if (!buttonSize || !footer || !bounds) throw new Error("Review rebirth action geometry syntax");
+  // Width is the maximum at the popover size constraint.
+  const button = { width: +bounds[1] - +buttonSize[1], height: +footer[1] };
   const overlap = { width: Math.max(0, Math.min(rank.x + rank.width, xp.x + xp.width) - Math.max(rank.x, xp.x)),
     height: Math.max(0, Math.min(rank.y + rank.height, xp.y + xp.height) - Math.max(rank.y, xp.y)) };
   return { pill, rank, xp, button, overlap };

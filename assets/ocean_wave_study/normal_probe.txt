@@ -1,0 +1,21 @@
+local w=require(game:GetService("ReplicatedStorage").Shared.OceanWaveMath)
+local rng=Random.new(917)
+local function check(cx,cz,spread)
+ local total,maxAngle=0,0
+ local function d(x,z)
+  local disp=w.EvaluateSurface(x,z,1234.5,3,0.92,w.GetSpatialScale(x,z))
+  return disp+Vector3.new(0,w.GetCoveDepression(x,z),0)
+ end
+ for i=1,500 do
+  local x,z=cx+rng:NextNumber(-spread,spread),cz+rng:NextNumber(-spread,spread)
+  local _,normal=w.EvaluateSurface(x,z,1234.5,3,0.92,w.GetSpatialScale(x,z))
+  local e=0.02
+  local tx=Vector3.xAxis+(d(x+e,z)-d(x-e,z))/(2*e)
+  local tz=Vector3.zAxis+(d(x,z+e)-d(x,z-e))/(2*e)
+  local reference=tz:Cross(tx).Unit
+  local angle=math.deg(math.acos(math.clamp(normal:Dot(reference),-1,1)))
+  total+=angle;maxAngle=math.max(maxAngle,angle)
+ end
+ return {meanDegrees=total/500,maxDegrees=maxAngle}
+end
+return game:GetService("HttpService"):JSONEncode({deep=check(600,-4000,100),ramp=check(600,-2200,100),shelterEdge=check(375,-1000,100)})

@@ -2,7 +2,7 @@
 title: RemoteEvent Contracts
 status: active
 area: tech
-updated: 2026-12-27
+updated: 2027-01-02
 ---
 
 # RemoteEvent Contracts
@@ -31,8 +31,8 @@ Architecture and client/server networking contracts for the codebase. Per projec
 | `RequestCast` | `Client → Server` | Request a new net cast from dock or boat. | `mode: "Easy" \| "Challenge"`, `targetPos: Vector3?`, `suggestedShadowId: string?`, `aimDirection: Vector3?` |
 | `RequestCancelCast` | `Client → Server` | Cancel an active `Casting` or `Soaking` session. | `reason: "PlayerCancel" \| "Unequip" \| "PhotoMode"?` |
 | `SetAutoCast` | `Client → Server` | Toggle the AFK auto-recast loop on or off. | `enabled: boolean` |
-| `SubmitChallengeTiming` | `Client → Server` | Submit timing-bar release during a `Challenge` cast. | `cycleId: number` |
-| `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
+| `SubmitChallengeTiming` | `Client → Server` | Submit timing or a fight tap during a `Challenge` cast. | `cycleId: number`, `kind?: "Fight"`, `sequence?: number` |
+| `CastStateChanged` | `Server → Client` *(owner)* | Sync authoritative state, timing window/grade, resisting flag, co-op bonus, and error codes to owner HUD. | `state`, `mode?`, `cycleId?`, `targetPos?`, `duration?`, `caughtCount?`, `capacity?`, `autoCastEnabled`, `isResisting?`, `challengeWindow?`, `fightWindow?`, `challengeGrade?`, `coop?`, `errorCode?` |
 | `HaulCompleted` | `Server → Client` *(owner)* | Notify owner of committed catches after `Hauling` finishes. | `catches: CatchEntry[]`, `usedPity: boolean`, `mode?`, `challengeGrade?`, `bonusCatches?`, `autoSoldCount?`, `autoSoldCoins?` |
 | `NetVisualSync` | `Server → AllClients` | Replicate lightweight cast/splash/haul animations across all nearby players. | `playerId: number`, `action`, `netId: string`, `originPos?`, `targetPos?`, `duration?`, `previewCatches?`, `castMode?` |
 | `SetHeldFish` | `Client → Server` | Pull out or stow a fish in the player's hand (replicated to all clients via `Player` attributes). | `nil` (stow) or `{ uid?: string, fishId: string, sizeTier?: string, weight?: number, mutations?: string[] }` |
@@ -46,7 +46,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `aimDirection` *(optional)*: Unit hint vector for forward bias; server clamps/normalizes and falls back to character/boat look vector.
 
 #### `SubmitChallengeTiming` (`Client → Server`)
-- `cycleId`: Finite integer matching the player's active `Challenge` cast cycle. Evaluated server-side against `workspace:GetServerTimeNow()` to grade `"Perfect" | "Good" | "Miss"` once per cast.
+- `cycleId`: Finite integer matching the player's active `Challenge` cast cycle. Timing submissions are graded once using server receipt time. Fight submissions use `kind: "Fight"` and a strictly increasing finite integer `sequence`. The server enforces the active cycle, deadline, and tap rate.
 
 #### `RequestCancelCast` (`Client → Server`)
 - `reason` *(optional)*: `"PlayerCancel"`, `"Unequip"`, or `"PhotoMode"`. Valid only during `Casting` or `Soaking` (`"PhotoMode"` cancels cleanly with zero Seasonal Ranked RP penalty).
@@ -68,7 +68,7 @@ Architecture and client/server networking contracts for the codebase. Per projec
 - `challengeWindow` *(optional)*: `{ startTime: number, duration: number, targetCenter: number, perfectHalfWidth: number, goodHalfWidth: number, isResisting?: boolean }`
 - `challengeGrade` *(optional)*: `"Perfect" | "Good" | "Miss"`
 - `coop` *(optional)*: `{ crewAllies: number, sameBoatAllies: number, sharedAllies: number, bonusLuckPct: number, intervalReductionPct: number, mutChanceBonusPct: number }` *(refreshed for the owner and affected boatmates on cast/soak/haul/idle or seat transitions and when live bonuses change; `crewAllies` equals `sameBoatAllies`)*
-- `errorCode` *(optional)*: `"NO_WATER_IN_RANGE" | "BOAT_MOVING_TOO_FAST" | "BUSY" | "INVALID_NET" | "INVENTORY_FULL" | "TETHER_BROKEN"`
+- `errorCode` *(optional)*: `"NO_WATER_IN_RANGE" | "BOAT_MOVING_TOO_FAST" | "SWIMMING" | "BUSY" | "INVALID_NET" | "INVENTORY_FULL" | "TETHER_BROKEN"`
 
 #### `HaulCompleted` (`Server → Client`, owner only)
 - `catches`: array of `{ uid: string, fishId: string, rarity: string, weight: number, mutations: string[], estimatedValue: number }`
@@ -539,7 +539,7 @@ sequenceDiagram
 | RemoteEvent | Direction | Purpose | Key Payload Fields |
 |---|---|---|---|
 | `RequestWorldState` | `Client → Server` | Request initial or refreshed world clock, tide, and weather state. | *(empty / optional `{}`)* |
-| `WorldStateChanged` | `Server → Client` / `AllClients` | Sync canonical clock anchor, tide phase, and weather state. | `serverTime`, `clockTime`, `dayLengthSeconds`, `timePhase`, `tide`, `tidePhase`, `weather`, `weatherEndsAt` |
+| `WorldStateChanged` | `Server → Client` / `AllClients` | Sync canonical clock anchor, tide phase, base weather, and stackable mist state. | `serverTime`, `clockTime`, `dayLengthSeconds`, `timePhase`, `tide`, `tidePhase`, `weather`, `hasMist?`, `weatherEndsAt` |
 | `RequestWorldEventSync` | `Client → Server` | Request initial or refreshed server-wide ocean surge event state. | *(empty / optional `{}`)* |
 | `WorldEventStateChanged` | `Server → Client` / `AllClients` | Sync active/warning server-wide Ocean Surge event phase (`GlowtideSurge`, `NightDrift`, `DeepFrenzy`, `StormSurge`), server-clock timestamps, and countdown anchor. | `serverTime`, `phase`, `eventId?`, `displayName?`, `phaseStartedAt`, `phaseEndsAt`, `nextEventAt` |
 
@@ -555,7 +555,8 @@ sequenceDiagram
 - `timePhase`: `"Dawn" | "Day" | "Dusk" | "Night"`
 - `tide`: `"Low" | "Mid" | "High"`
 - `tidePhase`: `number` (`0..1` cycle progress inside `TIDE_CYCLE_SECONDS = 450`)
-- `weather`: `"Clear" | "Breezy" | "LightRain" | "Misty" | "Squall"`
+- `weather`: `"Clear" | "Breezy" | "LightRain" | "Rain" | "Misty" | "Squall"` *(base rotation rolls `Clear`, `Breezy`, `LightRain` [Sunshower], `Rain`, `Squall`; `"Misty"` retained for backwards compatibility)*
+- `hasMist` *(optional)*: `boolean` *(stackable Fog/Mist layer that composes over any base weather; defaults `false` when omitted)*
 - `weatherEndsAt`: `number` (`workspace:GetServerTimeNow()` timestamp when current weather ends)
 
 #### `RequestWorldEventSync` (`Client → Server`)
@@ -659,3 +660,7 @@ For aquarium rendering, `PlotService` currently publishes a fish descriptor thro
 - **Persistence:** See [[DataStore Persistence]] *(server-only `PlayerProfile_v1` hydration & save lifecycle; reuses `EconomyStateChanged`)*.
 - **Update 1+ Comfort Passes & Home Dock ([[Monetization]], [[Roadmap]]):** Future deterministic comfort passes, base/dock decorating, and helper companion/pet remotes.
 - **Outer-Island Fast Docks:** `FastTravelDock` currently supports `SunnyIsland` ↔ `LanternHarbor`; future outer-island docks (`Driftshore`+ / Season 2+) remain reserved.
+
+### Challenge round presentation
+
+The server sends `challengeWindow` with `startTime`, `duration`, `targetCenter`, `perfectHalfWidth`, and `goodHalfWidth`. The cursor traverses the bar in 1.25 seconds for four legs. A miss or timeout cancels before catch generation. A resisting cast may send `fightWindow` with `startTime`, `duration`, `required`, and `taps`. Six accepted taps complete the four-second fight. Failed fights cancel without a haul. The existing latency grace applies to receipt deadlines.

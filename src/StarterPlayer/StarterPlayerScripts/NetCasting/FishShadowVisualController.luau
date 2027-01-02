@@ -9,6 +9,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -24,6 +25,9 @@ local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
 local FishCatchAnimation = require(script.Parent:WaitForChild("FishCatchAnimation"))
 local SurfaceSampling = require(script.Parent:WaitForChild("FishSurfaceSampling"))
 local BedClearance = require(script.Parent:WaitForChild("FishBedClearance"))
+local World = script.Parent.Parent:WaitForChild("World")
+local WorldEnvironment = require(World:WaitForChild("WorldEnvironmentController"))
+local AmbientQuality = require(World:WaitForChild("AmbientQuality"))
 
 export type FishShadowRemotes = {
 	RequestShadowSnapshot: RemoteEvent,
@@ -90,6 +94,11 @@ type ClientHotspotEntry = {
 	outerSegments: { Part },
 	innerSegments: { Part },
 	particles: ParticleEmitter,
+	surface: SurfaceSampling.Cache,
+	liveSpawnAt: number?,
+	deepFrenzyMarker: boolean,
+	lastBoilEventStart: number?,
+	boilStartedAt: number?,
 	spawnedAt: number,
 	fadeAlpha: number,
 	despawning: boolean,
@@ -300,7 +309,7 @@ local function destroyHotspotModel(hotspotId: string)
 	end
 end
 
-local function createOrUpdateHotspot(data: { [string]: any })
+local function createOrUpdateHotspot(data: { [string]: any }, liveSpawn: boolean?)
 	if typeof(data) ~= "table" or typeof(data.hotspotId) ~= "string" or typeof(data.centerPos) ~= "Vector3" then
 		return
 	end
@@ -377,6 +386,11 @@ local function createOrUpdateHotspot(data: { [string]: any })
 		outerSegments = outerSegments,
 		innerSegments = innerSegments,
 		particles = particles,
+		surface = { phaseSeed = 0, surfaceHeight = centerPos.Y, nextWaveSampleAt = 0 },
+		liveSpawnAt = if liveSpawn and typeof(data.spawnedAt) == "number" then data.spawnedAt else nil,
+		deepFrenzyMarker = false,
+		lastBoilEventStart = nil,
+		boilStartedAt = nil,
 		spawnedAt = os.clock(),
 		fadeAlpha = 0,
 		despawning = false,
@@ -1015,6 +1029,13 @@ local function onRenderStepped(dt: number)
 
 	-- Update Dynamic Fishing Hotspot surface rings
 	local hotspotsToDestroy: { string } = {}
+	local surge = if next(activeHotspots) then WorldEnvironment.GetEventState() else nil
+	local deepFrenzyStart = if surge and surge.phase == "Active" and surge.eventId == "DeepFrenzy"
+		then surge.phaseStartedAt else nil
+	local reducedMotion = GuiService.ReducedMotionEnabled
+		or Players.LocalPlayer:GetAttribute("NauticalReducedMotion") == true
+	local lowFx = AmbientQuality.GetLevel() == "Low"
+	local camera = workspace.CurrentCamera
 	for hotspotId, entry in pairs(activeHotspots) do
 		if not entry.model.Parent then
 			table.insert(hotspotsToDestroy, hotspotId)
@@ -1031,18 +1052,61 @@ local function onRenderStepped(dt: number)
 				entry.fadeAlpha = easeOutQuad(fadeInProgress)
 			end
 
-			local pulse = 0.5 + 0.5 * math.sin(clockNow * 2.2)
+			local pulse = if reducedMotion or deepFrenzyStart then 0.5 else 0.5 + 0.5 * math.sin(clockNow * 2.2)
 			local outerTrans = 1 - (1 - (0.36 - 0.10 * pulse)) * entry.fadeAlpha
 			local innerTrans = 1 - (1 - (0.50 - 0.16 * pulse)) * entry.fadeAlpha
+			local center = entry.centerPos
+			local innerRadius = entry.radius * (0.56 + 0.12 * pulse)
+			local yaw = if reducedMotion then 0 else clockNow * 0.18
+			local waterOnlyEvent = surge and surge.phase == "Active"
+				and (surge.eventId == "GlowtideSurge" or surge.eventId == "NightDrift" or surge.eventId == "DeepFrenzy")
+			if waterOnlyEvent and entry.particles.Enabled then entry.particles:Clear() end
+			entry.particles.Enabled = not entry.despawning and not reducedMotion and not lowFx and not waterOnlyEvent
+			if deepFrenzyStart then
+				local previousHeight = entry.surface.surfaceHeight
+				local height = SurfaceSampling.Sample(entry.surface, center, serverNow, clockNow, lowFx)
+				center = Vector3.new(center.X, height, center.Z)
+				if not entry.deepFrenzyMarker or height ~= previousHeight then
+					layoutRingSegments(entry.outerSegments, center, entry.radius, 0.30, 0)
+				end
+				entry.deepFrenzyMarker = true
+				outerTrans = 1 - 0.76 * entry.fadeAlpha
+				innerTrans = 1
+				local liveSpawn = entry.liveSpawnAt
+				local freshSchool = liveSpawn ~= nil and liveSpawn >= deepFrenzyStart
+					and liveSpawn - deepFrenzyStart <= 3 and serverNow - liveSpawn < 1
+				if not entry.despawning and not reducedMotion and entry.lastBoilEventStart ~= deepFrenzyStart
+					and (WorldEnvironment.GetSurgeOpeningProgress(serverNow) ~= nil or freshSchool)
+					and camera and (camera.CFrame.Position - center).Magnitude < 110 then
+					entry.lastBoilEventStart = deepFrenzyStart
+					entry.boilStartedAt = clockNow
+				end
+				local boilStart = entry.boilStartedAt
+				if boilStart and not reducedMotion and not entry.despawning then
+					local age = (clockNow - boilStart) / 1.25
+					if age < 1 then
+						innerRadius = entry.radius * (0.24 + 0.68 * easeOutQuad(age))
+						innerTrans = 1 - 0.8 * math.sin(age * math.pi) * entry.fadeAlpha
+					else
+						entry.boilStartedAt = nil
+					end
+				end
+				yaw = 0
+			elseif entry.deepFrenzyMarker then
+				entry.deepFrenzyMarker = false
+				entry.boilStartedAt = nil
+				layoutRingSegments(entry.outerSegments, entry.centerPos, entry.radius, 0.24, 0)
+				entry.lastBoilEventStart = nil
+			end
 			for _, seg in ipairs(entry.outerSegments) do
 				seg.Transparency = outerTrans
 			end
 			layoutRingSegments(
 				entry.innerSegments,
-				entry.centerPos,
-				entry.radius * (0.56 + 0.12 * pulse),
+				center,
+				innerRadius,
 				0.16,
-				clockNow * 0.18
+				yaw
 			)
 			for _, seg in ipairs(entry.innerSegments) do
 				seg.Transparency = innerTrans
@@ -1112,7 +1176,7 @@ function FishShadowVisualController.Init(remotes: FishShadowRemotes)
 	end)
 
 	remotes.HotspotSpawned.OnClientEvent:Connect(function(payload: any)
-		createOrUpdateHotspot(payload)
+		createOrUpdateHotspot(payload, true)
 	end)
 
 	remotes.HotspotDespawned.OnClientEvent:Connect(function(payload: any)

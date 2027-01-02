@@ -15,6 +15,8 @@ local ModalInput = require(script.Parent.Parent:WaitForChild("NauticalModalInput
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local EconomyConstants = require(Shared:WaitForChild("EconomyConstants"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
+local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local UpgradesConfig = require(Shared:WaitForChild("UpgradesConfig"))
 local SeasonRankConfig = require(Shared:WaitForChild("SeasonRankConfig"))
 
 local EconomyStateStore = require(script.Parent:WaitForChild("EconomyStateStore"))
@@ -73,6 +75,7 @@ local recapBodyLbl: TextLabel
 local recapHighlightLbl: TextLabel
 local recapDismissedSeasonKey: string? = nil
 local activeTab: "Mine" | "Server" = "Mine"
+local plotCareerMode = false
 local activeAnchorPos: Vector3? = nil
 
 local function createCorner(parent: Instance, radius: UDim)
@@ -151,6 +154,8 @@ local function refreshTabStyles()
 	if not myTabBtn or not serverTabBtn or not myRecordsScroll or not serverBoardScroll then
 		return
 	end
+	myTabBtn.Text = if plotCareerMode then "Career" else "My Records"
+	serverTabBtn.Text = if plotCareerMode then "Stats" else "Server Board"
 	local mineActive = activeTab == "Mine"
 	local serverActive = activeTab == "Server"
 
@@ -207,6 +212,19 @@ local function refreshMyRecords()
 		then string.format("%s C • %s", formatCommas(bestCoins), bestLabel)
 		else "—"
 
+	if plotCareerMode then
+		local season = latestSeasonState
+		local rank = if season and typeof(season.displayName) == "string" then season.displayName else "Loading"
+		makeStatRow(myRecordsScroll, 1, "Season Rank", rank, Ui.Colors.LightBrass)
+		makeStatRow(myRecordsScroll, 2, "Lifetime Fish Caught", formatCommas(totalCatches))
+		makeStatRow(myRecordsScroll, 3, "Biggest Fish", heaviestText, Color3.fromRGB(152, 214, 255))
+		makeStatRow(myRecordsScroll, 4, "Most Valuable Catch", bestCatchText, Ui.Colors.LightBrass)
+		makeStatRow(myRecordsScroll, 5, "Fishing License", licenseText)
+		makeStatRow(myRecordsScroll, 6, "Fish Book Discovered", string.format("%d / %d (%d%%)", discoveredCount, totalSpecies, pct))
+		makeStatRow(myRecordsScroll, 7, "Lifetime Hauls", formatCommas(totalHauls))
+		makeStatRow(myRecordsScroll, 8, "Perfect Challenges", formatCommas(perfects))
+		return
+	end
 	makeStatRow(myRecordsScroll, 1, "Fishing License", licenseText, Color3.fromRGB(145, 206, 255))
 	makeStatRow(myRecordsScroll, 2, "Nori's List (Fish Book)", string.format("%d / %d (%d%%)", discoveredCount, totalSpecies, pct), Color3.fromRGB(255, 222, 118))
 	makeStatRow(myRecordsScroll, 3, "Total Hauls", formatCommas(totalHauls))
@@ -690,10 +708,33 @@ local function showSeasonToast(kind: string, message: string)
 	end)
 end
 
+local function refreshPlotStats()
+	clearChildren(serverBoardScroll)
+	local state = EconomyStateStore.GetState()
+	local net = NetConfig.Get(state.equippedNetId)
+	local upgrades = state.netUpgrades[state.equippedNetId]
+	local upgradeLuck = UpgradesConfig.GetNetLuckBonus(if upgrades then upgrades.Luck else nil)
+	local netLuck = if net then ("%.2fx"):format(net.Luck + upgradeLuck) else "-"
+	local equippedCount = 0
+	for _, slot in pairs(state.showcase) do
+		if slot.fish then equippedCount += 1 end
+	end
+	makeStatRow(serverBoardScroll, 1, "Coins on Hand", formatCommas(state.coins) .. " C", Ui.Colors.LightBrass)
+	makeStatRow(serverBoardScroll, 2, "Equipped Net Luck", netLuck)
+	makeStatRow(serverBoardScroll, 3, "License Luck Bonus", string.format("+%.2f", EconomyConstants.ComputeLicenseLuckBonus(state.license.level)))
+	makeStatRow(serverBoardScroll, 4, "Rebirth Luck Bonus", string.format("+%.2f", EconomyConstants.ComputeRebirthLuckBonus(state.rebirths)))
+	makeStatRow(serverBoardScroll, 5, "Season Rating", if latestSeasonState and typeof(latestSeasonState.rp) == "number" then formatCommas(latestSeasonState.rp) .. " RP" else "-")
+	makeStatRow(serverBoardScroll, 6, "License Level", formatCommas(state.license.level))
+	makeStatRow(serverBoardScroll, 7, "Rebirths", formatCommas(state.rebirths))
+	makeStatRow(serverBoardScroll, 8, "Fish Bag", ("%d / %d"):format(#state.fish, state.bagCapacity))
+	makeStatRow(serverBoardScroll, 9, "Aquarium Fish Equipped", ("%d / %d"):format(equippedCount, EconomyConstants.SHOWCASE_SLOT_COUNT))
+	makeSectionHeader(serverBoardScroll, 10, "Bait, events and fishing conditions can add luck.")
+end
+
 local function refreshAll()
 	refreshTabStyles()
 	refreshMyRecords()
-	refreshServerBoard()
+	if plotCareerMode then refreshPlotStats() else refreshServerBoard() end
 end
 
 function RecordBoardUiController.CloseModal()
@@ -716,16 +757,28 @@ function RecordBoardUiController.OpenSeasonRank()
  if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then GuiService.SelectedObject = seasonClose end
 end
 
-function RecordBoardUiController.OpenModal(anchorPos: Vector3?)
+function RecordBoardUiController.OpenModal(anchorPos: Vector3?, titleOverride: string?)
 	if not modalFrame then
 		return
 	end
 	RecordBoardUiController.CloseSeasonRank()
 	activeTab = "Mine"
 	activeAnchorPos = anchorPos
+	plotCareerMode = titleOverride == "Career & Stats"
+	if plotCareerMode then
+		local size = screenGui.AbsoluteSize
+		modalFrame.Size = UDim2.fromOffset(math.clamp(size.X - 20, 300, 540), math.clamp(size.Y - 20, 210, 430))
+	else
+		modalFrame.Size = UDim2.fromOffset(540, 430)
+	end
+	myRecordsScroll.CanvasPosition = Vector2.zero
+	serverBoardScroll.CanvasPosition = Vector2.zero
+	local heading = modalFrame:FindFirstChild("RecordBoardHeading")
+	if heading and heading:IsA("TextLabel") then heading.Text = titleOverride or "Career Record Board" end
 	modalFrame.Visible = true
 	if remotes then
-		remotes.RequestRecordBoardSync:FireServer()
+		if plotCareerMode then remotes.RequestSeasonRankSync:FireServer()
+		else remotes.RequestRecordBoardSync:FireServer() end
 	end
 	refreshAll()
 end
@@ -791,6 +844,7 @@ local function buildUi()
 	headerLbl.TextSize = 16
 	headerLbl.TextXAlignment = Enum.TextXAlignment.Left
 	headerLbl.TextColor3 = Color3.fromRGB(238, 244, 255)
+	headerLbl.Name = "RecordBoardHeading"
 	headerLbl.Text = "Career Record Board"
 	headerLbl.Parent = modalFrame
 
@@ -819,7 +873,7 @@ local function buildUi()
 	myTabBtn.Text = "My Records"
 	myTabBtn.Parent = modalFrame
 	createCorner(myTabBtn, UDim.new(0, 8))
-	myTabBtn.MouseButton1Click:Connect(function()
+	myTabBtn.Activated:Connect(function()
 		activeTab = "Mine"
 		refreshAll()
 	end)
@@ -833,9 +887,9 @@ local function buildUi()
 	serverTabBtn.Text = "Server Board"
 	serverTabBtn.Parent = modalFrame
 	createCorner(serverTabBtn, UDim.new(0, 8))
-	serverTabBtn.MouseButton1Click:Connect(function()
+	serverTabBtn.Activated:Connect(function()
 		activeTab = "Server"
-		if remotes then
+		if remotes and not plotCareerMode then
 			remotes.RequestRecordBoardSync:FireServer()
 		end
 		refreshAll()
@@ -867,6 +921,14 @@ local function buildUi()
 
 	myRecordsScroll = createScrollPane("MyRecordsScroll", modalFrame)
 	serverBoardScroll = createScrollPane("ServerBoardScroll", modalFrame)
+	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if plotCareerMode and modalFrame.Visible then
+			local size = screenGui.AbsoluteSize
+			if size.X > 0 and size.Y > 0 then
+				modalFrame.Size = UDim2.fromOffset(math.clamp(size.X - 20, 300, 540), math.clamp(size.Y - 20, 210, 430))
+			end
+		end
+	end)
 
 	-- Seasonal competition has its own screen, independent of Career.
 	seasonModal = Instance.new("Frame")
@@ -1014,7 +1076,7 @@ function RecordBoardUiController.Init(uiRemotes: RecordBoardUiRemotes)
 			return
 		end
 		latestSnapshot = payload
-		if modalFrame and modalFrame.Visible then
+		if not plotCareerMode and modalFrame and modalFrame.Visible then
 			refreshServerBoard()
 		end
 	end)
@@ -1024,6 +1086,7 @@ function RecordBoardUiController.Init(uiRemotes: RecordBoardUiRemotes)
 			return
 		end
 		latestSeasonState = payload
+		if plotCareerMode and modalFrame and modalFrame.Visible then refreshAll() end
 		if typeof(payload.claimedDivisions) == "table" then
 			for id in pairs(pendingClaims) do
 				if payload.claimedDivisions[id] == true then pendingClaims[id] = nil end
@@ -1061,7 +1124,7 @@ function RecordBoardUiController.Init(uiRemotes: RecordBoardUiRemotes)
 
 	EconomyStateStore.Subscribe(function()
 		if modalFrame and modalFrame.Visible then
-			refreshMyRecords()
+			if plotCareerMode and activeTab == "Server" then refreshPlotStats() else refreshMyRecords() end
 		end
 	end)
 

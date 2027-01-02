@@ -1,0 +1,34 @@
+{
+  "expectedRatios": {
+    "0": 0,
+    "12": 0.15625,
+    "24": 0.5,
+    "36": 0.84375,
+    "48": 1,
+    "72": 1
+  },
+  "minSampledGap": 37.65834045410156,
+  "maxDu": 0.00035217759432271123,
+  "maxAcceleration": 0.008720722049474716,
+  "maxOffshoreAcceleration": 0,
+  "maxRenderPosition": 0.000008530755621904973,
+  "maxOffshoreVelocity": 0,
+  "minJacobian": 0.6414940636245667,
+  "maxBoundaryNormalAngleDegrees": 0.09762455178500526,
+  "maxOffshoreAngle": 0,
+  "maxVelocity": 0.0029605934396386147,
+  "samples": 39366,
+  "maxRenderAngle": 0.000005194399164732676,
+  "maxOffshorePosition": 5.960464477539063e-8,
+  "ratios": {
+    "0": 0,
+    "12": 0.15625083870552176,
+    "24": 0.5,
+    "36": 0.8437500070821985,
+    "48": 1,
+    "72": 1
+  },
+  "passed": true,
+  "maxRatioError": 8.387055217551342e-7,
+  "maxDv": 0.0003549644607119262
+}

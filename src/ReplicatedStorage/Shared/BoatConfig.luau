@@ -207,7 +207,7 @@ local WAYPOINTS: { [string]: WaypointSpec } = table.freeze({
 		Id = "RiftGate",
 		DisplayName = "Rift Gate",
 		ZoneLabel = "Pearl dive",
-		Position = Vector3.new(-1420.5, 0, -1509),
+		Position = Vector3.new(425, 0, -2510),
 		Order = 7,
 	}),
 	SunnyIsland = table.freeze({

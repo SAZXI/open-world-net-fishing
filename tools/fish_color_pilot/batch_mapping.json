@@ -1,0 +1,208 @@
+{
+  "sourceRoot": "C:\\Users\\Felix\\Documents\\Fishnett Fish Asset Refinement\\Refined Kit",
+  "mapping": [
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://137745738230352",
+      "name": "Fish_Anchovy",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Anchovy.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://96577160638526",
+      "name": "Fish_Bluegill",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Bluegill.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://99326196451642",
+      "name": "Fish_Carp",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Carp.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://103391515379016",
+      "name": "Fish_Goby",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Goby.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://116048403604056",
+      "name": "Fish_Herring",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Herring.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://75162057698807",
+      "name": "Fish_Minnow",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Minnow.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://113789560681324",
+      "name": "Fish_Perch",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Perch.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://110713672197089",
+      "name": "Fish_Sardine",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Sardine.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://105453755001981",
+      "name": "Fish_Smelt",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Smelt.fbx"
+    },
+    {
+      "texture": "rbxassetid://124796133427181",
+      "mesh": "rbxassetid://132379274096941",
+      "name": "Fish_Sunfish",
+      "tier": "Common",
+      "source": "common_fish/fbx/hero/Fish_Sunfish.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://115093545031913",
+      "name": "Fish_Mullet",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Mullet.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://139026825686153",
+      "name": "Fish_Trout",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Trout.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://98904392479701",
+      "name": "Fish_Mackerel",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Mackerel.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://80698205834485",
+      "name": "Fish_Bass",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Bass.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://135774556307401",
+      "name": "Fish_Snapper",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Snapper.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://90844972843171",
+      "name": "Fish_Butterfish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Butterfish.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://106550594048885",
+      "name": "Fish_SunCarp",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_SunCarp.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://79899650370779",
+      "name": "Fish_Catfish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Catfish.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://137448961485856",
+      "name": "Fish_Garfish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_Garfish.fbx"
+    },
+    {
+      "texture": "rbxassetid://92681502944653",
+      "mesh": "rbxassetid://89981787430318",
+      "name": "Fish_LanternFish",
+      "tier": "Uncommon",
+      "source": "uncommon_fish/fbx/hero/Fish_LanternFish.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://81830886672509",
+      "name": "Fish_Tilapia",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Tilapia.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://124798007745480",
+      "name": "Fish_Crappie",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Crappie.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://77211392153414",
+      "name": "Fish_Whitefish",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Whitefish.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://71639121569885",
+      "name": "Fish_Grayling",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Grayling.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://132906178920451",
+      "name": "Fish_Pickerel",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Pickerel.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://77110422379593",
+      "name": "Fish_Shad",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Shad.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://101195463118848",
+      "name": "Fish_Flounder",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Flounder.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://91462294756605",
+      "name": "Fish_Cod",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Cod.fbx"
+    },
+    {
+      "texture": "rbxassetid://122626301704957",
+      "mesh": "rbxassetid://98105623707196",
+      "name": "Fish_Sole",
+      "tier": "Unusual",
+      "source": "unusual_fish/fbx/hero/Fish_Sole.fbx"
+    }
+  ]
+}

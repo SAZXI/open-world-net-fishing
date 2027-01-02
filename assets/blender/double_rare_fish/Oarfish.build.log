@@ -1,0 +1,13 @@
+<string>:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 572, 'triangles': 1020, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Traceback (most recent call last):
+  File "C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\double_rare_fish\build_double_rare.py", line 217, in <module>
+    exec(tail)
+    ~~~~^^^^^^
+  File "<string>", line 54, in <module>
+AssertionError
+
+Error: script failed, file: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\double_rare_fish\build_double_rare.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

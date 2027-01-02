@@ -1,0 +1,22 @@
+<string>:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 374, 'triangles': 656, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Info: Saved as "Fish_Barracuda.blend"
+
+FBX export starting... 'C:\\Users\\Felix\\Desktop\\ROBLOX GAME DEV\\assets\\blender\\fine_fish_closed_v3\\Barracuda\\Fish_Barracuda.fbx'
+(bpy.data.armatures['Barracuda Spine'], 'POSE')
+export finished in 0.0156 sec.
+INFO Draco is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_meshopt_bridge.dll
+17:07:55 | INFO: Starting glTF 2.0 export
+17:07:55 | INFO: Extracting primitive: Barracuda - hand-shaped faceted mesh
+17:07:55 | INFO: Primitives created: 1
+17:07:55 | INFO: Finished glTF 2.0 export in 0.026350736618041992 s
+<string>:63: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:14.078  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\fine_fish_closed_v3\Barracuda\Barracuda - Blender Preview.png'
+00:24.125  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\fine_fish_closed_v3\Barracuda\Barracuda - Mouth QA.png'
+
+FBX version: 7400
+Barracuda VERIFIED {'vertices': 374, 'triangles': 656, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08, 'roundtrip_triangles': 656, 'roundtrip_color_count': 13, 'palette_counts_match': True, 'roundtrip_bones': ['Spine_Head', 'Spine_Mid', 'Spine_Tail', 'Tail_Fin'], 'baked_animation': False, 'studio_import_tested': False, 'posed_vertices_finite': True}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

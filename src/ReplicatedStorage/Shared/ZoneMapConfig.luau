@@ -40,6 +40,29 @@ export type ZoneDepthProfile = {
 	UnderwaterAtmoHaze: number,
 }
 
+export type RegionAtmosphereProfile = {
+	ColorTint: Color3,
+	ColorBlend: number,
+	DecayTint: Color3,
+	DecayBlend: number,
+	AmbientTint: Color3,
+	AmbientBlend: number,
+	OutdoorAmbientTint: Color3,
+	OutdoorBlend: number,
+	DensityDelta: number,
+	HazeDelta: number,
+	Glare: number,
+	Offset: number,
+	BrightnessMult: number,
+	SaturationDelta: number,
+	ContrastDelta: number,
+	CcTint: Color3,
+	CcTintBlend: number,
+	WindRibbonColor: Color3,
+	SparkleColor: Color3,
+	MistTint: Color3,
+}
+
 export type ZoneSpec = {
 	Id: string,
 	DisplayName: string,
@@ -54,6 +77,7 @@ export type ZoneSpec = {
 	Polygon: { Point2D },
 	CoveBias: CoveBiasBox?,
 	Depth: ZoneDepthProfile,
+	Atmosphere: RegionAtmosphereProfile,
 }
 
 export type SeamSpec = {
@@ -128,7 +152,8 @@ local function buildZoneSpec(
 	anchorPos: Vector3,
 	poly: { Point2D },
 	coveBias: CoveBiasBox?,
-	depth: ZoneDepthProfile
+	depth: ZoneDepthProfile,
+	atmosphere: RegionAtmosphereProfile
 ): ZoneSpec
 	-- Remove duplicate closing vertex if equal to first vertex
 	if #poly > 1 and poly[#poly].X == poly[1].X and poly[#poly].Z == poly[1].Z then
@@ -149,6 +174,7 @@ local function buildZoneSpec(
 		Polygon = table.freeze(poly),
 		CoveBias = if coveBias then table.freeze(coveBias) else nil,
 		Depth = table.freeze(depth),
+		Atmosphere = table.freeze(atmosphere),
 	})
 end
 
@@ -185,6 +211,28 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterAtmoDecay = Color3.fromRGB(20, 82, 122),
 			UnderwaterAtmoDensity = 0.44,
 			UnderwaterAtmoHaze = 2.2,
+		},
+		{
+			ColorTint = Color3.fromRGB(248, 224, 190),
+			ColorBlend = 0.36,
+			DecayTint = Color3.fromRGB(118, 166, 206),
+			DecayBlend = 0.44,
+			AmbientTint = Color3.fromRGB(112, 102, 90),
+			AmbientBlend = 0.16,
+			OutdoorAmbientTint = Color3.fromRGB(122, 114, 102),
+			OutdoorBlend = 0.18,
+			DensityDelta = -0.02,
+			HazeDelta = 0.0,
+			Glare = 0.32,
+			Offset = 0.28,
+			BrightnessMult = 1.04,
+			SaturationDelta = 0.04,
+			ContrastDelta = 0.01,
+			CcTint = Color3.fromRGB(255, 250, 240),
+			CcTintBlend = 0.16,
+			WindRibbonColor = Color3.fromRGB(255, 238, 186),
+			SparkleColor = Color3.fromRGB(255, 232, 146),
+			MistTint = Color3.fromRGB(238, 242, 246),
 		}
 	),
 	LanternHarbor = buildZoneSpec(
@@ -196,10 +244,10 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 		Vector3.new(-840, 0, -1395),
 		LanternHarborPoly,
 		{
-			MinX = -690,
-			MaxX = -560,
-			MinZ = -1420,
-			MaxZ = -1320,
+			MinX = -635,
+			MaxX = -485,
+			MinZ = -1435,
+			MaxZ = -1295,
 			Chance = 0.70,
 		},
 		{
@@ -212,6 +260,28 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterAtmoDecay = Color3.fromRGB(18, 74, 114),
 			UnderwaterAtmoDensity = 0.40,
 			UnderwaterAtmoHaze = 1.9,
+		},
+		{
+			ColorTint = Color3.fromRGB(246, 204, 158),
+			ColorBlend = 0.42,
+			DecayTint = Color3.fromRGB(132, 114, 128),
+			DecayBlend = 0.50,
+			AmbientTint = Color3.fromRGB(124, 98, 78),
+			AmbientBlend = 0.22,
+			OutdoorAmbientTint = Color3.fromRGB(134, 108, 86),
+			OutdoorBlend = 0.24,
+			DensityDelta = 0.02,
+			HazeDelta = 0.25,
+			Glare = 0.42,
+			Offset = 0.24,
+			BrightnessMult = 0.98,
+			SaturationDelta = 0.03,
+			ContrastDelta = 0.02,
+			CcTint = Color3.fromRGB(255, 242, 224),
+			CcTintBlend = 0.22,
+			WindRibbonColor = Color3.fromRGB(255, 222, 162),
+			SparkleColor = Color3.fromRGB(255, 214, 128),
+			MistTint = Color3.fromRGB(242, 228, 212),
 		}
 	),
 	Driftshore = buildZoneSpec(
@@ -233,6 +303,28 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterAtmoDecay = Color3.fromRGB(14, 62, 104),
 			UnderwaterAtmoDensity = 0.43,
 			UnderwaterAtmoHaze = 2.2,
+		},
+		{
+			ColorTint = Color3.fromRGB(184, 232, 228),
+			ColorBlend = 0.44,
+			DecayTint = Color3.fromRGB(78, 138, 156),
+			DecayBlend = 0.52,
+			AmbientTint = Color3.fromRGB(82, 114, 118),
+			AmbientBlend = 0.20,
+			OutdoorAmbientTint = Color3.fromRGB(92, 128, 132),
+			OutdoorBlend = 0.22,
+			DensityDelta = 0.01,
+			HazeDelta = 0.15,
+			Glare = 0.24,
+			Offset = 0.26,
+			BrightnessMult = 1.00,
+			SaturationDelta = 0.02,
+			ContrastDelta = 0.01,
+			CcTint = Color3.fromRGB(236, 252, 248),
+			CcTintBlend = 0.18,
+			WindRibbonColor = Color3.fromRGB(206, 248, 240),
+			SparkleColor = Color3.fromRGB(216, 255, 234),
+			MistTint = Color3.fromRGB(206, 236, 238),
 		}
 	),
 	Bluewide = buildZoneSpec(
@@ -254,6 +346,28 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterAtmoDecay = Color3.fromRGB(10, 46, 92),
 			UnderwaterAtmoDensity = 0.47,
 			UnderwaterAtmoHaze = 2.6,
+		},
+		{
+			ColorTint = Color3.fromRGB(164, 210, 250),
+			ColorBlend = 0.46,
+			DecayTint = Color3.fromRGB(62, 108, 174),
+			DecayBlend = 0.56,
+			AmbientTint = Color3.fromRGB(70, 96, 128),
+			AmbientBlend = 0.20,
+			OutdoorAmbientTint = Color3.fromRGB(78, 110, 146),
+			OutdoorBlend = 0.24,
+			DensityDelta = -0.03,
+			HazeDelta = 0.0,
+			Glare = 0.28,
+			Offset = 0.34,
+			BrightnessMult = 1.02,
+			SaturationDelta = 0.04,
+			ContrastDelta = 0.03,
+			CcTint = Color3.fromRGB(236, 246, 255),
+			CcTintBlend = 0.18,
+			WindRibbonColor = Color3.fromRGB(228, 244, 255),
+			SparkleColor = Color3.fromRGB(224, 242, 255),
+			MistTint = Color3.fromRGB(198, 224, 248),
 		}
 	),
 	DeepReef = buildZoneSpec(
@@ -275,6 +389,28 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterAtmoDecay = Color3.fromRGB(8, 32, 72),
 			UnderwaterAtmoDensity = 0.53,
 			UnderwaterAtmoHaze = 3.2,
+		},
+		{
+			ColorTint = Color3.fromRGB(128, 176, 198),
+			ColorBlend = 0.52,
+			DecayTint = Color3.fromRGB(44, 74, 118),
+			DecayBlend = 0.60,
+			AmbientTint = Color3.fromRGB(58, 84, 108),
+			AmbientBlend = 0.26,
+			OutdoorAmbientTint = Color3.fromRGB(64, 96, 122),
+			OutdoorBlend = 0.28,
+			DensityDelta = 0.05,
+			HazeDelta = 0.55,
+			Glare = 0.16,
+			Offset = 0.18,
+			BrightnessMult = 0.94,
+			SaturationDelta = -0.04,
+			ContrastDelta = 0.03,
+			CcTint = Color3.fromRGB(224, 240, 248),
+			CcTintBlend = 0.24,
+			WindRibbonColor = Color3.fromRGB(162, 224, 246),
+			SparkleColor = Color3.fromRGB(174, 236, 250),
+			MistTint = Color3.fromRGB(168, 204, 220),
 		}
 	),
 	SunkenReach = buildZoneSpec(
@@ -296,6 +432,28 @@ local ZONES_BY_ID: { [string]: ZoneSpec } = table.freeze({
 			UnderwaterAtmoDecay = Color3.fromRGB(5, 20, 52),
 			UnderwaterAtmoDensity = 0.58,
 			UnderwaterAtmoHaze = 3.8,
+		},
+		{
+			ColorTint = Color3.fromRGB(136, 132, 184),
+			ColorBlend = 0.56,
+			DecayTint = Color3.fromRGB(36, 42, 84),
+			DecayBlend = 0.66,
+			AmbientTint = Color3.fromRGB(60, 62, 94),
+			AmbientBlend = 0.30,
+			OutdoorAmbientTint = Color3.fromRGB(68, 72, 108),
+			OutdoorBlend = 0.32,
+			DensityDelta = 0.07,
+			HazeDelta = 0.85,
+			Glare = 0.12,
+			Offset = 0.14,
+			BrightnessMult = 0.90,
+			SaturationDelta = -0.08,
+			ContrastDelta = 0.04,
+			CcTint = Color3.fromRGB(224, 222, 248),
+			CcTintBlend = 0.28,
+			WindRibbonColor = Color3.fromRGB(194, 202, 255),
+			SparkleColor = Color3.fromRGB(198, 212, 255),
+			MistTint = Color3.fromRGB(174, 174, 216),
 		}
 	),
 })
@@ -398,6 +556,15 @@ function ZoneMapConfig.GetDepthProfileAtPosition(x: number, z: number): ZoneDept
 		return spec.Depth
 	end
 	return ZONES_BY_ID.SunnyIsland.Depth
+end
+
+function ZoneMapConfig.GetAtmosphereProfileAtPosition(x: number, z: number): (string, RegionAtmosphereProfile)
+	local zoneId = ZoneMapConfig.GetZoneAtPosition(x, z)
+	local spec = ZONES_BY_ID[zoneId]
+	if spec then
+		return zoneId, spec.Atmosphere
+	end
+	return "SunnyIsland", ZONES_BY_ID.SunnyIsland.Atmosphere
 end
 
 function ZoneMapConfig.GetSeamPolylines(): { SeamSpec }

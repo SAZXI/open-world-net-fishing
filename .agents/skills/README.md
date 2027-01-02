@@ -13,6 +13,8 @@ Skills do not grant permission to launch a playtest, sync or save the place, ins
 
 ## World and low-poly design
 
+- [`fishnett-environment-atmosphere`](fishnett-environment-atmosphere/SKILL.md): Design and compare regional lighting, coastal weather, event skies and water-only effects.
+
 - [`fishnett-map-building`](fishnett-map-building/SKILL.md): Fishnett map pilots, paths, fences, land and seabed. Start here for existing Studio geometry.
 - [`reference-breakdown`](reference-breakdown/SKILL.md): Extract useful lessons from references without copying their layout or assets.
 - [`poly-design`](poly-design/SKILL.md): Explore or critique stylized low-poly forms for Fishnett.

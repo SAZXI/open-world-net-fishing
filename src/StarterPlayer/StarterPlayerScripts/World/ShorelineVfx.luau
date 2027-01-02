@@ -9,7 +9,6 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local WaveMath = require(Shared:WaitForChild("OceanWaveMath"))
 local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local Waves = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 local Environment = require(script.Parent:WaitForChild("WorldEnvironmentController"))
@@ -223,6 +222,10 @@ function ShorelineVfx.Init()
 				end
 			end
 			local wave = Waves.GetLiveWaveParams()
+			if wave.tier == "Low" then
+				for _, patch in patches do patch.part.Transparency = 1 end
+				return
+			end
 			local env = Environment.GetOceanSnapshot()
 			for _, patch in patches do
 				local shore = patch.shore
@@ -235,9 +238,7 @@ function ShorelineVfx.Init()
 				local runup = if phase < 0.34 then smooth(phase / 0.34)
 					else 1 - smooth((phase - 0.34) / 0.66)
 				local reach = 0.5 + (if env.weather == "Squall" then 13.2 else 11.5) * runup
-				local water = WaveMath.SampleHeight(shore.origin.X, shore.origin.Z, now, wave.amplitude,
-					WaveMath.GetSpatialScale(shore.origin.X, shore.origin.Z))
-					+ WaveMath.GetCoveDepression(shore.origin.X, shore.origin.Z)
+				local water = Waves.SampleSurfaceHeight(shore.origin.X, shore.origin.Z, now)
 				patch.part.CFrame = CFrame.new(shore.origin)
 				local zone = ZoneMapConfig.GetDepthProfileAtPosition(shore.origin.X, shore.origin.Z)
 				patch.part.Color = zone.SurfaceTint:Lerp(env.tideWaterTint, 0.30):Lerp(Color3.new(0, 0, 0), 0.07)

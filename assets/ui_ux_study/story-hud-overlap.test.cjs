@@ -93,7 +93,7 @@ test("proposed story placement clears fishing bounds or explicitly defers", () =
 
 test("source dimensions and layer order remain consistent with the study", () => {
   const s = fs.readFileSync(path.join(root, "src/StarterPlayer/StarterPlayerScripts/Story/StoryUiController.luau"), "utf8");
-  assert.match(s, /screenGui.DisplayOrder = 2/);
+  assert.match(s, /screenGui.DisplayOrder = 12\b/);
   assert.match(s, /bannerFrame.Size = UDim2.fromOffset\(370, 58\)/);
   assert.match(s, /modalFrame.Size = UDim2.fromOffset\(440, 176\)/);
   assert.match(s, /modalFrame.Position = UDim2.new\(0.5, 0, 1, -28\)/);

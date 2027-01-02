@@ -10,8 +10,19 @@ local Harbor = require(script.Parent:WaitForChild("HarborSignal")).Colors
 local glyph: {[string]: Glyphs.Kind} = {
 	IslandMarketPrompt = "Shop", SellFishPrompt = "Shop", GearStallPrompt = "HarborNets",
 	BoatDockPrompt = "Boat", ShowcaseSlotPrompt = "HarborBook", NetBenchPrompt = "Gear",
+	AquariumManagePrompt = "HarborBook", PlotCareerPrompt = "HarborBook",
 }
 local cards: {[ProximityPrompt]: BillboardGui} = {}
+local function getPilotPromptPlot(prompt: ProximityPrompt): Instance?
+	if prompt.Name ~= "AquariumManagePrompt" and prompt.Name ~= "PlotCareerPrompt" then return nil end
+	local a = prompt.Parent
+	while a do
+		local parent = a.Parent
+		if parent and parent.Name == "Plots" and string.match(a.Name, "^Plot_%d%d$") then return a end
+		a = parent
+	end
+	return nil
+end
 
 local function style(item: Instance)
 	if item:IsA("ProximityPrompt") and glyph[item.Name] and item.HoldDuration == 0 then
@@ -89,7 +100,9 @@ local function show(prompt: ProximityPrompt, input: Enum.ProximityPromptInputTyp
 	round(face, 6)
 
 	local function refresh()
-		card.Enabled = prompt.Enabled and playerGui:GetAttribute("NauticalModalOpen") ~= true
+		local ownerPlot = getPilotPromptPlot(prompt)
+		card.Enabled = (not ownerPlot or ownerPlot:GetAttribute("OwnerUserId") == Players.LocalPlayer.UserId)
+			and prompt.Enabled and playerGui:GetAttribute("NauticalModalOpen") ~= true
 			and Players.LocalPlayer:GetAttribute("PhotoModeActive") ~= true
 		title.Text = if prompt.ObjectText ~= "" then prompt.ObjectText else prompt.ActionText
 		local mode = UserInputService.PreferredInput
@@ -98,7 +111,7 @@ local function show(prompt: ProximityPrompt, input: Enum.ProximityPromptInputTyp
 		if key == "" and mode ~= Enum.PreferredInput.Touch then
 			key = if input == Enum.ProximityPromptInputType.Gamepad then prompt.GamepadKeyCode.Name else prompt.KeyboardKeyCode.Name
 		end
-		local verb = if prompt.Name == "ShowcaseSlotPrompt" then prompt.ActionText else "Open"
+		local verb = if prompt.Name == "ShowcaseSlotPrompt" or prompt.Name == "AquariumManagePrompt" or prompt.Name == "PlotCareerPrompt" then prompt.ActionText else "Open"
 		face.Text = if key == "" then verb else key .. " · " .. verb
 	end
 	local connections = {
@@ -110,6 +123,8 @@ local function show(prompt: ProximityPrompt, input: Enum.ProximityPromptInputTyp
 		Players.LocalPlayer:GetAttributeChangedSignal("PhotoModeActive"):Connect(refresh),
 		prompt.Destroying:Connect(function() remove(prompt) end),
 	}
+	local ownerPlot = getPilotPromptPlot(prompt)
+	if ownerPlot then table.insert(connections, ownerPlot:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)) end
 	card.Destroying:Connect(function()
 		for _, connection in ipairs(connections) do connection:Disconnect() end
 	end)

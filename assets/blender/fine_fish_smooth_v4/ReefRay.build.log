@@ -1,0 +1,22 @@
+<string>:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 509, 'triangles': 882, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Info: Saved as "Fish_ReefRay.blend"
+
+FBX export starting... 'C:\\Users\\Felix\\Desktop\\ROBLOX GAME DEV\\assets\\blender\\fine_fish_smooth_v4\\ReefRay\\Fish_ReefRay.fbx'
+(bpy.data.armatures['Reef Ray Spine'], 'POSE')
+export finished in 0.0138 sec.
+INFO Draco is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_meshopt_bridge.dll
+17:13:16 | INFO: Starting glTF 2.0 export
+17:13:16 | INFO: Extracting primitive: Reef Ray - hand-shaped faceted mesh
+17:13:16 | INFO: Primitives created: 1
+17:13:16 | INFO: Finished glTF 2.0 export in 0.03895401954650879 s
+<string>:65: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:17.641  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\fine_fish_smooth_v4\ReefRay\Reef Ray - Blender Preview.png'
+00:23.047  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\fine_fish_smooth_v4\ReefRay\Reef Ray - Mouth QA.png'
+
+FBX version: 7400
+ReefRay VERIFIED {'vertices': 509, 'triangles': 882, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08, 'roundtrip_triangles': 882, 'roundtrip_color_count': 12, 'palette_counts_match': True, 'roundtrip_bones': ['Spine_Head', 'Spine_Mid', 'Spine_Tail', 'Tail_Fin'], 'baked_animation': False, 'studio_import_tested': False, 'roundtrip_faces_with_blended_normals': 296, 'source_smooth_faces': 300, 'source_torso_faces': 199, 'posed_vertices_finite': True}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

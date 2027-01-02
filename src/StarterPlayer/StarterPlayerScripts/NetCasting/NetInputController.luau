@@ -32,6 +32,8 @@ local currentState = CastingConstants.STATES.Idle
 local autoCastEnabled = false
 local challengeSelected = false
 local activeChallengeCycleId: number? = nil
+local fightCycleId: number? = nil
+local fightSequence = 0
 local touchAimArmed = false
 local aimingTouch: InputObject? = nil
 local aimRejected: ((string) -> ())? = nil
@@ -61,10 +63,13 @@ function NetInputController.SetTouchAimArmed(armed: boolean)
 	end
 end
 
-function NetInputController.SetState(state: string, autoEnabled: boolean, challengeCycleId: number?)
+function NetInputController.SetState(state: string, autoEnabled: boolean, challengeCycleId: number?, fighting: boolean?)
 	currentState = state
 	autoCastEnabled = autoEnabled
 	activeChallengeCycleId = challengeCycleId
+	local nextFight = if fighting then challengeCycleId else nil
+	if nextFight ~= fightCycleId then fightSequence = 0 end
+	fightCycleId = nextFight
 	if state ~= CastingConstants.STATES.Idle or autoEnabled then
 		NetInputController.SetTouchAimArmed(false)
 	end
@@ -83,6 +88,11 @@ end
 -- the same action submits the timing input.
 function NetInputController.RequestChallengeCast()
 	if not remotes then
+		return
+	end
+	if fightCycleId ~= nil then
+		fightSequence += 1
+		remotes.SubmitChallengeTiming:FireServer({ cycleId = fightCycleId, kind = "Fight", sequence = fightSequence })
 		return
 	end
 	if activeChallengeCycleId ~= nil then

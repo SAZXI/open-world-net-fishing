@@ -1,0 +1,36 @@
+{
+  "waterlineResidual": 9.5367431640625e-7,
+  "maxDu": 0.0006383323925547302,
+  "maxAcceleration": 0.0012819436378777027,
+  "passed": true,
+  "carrierSteepnessUpperBound": 0.8452037249276966,
+  "maxShorePosition": 0,
+  "maxRenderPosition": 0.00001526065170764923,
+  "heights": {
+    "2": {
+      "rmsRatio": 1.9993417374495965,
+      "peakRatio": 2.045503111204549,
+      "peakAbs": 5.827806986094304,
+      "rms": 2.1782169230373025
+    },
+    "1.5": {
+      "rmsRatio": 1.4995063030872033,
+      "peakRatio": 1.534127333403412,
+      "peakAbs": 4.370855239570728,
+      "rms": 1.6336626922779836
+    }
+  },
+  "minJacobian": 0.37219678010974905,
+  "minTriangleAreaXZ": 1.474990498070838,
+  "maxVelocity": 0.0016024531796574593,
+  "maxDv": 0.0005558918928727508,
+  "nativeTileSeam": 0,
+  "samplesForRms": 34587,
+  "deepGroupPhaseRatioError": 0,
+  "baselinePeakAbs": 2.8490824355981763,
+  "groupTransportError": 8.881784197001252e-16,
+  "phaseTransportError": 8.881784197001252e-16,
+  "maxShoreAngle": 0,
+  "maxRenderAngle": 0.000011131846784658124,
+  "baselineRms": 1.0894670391945516
+}

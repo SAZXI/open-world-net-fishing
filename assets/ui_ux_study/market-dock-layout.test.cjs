@@ -28,11 +28,14 @@ test("compact panel estimates match the recorded client measurements", () => {
 test("source panel and tab sizes still match the owning controllers", () => {
   const economy = fs.readFileSync(path.join(root, "src/StarterPlayer/StarterPlayerScripts/Economy/EconomyUiController.luau"), "utf8");
   const boats = fs.readFileSync(path.join(root, "src/StarterPlayer/StarterPlayerScripts/Boats/BoatUiController.luau"), "utf8");
-  assert.match(economy, /marketModal.Size = UDim2.fromOffset\(436, if activeMarketTab == "Sell" then 396 else 348\)/);
-  assert.match(boats, /modalFrame.Size = UDim2.fromOffset\(432, 316\)/);
+  assert.match(economy, /marketModal.Size = UDim2.fromOffset\(436, \(if activeMarketTab == "Sell" then 396 else 348\) \+ \(if showTabs then 34 else 0\)\)/);
+  assert.match(boats, /modalFrame.Size = UDim2.new\(1, -24, 1, -20\)/);
   for (const [source, name, width] of [[economy, "sellTabButton", 54], [economy, "netsTabButton", 56],
-    [economy, "upgradesTabButton", 76], [boats, "boatsTabButton", 64], [boats, "upgradesTabButton", 76]]) {
+    [economy, "upgradesTabButton", 76]]) {
     assert.ok(source.includes(name + ".Size = UDim2.fromOffset(" + width + ", 28)"));
+  }
+  for (const name of ["boatsTabButton", "upgradesTabButton"]) {
+    assert.ok(boats.includes(name + ".Size = UDim2.new(0.5, -3, 1, 0)"));
   }
 });
 

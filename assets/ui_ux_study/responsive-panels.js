@@ -4,11 +4,11 @@
   else root.ResponsivePanels = api;
 })(globalThis, function () {
   "use strict";
-  // Fixed offset sizes from the named controllers. Engine layout is not reproduced.
+  // Source size limits and close-button heights. Engine layout is not reproduced.
   const panels = {
-    fishBook: { name: "Fish Book", width: 500, height: 564, close: 28 },
-    daily: { name: "Daily Tasks", width: 440, height: 412, close: 28 },
-    quest: { name: "NPC Quest", width: 380, height: 324, close: 28 },
+    fishBook: { name: "Fish Book", width: 720, height: 600, close: 44 },
+    daily: { name: "Daily Tasks", width: 444, height: 430, close: 44 },
+    quest: { name: "NPC Quest", width: 380, height: 324, close: 44 },
   };
   function scaleFor(width, height) {
     if (![width, height].every(n => Number.isFinite(n) && n > 0)) throw new RangeError("Invalid viewport");
@@ -26,7 +26,11 @@
     function center(w, h) {
       return { x: safe.x + (safe.w - w) / 2, y: safe.y + (safe.h - h) / 2, w, h };
     }
-    const current = center(panel.width * scale, panel.height * scale);
+    const widthOffset = id === "fishBook" ? Math.max(240, Math.min(panel.width, safe.w - 24)) :
+      id === "daily" ? Math.min(panel.width, safe.w - 24) : panel.width;
+    const heightOffset = id === "fishBook" ? Math.max(220, Math.min(panel.height, safe.h - (safe.h < 460 ? 20 : 72))) :
+      id === "daily" ? Math.min(panel.height, safe.h - 12) : panel.height;
+    const current = center(widthOffset * scale, heightOffset * scale);
     const overflow = { x: Math.max(0, (current.w - safe.w) / 2), y: Math.max(0, (current.h - safe.h) / 2) };
     // Proposed layout preserves a 44-unit close target and scrolls the body if needed.
     const w = Math.min(panel.width, Math.max(0, safe.w - 24));

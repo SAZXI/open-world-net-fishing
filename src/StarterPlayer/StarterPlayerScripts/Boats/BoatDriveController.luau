@@ -351,7 +351,7 @@ local function onSeatChanged(humanoid: Humanoid)
 			or (envSnap.eventPhase == "Active" and envSnap.activeEventSpec ~= nil and envSnap.activeEventSpec.ForceSquallVisuals == true)
 
 		local hullPos = hull.Position
-		local smoothOuter = OceanWaveMath.GetSmoothOuterFactor(hullPos.Z)
+		local smoothOuter = OceanWaveMath.GetSmoothOuterFactor(hullPos.Z, hullPos.X)
 		local shelterFactor = OceanWaveMath.GetShelterFactor(hullPos.X, hullPos.Z)
 		local outerWaveFactor = smoothOuter * (1 - shelterFactor)
 		local outerStorm = if isStormCondition then outerWaveFactor else 0
@@ -379,10 +379,10 @@ local function onSeatChanged(humanoid: Humanoid)
 			local portX = hullPos.X - right.X * halfW
 			local portZ = hullPos.Z - right.Z * halfW
 
-			local hBow = OceanWaveMath.SampleHeight(bowX, bowZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(bowX, bowZ))
-			local hStern = OceanWaveMath.SampleHeight(sternX, sternZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(sternX, sternZ))
-			local hStbd = OceanWaveMath.SampleHeight(stbdX, stbdZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(stbdX, stbdZ))
-			local hPort = OceanWaveMath.SampleHeight(portX, portZ, serverTime, liveWave.amplitude, OceanWaveMath.GetSpatialScale(portX, portZ))
+			local hBow = OceanWaveVisualController.SampleSurfaceHeight(bowX, bowZ, serverTime) - BoatConfig.WATER_SURFACE_Y
+			local hStern = OceanWaveVisualController.SampleSurfaceHeight(sternX, sternZ, serverTime) - BoatConfig.WATER_SURFACE_Y
+			local hStbd = OceanWaveVisualController.SampleSurfaceHeight(stbdX, stbdZ, serverTime) - BoatConfig.WATER_SURFACE_Y
+			local hPort = OceanWaveVisualController.SampleSurfaceHeight(portX, portZ, serverTime) - BoatConfig.WATER_SURFACE_Y
 
 			-- Right-handed hull rotations: +pitch around local +X lifts -Z bow; +roll around local +Z lifts +X starboard
 			local rawPitch = math.atan2(hBow - hStern, 2 * halfL)
@@ -403,7 +403,8 @@ local function onSeatChanged(humanoid: Humanoid)
 			end
 
 			local avgHeave = 0.25 * (hBow + hStern + hStbd + hPort)
-			targetHeave = avgHeave * stabilityFactor * waveBlend * speedRamp
+			local heaveScale = if isApproachingAutopilot then 0 else (0.65 + 0.35 * speedRamp)
+			targetHeave = avgHeave * stabilityFactor * waveBlend * heaveScale
 		else
 			if activeStabilizer and activeStabilizer.Parent then
 				activeStabilizer.CFrame = UPRIGHT_STABILIZER_CF

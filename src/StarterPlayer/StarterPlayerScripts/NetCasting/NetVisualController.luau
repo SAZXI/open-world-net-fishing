@@ -19,6 +19,7 @@ local CosmeticsConfig = require(Shared:WaitForChild("CosmeticsConfig"))
 local FishConfig = require(Shared:WaitForChild("FishConfig"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
 
+local FishingAudio = require(script.Parent:WaitForChild("FishingAudioController"))
 local FishVisualRigUtil = require(script.Parent:WaitForChild("FishVisualRigUtil"))
 local FishingVfx = require(script.Parent:WaitForChild("FishingVfx"))
 local MutationVfx = require(script.Parent:WaitForChild("MutationVfx"))
@@ -83,6 +84,7 @@ type VisualEntry = {
 	blendFromShape: NetDeformation.Shape?,
 	blendToShape: NetDeformation.Shape?,
 	released: boolean,
+	contactCuePlayed: boolean,
 	catchPulseAt: number?,
 	nextSoakRippleAt: number,
 	nextRunoffAt: number,
@@ -558,10 +560,13 @@ local function spawnHollowRipple(centerPos: Vector3, baseHeight: number, color: 
 				local segPos = basePos + Vector3.new(dx, slopeX * dx + slopeZ * dz, dz)
 				local tx, tz = -math.sin(angle), math.cos(angle)
 				local tangent = Vector3.new(tx, slopeX * tx + slopeZ * tz, tz)
-				seg.Size = Vector3.new(segLen, 0.035, 0.075)
+				-- The trailing impact ring separates into fading arcs as energy dissipates.
+				local secondary = delayTime > 0
+				local arcGap = math.max(0, math.sin(angle * 3 + 0.7)) ^ 4
+				local breakup = if secondary then arcGap * eased else arcGap * eased * 0.35
+				seg.Size = Vector3.new(segLen, 0.035, 0.075 * (1 - 0.55 * breakup))
 				seg.CFrame = CFrame.lookAt(segPos, segPos + tangent) * CFrame.Angles(0, math.rad(90), 0)
-				local breakUp = math.max(0, math.sin(angle * 3 + 0.7)) ^ 8 * eased * 0.65
-				seg.Transparency = math.clamp(trans + breakUp, 0, 1)
+				seg.Transparency = math.clamp(trans + breakup * (if secondary then 1.1 else 0.65), 0, 1)
 			end
 
 			if alpha >= 1 then
@@ -757,6 +762,7 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 		nextPoseAt = 0,
 		blendStartedAt = nil, blendFromShape = nil, blendToShape = nil,
 		released = true,
+		contactCuePlayed = false,
 		catchPulseAt = nil,
 		nextSoakRippleAt = os.clock() + 2.4,
 		nextRunoffAt = 0,
@@ -798,6 +804,7 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 				if released then
 					entry.launchFrame = grip
 					entry.launchAt = now
+					if entry.playerId == Players.LocalPlayer.UserId then FishingAudio.Play("Release") end
 				end
 			end
 			if not released then return end
@@ -807,6 +814,10 @@ local function createVisualEntry(playerId: number, netId: string, originPos: Vec
 			local launch = entry.launchFrame or CFrame.new(entry.originPos + Vector3.new(0, 1.4, 0))
 			local pos = CastMotion.FlightPosition(launch.Position, entry.waterTarget + Vector3.new(0, 0.06, 0),
 				entry.gripVelocity, alpha, flightDuration)
+			if alpha >= 1 and not entry.contactCuePlayed and entry.playerId == Players.LocalPlayer.UserId then
+				entry.contactCuePlayed = true
+				FishingAudio.Play("Water")
+			end
 			local pitch = math.rad(26) * math.sin(math.pi * alpha) * (1 - alpha)
 			local flight = CFrame.lookAt(pos, pos + entry.heading) * CFrame.Angles(pitch, 0, 0)
 			local rotation = launch.Rotation:Lerp(flight.Rotation, smooth(alpha / 0.48))
@@ -1027,6 +1038,10 @@ local function onVisualSync(payload: any)
 			local fallbackOrigin = if hrp then hrp.Position else payload.targetPos
 			entry = createVisualEntry(playerId, netId, fallbackOrigin, payload.targetPos)
 		end
+		if playerId == Players.LocalPlayer.UserId and not entry.contactCuePlayed then
+			entry.contactCuePlayed = true
+			FishingAudio.Play("Water")
+		end
 		beginTransition(entry)
 		entry.phase = "Splash"
 		entry.startedAt = os.clock()
@@ -1064,6 +1079,7 @@ local function onVisualSync(payload: any)
 		entry.targetPos = payload.targetPos
 		beginTransition(entry)
 		entry.haulStart = entry.lastFrame.Position
+		if playerId == Players.LocalPlayer.UserId and entry.phase ~= "Haul" then FishingAudio.Play("Haul") end
 		entry.phase = "Haul"
 		entry.startedAt = os.clock()
 		entry.duration = if typeof(payload.duration) == "number" then payload.duration else 1.2

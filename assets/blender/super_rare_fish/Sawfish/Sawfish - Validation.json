@@ -1,0 +1,24 @@
+{
+  "vertices": 877,
+  "triangles": 1526,
+  "nonmanifold_edges": 0,
+  "loose_vertices": 0,
+  "degenerate_faces": 0,
+  "max_influences": 2,
+  "max_weight_error": 2.9802322387695312e-08,
+  "roundtrip_triangles": 1526,
+  "roundtrip_color_count": 13,
+  "palette_counts_match": true,
+  "roundtrip_bones": [
+    "Spine_Head",
+    "Spine_Mid",
+    "Spine_Tail",
+    "Tail_Fin"
+  ],
+  "baked_animation": false,
+  "studio_import_tested": false,
+  "roundtrip_faces_with_blended_normals": 641,
+  "source_smooth_faces": 659,
+  "source_torso_faces": 421,
+  "posed_vertices_finite": true
+}

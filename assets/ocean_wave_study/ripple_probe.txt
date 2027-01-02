@@ -1,0 +1,19 @@
+-- Run in the Studio Edit command bar with the project synced.
+local module = game:GetService("StarterPlayer").StarterPlayerScripts.World:WaitForChild("OceanRippleMath")
+local ripple = require(module)
+local k1, k2 = 2 * math.pi / 52, 2 * math.pi / 76
+local epsilon, maxError = 0.001, 0
+for i = 1, 200 do
+	local x, z = i * 13.7 - 700, -i * 19.3
+	local t1, t2 = ripple.GetTimeOffsets(1000000 + i * 0.17)
+	local function height(a, b)
+		return 0.28 * math.sin(k1 * (0.8 * a + 0.6 * b) - t1)
+			+ 0.16 * math.sin(k2 * (-0.6 * a + 0.8 * b) - t2)
+	end
+	local dx, dz = ripple.GetSlope(x, z, t1, t2)
+	local ex = (height(x + epsilon, z) - height(x - epsilon, z)) / (2 * epsilon)
+	local ez = (height(x, z + epsilon) - height(x, z - epsilon)) / (2 * epsilon)
+	maxError = math.max(maxError, math.abs(dx - ex), math.abs(dz - ez))
+end
+assert(maxError < 1e-7, tostring(maxError))
+print("Ripple slope checks passed", maxError)

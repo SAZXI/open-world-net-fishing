@@ -17,6 +17,7 @@ local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 local OceanWaterQuery = require(Shared:WaitForChild("OceanWaterQuery"))
 local CastingConstants = require(Shared:WaitForChild("CastingConstants"))
 local NetConfig = require(Shared:WaitForChild("NetConfig"))
+local NetWaterSurface = require(script.Parent:WaitForChild("NetWaterSurface"))
 local Glyphs = require(script.Parent.Parent:WaitForChild("HudGlyphs"))
 local Ui = require(script.Parent.Parent:WaitForChild("NauticalUi"))
 
@@ -143,16 +144,17 @@ local function updatePreviewVisual(pos: Vector3, radius: number, color: Color3, 
 	ensurePreviewModel()
 	isPreviewVisible = true
 
+	local wavePos = NetWaterSurface.Point(pos, 0)
 	if renderedPos then
 		local smoothAlpha = 1 - math.exp(-22 * dt)
-		renderedPos = renderedPos:Lerp(pos, smoothAlpha)
+		renderedPos = renderedPos:Lerp(wavePos, smoothAlpha)
 		renderedRadius = renderedRadius + (radius - renderedRadius) * smoothAlpha
 	else
-		renderedPos = pos
+		renderedPos = wavePos
 		renderedRadius = radius
 	end
 
-	local center = (renderedPos :: Vector3) + Vector3.new(0, 0.1, 0)
+	local center = (renderedPos :: Vector3) + Vector3.new(0, 0.12, 0)
 	local r = math.max(0.5, renderedRadius)
 	local segLength = 2 * r * math.sin(math.pi / SEGMENT_COUNT) * 0.76
 
@@ -260,6 +262,10 @@ local function isCursorOverButton(viewportPos: Vector2): boolean
 end
 
 local function evaluateRay(ray: Ray): (AimTarget, Vector3?, boolean, boolean)
+	if localPlayer:GetAttribute("IsSwimming") == true then
+		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil, invalidReason = "Exit the water to cast" }, nil, false, false
+	end
+
 	local originPos, fallbackDir = getAuthoritativeClientOrigin()
 	if not originPos or not fallbackDir then
 		return { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }, nil, false, false
@@ -430,7 +436,9 @@ function NetAimPreview.Init()
 	local cachedRevision = -1
 
 	RunService.RenderStepped:Connect(function(dt: number)
-		if currentState ~= CastingConstants.STATES.Idle or autoCastEnabled or localPlayer:GetAttribute("PhotoModeActive") == true then
+		if currentState ~= CastingConstants.STATES.Idle or autoCastEnabled
+			or localPlayer:GetAttribute("PhotoModeActive") == true
+			or localPlayer:GetAttribute("IsSwimming") == true then
 			cachedTarget = nil
 			lastTarget = { isValid = false, targetPos = nil, aimDirection = nil, suggestedShadowId = nil }
 			hidePreview()

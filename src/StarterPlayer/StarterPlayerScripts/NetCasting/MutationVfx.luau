@@ -225,9 +225,100 @@ function Vfx.Attach(root: BasePart, mutations: { string }?): Effect?
 				end)
 			end
 		elseif id == "Moss" or id == "Frost" or id == "Coral" then
+			if id == "Moss" then
+				-- Fronds grow from the flanks and sway around their roots.
+				for _, side in { -1, 1 } do
+					for n = 1, (if secondary then 1 else 2) do
+						local rootPos = Vector3.new(side * size.X * 0.35, size.Y * 0.12,
+							size.Z * (-0.16 + (n - 1) * 0.27))
+						local height = size.Y * (if n == 1 then 0.34 else 0.27) * scale
+						local stem, stemJoint = piece("Part", Enum.PartType.Cylinder, theme.dark,
+							Enum.Material.SmoothPlastic,
+							Vector3.new(height * 0.5, size.X * 0.025 * scale, size.X * 0.025 * scale), 0.03)
+						stem.Name = "MossStem"
+						local leaf, leafJoint = piece("Part", Enum.PartType.Block, theme.base, Enum.Material.SmoothPlastic,
+							Vector3.one, 0.06)
+						leaf.Name = "MossFrond"
+						local leafMesh = Instance.new("SpecialMesh")
+						leafMesh.MeshType = Enum.MeshType.Sphere
+						leafMesh.Scale = Vector3.new(size.X * 0.065 * scale, height * 0.66, size.Z * 0.065 * scale)
+						leafMesh.Parent = leaf
+						local leaflet, leafletJoint = piece("Part", Enum.PartType.Block, theme.base:Lerp(theme.light, 0.3),
+							Enum.Material.SmoothPlastic, Vector3.one, 0.06)
+						leaflet.Name = "MossLeaflet"
+						local leafletMesh = Instance.new("SpecialMesh")
+						leafletMesh.MeshType = Enum.MeshType.Sphere
+						leafletMesh.Scale = Vector3.new(size.X * 0.055 * scale, height * 0.42, size.Z * 0.048 * scale)
+						leafletMesh.Parent = leaflet
+						table.insert(updates, function(t, phase)
+							local sway = math.sin(t * 1.45 + n * 1.9 + phase * 6) * 0.13
+							local frame = CFrame.new(rootPos) * CFrame.Angles(0, 0, -side * (0.48 + sway))
+								* CFrame.Angles(0.2, 0, 0)
+							stemJoint.C0 = frame * CFrame.new(0, height * 0.25, 0) * CFrame.Angles(0, 0, math.pi / 2)
+							leafJoint.C0 = frame * CFrame.new(0, height * 0.73, 0) * CFrame.Angles(0.25, 0, 0)
+							leafletJoint.C0 = frame * CFrame.new(0, height * 0.42, size.Z * 0.022 * scale)
+								* CFrame.Angles(0.7, 0, 0)
+						end)
+					end
+				end
+			elseif id == "Coral" then
+				-- Short branching stalks distinguish coral from the moving moss leaves.
+				local function branch(a: Vector3, b: Vector3, thickness: number, color: Color3)
+					local delta = b - a
+					local stem, joint = piece("Part", Enum.PartType.Cylinder, color,
+						Enum.Material.SmoothPlastic, Vector3.new(delta.Magnitude, thickness, thickness), 0.03)
+					stem.Name = "CoralBranch"
+					joint.C0 = CFrame.lookAt((a + b) * 0.5, b) * CFrame.Angles(0, math.pi / 2, 0)
+				end
+				for _, side in { -1, 1 } do
+					for n = 1, (if secondary then 1 else 2) do
+						local base = Vector3.new(side * size.X * 0.35, size.Y * 0.12,
+							size.Z * (-0.15 + (n - 1) * 0.27))
+						local fork = base + Vector3.new(side * size.X * 0.06, size.Y * 0.12 * scale, 0)
+						local thickness = unit * 0.065 * scale
+						branch(base, fork, thickness, theme.dark)
+						for _, direction in { -1, 1 } do
+							local tip = fork + Vector3.new(side * size.X * 0.035,
+								size.Y * (if direction == 1 then 0.10 else 0.07) * scale, direction * size.Z * 0.055 * scale)
+							branch(fork, tip, thickness * 0.72, theme.base)
+							local bud, joint = piece("Part", Enum.PartType.Ball, theme.light,
+								Enum.Material.SmoothPlastic, Vector3.one * thickness * 1.3, 0.05)
+							bud.Name = "CoralTip"
+							joint.C0 = CFrame.new(tip)
+						end
+					end
+				end
+			end
+			if id == "Frost" then
+				-- Paired wedges form a fixed dorsal ridge above the body. Keep the
+				-- largest crystal near the middle and leave the head unobscured.
+				local count = if secondary then 2 else 3
+				for n = 1, count do
+					local prominence = if n == 2 then 1 else 0.72
+					local pos = Vector3.new(
+						0,
+						size.Y * (if secondary then 0.39 else 0.46),
+						size.Z * (-0.10 + (n - 1) * 0.15)
+					)
+					local dimensions = Vector3.new(
+						size.X * 0.14 * scale,
+						size.Y * 0.30 * prominence * scale,
+						size.Z * 0.14 * scale
+					)
+					for _, turn in { 0, math.pi } do
+						local crystal, joint = piece("WedgePart", nil,
+							if turn == 0 then theme.base else theme.light,
+							Enum.Material.Glass,
+							Vector3.new(dimensions.X, dimensions.Y, dimensions.Z * 0.5), 0.24)
+						local halfOffset = if turn == 0 then -dimensions.Z * 0.25 else dimensions.Z * 0.25
+						joint.C0 = CFrame.new(pos + Vector3.new(0, 0, halfOffset)) * CFrame.Angles(0, turn, 0)
+						crystal.Name = "FrostDorsalCrystal"
+					end
+				end
+			end
 			-- Small, fixed-size silhouettes in world units. Fade before recycling a mote.
 			local moss, frost = id == "Moss", id == "Frost"
-			local count = if secondary then 5 elseif touch then 8 else 13
+			local count = if secondary then 5 elseif touch then 8 elseif frost then 8 else 13
 			for n = 1, count do
 				local seed = (n * 0.618034) % 1
 				local side = if n % 2 == 0 then 1 else -1
@@ -295,10 +386,11 @@ function Vfx.Attach(root: BasePart, mutations: { string }?): Effect?
 			end
 			for _, offset in { -0.16, 0.16 } do
 				local source = Vector3.new(0, size.Y * 0.12, size.Z * (if secondary then 0.34 else offset))
-				local haze = particles(source, "smoke", theme.base, 6 * scale, if frost or moss then Enum.NormalId.Bottom else Enum.NormalId.Top,
+				local haze = particles(source, "smoke", theme.base, (if frost then 3 else 6) * scale, if frost or moss then Enum.NormalId.Bottom else Enum.NormalId.Top,
 					0.48, 1.45, if frost then 0.77 else 0.85)
 				haze.ZOffset = -unit * 0.36
-				haze.Size = NumberSequence.new(unit * 1.18)
+				-- Keep the dorsal crystals readable through the smaller frost mist.
+				haze.Size = NumberSequence.new(unit * (if frost then 0.65 else 1.18))
 				haze.LightEmission = if moss then 0.08 else 0.36
 				haze.SpreadAngle = Vector2.new(75, 80)
 				if secondary then break end

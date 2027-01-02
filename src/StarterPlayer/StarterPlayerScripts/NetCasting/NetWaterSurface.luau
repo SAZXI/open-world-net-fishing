@@ -35,14 +35,20 @@ end
 function NetWaterSurface.Height(x: number, z: number, baseHeight: number, time: number, amplitude: number): number
 	-- The ocean's authored wave field is centered at Y=0.
 	if math.abs(baseHeight) > 2 then return baseHeight end
-	return baseHeight + WaveMath.SampleHeight(x, z, time, amplitude, WaveMath.GetSpatialScale(x, z))
+	if amplitude <= 1e-6 then return baseHeight end
+	local spatialScale = WaveMath.GetSpatialScale(x, z)
+	local effAmp = WaveMath.GetEffectiveAmplitude(amplitude, spatialScale, time)
+	return baseHeight + WaveMath.SampleHeight(x, z, time, effAmp, spatialScale)
 		+ WaveMath.GetCoveDepression(x, z)
 end
 
 function NetWaterSurface.Point(position: Vector3, baseHeight: number): Vector3
+	if math.abs(baseHeight) > 2 then
+		return Vector3.new(position.X, baseHeight, position.Z)
+	end
 	local time = workspace:GetServerTimeNow()
-	local amplitude = Waves.GetLiveWaveParams().amplitude
-	return Vector3.new(position.X, NetWaterSurface.Height(position.X, position.Z, baseHeight, time, amplitude), position.Z)
+	local y = baseHeight + Waves.SampleSurfaceHeight(position.X, position.Z, time)
+	return Vector3.new(position.X, y, position.Z)
 end
 
 return table.freeze(NetWaterSurface)

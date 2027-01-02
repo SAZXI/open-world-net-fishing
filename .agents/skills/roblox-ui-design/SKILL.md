@@ -12,7 +12,7 @@ Design for the player's current activity, camera view and input device. Preserve
 
 ## Start
 
-1. Read the applicable workspace guidance. Inspect the relevant `src/` controllers and shared configs. Disk owns synced scripts. Consult the [reference atlas](../../../myrobloxgame/docs/06_References/Roblox%20Game%20UI%20and%20HUD%20Reference%20Atlas.md) and [game study map](../../../myrobloxgame/docs/06_References/Drift%20Isles%20Game%20UI%20and%20HUD%20Study%20Map.md) for directions and prior findings.
+1. Read the applicable workspace guidance. Inspect the relevant `src/` controllers and shared configs. Disk owns synced scripts. Consult the [reference atlas](../../../myrobloxgame/docs/06_References/Roblox%20Game%20UI%20and%20HUD%20Reference%20Atlas.md) and [game study map](../../../myrobloxgame/docs/06_References/Fishnett%20Game%20UI%20and%20HUD%20Study%20Map.md) for directions and prior findings.
 2. Identify the task, states, consequences, devices and concurrent overlays. Inspect current screens at gameplay distance when available. Separate observed behavior from assumptions.
 3. Choose a visual direction that fits the world. Sketch the hierarchy in grayscale, then apply typography, color roles and component styles. Compare alternatives using the same task.
 4. Specify input, feedback, interruption and recovery before implementation. Keep authoritative outcomes on the server. Follow existing remote contracts and update the contract note when schemas change.

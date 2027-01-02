@@ -1,0 +1,22 @@
+<string>:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 371, 'triangles': 694, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Info: Saved as "Fish_Clownfish.blend"
+
+FBX export starting... 'C:\\Users\\Felix\\Desktop\\ROBLOX GAME DEV\\assets\\blender\\fine_fish_lipline_v5\\Clownfish\\Fish_Clownfish.fbx'
+(bpy.data.armatures['Clownfish Spine'], 'POSE')
+export finished in 0.0204 sec.
+INFO Draco is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_meshopt_bridge.dll
+17:32:01 | INFO: Starting glTF 2.0 export
+17:32:01 | INFO: Extracting primitive: Clownfish - hand-shaped faceted mesh
+17:32:01 | INFO: Primitives created: 1
+17:32:01 | INFO: Finished glTF 2.0 export in 0.04163479804992676 s
+<string>:65: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:13.235  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\fine_fish_lipline_v5\Clownfish\Clownfish - Blender Preview.png'
+00:21.750  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\fine_fish_lipline_v5\Clownfish\Clownfish - Mouth QA.png'
+
+FBX version: 7400
+Clownfish VERIFIED {'vertices': 371, 'triangles': 694, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08, 'roundtrip_triangles': 694, 'roundtrip_color_count': 14, 'palette_counts_match': True, 'roundtrip_bones': ['Spine_Head', 'Spine_Mid', 'Spine_Tail', 'Tail_Fin'], 'baked_animation': False, 'studio_import_tested': False, 'roundtrip_faces_with_blended_normals': 381, 'source_smooth_faces': 385, 'source_torso_faces': 231, 'posed_vertices_finite': True}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

@@ -29,10 +29,19 @@ The project audit's four delivery phases and their current status are tracked in
 
 ---
 
-## Update 1 & 2: Coastal Expansion & Base Building
-- **Custom Land & 16-Player Base Plots:** Dedicated big starting shore layout (map-edge starter cove anchoring the open sea) and up to `16` individual player base/dock land plots with furniture, lights, plants, and relax items (hammock, campfire, music).
+## Player Base: Release, Update 1 & Update 2
+
+- **Release design (Plot 01 pilot first):** No shed. Centered entrance with a career/stats sign beside it, one Aquarium, a Net Bench and a Fish Crate. Automatic plot assignment stays. Only usable stations; keep future areas clear without placeholders.
+- **Update 1:** Add the relic crafting station to its reserved footprint on the Net Bench side.
+- **Update 2:** Add the pet area on the opposite side, directly accessible from the center path.
+- **Later Net Bench additions (update not assigned):** Cosmetic equipping UI and net crafting. Relic crafting stays a separate station.
+
+See [[Sunny Island Player Base Layout Study]]. The layout is a design decision, not an authored change or a rollout approval.
+
+## Update 1 & 2: Other Coastal Expansion Ideas
+- **Coastal land exploration (not committed):** Larger starter shoreline and potential additional base capacity remain separate discussion items. Preserve Sunny Island's existing 12 plots in the pilot; decorative furniture is out of scope.
 - **Custom Land Models & Sub-Zone Islands:** Sculpt standalone islands for *Willowbend*, *Coral Gardens*, *Kelpwood*, *Moonwake Bay*, *Icebreak Strait*, *Stormwake Sea*, and *Pearl Deep* + co-op *Postcards* stories.
-- **Helper Pets, Crafting & Social:** Seagull/otter companion behaviors, material-based Net Crafting, message-in-a-bottle finds, deterministic Comfort Passes, and rotating cosmetics.
+- **Other social ideas (unassigned):** Message-in-a-bottle finds, deterministic Comfort Passes, and rotating cosmetics. Pet behaviors and crafting recipes are not specified by the base layout.
 
 ---
 
@@ -51,4 +60,4 @@ The project audit's four delivery phases and their current status are tracked in
 
 ## Open Questions
 - Game title: Fishnett (semi-final)
-- Exact layout sizing for 16-player home land/base plots in Update 1+
+- Whether to expand beyond the current 12 plot pads later.

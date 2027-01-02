@@ -7,8 +7,9 @@ const { current, proposal, wrap } = require("./photo-toolbar-layout.cjs");
 test("current dimensions match the photo controller source", () => {
   const file = path.resolve(__dirname, "../../../src/StarterPlayer/StarterPlayerScripts/Economy/PhotoModeController.luau");
   const source = fs.readFileSync(file, "utf8");
-  assert.ok(source.includes(`controlBar.Size = UDim2.fromOffset(${current.barWidth}, ${current.barHeight})`));
-  assert.ok(source.includes(`btn.Size = UDim2.fromOffset(width, ${current.buttonHeight})`));
+  assert.ok(source.includes(`barBounds.MaxSize = Vector2.new(${current.barWidth}, ${current.barHeight})`));
+  assert.ok(source.includes(`controlBar.Size = UDim2.new(1, -24, 0, ${current.barHeight})`));
+  assert.ok(source.includes(`btn.Size = UDim2.new(width / 358, -4, 0, ${current.buttonHeight})`));
   assert.ok(source.includes(`layout.Padding = UDim.new(0, ${current.gap})`));
   const widths = [...source.matchAll(/makeBarBtn\("[^"]+", [^\n]+?, (\d+), Color3/g)].map(m => Number(m[1]));
   assert.deepEqual(widths, current.widths);

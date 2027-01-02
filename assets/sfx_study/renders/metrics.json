@@ -1,0 +1,89 @@
+{
+  "sampleRate": 48000,
+  "clips": [
+    {
+      "name": "water-small",
+      "seconds": 0.63,
+      "peak": 0.9,
+      "rms": 0.0875,
+      "gain": 0.8542
+    },
+    {
+      "name": "water-cast",
+      "seconds": 0.9,
+      "peak": 0.9,
+      "rms": 0.0779,
+      "gain": 0.6573
+    },
+    {
+      "name": "water-large",
+      "seconds": 1.215,
+      "peak": 0.9,
+      "rms": 0.0871,
+      "gain": 0.6317
+    },
+    {
+      "name": "rope-release",
+      "seconds": 0.55,
+      "peak": 0.521,
+      "rms": 0.0813,
+      "gain": 1
+    },
+    {
+      "name": "ui-select",
+      "seconds": 0.28,
+      "peak": 0.4133,
+      "rms": 0.0745,
+      "gain": 1
+    },
+    {
+      "name": "ui-confirm",
+      "seconds": 0.28,
+      "peak": 0.4135,
+      "rms": 0.0743,
+      "gain": 1
+    },
+    {
+      "name": "catch-reveal",
+      "seconds": 1.15,
+      "peak": 0.4035,
+      "rms": 0.0857,
+      "gain": 1
+    },
+    {
+      "name": "shore-loop",
+      "seconds": 6,
+      "peak": 0.6141,
+      "rms": 0.1155,
+      "gain": 1
+    },
+    {
+      "name": "layer-water-body",
+      "seconds": 0.6,
+      "peak": 0.7261,
+      "rms": 0.0749,
+      "gain": 1
+    },
+    {
+      "name": "layer-water-impact",
+      "seconds": 0.15,
+      "peak": 0.2656,
+      "rms": 0.0646,
+      "gain": 1
+    },
+    {
+      "name": "layer-water-droplets",
+      "seconds": 0.6,
+      "peak": 0.0599,
+      "rms": 0.0108,
+      "gain": 1
+    },
+    {
+      "name": "cast-sequence",
+      "seconds": 3.5,
+      "peak": 0.9,
+      "rms": 0.0552,
+      "gain": 0.6573
+    }
+  ]
+}

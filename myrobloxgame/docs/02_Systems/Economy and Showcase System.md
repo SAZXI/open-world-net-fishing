@@ -7,7 +7,9 @@ updated: 2026-12-27
 
 # Economy and Showcase System
 
-> **Plot 01 pilot:** One glass-front aquarium presents the existing three logical showcase slots. The owner can add, swap, or remove fish; visitors can view the display. The owner-only bench opens the existing Nets menu, and the 20-fish catch crate transfers existing fish between the bag and player storage. Pilot runtime and rejoin tests remain open. See [[Current Build and Next Steps]] and [[RemoteEvent Contracts]].
+> **Plot 01 pilot:** One glass-front aquarium presents the existing three logical showcase slots. The owner can add, swap, or remove fish; visitors can view the display. The owner-only bench opens the existing Nets menu, and the 20-fish Fish Crate transfers existing fish between the bag and player storage. Pilot runtime and rejoin tests remain open. See [[Current Build and Next Steps]] and [[RemoteEvent Contracts]].
+
+> **Revised base design (not implemented):** Keep the Aquarium, Net Bench and Fish Crate. The owner sign beside the centered entrance gives visitors a read-only career profile; plots are still assigned on join, not claimed from the sign. Cosmetic equipping and net crafting are future Net Bench functions. Separate space is reserved for relic crafting (Update 1) and pets (Update 2). See [[Sunny Island Player Base Layout Study]].
 
 ## 1. Overview & Launch Scope
 Players convert hauled catches into **Coins** at Sunny Island's and Lantern Harbor's Fish Markets, display prize catches inside **3 Showcase Slots** on Sunny Island's west promenade for passive Coin income, buy Coin-only **Bait & Chum** consumables, track server crowns on **Career Record Boards**, and capture clean shots in **Photo Mode**. See [[Concept_Summary]], [[Rarity_Tiers]], [[Upgrades]], [[Fishing License]], [[Monetization]], [[Net Casting System]], [[Fish Spawner System]], [[Sunny Island]], [[Lantern Harbor]], [[DataStore Persistence]], and [[RemoteEvent Contracts]].

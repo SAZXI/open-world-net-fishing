@@ -12,7 +12,6 @@ local initialized=false
 local publicDisplays: { [number]: string }={}
 
 local function updatePilotSign(plot: Instance, player: Player?)
- if plot.Name~="Plot_01" then return end
  local pilot=plot:FindFirstChild("OpenNetShed_Pilot")
  local sign=pilot and pilot:FindFirstChild("OwnerSign")
  local label=sign and sign:FindFirstChildWhichIsA("TextLabel",true)
@@ -31,7 +30,7 @@ local function publish(player: Player)
  if id and plots[id] then
   plots[id]:SetAttribute("OwnerUserId",player.UserId)
   updatePilotSign(plots[id],player)
-  if id==1 then applyDisplay(plots[id],player.UserId) end
+  applyDisplay(plots[id],player.UserId)
  end
 end
 
@@ -49,7 +48,7 @@ local function removePlayer(player: Player)
  if freed and plots[freed] then
   plots[freed]:SetAttribute("OwnerUserId",0)
   updatePilotSign(plots[freed],nil)
-  if freed==1 then applyDisplay(plots[freed],nil) end
+  applyDisplay(plots[freed],nil)
  end
  if promoted then
   local nextPlayer=playersById[promoted]
@@ -70,13 +69,15 @@ function PlotService.PublishDisplay(player: Player, slots: { [number]: any })
  publicDisplays[player.UserId]=encoded
  player:SetAttribute("PilotPublicDisplay",encoded)
  local id=allocator.GetPlot(player.UserId)
- if id==1 and plots[id] and allocator.GetOwner(id)==player.UserId then applyDisplay(plots[id],player.UserId) end
+ if id and plots[id] and allocator.GetOwner(id)==player.UserId then applyDisplay(plots[id],player.UserId) end
 end
 
 function PlotService.GetOwnedPilotCrate(player: Player): BasePart?
- if allocator.GetPlot(player.UserId)~=1 or allocator.GetOwner(1)~=player.UserId then return nil end
- if not plots[1] or not plots[1]:IsDescendantOf(workspace) then return nil end
- local pilot=plots[1] and plots[1]:FindFirstChild("OpenNetShed_Pilot")
+ local id=allocator.GetPlot(player.UserId)
+ if not id or allocator.GetOwner(id)~=player.UserId then return nil end
+ local plot=plots[id]
+ if not plot or not plot:IsDescendantOf(workspace) then return nil end
+ local pilot=plot:FindFirstChild("OpenNetShed_Pilot")
  local crate=pilot and pilot:FindFirstChild("CatchCrate")
  return if crate and crate:IsA("BasePart") then crate else nil
 end
@@ -101,11 +102,10 @@ function PlotService.Init(): boolean
  plots=found
  for _,plot in plots do
   plot:SetAttribute("OwnerUserId",0)
-  if plot.Name=="Plot_01" then applyDisplay(plot,nil) end
+  applyDisplay(plot,nil)
   updatePilotSign(plot,nil)
- end
- local pilot=plots[1]:FindFirstChild("OpenNetShed_Pilot")
- if pilot then
+  local pilot=plot:FindFirstChild("OpenNetShed_Pilot")
+  if pilot then
   for name,action in {NetBench="Open Nets",CatchCrate="Open Catch Crate"} do
    local part=pilot:FindFirstChild(name)
    if part and part:IsA("BasePart") and not part:FindFirstChild("NetShedStationPrompt") then
@@ -118,6 +118,7 @@ function PlotService.Init(): boolean
     prompt:SetAttribute("Station",name)
     prompt.Parent=part
    end
+  end
   end
  end
  initialized=true
@@ -133,6 +134,10 @@ function PlotService.GetOwnedSlot(player: Player,slotIndex: number): BasePart?
  if not id or allocator.GetOwner(id)~=player.UserId then return nil end
  local plot=plots[id]
  if not plot or not plot:IsDescendantOf(workspace) then return nil end
+ -- The pilot aquarium has one physical interaction point for all three slots.
+ local tank=plot:FindFirstChild("HarborAquarium")
+ local station=tank and tank:FindFirstChild("AquariumInteraction")
+ if station and station:IsA("BasePart") then return station end
  local slots=plot:FindFirstChild("ShowcaseSlots")
  local model=slots and slots:FindFirstChild("Slot"..slotIndex)
  local water=model and model:FindFirstChild("PoolWater")

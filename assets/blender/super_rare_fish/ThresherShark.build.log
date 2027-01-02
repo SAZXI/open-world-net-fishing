@@ -1,0 +1,24 @@
+<string>:14: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+{'vertices': 611, 'triangles': 1126, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08}
+Info: Saved as "Fish_ThresherShark.blend"
+
+FBX export starting... 'C:\\Users\\Felix\\Desktop\\ROBLOX GAME DEV\\assets\\blender\\super_rare_fish\\ThresherShark\\Fish_ThresherShark.fbx'
+(bpy.data.armatures['Thresher Shark Spine'], 'POSE')
+export finished in 0.0289 sec.
+INFO Draco is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.shared\bf_intern_meshopt_bridge.dll
+19:16:59 | INFO: Starting glTF 2.0 export
+19:16:59 | INFO: Extracting primitive: Thresher Shark - hand-shaped faceted mesh
+19:16:59 | INFO: Primitives created: 1
+19:16:59 | INFO: Finished glTF 2.0 export in 0.027542591094970703 s
+<string>:65: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+00:16.297  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\ThresherShark\Thresher Shark - Blender Preview.png'
+00:25.484  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\ThresherShark\Thresher Shark - Side QA.png'
+00:33.750  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\ThresherShark\Thresher Shark - Top QA.png'
+00:42.781  render           | Saved: 'C:\Users\Felix\Desktop\ROBLOX GAME DEV\assets\blender\super_rare_fish\ThresherShark\Thresher Shark - Mouth QA.png'
+
+FBX version: 7400
+ThresherShark VERIFIED {'vertices': 611, 'triangles': 1126, 'nonmanifold_edges': 0, 'loose_vertices': 0, 'degenerate_faces': 0, 'max_influences': 2, 'max_weight_error': 2.9802322387695312e-08, 'roundtrip_triangles': 1126, 'roundtrip_color_count': 13, 'palette_counts_match': True, 'roundtrip_bones': ['Spine_Head', 'Spine_Mid', 'Spine_Tail', 'Tail_Fin'], 'baked_animation': False, 'studio_import_tested': False, 'roundtrip_faces_with_blended_normals': 623, 'source_smooth_faces': 655, 'source_torso_faces': 353, 'posed_vertices_finite': True}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

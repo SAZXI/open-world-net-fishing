@@ -46,6 +46,11 @@ const reachAgain=adjust(brace,{Waist:[2,-8,3],LeftShoulder:[8,0,0],
   RightShoulder:[-48,0,0],LeftElbow:[-4,0,0],RightElbow:[52,0,0]});
 const drawAgain=adjust(pull,{Waist:[-2,5,-3],LeftShoulder:[4,0,0],
   RightShoulder:[34,0,0],LeftElbow:[6,0,0],RightElbow:[-48,0,0]});
+// Keep seated leg contacts fixed while alternating the arms and torso.
+const seatedUpper = (base) => ({...base, LeftHip:sr.LeftHip, RightHip:sr.RightHip,
+  LeftKnee:sr.LeftKnee, RightKnee:sr.RightKnee, LeftAnkle:sr.LeftAnkle, RightAnkle:sr.RightAnkle});
+const seatedReach = seatedUpper(reachAgain);
+const seatedDraw = seatedUpper(drawAgain);
 const defs={
   NetIdle:[2,true,[[0,ready],[.65,glance],[1.3,ready],[2,ready]]],
   Aim:[.25,false,[[0,ready],[.08,glance],[.25,aim]]],
@@ -54,7 +59,7 @@ const defs={
   Haul:[1.6,false,[[0,soak],[.22,brace],[.52,pull],[.82,reachAgain],[1.12,drawAgain],[1.38,lift],[1.52,present],[1.6,rebound]]],
   Retrieve:[.65,false,[[0,soak],[.13,brace],[.40,pull],[.65,ready]]],
   SeatedCast:[.75,false,[[0,sr],[.18,sw],[.30,adjust(sw,{RightElbow:[8,0,0]})],[.42,adjust(ss,{RightShoulder:[-15,0,0]})],[.50,ss],[.63,adjust(ss,{Waist:[-3,-4,0]})],[.75,soak]]],
-  SeatedHaul:[1.6,false,[[0,soak],[.22,sb],[.52,sp],[.82,sb],[1.12,sp],[1.38,sl],[1.6,sr]]],
+  SeatedHaul:[1.6,false,[[0,soak],[.22,sb],[.52,sp],[.82,seatedReach],[1.12,seatedDraw],[1.38,sl],[1.6,sr]]],
   SeatedIdle:[2,true,[[0,sr],[1,adjust(sr,{Neck:[-2,3,0],Waist:[-1,1,0]})],[2,sr]]]
 };
 const lib={};

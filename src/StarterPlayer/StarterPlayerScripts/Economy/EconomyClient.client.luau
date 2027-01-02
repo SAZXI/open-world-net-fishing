@@ -261,7 +261,8 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 	if prompt.Name == "NetShedStationPrompt" then
 		local sunny=workspace:FindFirstChild("SunnyIsland")
 		local plots=sunny and sunny:FindFirstChild("Plots")
-		local plot=plots and plots:FindFirstChild("Plot_01")
+		local plotId = Players.LocalPlayer:GetAttribute("ShowcasePlotId")
+		local plot = if plots and typeof(plotId) == "number" then plots:FindFirstChild(string.format("Plot_%02d",plotId)) else nil
 		if not plot or not prompt:IsDescendantOf(plot) or plot:GetAttribute("OwnerUserId")~=Players.LocalPlayer.UserId then return end
 		if prompt:GetAttribute("Station")=="NetBench" then
 			EconomyUiController.OpenNetQuickSwitcher()
@@ -301,6 +302,17 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt: ProximityPrompt)
 			shopZoneId or "LanternHarbor",
 			maxDist or EconomyConstants.SHOP_PROXIMITY_STUDS
 		)
+	elseif prompt.Name == "AquariumManagePrompt" or prompt.Name == "PlotCareerPrompt" then
+		local sunny = workspace:FindFirstChild("SunnyIsland")
+		local plots = sunny and sunny:FindFirstChild("Plots")
+		local plotId = Players.LocalPlayer:GetAttribute("ShowcasePlotId")
+		local plot = if plots and typeof(plotId) == "number" then plots:FindFirstChild(string.format("Plot_%02d",plotId)) else nil
+		if not plot or not prompt:IsDescendantOf(plot) or plot:GetAttribute("OwnerUserId") ~= Players.LocalPlayer.UserId then return end
+		if prompt.Name == "AquariumManagePrompt" then
+			EconomyUiController.OpenShowcaseSlot(1, anchorPos, true)
+		else
+			RecordBoardUiController.OpenModal(anchorPos, "Career & Stats")
+		end
 	elseif prompt.Name == "ShowcaseSlotPrompt" then
 		if prompt:GetAttribute("PlotId") ~= Players.LocalPlayer:GetAttribute("ShowcasePlotId") then return end
 		local slotIndex = prompt:GetAttribute("SlotIndex")

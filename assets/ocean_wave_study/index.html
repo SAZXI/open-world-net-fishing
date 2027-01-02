@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishnett wave study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10202c;color:#e5f2f6;font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:24px}h1,h2,p{margin:0 0 12px}
+section{background:#192f3c;border:1px solid #345262;border-radius:12px;padding:16px;margin:16px 0}
+canvas{display:block;width:100%;height:300px;background:#10232e;border-radius:8px}
+label{display:block;margin:10px 0}input[type=range]{width:100%;accent-color:#61d6c4}
+button,select{font:inherit;color:inherit;background:#264453;border:1px solid #527384;border-radius:6px;padding:6px 12px;margin:3px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}.exact{color:#62ddc5}.approx{color:#ffbc75}
+small{color:#aec4cf}a{color:#82e1d1}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+</style>
+<main>
+<h1>Ocean wave lab</h1>
+<p>Explore Fishnett's four-wave spectrum in a fixed world-space slice.</p>
+<section>
+<canvas id="plot" aria-label="Wave height cross-section"></canvas>
+<div class="legend"><span class="exact">● Displaced surface, inverted</span><span class="approx">● Vertical height approximation</span></div>
+<p id="error"></p>
+<small>Horizontal axis shows world X in studs at fixed Z = −4000. Vertical scale is exaggerated. Both curves use full spatial scale.</small>
+</section>
+<section class="controls">
+<div>
+<h2>Wave controls</h2>
+<button id="calm">Clear</button><button id="storm">Storm</button>
+<label>Amplitude <output id="av"></output><input id="a" type="range" min="0" max="3" step=".01" value=".4"></label>
+<label>Steepness <output id="sv"></output><input id="s" type="range" min="0" max="1" step=".01" value=".2"></label>
+<button id="play">Play</button>
+<label>Time <output id="tv"></output><input id="t" type="range" min="0" max="60" step=".01" value="0"></label>
+</div>
+<div>
+<h2>Mesh workload</h2>
+<label>Grid <select id="grid"><option value="40">High 40 × 40</option><option value="24">Medium 24 × 24</option></select></label>
+<label>Updates per second <select id="hz"><option>60</option><option>30</option><option>15</option></select></label>
+<p id="cost"></p>
+<small>Setter counts assume position, normal and UV writes for every vertex. Counts are estimates, not frame-time measurements.</small>
+</div>
+</section>
+<section>
+<h2>What to notice</h2>
+<p>Increasing amplitude enlarges the swell. Steepness changes horizontal displacement and sharpens crests. With steepness at zero, the two height curves coincide.</p>
+<p>The orange curve samples vertical displacement at world XZ directly. The green curve first solves for the undisplaced parameter point. Compare them in the storm preset.</p>
+<small>This browser illustration uses the project's spectrum with constant spatial scale. It omits rendering, shelter transitions and Roblox physics. It cannot benchmark Roblox.</small>
+</section>
+</main>
+<script src="wave_lab.js"></script>
+<script>
+const el=id=>document.getElementById(id), w=WaveLab;
+const canvas=el('plot'), ctx=canvas.getContext('2d');
+let playing=false,last=0,paintAt=0;
+function draw(){
+  const rect=canvas.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,2);
+  const width=Math.max(1,rect.width),height=300;
+  canvas.width=Math.round(width*dpr);canvas.height=height*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const a=+el('a').value,s=+el('s').value,t=+el('t').value;
+  const left=38,right=width-12,top=14,bottom=270,mid=(top+bottom)/2;
+  const sx=x=>left+(x+90)/180*(right-left),sy=y=>mid-y/3.3*(bottom-top)/2;
+  ctx.font='11px system-ui';ctx.lineWidth=1;ctx.strokeStyle='#294450';ctx.fillStyle='#aac3ce';
+  for(let y=-3;y<=3;y++){ctx.beginPath();ctx.moveTo(left,sy(y));ctx.lineTo(right,sy(y));ctx.stroke();ctx.fillText(y+'',8,sy(y)+4);}
+  for(let x=-90;x<=90;x+=30){ctx.beginPath();ctx.moveTo(sx(x),top);ctx.lineTo(sx(x),bottom);ctx.stroke();ctx.fillText(x+'',sx(x)-9,290);}
+  const exact=[],approx=[];let maxError=0,maxResidual=0;
+  for(let i=0;i<=220;i++){
+    const x=-90+180*i/220,z=-4000, inv=w.inverse(x,z,t,a,s),h=w.height(x,z,t,a);
+    exact.push([x,inv.height]);approx.push([x,h]);
+    maxError=Math.max(maxError,Math.abs(inv.height-h));maxResidual=Math.max(maxResidual,inv.residual);
+  }
+  for(const [points,color] of [[approx,'#ffbc75'],[exact,'#62ddc5']]){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;
+    points.forEach(([x,y],i)=>i?ctx.lineTo(sx(x),sy(y)):ctx.moveTo(sx(x),sy(y)));ctx.stroke();
+  }
+  el('av').textContent=a.toFixed(2)+' studs';el('sv').textContent=s.toFixed(2);el('tv').textContent=t.toFixed(2)+' s';
+  el('error').textContent='Maximum sampled height difference '+maxError.toFixed(3)+' studs. Inverse residual '+maxResidual.toExponential(1)+' studs.';
+  const n=+el('grid').value,hz=+el('hz').value;
+  el('cost').textContent=(n*n).toLocaleString()+' vertices, '+(n*n*3).toLocaleString()+' setter calls per update, '+(n*n*3*hz).toLocaleString()+' per second.';
+}
+function preset(a,s){el('a').value=a;el('s').value=s;draw()}
+el('calm').onclick=()=>preset(.4,.2);el('storm').onclick=()=>preset(3,.92);
+el('play').onclick=()=>{
+  playing=!playing;last=0;
+  if(playing&&+el('t').value>=60)el('t').value=0;
+  el('play').textContent=playing?'Pause':'Play';
+  if(playing)requestAnimationFrame(tick);
+};
+for(const id of ['a','s','t','grid','hz'])el(id).oninput=()=>{if(id==='t')last=0;draw()};
+function tick(now){
+  if(playing){
+    if(!last)last=now;
+    if(now-paintAt>=33){
+      const next=+el('t').value+(now-last)/1000;
+      el('t').value=Math.min(60,next);last=now;paintAt=now;draw();
+      if(next>=60){playing=false;el('play').textContent='Play';}
+    }
+  }
+  if(playing)requestAnimationFrame(tick);
+}
+window.addEventListener('resize',draw);draw();
+</script>
+</html>

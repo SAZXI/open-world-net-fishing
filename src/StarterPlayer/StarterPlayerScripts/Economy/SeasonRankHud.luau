@@ -193,29 +193,38 @@ function Hud.Init(open: () -> ())
  local function layout()
   local camera = workspace.CurrentCamera
   local v = if camera then camera.ViewportSize else Vector2.new(1024, 768)
-  local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch or v.X < 800 or v.Y < 500
-  local width = if compact then 125 else 143
-  b.Size = UDim2.fromOffset(width, 35)
-  b.Position = UDim2.new(1, -14, 0, 59)
-  emblem.Size = UDim2.fromOffset(20, 20)
-  emblem.Position = UDim2.new(0, 9, 0.5, -1)
-  center.Size = UDim2.fromOffset(17, 17)
+  local safeSize = if g.AbsoluteSize.X > 0 and g.AbsoluteSize.Y > 0 then g.AbsoluteSize else v
+  local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+   or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+  local isPhone = isTouch and math.min(safeSize.X, safeSize.Y) < 500
+  local compact = isTouch or v.X < 800 or v.Y < 500
+  local width = if isPhone then 106 elseif compact then 136 else 143
+  local edgeMargin = if isPhone then 10 else 14
+  local height = if isPhone then 34 elseif isTouch then 44 else 35
+  local topY = if isPhone then 48 else 58
+  b.Size = UDim2.fromOffset(width, height)
+  b.Position = UDim2.new(1, -edgeMargin, 0, topY)
+  local embPx = if isPhone then 16 else 20
+  emblem.Size = UDim2.fromOffset(embPx, embPx)
+  emblem.Position = UDim2.new(0, if isPhone then 8 else 9, 0.5, -1)
+  center.Size = UDim2.fromOffset(if isPhone then 13 else 17, if isPhone then 13 else 17)
   center.ClipsDescendants = true
   local mark = center:FindFirstChild("Glyph_Compass")
   if mark and mark:IsA("Frame") then
-   mark.Position = UDim2.fromOffset(-2, -2)
+   mark.Position = UDim2.fromOffset(if isPhone then -4 else -2, if isPhone then -4 else -2)
   end
-  header.Position = UDim2.fromOffset(37, 0)
-  header.Size = UDim2.new(1, -43, 0, 14)
-  header.TextSize = 8
-  rankLabel.Position = UDim2.fromOffset(37, 11)
-  rankLabel.Size = UDim2.new(1, -43, 0, 16)
+  local textX = if isPhone then 30 else 37
+  header.Position = UDim2.fromOffset(textX, if isPhone then 2 elseif isTouch then 4 else 0)
+  header.Size = UDim2.new(1, -(textX + 5), 0, if isPhone then 11 else 14)
+  header.TextSize = if isPhone then 7 else 8
+  rankLabel.Position = UDim2.fromOffset(textX, if isPhone then 12 elseif isTouch then 16 else 11)
+  rankLabel.Size = UDim2.new(1, -(textX + 5), 0, if isPhone then 14 else 16)
   rankLabel.FontFace = Ui.Fonts.Strong
-  rankLabel.TextSize = 12
+  rankLabel.TextSize = if isPhone then 10 else 12
   rankLabel.TextTruncate = Enum.TextTruncate.AtEnd
   caption.Visible = false
-  track.Position = UDim2.new(0, 37, 1, -6)
-  track.Size = UDim2.new(1, -44, 0, 3)
+  track.Position = UDim2.new(0, textX, 1, if isPhone then -5 else -7)
+  track.Size = UDim2.new(1, -(textX + 6), 0, 3)
   tooltip.Visible = false
  end
  local cameraConn: RBXScriptConnection? = nil
@@ -227,6 +236,7 @@ function Hud.Init(open: () -> ())
  end
  workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
  UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
+ g:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
  local function visibility()
   g.Enabled = playerGui:GetAttribute("NauticalModalOpen") ~= true and Players.LocalPlayer:GetAttribute("PhotoModeActive") ~= true
   if not g.Enabled then tooltip.Visible = false end

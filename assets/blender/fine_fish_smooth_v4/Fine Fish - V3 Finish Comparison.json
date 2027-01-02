@@ -1,0 +1,65 @@
+[
+  {
+    "id": "Pike",
+    "triangles": 870,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 353
+  },
+  {
+    "id": "Salmon",
+    "triangles": 856,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 363
+  },
+  {
+    "id": "Walleye",
+    "triangles": 766,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 307
+  },
+  {
+    "id": "Clownfish",
+    "triangles": 694,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 381
+  },
+  {
+    "id": "Angelfish",
+    "triangles": 658,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 377
+  },
+  {
+    "id": "ReefRay",
+    "triangles": 882,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 296
+  },
+  {
+    "id": "KelpEel",
+    "triangles": 772,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 333
+  },
+  {
+    "id": "Pufferfish",
+    "triangles": 754,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 313
+  },
+  {
+    "id": "Barracuda",
+    "triangles": 656,
+    "geometry_color_uv_weights_and_rig_identical": true,
+    "old_faces_with_blended_normals": 0,
+    "new_faces_with_blended_normals": 357
+  }
+]

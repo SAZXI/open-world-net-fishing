@@ -43,8 +43,8 @@ local BOAT_MOVEMENT_SAMPLE_SECONDS = 0.5
 local BOAT_MOVEMENT_SPEED_MULTIPLIER = 1.8
 local BOAT_MOVEMENT_SPEED_SLACK = 14
 local BOAT_VERTICAL_SPEED_LIMIT = 36
--- Playable 3,600 x 4,400 open-world ocean bounds from ZoneMapConfig (X[-1100..2500], Z[-4320..80])
--- inside the 4,400 x 5,200 tiled OceanDeepBackdrop; keep boats within the playable sea and near water level.
+-- Playable 6,000 x 7,200 open-world ocean bounds from ZoneMapConfig (X[-1950..4050], Z[-6780..420]);
+-- keep boats within the playable sea and near water level.
 local BOAT_WORLD_MIN_X = ZoneMapConfig.WORLD_MIN_X
 local BOAT_WORLD_MAX_X = ZoneMapConfig.WORLD_MAX_X
 local BOAT_WORLD_MIN_Z = ZoneMapConfig.WORLD_MIN_Z

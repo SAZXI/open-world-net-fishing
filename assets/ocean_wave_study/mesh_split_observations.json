@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "error": "",
+  "results": [
+    {
+      "baseline": {
+        "medianMs": 3.4534000005805865,
+        "maxMs": 5.689599987817928
+      },
+      "cachedNoUV": {
+        "medianMs": 2.1703500096919015,
+        "maxMs": 3.0494999955408275
+      },
+      "cachedUV": {
+        "medianMs": 2.6024000108009204,
+        "maxMs": 3.4747000026982278
+      },
+      "repeatBaseline": {
+        "medianMs": 3.2506999996257946,
+        "maxMs": 4.560200002742931
+      },
+      "grid": 40
+    },
+    {
+      "baseline": {
+        "medianMs": 1.3012499985052273,
+        "maxMs": 2.1149999811314046
+      },
+      "cachedNoUV": {
+        "medianMs": 0.8246000070357695,
+        "maxMs": 0.9524000051897019
+      },
+      "cachedUV": {
+        "medianMs": 0.9402499999850988,
+        "maxMs": 1.2026000185869634
+      },
+      "repeatBaseline": {
+        "medianMs": 1.218149991473183,
+        "maxMs": 1.4615000109188259
+      },
+      "grid": 24
+    }
+  ]
+}

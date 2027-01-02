@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishnett VFX design comparisons</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #101e29; color: #e5eef0; font: 16px/1.5 system-ui, sans-serif }
+main { max-width: 1160px; margin: auto; padding: 24px }
+h1,h2,p { margin: 0 0 12px }
+.eyebrow { color: #8ed6ca; letter-spacing: .12em; font-size: .75rem; font-weight: 700 }
+.muted { color: #aec3ce }
+canvas { display: block; width: 100%; border: 1px solid #416073; border-radius: 10px }
+.heads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 10px 0 }
+.heads strong { color: #91dfd1 }
+.controls { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px; margin: 16px 0 }
+label, .note { padding: 12px; background: #1b3240; border: 1px solid #345363; border-radius: 8px }
+select,button { color: inherit; background: #244657; border: 1px solid #527888; padding: 8px; border-radius: 6px; font: inherit }
+select,input[type=range] { width: 100%; accent-color: #8ed6ca }
+button { cursor: pointer }
+output { color: #8ed6ca }
+a { color: #8ed6ca }
+</style>
+</head>
+<body><main>
+<p class="eyebrow">FISHNETT · DESIGN STUDY</p>
+<h1>VFX design comparisons</h1>
+<p class="muted">Compare simplified 2D treatments at the same time and camera scale. The baseline is illustrative. These are design sketches, not Roblox captures.</p>
+<div class="heads"><strong>01 · Uniform treatment</strong><strong>02 · Shape and timing study</strong></div>
+<canvas id="stage" width="1040" height="350" aria-label="Side by side animated VFX sketches"></canvas>
+<div class="controls">
+<label>Effect
+<select id="effect"><option value="splash">Net impact</option><option value="mutation">Fish mutation</option><option value="wake">Boat wake</option><option value="event">Storm event</option></select></label>
+<label>Background
+<select id="background"><option value="day">Bright shallows</option><option value="night">Dark water</option></select></label>
+<label>View
+<select id="view"><option value="color">Color</option><option value="gray">Grayscale</option></select></label>
+<label>Time <output id="timeValue"></output>
+<input id="time" type="range" min="0" max="1" step=".001" value="0"></label>
+</div>
+<p><button id="play">Pause</button> <button id="replay">Replay</button></p>
+<section class="note"><h2>What to inspect</h2><p id="note"></p></section>
+<p class="muted">Use the timeline to inspect contact and decay. Compare silhouettes in grayscale and against both backgrounds. Final appearance depends on the Roblox camera, lighting and geometry.</p>
+<p><a href="index.html">Back to VFX practice lab</a></p>
+</main><script src="fishnett-design.js"></script></body>
+</html>

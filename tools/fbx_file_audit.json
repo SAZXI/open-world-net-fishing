@@ -1,0 +1,2161 @@
+[
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_ArcticChar.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_ArcticChar"
+    ],
+    "actions": [
+      "FishRig_ArcticChar|Flop_Loop",
+      "FishRig_ArcticChar|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_Halibut.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Halibut"
+    ],
+    "actions": [
+      "FishRig_Halibut|Flop_Loop",
+      "FishRig_Halibut|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_MahiMahi.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_MahiMahi"
+    ],
+    "actions": [
+      "FishRig_MahiMahi|Flop_Loop",
+      "FishRig_MahiMahi|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_MoonCarp.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_MoonCarp"
+    ],
+    "actions": [
+      "FishRig_MoonCarp|Flop_Loop",
+      "FishRig_MoonCarp|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_MorayEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_MorayEel"
+    ],
+    "actions": [
+      "FishRig_MorayEel|Flop_Loop",
+      "FishRig_MorayEel|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_Stingray.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Stingray"
+    ],
+    "actions": [
+      "FishRig_Stingray|Flop_Loop",
+      "FishRig_Stingray|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_Sturgeon.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Sturgeon"
+    ],
+    "actions": [
+      "FishRig_Sturgeon|Flop_Loop",
+      "FishRig_Sturgeon|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_Swordfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Swordfish"
+    ],
+    "actions": [
+      "FishRig_Swordfish|Flop_Loop",
+      "FishRig_Swordfish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/FBX/Fish_Tuna.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Tuna"
+    ],
+    "actions": [
+      "FishRig_Tuna|Flop_Loop",
+      "FishRig_Tuna|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/animation_study/fish_roundtrip.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "03 | Fish rig"
+    ],
+    "actions": [
+      "03 | Fish rig|Scene"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Anchovy.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Anchovy"
+    ],
+    "actions": [
+      "FishRig_Anchovy|Flop_Loop",
+      "FishRig_Anchovy|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Bluegill.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Bluegill"
+    ],
+    "actions": [
+      "FishRig_Bluegill|Flop_Loop",
+      "FishRig_Bluegill|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Carp.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Carp"
+    ],
+    "actions": [
+      "FishRig_Carp|Flop_Loop",
+      "FishRig_Carp|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Goby.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Goby"
+    ],
+    "actions": [
+      "FishRig_Goby|Flop_Loop",
+      "FishRig_Goby|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Herring.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Herring"
+    ],
+    "actions": [
+      "FishRig_Herring|Flop_Loop",
+      "FishRig_Herring|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Minnow.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Minnow"
+    ],
+    "actions": [
+      "FishRig_Minnow|Flop_Loop",
+      "FishRig_Minnow|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Perch.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Perch"
+    ],
+    "actions": [
+      "FishRig_Perch|Flop_Loop",
+      "FishRig_Perch|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Sardine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Sardine"
+    ],
+    "actions": [
+      "FishRig_Sardine|Flop_Loop",
+      "FishRig_Sardine|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Smelt.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Smelt"
+    ],
+    "actions": [
+      "FishRig_Smelt|Flop_Loop",
+      "FishRig_Smelt|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/hero/Fish_Sunfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Sunfish"
+    ],
+    "actions": [
+      "FishRig_Sunfish|Flop_Loop",
+      "FishRig_Sunfish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/shadow/Shadow_Bottom.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shadow_Bottom"
+    ],
+    "actions": [
+      "FishRig_Shadow_Bottom|Flop_Loop",
+      "FishRig_Shadow_Bottom|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/shadow/Shadow_Disky.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shadow_Disky"
+    ],
+    "actions": [
+      "FishRig_Shadow_Disky|Flop_Loop",
+      "FishRig_Shadow_Disky|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/shadow/Shadow_Oval.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shadow_Oval"
+    ],
+    "actions": [
+      "FishRig_Shadow_Oval|Flop_Loop",
+      "FishRig_Shadow_Oval|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/common_fish/fbx/shadow/Shadow_Slender.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shadow_Slender"
+    ],
+    "actions": [
+      "FishRig_Shadow_Slender|Flop_Loop",
+      "FishRig_Shadow_Slender|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Anglerfish/Fish_Anglerfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Anglerfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/GiantGrouper/Fish_GiantGrouper.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_GiantGrouper_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Hammerhead/Fish_Hammerhead.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Hammerhead_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/MantaRay/Fish_MantaRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MantaRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Marlin/Fish_Marlin.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Marlin_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Oarfish/Fish_Oarfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Oarfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/PearlShark/Fish_PearlShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_PearlShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Sailfish/Fish_Sailfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Sailfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/StormEel/Fish_StormEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_StormEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Anglerfish/Fish_Anglerfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Anglerfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/GiantGrouper/Fish_GiantGrouper.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_GiantGrouper_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Hammerhead/Fish_Hammerhead.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Hammerhead_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/MantaRay/Fish_MantaRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MantaRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Marlin/Fish_Marlin.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Marlin_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Oarfish/Fish_Oarfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Oarfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/PearlShark/Fish_PearlShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_PearlShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Sailfish/Fish_Sailfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Sailfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish/StormEel/Fish_StormEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_StormEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Anglerfish/Fish_Anglerfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Anglerfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/GiantGrouper/Fish_GiantGrouper.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_GiantGrouper_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Hammerhead/Fish_Hammerhead.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Hammerhead_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/MantaRay/Fish_MantaRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MantaRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Marlin/Fish_Marlin.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Marlin_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Oarfish/Fish_Oarfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Oarfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/PearlShark/Fish_PearlShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_PearlShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Sailfish/Fish_Sailfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Sailfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/StormEel/Fish_StormEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_StormEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Angelfish/Fish_Angelfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Angelfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Barracuda/Fish_Barracuda.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Barracuda_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Clownfish/Fish_Clownfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Clownfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/KelpEel/Fish_KelpEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_KelpEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Pike/Fish_Pike.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pike_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Pufferfish/Fish_Pufferfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pufferfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/ReefRay/Fish_ReefRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ReefRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Salmon/Fish_Salmon.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Salmon_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Walleye/Fish_Walleye.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Walleye_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Angelfish/Fish_Angelfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Angelfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Barracuda/Fish_Barracuda.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Barracuda_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Clownfish/Fish_Clownfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Clownfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/KelpEel/Fish_KelpEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_KelpEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Pike/Fish_Pike.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pike_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Pufferfish/Fish_Pufferfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pufferfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/ReefRay/Fish_ReefRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ReefRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Salmon/Fish_Salmon.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Salmon_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Walleye/Fish_Walleye.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Walleye_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Angelfish/Fish_Angelfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Angelfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Barracuda/Fish_Barracuda.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Barracuda_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Clownfish/Fish_Clownfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Clownfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/KelpEel/Fish_KelpEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_KelpEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Pike/Fish_Pike.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pike_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Pufferfish/Fish_Pufferfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pufferfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/ReefRay/Fish_ReefRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ReefRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Salmon/Fish_Salmon.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Salmon_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Walleye/Fish_Walleye.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Walleye_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Angelfish/Fish_Angelfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Angelfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Barracuda/Fish_Barracuda.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Barracuda_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Clownfish/Fish_Clownfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Clownfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/KelpEel/Fish_KelpEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_KelpEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Pike/Fish_Pike.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pike_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Pufferfish/Fish_Pufferfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pufferfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/ReefRay/Fish_ReefRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ReefRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Salmon/Fish_Salmon.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Salmon_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Walleye/Fish_Walleye.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Walleye_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Angelfish/Fish_Angelfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Angelfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Barracuda/Fish_Barracuda.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Barracuda_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Clownfish/Fish_Clownfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Clownfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/KelpEel/Fish_KelpEel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_KelpEel_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Pike/Fish_Pike.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pike_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Pufferfish/Fish_Pufferfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Pufferfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/ReefRay/Fish_ReefRay.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ReefRay_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Salmon/Fish_Salmon.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Salmon_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Walleye/Fish_Walleye.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Walleye_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/golden_side_benchmark/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/hammerhead_anatomy_v3/Hammerhead/Fish_Hammerhead.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Hammerhead_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Fish_Hammerhead.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Hammerhead_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_color/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_refined/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Bamboo.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/BubbleNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/ChainNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/GoldenNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Iron.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/LanternNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/MagnetNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/NightNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Reed.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Silver.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Steel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/StormNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/TideNet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/net_designs_themed/exports/Twine.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/poly_learning/buoy_export_study.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/redesign_benchmark/Grayling.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Grayling"
+    ],
+    "actions": [
+      "FishRig_Grayling|Flop_Loop",
+      "FishRig_Grayling|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/redesign_benchmark/LanternFish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_LanternFish"
+    ],
+    "actions": [
+      "FishRig_LanternFish|Flop_Loop",
+      "FishRig_LanternFish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/redesign_benchmark/Perch.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Perch"
+    ],
+    "actions": [
+      "FishRig_Perch|Flop_Loop",
+      "FishRig_Perch|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/rope_spool_study/exports/Rope.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/BluefinTuna/Fish_BluefinTuna.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_BluefinTuna_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/Coelacanth/Fish_Coelacanth.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Coelacanth_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/GreatWhite/Fish_GreatWhite.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_GreatWhite_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/MakoShark/Fish_MakoShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MakoShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/MolaMola/Fish_MolaMola.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MolaMola_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/Sawfish/Fish_Sawfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Sawfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/ThresherShark/Fish_ThresherShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ThresherShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/TigerShark/Fish_TigerShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_TigerShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_fish/WhaleShark/Fish_WhaleShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_WhaleShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/BluefinTuna/Fish_BluefinTuna.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_BluefinTuna_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/Coelacanth/Fish_Coelacanth.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Coelacanth_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/GreatWhite/Fish_GreatWhite.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_GreatWhite_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/MakoShark/Fish_MakoShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MakoShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/MolaMola/Fish_MolaMola.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_MolaMola_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/Sawfish/Fish_Sawfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_Sawfish_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/ThresherShark/Fish_ThresherShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_ThresherShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/TigerShark/Fish_TigerShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_TigerShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/WhaleShark/Fish_WhaleShark.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "Fish_WhaleShark_Rig"
+    ],
+    "actions": []
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Bass.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Bass"
+    ],
+    "actions": [
+      "FishRig_Bass|Flop_Loop",
+      "FishRig_Bass|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Butterfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Butterfish"
+    ],
+    "actions": [
+      "FishRig_Butterfish|Flop_Loop",
+      "FishRig_Butterfish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Catfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Catfish"
+    ],
+    "actions": [
+      "FishRig_Catfish|Flop_Loop",
+      "FishRig_Catfish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Garfish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Garfish"
+    ],
+    "actions": [
+      "FishRig_Garfish|Flop_Loop",
+      "FishRig_Garfish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_LanternFish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_LanternFish"
+    ],
+    "actions": [
+      "FishRig_LanternFish|Flop_Loop",
+      "FishRig_LanternFish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Mackerel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Mackerel"
+    ],
+    "actions": [
+      "FishRig_Mackerel|Flop_Loop",
+      "FishRig_Mackerel|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Mullet.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Mullet"
+    ],
+    "actions": [
+      "FishRig_Mullet|Flop_Loop",
+      "FishRig_Mullet|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Snapper.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Snapper"
+    ],
+    "actions": [
+      "FishRig_Snapper|Flop_Loop",
+      "FishRig_Snapper|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_SunCarp.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_SunCarp"
+    ],
+    "actions": [
+      "FishRig_SunCarp|Flop_Loop",
+      "FishRig_SunCarp|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/hero/Fish_Trout.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Trout"
+    ],
+    "actions": [
+      "FishRig_Trout|Flop_Loop",
+      "FishRig_Trout|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/uncommon_fish/fbx/shadow/Shadow_Spear.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shadow_Spear"
+    ],
+    "actions": [
+      "FishRig_Shadow_Spear|Flop_Loop",
+      "FishRig_Shadow_Spear|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Cod.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Cod"
+    ],
+    "actions": [
+      "FishRig_Cod|Flop_Loop",
+      "FishRig_Cod|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Crappie.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Crappie"
+    ],
+    "actions": [
+      "FishRig_Crappie|Flop_Loop",
+      "FishRig_Crappie|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Flounder.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Flounder"
+    ],
+    "actions": [
+      "FishRig_Flounder|Flop_Loop",
+      "FishRig_Flounder|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Grayling.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Grayling"
+    ],
+    "actions": [
+      "FishRig_Grayling|Flop_Loop",
+      "FishRig_Grayling|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Pickerel.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Pickerel"
+    ],
+    "actions": [
+      "FishRig_Pickerel|Flop_Loop",
+      "FishRig_Pickerel|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Shad.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shad"
+    ],
+    "actions": [
+      "FishRig_Shad|Flop_Loop",
+      "FishRig_Shad|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Sole.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Sole"
+    ],
+    "actions": [
+      "FishRig_Sole|Flop_Loop",
+      "FishRig_Sole|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Tilapia.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Tilapia"
+    ],
+    "actions": [
+      "FishRig_Tilapia|Flop_Loop",
+      "FishRig_Tilapia|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/hero/Fish_Whitefish.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Whitefish"
+    ],
+    "actions": [
+      "FishRig_Whitefish|Flop_Loop",
+      "FishRig_Whitefish|Swim_Loop"
+    ]
+  },
+  {
+    "file": "assets/blender/unusual_fish/fbx/shadow/Shadow_Flat.fbx",
+    "issues": [],
+    "meshes": 1,
+    "armatures": [
+      "FishRig_Shadow_Flat"
+    ],
+    "actions": [
+      "FishRig_Shadow_Flat|Flop_Loop",
+      "FishRig_Shadow_Flat|Swim_Loop"
+    ]
+  }
+]

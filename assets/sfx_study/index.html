@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Effects Study Lab</title>
+<style>
+body{font:16px system-ui;background:#102735;color:#e4f3f5;max-width:850px;margin:32px auto;padding:0 18px}
+section{background:#183746;padding:18px;margin:16px 0;border-radius:12px}
+button,select{font:inherit;padding:8px 12px;margin:4px;border-radius:6px;border:1px solid #67909c;background:#214657;color:inherit}
+label{display:flex;align-items:center;gap:12px;margin:10px 0}label span{min-width:125px}
+input{accent-color:#59d9cc}small{color:#a8c9d0}h1,h2{color:#7ce2d5}
+</style>
+<h1>Sound Effects Study Lab</h1>
+<p>Original synthetic studies for comparing timing, texture and balance. Start at a comfortable device volume.</p>
+<section>
+<h2>Sound families</h2>
+<select id="clip">
+<option>water-small</option><option selected>water-cast</option><option>water-large</option>
+<option>rope-release</option><option>ui-select</option><option>ui-confirm</option>
+<option>catch-reveal</option><option>shore-loop</option><option>cast-sequence</option>
+</select>
+<button id="play">Play</button><button id="stop">Stop</button>
+<label><input id="loop" type="checkbox"> Loop playback</label>
+<label><span>Playback rate</span><input id="rate" type="range" min=".75" max="1.25" step=".01" value="1"><output id="rateVal">1.00</output></label>
+</section>
+<section>
+<h2>World events</h2>
+<p>Compare the same shore ambience, net splash and catch cue with and without an event. Listen for the splash and catch cue through the event’s loudest moment.</p>
+<label><span>Event</span><select id="event-clip">
+<option value="event-glowtide">Glowtide Surge</option>
+<option value="event-night-drift">Night Drift</option>
+<option value="event-deep-frenzy">Deep Frenzy</option>
+<option value="event-storm-surge">Storm Surge</option>
+</select></label>
+<button id="event-solo">Solo cue</button>
+<button id="event-baseline">Mix without event</button>
+<button id="event-mix">Mix with event</button>
+<button id="event-stop">Stop</button>
+</section>
+<section>
+<h2>Water layers</h2>
+<p>Play the layers together, then mute each one to hear its contribution.</p>
+<label><span>Impact</span><input id="impact" type="range" min="0" max="1" step=".01" value=".7"></label>
+<label><span>Water body</span><input id="body" type="range" min="0" max="1" step=".01" value=".8"></label>
+<label><span>Droplets</span><input id="drops" type="range" min="0" max="1" step=".01" value=".7"></label>
+<button id="layers">Play layers</button>
+</section>
+<section>
+<h2>Listening level</h2>
+<label><span>Master gain</span><input id="master" type="range" min="0" max=".7" step=".01" value=".35"></label>
+<small id="status" role="status">Ready.</small>
+</section>
+<script>
+let ctx, master, sources=[], layerGains=[], cache=new Map(), generation=0;
+const el=id=>document.getElementById(id);
+function init(){
+  if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=+el('master').value;master.connect(ctx.destination);}
+  return ctx.resume();
+}
+function stop(){
+  generation++;
+  for(const s of sources){try{s.stop();}catch{} s.disconnect();}
+  sources=[]; for(const g of layerGains)g.disconnect();layerGains=[];
+}
+async function load(name){
+  if(!cache.has(name)){
+    const promise=fetch('/renders/'+name+'.wav').then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.arrayBuffer();}).then(b=>ctx.decodeAudioData(b));
+    cache.set(name,promise);promise.catch(()=>cache.delete(name));
+  }
+  return cache.get(name);
+}
+async function play(tracks, message, waterLayers=false){
+  stop(); const token=generation;
+  try{
+    await init();const buffers=await Promise.all(tracks.map(track=>load(track.name)));
+    if(token!==generation)return;
+    const start=ctx.currentTime+.03;
+    buffers.forEach((b,i)=>{
+      const track=tracks[i];
+      const s=ctx.createBufferSource();s.buffer=b;s.loop=track.loop ?? false;
+      s.playbackRate.value=track.rate ?? 1;
+      const g=ctx.createGain();g.gain.value=track.gain ?? 1;
+      s.connect(g);g.connect(master);sources.push(s);
+      if(waterLayers)layerGains.push(g);
+      s.onended=()=>{
+        s.disconnect();g.disconnect();
+        const index=sources.indexOf(s);
+        if(index!==-1)sources.splice(index,1);
+      };
+      s.start(start+(track.offset ?? 0));
+    });
+    el('status').textContent=message;
+  }catch(e){if(token===generation)el('status').textContent=e.message;}
+}
+el('play').onclick=()=>play([{name:el('clip').value,loop:el('loop').checked,rate:+el('rate').value}], 'Playing '+el('clip').value+'.');
+const waterLayerIds=['impact','body','drops'];
+el('layers').onclick=()=>play(
+  ['layer-water-impact','layer-water-body','layer-water-droplets'].map((name,i)=>({name,gain:+el(waterLayerIds[i]).value})),
+  'Playing water layers.',true);
+const fishingMix=[
+  {name:'shore-loop',gain:.27},
+  {name:'water-cast',gain:.68,offset:1.05},
+  {name:'ui-confirm',gain:.46,offset:1.65},
+];
+// Match approximate RMS across the solo event cues before mixing.
+const eventGain={'event-glowtide':.71,'event-night-drift':.78,'event-deep-frenzy':1.02,'event-storm-surge':.74};
+function eventTrack(offset=0){
+  const name=el('event-clip').value;
+  return {name,gain:eventGain[name],offset};
+}
+el('event-solo').onclick=()=>play([eventTrack()],'Playing event cue.');
+el('event-baseline').onclick=()=>play(fishingMix,'Playing fishing mix without event.');
+el('event-mix').onclick=()=>play([...fishingMix,eventTrack(.55)],'Playing fishing mix with event.');
+for(const id of ['stop','event-stop'])el(id).onclick=()=>{stop();el('status').textContent='Stopped.';};
+el('master').oninput=()=>{if(master)master.gain.value=+el('master').value;};
+el('rate').oninput=()=>{el('rateVal').textContent=(+el('rate').value).toFixed(2);};
+waterLayerIds.forEach((id,i)=>el(id).oninput=()=>{if(layerGains.length===3)layerGains[i].gain.value=+el(id).value;});
+</script>
+</html>

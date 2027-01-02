@@ -1,0 +1,61 @@
+{
+  "minShorewardPhaseGradient": 0.03491251042469812,
+  "maxDu": 0.0006416676915250719,
+  "knots": {
+    "12": {
+      "gain": 0.011981249999999999,
+      "harmonic": 0,
+      "heightDepthBound": 0.04666909383601215,
+      "depth": 1.5,
+      "gainDz": -0.0028687499999999993,
+      "harmonicDz": 0
+    },
+    "24": {
+      "gain": 0.2,
+      "harmonic": 0,
+      "heightDepthBound": 0.38951773676379475,
+      "depth": 3,
+      "gainDz": -0.018,
+      "harmonicDz": 0
+    },
+    "48": {
+      "gain": 1.0994630543313741,
+      "harmonic": 0.030294104543162732,
+      "heightDepthBound": 0.6490519906097009,
+      "depth": 10,
+      "gainDz": -0.0035338927069424675,
+      "harmonicDz": 0.01995331161338604
+    },
+    "80": {
+      "gain": 1,
+      "harmonic": 0,
+      "heightDepthBound": 0.48689717095474344,
+      "depth": 12,
+      "gainDz": 0,
+      "harmonicDz": 0
+    }
+  },
+  "passed": true,
+  "curvatureRatio": 0.04312259923809128,
+  "nearshoreGradientRatio": 0.19999999999999996,
+  "maxRenderPosition": 0.000007630325853824615,
+  "maxInterfaceAngle": 0,
+  "minJacobian": 0.5679199437396296,
+  "dominantPeriod": 2.8717034520188607,
+  "maxRetreatSpeed": -1.138695974035822,
+  "maxNativeWaterlineResidual": 4.76837158203125e-7,
+  "maxInterfacePosition": 0,
+  "minTriangleAreaXZ": 2.332237861224712,
+  "maxVelocity": 0.0016210827743634582,
+  "samples": 19926,
+  "minAdvanceSpeed": 4.059712761738424,
+  "maxHeightDepthBound": 0.6500000000000001,
+  "maxRenderAngle": 0.000010395373367104152,
+  "maxOffshorePosition": 0,
+  "nativeTileSeam": 0,
+  "maxNearInterfaceAngle": 0.005770676065821828,
+  "maxAcceleration": 0.003068109741434455,
+  "maxDv": 0.0009067711071111262,
+  "newEdgeCurvatureRms": 0.010435454087751784,
+  "oldEdgeCurvatureRms": 0.24199501588795427
+}

@@ -1,6 +1,6 @@
 // Teaching geometry in Roblox offset units. Text widths and device scaling need runtime measurement.
 const current = {
-  barWidth: 420, barHeight: 40, buttonHeight: 28, gap: 8,
+  barWidth: 420, barHeight: 54, buttonHeight: 44, gap: 4,
   widths: [56, 74, 56, 96, 76],
 };
 const proposal = { gap: 8, padding: 12, height: 44, widths: [64, 104, 64, 112, 88] };

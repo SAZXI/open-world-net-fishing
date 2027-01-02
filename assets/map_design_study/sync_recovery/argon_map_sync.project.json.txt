@@ -1,0 +1,32 @@
+{
+  "name": "Fishnett Map Sources",
+  "tree": {
+    "$className": "DataModel",
+    "$keepUnknowns": true,
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "$keepUnknowns": true,
+      "Shared": {
+        "$className": "Folder",
+        "$keepUnknowns": true,
+        "RiftIslandCoasts": { "$path": "../../src/ReplicatedStorage/Shared/RiftIslandCoasts.luau" },
+        "ZoneMapConfig": { "$path": "../../src/ReplicatedStorage/Shared/ZoneMapConfig.luau" },
+        "IslandTravelLayout": { "$path": "../../src/ReplicatedStorage/Shared/IslandTravelLayout.luau" },
+        "SailingRoutePlanner": { "$path": "../../src/ReplicatedStorage/Shared/SailingRoutePlanner.luau" }
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "$keepUnknowns": true,
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$keepUnknowns": true,
+        "World": {
+          "$className": "Folder",
+          "$keepUnknowns": true,
+          "VegetationWind": { "$path": "../../src/StarterPlayer/StarterPlayerScripts/World/VegetationWind.client.luau" }
+        }
+      }
+    }
+  }
+}

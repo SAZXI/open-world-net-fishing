@@ -1,14 +1,13 @@
 --!strict
 -- Local surface caustics and rising bubbles. Geometry is pooled and never affects physics.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local Shared = ReplicatedStorage:WaitForChild("Shared")
-local WaveMath = require(Shared:WaitForChild("OceanWaveMath"))
 local Waves = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 local Environment = require(script.Parent:WaitForChild("WorldEnvironmentController"))
 
@@ -108,14 +107,15 @@ function UnderwaterDetailVfx.Init()
 		local pos = cam.CFrame.Position
 		local time = workspace:GetServerTimeNow()
 		local wave = Waves.GetLiveWaveParams()
-		local surface = WaveMath.SampleHeight(pos.X, pos.Z, time, wave.amplitude, WaveMath.GetSpatialScale(pos.X, pos.Z))
-			+ WaveMath.GetCoveDepression(pos.X, pos.Z)
+		local surface = Waves.SampleSurfaceHeight(pos.X, pos.Z, time)
 		local depth = surface - pos.Y
 		if depth < 0.2 then hide(); lastScan = -math.huge; return end
 		hidden = false
 
 		local touch = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 		local tier = if touch and wave.tier == "High" then "Medium" else wave.tier
+		local reducedMotion = GuiService.ReducedMotionEnabled
+			or Players.LocalPlayer:GetAttribute("NauticalReducedMotion") == true
 		local center = Vector3.new(math.floor(pos.X / 4) * 4, math.floor(pos.Y / 4) * 4, math.floor(pos.Z / 4) * 4)
 		if (center - lastCenter).Magnitude > 0.1 or time - lastScan > 1.2 or tier ~= lastTier then
 			lastCenter, lastScan, lastTier = center, time, tier
@@ -125,7 +125,7 @@ function UnderwaterDetailVfx.Init()
 			for _, water in CollectionService:GetTagged("Water") do table.insert(excluded, water) end
 			params.FilterDescendantsInstances = excluded
 			table.clear(edges)
-			if depth > 1.5 then
+			if depth > 1.5 and tier ~= "Low" then
 				local sites: { [number]: { [number]: Vector2 } } = {}
 				for x = -3, 3 do
 					sites[x] = {}
@@ -181,8 +181,13 @@ function UnderwaterDetailVfx.Init()
 		end
 
 		local env = Environment.GetOceanSnapshot()
-		local sun = if Lighting.ClockTime >= 7 and Lighting.ClockTime <= 17.5
-			and (env.weather == "Clear" or env.weather == "Breezy") then 1 else 0.18
+		local daylight = Lighting.ClockTime >= 7 and Lighting.ClockTime <= 17.5
+		local sun = if not daylight then 0.18
+			elseif env.weather == "Clear" or env.weather == "Breezy" then 1.0
+			elseif env.weather == "LightRain" then 0.65
+			elseif env.weather == "Rain" then 0.22
+			else 0.15
+		if env.hasMist then sun *= 0.78 end
 		local causticStrength = math.clamp((depth - 0.8) / 2, 0, 1)
 			* math.clamp(1 - depth / 60, 0.18, 1) * sun
 		if tier == "Low" then causticStrength *= 0.45 end
@@ -194,9 +199,11 @@ function UnderwaterDetailVfx.Init()
 			end
 			local delta = e.b - e.a
 			local side = delta:Cross(e.normal).Unit
-			local middle = (e.a + e.b) * 0.5 + side * math.sin(time * 0.9 + e.phase) * delta.Magnitude * 0.13
-			local width = 0.018 + 0.018 * math.sin(time + e.phase) ^ 2
-			local transparency = 1 - causticStrength * (0.07 + 0.09 * math.sin(time * 1.2 + e.phase) ^ 2)
+			local wavePhase = if reducedMotion then e.phase else time * 0.9 + e.phase
+			local shimmerPhase = if reducedMotion then e.phase else time * 1.2 + e.phase
+			local middle = (e.a + e.b) * 0.5 + side * math.sin(wavePhase) * delta.Magnitude * 0.13
+			local width = 0.018 + 0.018 * math.sin(wavePhase) ^ 2
+			local transparency = 1 - causticStrength * (0.07 + 0.09 * math.sin(shimmerPhase) ^ 2)
 			local function draw(part: Part, a: Vector3, b: Vector3)
 				part.CFrame = CFrame.lookAt((a + b) * 0.5, b, e.normal)
 				part.Size = Vector3.new(width, 0.018, (b - a).Magnitude * 1.03)

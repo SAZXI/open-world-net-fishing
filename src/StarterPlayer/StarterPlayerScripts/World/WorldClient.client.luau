@@ -21,14 +21,21 @@ local RequestWorldEventSync = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE_
 local WorldEventStateChanged = WorldRemotes:WaitForChild(WorldEventConfig.REMOTE_NAMES.WorldEventStateChanged) :: RemoteEvent
 
 local WorldEnvironmentController = require(script.Parent:WaitForChild("WorldEnvironmentController"))
+local StormAudioController = require(script.Parent:WaitForChild("StormAudioController"))
 local OceanWaveVisualController = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 local WaterSwimController = require(script.Parent:WaitForChild("WaterSwimController"))
 local PlayerRunController = require(script.Parent:WaitForChild("PlayerRunController"))
 local WorldStatusUiController = require(script.Parent:WaitForChild("WorldStatusUiController"))
 local DistantLandmarkVfx = require(script.Parent:WaitForChild("DistantLandmarkVfx"))
 local ShorelineVfx = require(script.Parent:WaitForChild("ShorelineVfx"))
+local OceanSurfaceVfx = require(script.Parent:WaitForChild("OceanSurfaceVfx"))
+local UnderwaterDetailVfx = require(script.Parent:WaitForChild("UnderwaterDetailVfx"))
 
 WorldEnvironmentController.Init()
+StormAudioController.Init()
+WorldEnvironmentController.SubscribeEvent(function(state)
+	StormAudioController.SetActive(state.phase == "Active" and state.eventId == "StormSurge")
+end)
 DistantLandmarkVfx.Init()
 WaterSwimController.Init()
 PlayerRunController.Init()
@@ -54,5 +61,7 @@ task.spawn(function()
 		OceanWaveVisualController.Destroy()
 	else
 		ShorelineVfx.Init()
+		OceanSurfaceVfx.Init()
+		UnderwaterDetailVfx.Init()
 	end
 end)

@@ -1,0 +1,1070 @@
+[
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_ArcticChar.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_Halibut.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_MahiMahi.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_MoonCarp.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_MorayEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_Stingray.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_Sturgeon.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_Swordfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/.rare_build_temp/Rare Hero Kit v1/Masters/Fish_Tuna.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/animation_study/acting_choices_study.blend",
+    "issues": [],
+    "objects": 102,
+    "meshes": 95
+  },
+  {
+    "file": "assets/blender/animation_study/animation_study.blend",
+    "issues": [],
+    "objects": 7,
+    "meshes": 5
+  },
+  {
+    "file": "assets/blender/animation_study/cast_cinematography.blend",
+    "issues": [],
+    "objects": 56,
+    "meshes": 22
+  },
+  {
+    "file": "assets/blender/animation_study/cloth_bake_study.blend",
+    "issues": [],
+    "objects": 4,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/cmu_walk_study.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 0
+  },
+  {
+    "file": "assets/blender/animation_study/corrective_shape_study.blend",
+    "issues": [],
+    "objects": 5,
+    "meshes": 2
+  },
+  {
+    "file": "assets/blender/animation_study/curve_editor_study.blend",
+    "issues": [],
+    "objects": 12,
+    "meshes": 5
+  },
+  {
+    "file": "assets/blender/animation_study/dialogue_alignment_custom.blend",
+    "issues": [],
+    "objects": 15,
+    "meshes": 11
+  },
+  {
+    "file": "assets/blender/animation_study/dialogue_study.blend",
+    "issues": [],
+    "objects": 15,
+    "meshes": 11
+  },
+  {
+    "file": "assets/blender/animation_study/fish_leap_study.blend",
+    "issues": [],
+    "objects": 56,
+    "meshes": 53
+  },
+  {
+    "file": "assets/blender/animation_study/fishing_cast_study.blend",
+    "issues": [],
+    "objects": 54,
+    "meshes": 22
+  },
+  {
+    "file": "assets/blender/animation_study/gait_rig_study.blend",
+    "issues": [],
+    "objects": 12,
+    "meshes": 9
+  },
+  {
+    "file": "assets/blender/animation_study/ik_pole_study.blend",
+    "issues": [],
+    "objects": 3,
+    "meshes": 0
+  },
+  {
+    "file": "assets/blender/animation_study/ik_skin_study.blend",
+    "issues": [],
+    "objects": 5,
+    "meshes": 2
+  },
+  {
+    "file": "assets/blender/animation_study/knee_support_live.blend",
+    "issues": [],
+    "objects": 9,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/knee_support_study.blend",
+    "issues": [],
+    "objects": 7,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/liquid_dam_study/liquid_dam_study.blend",
+    "issues": [],
+    "objects": 6,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/liquid_dam_study_56/liquid_dam_study.blend",
+    "issues": [],
+    "objects": 6,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/nla_blend_study.blend",
+    "issues": [],
+    "objects": 19,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/animation_study/retarget_bake_study.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 0
+  },
+  {
+    "file": "assets/blender/animation_study/retarget_basis_study.blend",
+    "issues": [],
+    "objects": 3,
+    "meshes": 0
+  },
+  {
+    "file": "assets/blender/animation_study/retarget_contact_study.blend",
+    "issues": [],
+    "objects": 7,
+    "meshes": 0
+  },
+  {
+    "file": "assets/blender/animation_study/rigid_impact_setup.blend",
+    "issues": [],
+    "objects": 3,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/rigid_impact_study.blend",
+    "issues": [],
+    "objects": 4,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/rope_study.blend",
+    "issues": [],
+    "objects": 14,
+    "meshes": 9
+  },
+  {
+    "file": "assets/blender/animation_study/run_rig_study.blend",
+    "issues": [],
+    "objects": 12,
+    "meshes": 9
+  },
+  {
+    "file": "assets/blender/animation_study/skinning_twist_study.blend",
+    "issues": [],
+    "objects": 4,
+    "meshes": 2
+  },
+  {
+    "file": "assets/blender/animation_study/space_switch_study.blend",
+    "issues": [],
+    "objects": 7,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/animation_study/spacetime_leg_fixed.blend",
+    "issues": [],
+    "objects": 12,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/animation_study/spacetime_leg_moving.blend",
+    "issues": [],
+    "objects": 12,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/animation_study/spacetime_live_ik_fixed.blend",
+    "issues": [],
+    "objects": 13,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/animation_study/spacetime_live_ik_moving.blend",
+    "issues": [],
+    "objects": 13,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/animation_study/squash_stretch_study.blend",
+    "issues": [],
+    "objects": 8,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/animation_study/swim_wave_cubic.blend",
+    "issues": [],
+    "objects": 8,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/swim_wave_study.blend",
+    "issues": [],
+    "objects": 8,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/animation_study/walk_foot_lock_baked.blend",
+    "issues": [],
+    "objects": 5,
+    "meshes": 2
+  },
+  {
+    "file": "assets/blender/animation_study/walk_in_place.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 0
+  },
+  {
+    "file": "assets/blender/animation_study/walk_root_demo.blend",
+    "issues": [],
+    "objects": 11,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/common_fish/common_fish_batch.blend",
+    "issues": [],
+    "objects": 28,
+    "meshes": 14
+  },
+  {
+    "file": "assets/blender/common_fish/common_fish_batch.blend1",
+    "issues": [],
+    "objects": 28,
+    "meshes": 26
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Anglerfish/Fish_Anglerfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/GiantGrouper/Fish_GiantGrouper.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Hammerhead/Fish_Hammerhead.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/MantaRay/Fish_MantaRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Marlin/Fish_Marlin.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Oarfish/Fish_Oarfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/PearlShark/Fish_PearlShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/Sailfish/Fish_Sailfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_anatomy_review/StormEel/Fish_StormEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Anglerfish/Fish_Anglerfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/GiantGrouper/Fish_GiantGrouper.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Hammerhead/Fish_Hammerhead.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/MantaRay/Fish_MantaRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Marlin/Fish_Marlin.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Oarfish/Fish_Oarfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/PearlShark/Fish_PearlShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/Sailfish/Fish_Sailfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish/StormEel/Fish_StormEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Anglerfish/Fish_Anglerfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/GiantGrouper/Fish_GiantGrouper.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Hammerhead/Fish_Hammerhead.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/MantaRay/Fish_MantaRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Marlin/Fish_Marlin.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Oarfish/Fish_Oarfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/PearlShark/Fish_PearlShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/Sailfish/Fish_Sailfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/double_rare_fish_refined_v2/StormEel/Fish_StormEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Angelfish/Fish_Angelfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Barracuda/Fish_Barracuda.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Clownfish/Fish_Clownfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/KelpEel/Fish_KelpEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Pike/Fish_Pike.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Pufferfish/Fish_Pufferfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/ReefRay/Fish_ReefRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Salmon/Fish_Salmon.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_closed_v3/Walleye/Fish_Walleye.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Angelfish/Fish_Angelfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Barracuda/Fish_Barracuda.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Clownfish/Fish_Clownfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/KelpEel/Fish_KelpEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Pike/Fish_Pike.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Pufferfish/Fish_Pufferfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/ReefRay/Fish_ReefRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Salmon/Fish_Salmon.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_lipline_v5/Walleye/Fish_Walleye.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Angelfish/Fish_Angelfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Barracuda/Fish_Barracuda.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Clownfish/Fish_Clownfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/KelpEel/Fish_KelpEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Pike/Fish_Pike.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Pufferfish/Fish_Pufferfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/ReefRay/Fish_ReefRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Salmon/Fish_Salmon.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_pilot/Walleye/Fish_Walleye.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Angelfish/Fish_Angelfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Barracuda/Fish_Barracuda.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Clownfish/Fish_Clownfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/KelpEel/Fish_KelpEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Pike/Fish_Pike.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Pufferfish/Fish_Pufferfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/ReefRay/Fish_ReefRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Salmon/Fish_Salmon.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_refined_v2/Walleye/Fish_Walleye.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Angelfish/Fish_Angelfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Barracuda/Fish_Barracuda.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Clownfish/Fish_Clownfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/KelpEel/Fish_KelpEel.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Pike/Fish_Pike.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Pufferfish/Fish_Pufferfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/ReefRay/Fish_ReefRay.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Salmon/Fish_Salmon.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/fine_fish_smooth_v4/Walleye/Fish_Walleye.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/golden_side_benchmark/net_designs.blend",
+    "issues": [],
+    "objects": 5,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/hammerhead_anatomy_v3/Hammerhead/Fish_Hammerhead.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/hammerhead_rounded_lobes_v4/Hammerhead/Fish_Hammerhead.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/net_designs/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_color/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_cord_refinement/net_designs_refined.blend",
+    "issues": [],
+    "objects": 58,
+    "meshes": 39
+  },
+  {
+    "file": "assets/blender/net_designs_distinct/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_named_materials/net_designs_named.blend",
+    "issues": [],
+    "objects": 53,
+    "meshes": 34
+  },
+  {
+    "file": "assets/blender/net_designs_refined/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_rope_rework/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_side_detail/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_spooled/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/net_designs_themed/net_designs.blend",
+    "issues": [],
+    "objects": 47,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/poly_learning/buoy_lesson.blend",
+    "issues": [],
+    "objects": 6,
+    "meshes": 5
+  },
+  {
+    "file": "assets/blender/poly_learning/buoy_palette_lesson.blend",
+    "issues": [],
+    "objects": 5,
+    "meshes": 2
+  },
+  {
+    "file": "assets/blender/poly_learning/cove_composition.blend",
+    "issues": [],
+    "objects": 59,
+    "meshes": 46
+  },
+  {
+    "file": "assets/blender/poly_learning/crate_lesson.blend",
+    "issues": [],
+    "objects": 32,
+    "meshes": 31
+  },
+  {
+    "file": "assets/blender/poly_learning/dock_kit_lesson.blend",
+    "issues": [],
+    "objects": 10,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/poly_learning/fish_lesson.blend",
+    "issues": [],
+    "objects": 21,
+    "meshes": 19
+  },
+  {
+    "file": "assets/blender/poly_learning/fish_swim_lesson.blend",
+    "issues": [],
+    "objects": 21,
+    "meshes": 19
+  },
+  {
+    "file": "assets/blender/poly_learning/lighting_lesson.blend",
+    "issues": [],
+    "objects": 8,
+    "meshes": 5
+  },
+  {
+    "file": "assets/blender/poly_learning/net_lesson.blend",
+    "issues": [],
+    "objects": 4,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/poly_learning/palm_lesson.blend",
+    "issues": [],
+    "objects": 10,
+    "meshes": 9
+  },
+  {
+    "file": "assets/blender/poly_learning/plank_bake_lesson.blend",
+    "issues": [],
+    "objects": 6,
+    "meshes": 4
+  },
+  {
+    "file": "assets/blender/poly_learning/rock_lesson.blend",
+    "issues": [],
+    "objects": 6,
+    "meshes": 5
+  },
+  {
+    "file": "assets/blender/poly_learning/rowboat_lesson.blend",
+    "issues": [],
+    "objects": 12,
+    "meshes": 11
+  },
+  {
+    "file": "assets/blender/redesign_benchmark/benchmark.blend",
+    "issues": [],
+    "objects": 6,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/rope_spool_study/net_designs.blend",
+    "issues": [],
+    "objects": 5,
+    "meshes": 3
+  },
+  {
+    "file": "assets/blender/super_rare_fish/BluefinTuna/Fish_BluefinTuna.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/Coelacanth/Fish_Coelacanth.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/GreatWhite/Fish_GreatWhite.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/MakoShark/Fish_MakoShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/MolaMola/Fish_MolaMola.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/Sawfish/Fish_Sawfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/ThresherShark/Fish_ThresherShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/TigerShark/Fish_TigerShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_fish/WhaleShark/Fish_WhaleShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/BluefinTuna/Fish_BluefinTuna.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/Coelacanth/Fish_Coelacanth.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/GreatWhite/Fish_GreatWhite.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/MakoShark/Fish_MakoShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/MolaMola/Fish_MolaMola.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/Sawfish/Fish_Sawfish.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/ThresherShark/Fish_ThresherShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/TigerShark/Fish_TigerShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/super_rare_reference_v2/WhaleShark/Fish_WhaleShark.blend",
+    "issues": [],
+    "objects": 2,
+    "meshes": 1
+  },
+  {
+    "file": "assets/blender/uncommon_fish/uncommon_fish_batch.blend",
+    "issues": [],
+    "objects": 22,
+    "meshes": 11
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study.blend",
+    "issues": [],
+    "objects": 15,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v2.blend",
+    "issues": [],
+    "objects": 16,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v3.blend",
+    "issues": [],
+    "objects": 16,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v4.blend",
+    "issues": [],
+    "objects": 16,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v5.blend",
+    "issues": [],
+    "objects": 16,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v6.blend",
+    "issues": [],
+    "objects": 16,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v7.blend",
+    "issues": [],
+    "objects": 18,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v8.blend",
+    "issues": [],
+    "objects": 18,
+    "meshes": 12
+  },
+  {
+    "file": "assets/blender/underwater_study/underwater_terrain_study_v9.blend",
+    "issues": [],
+    "objects": 48,
+    "meshes": 42
+  },
+  {
+    "file": "assets/blender/unusual_fish/unusual_fish_batch.blend",
+    "issues": [],
+    "objects": 20,
+    "meshes": 10
+  }
+]

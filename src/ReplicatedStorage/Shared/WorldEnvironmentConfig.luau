@@ -6,7 +6,7 @@
 
 export type TimePhaseId = "Dawn" | "Day" | "Dusk" | "Night"
 export type TideId = "Low" | "Mid" | "High"
-export type WeatherId = "Clear" | "Breezy" | "LightRain" | "Misty" | "Squall"
+export type WeatherId = "Clear" | "Breezy" | "LightRain" | "Rain" | "Misty" | "Squall"
 
 export type WorldStatePayload = {
 	serverTime: number,
@@ -16,6 +16,7 @@ export type WorldStatePayload = {
 	tide: TideId,
 	tidePhase: number,
 	weather: WeatherId,
+	hasMist: boolean?,
 	weatherEndsAt: number,
 }
 
@@ -57,11 +58,41 @@ export type WeatherSpec = {
 	DensityAdd: number,
 	HazeAdd: number,
 	AtmosphereTint: Color3?,
+	AtmosphereTintBlend: number,
+	AmbientTint: Color3?,
+	AmbientBlend: number,
+	SaturationDelta: number,
+	ContrastDelta: number,
+	WindSpeed: number,
+	CloudCover: number,
+	CloudDensity: number,
+	CloudColor: Color3,
+	BonusLuck: number,
+	MutationWeightMults: { [string]: number },
+}
+
+export type MistModifierSpec = {
+	RollChanceByPhase: { [TimePhaseId]: number },
+	DensityAdd: number,
+	HazeAdd: number,
+	GlareAdd: number,
+	BrightnessMult: number,
+	ColorBlend: number,
 	BonusLuck: number,
 	MutationWeightMults: { [string]: number },
 }
 
 local WorldEnvironmentConfig = {}
+
+-- Presentation only. Set false to restore the previous weather renderer and HUD.
+-- WEATHERS and WEATHER_LIST retain the original looks and gameplay weights.
+WorldEnvironmentConfig.USE_APPROVED_WEATHER_LOOKS = true
+
+function WorldEnvironmentConfig.ResolveWeatherLook(weather: string, hasMist: boolean?, forceStorm: boolean): string
+	if forceStorm or weather == "Squall" or weather == "Rain" then return "SlateStorm" end
+	if hasMist or weather == "Misty" then return "CoastalMist" end
+	return "Clear"
+end
 
 WorldEnvironmentConfig.REMOTES_ROOT = "Remotes"
 WorldEnvironmentConfig.REMOTES_FOLDER = "World"
@@ -175,44 +206,101 @@ WorldEnvironmentConfig.WEATHERS = table.freeze({
 	Clear = table.freeze({
 		Id = "Clear" :: WeatherId,
 		DisplayName = "Clear",
-		Weight = 40,
+		Weight = 36,
 		BrightnessMult = 1.0,
 		DensityAdd = 0.0,
 		HazeAdd = 0.0,
 		AtmosphereTint = nil,
+		AtmosphereTintBlend = 0.0,
+		AmbientTint = nil,
+		AmbientBlend = 0.0,
+		SaturationDelta = 0.0,
+		ContrastDelta = 0.0,
+		WindSpeed = 4,
+		CloudCover = 0.28,
+		CloudDensity = 0.42,
+		CloudColor = Color3.fromRGB(246, 248, 255),
 		BonusLuck = 0,
 		MutationWeightMults = table.freeze({}),
 	}),
 	Breezy = table.freeze({
 		Id = "Breezy" :: WeatherId,
 		DisplayName = "Breezy",
-		Weight = 23,
-		BrightnessMult = 0.98,
+		Weight = 24,
+		BrightnessMult = 0.99,
 		DensityAdd = 0.01,
 		HazeAdd = 0.1,
 		AtmosphereTint = nil,
+		AtmosphereTintBlend = 0.0,
+		AmbientTint = nil,
+		AmbientBlend = 0.0,
+		SaturationDelta = 0.02,
+		ContrastDelta = 0.01,
+		WindSpeed = 18,
+		CloudCover = 0.42,
+		CloudDensity = 0.50,
+		CloudColor = Color3.fromRGB(242, 248, 255),
 		BonusLuck = 0.04,
 		MutationWeightMults = table.freeze({}),
 	}),
 	LightRain = table.freeze({
 		Id = "LightRain" :: WeatherId,
-		DisplayName = "Light Rain",
+		DisplayName = "Sunshower",
 		Weight = 16,
-		BrightnessMult = 0.78,
-		DensityAdd = 0.09,
-		HazeAdd = 1.1,
-		AtmosphereTint = Color3.fromRGB(152, 172, 194),
+		BrightnessMult = 0.96,
+		DensityAdd = 0.03,
+		HazeAdd = 0.35,
+		AtmosphereTint = Color3.fromRGB(186, 224, 248),
+		AtmosphereTintBlend = 0.32,
+		AmbientTint = Color3.fromRGB(122, 134, 144),
+		AmbientBlend = 0.14,
+		SaturationDelta = 0.06,
+		ContrastDelta = 0.02,
+		WindSpeed = 8,
+		CloudCover = 0.54,
+		CloudDensity = 0.56,
+		CloudColor = Color3.fromRGB(252, 238, 244),
 		BonusLuck = 0.06,
 		MutationWeightMults = table.freeze({ Bubble = 1.50 }),
 	}),
+	Rain = table.freeze({
+		Id = "Rain" :: WeatherId,
+		DisplayName = "Rain",
+		Weight = 14,
+		BrightnessMult = 0.72,
+		DensityAdd = 0.11,
+		HazeAdd = 1.35,
+		AtmosphereTint = Color3.fromRGB(132, 158, 184),
+		AtmosphereTintBlend = 0.60,
+		AmbientTint = Color3.fromRGB(78, 96, 118),
+		AmbientBlend = 0.42,
+		SaturationDelta = -0.14,
+		ContrastDelta = -0.02,
+		WindSpeed = 12,
+		CloudCover = 0.76,
+		CloudDensity = 0.78,
+		CloudColor = Color3.fromRGB(154, 172, 194),
+		BonusLuck = 0.08,
+		MutationWeightMults = table.freeze({ Bubble = 1.40, Storm = 1.75 }),
+	}),
 	Misty = table.freeze({
+		-- Legacy compatibility entry; live mist now stacks independently via hasMist.
 		Id = "Misty" :: WeatherId,
 		DisplayName = "Misty",
-		Weight = 11,
-		BrightnessMult = 0.88,
-		DensityAdd = 0.14,
-		HazeAdd = 2.0,
-		AtmosphereTint = Color3.fromRGB(204, 212, 222),
+		Weight = 0,
+		BrightnessMult = 0.92,
+		DensityAdd = 0.13,
+		HazeAdd = 2.1,
+		AtmosphereTint = Color3.fromRGB(204, 216, 228),
+		AtmosphereTintBlend = 0.50,
+		AmbientTint = Color3.fromRGB(110, 122, 136),
+		AmbientBlend = 0.18,
+		SaturationDelta = -0.04,
+		ContrastDelta = -0.02,
+		WindSpeed = 3,
+		CloudCover = 0.50,
+		CloudDensity = 0.62,
+		CloudColor = Color3.fromRGB(224, 232, 240),
 		BonusLuck = 0.05,
 		MutationWeightMults = table.freeze({ Gold = 1.35 }),
 	}),
@@ -223,7 +311,16 @@ WorldEnvironmentConfig.WEATHERS = table.freeze({
 		BrightnessMult = 0.56,
 		DensityAdd = 0.18,
 		HazeAdd = 2.4,
-		AtmosphereTint = Color3.fromRGB(92, 112, 142),
+		AtmosphereTint = Color3.fromRGB(74, 108, 126),
+		AtmosphereTintBlend = 0.72,
+		AmbientTint = Color3.fromRGB(54, 78, 94),
+		AmbientBlend = 0.52,
+		SaturationDelta = -0.22,
+		ContrastDelta = 0.05,
+		WindSpeed = 30,
+		CloudCover = 0.92,
+		CloudDensity = 0.92,
+		CloudColor = Color3.fromRGB(92, 118, 134),
 		BonusLuck = 0.14,
 		MutationWeightMults = table.freeze({ Storm = 3.50, Bubble = 1.35 }),
 	}),
@@ -233,9 +330,33 @@ WorldEnvironmentConfig.WEATHER_LIST = table.freeze({
 	WorldEnvironmentConfig.WEATHERS.Clear,
 	WorldEnvironmentConfig.WEATHERS.Breezy,
 	WorldEnvironmentConfig.WEATHERS.LightRain,
-	WorldEnvironmentConfig.WEATHERS.Misty,
+	WorldEnvironmentConfig.WEATHERS.Rain,
 	WorldEnvironmentConfig.WEATHERS.Squall,
 })
+
+WorldEnvironmentConfig.MIST_MODIFIER = table.freeze({
+	RollChanceByPhase = table.freeze({
+		Dawn = 0.35,
+		Day = 0.18,
+		Dusk = 0.35,
+		Night = 0.25,
+	}),
+	DensityAdd = 0.13,
+	HazeAdd = 2.1,
+	GlareAdd = 0.35,
+	BrightnessMult = 0.94,
+	ColorBlend = 0.48,
+	BonusLuck = 0.05,
+	MutationWeightMults = table.freeze({ Gold = 1.35 }),
+}) :: MistModifierSpec
+
+-- An active storm event replaces the presentation preset, never the server's fishing weather.
+function WorldEnvironmentConfig.ResolveVisualWeather(weather: WeatherId, forceSquall: boolean): WeatherSpec
+	if forceSquall then
+		return WorldEnvironmentConfig.WEATHERS.Squall
+	end
+	return WorldEnvironmentConfig.WEATHERS[weather] or WorldEnvironmentConfig.WEATHERS.Clear
+end
 
 function WorldEnvironmentConfig.GetOuterStormFactor(z: number): number
 	local span = WorldEnvironmentConfig.OUTER_STORM_START_Z - WorldEnvironmentConfig.OUTER_STORM_FULL_Z
@@ -243,6 +364,12 @@ function WorldEnvironmentConfig.GetOuterStormFactor(z: number): number
 		return if z <= WorldEnvironmentConfig.OUTER_STORM_FULL_Z then 1 else 0
 	end
 	return math.clamp((WorldEnvironmentConfig.OUTER_STORM_START_Z - z) / span, 0, 1)
+end
+
+-- Blend vertical sheltered rain into the exposed, slanted squall instead of flipping emitters at a seam.
+function WorldEnvironmentConfig.GetSquallRainBlend(outerStormFactor: number): number
+	local t = math.clamp((outerStormFactor - 0.24) / 0.22, 0, 1)
+	return t * t * (3 - 2 * t)
 end
 
 function WorldEnvironmentConfig.GetTimePhase(clockTime: number): TimePhaseId
@@ -269,7 +396,27 @@ function WorldEnvironmentConfig.GetTideFromPhase(tidePhase: number): TideId
 	return "Mid"
 end
 
-function WorldEnvironmentConfig.CombineFishingModifiers(tide: TideId, weather: WeatherId): FishingModifiers
+function WorldEnvironmentConfig.FormatWeatherDisplayName(weather: WeatherId, hasMist: boolean?): string
+	if WorldEnvironmentConfig.USE_APPROVED_WEATHER_LOOKS then
+		local look = WorldEnvironmentConfig.ResolveWeatherLook(weather, hasMist, false)
+		return if look == "SlateStorm" then "Slate Storm" elseif look == "CoastalMist" then "Coastal Mist" else "Clear"
+	end
+	local weatherSpec = WorldEnvironmentConfig.WEATHERS[weather] or WorldEnvironmentConfig.WEATHERS.Clear
+	if weather == "Misty" then
+		return "Misty"
+	end
+	if hasMist ~= true then
+		return weatherSpec.DisplayName
+	end
+	if weather == "Clear" then
+		return "Misty"
+	elseif weather == "Breezy" then
+		return "Misty Breeze"
+	end
+	return "Misty " .. weatherSpec.DisplayName
+end
+
+function WorldEnvironmentConfig.CombineFishingModifiers(tide: TideId, weather: WeatherId, hasMist: boolean?): FishingModifiers
 	local tideSpec = WorldEnvironmentConfig.TIDES[tide] or WorldEnvironmentConfig.TIDES.Mid
 	local weatherSpec = WorldEnvironmentConfig.WEATHERS[weather] or WorldEnvironmentConfig.WEATHERS.Clear
 
@@ -282,6 +429,13 @@ function WorldEnvironmentConfig.CombineFishingModifiers(tide: TideId, weather: W
 	for mutId, mult in pairs(weatherSpec.MutationWeightMults) do
 		mutationWeightMults[mutId] = (mutationWeightMults[mutId] or 1) * mult
 	end
+	if hasMist == true and weather ~= "Misty" then
+		local mist = WorldEnvironmentConfig.MIST_MODIFIER
+		bonusLuck += mist.BonusLuck
+		for mutId, mult in pairs(mist.MutationWeightMults) do
+			mutationWeightMults[mutId] = (mutationWeightMults[mutId] or 1) * mult
+		end
+	end
 
 	return {
 		bonusLuck = bonusLuck,
@@ -289,8 +443,8 @@ function WorldEnvironmentConfig.CombineFishingModifiers(tide: TideId, weather: W
 	}
 end
 
-function WorldEnvironmentConfig.DescribeActiveModifiers(tide: TideId, weather: WeatherId): string
-	local mods = WorldEnvironmentConfig.CombineFishingModifiers(tide, weather)
+function WorldEnvironmentConfig.DescribeActiveModifiers(tide: TideId, weather: WeatherId, hasMist: boolean?): string
+	local mods = WorldEnvironmentConfig.CombineFishingModifiers(tide, weather, hasMist)
 	local parts: { string } = {}
 
 	local luckPct = math.floor(mods.bonusLuck * 100 + 0.5)

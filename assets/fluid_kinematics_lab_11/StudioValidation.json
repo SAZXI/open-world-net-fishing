@@ -1,0 +1,56 @@
+{
+  "maxDu": 0.0007086186669766903,
+  "knots": {
+    "12": {
+      "gain": 0.011981249999999999,
+      "harmonic": 0,
+      "heightDepthBound": 0.04666909383601215,
+      "depth": 1.5,
+      "gainDz": -0.0028687499999999993,
+      "harmonicDz": 0
+    },
+    "24": {
+      "gain": 0.2,
+      "harmonic": 0,
+      "heightDepthBound": 0.38951773676379475,
+      "depth": 3,
+      "gainDz": -0.018,
+      "harmonicDz": 0
+    },
+    "48": {
+      "gain": 1.1,
+      "harmonic": 0.016830058079534853,
+      "heightDepthBound": 0.646406878437759,
+      "depth": 10,
+      "gainDz": 0,
+      "harmonicDz": 0.011085173118547802
+    },
+    "80": {
+      "gain": 1,
+      "harmonic": 0,
+      "heightDepthBound": 0.48689717095474344,
+      "depth": 12,
+      "gainDz": 0,
+      "harmonicDz": 0
+    }
+  },
+  "passed": true,
+  "maxRenderPosition": 0.000008530755621904973,
+  "maxInterfaceAngle": 0,
+  "minJacobian": 0.6423546276668557,
+  "maxNativeWaterlineResidual": 9.5367431640625e-7,
+  "maxInterfacePosition": 0,
+  "minTriangleAreaXZ": 2.5698790983951767,
+  "maxVelocity": 0.001491827191784978,
+  "samples": 19926,
+  "dominantPeriod": 2.8717034520188607,
+  "maxHeightDepthBound": 0.6500000000000001,
+  "maxRenderAngle": 0.000005466819134547134,
+  "maxOffshorePosition": 0,
+  "maxRetreatSpeed": -1.1960259288868809,
+  "minAdvanceSpeed": 4.066937873206958,
+  "nativeTileSeam": 0,
+  "maxNearInterfaceAngle": 0.00487981246570814,
+  "maxAcceleration": 0.002658506855368614,
+  "maxDv": 0.0009076169808395207
+}

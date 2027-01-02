@@ -37,6 +37,7 @@ local ERROR_MESSAGES: { [string]: string } = {
 	NO_WATER_IN_RANGE = "Aim at water",
 	TETHER_BROKEN = "Moved too far",
 	BOAT_MOVING_TOO_FAST = "Slow down",
+	SWIMMING = "Exit the water to cast",
 	BUSY = "Already casting",
 	INVALID_NET = "Invalid net",
 	INVENTORY_FULL = "Bag full. Sell at " .. FISH_BUYER_NAME .. " to keep casting.",
@@ -67,6 +68,9 @@ local autoStateLabel: TextLabel
 local challengeStateLabel: TextLabel
 local cancelButton: TextButton
 local challengeCard: Frame
+local fightRequired = 0
+local fightTaps = 0
+local fightActive = false
 local challengeBarFrame: Frame
 local challengeBarStroke: UIStroke
 local challengeResistingLabel: TextLabel
@@ -202,7 +206,7 @@ local function refreshChallengeButton()
 	challengeButton.BackgroundTransparency = 0
 	challengeStroke.Color = if challengeTimingActive or selected then NauticalUi.Colors.LightBrass else NauticalUi.Colors.Brass
 	challengeStroke.Transparency = if challengeTimingActive or selected then 0 else 0.45
-	challengeBtnLabel.Text = if challengeTimingActive then
+	challengeBtnLabel.Text = if fightActive then ("Tap " .. tostring(fightTaps) .. "/" .. tostring(fightRequired)) elseif challengeTimingActive then
 		(if UserInputService.PreferredInput == Enum.PreferredInput.Touch then "Tap!"
 		elseif UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then "Pull [R2]" else "Pull [Q]")
 		else "Challenge"
@@ -215,6 +219,9 @@ local function refreshChallengeButton()
 end
 
 local function hideChallengeTimingBar()
+	fightActive = false
+	fightRequired = 0
+	fightTaps = 0
 	challengeTimingActive = false
 	challengeStartTime = 0
 	challengeDuration = 0
@@ -868,19 +875,23 @@ local function buildGui(callbacks: HudCallbacks)
 
 	local function reflowCluster()
 		local camera = workspace.CurrentCamera
-		local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			or (camera ~= nil and (camera.ViewportSize.X < 800 or camera.ViewportSize.Y < 500))
 		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
-		local compactTouchModes = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			and viewport.X > viewport.Y and viewport.Y < 440
-		local narrowTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch and viewport.X < 500
-		local dockLift = if narrowTouch then (if viewport.Y < 380 then 42 else 82) else 0
-		local short = compact and (viewport.Y < 440 or (narrowTouch and viewport.Y < 520))
-		-- Harbor Signal: equipment stays in the corner, out of the casting view.
+		local safeSize = if screenGui.AbsoluteSize.X > 0 and screenGui.AbsoluteSize.Y > 0 then screenGui.AbsoluteSize else viewport
+		local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+		local compact = isTouch or viewport.X < 800 or viewport.Y < 500
+		local compactTouchModes = isTouch and safeSize.X > safeSize.Y and safeSize.Y < 460
+		local narrowTouch = isTouch and safeSize.X < 500
+		local dockLift = if narrowTouch then (if safeSize.Y < 380 then 42 else 82) else 0
+		local bottomPad = if compactTouchModes then 10 else 14
+		local short = compact and (safeSize.Y < 460 or (narrowTouch and safeSize.Y < 520))
+
+		-- Harbor Signal: equipment stays in the bottom-left corner on desktop;
+		-- on touch devices Nets is slot 1 of the left NavigationRail, leaving the thumbstick clear.
 		netBadge.AnchorPoint = Vector2.new(0, 1)
-		netBadge.Position = UDim2.new(0, 14, 1, if compact then -122 else -14)
-		netBadge.Size = UDim2.fromOffset(if compact then 115 else 138, 47)
-		netBadge.Visible = not compact or (viewport.Y >= 520 and not short)
+		netBadge.Position = UDim2.new(0, 14, 1, -14)
+		netBadge.Size = UDim2.fromOffset(138, 47)
+		netBadge.Visible = not compact
 		netLabel.AnchorPoint = Vector2.zero
 		netLabel.Position = UDim2.fromOffset(32, 19)
 		netLabel.Size = UDim2.new(1, -36, 0, 21)
@@ -891,22 +902,14 @@ local function buildGui(callbacks: HudCallbacks)
 		capacityLabel.Position = UDim2.fromOffset(32, 4)
 		capacityLabel.Size = UDim2.new(1, -36, 0, 15)
 		capacityLabel.TextSize = 10
-		coopPill.AnchorPoint = Vector2.new(0, 0)
-		coopPill.Position = UDim2.fromOffset(if compact then 14 else 70, if compact then 230 else 180)
+
+		coopPill.AnchorPoint = if compact then Vector2.new(0.5, 0) else Vector2.new(0, 0)
+		coopPill.Position = if compact
+			then UDim2.new(0.5, 0, 0, if compactTouchModes then 78 else 12)
+			else UDim2.fromOffset(70, 180)
 		coopPill.Visible = coopAvailable and not short
 		revealCard.Size = UDim2.fromOffset(if compact then 226 else 260, 72)
 
-		-- Compact devices use a centered dock, leaving both thumb corners free.
-		local function dockRight(offset: number, bottom: number): UDim2
-			return if compact then UDim2.new(0.5, 154 + offset, 1, -bottom - dockLift)
-				else UDim2.new(1, -14 + offset, 1, -bottom)
-		end
-		for _, button in { autoButton, challengeButton, cancelButton } do
-			button.AnchorPoint = Vector2.new(1, 1)
-		end
-		autoButton.Size = UDim2.fromOffset(142, 52)
-		challengeButton.Size = UDim2.fromOffset(148, 52)
-		cancelButton.Size = UDim2.fromOffset(if compact then 85 else 96, if compact then 44 else 32)
 		local idle = currentState == CastingConstants.STATES.Idle
 		local slim = idle and not compact
 		local function modeLayout(button: TextButton, title: TextLabel, stateLabel: TextLabel, dot: Frame)
@@ -924,35 +927,103 @@ local function buildGui(callbacks: HudCallbacks)
 		modeLayout(challengeButton, challengeBtnLabel, challengeStateLabel, challengeStatusDot)
 		refreshAutoButton()
 		refreshChallengeButton()
-		if slim then
-			autoButton.Size = UDim2.fromOffset(101, 28)
-			challengeButton.Size = UDim2.fromOffset(101, 28)
-		end
+
 		local inProgress = currentState == CastingConstants.STATES.Soaking or currentState == CastingConstants.STATES.Hauling
 		local showActionProgress = inProgress and not challengeTimingActive
-		if idle then
-			autoButton.Position = dockRight(if slim then -108 else -154, 90)
-			challengeButton.Position = dockRight(0, 90)
-		elseif challengeTimingActive then
-			challengeButton.Position = dockRight(0, 14)
-			cancelButton.Position = dockRight(-156, 14)
-		else
-			local controlBottom = if showActionProgress then 90 else 14
-			cancelButton.Position = dockRight(0, controlBottom)
-			autoButton.Position = dockRight(if cancelButton.Visible then -120 else 0, controlBottom)
-		end
 		autoButton.Visible = not challengeTimingActive and not aimArmed
 			and not (compactTouchModes and idle)
 		challengeButton.Visible = (idle or challengeTimingActive) and not aimArmed
 			and (not compactTouchModes or not idle or challengeTimingActive)
-		soakPanel.AnchorPoint = if compact then Vector2.new(0.5, 1) else Vector2.new(1, 1)
-		soakPanel.Position = if compact then UDim2.new(0.5, -12, 1, -(if challengeTimingActive then 76 else 14) - dockLift)
-			else dockRight(0, if challengeTimingActive then 76 else 14)
-		soakPanel.Size = UDim2.fromOffset(if compact then 194 else 209, 69)
-		soakPanel.Visible = showActionProgress
-		challengeCard.AnchorPoint = soakPanel.AnchorPoint
-		challengeCard.Position = soakPanel.Position
-		challengeCard.Size = UDim2.fromOffset(if compact then 214 else 224, 69)
+
+		if compact then
+			local isPhone = isTouch and math.min(safeSize.X, safeSize.Y) < 500
+			local autoW = if compactTouchModes then 112 elseif narrowTouch then 116 else 138
+			local chalW = if compactTouchModes then 116 elseif narrowTouch then 116 else 142
+			local cancelW = if isPhone then 74 else 86
+			local modeH = if compactTouchModes then 36 elseif narrowTouch then 38 else 44
+			local cancelH = if isPhone then 36 else 44
+			local rowGap = if isPhone then 10 else 8
+			local castH = if compactTouchModes then 42 elseif narrowTouch then 46 else 56
+			local soakH = if compactTouchModes then 50 else 64
+
+			autoButton.Size = UDim2.fromOffset(autoW, modeH)
+			challengeButton.Size = UDim2.fromOffset(chalW, modeH)
+			cancelButton.Size = UDim2.fromOffset(cancelW, cancelH)
+
+			soakPanel.AnchorPoint = Vector2.new(0.5, 1)
+			soakPanel.Position = UDim2.new(0.5, 0, 1, -bottomPad - dockLift)
+			soakPanel.Size = UDim2.fromOffset(if compactTouchModes then 166 else 210, soakH)
+			soakPanel.Visible = showActionProgress
+
+			challengeCard.AnchorPoint = Vector2.new(0.5, 1)
+			challengeCard.Position = UDim2.new(0.5, 0, 1, -(bottomPad + modeH + 8) - dockLift)
+			challengeCard.Size = UDim2.fromOffset(if compactTouchModes then 188 else 224, if compactTouchModes then 58 else 68)
+
+			if idle then
+				local modeBottom = bottomPad + castH + 10 + dockLift
+				autoButton.AnchorPoint = Vector2.new(1, 1)
+				autoButton.Position = UDim2.new(0.5, -math.floor(rowGap / 2), 1, -modeBottom)
+				challengeButton.AnchorPoint = Vector2.new(0, 1)
+				challengeButton.Position = UDim2.new(0.5, math.floor(rowGap / 2), 1, -modeBottom)
+			elseif challengeTimingActive then
+				local rowBottom = bottomPad + dockLift
+				if cancelButton.Visible then
+					local totalW = cancelW + rowGap + chalW
+					local halfW = math.floor(totalW / 2)
+					cancelButton.AnchorPoint = Vector2.new(0, 1)
+					cancelButton.Position = UDim2.new(0.5, -halfW, 1, -rowBottom)
+					challengeButton.AnchorPoint = Vector2.new(1, 1)
+					challengeButton.Position = UDim2.new(0.5, halfW, 1, -rowBottom)
+				else
+					challengeButton.AnchorPoint = Vector2.new(0.5, 1)
+					challengeButton.Position = UDim2.new(0.5, 0, 1, -rowBottom)
+				end
+			else
+				local controlBottom = (if showActionProgress then (bottomPad + soakH + 8) else bottomPad) + dockLift
+				if autoButton.Visible and cancelButton.Visible then
+					local totalW = autoW + rowGap + cancelW
+					local halfW = math.floor(totalW / 2)
+					autoButton.AnchorPoint = Vector2.new(0, 1)
+					autoButton.Position = UDim2.new(0.5, -halfW, 1, -controlBottom)
+					cancelButton.AnchorPoint = Vector2.new(1, 1)
+					cancelButton.Position = UDim2.new(0.5, halfW, 1, -controlBottom)
+				elseif cancelButton.Visible then
+					cancelButton.AnchorPoint = Vector2.new(0.5, 1)
+					cancelButton.Position = UDim2.new(0.5, 0, 1, -controlBottom)
+				elseif autoButton.Visible then
+					autoButton.AnchorPoint = Vector2.new(0.5, 1)
+					autoButton.Position = UDim2.new(0.5, 0, 1, -controlBottom)
+				end
+			end
+		else
+			local function dockRight(offset: number, bottom: number): UDim2
+				return UDim2.new(1, -14 + offset, 1, -bottom)
+			end
+			for _, button in { autoButton, challengeButton, cancelButton } do
+				button.AnchorPoint = Vector2.new(1, 1)
+			end
+			autoButton.Size = UDim2.fromOffset(if slim then 101 else 142, if slim then 28 else 52)
+			challengeButton.Size = UDim2.fromOffset(if slim then 101 else 148, if slim then 28 else 52)
+			cancelButton.Size = UDim2.fromOffset(96, 32)
+			if idle then
+				autoButton.Position = dockRight(if slim then -108 else -154, 90)
+				challengeButton.Position = dockRight(0, 90)
+			elseif challengeTimingActive then
+				challengeButton.Position = dockRight(0, 14)
+				cancelButton.Position = dockRight(-156, 14)
+			else
+				local controlBottom = if showActionProgress then 90 else 14
+				cancelButton.Position = dockRight(0, controlBottom)
+				autoButton.Position = dockRight(if cancelButton.Visible then -120 else 0, controlBottom)
+			end
+			soakPanel.AnchorPoint = Vector2.new(1, 1)
+			soakPanel.Position = dockRight(0, if challengeTimingActive then 76 else 14)
+			soakPanel.Size = UDim2.fromOffset(209, 69)
+			soakPanel.Visible = showActionProgress
+			challengeCard.AnchorPoint = soakPanel.AnchorPoint
+			challengeCard.Position = soakPanel.Position
+			challengeCard.Size = UDim2.fromOffset(224, 69)
+		end
 
 	end
 	refreshCluster = reflowCluster
@@ -970,6 +1041,10 @@ local function buildGui(callbacks: HudCallbacks)
 	end
 	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewport)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(reflowCluster)
+	screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		reflowCluster()
+		if refreshAction then refreshAction() end
+	end)
 	playerGui:GetAttributeChangedSignal("TideSignalBannerReservesStatus"):Connect(reflowCluster)
 	bindViewport()
 
@@ -1078,8 +1153,12 @@ local function buildGui(callbacks: HudCallbacks)
 	local function updateAction()
 		local preferred = UserInputService.PreferredInput
 		local camera = workspace.CurrentCamera
-		local touch = preferred == Enum.PreferredInput.Touch
-			or (camera ~= nil and (camera.ViewportSize.X < 800 or camera.ViewportSize.Y < 500))
+		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
+		local safeSize = if actionLayer.AbsoluteSize.X > 0 and actionLayer.AbsoluteSize.Y > 0 then actionLayer.AbsoluteSize else viewport
+		local isTouch = preferred == Enum.PreferredInput.Touch
+			or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+		local touch = isTouch or viewport.X < 800 or viewport.Y < 500
+		local compactTouchModes = isTouch and safeSize.X > safeSize.Y and safeSize.Y < 460
 		local controller = preferred == Enum.PreferredInput.Gamepad
 		if preferred ~= lastPreferred then
 			lastPreferred = preferred
@@ -1087,18 +1166,26 @@ local function buildGui(callbacks: HudCallbacks)
 			if callbacks.onTouchAimChanged then callbacks.onTouchAimChanged(false) end
 		end
 		castAction.AnchorPoint = if touch then Vector2.new(0.5, 1) else Vector2.new(1, 1)
-		local wideAction = not touch and camera ~= nil and camera.ViewportSize.X >= 1000
-		castAction.Size = UDim2.fromOffset(if wideAction then 247 elseif touch then 207 else 209, if wideAction then 73 elseif touch then 60 else 69)
-		castBadge.Size = UDim2.fromOffset(if wideAction then 55 else 36, if wideAction then 55 else 36)
+		local wideAction = not touch and viewport.X >= 1000
+		local isPhone = isTouch and math.min(safeSize.X, safeSize.Y) < 500
+		local narrowTouch = isTouch and safeSize.X < 500
+		local touchActionW = if compactTouchModes then 154 elseif narrowTouch then 168 else 200
+		local touchActionH = if compactTouchModes then 42 elseif narrowTouch then 46 else 56
+		castAction.Size = UDim2.fromOffset(if wideAction then 247 elseif touch then touchActionW else 209, if wideAction then 73 elseif touch then touchActionH else 69)
+		actionCorner.CornerRadius = UDim.new(0, if isPhone then 10 else 12)
+		local badgePx = if wideAction then 55 elseif isPhone then 28 else 36
+		castBadge.Size = UDim2.fromOffset(badgePx, badgePx)
 		castBadge.AnchorPoint = Vector2.new(0, 0.5)
-		castBadge.Position = UDim2.new(0, 9, 0.5, 0)
-		castIcon.Position = UDim2.fromOffset(if wideAction then 8 else 2, if wideAction then 8 else 2)
-		castIconScale.Scale = if wideAction then 39 / 32 else 1
-		actionLabel.Position = UDim2.fromOffset(if wideAction then 76 else 55, if touch then 5 else 10)
-		actionLabel.Size = UDim2.new(1, if wideAction then -83 else -61, 0, 26)
-		local dockLift = if preferred == Enum.PreferredInput.Touch and camera and camera.ViewportSize.X < 500
-			then (if camera.ViewportSize.Y < 380 then 42 else 82) else 0
-		castAction.Position = if touch then UDim2.new(0.5, -12, 1, -14 - dockLift) else UDim2.new(1, -14, 1, -14)
+		castBadge.Position = UDim2.new(0, if isPhone then 7 else 9, 0.5, 0)
+		castIcon.Position = UDim2.fromOffset(if wideAction then 8 elseif isPhone then 3 else 2, if wideAction then 8 elseif isPhone then 3 else 2)
+		castIconScale.Scale = if wideAction then 39 / 32 elseif isPhone then 22 / 32 else 1
+		local textLeft = if wideAction then 76 elseif isPhone then 42 else 55
+		actionLabel.Position = UDim2.fromOffset(textLeft, if compactTouchModes then 4 elseif narrowTouch then 5 elseif touch then 6 else 10)
+		actionLabel.Size = UDim2.new(1, -(textLeft + 6), 0, if isPhone then 18 else 24)
+		local dockLift = if narrowTouch
+			then (if safeSize.Y < 380 then 42 else 82) else 0
+		local bottomPad = if compactTouchModes then 10 else 14
+		castAction.Position = if touch then UDim2.new(0.5, 0, 1, -bottomPad - dockLift) else UDim2.new(1, -14, 1, -14)
 		castAction.Visible = currentState == CastingConstants.STATES.Idle and not currentAutoCast
 			and localPlayer:GetAttribute("PhotoModeActive") ~= true
 			and playerGui:GetAttribute("NauticalModalOpen") ~= true
@@ -1107,24 +1194,26 @@ local function buildGui(callbacks: HudCallbacks)
 			if callbacks.onTouchAimChanged then callbacks.onTouchAimChanged(false) end
 		end
 		local challengeSelected = playerGui:GetAttribute("NauticalChallengeSelected") == true
-		challengeHint.Visible = challengeSelected and not aimArmed and (not touch or (camera ~= nil and camera.ViewportSize.Y >= 440))
-			and dockLift == 0 and (not camera or camera.ViewportSize.Y >= 520) and currentState == CastingConstants.STATES.Idle and not currentAutoCast
+		challengeHint.Visible = challengeSelected and not aimArmed and (not touch or safeSize.Y >= 460)
+			and dockLift == 0 and safeSize.Y >= 520 and currentState == CastingConstants.STATES.Idle and not currentAutoCast
 			and localPlayer:GetAttribute("PhotoModeActive") ~= true and playerGui:GetAttribute("NauticalModalOpen") ~= true
 		challengeHint.AnchorPoint = if touch then Vector2.new(0.5, 1) else Vector2.new(1, 1)
-		challengeHint.Position = if touch then UDim2.new(0.5, 0, 1, -160 - dockLift) else UDim2.new(1, -14, 1, -160)
+		challengeHint.Position = if touch then UDim2.new(0.5, 0, 1, -142 - dockLift) else UDim2.new(1, -14, 1, -160)
 		guideBody.Text = if touch then "Tap Cast, aim on water, release." elseif controller then "Aim with camera, press R2 to cast." else "Point at water, click to cast."
-		actionLabel.TextSize = if challengeSelected then 15 else 19
+		actionLabel.TextSize = if isPhone then (if challengeSelected then 12 else 14) elseif challengeSelected then 15 else 19
 		actionLabel.Text = if aimArmed then "Release to cast" elseif challengeSelected then "Cast Challenge" else "Cast net"
 		aimHint.Text = if aimArmed then "Tap here to cancel" else "Aim at the water"
+		aimHint.TextSize = if isPhone then 10 else 13
 		aimHint.AnchorPoint = Vector2.zero
-		aimHint.Position = UDim2.fromOffset(if wideAction then 77 else 55, if touch then 31 else 41)
-		aimHint.Size = UDim2.new(1, if wideAction then -83 else -61, 0, 17)
+		aimHint.Position = UDim2.fromOffset(if wideAction then 77 else textLeft, if compactTouchModes then 22 elseif narrowTouch then 24 elseif touch then 30 else 41)
+		aimHint.Size = UDim2.new(1, -(textLeft + 6), 0, if isPhone then 14 else 17)
 		aimHint.Visible = castAction.Visible
 		aimReticle.Visible = controller and castAction.Visible
 		reflowCluster()
 	end
 	refreshAction = updateAction
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateAction)
+	actionLayer:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateAction)
 	localPlayer:GetAttributeChangedSignal("PhotoModeActive"):Connect(updateAction)
 	playerGui:GetAttributeChangedSignal("NauticalModalOpen"):Connect(updateAction)
 	playerGui:GetAttributeChangedSignal("NauticalChallengeSelected"):Connect(function()
@@ -1264,6 +1353,9 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 			local center = math.clamp(win.targetCenter, 0.1, 0.9)
 			local isResisting = payload.isResisting == true or win.isResisting == true
 
+			fightActive = false
+			if challengeGoodZone then challengeGoodZone.Visible = true end
+			if challengePerfectZone then challengePerfectZone.Visible = true end
 			challengeStartTime = win.startTime
 			challengeDuration = win.duration
 			challengeTimingActive = true
@@ -1271,7 +1363,7 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 			if challengeResistingLabel then
 				challengeResistingLabel.Visible = isResisting
 				local hint = challengeCard:FindFirstChild("TimingHint")
-				if hint and hint:IsA("TextLabel") then hint.Text = if isResisting then "Hit the narrow window" else "Hit the marked window" end
+				if hint and hint:IsA("TextLabel") then hint.Text = if isResisting then "Hit the marked window" else "Hit the marked window" end
 			end
 			if challengeBarStroke then
 				challengeBarStroke.Color = if isResisting
@@ -1297,6 +1389,26 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 		end
 	end
 
+	if typeof(payload.fightWindow) == "table" then
+		local win = payload.fightWindow
+		if typeof(win.startTime) == "number" and typeof(win.duration) == "number" and win.duration > 0
+			and typeof(win.required) == "number" and typeof(win.taps) == "number" then
+			fightActive = true
+			fightRequired = win.required
+			fightTaps = win.taps
+			challengeStartTime = win.startTime
+			challengeDuration = win.duration
+			challengeTimingActive = true
+			if challengeGoodZone then challengeGoodZone.Visible = false end
+			if challengePerfectZone then challengePerfectZone.Visible = false end
+			if challengeResistingLabel then challengeResistingLabel.Visible = true end
+			local hint = challengeCard:FindFirstChild("TimingHint")
+			if hint and hint:IsA("TextLabel") then hint.Text = "Tap six times to haul" end
+			if challengeBarFrame then challengeBarFrame.Visible = true end
+			if challengeCard then challengeCard.Visible = true end
+			refreshChallengeButton()
+		end
+	end
 	if typeof(payload.challengeGrade) == "string" then
 		local isResisting = payload.isResisting == true
 		hideChallengeTimingBar()
@@ -1311,7 +1423,7 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 				else "Good! (+1 bonus fish • +20% luck)"
 			showFeedback(msg, Color3.fromRGB(34, 124, 94))
 		elseif payload.challengeGrade == CastingConstants.CHALLENGE_GRADES.Miss then
-			showFeedback("Timing missed — normal catch", Color3.fromRGB(64, 76, 94))
+			showFeedback("Timing missed — net cancelled", Color3.fromRGB(64, 76, 94))
 		end
 	end
 
@@ -1324,7 +1436,7 @@ function NetHudController.OnCastStateChanged(payload: { [string]: any })
 	end
 
 	if typeof(payload.errorCode) == "string" and payload.errorCode ~= "" then
-		local msg = ERROR_MESSAGES[payload.errorCode] or payload.errorCode
+		local msg = if payload.errorCode == "CHALLENGE_TIMEOUT" then "Timing expired — net cancelled" elseif payload.errorCode == "CHALLENGE_FIGHT_FAILED" then "Fight failed — net cancelled" else ERROR_MESSAGES[payload.errorCode] or payload.errorCode
 		showFeedback(msg, Color3.fromRGB(132, 46, 52))
 	end
 	if refreshCluster then refreshCluster() end
@@ -1509,7 +1621,9 @@ function NetHudController.Init(callbacks: HudCallbacks)
 
 		if challengeTimingActive and challengeBarFrame and challengeBarFrame.Visible and challengeDuration > 0 then
 			local serverNow = workspace:GetServerTimeNow()
-			local alpha = math.clamp((serverNow - challengeStartTime) / challengeDuration, 0, 1)
+			local elapsed = math.max(0, serverNow - challengeStartTime)
+			local phase = (elapsed / CastingConstants.CHALLENGE_LEG_DURATION) % 2
+			local alpha = if fightActive then math.clamp(elapsed / challengeDuration, 0, 1) else (if phase <= 1 then phase else 2 - phase)
 			if challengeCursor then
 				challengeCursor.Position = UDim2.fromScale(alpha, 0.5)
 			end

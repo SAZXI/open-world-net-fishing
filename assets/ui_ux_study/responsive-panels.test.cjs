@@ -16,31 +16,36 @@ test("scaler boundaries match the source formula", () => {
 test("panel dimensions match the current source offsets", () => {
   for (const [id, file] of [["fishBook", "FishBookUiController"], ["daily", "DailyTasksUiController"], ["quest", "NpcQuestUiController"]]) {
     const source = fs.readFileSync(path.join(root, "src/StarterPlayer/StarterPlayerScripts/Economy", file + ".luau"), "utf8");
-    const size = source.match(/modalFrame\.Size = UDim2\.fromOffset\((\d+),\s*(\d+)\)/);
-    assert.ok(size, file);
-    assert.deepEqual(size.slice(1).map(Number), [panels[id].width, panels[id].height]);
+    if (id === "fishBook") {
+      assert.ok(source.includes(`math.min(${panels[id].width}, viewport.X - 24)`));
+      assert.ok(source.includes(`math.min(${panels[id].height}, viewport.Y -`));
+    } else if (id === "daily") {
+      assert.match(source, /modalFrame.Size = UDim2.new\(1, -24, 1, -12\)/);
+      assert.ok(source.includes(`bounds.MaxSize = Vector2.new(${panels[id].width}, ${panels[id].height})`));
+    } else {
+      assert.ok(source.includes(`modalFrame.Size = UDim2.fromOffset(${panels[id].width}, ${panels[id].height})`));
+    }
     const close = source.match(/closeBtn\.Size = UDim2\.fromOffset\((\d+),\s*(\d+)\)/);
-    assert.deepEqual(close.slice(1).map(Number), [panels[id].close, panels[id].close]);
+    assert.equal(Number(close[2]), panels[id].close);
   }
 });
 test("safe area can expose overflow despite viewport scaling", () => {
   const result = layout("fishBook", 625, 360, { top: 36, bottom: 0, left: 0, right: 0 });
-  near(result.current.h, 338.4);
-  near(result.overflow.y, 7.2);
-  near(result.close, 16.8);
+  near(result.current.h, 182.4);
+  near(result.overflow.y, 0);
+  near(result.close, 26.4);
   near(result.proposed.h, 300);
   assert.equal(result.scrollBody, true);
   assert.equal(result.proposedClose, 44);
 });
-test("compact phone estimate matches the measured Studio panel bounds", () => {
+test("compact phone estimate follows current viewport constraints", () => {
   const result = layout("fishBook", 666, 374, { top: 58, bottom: 0, left: 0, right: 0 });
   near(result.scale, 374 / 600);
-  near(result.current.w, 311.6666666666667);
-  near(result.current.h, 351.56);
-  near(result.current.x, 177.16666666666666);
-  near(result.current.y - 58, -17.78);
-  near(result.overflow.y, 17.78);
-  near(result.close, 17.453333333333333);
+  near(result.current.w, 400.18);
+  near(result.current.h, 184.50666666666666);
+  near(result.current.x, 132.91);
+  near(result.overflow.y, 0);
+  near(result.close, 27.426666666666666);
 });
 test("proposals fit the safe area and reject impossible inputs", () => {
   for (const id of Object.keys(panels)) for (const [w, h] of [[625, 360], [666, 374], [1524, 764]]) {

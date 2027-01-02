@@ -72,6 +72,13 @@ local MAX_TOTAL_STEEPNESS = 0.90
 local OPEN_INNER_FLOOR = 0.08
 local SHELTERED_COVE_FLOOR = 0.06
 local COVE_DEPRESSION_STUDS = 0
+local EAST_OPEN_START_X = 1150
+local EAST_OPEN_FULL_X = 1850
+local WAVE_SET_PERIOD_SECONDS = 86
+local WAVE_SET_RISE_SECONDS = 14
+local WAVE_SET_HOLD_END_SECONDS = 36
+local WAVE_SET_FADE_END_SECONDS = 50
+local WAVE_SET_MAX_EXTRA_AMPLITUDE = 0.45
 
 local function makeWaveComponent(
 	index: number,
@@ -131,6 +138,11 @@ local PROFILES: { [WorldEnvironmentConfig.WeatherId]: WaveProfile } = table.free
 		Steepness = 0.52,
 		UvScrollSpeed = 0.15,
 	}),
+	Rain = table.freeze({
+		Amplitude = 1.15,
+		Steepness = 0.64,
+		UvScrollSpeed = 0.19,
+	}),
 	Squall = table.freeze({
 		Amplitude = 2.20,
 		Steepness = 0.85,
@@ -173,11 +185,11 @@ local SURGE_PROFILES: { [WorldEventConfig.WorldEventId]: SurgeWaveProfile } = ta
 -- DepressCove marks sheltered coves; zero depression keeps the mesh at sea level.
 -- The smaller cove floor keeps shoreline motion calmer than exposed water.
 local DEFAULT_SHELTERS: { ShelterZone } = table.freeze({
- table.freeze({Id="SunnyIsland",CenterX=375,CenterZ=-405,InnerRadius=480,OuterRadius=680}),
- table.freeze({Id="LanternHarbor",CenterX=-840,CenterZ=-1395,InnerRadius=190,OuterRadius=300}),
- table.freeze({Id="Driftshore",CenterX=675,CenterZ=-2430,InnerRadius=130,OuterRadius=230}),
- table.freeze({Id="DeepReef",CenterX=-810,CenterZ=-4050,InnerRadius=65,OuterRadius=130}),
- table.freeze({Id="SunkenReach",CenterX=1200,CenterZ=-5625,InnerRadius=150,OuterRadius=260}),
+	table.freeze({ Id = "SunnyIsland", CenterX = 375, CenterZ = -405, InnerRadius = 580, OuterRadius = 760 }),
+	table.freeze({ Id = "LanternHarbor", CenterX = -840, CenterZ = -1395, InnerRadius = 250, OuterRadius = 380 }),
+	table.freeze({ Id = "Driftshore", CenterX = 675, CenterZ = -2430, InnerRadius = 215, OuterRadius = 340 }),
+	table.freeze({ Id = "DeepReef", CenterX = -680, CenterZ = -4090, InnerRadius = 460, OuterRadius = 620 }),
+	table.freeze({ Id = "SunkenReach", CenterX = 1200, CenterZ = -5625, InnerRadius = 215, OuterRadius = 340 }),
 })
 
 local function smoothstep01(t: number): number
@@ -193,6 +205,8 @@ OceanWaveMath.MAX_TOTAL_STEEPNESS = MAX_TOTAL_STEEPNESS
 OceanWaveMath.OPEN_INNER_FLOOR = OPEN_INNER_FLOOR
 OceanWaveMath.SHELTERED_COVE_FLOOR = SHELTERED_COVE_FLOOR
 OceanWaveMath.COVE_DEPRESSION_STUDS = COVE_DEPRESSION_STUDS
+OceanWaveMath.WAVE_SET_PERIOD_SECONDS = WAVE_SET_PERIOD_SECONDS
+OceanWaveMath.WAVE_SET_MAX_EXTRA_AMPLITUDE = WAVE_SET_MAX_EXTRA_AMPLITUDE
 OceanWaveMath.WAVES = WAVES
 OceanWaveMath.PROFILES = PROFILES
 OceanWaveMath.SURGE_PROFILES = SURGE_PROFILES
@@ -202,14 +216,49 @@ OceanWaveMath.DEFAULT_SHELTERS = DEFAULT_SHELTERS
 OceanWaveMath.PRIMARY_WIND_DIR_X = WAVES[1].DirX
 OceanWaveMath.PRIMARY_WIND_DIR_Z = WAVES[1].DirZ
 
-function OceanWaveMath.GetSmoothOuterFactor(worldZ: number): number
+function OceanWaveMath.GetSmoothOuterFactor(worldZ: number, worldX: number?): number
 	local startZ = WorldEnvironmentConfig.OUTER_STORM_START_Z
 	local fullZ = WorldEnvironmentConfig.OUTER_STORM_FULL_Z
 	local span = startZ - fullZ
-	if span <= 0 then
-		return if worldZ <= fullZ then 1 else 0
+	local zFactor = if span <= 0
+		then (if worldZ <= fullZ then 1 else 0)
+		else smoothstep01((startZ - worldZ) / span)
+
+	if worldX == nil then
+		return zFactor
 	end
-	return smoothstep01((startZ - worldZ) / span)
+
+	local eastSpan = EAST_OPEN_FULL_X - EAST_OPEN_START_X
+	local eastFactor = if eastSpan > 0
+		then smoothstep01((worldX - EAST_OPEN_START_X) / eastSpan)
+		else (if worldX >= EAST_OPEN_FULL_X then 1 else 0)
+	return math.max(zFactor, eastFactor)
+end
+
+function OceanWaveMath.GetWaveSetStrength(serverTime: number): number
+	local phase = serverTime % WAVE_SET_PERIOD_SECONDS
+	if phase < WAVE_SET_RISE_SECONDS then
+		return smoothstep01(phase / WAVE_SET_RISE_SECONDS)
+	elseif phase < WAVE_SET_HOLD_END_SECONDS then
+		return 1
+	elseif phase < WAVE_SET_FADE_END_SECONDS then
+		return 1 - smoothstep01(
+			(phase - WAVE_SET_HOLD_END_SECONDS) / (WAVE_SET_FADE_END_SECONDS - WAVE_SET_HOLD_END_SECONDS)
+		)
+	end
+	return 0
+end
+
+function OceanWaveMath.GetEffectiveAmplitude(baseAmplitude: number, spatialScale: number, serverTime: number): number
+	if baseAmplitude <= 1e-6 then
+		return 0
+	end
+	local openExposure = math.clamp((spatialScale - OPEN_INNER_FLOOR) / (1 - OPEN_INNER_FLOOR), 0, 1)
+	if openExposure <= 0 then
+		return baseAmplitude
+	end
+	local waveSet = OceanWaveMath.GetWaveSetStrength(serverTime)
+	return baseAmplitude * (1 + WAVE_SET_MAX_EXTRA_AMPLITUDE * waveSet * openExposure)
 end
 
 function OceanWaveMath.GetShelterFactor(worldX: number, worldZ: number, shelters: { ShelterZone }?): number
@@ -244,7 +293,7 @@ function OceanWaveMath.GetShelterFactor(worldX: number, worldZ: number, shelters
 end
 
 function OceanWaveMath.GetSpatialScale(worldX: number, worldZ: number, shelters: { ShelterZone }?): number
-	local smoothOuter = OceanWaveMath.GetSmoothOuterFactor(worldZ)
+	local smoothOuter = OceanWaveMath.GetSmoothOuterFactor(worldZ, worldX)
 	local baseScale = OPEN_INNER_FLOOR + (1 - OPEN_INNER_FLOOR) * smoothOuter
 	local shelterFactor = OceanWaveMath.GetShelterFactor(worldX, worldZ, shelters)
 	if shelterFactor <= 0 then

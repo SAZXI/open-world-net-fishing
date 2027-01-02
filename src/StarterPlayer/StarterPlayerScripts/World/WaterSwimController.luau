@@ -20,15 +20,18 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local OceanWaveMath = require(Shared:WaitForChild("OceanWaveMath"))
 local ZoneMapConfig = require(Shared:WaitForChild("ZoneMapConfig"))
 
+local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
 local OceanWaveVisualController = require(script.Parent:WaitForChild("OceanWaveVisualController"))
 
-local SURFACE_FLOAT_OFFSET = -1.15
-local ENTER_WATER_OFFSET = -1.05
-local EXIT_WATER_OFFSET = 0.75
-local SUBMERGED_DEPTH_OFFSET = -1.95
+local SURFACE_TREAD_FLOAT_OFFSET = -0.65
+local SURFACE_SWIM_FLOAT_OFFSET = -0.38
+local ENTER_WATER_OFFSET = -0.95
+local EXIT_WATER_OFFSET = 0.65
+local SUBMERGED_DEPTH_OFFSET = -1.65
+local WADE_FLOOR_DEPTH = 2.6
+local SHORE_EXIT_FLOOR_DEPTH = 2.0
 
 local SWIM_SURFACE_SPEED = 16
 local SWIM_UNDERWATER_SPEED = 17.5
@@ -38,11 +41,16 @@ local SURFACE_SPRING_GAIN = 5.2
 local VELOCITY_SMOOTH_RATE = 9.0
 local ORIENTATION_SMOOTH_RATE = 10.0
 
-local EXIT_JUMP_UP_VELOCITY = 48
+local OPEN_WATER_HOP_VELOCITY = 28
+local MIN_VAULT_UP_VELOCITY = 30
+local MAX_VAULT_UP_VELOCITY = 50
 local EXIT_JUMP_FORWARD_SPEED = 18
-local EXIT_JUMP_SUPPRESS_SECONDS = 0.42
+local VAULT_FORWARD_SPEED = 20
+local EXIT_JUMP_SUPPRESS_SECONDS = 0.44
 local EXIT_JUMP_COOLDOWN_SECONDS = 0.65
 local SEAFLOOR_CLEARANCE_STUDS = 3.0
+local LEDGE_MAX_HEIGHT = 5.0
+local LEDGE_MIN_HEIGHT = 0.35
 local WORLD_MARGIN_EXTRA = 0
 
 local MAX_SWIM_FORCE = Vector3.new(22000, 42000, 22000)
@@ -75,20 +83,47 @@ local activeAnimMode: "None" | "Idle" | "Swim" = "None"
 local currentSwimVel = Vector3.zero
 local currentYaw = 0
 local currentPitch = 0
+local touchDiveHeld = false
+local touchRiseHeld = false
+local activeDiveTouch: InputObject? = nil
+local activeRiseTouch: InputObject? = nil
+
+local cachedSolidParams: RaycastParams? = nil
+local solidParamsExpireAt = 0
+
+local touchGui: ScreenGui? = nil
+local touchDiveBtn: TextButton? = nil
+local touchDiveStroke: UIStroke? = nil
+local touchRiseBtn: TextButton? = nil
+local touchRiseStroke: UIStroke? = nil
+local touchConnections: { RBXScriptConnection } = {}
 
 local heartbeatConn: RBXScriptConnection? = nil
 local jumpRequestConn: RBXScriptConnection? = nil
 local charAddedConn: RBXScriptConnection? = nil
 local charRemovingConn: RBXScriptConnection? = nil
+local seatChangedConn: RBXScriptConnection? = nil
+
+local updateTouchControlsVisual: () -> ()
 
 local function setSwimmingState(swimming: boolean, diving: boolean)
+	local changed = false
 	if isSwimming ~= swimming then
 		isSwimming = swimming
 		localPlayer:SetAttribute("IsSwimming", swimming)
+		changed = true
 	end
 	if isDiving ~= diving then
 		isDiving = diving
 		localPlayer:SetAttribute("IsDiving", diving)
+		changed = true
+	end
+	if not swimming then
+		touchDiveHeld = false
+		touchRiseHeld = false
+	end
+	if changed and updateTouchControlsVisual then
+		updateTouchControlsVisual()
 	end
 end
 
@@ -211,10 +246,11 @@ local function updateSwimAnimation(speed: number, isMovingActively: boolean)
 end
 
 local function restoreUprightOrientation(hrp: BasePart)
-	local look = hrp.CFrame.LookVector
-	local flatLook = Vector3.new(look.X, 0, look.Z)
+	-- Always reconstruct horizontal facing from tracked swim yaw; when pitched near
+	-- -90 deg or diving past -90 deg, LookVector points down or backward.
+	local flatLook = Vector3.new(-math.sin(currentYaw), 0, -math.cos(currentYaw))
 	if flatLook.Magnitude < 1e-3 then
-		flatLook = Vector3.new(-math.sin(currentYaw), 0, -math.cos(currentYaw))
+		flatLook = Vector3.new(0, 0, -1)
 	else
 		flatLook = flatLook.Unit
 	end
@@ -251,6 +287,10 @@ local function disableSwimConstraint(keepUprightReset: boolean)
 end
 
 local function cleanupCharacterObjects()
+	if seatChangedConn then
+		seatChangedConn:Disconnect()
+		seatChangedConn = nil
+	end
 	disableSwimConstraint(false)
 	destroySwimAnimations()
 	if swimVelocity then
@@ -268,6 +308,7 @@ local function cleanupCharacterObjects()
 	activeChar = nil
 	activeHumanoid = nil
 	activeHrp = nil
+	solidParamsExpireAt = 0
 end
 
 local function ensureSwimConstraints(hrp: BasePart): (LinearVelocity, AlignOrientation)
@@ -328,20 +369,38 @@ local function ensureSwimConstraints(hrp: BasePart): (LinearVelocity, AlignOrien
 end
 
 local function sampleSurfaceY(x: number, z: number): number
-	local liveParams = OceanWaveVisualController.GetLiveWaveParams()
-	local spatialScale = OceanWaveMath.GetSpatialScale(x, z)
-	local waveY = OceanWaveMath.SampleHeight(x, z, workspace:GetServerTimeNow(), liveParams.amplitude, spatialScale)
-	local depY = OceanWaveMath.GetCoveDepression(x, z)
-	return ZoneMapConfig.WATER_SURFACE_Y + waveY + depY
+	return OceanWaveVisualController.SampleSurfaceHeight(x, z)
 end
 
-local function raycastSolidGroundBelow(pos: Vector3, maxDist: number): RaycastResult?
+local function getSolidRaycastParams(): RaycastParams
+	local now = os.clock()
+	if cachedSolidParams and now < solidParamsExpireAt then
+		return cachedSolidParams
+	end
+
 	local exclude: { Instance } = {}
-	if activeChar then
-		table.insert(exclude, activeChar)
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr.Character then
+			table.insert(exclude, plr.Character)
+		end
 	end
 	for _, waterPart in ipairs(CollectionService:GetTagged("Water")) do
 		table.insert(exclude, waterPart)
+	end
+	for _, folderName in ipairs({
+		"ClientOceanVisuals",
+		"LocalBoatWaterVfx",
+		"LocalOceanSurfaceAccents",
+		"LocalBeachSwash",
+		"LocalUnderwaterDetails",
+		"NetCastingVisuals",
+		"FishShadows",
+		"VisibleFishPrototypeVisuals",
+	}) do
+		local folder = workspace:FindFirstChild(folderName)
+		if folder then
+			table.insert(exclude, folder)
+		end
 	end
 	local outerWaters = workspace:FindFirstChild("OuterWaters")
 	local hazeFolder = outerWaters and outerWaters:FindFirstChild("OceanDepthHazeLayers")
@@ -353,28 +412,59 @@ local function raycastSolidGroundBelow(pos: Vector3, maxDist: number): RaycastRe
 		table.insert(exclude, deepBackdrop)
 	end
 
-	local rayOrigin = pos + Vector3.new(0, 0.5, 0)
-	local rayDir = Vector3.new(0, -(maxDist + 0.5), 0)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = exclude
+	params.IgnoreWater = true
+	params.RespectCanCollide = true
+	cachedSolidParams = params
+	solidParamsExpireAt = now + 0.5
+	return params
+end
 
-	for _ = 1, 5 do
-		local params = RaycastParams.new()
-		params.FilterType = Enum.RaycastFilterType.Exclude
-		params.FilterDescendantsInstances = exclude
-		local hit = workspace:Raycast(rayOrigin, rayDir, params)
-		if not hit then
-			return nil
+local function raycastSolidGroundBelow(pos: Vector3, maxDist: number): RaycastResult?
+	local params = getSolidRaycastParams()
+	local hit = workspace:Raycast(pos + Vector3.new(0, 0.5, 0), Vector3.new(0, -(maxDist + 0.5), 0), params)
+	if not hit then
+		return nil
+	end
+	if hit.Material == Enum.Material.Water or hit.Instance.Name == "Water" then
+		return nil
+	end
+	return hit
+end
+
+local function detectClimbableLedge(pos: Vector3, forwardDir: Vector3, surfaceY: number): (number?, Vector3?)
+	if forwardDir.Magnitude < 1e-3 then
+		return nil, nil
+	end
+	local dir = forwardDir.Unit
+	local params = getSolidRaycastParams()
+	local probeTopY = surfaceY + LEDGE_MAX_HEIGHT + 1.2
+	local probeSpan = LEDGE_MAX_HEIGHT + 2.2
+
+	for _, ahead in ipairs({ 2.2, 3.6 }) do
+		local probeOrigin = Vector3.new(pos.X + dir.X * ahead, probeTopY, pos.Z + dir.Z * ahead)
+		local hit = workspace:Raycast(probeOrigin, Vector3.new(0, -probeSpan, 0), params)
+		if hit and hit.Normal.Y >= 0.65 and hit.Material ~= Enum.Material.Water then
+			local ledgeHeight = hit.Position.Y - surfaceY
+			if ledgeHeight >= LEDGE_MIN_HEIGHT and ledgeHeight <= LEDGE_MAX_HEIGHT then
+				-- Confirm headspace above the landing spot so we do not launch into an overhang.
+				local clearCheck = workspace:Raycast(hit.Position + Vector3.new(0, 0.35, 0), Vector3.new(0, 4.2, 0), params)
+				if not clearCheck then
+					return hit.Position.Y, dir
+				end
+			end
 		end
-		local part = hit.Instance
-		if part and part:IsA("BasePart") and part.CanCollide and part.Name ~= "Water" and hit.Material ~= Enum.Material.Water then
-			return hit
-		end
-		table.insert(exclude, part)
 	end
 
-	return nil
+	return nil, nil
 end
 
 local function isDiveKeyHeld(): boolean
+	if touchDiveHeld then
+		return true
+	end
 	if UserInputService:GetFocusedTextBox() ~= nil then
 		return false
 	end
@@ -384,7 +474,7 @@ local function isDiveKeyHeld(): boolean
 end
 
 local function isRiseInputHeld(humanoid: Humanoid): boolean
-	if humanoid.Jump then
+	if touchRiseHeld or humanoid.Jump then
 		return true
 	end
 	if UserInputService:GetFocusedTextBox() ~= nil then
@@ -412,29 +502,207 @@ local function trySurfaceExitJump()
 
 	local pos = hrp.Position
 	local surfaceY = sampleSurfaceY(pos.X, pos.Z)
-	local surfaceTargetY = surfaceY + SURFACE_FLOAT_OFFSET
+	local surfaceTargetY = surfaceY + SURFACE_TREAD_FLOAT_OFFSET
 
-	-- Only vault out of water when near the surface (deep underwater Jump swims upward instead)
-	if pos.Y < surfaceTargetY - 2.3 then
+	-- Deep underwater Jump swims upward smoothly instead of triggering an exit hop.
+	if pos.Y < surfaceTargetY - 1.8 then
 		return
 	end
+
+	local moveDir = humanoid.MoveDirection
+	local flatMove = Vector3.new(moveDir.X, 0, moveDir.Z)
+	local yawDir = Vector3.new(-math.sin(currentYaw), 0, -math.cos(currentYaw))
+	local probeDir = if flatMove.Magnitude > 1e-3
+		then flatMove.Unit
+		elseif yawDir.Magnitude > 1e-3 then yawDir.Unit
+		else Vector3.new(0, 0, -1)
+
+	local ledgeTopY, vaultDir = detectClimbableLedge(pos, probeDir, surfaceY)
 
 	exitJumpCooldownUntil = now + EXIT_JUMP_COOLDOWN_SECONDS
 	exitSuppressUntil = now + EXIT_JUMP_SUPPRESS_SECONDS
 	disableSwimConstraint(true)
 
-	local moveDir = humanoid.MoveDirection
-	local flatMove = Vector3.new(moveDir.X, 0, moveDir.Z)
-	if flatMove.Magnitude > 1e-3 then
-		flatMove = flatMove.Unit
+	local upVel = OPEN_WATER_HOP_VELOCITY
+	local horizDir = if flatMove.Magnitude > 1e-3 then flatMove.Unit else Vector3.zero
+	local horizSpeed = EXIT_JUMP_FORWARD_SPEED
+
+	if ledgeTopY and vaultDir then
+		local neededRise = math.max(1.2, (ledgeTopY + 1.55) - pos.Y)
+		local g = math.max(workspace.Gravity, 100)
+		upVel = math.clamp(math.sqrt(2 * g * neededRise), MIN_VAULT_UP_VELOCITY, MAX_VAULT_UP_VELOCITY)
+		horizDir = vaultDir
+		horizSpeed = VAULT_FORWARD_SPEED
 	end
 
 	humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
 	hrp.AssemblyLinearVelocity = Vector3.new(
-		flatMove.X * EXIT_JUMP_FORWARD_SPEED,
-		EXIT_JUMP_UP_VELOCITY,
-		flatMove.Z * EXIT_JUMP_FORWARD_SPEED
+		horizDir.X * horizSpeed,
+		upVel,
+		horizDir.Z * horizSpeed
 	)
+end
+
+local function makeTouchSwimButton(parent: ScreenGui, name: string, labelText: string, posYOffset: number): (TextButton, UIStroke)
+	local btn = Instance.new("TextButton")
+	btn.Name = name
+	btn.AnchorPoint = Vector2.new(1, 1)
+	btn.Position = UDim2.new(1, -16, 1, posYOffset)
+	btn.Size = UDim2.fromOffset(88, 44)
+	btn.AutoButtonColor = false
+	btn.BackgroundColor3 = NauticalUi.Colors.Deep
+	btn.BackgroundTransparency = 0.08
+	btn.BorderSizePixel = 0
+	btn.FontFace = NauticalUi.Fonts.Strong
+	btn.Text = labelText
+	btn.TextSize = 15
+	btn.TextColor3 = NauticalUi.Colors.Cream
+	btn.Visible = false
+	btn.Parent = parent
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = btn
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = NauticalUi.Colors.Brass
+	stroke.Thickness = 1.6
+	stroke.Transparency = 0.15
+	stroke.Parent = btn
+
+	return btn, stroke
+end
+
+updateTouchControlsVisual = function()
+	local diveBtn, diveStroke = touchDiveBtn, touchDiveStroke
+	local riseBtn, riseStroke = touchRiseBtn, touchRiseStroke
+	if not diveBtn or not diveStroke or not riseBtn or not riseStroke then
+		return
+	end
+
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	local modalOpen = playerGui ~= nil and playerGui:GetAttribute("NauticalModalOpen") == true
+	local photoMode = localPlayer:GetAttribute("PhotoModeActive") == true
+	local seated = activeHumanoid ~= nil and activeHumanoid.SeatPart ~= nil
+	local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+	local show = isTouch and isSwimming and not modalOpen and not photoMode and not seated
+
+	local gui = touchGui
+	local camera = workspace.CurrentCamera
+	local safeH = if gui and gui.AbsoluteSize.Y > 0
+		then gui.AbsoluteSize.Y
+		elseif camera then camera.ViewportSize.Y
+		else 768
+	local shortLandscape = safeH < 460
+	diveBtn.Size = UDim2.fromOffset(if shortLandscape then 72 else 88, if shortLandscape then 36 else 44)
+	riseBtn.Size = UDim2.fromOffset(if shortLandscape then 72 else 88, if shortLandscape then 36 else 44)
+	diveBtn.TextSize = if shortLandscape then 13 else 15
+	riseBtn.TextSize = if shortLandscape then 13 else 15
+	diveBtn.Position = UDim2.new(1, -16, 1, if shortLandscape then -114 else -172)
+	riseBtn.Position = UDim2.new(1, -16, 1, if shortLandscape then -160 else -224)
+
+	diveBtn.Visible = show
+	riseBtn.Visible = show
+	if not show then
+		touchDiveHeld = false
+		touchRiseHeld = false
+		activeDiveTouch = nil
+		activeRiseTouch = nil
+	end
+
+	if touchDiveHeld then
+		diveBtn.BackgroundColor3 = NauticalUi.Colors.Panel:Lerp(NauticalUi.Colors.Sea, 0.28)
+		diveStroke.Color = NauticalUi.Colors.Sea
+	else
+		diveBtn.BackgroundColor3 = NauticalUi.Colors.Deep
+		diveStroke.Color = NauticalUi.Colors.Brass
+	end
+
+	if touchRiseHeld then
+		riseBtn.BackgroundColor3 = NauticalUi.Colors.Panel:Lerp(NauticalUi.Colors.Sea, 0.28)
+		riseStroke.Color = NauticalUi.Colors.Sea
+	else
+		riseBtn.BackgroundColor3 = NauticalUi.Colors.Deep
+		riseStroke.Color = NauticalUi.Colors.Brass
+	end
+end
+
+local function ensureTouchControls()
+	if touchGui and touchGui.Parent then
+		return
+	end
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui") or localPlayer:WaitForChild("PlayerGui")
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "WaterSwimTouchHUD"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = false
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	gui.DisplayOrder = 15
+	gui.Parent = playerGui
+
+	local riseBtn, riseStroke = makeTouchSwimButton(gui, "SwimUpButton", "Up", -224)
+	local diveBtn, diveStroke = makeTouchSwimButton(gui, "SwimDiveButton", "Dive", -172)
+
+	table.insert(touchConnections, diveBtn.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			activeDiveTouch = input
+			touchDiveHeld = true
+			updateTouchControlsVisual()
+		end
+	end))
+	table.insert(touchConnections, riseBtn.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			activeRiseTouch = input
+			touchRiseHeld = true
+			updateTouchControlsVisual()
+			trySurfaceExitJump()
+		end
+	end))
+	table.insert(touchConnections, UserInputService.InputEnded:Connect(function(input: InputObject)
+		if input == activeDiveTouch then
+			activeDiveTouch = nil
+			touchDiveHeld = false
+			updateTouchControlsVisual()
+		end
+		if input == activeRiseTouch then
+			activeRiseTouch = nil
+			touchRiseHeld = false
+			updateTouchControlsVisual()
+		end
+	end))
+
+	table.insert(touchConnections, playerGui:GetAttributeChangedSignal("NauticalModalOpen"):Connect(updateTouchControlsVisual))
+	table.insert(touchConnections, UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateTouchControlsVisual))
+	table.insert(touchConnections, localPlayer:GetAttributeChangedSignal("PhotoModeActive"):Connect(updateTouchControlsVisual))
+	table.insert(touchConnections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateTouchControlsVisual))
+
+	touchGui = gui
+	touchDiveBtn = diveBtn
+	touchDiveStroke = diveStroke
+	touchRiseBtn = riseBtn
+	touchRiseStroke = riseStroke
+	updateTouchControlsVisual()
+end
+
+local function destroyTouchControls()
+	for _, conn in ipairs(touchConnections) do
+		conn:Disconnect()
+	end
+	table.clear(touchConnections)
+	touchDiveHeld = false
+	touchRiseHeld = false
+	activeDiveTouch = nil
+	activeRiseTouch = nil
+	if touchGui and touchGui.Parent then
+		touchGui:Destroy()
+	end
+	touchGui = nil
+	touchDiveBtn = nil
+	touchDiveStroke = nil
+	touchRiseBtn = nil
+	touchRiseStroke = nil
 end
 
 local function bindCharacter(char: Model)
@@ -449,6 +717,13 @@ local function bindCharacter(char: Model)
 	if humanoid and humanoid:IsA("Humanoid") and hrp and hrp:IsA("BasePart") then
 		activeHumanoid = humanoid
 		activeHrp = hrp
+		solidParamsExpireAt = 0
+		seatChangedConn = humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
+			if humanoid.SeatPart ~= nil and isSwimming then
+				disableSwimConstraint(false)
+			end
+			updateTouchControlsVisual()
+		end)
 		-- Preload swim tracks cleanly once Animate initializes
 		task.defer(function()
 			if activeChar == char and activeHumanoid == humanoid then
@@ -493,7 +768,6 @@ local function onHeartbeat(dt: number)
 	end
 
 	local surfaceY = sampleSurfaceY(pos.X, pos.Z)
-	local surfaceTargetY = surfaceY + SURFACE_FLOAT_OFFSET
 	local diveKeyHeld = isDiveKeyHeld()
 	local riseHeld = isRiseInputHeld(humanoid)
 
@@ -502,23 +776,24 @@ local function onHeartbeat(dt: number)
 		if pos.Y >= surfaceY + ENTER_WATER_OFFSET then
 			return
 		end
-		-- Let players wade onto gently sloping beaches without buoyancy yanking them
-		if pos.Y >= surfaceY - 1.8 and not diveKeyHeld then
-			local groundHit = raycastSolidGroundBelow(pos, 3.6)
-			if groundHit and groundHit.Position.Y >= surfaceY - 2.2 then
+		-- Let players wade onto gently sloping beaches without PlatformStand flicker.
+		if not diveKeyHeld then
+			local groundHit = raycastSolidGroundBelow(pos, 4.2)
+			if groundHit and groundHit.Position.Y >= surfaceY - WADE_FLOOR_DEPTH then
 				return
 			end
 		end
 		justEntered = true
 	else
-		-- Exit swimming if lifted onto land, pier, or teleported above water
+		-- Exit swimming if lifted onto land, pier, or teleported above water.
 		if pos.Y > surfaceY + EXIT_WATER_OFFSET then
 			disableSwimConstraint(true)
 			return
 		end
-		if pos.Y >= surfaceY - 1.45 and not diveKeyHeld then
-			local shoreHit = raycastSolidGroundBelow(pos, 3.6)
-			if shoreHit and shoreHit.Position.Y >= surfaceY - 1.5 then
+		-- Clean 0.6-stud hysteresis band (enter floor < -2.6, exit floor >= -2.0).
+		if pos.Y >= surfaceY - 1.35 and not diveKeyHeld then
+			local shoreHit = raycastSolidGroundBelow(pos, 4.0)
+			if shoreHit and shoreHit.Position.Y >= surfaceY - SHORE_EXIT_FLOOR_DEPTH then
 				disableSwimConstraint(true)
 				return
 			end
@@ -550,6 +825,9 @@ local function onHeartbeat(dt: number)
 	else
 		flatMove = Vector3.zero
 	end
+
+	local floatOffset = SURFACE_TREAD_FLOAT_OFFSET + (SURFACE_SWIM_FLOAT_OFFSET - SURFACE_TREAD_FLOAT_OFFSET) * moveMag
+	local surfaceTargetY = surfaceY + floatOffset
 
 	local cam = workspace.CurrentCamera
 	local camLookY = if cam then cam.CFrame.LookVector.Y else 0
@@ -599,7 +877,9 @@ local function onHeartbeat(dt: number)
 	lv.VectorVelocity = currentSwimVel
 	lv.Enabled = true
 
-	-- Smooth facing yaw + natural body pitch for treading, horizontal swimming, diving, and rising
+	-- Smooth facing yaw + natural body pitch for treading, horizontal swimming, diving, and rising.
+	-- In Roblox R15, the swim animation is authored upright along +Y, so -90 deg around local +X
+	-- places the avatar horizontally face-down, and < -90 deg pitches head-first downward.
 	local orientAlpha = 1 - math.exp(-clampedDt * ORIENTATION_SMOOTH_RATE)
 	if moveMag > 0.12 then
 		local targetYaw = math.atan2(-flatMove.X, -flatMove.Z)
@@ -613,17 +893,20 @@ local function onHeartbeat(dt: number)
 	local targetPitch = 0
 	if isMovingActively then
 		if diveKeyHeld and moveMag <= 0.12 then
-			targetPitch = math.rad(-62)
+			targetPitch = math.rad(-140)
 		elseif riseHeld and submerged and moveMag <= 0.12 then
-			targetPitch = math.rad(-8)
+			targetPitch = math.rad(-18)
+		elseif not submerged and not diveKeyHeld and not pitchDiving then
+			-- Horizontal surface swim with head slightly lifted above the waterline
+			targetPitch = math.rad(-76)
 		else
-			-- Streamlined forward swim lean (-42 deg horizontal) blended with dive/rise angle
-			local swimAngle = math.atan2(currentSwimVel.Y, math.max(horizVelMag, 6))
-			targetPitch = math.clamp(math.rad(-42) + swimAngle * 0.65, math.rad(-76), math.rad(-4))
+			-- Streamlined horizontal underwater glide (-86 deg) tilted smoothly into dives and ascents
+			local swimAngle = math.atan2(currentSwimVel.Y, math.max(horizVelMag, 4))
+			targetPitch = math.clamp(math.rad(-86) + swimAngle * 0.85, math.rad(-148), math.rad(-18))
 		end
 	else
 		-- Upright gentle tread-water posture when hovering/floating still
-		targetPitch = math.rad(-4)
+		targetPitch = math.rad(-8)
 	end
 
 	currentPitch = currentPitch + (targetPitch - currentPitch) * orientAlpha
@@ -644,6 +927,8 @@ function WaterSwimController.Init()
 	initialized = true
 	localPlayer:SetAttribute("IsSwimming", false)
 	localPlayer:SetAttribute("IsDiving", false)
+
+	ensureTouchControls()
 
 	charAddedConn = localPlayer.CharacterAdded:Connect(bindCharacter)
 	charRemovingConn = localPlayer.CharacterRemoving:Connect(cleanupCharacterObjects)
@@ -672,6 +957,7 @@ function WaterSwimController.Destroy()
 		charRemovingConn:Disconnect()
 		charRemovingConn = nil
 	end
+	destroyTouchControls()
 	cleanupCharacterObjects()
 	initialized = false
 end

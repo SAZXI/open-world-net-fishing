@@ -9,6 +9,7 @@ updated: 2026-12-18
 
 ## Game art, animation and effects
 
+- [[Environment Atmosphere and VFX Research]]
 - [[Pixar Color and Attention Study]]
 
 - [[Animation Study Guide]]
@@ -16,6 +17,7 @@ updated: 2026-12-18
 - [[Cute Stylized Fantasy Fish Design Reference]]
 - [[Design and Game Research Reference]]
 - [[Fishnett VFX Design Studies]]
+- [[Frolicgame Roblox Weather System Reference]]
 - [[Horizon Low Poly Map Design Workbook]]
 - [[Horizon Map Reference Index]]
 - [[Fisch Mutation VFX Catalog]]

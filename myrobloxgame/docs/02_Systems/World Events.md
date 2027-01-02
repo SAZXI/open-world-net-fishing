@@ -7,6 +7,9 @@ updated: 2026-12-27
 
 # World Events — Ocean Surges (M4)
 
+See [[Fishnett World Event Design Study]] for the graphics review, proposed event transitions and original sound studies.
+See [[Fishnett World Event Anticipation Plan]] for the researched Deep Frenzy participation pilot.
+
 > **Presentation:** World Status separates time, weather and tide from event effects. Harbor Signal’s Tide Signal is a temporary announcement with the active event available afterward in World Status. End-to-end live-event presentation still needs verification. See [[Fishnett UI and HUD Design Plan]].
 
 Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and Weather]], [[Fish Spawner System]], [[Story System]], [[Lore_and_Concept]], and [[RemoteEvent Contracts]]. *(Mechanics-only at launch: companion audio playback and animated climax cutscenes remain deferred).*
@@ -40,3 +43,9 @@ Server-wide ocean surge event rotation built on top of [[Tides, Day-Night, and W
 - `/event stormsurge [seconds]` (or `/event storm [seconds]`) — Starts `StormSurge` immediately (`150s` default).
 - `/event warn [eventId] [seconds]` — Starts the Warning countdown for `glowtide` (default), `nightdrift`, `deepfrenzy`, or `stormsurge`.
 - `/event clear` (or `/event stop`) — Resets any active or warning event back to `Idle`.
+
+### Water particles and coastal skies
+- **Glowtide Surge:** a broad mint-to-gold plankton crest that travels across neighboring patches, under warm cream cloud light and a sea-glass horizon.
+- **Night Drift:** sparse silver-blue pearls that travel slowly along checked water strips; cool indigo haze against a thinner cloud layer. The real time of day still applies.
+- **Deep Frenzy:** tight jade-to-coral foam clusters with two quick pulses and a lull with heavier, dark green-gray cloud cover. Actual fishing markers remain separate.
+- Particles spawn from individually checked points, stay at the wave surface, and are cleared before a point is moved or disabled. Reduced Motion evens out the pulses and low effects lowers density. Sky changes blend through Terrain Clouds and Atmosphere without event geometry in the sky. Existing Squall remains dominant and Storm Surge is unchanged.

@@ -5,6 +5,7 @@
 	- Clickable WorldStatusPopover showing Time, Weather, Tide, and active modifiers.
 ]]
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -85,8 +86,16 @@ local function setToastVisible(visible: boolean)
 	if gui then
 		gui:SetAttribute("TideSignalBannerVisible", visible)
 		gui:SetAttribute("TideSignalBannerReservesStatus", reservesStatus and visible)
+		gui:SetAttribute("HarborWorldStatusPillVisible", eventPill.Visible)
 	end
 end
+
+local warningDetails: { [WorldEventConfig.WorldEventId]: string } = {
+	GlowtideSurge = "Star fish favored",
+	NightDrift = "Fish outer waters",
+	DeepFrenzy = "Fish outer waters",
+	StormSurge = "Ready a Storm Net",
+}
 
 local function showEventToast(spec: WorldEventConfig.WorldEventSpec, phase: string, endsAt: number)
 	local gui = eventToastGui
@@ -98,8 +107,8 @@ local function showEventToast(spec: WorldEventConfig.WorldEventSpec, phase: stri
 	eventToastPhase.Text = if upcoming then "WORLD EVENT  /  UPCOMING" elseif ended then "WORLD EVENT  /  ENDED" else "WORLD EVENT  /  LIVE"
 	eventToastPhase.TextColor3 = accent
 	eventToastLabel.Text = if ended then spec.DisplayName .. " ended" else spec.DisplayName
-	eventToastDetail.Text = if upcoming then "A new event is about to start"
-		elseif ended then "Normal fishing conditions restored"
+	eventToastDetail.Text = if upcoming then warningDetails[spec.Id]
+		elseif ended then "Event bonuses ended"
 		else (string.split(spec.SummaryText, utf8.char(0x2022))[1]:gsub("%s+$", ""))
 	eventToastStroke.Color = accent
 	eventToastAccent.BackgroundColor3 = accent
@@ -134,7 +143,7 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 	local activeState = state or WorldEnvironmentController.GetState()
 	local eventState = WorldEnvironmentController.GetEventState()
 	local phaseSpec = WorldEnvironmentConfig.TIME_PHASES[activeState.timePhase] or WorldEnvironmentConfig.TIME_PHASES.Day
-	local weatherSpec = WorldEnvironmentConfig.WEATHERS[activeState.weather] or WorldEnvironmentConfig.WEATHERS.Clear
+	local weatherDisplayName = WorldEnvironmentConfig.FormatWeatherDisplayName(activeState.weather, activeState.hasMist)
 	local tideSpec = WorldEnvironmentConfig.TIDES[activeState.tide] or WorldEnvironmentConfig.TIDES.Mid
 
 	local now = workspace:GetServerTimeNow()
@@ -142,7 +151,7 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 	local isEventActive = eventState.phase == "Active" and eventState.phaseEndsAt > now
 	local eventSpec = if isEventWarning or isEventActive then WorldEventConfig.GetSpec(eventState.eventId) else nil
 	if eventToastGui then
-		eventToastGui:SetAttribute("HarborWeatherAndTide", weatherSpec.DisplayName .. " · " .. tideSpec.DisplayName)
+		eventToastGui:SetAttribute("HarborWeatherAndTide", weatherDisplayName .. " · " .. tideSpec.DisplayName)
 	end
 	hasWorldEvent = eventSpec ~= nil
 	if eventPill and eventToastFrame then setToastVisible(eventToastFrame.Visible) end
@@ -166,14 +175,14 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 		elseif isEventWarning and eventSpec then
 			statusLabel.Text = string.format("%s  |  in %s", eventSpec.ShortLabel, countdownStr)
 		else
-			statusLabel.Text = string.format("%s • %s • %s", phaseSpec.DisplayName, weatherSpec.DisplayName, tideSpec.DisplayName)
+			statusLabel.Text = string.format("%s • %s • %s", phaseSpec.DisplayName, weatherDisplayName, tideSpec.DisplayName)
 		end
 	end
 
 	if popoverFrame and popoverFrame.Visible then
 		local clock = WorldEnvironmentConfig.FormatClockTime(WorldEnvironmentController.GetCurrentClockTime())
 		popoverHeaderLabel.Text = phaseSpec.DisplayName .. "  " .. clock
-		popoverWeatherLabel.Text = weatherSpec.DisplayName
+		popoverWeatherLabel.Text = weatherDisplayName
 		popoverTideLabel.Text = tideSpec.DisplayName
 
 		local nextEventIn = if eventState.phase == "Idle" then eventState.nextEventAt - now else 0
@@ -193,7 +202,7 @@ local function refreshUi(state: WorldEnvironmentConfig.WorldStatePayload?)
 			popoverProgress.Size = UDim2.fromScale(math.clamp(remainingSeconds / duration, 0, 1), 1)
 		end
 
-		local summary = WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather)
+		local summary = WorldEnvironmentConfig.DescribeActiveModifiers(activeState.tide, activeState.weather, activeState.hasMist)
 		popoverModifiersLabel.Text = if summary == "Calm coastal baseline" then "No weather or tide bonuses." else summary
 	end
 end
@@ -459,24 +468,72 @@ local function buildGui()
 	local function updateLayout()
 		local camera = workspace.CurrentCamera
 		local viewport = if camera then camera.ViewportSize else Vector2.new(1024, 768)
-		local compact = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-			or viewport.X < 800 or viewport.Y < 500
-		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		local x = if touch and viewport.X >= 360 then 14 else 70
-		local y = if touch and viewport.X >= 360 then 110 else 59
-		pillBtn.Position = UDim2.fromOffset(x, y)
-		pillBtn.Size = UDim2.fromOffset(if compact then 154 else 178, if touch then 35 else 32)
 		local safeWidth = if screenGui.AbsoluteSize.X > 0 then math.min(viewport.X, screenGui.AbsoluteSize.X) else viewport.X
-		reservesStatus = safeWidth < 600
+		local safeHeight = if screenGui.AbsoluteSize.Y > 0 then math.min(viewport.Y, screenGui.AbsoluteSize.Y) else viewport.Y
+		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			or (UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled)
+		local compact = touch or viewport.X < 800 or viewport.Y < 500
+		local landscapePhone = compact and safeHeight < 460
+		local coreBottom = math.max(GuiService:GetGuiInset().Y, GuiService.TopbarInset.Max.Y)
+		local topLeftY = math.max(0, math.ceil(coreBottom - screenGui.AbsolutePosition.Y)) + 8
+
+		local leftRailRightAttr = playerGui:GetAttribute("HarborLeftRailRight")
+		local leftRailRight = if typeof(leftRailRightAttr) == "number" and leftRailRightAttr > 0
+			then leftRailRightAttr
+			elseif landscapePhone then 106
+			elseif compact then (if safeWidth < 500 then 64 else 78)
+			else 0
+		local isPhone = touch and math.min(safeWidth, safeHeight) < 500
+
+		if landscapePhone then
+			-- Landscape phone: LocationBanner is centered at top (Y=8..42);
+			-- place WorldStatusPill centered cleanly beneath it with 6px gap.
+			pillBtn.AnchorPoint = Vector2.new(0.5, 0)
+			pillBtn.Position = UDim2.new(0.5, 0, 0, 48)
+			pillBtn.Size = UDim2.fromOffset(math.clamp(math.floor(safeWidth - 310), 124, 142), 34)
+		elseif compact then
+			-- Tablet & portrait phone: place WorldStatusPill to the right of the left NavigationRail.
+			local x = leftRailRight + 8
+			local headerH = if isPhone then 36 else 44
+			local maxPillW = math.max(110, math.floor(safeWidth - x - (if isPhone then 124 else 144)))
+			pillBtn.AnchorPoint = Vector2.zero
+			pillBtn.Position = UDim2.fromOffset(x, topLeftY + headerH + 8)
+			pillBtn.Size = UDim2.fromOffset(math.min(if isPhone then 142 else 164, maxPillW), if isPhone then 36 elseif touch then 44 else 34)
+		else
+			pillBtn.AnchorPoint = Vector2.zero
+			pillBtn.Position = UDim2.fromOffset(66, topLeftY + 51)
+			pillBtn.Size = UDim2.fromOffset(179, 32)
+		end
+
+		reservesStatus = safeWidth < 600 or landscapePhone
 		local wide = not compact and safeWidth >= 950
 		local midsize = not compact and not wide
-		local bannerWidth = if wide then math.min(406, safeWidth - 580)
-			elseif reservesStatus then math.min(300, safeWidth - 24)
-			elseif midsize then math.clamp(safeWidth - 576, 216, 320)
-			else math.min(300, safeWidth - 360)
-		local bannerHeight = if wide then 74 else 67
-		eventToastFrame.Position = UDim2.new(0.5, 0, 0, if reservesStatus then (if touch then 158 else 84) elseif midsize then 77 else 8)
-		eventToastFrame.Size = UDim2.fromOffset(bannerWidth, bannerHeight)
+		local bannerHeight = if wide then 74 elseif landscapePhone then 58 else 67
+		if landscapePhone then
+			local bannerWidth = math.clamp(math.floor(safeWidth - 250), 210, 272)
+			eventToastFrame.AnchorPoint = Vector2.new(0.5, 0)
+			eventToastFrame.Position = UDim2.new(0.5, 0, 0, 48)
+			eventToastFrame.Size = UDim2.fromOffset(bannerWidth, bannerHeight)
+		elseif compact and safeWidth < 500 then
+			-- Portrait phone: align right of the left NavigationRail so it never clips or overlaps it.
+			local bannerWidth = math.max(200, math.floor(safeWidth - leftRailRight - 20))
+			eventToastFrame.AnchorPoint = Vector2.new(1, 0)
+			eventToastFrame.Position = UDim2.new(1, -10, 0, topLeftY + 44)
+			eventToastFrame.Size = UDim2.fromOffset(bannerWidth, bannerHeight)
+		elseif compact then
+			-- Tablet: open top-center strip between top-left location and top-right wallet.
+			local bannerWidth = math.clamp(math.floor(safeWidth - 400), 240, 340)
+			eventToastFrame.AnchorPoint = Vector2.new(0.5, 0)
+			eventToastFrame.Position = UDim2.new(0.5, 0, 0, 8)
+			eventToastFrame.Size = UDim2.fromOffset(bannerWidth, bannerHeight)
+		else
+			local bannerWidth = if wide then math.min(406, safeWidth - 580)
+				elseif midsize then math.clamp(safeWidth - 576, 216, 320)
+				else math.min(300, safeWidth - 360)
+			eventToastFrame.AnchorPoint = Vector2.new(0.5, 0)
+			eventToastFrame.Position = UDim2.new(0.5, 0, 0, if midsize then (topLeftY + 12) else 8)
+			eventToastFrame.Size = UDim2.fromOffset(bannerWidth, bannerHeight)
+		end
 		local textX = if wide then 55 else 44
 		eventToastClockPanel.Size = UDim2.fromOffset(if wide then 69 else 54, 34)
 		eventToastPhase.Position = UDim2.fromOffset(textX, 9)
@@ -496,10 +553,18 @@ local function buildGui()
 	end
 	local cameraConnection = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewport)
 	local inputConnection = UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateLayout)
+	local topbarConnection = GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(updateLayout)
+	local posConnection = screenGui:GetPropertyChangedSignal("AbsolutePosition"):Connect(updateLayout)
+	local sizeConnection = screenGui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateLayout)
+	local railConnection = playerGui:GetAttributeChangedSignal("HarborLeftRailRight"):Connect(updateLayout)
 	screenGui.Destroying:Connect(function()
 		if viewportConnection then viewportConnection:Disconnect() end
 		cameraConnection:Disconnect()
 		inputConnection:Disconnect()
+		topbarConnection:Disconnect()
+		posConnection:Disconnect()
+		sizeConnection:Disconnect()
+		railConnection:Disconnect()
 	end)
 	bindViewport()
 end

@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "restored": true,
+  "error": "",
+  "results": [
+    {
+      "profile": {
+        "gpuFrameElapsedMs": {
+          "count": 0
+        },
+        "updateScopeMs": {
+          "count": 0
+        },
+        "cpuFrameMs": {
+          "count": 0
+        },
+        "timerId": 0
+      },
+      "meanLoopMs": 3.944373332099834,
+      "label": "stationary baseline",
+      "cacheRebuilds": 0,
+      "p95LoopMs": 4.209100006846711,
+      "p95FrameMs": 18.152400851249695,
+      "p50LoopMs": 3.8862999936100096
+    },
+    {
+      "profile": {
+        "gpuFrameElapsedMs": {
+          "count": 0
+        },
+        "updateScopeMs": {
+          "count": 0
+        },
+        "cpuFrameMs": {
+          "count": 0
+        },
+        "timerId": 0
+      },
+      "meanLoopMs": 3.3838083307879665,
+      "label": "stationary cached",
+      "cacheRebuilds": 1,
+      "p95LoopMs": 3.773500007810071,
+      "p95FrameMs": 17.97650009393692,
+      "p50LoopMs": 3.3327999990433455
+    },
+    {
+      "profile": {
+        "gpuFrameElapsedMs": {
+          "count": 0
+        },
+        "updateScopeMs": {
+          "count": 0
+        },
+        "cpuFrameMs": {
+          "count": 0
+        },
+        "timerId": 0
+      },
+      "meanLoopMs": 3.935206667423093,
+      "label": "moving baseline",
+      "cacheRebuilds": 0,
+      "p95LoopMs": 4.38850000500679,
+      "p95FrameMs": 18.108200281858444,
+      "p50LoopMs": 3.879399999277666
+    },
+    {
+      "profile": {
+        "gpuFrameElapsedMs": {
+          "count": 0
+        },
+        "updateScopeMs": {
+          "count": 0
+        },
+        "cpuFrameMs": {
+          "count": 0
+        },
+        "timerId": 0
+      },
+      "meanLoopMs": 3.305866668718712,
+      "label": "moving cached",
+      "cacheRebuilds": 2,
+      "p95LoopMs": 3.7588999839499593,
+      "p95FrameMs": 18.07349920272827,
+      "p50LoopMs": 3.198899998096749
+    }
+  ]
+}

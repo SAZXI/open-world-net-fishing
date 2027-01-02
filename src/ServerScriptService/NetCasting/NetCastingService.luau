@@ -98,6 +98,11 @@ type PlayerSession = {
 	challengeIsResisting: boolean,
 	challengePerfectHalfWidth: number,
 	challengeGoodHalfWidth: number,
+ fightActive: boolean,
+ fightStartAt: number,
+ fightCount: number,
+ fightLastSequence: number,
+ fightLastAt: number,
 	connections: { RBXScriptConnection },
 	characterConnections: { RBXScriptConnection },
 }
@@ -115,7 +120,6 @@ local NetCastingService = {}
 local sessions: { [Player]: PlayerSession } = {}
 local mockCoopByPlayer: { [Player]: MockCoopConfig } = {}
 local remotes: RemotesTable
-local challengeRng = Random.new()
 
 local function isFiniteNumber(n: any): boolean
 	return typeof(n) == "number" and n == n and math.abs(n) ~= math.huge
@@ -163,6 +167,7 @@ local function emitState(
 		isResisting: boolean?,
 		challengeWindow: ChallengeWindowPayload?,
 		challengeGrade: string?,
+ fightWindow: { startTime: number, duration: number, required: number, taps: number }?,
 		errorCode: string?,
 		coop: CoopStatusPayload?,
 	}?
@@ -202,7 +207,8 @@ local function emitState(
 		if extra.challengeWindow ~= nil then
 			payload.challengeWindow = extra.challengeWindow
 		end
-		if extra.challengeGrade ~= nil then
+		if extra.fightWindow ~= nil then payload.fightWindow = extra.fightWindow end
+  if extra.challengeGrade ~= nil then
 			payload.challengeGrade = extra.challengeGrade
 		end
 		if extra.errorCode ~= nil then
@@ -417,6 +423,14 @@ local function getAuthoritativeOrigin(player: Player): (boolean, Vector3?, Vecto
 		end
 		local look = flattenUnitXZ(seatPart.CFrame.LookVector) or Vector3.new(0, 0, -1)
 		return true, seatPart.Position, look, seatPart, nil
+	end
+
+	if
+		hrp.Position.Y < ZoneMapConfig.WATER_SURFACE_Y - 0.5
+		or humanoid:GetState() == Enum.HumanoidStateType.Swimming
+		or (humanoid.PlatformStand and hrp.Position.Y < ZoneMapConfig.WATER_SURFACE_Y + 0.5)
+	then
+		return false, nil, nil, nil, CastingConstants.ERROR_CODES.SWIMMING
 	end
 
 	local look = flattenUnitXZ(hrp.CFrame.LookVector) or Vector3.new(0, 0, -1)
@@ -701,6 +715,9 @@ local function computeSpecialNetPerks(
 			intervalMult = 0.78
 			bonusLuck = 0.30
 			openWaterMult = 1.0
+		elseif weather == "Rain" then
+			intervalMult = 0.84
+			bonusLuck = 0.20
 		elseif weather == "LightRain" then
 			intervalMult = 0.88
 			bonusLuck = 0.14
@@ -834,16 +851,10 @@ local function runCastCycle(
 
 	local challengeWindow: ChallengeWindowPayload? = nil
 	if castMode == CastingConstants.MODES.Challenge then
-		local center = math.floor(
-			challengeRng:NextNumber(CastingConstants.CHALLENGE_CENTER_MIN, CastingConstants.CHALLENGE_CENTER_MAX) * 1000
-				+ 0.5
-		) / 1000
+		local center = 0.5
 		local isResisting = initialShadow ~= nil and initialShadow.isResisting == true
-		local windowScale = if isResisting then CastingConstants.CHALLENGE_RESISTING_WINDOW_SCALE else 1.0
-		local _, _, _, _, eventChallengeWindowScale = WorldEventService.GetFishingModifiers(initialZoneId)
-		local effectiveWindowScale = windowScale * eventChallengeWindowScale
-		local perfHalf = math.min(0.14, CastingConstants.CHALLENGE_PERFECT_HALF_WIDTH * effectiveWindowScale)
-		local goodHalf = math.min(0.30, CastingConstants.CHALLENGE_GOOD_HALF_WIDTH * effectiveWindowScale)
+		local perfHalf = CastingConstants.CHALLENGE_PERFECT_HALF_WIDTH
+		local goodHalf = CastingConstants.CHALLENGE_GOOD_HALF_WIDTH
 		local startNow = workspace:GetServerTimeNow()
 		session.challengeActive = true
 		session.challengeResolved = false
@@ -907,7 +918,31 @@ local function runCastCycle(
 		end
 	end
 
-	-- Phase 2: Soaking
+	-- Gate all catch rolls and claims until the challenge succeeds.
+ while castMode == CastingConstants.MODES.Challenge and (session.challengeActive or session.fightActive) do
+  local now = workspace:GetServerTimeNow()
+  if session.challengeActive and ChallengeRound.Expire(session, now) then
+   cancelSession(session, "ChallengeTimeout", false, "CHALLENGE_TIMEOUT")
+   return
+  end
+  if session.fightActive and now > session.fightStartAt + CastingConstants.CHALLENGE_FIGHT_DURATION + CastingConstants.CHALLENGE_LATENCY_GRACE then
+   cancelSession(session, "FightTimeout", false, "CHALLENGE_FIGHT_FAILED")
+   return
+  end
+  task.wait(CastingConstants.MONITOR_STEP_SECONDS)
+  if not isSessionValidForCycle(session, cycleId) then return end
+  local ok, originNow, _, seatNow, err = getAuthoritativeOrigin(player)
+  if not ok or not originNow or seatNow ~= initialSeat or session.netId ~= netData.Id then
+   cancelSession(session, "ValidationFailed", true, err)
+   return
+  end
+  if horizontalDistance(originNow, initialTargetPos) > effectiveReach * CastingConstants.TETHER_MULTIPLIER then
+   cancelSession(session, "TetherBroken", true, CastingConstants.ERROR_CODES.TETHER_BROKEN)
+   return
+  end
+ end
+ if not isSessionValidForCycle(session, cycleId) then return end
+ -- Phase 2: Soaking
 	local effectiveRadius = netData.RingDiameter * 0.5 + 1.5
 	session.state = CastingConstants.STATES.Soaking
 	local initialHotspot = FishSpawnerService.GetActiveHotspotAtPos(initialTargetPos, effectiveRadius * 0.5)
@@ -1610,7 +1645,12 @@ local function setupPlayer(player: Player)
 		forcePityNext = false,
 		lastCoopKey = "",
 		lastBoatModel = getSeatedBoatModel(player),
-		challengeActive = false,
+		fightActive = false,
+ fightStartAt = 0,
+ fightCount = 0,
+ fightLastSequence = 0,
+ fightLastAt = -math.huge,
+ challengeActive = false,
 		challengeResolved = false,
 		challengeGrade = nil,
 		challengeWindowStartAt = 0,
@@ -1887,21 +1927,36 @@ local function onSetAutoCast(player: Player, payload: any)
 end
 
 local function onSubmitChallengeTiming(player: Player, payload: any)
-	local session = sessions[player]
-	if not session or not ChallengeRound.CanSubmit(session, payload) then
-		return
-	end
-
-	local grade = ChallengeRound.ResolveSubmission(session, workspace:GetServerTimeNow())
-
-	emitState(session, {
-		mode = session.castMode,
-		cycleId = session.cycleId,
-		challengeGrade = grade,
-		isResisting = session.challengeIsResisting,
-		targetPos = session.targetPos,
-		caughtCount = if session.state == CastingConstants.STATES.Soaking then #session.pendingCatches else nil,
-	})
+ local session = sessions[player]
+ if not session or typeof(payload) ~= "table" then return end
+ local now = workspace:GetServerTimeNow()
+ if payload.kind == "Fight" then
+  if payload.cycleId ~= session.cycleId or not session.fightActive then return end
+  if not ChallengeRound.SubmitFight(session, payload, now) then return end
+  if session.fightCount >= CastingConstants.CHALLENGE_FIGHT_TAPS then
+   session.fightActive = false
+   emitState(session, { mode = session.castMode, cycleId = session.cycleId, challengeGrade = session.challengeGrade, isResisting = true })
+  else
+   emitState(session, { mode = session.castMode, cycleId = session.cycleId, isResisting = true,
+    fightWindow = { startTime = session.fightStartAt, duration = CastingConstants.CHALLENGE_FIGHT_DURATION,
+     required = CastingConstants.CHALLENGE_FIGHT_TAPS, taps = session.fightCount } })
+  end
+  return
+ end
+ if not ChallengeRound.CanSubmit(session, payload) then return end
+ local grade = ChallengeRound.ResolveSubmission(session, now)
+ if grade == CastingConstants.CHALLENGE_GRADES.Miss then
+  emitState(session, { mode = session.castMode, cycleId = session.cycleId, challengeGrade = grade })
+  cancelSession(session, "ChallengeMiss", false, nil)
+ elseif session.challengeIsResisting then
+  session.fightActive = true
+  session.fightStartAt = now
+  emitState(session, { mode = session.castMode, cycleId = session.cycleId, isResisting = true,
+   fightWindow = { startTime = now, duration = CastingConstants.CHALLENGE_FIGHT_DURATION,
+    required = CastingConstants.CHALLENGE_FIGHT_TAPS, taps = 0 } })
+ else
+  emitState(session, { mode = session.castMode, cycleId = session.cycleId, challengeGrade = grade })
+ end
 end
 
 local function setupStudioDebugHook()

@@ -1,11 +1,11 @@
 --!strict
 --[[
-	Client-side running/sprinting controller for on-foot island traversal:
-	- Desktop: hold LeftShift or RightShift to run (ignored while typing in a TextBox).
-	- Gamepad: press ButtonL3 (left stick click) to toggle run, or hold ButtonL2.
-	- Touch: shows a compact Nautical-styled Run toggle pill when touch is the preferred input,
-	  automatically hidden during Photo Mode, open modals, swimming, or boat seating.
-	- Smoothly interpolates Humanoid.WalkSpeed (16 -> 24) and applies a subtle composable
+	Client-side running/walking controller for on-foot island traversal:
+	- Running (WalkSpeed 24) is the default movement speed on all devices (no touch Run HUD).
+	- Desktop: hold LeftShift or RightShift to walk slower (ignored while typing in a TextBox).
+	- Gamepad: press ButtonL3 (left stick click) to toggle slow walk.
+	- Touch: always runs by default when moving on foot.
+	- Smoothly interpolates Humanoid.WalkSpeed (24 <-> 16) and applies a subtle composable
 	  Camera.FieldOfView boost (+6 deg, skipped when Reduced Motion or Photo Mode is active).
 	- Publishes LocalPlayer attribute "IsRunning" for other client VFX/audio controllers.
 ]]
@@ -14,7 +14,6 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local NauticalUi = require(script.Parent.Parent:WaitForChild("NauticalUi"))
 local HudMotion = require(script.Parent.Parent:WaitForChild("HudMotion"))
 
 local WALK_SPEED = 16
@@ -29,18 +28,12 @@ local PlayerRunController = {}
 local localPlayer = Players.LocalPlayer
 local initialized = false
 local isRunning = false
-local touchRunToggled = false
-local gamepadRunToggled = false
+local gamepadWalkToggled = false
 
 local activeHumanoid: Humanoid? = nil
 local baseWalkSpeed = WALK_SPEED
-local currentWalkSpeed = WALK_SPEED
+local currentWalkSpeed = RUN_SPEED
 local appliedFovOffset = 0
-
-local touchGui: ScreenGui? = nil
-local touchButton: TextButton? = nil
-local touchStroke: UIStroke? = nil
-local touchDot: Frame? = nil
 
 local connections: { RBXScriptConnection } = {}
 
@@ -51,123 +44,12 @@ local function setRunningAttribute(running: boolean)
 	end
 end
 
-local function isKeyboardRunHeld(): boolean
+local function isKeyboardWalkHeld(): boolean
 	if UserInputService:GetFocusedTextBox() ~= nil then
 		return false
 	end
 	return UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
 		or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
-end
-
-local function isGamepadRunHeld(): boolean
-	return UserInputService:IsKeyDown(Enum.KeyCode.ButtonL2)
-end
-
-local function updateTouchButtonVisual()
-	local btn = touchButton
-	local stroke = touchStroke
-	local dot = touchDot
-	if not btn or not stroke or not dot then
-		return
-	end
-
-	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
-	local modalOpen = playerGui ~= nil and playerGui:GetAttribute("NauticalModalOpen") == true
-	local photoMode = localPlayer:GetAttribute("PhotoModeActive") == true
-	local swimming = localPlayer:GetAttribute("IsSwimming") == true
-	local seated = activeHumanoid ~= nil and activeHumanoid.SeatPart ~= nil
-	local isTouch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-
-	btn.Visible = isTouch and not modalOpen and not photoMode and not swimming and not seated
-
-	if touchRunToggled then
-		btn.BackgroundColor3 = NauticalUi.Colors.Panel:Lerp(NauticalUi.Colors.Sea, 0.24)
-		stroke.Color = NauticalUi.Colors.Sea
-		dot.BackgroundColor3 = NauticalUi.Colors.Sea
-	else
-		btn.BackgroundColor3 = NauticalUi.Colors.Deep
-		stroke.Color = NauticalUi.Colors.Brass
-		dot.BackgroundColor3 = NauticalUi.Colors.Muted
-	end
-end
-
-local function ensureTouchButton()
-	if touchGui and touchGui.Parent then
-		return
-	end
-	local playerGui = localPlayer:WaitForChild("PlayerGui")
-
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "PlayerRunTouchHUD"
-	gui.ResetOnSpawn = false
-	gui.IgnoreGuiInset = true
-	gui.DisplayOrder = 15
-	gui.Parent = playerGui
-
-	local btn = Instance.new("TextButton")
-	btn.Name = "RunToggleButton"
-	btn.AnchorPoint = Vector2.new(1, 1)
-	btn.Position = UDim2.new(1, -16, 1, -172)
-	btn.Size = UDim2.fromOffset(88, 44)
-	btn.AutoButtonColor = false
-	btn.BackgroundColor3 = NauticalUi.Colors.Deep
-	btn.BackgroundTransparency = 0.08
-	btn.BorderSizePixel = 0
-	btn.Text = ""
-	btn.Visible = false
-	btn.Parent = gui
-
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 12)
-	corner.Parent = btn
-
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = NauticalUi.Colors.Brass
-	stroke.Thickness = 1.6
-	stroke.Transparency = 0.15
-	stroke.Parent = btn
-
-	local dot = Instance.new("Frame")
-	dot.Name = "ActiveDot"
-	dot.AnchorPoint = Vector2.new(0, 0.5)
-	dot.Position = UDim2.new(0, 12, 0.5, 0)
-	dot.Size = UDim2.fromOffset(10, 10)
-	dot.BackgroundColor3 = NauticalUi.Colors.Muted
-	dot.BorderSizePixel = 0
-	dot.Parent = btn
-
-	local dotCorner = Instance.new("UICorner")
-	dotCorner.CornerRadius = UDim.new(1, 0)
-	dotCorner.Parent = dot
-
-	local label = Instance.new("TextLabel")
-	label.Name = "Label"
-	label.AnchorPoint = Vector2.new(1, 0.5)
-	label.Position = UDim2.new(1, -12, 0.5, 0)
-	label.Size = UDim2.new(1, -34, 1, 0)
-	label.BackgroundTransparency = 1
-	label.FontFace = NauticalUi.Fonts.Strong
-	label.Text = "Run"
-	label.TextSize = 15
-	label.TextColor3 = NauticalUi.Colors.Cream
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Parent = btn
-
-	table.insert(
-		connections,
-		btn.Activated:Connect(function()
-			touchRunToggled = not touchRunToggled
-			updateTouchButtonVisual()
-		end)
-	)
-
-	table.insert(connections, playerGui:GetAttributeChangedSignal("NauticalModalOpen"):Connect(updateTouchButtonVisual))
-
-	touchGui = gui
-	touchButton = btn
-	touchStroke = stroke
-	touchDot = dot
-	updateTouchButtonVisual()
 end
 
 local function clearFovOffset()
@@ -192,17 +74,18 @@ local function bindCharacter(char: Model)
 	if humanoid and humanoid:IsA("Humanoid") then
 		activeHumanoid = humanoid
 		baseWalkSpeed = if humanoid.WalkSpeed > 0 and humanoid.WalkSpeed <= 20 then humanoid.WalkSpeed else WALK_SPEED
-		currentWalkSpeed = baseWalkSpeed
-		updateTouchButtonVisual()
+		currentWalkSpeed = RUN_SPEED
+		if humanoid.SeatPart == nil and localPlayer:GetAttribute("IsSwimming") ~= true then
+			humanoid.WalkSpeed = currentWalkSpeed
+		end
 	end
 end
 
 local function onCharacterRemoving()
 	activeHumanoid = nil
-	gamepadRunToggled = false
+	gamepadWalkToggled = false
 	clearFovOffset()
 	setRunningAttribute(false)
-	updateTouchButtonVisual()
 end
 
 local function onInputBegan(input: InputObject, gameProcessed: boolean)
@@ -210,7 +93,7 @@ local function onInputBegan(input: InputObject, gameProcessed: boolean)
 		return
 	end
 	if input.KeyCode == Enum.KeyCode.ButtonL3 then
-		gamepadRunToggled = not gamepadRunToggled
+		gamepadWalkToggled = not gamepadWalkToggled
 	end
 end
 
@@ -229,20 +112,18 @@ local function onRenderStepped(dt: number)
 	local seated = humanoid.SeatPart ~= nil
 	local moving = humanoid.MoveDirection.Magnitude > MOVE_THRESHOLD
 	if not moving then
-		gamepadRunToggled = false
+		gamepadWalkToggled = false
 	end
 
-	local wantsRun = isKeyboardRunHeld()
-		or isGamepadRunHeld()
-		or gamepadRunToggled
-		or (UserInputService.PreferredInput == Enum.PreferredInput.Touch and touchRunToggled)
+	local wantsWalk = isKeyboardWalkHeld() or gamepadWalkToggled
+	local wantsRun = not wantsWalk
 
 	local canRun = moving and not seated and not swimming and not photoMode
 	local runningNow = wantsRun and canRun
 
 	setRunningAttribute(runningNow)
 
-	local targetSpeed = if runningNow then RUN_SPEED else baseWalkSpeed
+	local targetSpeed = if wantsRun and not photoMode then RUN_SPEED else baseWalkSpeed
 	local speedAlpha = 1 - math.exp(-clampedDt * SPEED_SMOOTH_RATE)
 	currentWalkSpeed += (targetSpeed - currentWalkSpeed) * speedAlpha
 	if math.abs(currentWalkSpeed - targetSpeed) < 0.05 then
@@ -283,14 +164,17 @@ function PlayerRunController.Init()
 	initialized = true
 	localPlayer:SetAttribute("IsRunning", false)
 
-	ensureTouchButton()
+	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
+	if playerGui then
+		local legacyTouchHud = playerGui:FindFirstChild("PlayerRunTouchHUD")
+		if legacyTouchHud then
+			legacyTouchHud:Destroy()
+		end
+	end
 
 	table.insert(connections, localPlayer.CharacterAdded:Connect(bindCharacter))
 	table.insert(connections, localPlayer.CharacterRemoving:Connect(onCharacterRemoving))
 	table.insert(connections, UserInputService.InputBegan:Connect(onInputBegan))
-	table.insert(connections, UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateTouchButtonVisual))
-	table.insert(connections, localPlayer:GetAttributeChangedSignal("PhotoModeActive"):Connect(updateTouchButtonVisual))
-	table.insert(connections, localPlayer:GetAttributeChangedSignal("IsSwimming"):Connect(updateTouchButtonVisual))
 	table.insert(connections, RunService.RenderStepped:Connect(onRenderStepped))
 
 	if localPlayer.Character then
@@ -308,15 +192,7 @@ function PlayerRunController.Destroy()
 		activeHumanoid.WalkSpeed = baseWalkSpeed
 	end
 	activeHumanoid = nil
-	if touchGui and touchGui.Parent then
-		touchGui:Destroy()
-	end
-	touchGui = nil
-	touchButton = nil
-	touchStroke = nil
-	touchDot = nil
-	touchRunToggled = false
-	gamepadRunToggled = false
+	gamepadWalkToggled = false
 	setRunningAttribute(false)
 	initialized = false
 end
